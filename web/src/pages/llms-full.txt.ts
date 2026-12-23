@@ -1,4 +1,5 @@
 import bundle from '../data/bundle.json';
+import { lastDayBefore } from '../lib/pricing';
 import { SITE_NAME, SITE_URL } from '../lib/siteConfig';
 
 export async function GET(): Promise<Response> {
@@ -36,7 +37,7 @@ export async function GET(): Promise<Response> {
       ? ` | long-context >${m.long_context_threshold_tokens} tok: $${m.long_context_input_per_1m_usd}/$${m.long_context_output_per_1m_usd}`
       : '';
     const next = m.scheduled_price
-      ? ` | from ${m.scheduled_price.effective_date}: $${m.scheduled_price.input_per_1m_usd} in / $${m.scheduled_price.output_per_1m_usd} out / $${m.scheduled_price.cached_input_per_1m_usd} cached`
+      ? ` through ${lastDayBefore(m.scheduled_price.effective_date)} | from ${m.scheduled_price.effective_date}: $${m.scheduled_price.input_per_1m_usd} in / $${m.scheduled_price.output_per_1m_usd} out / $${m.scheduled_price.cached_input_per_1m_usd} cached`
       : '';
     const alt = m.cheaper_alternative_id ? ` | cheaper alt: \`${m.cheaper_alternative_id}\`` : '';
     lines.push(`- **${m.provider} ${m.name}** (\`${m.id}\`): $${m.input_per_1m_usd} in / $${m.output_per_1m_usd} out / $${m.cached_input_per_1m_usd} cached per 1M${next}${lc}${alt}. Verified ${m.last_verified}. ${m.field_note}`);
