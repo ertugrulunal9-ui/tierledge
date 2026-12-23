@@ -30,7 +30,7 @@ async function report(lines, issues = [], comments = []) {
     core: { info() {} },
   }, file);
   fs.rmSync(path.dirname(file), { recursive: true });
-  return writes.map(([kind, p]) => [kind, p.body.split('\n').filter((l) => /^(CHANGED|STALE|RSS)/.test(l))]);
+  return writes.map(([kind, p]) => [kind, p.body.split('\n').filter((l) => /^(CHANGED|STALE|RSS|  [-+] )/.test(l))]);
 }
 
 test('opens an issue when none is open', async () => {
@@ -52,6 +52,11 @@ test('a growing age does not make a stale record new', async () => {
 
 test('a page change is always reported', async () => {
   assert.deepStrictEqual(await report([CHANGED], [issue(7, 'open', [CHANGED])]), [['comment 7', [CHANGED]]]);
+});
+
+test('a page change comes with its price lines', async () => {
+  const lines = [CHANGED, '- Pro $20', '+ Pro $25'];
+  assert.deepStrictEqual(await report([...lines, RSS], [issue(7, 'open', [RSS])]), [['comment 7', [CHANGED, '  - Pro $20', '  + Pro $25']]]);
 });
 
 test('after closing, stale records come back but old feed posts do not', async () => {

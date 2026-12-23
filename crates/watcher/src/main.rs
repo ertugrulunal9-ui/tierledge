@@ -91,6 +91,9 @@ fn run() -> Result<(), String> {
                                 changed += 1;
                                 let (rem, add) = diff_signals(&prev.signals, &next.signals);
                                 println!("CHANGED [{}] {} (-{} / +{} lines)", t.id, t.official_url, rem.len(), add.len());
+                                // policy-watch-issue.cjs copies these lines into the issue.
+                                for l in &rem { println!("  - {}", l); }
+                                for l in &add { println!("  + {}", l); }
                             }
                         } else {
                             println!("BASELINE [{}] recorded ({} signals)", t.id, next.signals.len());
