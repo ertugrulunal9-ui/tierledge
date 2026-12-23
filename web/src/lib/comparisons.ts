@@ -95,7 +95,7 @@ export function buildScenarioInputs(category: string): NamedScenario[] {
   return [
     {
       label: 'Hobby / Non-Commercial',
-      input: { ...base, mau: 1000, seats: 1, db_gb: 0.4, egress_gb: 10, emails_per_month: emailLow, commercial: false, need_soc2: false },
+      input: { ...base, mau: 1000, seats: 1, db_gb: 0.4, egress_gb: 4, emails_per_month: emailLow, commercial: false, need_soc2: false },
     },
     {
       label: 'Commercial Solo Launch',

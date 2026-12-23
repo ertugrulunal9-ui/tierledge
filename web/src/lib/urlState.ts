@@ -1,10 +1,32 @@
 import type { Dataset, StackInput } from './types';
 
-function readNum(params: URLSearchParams, key: string, fallback: number, min: number, max: number): number {
-  const raw = params.get(key);
-  if (raw === null) return fallback;
+export type NumericField =
+  | 'mau' | 'seats' | 'db_gb' | 'egress_gb' | 'emails_per_month'
+  | 'ai_requests_per_day' | 'avg_input_tokens' | 'avg_output_tokens' | 'cache_hit_pct';
+
+/** Allowed range per numeric input, shared by the URL reader and the form controls. */
+export const LIMITS: Record<NumericField, { min: number; max: number; integer: boolean }> = {
+  mau: { min: 100, max: 250000, integer: true },
+  seats: { min: 1, max: 20, integer: true },
+  db_gb: { min: 0.1, max: 200, integer: false },
+  egress_gb: { min: 1, max: 5000, integer: false },
+  emails_per_month: { min: 0, max: 500000, integer: true },
+  ai_requests_per_day: { min: 0, max: 50000, integer: true },
+  avg_input_tokens: { min: 100, max: 200000, integer: true },
+  avg_output_tokens: { min: 50, max: 20000, integer: true },
+  cache_hit_pct: { min: 0, max: 90, integer: true },
+};
+
+/** Parses raw text into the allowed range, or undefined when it is not a number. */
+export function parseField(field: NumericField, raw: string): number | undefined {
   const n = Number(raw);
-  return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
+  if (raw.trim() === '' || !Number.isFinite(n)) return undefined;
+  const { min, max, integer } = LIMITS[field];
+  return Math.min(max, Math.max(min, integer ? Math.round(n) : n));
+}
+
+function readNum(params: URLSearchParams, key: string, field: NumericField, fallback: StackInput): number {
+  return parseField(field, params.get(key) ?? '') ?? fallback[field];
 }
 
 function validServiceId(ds: Dataset | undefined, id: string | null, category: string, fallback: string): string {
@@ -29,15 +51,15 @@ export function readStackFromUrl(fallback: StackInput, ds?: Dataset): StackInput
     auth_id: validServiceId(ds, p.get('auth'), 'auth', fallback.auth_id),
     email_id: validServiceId(ds, p.get('email'), 'email', fallback.email_id),
     llm_model_id: validModelId(ds, p.get('llm'), fallback.llm_model_id),
-    mau: Math.round(readNum(p, 'mau', fallback.mau, 100, 250000)),
-    seats: Math.round(readNum(p, 'seats', fallback.seats, 1, 20)),
-    db_gb: readNum(p, 'db_gb', fallback.db_gb, 0.1, 200),
-    egress_gb: readNum(p, 'egress_gb', fallback.egress_gb, 1, 5000),
-    emails_per_month: Math.round(readNum(p, 'emails', fallback.emails_per_month, 0, 500000)),
-    ai_requests_per_day: Math.round(readNum(p, 'ai_req', fallback.ai_requests_per_day, 0, 50000)),
-    avg_input_tokens: Math.round(readNum(p, 'in_tok', fallback.avg_input_tokens, 100, 200000)),
-    avg_output_tokens: Math.round(readNum(p, 'out_tok', fallback.avg_output_tokens, 50, 20000)),
-    cache_hit_pct: Math.round(readNum(p, 'cache', fallback.cache_hit_pct, 0, 90)),
+    mau: readNum(p, 'mau', 'mau', fallback),
+    seats: readNum(p, 'seats', 'seats', fallback),
+    db_gb: readNum(p, 'db_gb', 'db_gb', fallback),
+    egress_gb: readNum(p, 'egress_gb', 'egress_gb', fallback),
+    emails_per_month: readNum(p, 'emails', 'emails_per_month', fallback),
+    ai_requests_per_day: readNum(p, 'ai_req', 'ai_requests_per_day', fallback),
+    avg_input_tokens: readNum(p, 'in_tok', 'avg_input_tokens', fallback),
+    avg_output_tokens: readNum(p, 'out_tok', 'avg_output_tokens', fallback),
+    cache_hit_pct: readNum(p, 'cache', 'cache_hit_pct', fallback),
     commercial: p.get('commercial') === null ? fallback.commercial : p.get('commercial') === '1',
     need_soc2: p.get('soc2') === null ? fallback.need_soc2 : p.get('soc2') === '1',
   };

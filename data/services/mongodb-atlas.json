@@ -18,7 +18,7 @@
       "soc2_included": false,
       "max_mau": 10000,
       "max_db_gb": 0.5,
-      "included_egress_gb": 10,
+      "included_egress_gb": 43,
       "overage_egress_per_gb_usd": 0,
       "max_emails_per_month": 0,
       "max_emails_per_day": 0,
@@ -27,7 +27,7 @@
       "mau_overage_after": 0,
       "mau_overage_usd": 0,
       "db_overage_per_gb_usd": 0,
-      "caveat": "512 MB storage, shared RAM, no backups."
+      "caveat": "512 MB storage, shared RAM, no backups. Transfer throttled above 10 GB per rolling 7 days (~43 GB/mo)."
     },
     {
       "id": "flex",

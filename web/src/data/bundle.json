@@ -8,6 +8,7 @@
       "rss_url": null,
       "last_verified": "2026-12-20",
       "cheaper_alternative_id": null,
+      "static_only": false,
       "field_note": "New AWS accounts no longer get a permanent free tier as of July 2026; Essentials defaults to $0.16/1K emails ($0.10/1K a la carte). Still the cheapest at volume.",
       "tiers": [
         {
@@ -42,6 +43,7 @@
       "rss_url": null,
       "last_verified": "2026-12-20",
       "cheaper_alternative_id": null,
+      "static_only": false,
       "field_note": "MIT open-source library running directly in your app and Postgres/SQLite DB. $0 auth bill forever; you trade setup time and security updates for zero per-user tax.",
       "tiers": [
         {
@@ -76,6 +78,7 @@
       "rss_url": "https://clerk.com/changelog/rss.xml",
       "last_verified": "2026-12-20",
       "cheaper_alternative_id": "better-auth",
+      "static_only": false,
       "field_note": "Very generous up to 50K Monthly Retained Users (MRU), then every extra retained user bills $0.02/mo ($0.018 above 100K). At 100K users your auth bill hits $1,025/mo.",
       "tiers": [
         {
@@ -146,6 +149,7 @@
       "rss_url": "https://developers.cloudflare.com/changelog/rss/index.xml",
       "last_verified": "2026-12-20",
       "cheaper_alternative_id": null,
+      "static_only": false,
       "field_note": "Commercial use is allowed on Free. Static assets on Pages have unlimited free bandwidth; Workers Paid ($5/mo) covers 10M requests/mo.",
       "tiers": [
         {
@@ -209,6 +213,7 @@
       "rss_url": null,
       "last_verified": "2026-12-20",
       "cheaper_alternative_id": "hetzner",
+      "static_only": false,
       "field_note": "Permanent free tier was removed in 2024. Always-on minimal machines plus IPv4 run ~$7-$9/mo before bandwidth.",
       "tiers": [
         {
@@ -216,9 +221,9 @@
           "name": "Pay-As-You-Go (1 Machine)",
           "base_usd": 7.0,
           "per_seat_usd": 0.0,
-          "included_seats": 10,
+          "included_seats": 100,
           "commercial_allowed": true,
-          "soc2_included": false,
+          "soc2_included": true,
           "max_mau": 25000,
           "max_db_gb": 0.0,
           "included_egress_gb": 100.0,
@@ -230,14 +235,14 @@
           "mau_overage_after": 10000,
           "mau_overage_usd": 0.0004,
           "db_overage_per_gb_usd": 0.0,
-          "caveat": "No permanent free tier. Estimate: ~$5 minimal VM + $2 dedicated IPv4."
+          "caveat": "No permanent free tier. Estimate: ~$5 minimal VM + $2 dedicated IPv4. SOC2 report is free on every plan (NDA required)."
         },
         {
           "id": "payg-ha",
           "name": "Pay-As-You-Go (HA Cluster)",
           "base_usd": 29.0,
           "per_seat_usd": 0.0,
-          "included_seats": 10,
+          "included_seats": 100,
           "commercial_allowed": true,
           "soc2_included": true,
           "max_mau": 10000000,
@@ -251,7 +256,7 @@
           "mau_overage_after": 25000,
           "mau_overage_usd": 0.0004,
           "db_overage_per_gb_usd": 0.0,
-          "caveat": "Multi-machine HA setup + compliance tier."
+          "caveat": "Multi-machine HA setup. SOC2 report is free on every plan (NDA required)."
         }
       ],
       "cliffs": [
@@ -272,6 +277,7 @@
       "rss_url": null,
       "last_verified": "2026-12-20",
       "cheaper_alternative_id": "cloudflare",
+      "static_only": true,
       "field_note": "Free static host for docs and open-source repos (1 GB site cap, 100 GB soft bandwidth). Caveat: public repos only on Free, no server functions, and GitHub terms prohibit running an online commercial business.",
       "tiers": [
         {
@@ -314,6 +320,7 @@
       "rss_url": null,
       "last_verified": "2026-12-20",
       "cheaper_alternative_id": null,
+      "static_only": false,
       "field_note": "Prices rose sharply in June 2026, yet CX23 ($7.10 incl. IPv4) with 20 TB egress still beats PaaS bills by 3x-5x if you manage your own VPS.",
       "tiers": [
         {
@@ -377,6 +384,7 @@
       "rss_url": null,
       "last_verified": "2026-12-20",
       "cheaper_alternative_id": "neon",
+      "static_only": false,
       "field_note": "Flex clusters cap at $30/mo, which softens mid-tier surprises, but dedicated M10 starts at $56.94/mo ($0.08/hr) for VPC/SOC2 features.",
       "tiers": [
         {
@@ -389,7 +397,7 @@
           "soc2_included": false,
           "max_mau": 10000,
           "max_db_gb": 0.5,
-          "included_egress_gb": 10.0,
+          "included_egress_gb": 43.0,
           "overage_egress_per_gb_usd": 0.0,
           "max_emails_per_month": 0,
           "max_emails_per_day": 0,
@@ -398,7 +406,7 @@
           "mau_overage_after": 0,
           "mau_overage_usd": 0.0,
           "db_overage_per_gb_usd": 0.0,
-          "caveat": "512 MB storage, shared RAM, no backups."
+          "caveat": "512 MB storage, shared RAM, no backups. Transfer throttled above 10 GB per rolling 7 days (~43 GB/mo)."
         },
         {
           "id": "flex",
@@ -461,6 +469,7 @@
       "rss_url": "https://neon.com/blog/rss.xml",
       "last_verified": "2026-12-20",
       "cheaper_alternative_id": null,
+      "static_only": false,
       "field_note": "Usage-based billing ($0.106/CU-hr Launch, $0.35/GB-mo storage) with scale-to-zero makes low-traffic prod cheaper than flat $25 plans.",
       "tiers": [
         {
@@ -545,6 +554,7 @@
       "rss_url": "https://www.netlify.com/changelog/rss.xml",
       "last_verified": "2026-12-20",
       "cheaper_alternative_id": "cloudflare",
+      "static_only": false,
       "field_note": "Legacy 100 GB free tier ended Sept 2025. New Free accounts cap at 300 credits (~15 GB max) and pause all sites at 0. Pro is flat $20 with unlimited seats, but bandwidth burns 20 credits/GB (~$0.133/GB).",
       "tiers": [
         {
@@ -636,6 +646,7 @@
       "rss_url": null,
       "last_verified": "2026-12-20",
       "cheaper_alternative_id": "aws-ses",
+      "static_only": false,
       "field_note": "Best transactional deliverability, zero tolerance for cold spam. Developer tier caps at 100 emails/mo total, so real apps start at $15/mo.",
       "tiers": [
         {
@@ -720,6 +731,7 @@
       "rss_url": "https://railway.com/changelog/rss.xml",
       "last_verified": "2026-12-20",
       "cheaper_alternative_id": "hetzner",
+      "static_only": false,
       "field_note": "Usage credit model: $5 Hobby includes $5 of compute; egress is $0.05/GB which quietly adds up on media-heavy apps.",
       "tiers": [
         {
@@ -790,6 +802,7 @@
       "rss_url": "https://resend.com/changelog/rss.xml",
       "last_verified": "2026-12-20",
       "cheaper_alternative_id": "aws-ses",
+      "static_only": false,
       "field_note": "The hidden trap is the 100 emails/day hard cap on Free. One Product Hunt spike or signup wave hits the daily cap well below 3,000/mo and forces $20 Pro.",
       "tiers": [
         {
@@ -881,6 +894,7 @@
       "rss_url": "https://supabase.com/changelog/rss.xml",
       "last_verified": "2026-12-20",
       "cheaper_alternative_id": "neon",
+      "static_only": false,
       "field_note": "Free projects pause after 7 days of inactivity and lack daily backups. Production apps hit the $25 Pro floor fast; SOC2 forces Team at $599/mo.",
       "tiers": [
         {
@@ -912,7 +926,7 @@
           "included_seats": 100,
           "commercial_allowed": true,
           "soc2_included": false,
-          "max_mau": 100000,
+          "max_mau": 10000000,
           "max_db_gb": 8.0,
           "included_egress_gb": 250.0,
           "overage_egress_per_gb_usd": 0.09,
@@ -920,8 +934,8 @@
           "max_emails_per_day": 0,
           "included_emails_per_month": 0,
           "overage_email_per_1k_usd": 0.0,
-          "mau_overage_after": 100000,
-          "mau_overage_usd": 0.00325,
+          "mau_overage_after": 0,
+          "mau_overage_usd": 0.0,
           "db_overage_per_gb_usd": 0.125,
           "caveat": "8 GB DB ($0.125/GB extra), 250 GB egress ($0.09/GB extra), 7-day daily backups."
         },
@@ -941,8 +955,8 @@
           "max_emails_per_day": 0,
           "included_emails_per_month": 0,
           "overage_email_per_1k_usd": 0.0,
-          "mau_overage_after": 100000,
-          "mau_overage_usd": 0.00325,
+          "mau_overage_after": 0,
+          "mau_overage_usd": 0.0,
           "db_overage_per_gb_usd": 0.125,
           "caveat": "SOC2, HIPAA add-on path, 14-day backups, read-only seats."
         }
@@ -979,6 +993,7 @@
       "rss_url": "https://supabase.com/changelog/rss.xml",
       "last_verified": "2026-12-20",
       "cheaper_alternative_id": "better-auth",
+      "static_only": false,
       "field_note": "Included with Supabase DB plans (50K MAU free, 100K on Pro). Only triggers extra MAU charges above 100K at $0.00325/MAU—6x cheaper than Clerk.",
       "tiers": [
         {
@@ -1042,6 +1057,7 @@
       "rss_url": null,
       "last_verified": "2026-12-20",
       "cheaper_alternative_id": null,
+      "static_only": false,
       "field_note": "Very generous free tier (5 GB, 500M row reads). Great fit for read-heavy SQLite/libSQL apps and multi-tenant DB-per-user setups.",
       "tiers": [
         {
@@ -1054,7 +1070,7 @@
           "soc2_included": false,
           "max_mau": 25000,
           "max_db_gb": 5.0,
-          "included_egress_gb": 100.0,
+          "included_egress_gb": 0.0,
           "overage_egress_per_gb_usd": 0.0,
           "max_emails_per_month": 0,
           "max_emails_per_day": 0,
@@ -1075,7 +1091,7 @@
           "soc2_included": false,
           "max_mau": 50000,
           "max_db_gb": 9.0,
-          "included_egress_gb": 500.0,
+          "included_egress_gb": 0.0,
           "overage_egress_per_gb_usd": 0.0,
           "max_emails_per_month": 0,
           "max_emails_per_day": 0,
@@ -1096,7 +1112,7 @@
           "soc2_included": false,
           "max_mau": 250000,
           "max_db_gb": 24.0,
-          "included_egress_gb": 2000.0,
+          "included_egress_gb": 0.0,
           "overage_egress_per_gb_usd": 0.0,
           "max_emails_per_month": 0,
           "max_emails_per_day": 0,
@@ -1117,7 +1133,7 @@
           "soc2_included": true,
           "max_mau": 10000000,
           "max_db_gb": 100.0,
-          "included_egress_gb": 5000.0,
+          "included_egress_gb": 0.0,
           "overage_egress_per_gb_usd": 0.0,
           "max_emails_per_month": 0,
           "max_emails_per_day": 0,
@@ -1147,6 +1163,7 @@
       "rss_url": "https://vercel.com/changelog/rss.xml",
       "last_verified": "2026-12-20",
       "cheaper_alternative_id": "cloudflare",
+      "static_only": false,
       "field_note": "Hobby is free only for non-commercial personal work. The moment you charge users or add a second deploying dev, you jump to $20/seat/mo Pro.",
       "tiers": [
         {

@@ -37,7 +37,7 @@
       "included_seats": 100,
       "commercial_allowed": true,
       "soc2_included": false,
-      "max_mau": 100000,
+      "max_mau": 10000000,
       "max_db_gb": 8,
       "included_egress_gb": 250,
       "overage_egress_per_gb_usd": 0.09,
@@ -45,8 +45,8 @@
       "max_emails_per_day": 0,
       "included_emails_per_month": 0,
       "overage_email_per_1k_usd": 0,
-      "mau_overage_after": 100000,
-      "mau_overage_usd": 0.00325,
+      "mau_overage_after": 0,
+      "mau_overage_usd": 0,
       "db_overage_per_gb_usd": 0.125,
       "caveat": "8 GB DB ($0.125/GB extra), 250 GB egress ($0.09/GB extra), 7-day daily backups."
     },
@@ -66,8 +66,8 @@
       "max_emails_per_day": 0,
       "included_emails_per_month": 0,
       "overage_email_per_1k_usd": 0,
-      "mau_overage_after": 100000,
-      "mau_overage_usd": 0.00325,
+      "mau_overage_after": 0,
+      "mau_overage_usd": 0,
       "db_overage_per_gb_usd": 0.125,
       "caveat": "SOC2, HIPAA add-on path, 14-day backups, read-only seats."
     }

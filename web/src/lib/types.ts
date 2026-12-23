@@ -36,6 +36,7 @@ export interface Service {
   rss_url: string | null;
   last_verified: string;
   cheaper_alternative_id: string | null;
+  static_only: boolean;
   field_note: string;
   tiers: Tier[];
   cliffs: CliffDef[];
@@ -133,6 +134,8 @@ export interface LayerEstimate {
   service_id: string;
   service_name: string;
   selected_tier: string;
+  /** False when no tier meets the requirements; the price is then for reference only. */
+  fits: boolean;
   monthly_usd: number;
   formula: string;
   caveat: string;

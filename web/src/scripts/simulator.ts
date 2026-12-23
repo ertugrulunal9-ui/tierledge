@@ -4,7 +4,7 @@ import { simulateStack } from '../lib/pricing';
 import { formatProfileSummary, loadCreditProfile } from '../lib/profileStore';
 import { reportIssueUrl } from '../lib/siteConfig';
 import type { Dataset, StackInput } from '../lib/types';
-import { readStackFromUrl, writeStackToUrl } from '../lib/urlState';
+import { parseField, readStackFromUrl, writeStackToUrl, type NumericField } from '../lib/urlState';
 import { renderExpirySvg, renderScalingSvg } from './chart';
 
 const ds = rawBundle as Dataset;
@@ -71,7 +71,7 @@ function render(): void {
     const issueLink = reportIssueUrl(`Outdated price: ${l.service_id}`, `Source: ${l.official_url}\nLast verified: ${l.last_verified}`);
     return `<tr>
       <td><strong>${esc(l.service_name)}</strong><div class="field-note">${esc(l.category)} · verified ${esc(l.last_verified)}</div></td>
-      <td>${esc(l.selected_tier)}</td>
+      <td>${l.fits ? esc(l.selected_tier) : `No plan fits<div class="field-note">Showing ${esc(l.selected_tier)} for reference</div>`}</td>
       <td class="num">${fmt(l.monthly_usd)}</td>
       <td>${badge}</td>
       <td class="num"><button class="math-btn" data-toggle-math="${esc(l.service_id)}">${expanded ? 'Hide math' : 'Show math'}</button></td>
@@ -97,12 +97,16 @@ function render(): void {
       </div>`).join('')}</div>`;
 
   const altBox = el('alt-container');
+  const unfit = res.layers.filter((l) => !l.fits).map((l) => l.service_name);
+  const unfitNote = unfit.length > 0
+    ? `<div class="field-note" style="margin-top:10px;">${esc(unfit.join(', '))} cannot meet your requirements at any tracked plan, so this total is not a usable quote. Choose another service, or see the warnings below.</div>`
+    : '';
   if (res.cheaper_alternative.swaps.length === 0) {
-    altBox.innerHTML = '<div class="field-note" style="margin-top:10px;">Your selected stack is already the lowest-cost option among tracked providers.</div>';
+    altBox.innerHTML = unfitNote || '<div class="field-note" style="margin-top:10px;">No tracked alternative that meets these requirements costs less than your selected stack.</div>';
   } else {
     const summary = res.cheaper_alternative.swaps.map((sw) => `${sw.from_id} -> ${sw.to_id} (-${fmt(sw.savings_usd)})`).join(' · ');
-    altBox.innerHTML = `<div class="alt-banner">
-      <div><strong>Save ${fmt(res.cheaper_alternative.monthly_savings_usd)}/mo (${fmt(res.cheaper_alternative.annual_savings_usd)}/yr)</strong><div class="field-note mono">${esc(summary)}</div></div>
+    altBox.innerHTML = `${unfitNote}<div class="alt-banner">
+      <div><strong>Save ${fmt(res.cheaper_alternative.monthly_savings_usd)}/mo (${fmt(res.cheaper_alternative.annual_savings_usd)}/yr)</strong><div class="field-note mono">${esc(summary)}</div><div class="field-note">Compares price only. Check migration effort (e.g. Postgres to SQLite) before switching.</div></div>
       <button id="btn-apply-swaps" class="btn btn-primary" type="button">Apply cheaper swaps</button>
     </div>`;
     el('btn-apply-swaps').addEventListener('click', () => {
@@ -158,19 +162,38 @@ function bind(): void {
   const bindVal = (id: string, fn: (v: string) => void) => {
     el(id).addEventListener('input', (ev) => { fn((ev.target as HTMLInputElement).value); syncControls(); render(); });
   };
+  // Never rewrite a number box while it is being typed in: "5" on the way to "5000" would be
+  // bumped to the minimum and the remaining digits appended to it. Tidy up on blur or Enter.
+  const bindNumber = (id: string, field: NumericField) => {
+    const input = el<HTMLInputElement>(id);
+    input.addEventListener('input', () => {
+      const n = parseField(field, input.value);
+      if (n === undefined || n !== Number(input.value)) return;
+      state[field] = n;
+      render();
+    });
+    input.addEventListener('change', () => {
+      const n = parseField(field, input.value) ?? state[field];
+      const changed = n !== state[field];
+      state[field] = n;
+      syncControls();
+      // Skip the redundant redraw: it would replace a button the user is clicking right now.
+      if (changed) render();
+    });
+  };
   bindVal('sel-hosting', (v) => (state.hosting_id = v));
   bindVal('sel-db', (v) => (state.database_id = v));
   bindVal('sel-auth', (v) => (state.auth_id = v));
   bindVal('sel-email', (v) => (state.email_id = v));
   bindVal('sel-llm', (v) => (state.llm_model_id = v));
   bindVal('rng-mau', (v) => (state.mau = Number(v)));
-  bindVal('num-seats', (v) => (state.seats = Math.max(1, Number(v) || 1)));
-  bindVal('num-db-gb', (v) => (state.db_gb = Math.max(0.1, Number(v) || 0.1)));
-  bindVal('num-egress', (v) => (state.egress_gb = Math.max(1, Number(v) || 1)));
-  bindVal('num-emails', (v) => (state.emails_per_month = Math.max(0, Number(v) || 0)));
-  bindVal('num-ai-req', (v) => (state.ai_requests_per_day = Math.max(0, Number(v) || 0)));
-  bindVal('num-in-tok', (v) => (state.avg_input_tokens = Math.max(100, Number(v) || 100)));
-  bindVal('num-out-tok', (v) => (state.avg_output_tokens = Math.max(50, Number(v) || 50)));
+  bindNumber('num-seats', 'seats');
+  bindNumber('num-db-gb', 'db_gb');
+  bindNumber('num-egress', 'egress_gb');
+  bindNumber('num-emails', 'emails_per_month');
+  bindNumber('num-ai-req', 'ai_requests_per_day');
+  bindNumber('num-in-tok', 'avg_input_tokens');
+  bindNumber('num-out-tok', 'avg_output_tokens');
   bindVal('rng-cache', (v) => (state.cache_hit_pct = Number(v)));
   bindVal('sel-credit-offset', parseCreditOption);
   el<HTMLInputElement>('chk-commercial').addEventListener('change', (e) => { state.commercial = (e.target as HTMLInputElement).checked; render(); });
