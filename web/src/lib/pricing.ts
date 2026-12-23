@@ -152,15 +152,28 @@ export function estimateService(svc: Service, inp: StackInput): LayerEstimate {
   };
 }
 
+/** Switches models to vendor-announced prices that are in effect on `today` (YYYY-MM-DD, UTC). */
+export function applyScheduledPrices(ds: Dataset, today: string): Dataset {
+  return {
+    ...ds,
+    models: ds.models.map((m) => {
+      if (!m.scheduled_price || m.scheduled_price.effective_date > today) return m;
+      const { effective_date: _, ...prices } = m.scheduled_price;
+      return { ...m, ...prices, scheduled_price: null };
+    }),
+  };
+}
+
 export function estimateLlm(model: LlmModel, inp: StackInput): LayerEstimate {
   const monthlyReqs = inp.ai_requests_per_day * 30;
   const isLong = model.long_context_threshold_tokens !== null && inp.avg_input_tokens > model.long_context_threshold_tokens;
   const inRate = isLong ? (model.long_context_input_per_1m_usd ?? model.input_per_1m_usd) : model.input_per_1m_usd;
   const outRate = isLong ? (model.long_context_output_per_1m_usd ?? model.output_per_1m_usd) : model.output_per_1m_usd;
+  const cachedRate = isLong ? (model.long_context_cached_input_per_1m_usd ?? model.cached_input_per_1m_usd) : model.cached_input_per_1m_usd;
   const cacheFrac = Math.min(0.9, Math.max(0, inp.cache_hit_pct / 100));
   const inM = (monthlyReqs * inp.avg_input_tokens) / 1_000_000;
   const outM = (monthlyReqs * inp.avg_output_tokens) / 1_000_000;
-  const cost = inM * (1 - cacheFrac) * inRate + inM * cacheFrac * model.cached_input_per_1m_usd + outM * outRate;
+  const cost = inM * (1 - cacheFrac) * inRate + inM * cacheFrac * cachedRate + outM * outRate;
   const rounded = round2(cost);
   const cliffs: TriggeredCliff[] = isLong
     ? [{
@@ -178,7 +191,7 @@ export function estimateLlm(model: LlmModel, inp: StackInput): LayerEstimate {
     selected_tier: isLong ? 'Long Context' : 'Standard API',
     fits: true,
     monthly_usd: rounded,
-    formula: `${inM.toFixed(2)}M in (${(cacheFrac * 100).toFixed(0)}% cached @ $${model.cached_input_per_1m_usd.toFixed(3)}, uncached @ $${inRate.toFixed(2)}) + ${outM.toFixed(2)}M out @ $${outRate.toFixed(2)} => $${rounded.toFixed(2)}/mo`,
+    formula: `${inM.toFixed(2)}M in (${(cacheFrac * 100).toFixed(0)}% cached @ $${cachedRate.toFixed(3)}, uncached @ $${inRate.toFixed(2)}) + ${outM.toFixed(2)}M out @ $${outRate.toFixed(2)} => $${rounded.toFixed(2)}/mo`,
     caveat: 'Modeled as 30 days x daily requests; retries not added.',
     field_note: model.field_note,
     last_verified: model.last_verified,

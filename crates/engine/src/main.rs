@@ -2,14 +2,29 @@ use std::env;
 use std::fs;
 use std::path::PathBuf;
 use std::process;
+use std::time::{SystemTime, UNIX_EPOCH};
 
 use tierledge_engine::credits::evaluate_credits;
 use tierledge_engine::loader::load_dataset;
-use tierledge_engine::pricing::simulate_stack;
+use tierledge_engine::pricing::{apply_scheduled_prices, simulate_stack};
 use tierledge_engine::schema::{CreditProfile, StackInput};
 
 fn arg_val(args: &[String], flag: &str) -> Option<String> {
     args.windows(2).find(|w| w[0] == flag).map(|w| w[1].clone())
+}
+
+/// Current UTC date as YYYY-MM-DD.
+fn today_utc() -> String {
+    let secs = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0) as i64;
+    let z = secs.div_euclid(86_400) + 719_468;
+    let era = z.div_euclid(146_097);
+    let doe = z.rem_euclid(146_097);
+    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let month = if mp < 10 { mp + 3 } else { mp - 9 };
+    let year = yoe + era * 400 + i64::from(month <= 2);
+    format!("{:04}-{:02}-{:02}", year, month, doy - (153 * mp + 2) / 5 + 1)
 }
 
 fn run() -> Result<(), String> {
@@ -42,7 +57,8 @@ fn run() -> Result<(), String> {
             println!("Exported bundle to {}", out_path.display());
         }
         "simulate" => {
-            let ds = load_dataset(&data_dir)?;
+            let mut ds = load_dataset(&data_dir)?;
+            apply_scheduled_prices(&mut ds, &arg_val(&args, "--date").unwrap_or_else(today_utc));
             let raw = arg_val(&args, "--input")
                 .ok_or_else(|| "--input '<json>' required".to_string())?;
             let inp: StackInput = serde_json::from_str(&raw).map_err(|e| e.to_string())?;

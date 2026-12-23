@@ -13,7 +13,7 @@
   "student_or_oss_only": false,
   "requires_custom_domain_email": true,
   "requires_live_website": true,
-  "covers_service_ids": ["openai/gpt-6.2-astra", "openai/gpt-6.2-sol", "openai/gpt-6-luna"],
+  "covers_service_ids": ["openai/gpt-6.3-astra", "openai/gpt-6.2-astra", "openai/gpt-6.2-sol", "openai/gpt-6-luna"],
   "exclusions": [
     "Credits are routed primarily through partner VCs, accelerators, and programs like Microsoft Founders Hub / Brex.",
     "Valid only for OpenAI API usage; non-transferable."

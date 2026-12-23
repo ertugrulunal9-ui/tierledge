@@ -54,6 +54,15 @@ pub struct Service {
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]
+pub struct ScheduledPrice {
+    pub effective_date: String,
+    pub input_per_1m_usd: f64,
+    pub output_per_1m_usd: f64,
+    pub cached_input_per_1m_usd: f64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
 pub struct LlmModel {
     pub id: String,
     pub provider: String,
@@ -64,6 +73,12 @@ pub struct LlmModel {
     pub long_context_threshold_tokens: Option<u64>,
     pub long_context_input_per_1m_usd: Option<f64>,
     pub long_context_output_per_1m_usd: Option<f64>,
+    /// Cached-input rate above the threshold; falls back to the standard cached rate.
+    #[serde(default)]
+    pub long_context_cached_input_per_1m_usd: Option<f64>,
+    /// Vendor-announced price change that takes over on its effective date.
+    #[serde(default)]
+    pub scheduled_price: Option<ScheduledPrice>,
     pub official_url: String,
     pub last_verified: String,
     pub cheaper_alternative_id: Option<String>,

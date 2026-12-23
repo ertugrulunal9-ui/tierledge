@@ -105,9 +105,9 @@ const jsonLd = [
                 <a href={m.official_url} target="_blank" rel="noopener noreferrer"><strong>{m.provider} · {m.name}</strong></a>
                 <div class="field-note">{m.field_note}</div>
               </td>
-              <td class="num mono">${m.input_per_1m_usd.toFixed(2)}</td>
-              <td class="num mono">${m.cached_input_per_1m_usd.toFixed(3)}</td>
-              <td class="num mono">${m.output_per_1m_usd.toFixed(2)}</td>
+              <td class="num mono">${m.input_per_1m_usd.toFixed(2)}{m.scheduled_price && <div class="field-note">${m.scheduled_price.input_per_1m_usd.toFixed(2)} from {m.scheduled_price.effective_date}</div>}</td>
+              <td class="num mono">${m.cached_input_per_1m_usd.toFixed(3)}{m.scheduled_price && <div class="field-note">${m.scheduled_price.cached_input_per_1m_usd.toFixed(3)} from {m.scheduled_price.effective_date}</div>}</td>
+              <td class="num mono">${m.output_per_1m_usd.toFixed(2)}{m.scheduled_price && <div class="field-note">${m.scheduled_price.output_per_1m_usd.toFixed(2)} from {m.scheduled_price.effective_date}</div>}</td>
               <td style="font-size:12px;">
                 {m.long_context_threshold_tokens
                   ? <span class="badge badge-cliff">&gt;{m.long_context_threshold_tokens / 1000}K cliff</span>

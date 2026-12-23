@@ -33,7 +33,7 @@ fn rss_scanner_flags_policy_and_credit_updates() {
 fn freshness_checker_flags_stale_records() {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data");
     let fresh = check_freshness(&dir, "2026-12-20", 30).unwrap();
-    assert_eq!(fresh.len(), 49); // 17 services + 20 credits + 12 models
+    assert_eq!(fresh.len(), 52); // 17 services + 20 credits + 15 models
     assert!(fresh.iter().all(|r| !r.stale));
 
     let later = check_freshness(&dir, "2027-02-01", 30).unwrap();

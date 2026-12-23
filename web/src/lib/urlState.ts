@@ -12,7 +12,7 @@ export const LIMITS: Record<NumericField, { min: number; max: number; integer: b
   egress_gb: { min: 1, max: 5000, integer: false },
   emails_per_month: { min: 0, max: 500000, integer: true },
   ai_requests_per_day: { min: 0, max: 50000, integer: true },
-  avg_input_tokens: { min: 100, max: 200000, integer: true },
+  avg_input_tokens: { min: 100, max: 1000000, integer: true },
   avg_output_tokens: { min: 50, max: 20000, integer: true },
   cache_hit_pct: { min: 0, max: 90, integer: true },
 };

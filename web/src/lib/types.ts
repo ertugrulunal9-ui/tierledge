@@ -42,6 +42,13 @@ export interface Service {
   cliffs: CliffDef[];
 }
 
+export interface ScheduledPrice {
+  effective_date: string;
+  input_per_1m_usd: number;
+  output_per_1m_usd: number;
+  cached_input_per_1m_usd: number;
+}
+
 export interface LlmModel {
   id: string;
   provider: string;
@@ -52,6 +59,10 @@ export interface LlmModel {
   long_context_threshold_tokens: number | null;
   long_context_input_per_1m_usd: number | null;
   long_context_output_per_1m_usd: number | null;
+  /** Cached-input rate above the threshold; falls back to the standard cached rate. */
+  long_context_cached_input_per_1m_usd: number | null;
+  /** Vendor-announced price change that takes over on its effective date. */
+  scheduled_price: ScheduledPrice | null;
   official_url: string;
   last_verified: string;
   cheaper_alternative_id: string | null;
