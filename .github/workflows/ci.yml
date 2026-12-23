@@ -17,7 +17,17 @@ jobs:
       - run: cargo test --workspace
       - run: cargo run -p tierledge-engine -- validate --data data
       - run: cargo run -p tierledge-engine -- export --data data --out web/src/data/bundle.json
-      - run: cargo run -p tierledge-watcher -- freshness --data data --max-age-days 30
+      # Stale records (exit code 2) only warn here; policy-watch.yml opens an issue for them.
+      - name: Check data freshness
+        run: |
+          code=0
+          report=$(cargo run -q -p tierledge-watcher -- freshness --data data --max-age-days 30) || code=$?
+          echo "$report"
+          if [ "$code" -eq 2 ]; then
+            echo "::warning title=Stale pricing records::$(head -n 1 <<< "$report")"
+          elif [ "$code" -ne 0 ]; then
+            exit "$code"
+          fi
       - run: node scripts/check-parity.mjs
       - run: npm ci
         working-directory: web
