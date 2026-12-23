@@ -43,7 +43,9 @@ const jsonLd = [
       <li><strong>LLM API monthly spend:</strong> <code class="mono">30 * ai_requests_per_day</code> split across uncached input, cached input, and output tokens; long-context cliffs apply automatically (e.g. Claude Haiku 5.5 above 100K input tokens).</li>
       <li><strong>Scaling curve:</strong> scales DB storage, egress, monthly emails, and daily AI requests proportionally relative to your baseline MAU at 500, 2.5K, 10K, 50K, and 100K MAU.</li>
       <li><strong>24-month expiry cliff:</strong> deducts the selected startup credit from monthly spend until either the credit balance reaches $0 or the program expiry window (12 or 24 months) ends, then switches to billed cash.</li>
-      <li><strong>Cheaper-alternative swaps:</strong> compares each hosting, database, auth, email, and LLM choice against its validated <code class="mono">cheaper_alternative_id</code> at the exact usage profile.</li>
+      <li><strong>Plan selection:</strong> prices the cheapest tier that meets your commercial, SOC2, seat, and usage requirements. If no tier does, the simulator says so and shows the top tier for reference only.</li>
+      <li><strong>Egress:</strong> one monthly egress figure is applied to both the hosting and the database layer, against each provider's own cap or overage rate. This is an upper bound if most traffic is served from a CDN.</li>
+      <li><strong>Cheaper-alternative swaps:</strong> tries each service's curated <code class="mono">cheaper_alternative_id</code> first, then the cheapest service in the same category. A swap is only offered if it meets the same requirements. LLM choices use the curated alternative only.</li>
     </ul>
   </div>
 

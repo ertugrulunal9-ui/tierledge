@@ -26,7 +26,7 @@ function tierFits(t: Tier, inp: StackInput, cat: string, peakDay: number): boole
   if (inp.seats > t.included_seats && t.per_seat_usd === 0) return false;
   if (t.max_mau > 0 && inp.mau > t.max_mau) return false;
   if (cat === 'database' && t.max_db_gb > 0 && inp.db_gb > t.max_db_gb && t.db_overage_per_gb_usd === 0) return false;
-  if (cat === 'hosting' && t.overage_egress_per_gb_usd === 0 && t.included_egress_gb > 0 && inp.egress_gb > t.included_egress_gb) return false;
+  if ((cat === 'hosting' || cat === 'database') && t.overage_egress_per_gb_usd === 0 && t.included_egress_gb > 0 && inp.egress_gb > t.included_egress_gb) return false;
   if (cat === 'email') {
     if (t.max_emails_per_month > 0 && inp.emails_per_month > t.max_emails_per_month) return false;
     if (t.max_emails_per_day > 0 && peakDay > t.max_emails_per_day) return false;
@@ -34,9 +34,19 @@ function tierFits(t: Tier, inp: StackInput, cat: string, peakDay: number): boole
   return true;
 }
 
-export function estimateService(svc: Service, inp: StackInput): LayerEstimate {
-  const peakDay = peakDailyEmails(inp.emails_per_month);
-  const tier = svc.tiers.find((t) => tierFits(t, inp, svc.category, peakDay)) ?? svc.tiers[svc.tiers.length - 1];
+/** Price for display; a reference price for a plan that does not qualify is never shown as a quote. */
+export function priceLabel(est: LayerEstimate): string {
+  return est.fits ? `$${est.monthly_usd.toFixed(2)}/mo` : 'No plan fits';
+}
+
+interface TierCost {
+  total: number;
+  parts: string[];
+  egressOver: number;
+  mauOver: number;
+}
+
+function priceTier(tier: Tier, inp: StackInput, cat: string): TierCost {
   let total = tier.base_usd;
   const parts: string[] = [`${tier.name} $${tier.base_usd.toFixed(2)}`];
 
@@ -52,7 +62,7 @@ export function estimateService(svc: Service, inp: StackInput): LayerEstimate {
     total += add;
     parts.push(`${egressOver.toFixed(1)} GB egress x $${tier.overage_egress_per_gb_usd.toFixed(3)} = $${add.toFixed(2)}`);
   }
-  const dbOver = svc.category === 'database' && tier.max_db_gb > 0 ? Math.max(0, inp.db_gb - tier.max_db_gb) : 0;
+  const dbOver = cat === 'database' && tier.max_db_gb > 0 ? Math.max(0, inp.db_gb - tier.max_db_gb) : 0;
   if (dbOver > 0 && tier.db_overage_per_gb_usd > 0) {
     const add = dbOver * tier.db_overage_per_gb_usd;
     total += add;
@@ -64,12 +74,39 @@ export function estimateService(svc: Service, inp: StackInput): LayerEstimate {
     total += add;
     parts.push(`${mauOver} extra MAU x $${tier.mau_overage_usd.toFixed(5)} = $${add.toFixed(2)}`);
   }
-  const emailsOver = svc.category === 'email' ? Math.max(0, inp.emails_per_month - tier.included_emails_per_month) : 0;
+  const emailsOver = cat === 'email' ? Math.max(0, inp.emails_per_month - tier.included_emails_per_month) : 0;
   if (emailsOver > 0 && tier.overage_email_per_1k_usd > 0) {
     const add = (emailsOver / 1000) * tier.overage_email_per_1k_usd;
     total += add;
     parts.push(`${(emailsOver / 1000).toFixed(1)}K emails x $${tier.overage_email_per_1k_usd.toFixed(2)} = $${add.toFixed(2)}`);
   }
+  return { total, parts, egressOver, mauOver };
+}
+
+/** Requirements no tier of this service can meet, for the "no plan fits" warning. */
+function unmetRequirements(svc: Service, inp: StackInput): string {
+  const unmet: string[] = [];
+  if (inp.commercial && !svc.tiers.some((t) => t.commercial_allowed)) unmet.push('commercial use');
+  if (inp.need_soc2 && !svc.tiers.some((t) => t.soc2_included)) unmet.push('SOC2');
+  if (unmet.length === 0) unmet.push('this usage level');
+  return unmet.join(' and ');
+}
+
+/**
+ * Prices the cheapest tier that meets every requirement. If none does, prices the
+ * top tier for reference and marks the estimate `fits: false`.
+ */
+export function estimateService(svc: Service, inp: StackInput): LayerEstimate {
+  const peakDay = peakDailyEmails(inp.emails_per_month);
+  let best: { tier: Tier; cost: TierCost } | undefined;
+  for (const t of svc.tiers) {
+    if (!tierFits(t, inp, svc.category, peakDay)) continue;
+    const c = priceTier(t, inp, svc.category);
+    if (!best || c.total < best.cost.total) best = { tier: t, cost: c };
+  }
+  const fits = best !== undefined;
+  const tier = best?.tier ?? svc.tiers[svc.tiers.length - 1];
+  const { total, parts, egressOver, mauOver } = best?.cost ?? priceTier(tier, inp, svc.category);
 
   const first = svc.tiers[0];
   const cliffs: TriggeredCliff[] = svc.cliffs
@@ -78,7 +115,7 @@ export function estimateService(svc: Service, inp: StackInput): LayerEstimate {
         case 'commercial_disallowed': return inp.commercial && !first.commercial_allowed;
         case 'extra_seats': return inp.seats > first.included_seats && tier.id !== first.id;
         case 'egress_overage': return egressOver > 0 && tier.overage_egress_per_gb_usd > 0;
-        case 'paid_tier_jump': return tier.id !== first.id && tier.base_usd > first.base_usd;
+        case 'paid_tier_jump': return fits && tier.id !== first.id && tier.base_usd > first.base_usd;
         case 'soc2_required': return inp.need_soc2 && !first.soc2_included;
         case 'always_on_floor': return tier.base_usd > 0;
         case 'mau_overage': return mauOver > 0 && tier.mau_overage_usd > 0;
@@ -88,12 +125,23 @@ export function estimateService(svc: Service, inp: StackInput): LayerEstimate {
     })
     .map((c) => ({ service_id: svc.id, severity: c.severity, headline: c.headline, detail: c.detail, official_url: svc.official_url }));
 
+  if (!fits) {
+    cliffs.unshift({
+      service_id: svc.id,
+      severity: 'critical',
+      headline: `No tracked ${svc.name} plan covers ${unmetRequirements(svc, inp)}`,
+      detail: `The amount shown is the ${tier.name} list price for reference only, not a plan that meets your requirements.`,
+      official_url: svc.official_url,
+    });
+  }
+
   const rounded = round2(total);
   return {
     category: svc.category,
     service_id: svc.id,
     service_name: svc.name,
     selected_tier: tier.name,
+    fits,
     monthly_usd: rounded,
     formula: `${parts.join(' + ')} => $${rounded.toFixed(2)}/mo`,
     caveat: tier.caveat,
@@ -128,6 +176,7 @@ export function estimateLlm(model: LlmModel, inp: StackInput): LayerEstimate {
     service_id: model.id,
     service_name: model.name,
     selected_tier: isLong ? 'Long Context' : 'Standard API',
+    fits: true,
     monthly_usd: rounded,
     formula: `${inM.toFixed(2)}M in (${(cacheFrac * 100).toFixed(0)}% cached @ $${model.cached_input_per_1m_usd.toFixed(3)}, uncached @ $${inRate.toFixed(2)}) + ${outM.toFixed(2)}M out @ $${outRate.toFixed(2)} => $${rounded.toFixed(2)}/mo`,
     caveat: 'Modeled as 30 days x daily requests; retries not added.',
@@ -136,6 +185,28 @@ export function estimateLlm(model: LlmModel, inp: StackInput): LayerEstimate {
     official_url: model.official_url,
     cliffs,
   };
+}
+
+/**
+ * The curated alternative wins when it meets the requirements and costs less. Otherwise
+ * falls back to the cheapest service in the category that does, so "no swap" really
+ * means nothing tracked is cheaper. Static-only hosts cannot replace a server runtime.
+ */
+function cheaperService(ds: Dataset, svc: Service, currentUsd: number, inp: StackInput): { id: string; monthlyUsd: number } | undefined {
+  const quote = (s: Service) => {
+    const est = estimateService(s, inp);
+    return est.fits && est.monthly_usd + 0.01 < currentUsd ? { id: s.id, monthlyUsd: est.monthly_usd } : undefined;
+  };
+  const curatedSvc = ds.services.find((s) => s.id === svc.cheaper_alternative_id);
+  const curated = curatedSvc && quote(curatedSvc);
+  if (curated) return curated;
+  let best: { id: string; monthlyUsd: number } | undefined;
+  for (const s of ds.services) {
+    if (s.category !== svc.category || s.id === svc.id || s.static_only) continue;
+    const q = quote(s);
+    if (q && (!best || q.monthlyUsd < best.monthlyUsd)) best = q;
+  }
+  return best;
 }
 
 export function simulateStack(ds: Dataset, inp: StackInput, creditOffsetUsd = 1000, expiryMonths = 12): SimulationOutput {
@@ -195,16 +266,11 @@ export function simulateStack(ds: Dataset, inp: StackInput, creditOffsetUsd = 10
       continue;
     }
     const svc = findSvc(l.service_id);
-    if (svc?.cheaper_alternative_id) {
-      const altSvc = findSvc(svc.cheaper_alternative_id);
-      if (altSvc) {
-        const altEst = estimateService(altSvc, inp);
-        if (altEst.monthly_usd + 0.01 < l.monthly_usd) {
-          const save = round2(l.monthly_usd - altEst.monthly_usd);
-          altTotal = round2(altTotal - save);
-          swaps.push({ category: l.category, from_id: l.service_id, to_id: altSvc.id, savings_usd: save });
-        }
-      }
+    const alt = svc && cheaperService(ds, svc, l.monthly_usd, inp);
+    if (alt) {
+      const save = round2(l.monthly_usd - alt.monthlyUsd);
+      altTotal = round2(altTotal - save);
+      swaps.push({ category: l.category, from_id: l.service_id, to_id: alt.id, savings_usd: save });
     }
   }
   let rem = Math.max(0, creditOffsetUsd);

@@ -27,7 +27,7 @@ fn tier_fits(t: &Tier, inp: &StackInput, cat: &str, peak_day: u64) -> bool {
     if cat == "database" && t.max_db_gb > 0.0 && inp.db_gb > t.max_db_gb && t.db_overage_per_gb_usd == 0.0 {
         return false;
     }
-    if cat == "hosting" && t.overage_egress_per_gb_usd == 0.0 && t.included_egress_gb > 0.0 && inp.egress_gb > t.included_egress_gb {
+    if matches!(cat, "hosting" | "database") && t.overage_egress_per_gb_usd == 0.0 && t.included_egress_gb > 0.0 && inp.egress_gb > t.included_egress_gb {
         return false;
     }
     if cat == "email" {
@@ -41,14 +41,14 @@ fn tier_fits(t: &Tier, inp: &StackInput, cat: &str, peak_day: u64) -> bool {
     true
 }
 
-pub fn estimate_service(svc: &Service, inp: &StackInput) -> LayerEstimate {
-    let peak_day = peak_daily_emails(inp.emails_per_month);
-    let tier = svc
-        .tiers
-        .iter()
-        .find(|t| tier_fits(t, inp, &svc.category, peak_day))
-        .unwrap_or_else(|| svc.tiers.last().expect("validated non-empty tiers"));
+struct TierCost {
+    total: f64,
+    parts: Vec<String>,
+    egress_over: f64,
+    mau_over: u64,
+}
 
+fn price_tier(tier: &Tier, inp: &StackInput, cat: &str) -> TierCost {
     let mut total = tier.base_usd;
     let mut parts = vec![format!("{} ${:.2}", tier.name, tier.base_usd)];
     let seats_over = inp.seats.saturating_sub(tier.included_seats);
@@ -63,7 +63,7 @@ pub fn estimate_service(svc: &Service, inp: &StackInput) -> LayerEstimate {
         total += add;
         parts.push(format!("{:.1} GB egress x ${:.3} = ${:.2}", egress_over, tier.overage_egress_per_gb_usd, add));
     }
-    let db_over = if svc.category == "database" && tier.max_db_gb > 0.0 { (inp.db_gb - tier.max_db_gb).max(0.0) } else { 0.0 };
+    let db_over = if cat == "database" && tier.max_db_gb > 0.0 { (inp.db_gb - tier.max_db_gb).max(0.0) } else { 0.0 };
     if db_over > 0.0 && tier.db_overage_per_gb_usd > 0.0 {
         let add = db_over * tier.db_overage_per_gb_usd;
         total += add;
@@ -75,18 +75,53 @@ pub fn estimate_service(svc: &Service, inp: &StackInput) -> LayerEstimate {
         total += add;
         parts.push(format!("{} extra MAU x ${:.5} = ${:.2}", mau_over, tier.mau_overage_usd, add));
     }
-    let emails_over = if svc.category == "email" { inp.emails_per_month.saturating_sub(tier.included_emails_per_month) } else { 0 };
+    let emails_over = if cat == "email" { inp.emails_per_month.saturating_sub(tier.included_emails_per_month) } else { 0 };
     if emails_over > 0 && tier.overage_email_per_1k_usd > 0.0 {
         let add = (emails_over as f64 / 1000.0) * tier.overage_email_per_1k_usd;
         total += add;
         parts.push(format!("{:.1}K emails x ${:.2} = ${:.2}", emails_over as f64 / 1000.0, tier.overage_email_per_1k_usd, add));
     }
+    TierCost { total, parts, egress_over, mau_over }
+}
+
+/// Requirements no tier of this service can meet, for the "no plan fits" warning.
+fn unmet_requirements(svc: &Service, inp: &StackInput) -> String {
+    let mut unmet = Vec::new();
+    if inp.commercial && !svc.tiers.iter().any(|t| t.commercial_allowed) {
+        unmet.push("commercial use");
+    }
+    if inp.need_soc2 && !svc.tiers.iter().any(|t| t.soc2_included) {
+        unmet.push("SOC2");
+    }
+    if unmet.is_empty() {
+        unmet.push("this usage level");
+    }
+    unmet.join(" and ")
+}
+
+/// Prices the cheapest tier that meets every requirement. If none does, prices the
+/// top tier for reference and marks the estimate `fits: false`.
+pub fn estimate_service(svc: &Service, inp: &StackInput) -> LayerEstimate {
+    let peak_day = peak_daily_emails(inp.emails_per_month);
+    let mut best: Option<(&Tier, TierCost)> = None;
+    for t in svc.tiers.iter().filter(|t| tier_fits(t, inp, &svc.category, peak_day)) {
+        let cost = price_tier(t, inp, &svc.category);
+        if best.as_ref().is_none_or(|(_, b)| cost.total < b.total) {
+            best = Some((t, cost));
+        }
+    }
+    let fits = best.is_some();
+    let (tier, cost) = best.unwrap_or_else(|| {
+        let top = svc.tiers.last().expect("validated non-empty tiers");
+        (top, price_tier(top, inp, &svc.category))
+    });
+    let TierCost { total, parts, egress_over, mau_over } = cost;
     let first = &svc.tiers[0];
-    let cliffs = svc.cliffs.iter().filter(|c| match c.trigger.as_str() {
+    let mut cliffs: Vec<TriggeredCliff> = svc.cliffs.iter().filter(|c| match c.trigger.as_str() {
         "commercial_disallowed" => inp.commercial && !first.commercial_allowed,
         "extra_seats" => inp.seats > first.included_seats && tier.id != first.id,
         "egress_overage" => egress_over > 0.0 && tier.overage_egress_per_gb_usd > 0.0,
-        "paid_tier_jump" => tier.id != first.id && tier.base_usd > first.base_usd,
+        "paid_tier_jump" => fits && tier.id != first.id && tier.base_usd > first.base_usd,
         "soc2_required" => inp.need_soc2 && !first.soc2_included,
         "always_on_floor" => tier.base_usd > 0.0,
         "mau_overage" => mau_over > 0 && tier.mau_overage_usd > 0.0,
@@ -99,12 +134,22 @@ pub fn estimate_service(svc: &Service, inp: &StackInput) -> LayerEstimate {
         detail: c.detail.clone(),
         official_url: svc.official_url.clone(),
     }).collect();
+    if !fits {
+        cliffs.insert(0, TriggeredCliff {
+            service_id: svc.id.clone(),
+            severity: "critical".into(),
+            headline: format!("No tracked {} plan covers {}", svc.name, unmet_requirements(svc, inp)),
+            detail: format!("The amount shown is the {} list price for reference only, not a plan that meets your requirements.", tier.name),
+            official_url: svc.official_url.clone(),
+        });
+    }
 
     LayerEstimate {
         category: svc.category.clone(),
         service_id: svc.id.clone(),
         service_name: svc.name.clone(),
         selected_tier: tier.name.clone(),
+        fits,
         monthly_usd: round2(total),
         formula: format!("{} => ${:.2}/mo", parts.join(" + "), round2(total)),
         caveat: tier.caveat.clone(),
@@ -139,6 +184,7 @@ pub fn estimate_llm(model: &LlmModel, inp: &StackInput) -> LayerEstimate {
         service_id: model.id.clone(),
         service_name: model.name.clone(),
         selected_tier: if is_long { "Long Context".into() } else { "Standard API".into() },
+        fits: true,
         monthly_usd: round2(cost),
         formula: format!("{:.2}M in ({:.0}% cached @ ${:.3}, uncached @ ${:.2}) + {:.2}M out @ ${:.2} => ${:.2}/mo", in_m, cache_frac * 100.0, model.cached_input_per_1m_usd, in_rate, out_m, out_rate, round2(cost)),
         caveat: "Modeled as 30 days x daily requests; retries not added.".into(),
@@ -147,6 +193,31 @@ pub fn estimate_llm(model: &LlmModel, inp: &StackInput) -> LayerEstimate {
         official_url: model.official_url.clone(),
         cliffs,
     }
+}
+
+/// The curated alternative wins when it meets the requirements and costs less. Otherwise
+/// falls back to the cheapest service in the category that does, so "no swap" really
+/// means nothing tracked is cheaper. Static-only hosts cannot replace a server runtime.
+fn cheaper_service(ds: &Dataset, svc: &Service, current_usd: f64, inp: &StackInput) -> Option<(String, f64)> {
+    let quote = |s: &Service| {
+        let est = estimate_service(s, inp);
+        (est.fits && est.monthly_usd + 0.01 < current_usd).then_some((s.id.clone(), est.monthly_usd))
+    };
+    let curated = svc.cheaper_alternative_id.as_ref()
+        .and_then(|id| ds.services.iter().find(|s| s.id == *id))
+        .and_then(&quote);
+    if curated.is_some() {
+        return curated;
+    }
+    let mut best: Option<(String, f64)> = None;
+    for s in ds.services.iter().filter(|s| s.category == svc.category && s.id != svc.id && !s.static_only) {
+        if let Some(q) = quote(s) {
+            if best.as_ref().is_none_or(|b| q.1 < b.1) {
+                best = Some(q);
+            }
+        }
+    }
+    best
 }
 
 pub fn simulate_stack(ds: &Dataset, inp: &StackInput, credit_offset_usd: f64, expiry_months: u32) -> Result<SimulationOutput, String> {
@@ -203,15 +274,10 @@ pub fn simulate_stack(ds: &Dataset, inp: &StackInput, credit_offset_usd: f64, ex
             continue;
         }
         if let Ok(svc) = find_svc(&l.service_id) {
-            if let Some(alt_id) = &svc.cheaper_alternative_id {
-                if let Ok(alt_svc) = find_svc(alt_id) {
-                    let alt_est = estimate_service(alt_svc, inp);
-                    if alt_est.monthly_usd + 0.01 < l.monthly_usd {
-                        let save = round2(l.monthly_usd - alt_est.monthly_usd);
-                        alt_total = round2(alt_total - save);
-                        swaps.push(SwapPair { category: l.category.clone(), from_id: l.service_id.clone(), to_id: alt_svc.id.clone(), savings_usd: save });
-                    }
-                }
+            if let Some((alt_id, alt_usd)) = cheaper_service(ds, svc, l.monthly_usd, inp) {
+                let save = round2(l.monthly_usd - alt_usd);
+                alt_total = round2(alt_total - save);
+                swaps.push(SwapPair { category: l.category.clone(), from_id: l.service_id.clone(), to_id: alt_id, savings_usd: save });
             }
         }
     }

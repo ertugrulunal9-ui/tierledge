@@ -2,9 +2,9 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import rawBundle from '../../data/bundle.json';
 import { buildScenarioInputs, COMPARISONS, type ComparisonDef } from '../../lib/comparisons';
-import { estimateService } from '../../lib/pricing';
+import { estimateService, priceLabel } from '../../lib/pricing';
 import { buildBreadcrumbSchema, buildFaqSchema, buildTechArticleSchema } from '../../lib/seo';
-import type { Dataset } from '../../lib/types';
+import type { Dataset, LayerEstimate } from '../../lib/types';
 import { buildStackUrl } from '../../lib/urlState';
 
 export async function getStaticPaths() {
@@ -28,20 +28,26 @@ const solo = rows[1];
 const team = rows[2];
 const scale = rows[3];
 const cheaperAtTeam = team.diff > 0 ? right : team.diff < 0 ? left : undefined;
+const onlyFitAtTeam = team.l.fits === team.r.fits ? undefined : team.l.fits ? { svc: left, est: team.l, other: right } : { svc: right, est: team.r, other: left };
+const costSentence = (name: string, est: LayerEstimate) => (est.fits
+  ? `${name} costs ${priceLabel(est)} (${est.selected_tier})`
+  : `${name} has no tracked plan that fits`);
 const latest = left.last_verified >= right.last_verified ? left.last_verified : right.last_verified;
 
-const answerSummary = cheaperAtTeam
-  ? `At Growing Team scale (3 seats, 25K MAU, commercial), ${cheaperAtTeam.name} is cheaper at $${Math.min(team.l.monthly_usd, team.r.monthly_usd).toFixed(2)}/mo versus $${Math.max(team.l.monthly_usd, team.r.monthly_usd).toFixed(2)}/mo—saving $${Math.abs(team.diff).toFixed(2)}/mo ($${(Math.abs(team.diff) * 12).toFixed(0)}/yr). ${cmp.angle}`
-  : `At Growing Team scale (3 seats, 25K MAU), ${left.name} and ${right.name} tie at $${team.l.monthly_usd.toFixed(2)}/mo, though their cliff triggers differ significantly. ${cmp.angle}`;
+const answerSummary = onlyFitAtTeam
+  ? `At Growing Team scale (3 seats, 25K MAU, commercial), ${onlyFitAtTeam.svc.name} costs ${priceLabel(onlyFitAtTeam.est)}, while ${onlyFitAtTeam.other.name} has no tracked plan that fits. ${cmp.angle}`
+  : cheaperAtTeam
+    ? `At Growing Team scale (3 seats, 25K MAU, commercial), ${cheaperAtTeam.name} is cheaper at $${Math.min(team.l.monthly_usd, team.r.monthly_usd).toFixed(2)}/mo versus $${Math.max(team.l.monthly_usd, team.r.monthly_usd).toFixed(2)}/mo—saving $${Math.abs(team.diff).toFixed(2)}/mo ($${(Math.abs(team.diff) * 12).toFixed(0)}/yr). ${cmp.angle}`
+    : `At Growing Team scale (3 seats, 25K MAU), ${left.name} and ${right.name} tie at $${team.l.monthly_usd.toFixed(2)}/mo, though their cliff triggers differ significantly. ${cmp.angle}`;
 
 const faqs = [
   {
     q: `Which is cheaper for a commercial solo launch: ${left.name} or ${right.name}?`,
-    a: `${left.name} costs $${solo.l.monthly_usd.toFixed(2)}/mo (${solo.l.selected_tier}) and ${right.name} costs $${solo.r.monthly_usd.toFixed(2)}/mo (${solo.r.selected_tier}) under our Commercial Solo Launch scenario (5K MAU, 1 seat, 30 GB egress, 1.5 GB DB, 2K emails/mo).`,
+    a: `${costSentence(left.name, solo.l)} and ${costSentence(right.name, solo.r)} under our Commercial Solo Launch scenario (5K MAU, 1 seat, 30 GB egress, 1.5 GB DB, 2K emails/mo).`,
   },
   {
     q: `What happens at 100K MAU with SOC2 compliance required?`,
-    a: `${left.name} reaches $${scale.l.monthly_usd.toFixed(2)}/mo (${scale.l.selected_tier}) while ${right.name} reaches $${scale.r.monthly_usd.toFixed(2)}/mo (${scale.r.selected_tier}). Check triggered cliffs below for non-linear jumps.`,
+    a: `${costSentence(left.name, scale.l)} while ${costSentence(right.name, scale.r)}. Check triggered cliffs below for non-linear jumps.`,
   },
   {
     q: `Where do these comparison numbers come from?`,
@@ -104,10 +110,10 @@ const jsonLd = [
           {rows.map((r) => (
             <tr>
               <td><strong>{r.label}</strong></td>
-              <td class="mono">${r.l.monthly_usd.toFixed(2)}/mo <div class="field-note">{r.l.selected_tier}</div></td>
-              <td class="mono">${r.r.monthly_usd.toFixed(2)}/mo <div class="field-note">{r.r.selected_tier}</div></td>
+              <td class="mono">{priceLabel(r.l)} {r.l.fits && <div class="field-note">{r.l.selected_tier}</div>}</td>
+              <td class="mono">{priceLabel(r.r)} {r.r.fits && <div class="field-note">{r.r.selected_tier}</div>}</td>
               <td class="num mono">
-                {r.diff === 0 ? 'Tie' : r.diff > 0 ? `${right.id} saves $${r.diff.toFixed(2)}` : `${left.id} saves $${Math.abs(r.diff).toFixed(2)}`}
+                {!(r.l.fits && r.r.fits) ? 'Not comparable' : r.diff === 0 ? 'Tie' : r.diff > 0 ? `${right.id} saves $${r.diff.toFixed(2)}` : `${left.id} saves $${Math.abs(r.diff).toFixed(2)}`}
               </td>
             </tr>
           ))}

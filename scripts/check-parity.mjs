@@ -50,17 +50,44 @@ const cases = [
     credit: 0,
     months: 12,
   },
+  {
+    label: 'fit:hetzner-soc2-no-plan',
+    inp: {
+      hosting_id: 'hetzner', database_id: 'neon', auth_id: 'supabase-auth', email_id: 'postmark',
+      llm_model_id: 'none', mau: 150000, seats: 2, db_gb: 2.0, egress_gb: 60,
+      emails_per_month: 49000, ai_requests_per_day: 0, avg_input_tokens: 2000, avg_output_tokens: 500,
+      cache_hit_pct: 0, commercial: true, need_soc2: true,
+    },
+    credit: 0,
+    months: 12,
+  },
+  {
+    label: 'swap:railway-supabase-150k',
+    inp: {
+      hosting_id: 'railway', database_id: 'supabase', auth_id: 'supabase-auth', email_id: 'resend',
+      llm_model_id: 'none', mau: 150000, seats: 2, db_gb: 0.4, egress_gb: 6,
+      emails_per_month: 500, ai_requests_per_day: 0, avg_input_tokens: 2000, avg_output_tokens: 500,
+      cache_hit_pct: 0, commercial: true, need_soc2: false,
+    },
+    credit: 0,
+    months: 12,
+  },
 ];
 
 let failed = 0;
+const layerKey = (o) => o.layers.map((l) => `${l.service_id}:${l.selected_tier}:${l.fits}:${l.monthly_usd}`).join('|');
+const swapKey = (o) => o.cheaper_alternative.swaps.map((s) => `${s.from_id}>${s.to_id}:${s.savings_usd}`).join('|');
 for (const c of cases) {
+  const failedBefore = failed;
   const rust = runRust(['simulate', '--data', 'data', '--input', JSON.stringify(c.inp), '--credit-usd', String(c.credit), '--credit-months', String(c.months)]);
   const ts = simulateStack(bundle, c.inp, c.credit, c.months);
   const checks = [
     ['total_monthly_usd', rust.total_monthly_usd, ts.total_monthly_usd],
     ['total_annual_usd', rust.total_annual_usd, ts.total_annual_usd],
     ['alt_monthly_usd', rust.cheaper_alternative.alt_monthly_usd, ts.cheaper_alternative.alt_monthly_usd],
-    ['cliffs.length', rust.cliffs.length, ts.cliffs.length],
+    ['layers', layerKey(rust), layerKey(ts)],
+    ['swaps', swapKey(rust), swapKey(ts)],
+    ['cliffs', rust.cliffs.map((x) => x.headline).join('|'), ts.cliffs.map((x) => x.headline).join('|')],
     ['expiry_m13', rust.expiry_cliff_24m[12].billed_usd, ts.expiry_cliff_24m[12].billed_usd],
   ];
   for (let i = 0; i < rust.scaling_curve.length; i++) {
@@ -72,7 +99,7 @@ for (const c of cases) {
       failed++;
     }
   }
-  console.log(`PARITY OK: ${c.label} ($${rust.total_monthly_usd}/mo, ${rust.cliffs.length} cliffs)`);
+  if (failed === failedBefore) console.log(`PARITY OK: ${c.label} ($${rust.total_monthly_usd}/mo, ${rust.cliffs.length} cliffs)`);
 }
 
 const profiles = [

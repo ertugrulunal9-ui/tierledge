@@ -44,6 +44,9 @@ pub struct Service {
     pub rss_url: Option<String>,
     pub last_verified: String,
     pub cheaper_alternative_id: Option<String>,
+    /// Serves static files only, so it is never suggested in place of a server runtime.
+    #[serde(default)]
+    pub static_only: bool,
     pub field_note: String,
     pub tiers: Vec<Tier>,
     pub cliffs: Vec<CliffDef>,
@@ -170,6 +173,8 @@ pub struct LayerEstimate {
     pub service_id: String,
     pub service_name: String,
     pub selected_tier: String,
+    /// False when no tier meets the requirements; the price is then for reference only.
+    pub fits: bool,
     pub monthly_usd: f64,
     pub formula: String,
     pub caveat: String,

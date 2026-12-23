@@ -2,7 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import rawBundle from '../../data/bundle.json';
 import { buildScenarioInputs, COMPARISONS } from '../../lib/comparisons';
-import { estimateService } from '../../lib/pricing';
+import { estimateService, priceLabel } from '../../lib/pricing';
 import { buildBreadcrumbSchema, buildFaqSchema, buildTechArticleSchema } from '../../lib/seo';
 import { reportIssueUrl } from '../../lib/siteConfig';
 import type { Dataset, Service } from '../../lib/types';
@@ -146,9 +146,9 @@ const issueUrl = reportIssueUrl(`Outdated price: ${svc.id}`, `Source: ${svc.offi
           {scenarios.map((sc) => (
             <tr>
               <td><strong>{sc.label}</strong></td>
-              <td>{sc.est.selected_tier}</td>
-              <td class="num mono">${sc.est.monthly_usd.toFixed(2)}</td>
-              <td class="mono" style="font-size:11.5px;">{sc.est.formula}</td>
+              <td>{sc.est.fits ? sc.est.selected_tier : '—'}</td>
+              <td class="num mono">{sc.est.fits ? `$${sc.est.monthly_usd.toFixed(2)}` : priceLabel(sc.est)}</td>
+              <td class="mono" style="font-size:11.5px;">{sc.est.fits ? sc.est.formula : sc.est.cliffs[0].headline}</td>
             </tr>
           ))}
         </tbody>

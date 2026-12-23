@@ -140,6 +140,96 @@ fn full_simulation_swaps_and_expiry_curve() {
     assert_eq!(out.expiry_cliff_24m[12].billed_usd, 85.0);
 }
 
+fn service<'a>(d: &'a tierledge_engine::schema::Dataset, id: &str) -> &'a tierledge_engine::schema::Service {
+    d.services.iter().find(|s| s.id == id).unwrap()
+}
+
+#[test]
+fn supabase_pro_does_not_jump_to_team_past_100k_mau() {
+    let d = ds();
+    let mut inp = base_input();
+    inp.database_id = "supabase".into();
+    inp.auth_id = "supabase-auth".into();
+    inp.db_gb = 2.0;
+    inp.mau = 150_000;
+    let db = estimate_service(service(&d, "supabase"), &inp);
+    assert_eq!((db.selected_tier.as_str(), db.monthly_usd), ("Pro", 25.0));
+    // MAU overage is an auth charge: billed once, in the auth layer. 50K x $0.00325
+    let auth = estimate_service(service(&d, "supabase-auth"), &inp);
+    assert_eq!(auth.monthly_usd, 162.5);
+}
+
+#[test]
+fn no_tier_allows_less_usage_than_its_own_overage_covers() {
+    for s in &ds().services {
+        for t in s.tiers.iter().filter(|t| t.mau_overage_after > 0 && t.max_mau > 0) {
+            assert!(t.max_mau > t.mau_overage_after, "{} {}: MAU overage can never apply", s.id, t.name);
+        }
+    }
+}
+
+#[test]
+fn unmet_requirements_are_flagged_and_never_suggested_as_a_swap() {
+    let d = ds();
+    let mut inp = base_input();
+    inp.need_soc2 = true;
+    inp.seats = 2;
+    let est = estimate_service(service(&d, "hetzner"), &inp);
+    assert!(!est.fits);
+    assert_eq!(est.cliffs[0].severity, "critical");
+    assert!(est.cliffs[0].headline.contains("SOC2"));
+    assert!(!est.cliffs.iter().any(|c| c.headline.contains("CX33")), "tier step-up is not the reason");
+
+    // Railway's curated alternative is Hetzner, which has no SOC2 plan.
+    inp.hosting_id = "railway".into();
+    let out = simulate_stack(&d, &inp, 0.0, 12).unwrap();
+    let swap = out.cheaper_alternative.swaps.iter().find(|s| s.category == "hosting").unwrap();
+    assert_eq!(swap.to_id, "cloudflare");
+}
+
+#[test]
+fn swap_falls_back_to_cheapest_in_category() {
+    let d = ds();
+    let mut inp = base_input();
+    inp.database_id = "neon".into(); // no curated alternative
+    inp.db_gb = 2.0;
+    let out = simulate_stack(&d, &inp, 0.0, 12).unwrap();
+    let swap = out.cheaper_alternative.swaps.iter().find(|s| s.category == "database").unwrap();
+    assert_eq!((swap.to_id.as_str(), swap.savings_usd), ("turso", 16.0));
+
+    // A static host is cheaper than Workers Paid here but cannot run a server.
+    inp.commercial = false;
+    inp.mau = 60_000;
+    let out = simulate_stack(&d, &inp, 0.0, 12).unwrap();
+    assert!(!out.cheaper_alternative.swaps.iter().any(|s| s.to_id == "github-pages"));
+}
+
+#[test]
+fn picks_cheapest_fitting_tier_not_first() {
+    let d = ds();
+    let mut inp = base_input();
+    inp.emails_per_month = 49_000;
+    let postmark = estimate_service(service(&d, "postmark"), &inp);
+    assert_eq!((postmark.selected_tier.as_str(), postmark.monthly_usd), ("Basic 50K", 55.0));
+
+    inp.egress_gb = 200.0;
+    let netlify = estimate_service(service(&d, "netlify"), &inp);
+    assert_eq!((netlify.selected_tier.as_str(), netlify.monthly_usd), ("Pro (3K Credits)", 26.65));
+}
+
+#[test]
+fn database_free_tier_egress_cap_is_enforced() {
+    let d = ds();
+    let mut inp = base_input();
+    inp.egress_gb = 5.0;
+    assert_eq!(estimate_service(service(&d, "supabase"), &inp).monthly_usd, 0.0);
+    inp.egress_gb = 6.0;
+    assert_eq!(estimate_service(service(&d, "supabase"), &inp).monthly_usd, 25.0);
+    // Turso does not meter egress.
+    inp.egress_gb = 5_000.0;
+    assert_eq!(estimate_service(service(&d, "turso"), &inp).monthly_usd, 0.0);
+}
+
 #[test]
 fn credits_filter_no_company_vs_bootstrapped_vs_vc() {
     let d = ds();
