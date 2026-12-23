@@ -152,6 +152,11 @@ export function estimateService(svc: Service, inp: StackInput): LayerEstimate {
   };
 }
 
+/** Last day (YYYY-MM-DD) the current price applies when a new one starts on `effectiveDate`. */
+export function lastDayBefore(effectiveDate: string): string {
+  return new Date(Date.parse(effectiveDate) - 86_400_000).toISOString().slice(0, 10);
+}
+
 /** Switches models to vendor-announced prices that are in effect on `today` (YYYY-MM-DD, UTC). */
 export function applyScheduledPrices(ds: Dataset, today: string): Dataset {
   return {
