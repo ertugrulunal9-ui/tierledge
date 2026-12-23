@@ -1,0 +1,89 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import bundle from '../data/bundle.json';
+import { buildBreadcrumbSchema, buildDatasetSchema } from '../lib/seo';
+
+const totalRecords = bundle.services.length + bundle.models.length + bundle.credits.length;
+const latest = bundle.changelog[0]?.date ?? '2026-12-20';
+const jsonLd = [
+  buildDatasetSchema(totalRecords, latest),
+  buildBreadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'Startup Credits', path: '/credits/' },
+  ]),
+];
+---
+<BaseLayout
+  title="TierLedge — Startup Credit Eligibility Engine"
+  description={`Filter ${bundle.credits.length} startup cloud, database, and AI credit programs by real company and funding requirements. Zero paywalls, realistic amounts.`}
+  active="credits"
+  canonicalPath="/credits/"
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a> / Startup Credits
+  </nav>
+  <h1>Startup Credit Eligibility Engine</h1>
+  <p class="subtitle">
+    No paid membership walls and no inflated "$500K!" marketing totals. Select your actual company and funding state
+    to see which official programs you can realistically claim right now—and which ones are paused or gated.
+  </p>
+
+  <div class="panel filter-bar" aria-label="Eligibility filters">
+    <div class="control-group" style="margin:0;">
+      <label for="flt-company">Company Status</label>
+      <select id="flt-company">
+        <option value="none">No registered company yet</option>
+        <option value="any_registered" selected>Registered company (any country)</option>
+        <option value="us_or_eu">US LLC / C-Corp or EU entity</option>
+      </select>
+    </div>
+    <div class="control-group" style="margin:0;">
+      <label for="flt-funding">Funding Stage</label>
+      <select id="flt-funding">
+        <option value="bootstrapped" selected>Bootstrapped (self-funded)</option>
+        <option value="accelerator_or_vc">Accelerator / Partner Org ID</option>
+        <option value="vc_funded">Institutional VC funded</option>
+      </select>
+    </div>
+    <div class="control-group" style="margin:0;">
+      <label for="flt-category">Category</label>
+      <select id="flt-category">
+        <option value="all" selected>All categories ({bundle.credits.length})</option>
+        <option value="cloud">Cloud infrastructure</option>
+        <option value="infra">Database &amp; backend</option>
+        <option value="ai">AI &amp; model APIs</option>
+        <option value="tools">Dev &amp; analytics tools</option>
+      </select>
+    </div>
+    <div class="control-group" style="margin:0;display:flex;align-items:flex-end;">
+      <label style="display:inline-flex;align-items:center;gap:6px;margin:0;padding-bottom:7px;cursor:pointer;">
+        <input id="flt-student" type="checkbox" /> Student / OSS maintainer
+      </label>
+    </div>
+  </div>
+
+  <div class="kpi-strip">
+    <div class="kpi">
+      <div class="kpi-label">Eligible Programs</div>
+      <div id="sum-eligible" class="kpi-value">0 / {bundle.credits.length}</div>
+      <div class="kpi-sub">Paused/waitlist excluded from count</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Marketing Headline Sum</div>
+      <div id="sum-headline" class="kpi-value">$0</div>
+      <div class="kpi-sub">What paid perk directories advertise</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Realistic Sum For Your Profile</div>
+      <div id="sum-realistic" class="kpi-value ok">$0</div>
+      <div class="kpi-sub">Direct official self-serve estimate</div>
+    </div>
+  </div>
+
+  <div id="credits-grid" class="credit-grid"></div>
+
+  <script>
+    import '../scripts/creditsPage';
+  </script>
+</BaseLayout>

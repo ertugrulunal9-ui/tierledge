@@ -1,0 +1,124 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import rawBundle from '../../data/bundle.json';
+import { buildBreadcrumbSchema, buildDatasetSchema } from '../../lib/seo';
+import type { Dataset } from '../../lib/types';
+
+const ds = rawBundle as Dataset;
+const categories = [
+  { key: 'hosting', label: 'Hosting & Compute' },
+  { key: 'database', label: 'Databases' },
+  { key: 'auth', label: 'Authentication' },
+  { key: 'email', label: 'Transactional Email' },
+];
+const totalRecords = ds.services.length + ds.models.length + ds.credits.length;
+const latest = ds.changelog[0]?.date ?? '2026-12-20';
+const jsonLd = [
+  buildDatasetSchema(totalRecords, latest),
+  buildBreadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'Services & LLM Rates', path: '/services/' },
+  ]),
+];
+---
+<BaseLayout
+  title="Cloud, Database, Auth, Email & LLM Pricing Cliffs | TierLedge"
+  description={`Browse verified December 2026 pricing tiers, commercial restrictions, and hidden jump cliffs across ${ds.services.length} services and ${ds.models.length} LLM API models.`}
+  active="services"
+  canonicalPath="/services/"
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a> / Services
+  </nav>
+  <h1>Services &amp; LLM Rate Directory</h1>
+  <p class="subtitle">
+    Direct pricing datasheets generated from our Rust-validated dataset. Each service page lists every tier cap, commercial rule, documented cliff, and pre-computed cost scenarios.
+  </p>
+
+  <div class="answer-box">
+    <strong>Quick summary ({latest}):</strong> TierLedge tracks <strong>{ds.services.length} developer infrastructure services</strong> across hosting, databases, auth, and transactional email, plus <strong>{ds.models.length} LLM API models</strong> with prompt-caching and long-context cliff tracking.
+  </div>
+
+  {categories.map((cat) => {
+    const items = ds.services.filter((s) => s.category === cat.key);
+    return (
+      <div class="panel">
+        <h2>{cat.label} ({items.length})</h2>
+        <div class="table-scroll">
+          <table class="ledger">
+            <thead>
+              <tr>
+                <th>Service</th>
+                <th>Entry Tier</th>
+                <th class="num">Next Paid Base</th>
+                <th>Primary Cliff</th>
+                <th class="num">Verified</th>
+              </tr>
+            </thead>
+            <tbody>
+              {items.map((s) => {
+                const first = s.tiers[0];
+                const nextPaid = s.tiers.find((t) => t.base_usd > 0);
+                const topCliff = s.cliffs[0]?.headline ?? 'No cliff flagged';
+                return (
+                  <tr>
+                    <td>
+                      <a href={`/services/${s.id}/`}><strong>{s.name}</strong></a>
+                      {!first.commercial_allowed && <span class="badge badge-cliff" style="margin-left:6px;">No commercial free</span>}
+                    </td>
+                    <td>{first.name} (${first.base_usd}/mo)</td>
+                    <td class="num mono">{nextPaid ? `$${nextPaid.base_usd}/mo` : 'Usage / OSS'}</td>
+                    <td style="font-size:12px;">{topCliff}</td>
+                    <td class="num mono">{s.last_verified}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    );
+  })}
+
+  <div class="panel" id="llm-models">
+    <h2>LLM API Pricing Table ({ds.models.length} Models)</h2>
+    <p class="field-note" style="margin:0 0 10px;">
+      Rates listed per 1M tokens (USD). Long-context thresholds trigger automatic critical cliff warnings in the live simulator.
+    </p>
+    <div class="table-scroll">
+      <table class="ledger">
+        <thead>
+          <tr>
+            <th>Provider &amp; Model</th>
+            <th class="num">Input / 1M</th>
+            <th class="num">Cached / 1M</th>
+            <th class="num">Output / 1M</th>
+            <th>Cliff / Cheaper Swap</th>
+            <th class="num">Verified</th>
+          </tr>
+        </thead>
+        <tbody>
+          {ds.models.map((m) => (
+            <tr>
+              <td>
+                <a href={m.official_url} target="_blank" rel="noopener noreferrer"><strong>{m.provider} · {m.name}</strong></a>
+                <div class="field-note">{m.field_note}</div>
+              </td>
+              <td class="num mono">${m.input_per_1m_usd.toFixed(2)}</td>
+              <td class="num mono">${m.cached_input_per_1m_usd.toFixed(3)}</td>
+              <td class="num mono">${m.output_per_1m_usd.toFixed(2)}</td>
+              <td style="font-size:12px;">
+                {m.long_context_threshold_tokens
+                  ? <span class="badge badge-cliff">&gt;{m.long_context_threshold_tokens / 1000}K cliff</span>
+                  : <span class="badge badge-ok">Flat rate</span>}
+                {m.cheaper_alternative_id && <div class="field-note mono">alt: {m.cheaper_alternative_id.split('/')[1]}</div>}
+              </td>
+              <td class="num mono">{m.last_verified}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</BaseLayout>

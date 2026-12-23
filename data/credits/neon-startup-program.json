@@ -1,0 +1,27 @@
+{
+  "id": "neon-startup-program",
+  "name": "Neon Startup Program",
+  "provider": "Neon",
+  "category": "infra",
+  "status": "open",
+  "headline_value_usd": 100000,
+  "realistic_solo_value_usd": 0,
+  "realistic_funded_value_usd": 10000,
+  "expiry_months": 12,
+  "company_requirement": "any_registered",
+  "funding_requirement": "accelerator_or_vc",
+  "student_or_oss_only": false,
+  "requires_custom_domain_email": true,
+  "requires_live_website": true,
+  "covers_service_ids": ["neon"],
+  "exclusions": [
+    "Large headline credits are partner/VC gated.",
+    "Expires 12 months after activation."
+  ],
+  "common_rejection_reasons": [
+    "Applying directly without an accelerator, VC, or incubator affiliation."
+  ],
+  "official_url": "https://neon.com/startups",
+  "last_verified": "2026-12-20",
+  "field_note": "Headline up to $100K sounds great, but without partner backing plan for the Free tier or ~$16/mo Launch usage billing."
+}

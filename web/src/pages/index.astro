@@ -1,0 +1,223 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import bundle from '../data/bundle.json';
+import { buildFaqSchema, buildWebAppSchema } from '../lib/seo';
+
+const byCat = (cat: string) => bundle.services.filter((s) => s.category === cat);
+const hosting = byCat('hosting');
+const dbs = byCat('database');
+const auth = byCat('auth');
+const email = byCat('email');
+
+const faqs = [
+  {
+    q: 'How does TierLedge calculate monthly SaaS and AI bills?',
+    a: 'Every rule is stored in validated JSON files and computed locally in your browser using the exact same pricing formulas tested in our Rust engine (tierledge-engine). Click "Show math" on any row to inspect the formula line by line.',
+  },
+  {
+    q: 'Why do free tiers suddenly jump to paid bills in the simulator?',
+    a: 'Many developer platforms enforce hard commercial, seat, daily email, or compliance triggers. Examples include Vercel Hobby banning commercial use, Netlify Free pausing sites at 300 credits (~15 GB), Resend Free capping at 100 emails/day, and Supabase requiring $599/mo Team for SOC2.',
+  },
+  {
+    q: 'Is TierLedge free to use without an account?',
+    a: 'Yes. TierLedge has zero paywalls, zero sign-up walls, zero tracking cookies, and zero pay-to-rank affiliate weighting. Shareable stack links encode parameters directly in the query string.',
+  },
+];
+const jsonLd = [buildWebAppSchema(), buildFaqSchema(faqs)];
+---
+<BaseLayout
+  title="TierLedge — Full-Stack Pricing Cliff Simulator"
+  description="Calculate real monthly SaaS and AI bills, catch hidden free-tier pricing cliffs, and compare verified startup credits without paywalls."
+  active="simulator"
+  canonicalPath="/"
+  jsonLd={jsonLd}
+>
+  <h1>Full-Stack Cost &amp; Pricing Cliff Simulator</h1>
+  <p class="subtitle">
+    Model hosting, database, auth, email, and LLM API spend with explicit jump triggers and open arithmetic.
+    Every number below runs locally in your browser from our verified Rust-validated dataset.
+  </p>
+
+  <div class="preset-row" aria-label="Starter presets">
+    {bundle.presets.map((p, idx) => (
+      <button type="button" class={idx === 0 ? 'preset-btn active' : 'preset-btn'} data-preset={p.id}>
+        {p.name}
+      </button>
+    ))}
+    <button type="button" id="btn-copy-url" class="btn">Copy shareable link</button>
+  </div>
+
+  <div class="sim-layout">
+    <aside class="panel" aria-label="Stack configuration">
+      <h2>Stack Selection</h2>
+      <div class="control-group">
+        <label for="sel-hosting">Hosting / Compute</label>
+        <select id="sel-hosting">{hosting.map((s) => <option value={s.id}>{s.name}</option>)}</select>
+      </div>
+      <div class="control-group">
+        <label for="sel-db">Database</label>
+        <select id="sel-db">{dbs.map((s) => <option value={s.id}>{s.name}</option>)}</select>
+      </div>
+      <div class="control-group">
+        <label for="sel-auth">Authentication</label>
+        <select id="sel-auth">{auth.map((s) => <option value={s.id}>{s.name}</option>)}</select>
+      </div>
+      <div class="control-group">
+        <label for="sel-email">Transactional Email</label>
+        <select id="sel-email">{email.map((s) => <option value={s.id}>{s.name}</option>)}</select>
+      </div>
+      <div class="control-group">
+        <label for="sel-llm">LLM API Model</label>
+        <select id="sel-llm">
+          <option value="none">None (non-AI app)</option>
+          {bundle.models.map((m) => <option value={m.id}>{m.provider} · {m.name}</option>)}
+        </select>
+      </div>
+
+      <h2 style="margin-top:16px;">Usage Profile</h2>
+      <div class="control-group">
+        <label for="rng-mau"><span>Monthly Active Users</span><span id="val-mau" class="mono">10,000</span></label>
+        <input id="rng-mau" type="range" min="100" max="150000" step="100" value="10000" />
+      </div>
+      <div class="control-group">
+        <label for="num-seats">Deploying Seats</label>
+        <input id="num-seats" type="number" min="1" max="20" value="2" />
+      </div>
+      <div class="control-group">
+        <label for="num-db-gb">Database Storage (GB)</label>
+        <input id="num-db-gb" type="number" min="0.1" max="200" step="0.1" value="2.0" />
+      </div>
+      <div class="control-group">
+        <label for="num-egress">Monthly Egress (GB)</label>
+        <input id="num-egress" type="number" min="1" max="5000" step="1" value="60" />
+      </div>
+      <div class="control-group">
+        <label for="num-emails">Emails / Month</label>
+        <input id="num-emails" type="number" min="0" max="500000" step="500" value="5000" />
+      </div>
+      <div class="control-group">
+        <label for="num-ai-req">AI Requests / Day</label>
+        <input id="num-ai-req" type="number" min="0" max="50000" step="50" value="1200" />
+      </div>
+      <div class="control-group">
+        <label for="num-in-tok">Avg Input Tokens / Req</label>
+        <input id="num-in-tok" type="number" min="100" max="200000" step="100" value="3500" />
+      </div>
+      <div class="control-group">
+        <label for="num-out-tok">Avg Output Tokens / Req</label>
+        <input id="num-out-tok" type="number" min="50" max="20000" step="50" value="700" />
+      </div>
+      <div class="control-group">
+        <label for="rng-cache"><span>Prompt Cache Hit Rate</span><span id="val-cache" class="mono">30%</span></label>
+        <input id="rng-cache" type="range" min="0" max="90" step="5" value="30" />
+      </div>
+      <div class="check-row">
+        <label><input id="chk-commercial" type="checkbox" checked /> Commercial app</label>
+        <label><input id="chk-soc2" type="checkbox" /> Need SOC2</label>
+      </div>
+    </aside>
+
+    <section aria-label="Cost breakdown and cliff alerts">
+      <div class="kpi-strip">
+        <div class="kpi">
+          <div class="kpi-label">Estimated Monthly Bill</div>
+          <div id="kpi-monthly" class="kpi-value">$0.00</div>
+          <div id="kpi-annual" class="kpi-sub mono">$0.00 / year</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Triggered Cliffs</div>
+          <div id="kpi-cliffs" class="kpi-value">0</div>
+          <div class="kpi-sub">Paid jumps, caps &amp; compliance walls</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Monthly Swap Savings</div>
+          <div id="kpi-savings" class="kpi-value">$0.00</div>
+          <div id="kpi-alt-sub" class="kpi-sub">Checking alternatives...</div>
+        </div>
+      </div>
+
+      <div class="table-scroll">
+        <table class="ledger">
+          <thead>
+            <tr>
+              <th>Service</th>
+              <th>Active Tier</th>
+              <th class="num">Monthly</th>
+              <th>Status</th>
+              <th class="num">Formula</th>
+            </tr>
+          </thead>
+          <tbody id="ledger-body"></tbody>
+        </table>
+      </div>
+
+      <div id="alt-container"></div>
+
+      <div class="panel" style="margin-top:16px;">
+        <h2>Active Pricing Cliff Warnings</h2>
+        <div id="cliff-container"></div>
+      </div>
+
+      <div class="charts-grid">
+        <div class="panel">
+          <h2>Scaling Curve (500 to 100K MAU)</h2>
+          <div id="chart-scaling"></div>
+        </div>
+        <div class="panel">
+          <div class="toolbar-inline">
+            <h2 style="margin:0;">24-Month Credit Expiry Cliff</h2>
+            <select id="sel-credit-offset" aria-label="Credit offset amount" style="font-size:12px;padding:3px 6px;border:1px solid var(--border-strong);border-radius:3px;">
+              <option value="0:12">No credit ($0)</option>
+              <option value="1000:24" selected>$1,000 · 24m (AWS Founders)</option>
+              <option value="2000:12">$2,000 · 12m (GCP Start)</option>
+              <option value="5000:12">$5,000 · 12m (Azure Basic)</option>
+              <option value="10000:12">$10,000 · 12m (Cloudflare)</option>
+            </select>
+          </div>
+          <div id="chart-expiry"></div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top:16px;">
+        <div class="toolbar-inline">
+          <h2 style="margin:0;">Credits Covering Selected Stack</h2>
+          <a href="/credits/" style="font-size:12px;">Open full eligibility filter</a>
+        </div>
+        <div id="matching-credits"></div>
+      </div>
+
+      <div class="panel" style="margin-top:16px;">
+        <div class="toolbar-inline">
+          <h2 style="margin:0;">Pricing &amp; Credit Change Alerts</h2>
+          <a href="/changelog.xml" style="font-size:12px;">RSS Feed (/changelog.xml)</a>
+        </div>
+        <p class="field-note" style="margin:0 0 10px;">
+          Our Rust watcher checks official pricing pages and changelogs daily. Subscribe with zero cookies via Netlify Forms, or follow <a href="/changelog.xml">RSS (/changelog.xml)</a> without sharing an email.
+        </p>
+        <form id="waitlist-form" name="price-alerts" method="POST" data-netlify="true" netlify-honeypot="bot-field" class="waitlist-form">
+          <input type="hidden" name="form-name" value="price-alerts" />
+          <p hidden><label>Do not fill: <input name="bot-field" /></label></p>
+          <input id="waitlist-email" name="email" type="email" placeholder="dev@yourdomain.com" required />
+          <button type="submit" class="btn btn-primary">Subscribe to alerts</button>
+        </form>
+        <div id="waitlist-status" class="field-note" style="margin-top:6px;"></div>
+      </div>
+
+      <div class="panel" style="margin-top:16px;">
+        <h2>Frequently Asked Questions</h2>
+        <div class="faq-list">
+          {faqs.map((f) => (
+            <div class="faq-item">
+              <h3>{f.q}</h3>
+              <p>{f.a}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    import '../scripts/simulator';
+  </script>
+</BaseLayout>

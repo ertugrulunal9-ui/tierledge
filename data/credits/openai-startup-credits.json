@@ -1,0 +1,28 @@
+{
+  "id": "openai-startup-credits",
+  "name": "OpenAI Startup Credits",
+  "provider": "OpenAI",
+  "category": "ai",
+  "status": "open",
+  "headline_value_usd": 2500,
+  "realistic_solo_value_usd": 0,
+  "realistic_funded_value_usd": 2500,
+  "expiry_months": 12,
+  "company_requirement": "any_registered",
+  "funding_requirement": "accelerator_or_vc",
+  "student_or_oss_only": false,
+  "requires_custom_domain_email": true,
+  "requires_live_website": true,
+  "covers_service_ids": ["openai/gpt-6.2-astra", "openai/gpt-6.2-sol", "openai/gpt-6-luna"],
+  "exclusions": [
+    "Credits are routed primarily through partner VCs, accelerators, and programs like Microsoft Founders Hub / Brex.",
+    "Valid only for OpenAI API usage; non-transferable."
+  ],
+  "common_rejection_reasons": [
+    "Cold application with no partner VC or accelerator referral.",
+    "Existing spent OpenAI API credit tier."
+  ],
+  "official_url": "https://openai.com/startups/",
+  "last_verified": "2026-12-20",
+  "field_note": "If you are bootstrapped, do not pay a perks site hoping for $2,500 OpenAI credits—apply to Microsoft Founders Hub directly instead."
+}

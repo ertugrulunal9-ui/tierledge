@@ -1,0 +1,55 @@
+# TierLedge
+
+Open-math full-stack cloud, LLM API, and startup credit ledger.
+Built with a hybrid **Rust (`engine` + `watcher`) + Astro (strict TypeScript + Vanilla CSS)** architecture.
+100% static output (`web/dist`) — **51 HTML pages**, zero database, zero paid APIs, zero monthly hosting fee.
+
+## Structure
+
+- `data/services/*.json` — 17 individual infrastructure pricing rule files (1 service = 1 file, incl. Netlify & GitHub Pages).
+- `data/credits/*.json` — 20 verified startup credit programs with headline vs. realistic solo/funded figures.
+- `data/models.json` — 12 curated Dec 2026 LLM API pricing definitions (incl. long-context cliffs & cheaper-tier swap links).
+- `data/presets.json` — 3 one-click starter stacks.
+- `data/changelog.json` — Human verification log.
+- `crates/engine/` — Strict `#[serde(deny_unknown_fields)]` schema validator, pure pricing/cliff/swap engine, credit evaluator, CLI, and golden tests.
+- `crates/watcher/` — Polite HTML digest watcher (persisted via GitHub Actions cache), RSS/Atom policy keyword scanner, dynamic UTC freshness checker.
+- `web/` — Static Astro site with Vanilla CSS editorial datasheet styling, programmatic SEO/GEO datasheets (`/services/[id]/`, `/credits/[id]/`, `/compare/[slug]/`), Schema.org JSON-LD, 1200×630 `og-card.png`, Netlify Forms alerts, and machine-readable endpoints (`/sitemap.xml`, `/changelog.xml`, `/llms.txt`, `/llms-full.txt`, `/data/tierledge-dataset.json`).
+- `scripts/check-parity.mjs` — Asserts penny-for-penny parity between the Rust engine and browser TypeScript mirror.
+- `netlify.toml` — Zero-cost Netlify static deployment & security headers config.
+- `docs/launch-playbook.md` — Practical `$0` deploy guide, SEO/GEO checklist, Netlify Free cap warning, 30-day validation targets, and launch drafts.
+
+## Domain & Repo Configuration (Single Source)
+
+Before publishing under your own domain and GitHub repo, update these 3 files:
+1. `web/src/lib/siteConfig.ts` (`SITE_URL`, `GITHUB_REPO`)
+2. `web/astro.config.mjs` (`site`)
+3. `web/public/robots.txt` (`Sitemap` & `llms.txt` URLs)
+
+## Common Commands
+
+```bash
+# 1. Test Rust crates
+cargo test --workspace
+
+# 2. Validate dataset & export browser bundle
+cargo run -p tierledge-engine -- validate --data data
+cargo run -p tierledge-engine -- export --data data --out web/src/data/bundle.json
+
+# 3. Check data freshness (>30 days stale warning)
+cargo run -p tierledge-watcher -- freshness --data data --max-age-days 30
+
+# 4. Run Rust vs TypeScript parity tests
+node scripts/check-parity.mjs
+
+# 5. Build static site (outputs web/dist)
+cd web && npm run build
+```
+
+## Zero-Cost Deployment
+
+- **Netlify Free (Primary):** Connect the repo (reads `netlify.toml` automatically, enables Netlify Forms for `price-alerts`) or drag-and-drop `web/dist` in Netlify Drop. Note: new Netlify Free accounts cap at 300 credits/mo (~15 GB bandwidth, 15 credits/deploy) and pause sites at 0.
+- **Cloudflare Pages Free (Fallback for high traffic spikes):** Same `web/dist` build (`cd web && npm run build`, output `web/dist`), unlimited static bandwidth, zero commercial restriction.
+
+## Disclaimer
+
+Figures are informational snapshots verified on the dates recorded in each JSON file. Always confirm final pricing and credit terms on the vendor's official page.

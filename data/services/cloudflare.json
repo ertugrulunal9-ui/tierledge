@@ -1,0 +1,63 @@
+{
+  "id": "cloudflare",
+  "name": "Cloudflare Workers & Pages",
+  "category": "hosting",
+  "official_url": "https://developers.cloudflare.com/workers/platform/pricing/",
+  "rss_url": "https://developers.cloudflare.com/changelog/rss/index.xml",
+  "last_verified": "2026-12-20",
+  "cheaper_alternative_id": null,
+  "field_note": "Commercial use is allowed on Free. Static assets on Pages have unlimited free bandwidth; Workers Paid ($5/mo) covers 10M requests/mo.",
+  "tiers": [
+    {
+      "id": "free",
+      "name": "Workers Free",
+      "base_usd": 0,
+      "per_seat_usd": 0,
+      "included_seats": 100,
+      "commercial_allowed": true,
+      "soc2_included": false,
+      "max_mau": 30000,
+      "max_db_gb": 0,
+      "included_egress_gb": 5000,
+      "overage_egress_per_gb_usd": 0,
+      "max_emails_per_month": 0,
+      "max_emails_per_day": 0,
+      "included_emails_per_month": 0,
+      "overage_email_per_1k_usd": 0,
+      "mau_overage_after": 0,
+      "mau_overage_usd": 0,
+      "db_overage_per_gb_usd": 0,
+      "caveat": "100K Worker requests/day (3M/mo), 10ms CPU time per invocation."
+    },
+    {
+      "id": "paid",
+      "name": "Workers Paid",
+      "base_usd": 5,
+      "per_seat_usd": 0,
+      "included_seats": 100,
+      "commercial_allowed": true,
+      "soc2_included": true,
+      "max_mau": 10000000,
+      "max_db_gb": 0,
+      "included_egress_gb": 50000,
+      "overage_egress_per_gb_usd": 0,
+      "max_emails_per_month": 0,
+      "max_emails_per_day": 0,
+      "included_emails_per_month": 0,
+      "overage_email_per_1k_usd": 0,
+      "mau_overage_after": 100000,
+      "mau_overage_usd": 0.00003,
+      "db_overage_per_gb_usd": 0,
+      "caveat": "10M requests/mo included; +$0.30/1M extra requests (estimated ~100 req/MAU)."
+    }
+  ],
+  "cliffs": [
+    {
+      "id": "cf-workers-daily",
+      "severity": "info",
+      "trigger": "paid_tier_jump",
+      "headline": "Moved to Workers Paid ($5/mo)",
+      "detail": "Above 30K MAU (~100K Worker req/day), Workers Paid removes the daily cap for $5/mo."
+    }
+  ]
+}

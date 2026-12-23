@@ -1,0 +1,28 @@
+{
+  "id": "anthropic-startup-program",
+  "name": "Anthropic Startup Program",
+  "provider": "Anthropic",
+  "category": "ai",
+  "status": "waitlist",
+  "headline_value_usd": 25000,
+  "realistic_solo_value_usd": 0,
+  "realistic_funded_value_usd": 0,
+  "expiry_months": 12,
+  "company_requirement": "any_registered",
+  "funding_requirement": "vc_funded",
+  "student_or_oss_only": false,
+  "requires_custom_domain_email": true,
+  "requires_live_website": true,
+  "covers_service_ids": ["anthropic/claude-fable-5.2", "anthropic/claude-sonnet-5.5", "anthropic/claude-haiku-5.5"],
+  "exclusions": [
+    "Cohort periodically fills up; institutional equity funding required in practice.",
+    "Company generally must be founded within the last 4 years."
+  ],
+  "common_rejection_reasons": [
+    "Cohort capacity reached / waitlist status.",
+    "Bootstrapped team without institutional equity investor."
+  ],
+  "official_url": "https://www.anthropic.com/startups",
+  "last_verified": "2026-12-20",
+  "field_note": "Flagged WAITLIST (cohort full as of late 2026 checks). Do not build your launch budget assuming free Claude API credits."
+}

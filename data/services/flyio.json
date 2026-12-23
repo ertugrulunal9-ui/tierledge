@@ -1,0 +1,63 @@
+{
+  "id": "flyio",
+  "name": "Fly.io",
+  "category": "hosting",
+  "official_url": "https://fly.io/pricing/",
+  "rss_url": null,
+  "last_verified": "2026-12-20",
+  "cheaper_alternative_id": "hetzner",
+  "field_note": "Permanent free tier was removed in 2024. Always-on minimal machines plus IPv4 run ~$7-$9/mo before bandwidth.",
+  "tiers": [
+    {
+      "id": "payg-starter",
+      "name": "Pay-As-You-Go (1 Machine)",
+      "base_usd": 7,
+      "per_seat_usd": 0,
+      "included_seats": 10,
+      "commercial_allowed": true,
+      "soc2_included": false,
+      "max_mau": 25000,
+      "max_db_gb": 0,
+      "included_egress_gb": 100,
+      "overage_egress_per_gb_usd": 0.02,
+      "max_emails_per_month": 0,
+      "max_emails_per_day": 0,
+      "included_emails_per_month": 0,
+      "overage_email_per_1k_usd": 0,
+      "mau_overage_after": 10000,
+      "mau_overage_usd": 0.0004,
+      "db_overage_per_gb_usd": 0,
+      "caveat": "No permanent free tier. Estimate: ~$5 minimal VM + $2 dedicated IPv4."
+    },
+    {
+      "id": "payg-ha",
+      "name": "Pay-As-You-Go (HA Cluster)",
+      "base_usd": 29,
+      "per_seat_usd": 0,
+      "included_seats": 10,
+      "commercial_allowed": true,
+      "soc2_included": true,
+      "max_mau": 10000000,
+      "max_db_gb": 0,
+      "included_egress_gb": 250,
+      "overage_egress_per_gb_usd": 0.02,
+      "max_emails_per_month": 0,
+      "max_emails_per_day": 0,
+      "included_emails_per_month": 0,
+      "overage_email_per_1k_usd": 0,
+      "mau_overage_after": 25000,
+      "mau_overage_usd": 0.0004,
+      "db_overage_per_gb_usd": 0,
+      "caveat": "Multi-machine HA setup + compliance tier."
+    }
+  ],
+  "cliffs": [
+    {
+      "id": "fly-no-free",
+      "severity": "info",
+      "trigger": "always_on_floor",
+      "headline": "No permanent free tier",
+      "detail": "Fly.io retired its free allowance in 2024; expect ~$7/mo minimum for an always-on app with IPv4."
+    }
+  ]
+}

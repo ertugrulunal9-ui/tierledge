@@ -1,0 +1,206 @@
+export interface Tier {
+  id: string;
+  name: string;
+  base_usd: number;
+  per_seat_usd: number;
+  included_seats: number;
+  commercial_allowed: boolean;
+  soc2_included: boolean;
+  max_mau: number;
+  max_db_gb: number;
+  included_egress_gb: number;
+  overage_egress_per_gb_usd: number;
+  max_emails_per_month: number;
+  max_emails_per_day: number;
+  included_emails_per_month: number;
+  overage_email_per_1k_usd: number;
+  mau_overage_after: number;
+  mau_overage_usd: number;
+  db_overage_per_gb_usd: number;
+  caveat: string;
+}
+
+export interface CliffDef {
+  id: string;
+  severity: string;
+  trigger: string;
+  headline: string;
+  detail: string;
+}
+
+export interface Service {
+  id: string;
+  name: string;
+  category: string;
+  official_url: string;
+  rss_url: string | null;
+  last_verified: string;
+  cheaper_alternative_id: string | null;
+  field_note: string;
+  tiers: Tier[];
+  cliffs: CliffDef[];
+}
+
+export interface LlmModel {
+  id: string;
+  provider: string;
+  name: string;
+  input_per_1m_usd: number;
+  output_per_1m_usd: number;
+  cached_input_per_1m_usd: number;
+  long_context_threshold_tokens: number | null;
+  long_context_input_per_1m_usd: number | null;
+  long_context_output_per_1m_usd: number | null;
+  official_url: string;
+  last_verified: string;
+  cheaper_alternative_id: string | null;
+  field_note: string;
+}
+
+export interface CreditProgram {
+  id: string;
+  name: string;
+  provider: string;
+  category: string;
+  status: string;
+  headline_value_usd: number;
+  realistic_solo_value_usd: number;
+  realistic_funded_value_usd: number;
+  expiry_months: number;
+  company_requirement: string;
+  funding_requirement: string;
+  student_or_oss_only: boolean;
+  requires_custom_domain_email: boolean;
+  requires_live_website: boolean;
+  covers_service_ids: string[];
+  exclusions: string[];
+  common_rejection_reasons: string[];
+  official_url: string;
+  last_verified: string;
+  field_note: string;
+}
+
+export interface StackInput {
+  hosting_id: string;
+  database_id: string;
+  auth_id: string;
+  email_id: string;
+  llm_model_id: string;
+  mau: number;
+  seats: number;
+  db_gb: number;
+  egress_gb: number;
+  emails_per_month: number;
+  ai_requests_per_day: number;
+  avg_input_tokens: number;
+  avg_output_tokens: number;
+  cache_hit_pct: number;
+  commercial: boolean;
+  need_soc2: boolean;
+}
+
+export interface Preset extends StackInput {
+  id: string;
+  name: string;
+  summary: string;
+}
+
+export interface ChangelogEntry {
+  date: string;
+  scope: string;
+  author: string;
+  note: string;
+}
+
+export interface Dataset {
+  services: Service[];
+  models: LlmModel[];
+  credits: CreditProgram[];
+  presets: Preset[];
+  changelog: ChangelogEntry[];
+}
+
+export interface TriggeredCliff {
+  service_id: string;
+  severity: string;
+  headline: string;
+  detail: string;
+  official_url: string;
+}
+
+export interface LayerEstimate {
+  category: string;
+  service_id: string;
+  service_name: string;
+  selected_tier: string;
+  monthly_usd: number;
+  formula: string;
+  caveat: string;
+  field_note: string;
+  last_verified: string;
+  official_url: string;
+  cliffs: TriggeredCliff[];
+}
+
+export interface ScalingPoint {
+  mau: number;
+  monthly_usd: number;
+}
+
+export interface SwapPair {
+  category: string;
+  from_id: string;
+  to_id: string;
+  savings_usd: number;
+}
+
+export interface AlternativeSummary {
+  alt_monthly_usd: number;
+  monthly_savings_usd: number;
+  annual_savings_usd: number;
+  swaps: SwapPair[];
+}
+
+export interface ExpiryPoint {
+  month: number;
+  billed_usd: number;
+  offset_usd: number;
+}
+
+export interface SimulationOutput {
+  layers: LayerEstimate[];
+  total_monthly_usd: number;
+  total_annual_usd: number;
+  cliffs: TriggeredCliff[];
+  scaling_curve: ScalingPoint[];
+  cheaper_alternative: AlternativeSummary;
+  expiry_cliff_24m: ExpiryPoint[];
+}
+
+export interface CreditProfile {
+  company_status: string;
+  funding_stage: string;
+  is_student_or_oss: boolean;
+  category: string;
+}
+
+export interface EvaluatedCredit {
+  id: string;
+  name: string;
+  provider: string;
+  status: string;
+  eligibility: string;
+  reason: string;
+  headline_value_usd: number;
+  realistic_value_usd: number;
+  expiry_months: number;
+  official_url: string;
+  last_verified: string;
+}
+
+export interface CreditsReport {
+  items: EvaluatedCredit[];
+  eligible_count: number;
+  headline_total_usd: number;
+  realistic_total_usd: number;
+}

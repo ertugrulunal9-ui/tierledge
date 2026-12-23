@@ -1,0 +1,210 @@
+import rawBundle from '../data/bundle.json';
+import { evaluateCredits } from '../lib/credits';
+import { simulateStack } from '../lib/pricing';
+import { formatProfileSummary, loadCreditProfile } from '../lib/profileStore';
+import { reportIssueUrl } from '../lib/siteConfig';
+import type { Dataset, StackInput } from '../lib/types';
+import { readStackFromUrl, writeStackToUrl } from '../lib/urlState';
+import { renderExpirySvg, renderScalingSvg } from './chart';
+
+const ds = rawBundle as Dataset;
+const defaultPreset = ds.presets[0];
+const state: StackInput = readStackFromUrl({ ...defaultPreset }, ds);
+const openMath = new Set<string>();
+let creditOffsetUsd = 1000;
+let creditExpiryMonths = 24;
+
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const fmt = (n: number) => `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const el = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+
+function parseCreditOption(raw: string): void {
+  const [usdRaw, moRaw] = raw.split(':');
+  creditOffsetUsd = Math.max(0, Number(usdRaw) || 0);
+  creditExpiryMonths = Math.max(1, Number(moRaw) || 12);
+}
+
+function syncControls(): void {
+  el<HTMLSelectElement>('sel-hosting').value = state.hosting_id;
+  el<HTMLSelectElement>('sel-db').value = state.database_id;
+  el<HTMLSelectElement>('sel-auth').value = state.auth_id;
+  el<HTMLSelectElement>('sel-email').value = state.email_id;
+  el<HTMLSelectElement>('sel-llm').value = state.llm_model_id;
+  el<HTMLInputElement>('rng-mau').value = String(state.mau);
+  el<HTMLInputElement>('num-seats').value = String(state.seats);
+  el<HTMLInputElement>('num-db-gb').value = String(state.db_gb);
+  el<HTMLInputElement>('num-egress').value = String(state.egress_gb);
+  el<HTMLInputElement>('num-emails').value = String(state.emails_per_month);
+  el<HTMLInputElement>('num-ai-req').value = String(state.ai_requests_per_day);
+  el<HTMLInputElement>('num-in-tok').value = String(state.avg_input_tokens);
+  el<HTMLInputElement>('num-out-tok').value = String(state.avg_output_tokens);
+  el<HTMLInputElement>('rng-cache').value = String(state.cache_hit_pct);
+  el<HTMLInputElement>('chk-commercial').checked = state.commercial;
+  el<HTMLInputElement>('chk-soc2').checked = state.need_soc2;
+  el('val-mau').textContent = state.mau.toLocaleString('en-US');
+  el('val-cache').textContent = `${state.cache_hit_pct}%`;
+}
+
+function render(): void {
+  writeStackToUrl(state);
+  const res = simulateStack(ds, state, creditOffsetUsd, creditExpiryMonths);
+  el('kpi-monthly').textContent = fmt(res.total_monthly_usd);
+  el('kpi-annual').textContent = `${fmt(res.total_annual_usd)} / year`;
+  el('kpi-cliffs').textContent = String(res.cliffs.length);
+  el('kpi-cliffs').className = res.cliffs.some((c) => c.severity === 'critical') ? 'kpi-value cliff' : 'kpi-value';
+  el('kpi-savings').textContent = fmt(res.cheaper_alternative.monthly_savings_usd);
+  el('kpi-savings').className = res.cheaper_alternative.monthly_savings_usd > 0 ? 'kpi-value ok' : 'kpi-value';
+  el('kpi-alt-sub').textContent = `${fmt(res.cheaper_alternative.alt_monthly_usd)}/mo with cheaper swaps`;
+
+  const tbody = el('ledger-body');
+  tbody.innerHTML = res.layers.map((l) => {
+    const crit = l.cliffs.some((c) => c.severity === 'critical');
+    const badge = crit
+      ? '<span class="badge badge-cliff">Cliff</span>'
+      : l.cliffs.length > 0
+        ? '<span class="badge badge-warn">Notice</span>'
+        : '<span class="badge badge-ok">Clear</span>';
+    const expanded = openMath.has(l.service_id);
+    const sheetLink = l.category === 'llm'
+      ? '<a href="/services/#llm-models">LLM rate table</a>'
+      : `<a href="/services/${esc(l.service_id)}/">Full datasheet</a>`;
+    const issueLink = reportIssueUrl(`Outdated price: ${l.service_id}`, `Source: ${l.official_url}\nLast verified: ${l.last_verified}`);
+    return `<tr>
+      <td><strong>${esc(l.service_name)}</strong><div class="field-note">${esc(l.category)} · verified ${esc(l.last_verified)}</div></td>
+      <td>${esc(l.selected_tier)}</td>
+      <td class="num">${fmt(l.monthly_usd)}</td>
+      <td>${badge}</td>
+      <td class="num"><button class="math-btn" data-toggle-math="${esc(l.service_id)}">${expanded ? 'Hide math' : 'Show math'}</button></td>
+    </tr>${expanded ? `<tr class="math-row"><td colspan="5">
+      <div class="formula-line">${esc(l.formula)}</div>
+      <div class="field-note"><strong>Field note:</strong> ${esc(l.field_note)} · ${sheetLink} · <a href="${esc(l.official_url)}" target="_blank" rel="noopener noreferrer">Official pricing</a> · <a href="${esc(issueLink)}" target="_blank" rel="noopener noreferrer">Report stale price</a></div>
+    </td></tr>` : ''}`;
+  }).join('');
+
+  tbody.querySelectorAll<HTMLButtonElement>('[data-toggle-math]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.toggleMath ?? '';
+      if (openMath.has(id)) openMath.delete(id); else openMath.add(id);
+      render();
+    });
+  });
+
+  el('cliff-container').innerHTML = res.cliffs.length === 0
+    ? '<div class="field-note">No pricing cliffs triggered at this usage profile. Drag MAU or toggle Commercial/SOC2 to test jump points.</div>'
+    : `<div class="cliff-list">${res.cliffs.map((c) => `<div class="cliff-card ${esc(c.severity)}">
+        <strong>${esc(c.headline)}</strong> <span class="mono">(${esc(c.service_id)})</span>
+        <div class="field-note">${esc(c.detail)} <a href="${esc(c.official_url)}" target="_blank" rel="noopener noreferrer">Source</a></div>
+      </div>`).join('')}</div>`;
+
+  const altBox = el('alt-container');
+  if (res.cheaper_alternative.swaps.length === 0) {
+    altBox.innerHTML = '<div class="field-note" style="margin-top:10px;">Your selected stack is already the lowest-cost option among tracked providers.</div>';
+  } else {
+    const summary = res.cheaper_alternative.swaps.map((sw) => `${sw.from_id} -> ${sw.to_id} (-${fmt(sw.savings_usd)})`).join(' · ');
+    altBox.innerHTML = `<div class="alt-banner">
+      <div><strong>Save ${fmt(res.cheaper_alternative.monthly_savings_usd)}/mo (${fmt(res.cheaper_alternative.annual_savings_usd)}/yr)</strong><div class="field-note mono">${esc(summary)}</div></div>
+      <button id="btn-apply-swaps" class="btn btn-primary" type="button">Apply cheaper swaps</button>
+    </div>`;
+    el('btn-apply-swaps').addEventListener('click', () => {
+      for (const sw of res.cheaper_alternative.swaps) {
+        if (sw.category === 'hosting') state.hosting_id = sw.to_id;
+        if (sw.category === 'database') state.database_id = sw.to_id;
+        if (sw.category === 'auth') state.auth_id = sw.to_id;
+        if (sw.category === 'email') state.email_id = sw.to_id;
+        if (sw.category === 'llm') state.llm_model_id = sw.to_id;
+      }
+      syncControls();
+      render();
+    });
+  }
+
+  el('chart-scaling').innerHTML = renderScalingSvg(res.scaling_curve);
+  el('chart-expiry').innerHTML = renderExpirySvg(res.expiry_cliff_24m, creditExpiryMonths);
+
+  const activeProfile = loadCreditProfile();
+  const profileNote = `<div class="field-note" style="margin-bottom:6px;">Active profile: <strong>${esc(formatProfileSummary(activeProfile))}</strong> (<a href="/credits/">change</a>)</div>`;
+  const selectedIds = new Set([state.hosting_id, state.database_id, state.auth_id, state.email_id, state.llm_model_id]);
+  const credReport = evaluateCredits(ds, { ...activeProfile, category: 'all' });
+  const matches = ds.credits
+    .filter((c) => c.covers_service_ids.some((id) => selectedIds.has(id)))
+    .map((c) => credReport.items.find((i) => i.id === c.id)!)
+    .filter(Boolean);
+  el('matching-credits').innerHTML = profileNote + (matches.length === 0
+    ? '<div class="field-note">No direct credit program covers these exact picks. Check <a href="/credits/">all 20 verified programs</a> for general cloud credits.</div>'
+    : matches.map((m) => `<div style="display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--border);font-size:12.5px;flex-wrap:wrap;">
+        <span><a href="/credits/${esc(m.id)}/"><strong>${esc(m.name)}</strong></a> <span class="badge ${m.eligibility === 'eligible' ? 'badge-ok' : 'badge-warn'}">${esc(m.status === 'open' ? m.eligibility : m.status)}</span></span>
+        <span class="mono">Realistic: $${m.realistic_value_usd.toLocaleString('en-US')} / Headline: $${m.headline_value_usd.toLocaleString('en-US')}</span>
+      </div>`).join(''));
+}
+
+function bind(): void {
+  document.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const p = ds.presets.find((x) => x.id === btn.dataset.preset);
+      if (!p) return;
+      Object.assign(state, {
+        hosting_id: p.hosting_id, database_id: p.database_id, auth_id: p.auth_id, email_id: p.email_id, llm_model_id: p.llm_model_id,
+        mau: p.mau, seats: p.seats, db_gb: p.db_gb, egress_gb: p.egress_gb, emails_per_month: p.emails_per_month,
+        ai_requests_per_day: p.ai_requests_per_day, avg_input_tokens: p.avg_input_tokens, avg_output_tokens: p.avg_output_tokens,
+        cache_hit_pct: p.cache_hit_pct, commercial: p.commercial, need_soc2: p.need_soc2,
+      });
+      document.querySelectorAll('.preset-btn').forEach((b) => b.classList.remove('active'));
+      btn.classList.add('active');
+      syncControls();
+      render();
+    });
+  });
+
+  const bindVal = (id: string, fn: (v: string) => void) => {
+    el(id).addEventListener('input', (ev) => { fn((ev.target as HTMLInputElement).value); syncControls(); render(); });
+  };
+  bindVal('sel-hosting', (v) => (state.hosting_id = v));
+  bindVal('sel-db', (v) => (state.database_id = v));
+  bindVal('sel-auth', (v) => (state.auth_id = v));
+  bindVal('sel-email', (v) => (state.email_id = v));
+  bindVal('sel-llm', (v) => (state.llm_model_id = v));
+  bindVal('rng-mau', (v) => (state.mau = Number(v)));
+  bindVal('num-seats', (v) => (state.seats = Math.max(1, Number(v) || 1)));
+  bindVal('num-db-gb', (v) => (state.db_gb = Math.max(0.1, Number(v) || 0.1)));
+  bindVal('num-egress', (v) => (state.egress_gb = Math.max(1, Number(v) || 1)));
+  bindVal('num-emails', (v) => (state.emails_per_month = Math.max(0, Number(v) || 0)));
+  bindVal('num-ai-req', (v) => (state.ai_requests_per_day = Math.max(0, Number(v) || 0)));
+  bindVal('num-in-tok', (v) => (state.avg_input_tokens = Math.max(100, Number(v) || 100)));
+  bindVal('num-out-tok', (v) => (state.avg_output_tokens = Math.max(50, Number(v) || 50)));
+  bindVal('rng-cache', (v) => (state.cache_hit_pct = Number(v)));
+  bindVal('sel-credit-offset', parseCreditOption);
+  el<HTMLInputElement>('chk-commercial').addEventListener('change', (e) => { state.commercial = (e.target as HTMLInputElement).checked; render(); });
+  el<HTMLInputElement>('chk-soc2').addEventListener('change', (e) => { state.need_soc2 = (e.target as HTMLInputElement).checked; render(); });
+
+  el('btn-copy-url').addEventListener('click', () => {
+    const url = writeStackToUrl(state);
+    navigator.clipboard?.writeText(url).catch(() => {});
+    el('btn-copy-url').textContent = 'Link copied';
+    setTimeout(() => { el('btn-copy-url').textContent = 'Copy shareable link'; }, 1600);
+  });
+
+  el<HTMLFormElement>('waitlist-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const form = e.currentTarget as HTMLFormElement;
+    const status = el('waitlist-status');
+    const email = el<HTMLInputElement>('waitlist-email').value.trim();
+    if (!email) return;
+    const body = new URLSearchParams(new FormData(form) as unknown as Record<string, string>).toString();
+    try {
+      const res = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body });
+      if (res.ok) {
+        status.textContent = `Subscribed ${email}. You will only receive alerts when tracked pricing or credit rules change.`;
+        form.reset();
+      } else {
+        status.innerHTML = 'Form submission requires Netlify hosting. You can track every update right now via <a href="/changelog.xml">RSS (/changelog.xml)</a>.';
+      }
+    } catch {
+      status.innerHTML = 'Network unavailable for form submit. Use the static <a href="/changelog.xml">RSS feed (/changelog.xml)</a> instead.';
+    }
+  });
+}
+
+parseCreditOption(el<HTMLSelectElement>('sel-credit-offset').value);
+syncControls();
+bind();
+render();

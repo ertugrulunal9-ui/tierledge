@@ -1,0 +1,102 @@
+use std::fs;
+use std::path::Path;
+use std::time::{SystemTime, UNIX_EPOCH};
+
+use serde::{Deserialize, Serialize};
+
+#[derive(Debug, Deserialize)]
+struct Stamp {
+    id: String,
+    last_verified: String,
+}
+
+#[derive(Debug, Clone, Serialize, PartialEq)]
+pub struct FreshnessRow {
+    pub kind: String,
+    pub id: String,
+    pub last_verified: String,
+    pub age_days: i64,
+    pub stale: bool,
+}
+
+fn days_from_civil(y: i64, m: i64, d: i64) -> i64 {
+    let y = y - if m <= 2 { 1 } else { 0 };
+    let era = y.div_euclid(400);
+    let yoe = y - era * 400;
+    let doy = (153 * (m + if m > 2 { -3 } else { 9 }) + 2) / 5 + d - 1;
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    era * 146097 + doe - 719468
+}
+
+pub fn unix_days_to_ymd(days: i64) -> String {
+    let z = days + 719468;
+    let era = z.div_euclid(146097);
+    let doe = z - era * 146097;
+    let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365;
+    let y = yoe + era * 400;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = doy - (153 * mp + 2) / 5 + 1;
+    let m = mp + if mp < 10 { 3 } else { -9 };
+    let y = y + if m <= 2 { 1 } else { 0 };
+    format!("{:04}-{:02}-{:02}", y, m, d)
+}
+
+pub fn utc_today() -> String {
+    let secs = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_secs() as i64;
+    unix_days_to_ymd(secs.div_euclid(86_400))
+}
+
+pub fn parse_date_days(s: &str) -> Result<i64, String> {
+    let parts: Vec<&str> = s.split('-').collect();
+    if parts.len() != 3 {
+        return Err(format!("invalid date: {}", s));
+    }
+    let y: i64 = parts[0].parse().map_err(|_| format!("invalid year: {}", s))?;
+    let m: i64 = parts[1].parse().map_err(|_| format!("invalid month: {}", s))?;
+    let d: i64 = parts[2].parse().map_err(|_| format!("invalid day: {}", s))?;
+    Ok(days_from_civil(y, m, d))
+}
+
+fn scan_dir(dir: &Path, kind: &str, today_days: i64, max_age: i64, out: &mut Vec<FreshnessRow>) -> Result<(), String> {
+    for entry in fs::read_dir(dir).map_err(|e| e.to_string())? {
+        let p = entry.map_err(|e| e.to_string())?.path();
+        if p.extension().and_then(|s| s.to_str()) == Some("json") {
+            let raw = fs::read_to_string(&p).map_err(|e| e.to_string())?;
+            let st: Stamp = serde_json::from_str(&raw).map_err(|e| format!("{}: {}", p.display(), e))?;
+            let age_days = (today_days - parse_date_days(&st.last_verified)?).max(0);
+            out.push(FreshnessRow {
+                kind: kind.into(),
+                id: st.id,
+                last_verified: st.last_verified,
+                age_days,
+                stale: age_days > max_age,
+            });
+        }
+    }
+    Ok(())
+}
+
+pub fn check_freshness(data_dir: &Path, today: &str, max_age_days: i64) -> Result<Vec<FreshnessRow>, String> {
+    let today_days = parse_date_days(today)?;
+    let mut rows = Vec::new();
+    scan_dir(&data_dir.join("services"), "service", today_days, max_age_days, &mut rows)?;
+    scan_dir(&data_dir.join("credits"), "credit", today_days, max_age_days, &mut rows)?;
+    let models_raw = fs::read_to_string(data_dir.join("models.json")).map_err(|e| e.to_string())?;
+    let models: Vec<Stamp> = serde_json::from_str(&models_raw).map_err(|e| e.to_string())?;
+    for m in models {
+        let age_days = (today_days - parse_date_days(&m.last_verified)?).max(0);
+        rows.push(FreshnessRow {
+            kind: "model".into(),
+            id: m.id,
+            last_verified: m.last_verified,
+            age_days,
+            stale: age_days > max_age_days,
+        });
+    }
+    rows.sort_by(|a, b| a.kind.cmp(&b.kind).then(a.id.cmp(&b.id)));
+    Ok(rows)
+}

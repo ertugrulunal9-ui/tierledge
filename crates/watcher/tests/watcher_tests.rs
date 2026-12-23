@@ -1,0 +1,49 @@
+use std::path::Path;
+
+use tierledge_watcher::freshness::{check_freshness, parse_date_days, unix_days_to_ymd};
+use tierledge_watcher::normalize::{diff_signals, extract_price_signals, html_to_lines, sha256_hex};
+use tierledge_watcher::rss::scan_feed;
+
+#[test]
+fn html_normalizer_strips_scripts_and_diffs_price() {
+    let old_html = "<html><script>var x=1;</script><body><h1>Pricing</h1><p>Pro Plan $25/mo</p></body></html>";
+    let new_html = "<html><script>var x=2;</script><body><h1>Pricing</h1><p>Pro Plan $35/mo</p></body></html>";
+    let old_sig = extract_price_signals(&html_to_lines(old_html));
+    let new_sig = extract_price_signals(&html_to_lines(new_html));
+    assert_ne!(sha256_hex(&old_sig), sha256_hex(&new_sig));
+    let (rem, add) = diff_signals(&old_sig, &new_sig);
+    assert_eq!(rem, vec!["Pro Plan $25/mo"]);
+    assert_eq!(add, vec!["Pro Plan $35/mo"]);
+}
+
+#[test]
+fn rss_scanner_flags_policy_and_credit_updates() {
+    let xml = r#"
+    <rss><channel>
+      <item><title>Dark mode icons</title><link>https://x.test/1</link><description>Minor UI tweak</description></item>
+      <item><title>Updated free tier quota</title><link>https://x.test/2</link><description>Hobby plan limit changes</description></item>
+    </channel></rss>"#;
+    let alerts = scan_feed(xml);
+    assert_eq!(alerts.len(), 1);
+    assert_eq!(alerts[0].title, "Updated free tier quota");
+    assert!(alerts[0].matched_keywords.contains(&"free tier".to_string()));
+}
+
+#[test]
+fn freshness_checker_flags_stale_records() {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data");
+    let fresh = check_freshness(&dir, "2026-12-20", 30).unwrap();
+    assert_eq!(fresh.len(), 49); // 17 services + 20 credits + 12 models
+    assert!(fresh.iter().all(|r| !r.stale));
+
+    let later = check_freshness(&dir, "2027-02-01", 30).unwrap();
+    assert!(later.iter().all(|r| r.stale));
+}
+
+#[test]
+fn unix_days_to_ymd_matches_known_dates() {
+    assert_eq!(unix_days_to_ymd(0), "1970-01-01");
+    assert_eq!(unix_days_to_ymd(parse_date_days("2024-02-29").unwrap()), "2024-02-29");
+    assert_eq!(unix_days_to_ymd(parse_date_days("2026-12-20").unwrap()), "2026-12-20");
+    assert_eq!(unix_days_to_ymd(parse_date_days("2000-03-01").unwrap()), "2000-03-01");
+}

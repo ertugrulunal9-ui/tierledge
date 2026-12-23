@@ -1,0 +1,28 @@
+{
+  "id": "aws-activate-portfolio",
+  "name": "AWS Activate Portfolio",
+  "provider": "Amazon Web Services",
+  "category": "cloud",
+  "status": "open",
+  "headline_value_usd": 200000,
+  "realistic_solo_value_usd": 0,
+  "realistic_funded_value_usd": 25000,
+  "expiry_months": 24,
+  "company_requirement": "any_registered",
+  "funding_requirement": "accelerator_or_vc",
+  "student_or_oss_only": false,
+  "requires_custom_domain_email": true,
+  "requires_live_website": true,
+  "covers_service_ids": ["aws-ses"],
+  "exclusions": [
+    "Requires an official Activate Provider Organization ID from a VC or accelerator.",
+    "Does not cover Marketplace licenses or domain registrations."
+  ],
+  "common_rejection_reasons": [
+    "No affiliated investor or accelerator Org ID.",
+    "Company older than 10 years or past Series B."
+  ],
+  "official_url": "https://aws.amazon.com/startups/credits/",
+  "last_verified": "2026-12-20",
+  "field_note": "Headline says up to $200K, but bootstrapped founders cannot apply. Paid perk directories often blur Founders ($1K) and Portfolio ($25K-$200K)."
+}

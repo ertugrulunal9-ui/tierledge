@@ -1,0 +1,118 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import bundle from '../data/bundle.json';
+import { buildBreadcrumbSchema, buildDatasetSchema } from '../lib/seo';
+
+const rows = [
+  ...bundle.services.map((s) => ({ kind: 'service', id: s.id, name: s.name, verified: s.last_verified, url: s.official_url, detailUrl: `/services/${s.id}/` })),
+  ...bundle.models.map((m) => ({ kind: 'model', id: m.id, name: m.name, verified: m.last_verified, url: m.official_url, detailUrl: '/services/#llm-models' })),
+  ...bundle.credits.map((c) => ({ kind: 'credit', id: c.id, name: `${c.name} (${c.status})`, verified: c.last_verified, url: c.official_url, detailUrl: `/credits/${c.id}/` })),
+];
+const latest = bundle.changelog[0]?.date ?? '2026-12-20';
+const jsonLd = [
+  buildDatasetSchema(rows.length, latest),
+  buildBreadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'Methodology', path: '/methodology/' },
+  ]),
+];
+---
+<BaseLayout
+  title="TierLedge — Methodology, Verification Log & Disclaimer"
+  description={`Open pricing formulas, automated Rust policy-change watcher details, freshness table for all ${rows.length} tracked items, and legal disclaimer.`}
+  active="methodology"
+  canonicalPath="/methodology/"
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a> / Methodology
+  </nav>
+  <h1>Methodology &amp; Verification Log</h1>
+  <p class="subtitle">
+    TierLedge exists because cloud pricing calculators hide sharp tier jumps and paid startup perk directories hide rejection rates.
+    Every rule below is stored in a small JSON file validated by a strict Rust schema.
+  </p>
+
+  <div class="panel">
+    <h2>1. Open Pricing Formulas</h2>
+    <p class="field-note" style="margin:0 0 8px;">
+      Our browser calculator mirrors our Rust core engine (<code class="mono">crates/engine/src/pricing.rs</code>) with automated penny-for-penny parity tests.
+    </p>
+    <ul style="margin:0;padding-left:20px;font-size:13px;">
+      <li><strong>Peak daily email spike:</strong> <code class="mono">ceil((emails_per_month / 30) * 2.5)</code> so daily send caps like Resend Free (100/day) reflect real launch spikes.</li>
+      <li><strong>LLM API monthly spend:</strong> <code class="mono">30 * ai_requests_per_day</code> split across uncached input, cached input, and output tokens; long-context cliffs apply automatically (e.g. Claude Haiku 5.5 above 100K input tokens).</li>
+      <li><strong>Scaling curve:</strong> scales DB storage, egress, monthly emails, and daily AI requests proportionally relative to your baseline MAU at 500, 2.5K, 10K, 50K, and 100K MAU.</li>
+      <li><strong>24-month expiry cliff:</strong> deducts the selected startup credit from monthly spend until either the credit balance reaches $0 or the program expiry window (12 or 24 months) ends, then switches to billed cash.</li>
+      <li><strong>Cheaper-alternative swaps:</strong> compares each hosting, database, auth, email, and LLM choice against its validated <code class="mono">cheaper_alternative_id</code> at the exact usage profile.</li>
+    </ul>
+  </div>
+
+  <div class="panel">
+    <h2>2. Automated Policy &amp; Price Watcher (Zero Unauthorized Scraping)</h2>
+    <p class="field-note" style="margin:0;">
+      A scheduled GitHub Action runs our Rust CLI (<code class="mono">tierledge-watcher</code>) to check official vendor RSS changelogs, the public OpenRouter Models JSON endpoint,
+      and normalized SHA-256 price-line digests persisted across daily runs. It never auto-copies vendor text onto the site—changes open a maintainer issue for human review before updating JSON records.
+    </p>
+  </div>
+
+  <div class="panel">
+    <h2>3. Machine-Readable Feeds &amp; AI Citation (GEO)</h2>
+    <p class="field-note" style="margin:0 0 8px;">
+      Developers, researchers, and AI answer engines can consume TierLedge directly through static open endpoints:
+    </p>
+    <ul style="margin:0;padding-left:20px;font-size:13px;">
+      <li><a href="/llms.txt"><code class="mono">/llms.txt</code></a> — concise Markdown summary of core 2026 pricing cliffs and site routes.</li>
+      <li><a href="/llms-full.txt"><code class="mono">/llms-full.txt</code></a> — complete Markdown datasheet of all {rows.length} tracked records.</li>
+      <li><a href="/data/tierledge-dataset.json"><code class="mono">/data/tierledge-dataset.json</code></a> — structured JSON dataset snapshot with schema version.</li>
+      <li><a href="/changelog.xml"><code class="mono">/changelog.xml</code></a> — RSS 2.0 feed of human-verified changes.</li>
+    </ul>
+  </div>
+
+  <div class="panel">
+    <h2>4. Human Verification Changelog</h2>
+    <div class="table-scroll">
+      <table class="ledger">
+        <thead><tr><th>Date</th><th>Scope</th><th>Maintainer Note</th></tr></thead>
+        <tbody>
+          {bundle.changelog.map((ch) => (
+            <tr>
+              <td class="mono" style="white-space:nowrap;">{ch.date}</td>
+              <td class="mono">{ch.scope}</td>
+              <td>{ch.note}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>5. Data Freshness Table ({rows.length} Tracked Records)</h2>
+    <div class="table-scroll">
+      <table class="ledger">
+        <thead><tr><th>Type</th><th>ID</th><th>Name</th><th>Last Verified</th><th>Source</th></tr></thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr>
+              <td class="mono">{r.kind}</td>
+              <td class="mono"><a href={r.detailUrl}>{r.id}</a></td>
+              <td>{r.name}</td>
+              <td class="mono">{r.verified}</td>
+              <td><a href={r.url} target="_blank" rel="noopener noreferrer">Official page</a></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>6. Independence &amp; Legal Disclaimer</h2>
+    <p class="field-note" style="margin:0;">
+      <strong>Zero pay-to-rank:</strong> Future affiliate links or sponsorships will always be labeled explicitly and will never alter pricing math or cliff triggers.
+      <strong>Privacy:</strong> TierLedge uses zero tracking cookies and zero user accounts; URL sharing encodes inputs purely in the query string.
+      <strong>Disclaimer:</strong> All figures are informational estimates based on publicly listed vendor documentation checked on the dates above and are not financial, tax, or legal advice.
+      Always confirm final pricing and credit eligibility directly with the provider.
+    </p>
+  </div>
+</BaseLayout>

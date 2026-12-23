@@ -1,0 +1,28 @@
+{
+  "id": "github-student-and-startups",
+  "name": "GitHub Student Developer Pack / Startups",
+  "provider": "GitHub",
+  "category": "tools",
+  "status": "open",
+  "headline_value_usd": 5000,
+  "realistic_solo_value_usd": 500,
+  "realistic_funded_value_usd": 5000,
+  "expiry_months": 12,
+  "company_requirement": "none",
+  "funding_requirement": "bootstrapped",
+  "student_or_oss_only": true,
+  "requires_custom_domain_email": false,
+  "requires_live_website": false,
+  "covers_service_ids": [],
+  "exclusions": [
+    "Student Pack requires verified school enrollment (no company needed).",
+    "GitHub for Startups (20 Enterprise seats) requires an approved investor/partner."
+  ],
+  "common_rejection_reasons": [
+    "Missing valid academic ID/email for Student Pack.",
+    "Applying to GitHub for Startups without an official partner organization."
+  ],
+  "official_url": "https://education.github.com/pack",
+  "last_verified": "2026-12-20",
+  "field_note": "If you are a student or OSS maintainer, this is the cleanest zero-company path to free domains, dev tooling, and cloud starter credits."
+}

@@ -1,0 +1,32 @@
+[
+  {
+    "date": "2026-12-20",
+    "scope": "netlify & github-pages",
+    "author": "TierLedge Maintainer",
+    "note": "Added Netlify (300-credit / ~15 GB hard pause on Free, April 2026 20-credits/GB bandwidth rate, flat $20 Pro with unlimited seats) and GitHub Pages (1 GB cap, 100 GB soft bandwidth, non-commercial terms)."
+  },
+  {
+    "date": "2026-12-20",
+    "scope": "Initial release dataset",
+    "author": "TierLedge Maintainer",
+    "note": "Checked official pricing pages for 15 infrastructure services, 12 LLM API models, and 20 startup credit programs. Flagged DigitalOcean Hatch as paused and Anthropic Startup Program as waitlist/cohort-full."
+  },
+  {
+    "date": "2026-12-20",
+    "scope": "gemini-3.8-flash",
+    "author": "TierLedge Maintainer",
+    "note": "Added scheduled Jan 1, 2027 rate-doubling warning to field note based on published December 2026 pricing notice."
+  },
+  {
+    "date": "2026-12-20",
+    "scope": "hetzner",
+    "author": "TierLedge Maintainer",
+    "note": "Updated CX23/CX33 baseline to reflect June 2026 Hetzner Cloud price increases (~$7.10/mo incl. IPv4)."
+  },
+  {
+    "date": "2026-12-20",
+    "scope": "aws-ses",
+    "author": "TierLedge Maintainer",
+    "note": "Removed legacy 3,000/mo free tier assumption for new accounts created after July 2026; defaulted to $0.16/1K Essentials."
+  }
+]

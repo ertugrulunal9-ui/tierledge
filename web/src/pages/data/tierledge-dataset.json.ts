@@ -1,0 +1,24 @@
+import bundle from '../../data/bundle.json';
+import { SITE_NAME, SITE_URL } from '../../lib/siteConfig';
+
+export async function GET(): Promise<Response> {
+  const payload = {
+    schema_version: '1.0',
+    source: SITE_NAME,
+    site_url: `${SITE_URL}/`,
+    generated_from: 'crates/engine validated JSON dataset',
+    last_updated: bundle.changelog[0]?.date ?? '2026-12-20',
+    license_note: 'Informational pricing snapshot verified from public vendor documentation. Confirm final rates directly with providers.',
+    counts: {
+      services: bundle.services.length,
+      models: bundle.models.length,
+      credits: bundle.credits.length,
+      presets: bundle.presets.length,
+      changelog: bundle.changelog.length,
+    },
+    data: bundle,
+  };
+  return new Response(JSON.stringify(payload, null, 2), {
+    headers: { 'Content-Type': 'application/json; charset=utf-8' },
+  });
+}

@@ -1,0 +1,95 @@
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const bundle = JSON.parse(fs.readFileSync(path.join(root, 'web/src/data/bundle.json'), 'utf8'));
+
+// Dynamically transpile TS pricing & credits helpers using Node 22 strip types via temp eval
+const tsPricing = fs.readFileSync(path.join(root, 'web/src/lib/pricing.ts'), 'utf8');
+const tsCredits = fs.readFileSync(path.join(root, 'web/src/lib/credits.ts'), 'utf8');
+
+const tmpDir = path.join(root, '.parity-tmp');
+fs.mkdirSync(tmpDir, { recursive: true });
+fs.writeFileSync(path.join(tmpDir, 'pricing.ts'), tsPricing);
+fs.writeFileSync(path.join(tmpDir, 'credits.ts'), tsCredits);
+
+const { simulateStack } = await import(path.join(tmpDir, 'pricing.ts'));
+const { evaluateCredits } = await import(path.join(tmpDir, 'credits.ts'));
+
+function runRust(args) {
+  const out = execFileSync('cargo', ['run', '-q', '-p', 'tierledge-engine', '--', ...args], { cwd: root, encoding: 'utf8' });
+  return JSON.parse(out);
+}
+
+const cases = [
+  ...bundle.presets.map((p) => {
+    const { id, name, summary, ...inp } = p;
+    return { label: `preset:${id}`, inp, credit: 1000, months: 12 };
+  }),
+  {
+    label: 'cliff:clerk-100k-haiku-long',
+    inp: {
+      hosting_id: 'vercel', database_id: 'supabase', auth_id: 'clerk', email_id: 'resend',
+      llm_model_id: 'anthropic/claude-haiku-5.5', mau: 100000, seats: 3, db_gb: 12.5, egress_gb: 1200,
+      emails_per_month: 60000, ai_requests_per_day: 200, avg_input_tokens: 120000, avg_output_tokens: 1000,
+      cache_hit_pct: 40, commercial: true, need_soc2: true,
+    },
+    credit: 5000,
+    months: 12,
+  },
+  {
+    label: 'cliff:netlify-200gb-3seats',
+    inp: {
+      hosting_id: 'netlify', database_id: 'turso', auth_id: 'better-auth', email_id: 'aws-ses',
+      llm_model_id: 'none', mau: 10000, seats: 3, db_gb: 1.0, egress_gb: 200,
+      emails_per_month: 5000, ai_requests_per_day: 0, avg_input_tokens: 2000, avg_output_tokens: 500,
+      cache_hit_pct: 0, commercial: true, need_soc2: false,
+    },
+    credit: 0,
+    months: 12,
+  },
+];
+
+let failed = 0;
+for (const c of cases) {
+  const rust = runRust(['simulate', '--data', 'data', '--input', JSON.stringify(c.inp), '--credit-usd', String(c.credit), '--credit-months', String(c.months)]);
+  const ts = simulateStack(bundle, c.inp, c.credit, c.months);
+  const checks = [
+    ['total_monthly_usd', rust.total_monthly_usd, ts.total_monthly_usd],
+    ['total_annual_usd', rust.total_annual_usd, ts.total_annual_usd],
+    ['alt_monthly_usd', rust.cheaper_alternative.alt_monthly_usd, ts.cheaper_alternative.alt_monthly_usd],
+    ['cliffs.length', rust.cliffs.length, ts.cliffs.length],
+    ['expiry_m13', rust.expiry_cliff_24m[12].billed_usd, ts.expiry_cliff_24m[12].billed_usd],
+  ];
+  for (let i = 0; i < rust.scaling_curve.length; i++) {
+    checks.push([`curve[${i}]`, rust.scaling_curve[i].monthly_usd, ts.scaling_curve[i].monthly_usd]);
+  }
+  for (const [k, rv, tv] of checks) {
+    if (rv !== tv) {
+      console.error(`MISMATCH ${c.label} ${k}: rust=${rv} ts=${tv}`);
+      failed++;
+    }
+  }
+  console.log(`PARITY OK: ${c.label} ($${rust.total_monthly_usd}/mo, ${rust.cliffs.length} cliffs)`);
+}
+
+const profiles = [
+  { company_status: 'none', funding_stage: 'bootstrapped', is_student_or_oss: false, category: 'all' },
+  { company_status: 'any_registered', funding_stage: 'bootstrapped', is_student_or_oss: false, category: 'all' },
+  { company_status: 'any_registered', funding_stage: 'vc_funded', is_student_or_oss: true, category: 'cloud' },
+];
+for (const prof of profiles) {
+  const rust = runRust(['credits', '--data', 'data', '--profile', JSON.stringify(prof)]);
+  const ts = evaluateCredits(bundle, prof);
+  if (rust.eligible_count !== ts.eligible_count || rust.realistic_total_usd !== ts.realistic_total_usd || rust.headline_total_usd !== ts.headline_total_usd) {
+    console.error(`MISMATCH credits ${JSON.stringify(prof)}: rust=${JSON.stringify(rust)} ts=${JSON.stringify(ts)}`);
+    failed++;
+  }
+  console.log(`PARITY OK: credits ${prof.company_status}/${prof.funding_stage}/${prof.category} (eligible=${rust.eligible_count}, realistic=$${rust.realistic_total_usd})`);
+}
+
+fs.rmSync(tmpDir, { recursive: true, force: true });
+if (failed > 0) process.exit(1);
+console.log('ALL PARITY CHECKS PASSED.');

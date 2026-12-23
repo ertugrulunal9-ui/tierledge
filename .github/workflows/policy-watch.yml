@@ -1,0 +1,46 @@
+name: Policy & Pricing Watch
+
+on:
+  schedule:
+    - cron: "0 8 * * *"
+  workflow_dispatch:
+
+permissions:
+  issues: write
+  contents: read
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Restore and persist watcher snapshots
+        uses: actions/cache@v4
+        with:
+          path: .watcher-snapshots
+          key: watcher-snapshots-${{ github.run_id }}
+          restore-keys: |
+            watcher-snapshots-
+      - name: Check official pricing pages and RSS feeds
+        id: scan
+        run: |
+          cargo run -p tierledge-watcher -- freshness --data data --today "$(date -u +%F)" --max-age-days 30 > watch-report.txt || true
+          cargo run -p tierledge-watcher -- check --data data --snapshots .watcher-snapshots >> watch-report.txt || true
+          cargo run -p tierledge-watcher -- check-rss --data data >> watch-report.txt || true
+          cat watch-report.txt
+      - name: Open issue if changes or stale records detected
+        if: always()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const report = fs.existsSync('watch-report.txt') ? fs.readFileSync('watch-report.txt', 'utf8') : 'No report';
+            if (report.includes('CHANGED [') || report.includes('STALE [') || report.includes('RSS [')) {
+              await github.rest.issues.create({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                title: `[Policy Watch] Pricing/credit review needed (${new Date().toISOString().slice(0,10)})`,
+                body: '```\n' + report.slice(0, 6000) + '\n```\n\nHuman verification required before updating `data/*.json`.'
+              });
+            }

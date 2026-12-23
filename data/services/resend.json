@@ -1,0 +1,91 @@
+{
+  "id": "resend",
+  "name": "Resend",
+  "category": "email",
+  "official_url": "https://resend.com/pricing",
+  "rss_url": "https://resend.com/changelog/rss.xml",
+  "last_verified": "2026-12-20",
+  "cheaper_alternative_id": "aws-ses",
+  "field_note": "The hidden trap is the 100 emails/day hard cap on Free. One Product Hunt spike or signup wave hits the daily cap well below 3,000/mo and forces $20 Pro.",
+  "tiers": [
+    {
+      "id": "free",
+      "name": "Free",
+      "base_usd": 0,
+      "per_seat_usd": 0,
+      "included_seats": 100,
+      "commercial_allowed": true,
+      "soc2_included": false,
+      "max_mau": 10000000,
+      "max_db_gb": 0,
+      "included_egress_gb": 0,
+      "overage_egress_per_gb_usd": 0,
+      "max_emails_per_month": 3000,
+      "max_emails_per_day": 100,
+      "included_emails_per_month": 3000,
+      "overage_email_per_1k_usd": 0,
+      "mau_overage_after": 0,
+      "mau_overage_usd": 0,
+      "db_overage_per_gb_usd": 0,
+      "caveat": "3,000 emails/mo max, hard 100 emails/day cap (1 domain)."
+    },
+    {
+      "id": "pro",
+      "name": "Pro",
+      "base_usd": 20,
+      "per_seat_usd": 0,
+      "included_seats": 100,
+      "commercial_allowed": true,
+      "soc2_included": false,
+      "max_mau": 10000000,
+      "max_db_gb": 0,
+      "included_egress_gb": 0,
+      "overage_egress_per_gb_usd": 0,
+      "max_emails_per_month": 100000,
+      "max_emails_per_day": 0,
+      "included_emails_per_month": 50000,
+      "overage_email_per_1k_usd": 0.9,
+      "mau_overage_after": 0,
+      "mau_overage_usd": 0,
+      "db_overage_per_gb_usd": 0,
+      "caveat": "50,000 emails/mo included, no daily limit, $0.90/1K overage."
+    },
+    {
+      "id": "scale",
+      "name": "Scale",
+      "base_usd": 90,
+      "per_seat_usd": 0,
+      "included_seats": 100,
+      "commercial_allowed": true,
+      "soc2_included": true,
+      "max_mau": 10000000,
+      "max_db_gb": 0,
+      "included_egress_gb": 0,
+      "overage_egress_per_gb_usd": 0,
+      "max_emails_per_month": 10000000,
+      "max_emails_per_day": 0,
+      "included_emails_per_month": 100000,
+      "overage_email_per_1k_usd": 0.9,
+      "mau_overage_after": 0,
+      "mau_overage_usd": 0,
+      "db_overage_per_gb_usd": 0,
+      "caveat": "100,000 emails/mo included, SOC2, $0.90/1K overage."
+    }
+  ],
+  "cliffs": [
+    {
+      "id": "resend-daily-cap",
+      "severity": "critical",
+      "trigger": "daily_email_cap",
+      "headline": "100 emails/day cap triggers $20/mo Pro",
+      "detail": "Peak daily send (modeled at 2.5x average daily volume) exceeds Resend's 100/day Free limit."
+    },
+    {
+      "id": "resend-scale-jump",
+      "severity": "warning",
+      "trigger": "paid_tier_jump",
+      "headline": "Stepped to Resend paid tier",
+      "detail": "AWS SES delivers 100K emails for ~$16/mo vs $90/mo on Resend Scale."
+    }
+  ]
+}

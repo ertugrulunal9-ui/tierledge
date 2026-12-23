@@ -1,0 +1,251 @@
+use serde::{Deserialize, Serialize};
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct Tier {
+    pub id: String,
+    pub name: String,
+    pub base_usd: f64,
+    pub per_seat_usd: f64,
+    pub included_seats: u32,
+    pub commercial_allowed: bool,
+    pub soc2_included: bool,
+    pub max_mau: u64,
+    pub max_db_gb: f64,
+    pub included_egress_gb: f64,
+    pub overage_egress_per_gb_usd: f64,
+    pub max_emails_per_month: u64,
+    pub max_emails_per_day: u64,
+    pub included_emails_per_month: u64,
+    pub overage_email_per_1k_usd: f64,
+    pub mau_overage_after: u64,
+    pub mau_overage_usd: f64,
+    pub db_overage_per_gb_usd: f64,
+    pub caveat: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct CliffDef {
+    pub id: String,
+    pub severity: String,
+    pub trigger: String,
+    pub headline: String,
+    pub detail: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct Service {
+    pub id: String,
+    pub name: String,
+    pub category: String,
+    pub official_url: String,
+    pub rss_url: Option<String>,
+    pub last_verified: String,
+    pub cheaper_alternative_id: Option<String>,
+    pub field_note: String,
+    pub tiers: Vec<Tier>,
+    pub cliffs: Vec<CliffDef>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct LlmModel {
+    pub id: String,
+    pub provider: String,
+    pub name: String,
+    pub input_per_1m_usd: f64,
+    pub output_per_1m_usd: f64,
+    pub cached_input_per_1m_usd: f64,
+    pub long_context_threshold_tokens: Option<u64>,
+    pub long_context_input_per_1m_usd: Option<f64>,
+    pub long_context_output_per_1m_usd: Option<f64>,
+    pub official_url: String,
+    pub last_verified: String,
+    pub cheaper_alternative_id: Option<String>,
+    pub field_note: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct CreditProgram {
+    pub id: String,
+    pub name: String,
+    pub provider: String,
+    pub category: String,
+    pub status: String,
+    pub headline_value_usd: u64,
+    pub realistic_solo_value_usd: u64,
+    pub realistic_funded_value_usd: u64,
+    pub expiry_months: u32,
+    pub company_requirement: String,
+    pub funding_requirement: String,
+    pub student_or_oss_only: bool,
+    pub requires_custom_domain_email: bool,
+    pub requires_live_website: bool,
+    pub covers_service_ids: Vec<String>,
+    pub exclusions: Vec<String>,
+    pub common_rejection_reasons: Vec<String>,
+    pub official_url: String,
+    pub last_verified: String,
+    pub field_note: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct StackInput {
+    pub hosting_id: String,
+    pub database_id: String,
+    pub auth_id: String,
+    pub email_id: String,
+    pub llm_model_id: String,
+    pub mau: u64,
+    pub seats: u32,
+    pub db_gb: f64,
+    pub egress_gb: f64,
+    pub emails_per_month: u64,
+    pub ai_requests_per_day: u64,
+    pub avg_input_tokens: u64,
+    pub avg_output_tokens: u64,
+    pub cache_hit_pct: f64,
+    pub commercial: bool,
+    pub need_soc2: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct Preset {
+    pub id: String,
+    pub name: String,
+    pub summary: String,
+    pub hosting_id: String,
+    pub database_id: String,
+    pub auth_id: String,
+    pub email_id: String,
+    pub llm_model_id: String,
+    pub mau: u64,
+    pub seats: u32,
+    pub db_gb: f64,
+    pub egress_gb: f64,
+    pub emails_per_month: u64,
+    pub ai_requests_per_day: u64,
+    pub avg_input_tokens: u64,
+    pub avg_output_tokens: u64,
+    pub cache_hit_pct: f64,
+    pub commercial: bool,
+    pub need_soc2: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct ChangelogEntry {
+    pub date: String,
+    pub scope: String,
+    pub author: String,
+    pub note: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Dataset {
+    pub services: Vec<Service>,
+    pub models: Vec<LlmModel>,
+    pub credits: Vec<CreditProgram>,
+    pub presets: Vec<Preset>,
+    pub changelog: Vec<ChangelogEntry>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct TriggeredCliff {
+    pub service_id: String,
+    pub severity: String,
+    pub headline: String,
+    pub detail: String,
+    pub official_url: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct LayerEstimate {
+    pub category: String,
+    pub service_id: String,
+    pub service_name: String,
+    pub selected_tier: String,
+    pub monthly_usd: f64,
+    pub formula: String,
+    pub caveat: String,
+    pub field_note: String,
+    pub last_verified: String,
+    pub official_url: String,
+    pub cliffs: Vec<TriggeredCliff>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ScalingPoint {
+    pub mau: u64,
+    pub monthly_usd: f64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SwapPair {
+    pub category: String,
+    pub from_id: String,
+    pub to_id: String,
+    pub savings_usd: f64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct AlternativeSummary {
+    pub alt_monthly_usd: f64,
+    pub monthly_savings_usd: f64,
+    pub annual_savings_usd: f64,
+    pub swaps: Vec<SwapPair>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ExpiryPoint {
+    pub month: u32,
+    pub billed_usd: f64,
+    pub offset_usd: f64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct SimulationOutput {
+    pub layers: Vec<LayerEstimate>,
+    pub total_monthly_usd: f64,
+    pub total_annual_usd: f64,
+    pub cliffs: Vec<TriggeredCliff>,
+    pub scaling_curve: Vec<ScalingPoint>,
+    pub cheaper_alternative: AlternativeSummary,
+    pub expiry_cliff_24m: Vec<ExpiryPoint>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CreditProfile {
+    pub company_status: String,
+    pub funding_stage: String,
+    pub is_student_or_oss: bool,
+    pub category: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct EvaluatedCredit {
+    pub id: String,
+    pub name: String,
+    pub provider: String,
+    pub status: String,
+    pub eligibility: String,
+    pub reason: String,
+    pub headline_value_usd: u64,
+    pub realistic_value_usd: u64,
+    pub expiry_months: u32,
+    pub official_url: String,
+    pub last_verified: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CreditsReport {
+    pub items: Vec<EvaluatedCredit>,
+    pub eligible_count: usize,
+    pub headline_total_usd: u64,
+    pub realistic_total_usd: u64,
+}

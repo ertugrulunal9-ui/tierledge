@@ -1,0 +1,2088 @@
+{
+  "services": [
+    {
+      "id": "aws-ses",
+      "name": "Amazon SES",
+      "category": "email",
+      "official_url": "https://aws.amazon.com/ses/pricing/",
+      "rss_url": null,
+      "last_verified": "2026-12-20",
+      "cheaper_alternative_id": null,
+      "field_note": "New AWS accounts no longer get a permanent free tier as of July 2026; Essentials defaults to $0.16/1K emails ($0.10/1K a la carte). Still the cheapest at volume.",
+      "tiers": [
+        {
+          "id": "essentials",
+          "name": "Essentials (Pay-As-You-Go)",
+          "base_usd": 0.0,
+          "per_seat_usd": 0.0,
+          "included_seats": 100,
+          "commercial_allowed": true,
+          "soc2_included": true,
+          "max_mau": 100000000,
+          "max_db_gb": 0.0,
+          "included_egress_gb": 0.0,
+          "overage_egress_per_gb_usd": 0.0,
+          "max_emails_per_month": 100000000,
+          "max_emails_per_day": 0,
+          "included_emails_per_month": 0,
+          "overage_email_per_1k_usd": 0.16,
+          "mau_overage_after": 0,
+          "mau_overage_usd": 0.0,
+          "db_overage_per_gb_usd": 0.0,
+          "caveat": "$0.16/1K emails on Essentials default ($0.10/1K a la carte). Requires sandbox exit review."
+        }
+      ],
+      "cliffs": []
+    },
+    {
+      "id": "better-auth",
+      "name": "Better Auth (Self-Hosted OSS)",
+      "category": "auth",
+      "official_url": "https://www.better-auth.com/",
+      "rss_url": null,
+      "last_verified": "2026-12-20",
+      "cheaper_alternative_id": null,
+      "field_note": "MIT open-source library running directly in your app and Postgres/SQLite DB. $0 auth bill forever; you trade setup time and security updates for zero per-user tax.",
+      "tiers": [
+        {
+          "id": "oss",
+          "name": "Open Source (MIT)",
+          "base_usd": 0.0,
+          "per_seat_usd": 0.0,
+          "included_seats": 100000,
+          "commercial_allowed": true,
+          "soc2_included": true,
+          "max_mau": 100000000,
+          "max_db_gb": 0.0,
+          "included_egress_gb": 0.0,
+          "overage_egress_per_gb_usd": 0.0,
+          "max_emails_per_month": 0,
+          "max_emails_per_day": 0,
+          "included_emails_per_month": 0,
+          "overage_email_per_1k_usd": 0.0,
+          "mau_overage_after": 0,
+          "mau_overage_usd": 0.0,
+          "db_overage_per_gb_usd": 0.0,
+          "caveat": "$0/mo license fee; uses your existing app server and database."
+        }
+      ],
+      "cliffs": []
+    },
+    {
+      "id": "clerk",
+      "name": "Clerk",
+      "category": "auth",
+      "official_url": "https://clerk.com/pricing",
+      "rss_url": "https://clerk.com/changelog/rss.xml",
+      "last_verified": "2026-12-20",
+      "cheaper_alternative_id": "better-auth",
+      "field_note": "Very generous up to 50K Monthly Retained Users (MRU), then every extra retained user bills $0.02/mo ($0.018 above 100K). At 100K users your auth bill hits $1,025/mo.",
+      "tiers": [
+        {
+          "id": "free",
+          "name": "Free (Hobby)",
+          "base_usd": 0.0,
+          "per_seat_usd": 0.0,
+          "included_seats": 100,
+          "commercial_allowed": true,
+          "soc2_included": false,
+          "max_mau": 50000,
+          "max_db_gb": 0.0,
+          "included_egress_gb": 0.0,
+          "overage_egress_per_gb_usd": 0.0,
+          "max_emails_per_month": 0,
+          "max_emails_per_day": 0,
+          "included_emails_per_month": 0,
+          "overage_email_per_1k_usd": 0.0,
+          "mau_overage_after": 0,
+          "mau_overage_usd": 0.0,
+          "db_overage_per_gb_usd": 0.0,
+          "caveat": "50,000 MRU free per app; Clerk branding shown, no custom SSO/SOC2."
+        },
+        {
+          "id": "pro",
+          "name": "Pro",
+          "base_usd": 25.0,
+          "per_seat_usd": 0.0,
+          "included_seats": 100,
+          "commercial_allowed": true,
+          "soc2_included": true,
+          "max_mau": 10000000,
+          "max_db_gb": 0.0,
+          "included_egress_gb": 0.0,
+          "overage_egress_per_gb_usd": 0.0,
+          "max_emails_per_month": 0,
+          "max_emails_per_day": 0,
+          "included_emails_per_month": 0,
+          "overage_email_per_1k_usd": 0.0,
+          "mau_overage_after": 50000,
+          "mau_overage_usd": 0.02,
+          "db_overage_per_gb_usd": 0.0,
+          "caveat": "$25/mo + $0.02/MRU above 50,000 MRU ($0.018 above 100K)."
+        }
+      ],
+      "cliffs": [
+        {
+          "id": "clerk-50k-cliff",
+          "severity": "critical",
+          "trigger": "mau_overage",
+          "headline": "Clerk 50K MRU cliff: $0.02 per extra user",
+          "detail": "At 100K retained users, auth alone costs $1,025/mo ($25 + 50,000 x $0.02). Self-hosted Better Auth is $0."
+        },
+        {
+          "id": "clerk-soc2",
+          "severity": "info",
+          "trigger": "soc2_required",
+          "headline": "Upgraded to Clerk Pro ($25/mo)",
+          "detail": "Pro removes branding and enables enterprise features/SOC2 baseline."
+        }
+      ]
+    },
+    {
+      "id": "cloudflare",
+      "name": "Cloudflare Workers & Pages",
+      "category": "hosting",
+      "official_url": "https://developers.cloudflare.com/workers/platform/pricing/",
+      "rss_url": "https://developers.cloudflare.com/changelog/rss/index.xml",
+      "last_verified": "2026-12-20",
+      "cheaper_alternative_id": null,
+      "field_note": "Commercial use is allowed on Free. Static assets on Pages have unlimited free bandwidth; Workers Paid ($5/mo) covers 10M requests/mo.",
+      "tiers": [
+        {
+          "id": "free",
+          "name": "Workers Free",
+          "base_usd": 0.0,
+          "per_seat_usd": 0.0,
+          "included_seats": 100,
+          "commercial_allowed": true,
+          "soc2_included": false,
+          "max_mau": 30000,
+          "max_db_gb": 0.0,
+          "included_egress_gb": 5000.0,
+          "overage_egress_per_gb_usd": 0.0,
+          "max_emails_per_month": 0,
+          "max_emails_per_day": 0,
+          "included_emails_per_month": 0,
+          "overage_email_per_1k_usd": 0.0,
+          "mau_overage_after": 0,
+          "mau_overage_usd": 0.0,
+          "db_overage_per_gb_usd": 0.0,
+          "caveat": "100K Worker requests/day (3M/mo), 10ms CPU time per invocation."
+        },
+        {
+          "id": "paid",
+          "name": "Workers Paid",
+          "base_usd": 5.0,
+          "per_seat_usd": 0.0,
+          "included_seats": 100,
+          "commercial_allowed": true,
+          "soc2_included": true,
+          "max_mau": 10000000,
+          "max_db_gb": 0.0,
+          "included_egress_gb": 50000.0,
+          "overage_egress_per_gb_usd": 0.0,
+          "max_emails_per_month": 0,
+          "max_emails_per_day": 0,
+          "included_emails_per_month": 0,
+          "overage_email_per_1k_usd": 0.0,
+          "mau_overage_after": 100000,
+          "mau_overage_usd": 0.00003,
+          "db_overage_per_gb_usd": 0.0,
+          "caveat": "10M requests/mo included; +$0.30/1M extra requests (estimated ~100 req/MAU)."
+        }
+      ],
+      "cliffs": [
+        {
+          "id": "cf-workers-daily",
+          "severity": "info",
+          "trigger": "paid_tier_jump",
+          "headline": "Moved to Workers Paid ($5/mo)",
+          "detail": "Above 30K MAU (~100K Worker req/day), Workers Paid removes the daily cap for $5/mo."
+        }
+      ]
+    },
+    {
+      "id": "flyio",
+      "name": "Fly.io",
+      "category": "hosting",
+      "official_url": "https://fly.io/pricing/",
+      "rss_url": null,
+      "last_verified": "2026-12-20",
+      "cheaper_alternative_id": "hetzner",
+      "field_note": "Permanent free tier was removed in 2024. Always-on minimal machines plus IPv4 run ~$7-$9/mo before bandwidth.",
+      "tiers": [
+        {
+          "id": "payg-starter",
+          "name": "Pay-As-You-Go (1 Machine)",
+          "base_usd": 7.0,
+          "per_seat_usd": 0.0,
+          "included_seats": 10,
+          "commercial_allowed": true,
+          "soc2_included": false,
+          "max_mau": 25000,
+          "max_db_gb": 0.0,
+          "included_egress_gb": 100.0,
+          "overage_egress_per_gb_usd": 0.02,
+          "max_emails_per_month": 0,
+          "max_emails_per_day": 0,
+          "included_emails_per_month": 0,
+          "overage_email_per_1k_usd": 0.0,
+          "mau_overage_after": 10000,
+          "mau_overage_usd": 0.0004,
+          "db_overage_per_gb_usd": 0.0,
+          "caveat": "No permanent free tier. Estimate: ~$5 minimal VM + $2 dedicated IPv4."
+        },
+        {
+          "id": "payg-ha",
+          "name": "Pay-As-You-Go (HA Cluster)",
+          "base_usd": 29.0,
+          "per_seat_usd": 0.0,
+          "included_seats": 10,
+          "commercial_allowed": true,
+          "soc2_included": true,
+          "max_mau": 10000000,
+          "max_db_gb": 0.0,
+          "included_egress_gb": 250.0,
+          "overage_egress_per_gb_usd": 0.02,
+          "max_emails_per_month": 0,
+          "max_emails_per_day": 0,
+          "included_emails_per_month": 0,
+          "overage_email_per_1k_usd": 0.0,
+          "mau_overage_after": 25000,
+          "mau_overage_usd": 0.0004,
+          "db_overage_per_gb_usd": 0.0,
+          "caveat": "Multi-machine HA setup + compliance tier."
+        }
+      ],
+      "cliffs": [
+        {
+          "id": "fly-no-free",
+          "severity": "info",
+          "trigger": "always_on_floor",
+          "headline": "No permanent free tier",
+          "detail": "Fly.io retired its free allowance in 2024; expect ~$7/mo minimum for an always-on app with IPv4."
+        }
+      ]
+    },
+    {
+      "id": "github-pages",
+      "name": "GitHub Pages",
+      "category": "hosting",
+      "official_url": "https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits",
+      "rss_url": null,
+      "last_verified": "2026-12-20",
+      "cheaper_alternative_id": "cloudflare",
+      "field_note": "Free static host for docs and open-source repos (1 GB site cap, 100 GB soft bandwidth). Caveat: public repos only on Free, no server functions, and GitHub terms prohibit running an online commercial business.",
+      "tiers": [
+        {
+          "id": "free",
+          "name": "Free (Public Repo)",
+          "base_usd": 0.0,
+          "per_seat_usd": 0.0,
+          "included_seats": 100,
+          "commercial_allowed": false,
+          "soc2_included": false,
+          "max_mau": 100000,
+          "max_db_gb": 0.0,
+          "included_egress_gb": 100.0,
+          "overage_egress_per_gb_usd": 0.0,
+          "max_emails_per_month": 0,
+          "max_emails_per_day": 0,
+          "included_emails_per_month": 0,
+          "overage_email_per_1k_usd": 0.0,
+          "mau_overage_after": 0,
+          "mau_overage_usd": 0.0,
+          "db_overage_per_gb_usd": 0.0,
+          "caveat": "Static files only, 1 GB site cap, 100 GB soft bandwidth, public repo only, non-commercial terms."
+        }
+      ],
+      "cliffs": [
+        {
+          "id": "ghpages-noncommercial",
+          "severity": "critical",
+          "trigger": "commercial_disallowed",
+          "headline": "Not permitted for commercial online businesses",
+          "detail": "GitHub Pages limits specify it is not intended as free web hosting to run an online business; use Cloudflare Pages Free instead."
+        }
+      ]
+    },
+    {
+      "id": "hetzner",
+      "name": "Hetzner Cloud (VPS)",
+      "category": "hosting",
+      "official_url": "https://www.hetzner.com/cloud/cost-optimized/",
+      "rss_url": null,
+      "last_verified": "2026-12-20",
+      "cheaper_alternative_id": null,
+      "field_note": "Prices rose sharply in June 2026, yet CX23 ($7.10 incl. IPv4) with 20 TB egress still beats PaaS bills by 3x-5x if you manage your own VPS.",
+      "tiers": [
+        {
+          "id": "cx23",
+          "name": "CX23 (2 vCPU / 4 GB)",
+          "base_usd": 7.1,
+          "per_seat_usd": 0.0,
+          "included_seats": 100,
+          "commercial_allowed": true,
+          "soc2_included": false,
+          "max_mau": 50000,
+          "max_db_gb": 0.0,
+          "included_egress_gb": 20000.0,
+          "overage_egress_per_gb_usd": 0.001,
+          "max_emails_per_month": 0,
+          "max_emails_per_day": 0,
+          "included_emails_per_month": 0,
+          "overage_email_per_1k_usd": 0.0,
+          "mau_overage_after": 0,
+          "mau_overage_usd": 0.0,
+          "db_overage_per_gb_usd": 0.0,
+          "caveat": "EUR 5.99 + IPv4 USD conversion approx. $7.10/mo. Includes 20 TB EU egress; self-managed."
+        },
+        {
+          "id": "cx33",
+          "name": "CX33 (4 vCPU / 8 GB)",
+          "base_usd": 10.5,
+          "per_seat_usd": 0.0,
+          "included_seats": 100,
+          "commercial_allowed": true,
+          "soc2_included": false,
+          "max_mau": 500000,
+          "max_db_gb": 0.0,
+          "included_egress_gb": 20000.0,
+          "overage_egress_per_gb_usd": 0.001,
+          "max_emails_per_month": 0,
+          "max_emails_per_day": 0,
+          "included_emails_per_month": 0,
+          "overage_email_per_1k_usd": 0.0,
+          "mau_overage_after": 0,
+          "mau_overage_usd": 0.0,
+          "db_overage_per_gb_usd": 0.0,
+          "caveat": "4 vCPU / 8 GB RAM, 80 GB NVMe, 20 TB egress. You own patching & backups."
+        }
+      ],
+      "cliffs": [
+        {
+          "id": "hetzner-resize",
+          "severity": "info",
+          "trigger": "paid_tier_jump",
+          "headline": "Stepped up to CX33 ($10.50/mo)",
+          "detail": "Above 50K MAU, plan for 4 vCPU / 8 GB RAM or add a second node."
+        }
+      ]
+    },
+    {
+      "id": "mongodb-atlas",
+      "name": "MongoDB Atlas",
+      "category": "database",
+      "official_url": "https://www.mongodb.com/pricing",
+      "rss_url": null,
+      "last_verified": "2026-12-20",
+      "cheaper_alternative_id": "neon",
+      "field_note": "Flex clusters cap at $30/mo, which softens mid-tier surprises, but dedicated M10 starts at $56.94/mo ($0.08/hr) for VPC/SOC2 features.",
+      "tiers": [
+        {
+          "id": "m0",
+          "name": "M0 Free",
+          "base_usd": 0.0,
+          "per_seat_usd": 0.0,
+          "included_seats": 100,
+          "commercial_allowed": true,
+          "soc2_included": false,
+          "max_mau": 10000,
+          "max_db_gb": 0.5,
+          "included_egress_gb": 10.0,
+          "overage_egress_per_gb_usd": 0.0,
+          "max_emails_per_month": 0,
+          "max_emails_per_day": 0,
+          "included_emails_per_month": 0,
+          "overage_email_per_1k_usd": 0.0,
+          "mau_overage_after": 0,
+          "mau_overage_usd": 0.0,
+          "db_overage_per_gb_usd": 0.0,
+          "caveat": "512 MB storage, shared RAM, no backups."
+        },
+        {
+          "id": "flex",
+          "name": "Flex",
+          "base_usd": 8.0,
+          "per_seat_usd": 0.0,
+          "included_seats": 100,
+          "commercial_allowed": true,
+          "soc2_included": false,
+          "max_mau": 40000,
+          "max_db_gb": 5.0,
+          "included_egress_gb": 100.0,
+          "overage_egress_per_gb_usd": 0.09,
+          "max_emails_per_month": 0,
+          "max_emails_per_day": 0,
+          "included_emails_per_month": 0,
+          "overage_email_per_1k_usd": 0.0,
+          "mau_overage_after": 10000,
+          "mau_overage_usd": 0.0005,
+          "db_overage_per_gb_usd": 0.0,
+          "caveat": "Usage-based from $0.011/hr ($8-$30/mo typical cap)."
+        },
+        {
+          "id": "m10",
+          "name": "Dedicated M10",
+          "base_usd": 56.94,
+          "per_seat_usd": 0.0,
+          "included_seats": 100,
+          "commercial_allowed": true,
+          "soc2_included": true,
+          "max_mau": 10000000,
+          "max_db_gb": 10.0,
+          "included_egress_gb": 250.0,
+          "overage_egress_per_gb_usd": 0.09,
+          "max_emails_per_month": 0,
+          "max_emails_per_day": 0,
+          "included_emails_per_month": 0,
+          "overage_email_per_1k_usd": 0.0,
+          "mau_overage_after": 0,
+          "mau_overage_usd": 0.0,
+          "db_overage_per_gb_usd": 0.25,
+          "caveat": "$0.08/hr dedicated cluster; storage expansion billed extra."
+        }
+      ],
+      "cliffs": [
+        {
+          "id": "mongo-m10-jump",
+          "severity": "warning",
+          "trigger": "paid_tier_jump",
+          "headline": "Dedicated M10 starts at $56.94/mo",
+          "detail": "Outgrowing Flex (5 GB or needing VPC/SOC2) jumps directly to Dedicated clusters."
+        }
+      ]
+    },
+    {
+      "id": "neon",
+      "name": "Neon (Serverless Postgres)",
+      "category": "database",
+      "official_url": "https://neon.com/pricing",
+      "rss_url": "https://neon.com/blog/rss.xml",
+      "last_verified": "2026-12-20",
+      "cheaper_alternative_id": null,
+      "field_note": "Usage-based billing ($0.106/CU-hr Launch, $0.35/GB-mo storage) with scale-to-zero makes low-traffic prod cheaper than flat $25 plans.",
+      "tiers": [
+        {
+          "id": "free",
+          "name": "Free",
+          "base_usd": 0.0,
+          "per_seat_usd": 0.0,
+          "included_seats": 100,
+          "commercial_allowed": true,
+          "soc2_included": false,
+          "max_mau": 15000,
+          "max_db_gb": 0.5,
+          "included_egress_gb": 5.0,
+          "overage_egress_per_gb_usd": 0.0,
+          "max_emails_per_month": 0,
+          "max_emails_per_day": 0,
+          "included_emails_per_month": 0,
+          "overage_email_per_1k_usd": 0.0,
+          "mau_overage_after": 0,
+          "mau_overage_usd": 0.0,
+          "db_overage_per_gb_usd": 0.0,
+          "caveat": "0.5 GB storage, 100 CU-hrs/mo, scales to zero after 5 min idle."
+        },
+        {
+          "id": "launch",
+          "name": "Launch (Usage Est.)",
+          "base_usd": 16.0,
+          "per_seat_usd": 0.0,
+          "included_seats": 100,
+          "commercial_allowed": true,
+          "soc2_included": false,
+          "max_mau": 50000,
+          "max_db_gb": 10.0,
+          "included_egress_gb": 100.0,
+          "overage_egress_per_gb_usd": 0.1,
+          "max_emails_per_month": 0,
+          "max_emails_per_day": 0,
+          "included_emails_per_month": 0,
+          "overage_email_per_1k_usd": 0.0,
+          "mau_overage_after": 20000,
+          "mau_overage_usd": 0.0002,
+          "db_overage_per_gb_usd": 0.35,
+          "caveat": "No monthly minimum officially; ~$16/mo models ~150 CU-hrs at $0.106/CU-hr + $0.35/GB storage."
+        },
+        {
+          "id": "scale",
+          "name": "Scale (Usage Est.)",
+          "base_usd": 69.0,
+          "per_seat_usd": 0.0,
+          "included_seats": 100,
+          "commercial_allowed": true,
+          "soc2_included": true,
+          "max_mau": 10000000,
+          "max_db_gb": 50.0,
+          "included_egress_gb": 250.0,
+          "overage_egress_per_gb_usd": 0.1,
+          "max_emails_per_month": 0,
+          "max_emails_per_day": 0,
+          "included_emails_per_month": 0,
+          "overage_email_per_1k_usd": 0.0,
+          "mau_overage_after": 50000,
+          "mau_overage_usd": 0.0004,
+          "db_overage_per_gb_usd": 0.35,
+          "caveat": "$0.222/CU-hr compute rate + SOC2 compliance controls."
+        }
+      ],
+      "cliffs": [
+        {
+          "id": "neon-scale-rate",
+          "severity": "warning",
+          "trigger": "soc2_required",
+          "headline": "Scale doubles CU-hour rate ($0.106 to $0.222)",
+          "detail": "Moving to Scale for SOC2 or heavy concurrency roughly doubles compute rate per hour."
+        }
+      ]
+    },
+    {
+      "id": "netlify",
+      "name": "Netlify",
+      "category": "hosting",
+      "official_url": "https://www.netlify.com/pricing/",
+      "rss_url": "https://www.netlify.com/changelog/rss.xml",
+      "last_verified": "2026-12-20",
+      "cheaper_alternative_id": "cloudflare",
+      "field_note": "Legacy 100 GB free tier ended Sept 2025. New Free accounts cap at 300 credits (~15 GB max) and pause all sites at 0. Pro is flat $20 with unlimited seats, but bandwidth burns 20 credits/GB (~$0.133/GB).",
+      "tiers": [
+        {
+          "id": "free",
+          "name": "Free (300 Credits)",
+          "base_usd": 0.0,
+          "per_seat_usd": 0.0,
+          "included_seats": 1,
+          "commercial_allowed": true,
+          "soc2_included": false,
+          "max_mau": 25000,
+          "max_db_gb": 0.0,
+          "included_egress_gb": 15.0,
+          "overage_egress_per_gb_usd": 0.0,
+          "max_emails_per_month": 0,
+          "max_emails_per_day": 0,
+          "included_emails_per_month": 0,
+          "overage_email_per_1k_usd": 0.0,
+          "mau_overage_after": 0,
+          "mau_overage_usd": 0.0,
+          "db_overage_per_gb_usd": 0.0,
+          "caveat": "300 credits/mo hard limit (20 credits/GB = ~15 GB max, 15 credits/deploy). Sites pause at 0 credits."
+        },
+        {
+          "id": "personal",
+          "name": "Personal (1K Credits)",
+          "base_usd": 9.0,
+          "per_seat_usd": 0.0,
+          "included_seats": 1,
+          "commercial_allowed": true,
+          "soc2_included": false,
+          "max_mau": 100000,
+          "max_db_gb": 0.0,
+          "included_egress_gb": 50.0,
+          "overage_egress_per_gb_usd": 0.2,
+          "max_emails_per_month": 0,
+          "max_emails_per_day": 0,
+          "included_emails_per_month": 0,
+          "overage_email_per_1k_usd": 0.0,
+          "mau_overage_after": 0,
+          "mau_overage_usd": 0.0,
+          "db_overage_per_gb_usd": 0.0,
+          "caveat": "1,000 credits/mo (~50 GB max), 1 member; extra packs $5/500 credits (~$0.20/GB)."
+        },
+        {
+          "id": "pro",
+          "name": "Pro (3K Credits)",
+          "base_usd": 20.0,
+          "per_seat_usd": 0.0,
+          "included_seats": 100,
+          "commercial_allowed": true,
+          "soc2_included": true,
+          "max_mau": 10000000,
+          "max_db_gb": 0.0,
+          "included_egress_gb": 150.0,
+          "overage_egress_per_gb_usd": 0.133,
+          "max_emails_per_month": 0,
+          "max_emails_per_day": 0,
+          "included_emails_per_month": 0,
+          "overage_email_per_1k_usd": 0.0,
+          "mau_overage_after": 0,
+          "mau_overage_usd": 0.0,
+          "db_overage_per_gb_usd": 0.0,
+          "caveat": "Flat $20/mo with unlimited team members (3,000 credits = ~150 GB max); top-ups $10/1,500 credits (~$0.133/GB)."
+        }
+      ],
+      "cliffs": [
+        {
+          "id": "netlify-free-pause",
+          "severity": "critical",
+          "trigger": "paid_tier_jump",
+          "headline": "300-credit (~15 GB) hard pause on Free",
+          "detail": "New accounts cap at 300 credits/mo (20 credits/GB, 15/deploy). Hitting 0 pauses all sites until next cycle or upgrade."
+        },
+        {
+          "id": "netlify-egress",
+          "severity": "warning",
+          "trigger": "egress_overage",
+          "headline": "Bandwidth burns 20 credits/GB (~$0.13-$0.20/GB)",
+          "detail": "Netlify doubled bandwidth credit cost in April 2026; Pro's 3,000 credits cover at most 150 GB."
+        }
+      ]
+    },
+    {
+      "id": "postmark",
+      "name": "Postmark",
+      "category": "email",
+      "official_url": "https://postmarkapp.com/pricing",
+      "rss_url": null,
+      "last_verified": "2026-12-20",
+      "cheaper_alternative_id": "aws-ses",
+      "field_note": "Best transactional deliverability, zero tolerance for cold spam. Developer tier caps at 100 emails/mo total, so real apps start at $15/mo.",
+      "tiers": [
+        {
+          "id": "dev",
+          "name": "Developer (Test Only)",
+          "base_usd": 0.0,
+          "per_seat_usd": 0.0,
+          "included_seats": 100,
+          "commercial_allowed": true,
+          "soc2_included": false,
+          "max_mau": 10000000,
+          "max_db_gb": 0.0,
+          "included_egress_gb": 0.0,
+          "overage_egress_per_gb_usd": 0.0,
+          "max_emails_per_month": 100,
+          "max_emails_per_day": 0,
+          "included_emails_per_month": 100,
+          "overage_email_per_1k_usd": 0.0,
+          "mau_overage_after": 0,
+          "mau_overage_usd": 0.0,
+          "db_overage_per_gb_usd": 0.0,
+          "caveat": "100 emails/mo total—testing only."
+        },
+        {
+          "id": "basic-10k",
+          "name": "Basic 10K",
+          "base_usd": 15.0,
+          "per_seat_usd": 0.0,
+          "included_seats": 100,
+          "commercial_allowed": true,
+          "soc2_included": true,
+          "max_mau": 10000000,
+          "max_db_gb": 0.0,
+          "included_egress_gb": 0.0,
+          "overage_egress_per_gb_usd": 0.0,
+          "max_emails_per_month": 49999,
+          "max_emails_per_day": 0,
+          "included_emails_per_month": 10000,
+          "overage_email_per_1k_usd": 1.8,
+          "mau_overage_after": 0,
+          "mau_overage_usd": 0.0,
+          "db_overage_per_gb_usd": 0.0,
+          "caveat": "10,000 emails/mo included; $1.80/1K overage."
+        },
+        {
+          "id": "basic-50k",
+          "name": "Basic 50K",
+          "base_usd": 55.0,
+          "per_seat_usd": 0.0,
+          "included_seats": 100,
+          "commercial_allowed": true,
+          "soc2_included": true,
+          "max_mau": 10000000,
+          "max_db_gb": 0.0,
+          "included_egress_gb": 0.0,
+          "overage_egress_per_gb_usd": 0.0,
+          "max_emails_per_month": 10000000,
+          "max_emails_per_day": 0,
+          "included_emails_per_month": 50000,
+          "overage_email_per_1k_usd": 1.3,
+          "mau_overage_after": 0,
+          "mau_overage_usd": 0.0,
+          "db_overage_per_gb_usd": 0.0,
+          "caveat": "50,000 emails/mo included; $1.30/1K overage."
+        }
+      ],
+      "cliffs": [
+        {
+          "id": "postmark-dev-cap",
+          "severity": "warning",
+          "trigger": "paid_tier_jump",
+          "headline": "Outgrew 100 emails/mo test tier",
+          "detail": "Real production email immediately moves to $15/mo Basic 10K ($55/mo at 50K)."
+        }
+      ]
+    },
+    {
+      "id": "railway",
+      "name": "Railway",
+      "category": "hosting",
+      "official_url": "https://railway.com/pricing",
+      "rss_url": "https://railway.com/changelog/rss.xml",
+      "last_verified": "2026-12-20",
+      "cheaper_alternative_id": "hetzner",
+      "field_note": "Usage credit model: $5 Hobby includes $5 of compute; egress is $0.05/GB which quietly adds up on media-heavy apps.",
+      "tiers": [
+        {
+          "id": "hobby",
+          "name": "Hobby",
+          "base_usd": 5.0,
+          "per_seat_usd": 0.0,
+          "included_seats": 1,
+          "commercial_allowed": true,
+          "soc2_included": false,
+          "max_mau": 50000,
+          "max_db_gb": 0.0,
+          "included_egress_gb": 100.0,
+          "overage_egress_per_gb_usd": 0.05,
+          "max_emails_per_month": 0,
+          "max_emails_per_day": 0,
+          "included_emails_per_month": 0,
+          "overage_email_per_1k_usd": 0.0,
+          "mau_overage_after": 5000,
+          "mau_overage_usd": 0.0005,
+          "db_overage_per_gb_usd": 0.0,
+          "caveat": "$5/mo minimum includes $5 usage credit; compute modeled above 5K MAU + $0.05/GB egress."
+        },
+        {
+          "id": "pro",
+          "name": "Pro",
+          "base_usd": 20.0,
+          "per_seat_usd": 20.0,
+          "included_seats": 1,
+          "commercial_allowed": true,
+          "soc2_included": true,
+          "max_mau": 10000000,
+          "max_db_gb": 0.0,
+          "included_egress_gb": 400.0,
+          "overage_egress_per_gb_usd": 0.05,
+          "max_emails_per_month": 0,
+          "max_emails_per_day": 0,
+          "included_emails_per_month": 0,
+          "overage_email_per_1k_usd": 0.0,
+          "mau_overage_after": 20000,
+          "mau_overage_usd": 0.0005,
+          "db_overage_per_gb_usd": 0.0,
+          "caveat": "Pro seat fee is $20/dev/mo (includes $20 credit)."
+        }
+      ],
+      "cliffs": [
+        {
+          "id": "railway-pro-jump",
+          "severity": "warning",
+          "trigger": "extra_seats",
+          "headline": "Team seats require Pro ($20/seat)",
+          "detail": "Adding a second seat or SOC2 moves Railway from $5 Hobby to $20/seat Pro."
+        },
+        {
+          "id": "railway-egress",
+          "severity": "warning",
+          "trigger": "egress_overage",
+          "headline": "Egress metered at $0.05/GB",
+          "detail": "High bandwidth workloads quickly exceed the included credit."
+        }
+      ]
+    },
+    {
+      "id": "resend",
+      "name": "Resend",
+      "category": "email",
+      "official_url": "https://resend.com/pricing",
+      "rss_url": "https://resend.com/changelog/rss.xml",
+      "last_verified": "2026-12-20",
+      "cheaper_alternative_id": "aws-ses",
+      "field_note": "The hidden trap is the 100 emails/day hard cap on Free. One Product Hunt spike or signup wave hits the daily cap well below 3,000/mo and forces $20 Pro.",
+      "tiers": [
+        {
+          "id": "free",
+          "name": "Free",
+          "base_usd": 0.0,
+          "per_seat_usd": 0.0,
+          "included_seats": 100,
+          "commercial_allowed": true,
+          "soc2_included": false,
+          "max_mau": 10000000,
+          "max_db_gb": 0.0,
+          "included_egress_gb": 0.0,
+          "overage_egress_per_gb_usd": 0.0,
+          "max_emails_per_month": 3000,
+          "max_emails_per_day": 100,
+          "included_emails_per_month": 3000,
+          "overage_email_per_1k_usd": 0.0,
+          "mau_overage_after": 0,
+          "mau_overage_usd": 0.0,
+          "db_overage_per_gb_usd": 0.0,
+          "caveat": "3,000 emails/mo max, hard 100 emails/day cap (1 domain)."
+        },
+        {
+          "id": "pro",
+          "name": "Pro",
+          "base_usd": 20.0,
+          "per_seat_usd": 0.0,
+          "included_seats": 100,
+          "commercial_allowed": true,
+          "soc2_included": false,
+          "max_mau": 10000000,
+          "max_db_gb": 0.0,
+          "included_egress_gb": 0.0,
+          "overage_egress_per_gb_usd": 0.0,
+          "max_emails_per_month": 100000,
+          "max_emails_per_day": 0,
+          "included_emails_per_month": 50000,
+          "overage_email_per_1k_usd": 0.9,
+          "mau_overage_after": 0,
+          "mau_overage_usd": 0.0,
+          "db_overage_per_gb_usd": 0.0,
+          "caveat": "50,000 emails/mo included, no daily limit, $0.90/1K overage."
+        },
+        {
+          "id": "scale",
+          "name": "Scale",
+          "base_usd": 90.0,
+          "per_seat_usd": 0.0,
+          "included_seats": 100,
+          "commercial_allowed": true,
+          "soc2_included": true,
+          "max_mau": 10000000,
+          "max_db_gb": 0.0,
+          "included_egress_gb": 0.0,
+          "overage_egress_per_gb_usd": 0.0,
+          "max_emails_per_month": 10000000,
+          "max_emails_per_day": 0,
+          "included_emails_per_month": 100000,
+          "overage_email_per_1k_usd": 0.9,
+          "mau_overage_after": 0,
+          "mau_overage_usd": 0.0,
+          "db_overage_per_gb_usd": 0.0,
+          "caveat": "100,000 emails/mo included, SOC2, $0.90/1K overage."
+        }
+      ],
+      "cliffs": [
+        {
+          "id": "resend-daily-cap",
+          "severity": "critical",
+          "trigger": "daily_email_cap",
+          "headline": "100 emails/day cap triggers $20/mo Pro",
+          "detail": "Peak daily send (modeled at 2.5x average daily volume) exceeds Resend's 100/day Free limit."
+        },
+        {
+          "id": "resend-scale-jump",
+          "severity": "warning",
+          "trigger": "paid_tier_jump",
+          "headline": "Stepped to Resend paid tier",
+          "detail": "AWS SES delivers 100K emails for ~$16/mo vs $90/mo on Resend Scale."
+        }
+      ]
+    },
+    {
+      "id": "supabase",
+      "name": "Supabase (Postgres)",
+      "category": "database",
+      "official_url": "https://supabase.com/pricing",
+      "rss_url": "https://supabase.com/changelog/rss.xml",
+      "last_verified": "2026-12-20",
+      "cheaper_alternative_id": "neon",
+      "field_note": "Free projects pause after 7 days of inactivity and lack daily backups. Production apps hit the $25 Pro floor fast; SOC2 forces Team at $599/mo.",
+      "tiers": [
+        {
+          "id": "free",
+          "name": "Free",
+          "base_usd": 0.0,
+          "per_seat_usd": 0.0,
+          "included_seats": 100,
+          "commercial_allowed": true,
+          "soc2_included": false,
+          "max_mau": 50000,
+          "max_db_gb": 0.5,
+          "included_egress_gb": 5.0,
+          "overage_egress_per_gb_usd": 0.0,
+          "max_emails_per_month": 0,
+          "max_emails_per_day": 0,
+          "included_emails_per_month": 0,
+          "overage_email_per_1k_usd": 0.0,
+          "mau_overage_after": 0,
+          "mau_overage_usd": 0.0,
+          "db_overage_per_gb_usd": 0.0,
+          "caveat": "500 MB DB, 5 GB egress, pauses after 7 days idle, no daily backups."
+        },
+        {
+          "id": "pro",
+          "name": "Pro",
+          "base_usd": 25.0,
+          "per_seat_usd": 0.0,
+          "included_seats": 100,
+          "commercial_allowed": true,
+          "soc2_included": false,
+          "max_mau": 100000,
+          "max_db_gb": 8.0,
+          "included_egress_gb": 250.0,
+          "overage_egress_per_gb_usd": 0.09,
+          "max_emails_per_month": 0,
+          "max_emails_per_day": 0,
+          "included_emails_per_month": 0,
+          "overage_email_per_1k_usd": 0.0,
+          "mau_overage_after": 100000,
+          "mau_overage_usd": 0.00325,
+          "db_overage_per_gb_usd": 0.125,
+          "caveat": "8 GB DB ($0.125/GB extra), 250 GB egress ($0.09/GB extra), 7-day daily backups."
+        },
+        {
+          "id": "team",
+          "name": "Team",
+          "base_usd": 599.0,
+          "per_seat_usd": 0.0,
+          "included_seats": 100,
+          "commercial_allowed": true,
+          "soc2_included": true,
+          "max_mau": 10000000,
+          "max_db_gb": 8.0,
+          "included_egress_gb": 250.0,
+          "overage_egress_per_gb_usd": 0.09,
+          "max_emails_per_month": 0,
+          "max_emails_per_day": 0,
+          "included_emails_per_month": 0,
+          "overage_email_per_1k_usd": 0.0,
+          "mau_overage_after": 100000,
+          "mau_overage_usd": 0.00325,
+          "db_overage_per_gb_usd": 0.125,
+          "caveat": "SOC2, HIPAA add-on path, 14-day backups, read-only seats."
+        }
+      ],
+      "cliffs": [
+        {
+          "id": "supabase-db-limit",
+          "severity": "warning",
+          "trigger": "paid_tier_jump",
+          "headline": "500 MB / 5 GB egress triggers $25 Pro",
+          "detail": "Crossing 500 MB storage, 5 GB egress, or needing non-pausing backups jumps from $0 to $25/mo."
+        },
+        {
+          "id": "supabase-soc2",
+          "severity": "critical",
+          "trigger": "soc2_required",
+          "headline": "SOC2 compliance cliff: $25 to $599/mo",
+          "detail": "Supabase Team ($599/mo) is required for SOC2 reports—a 24x jump from Pro."
+        },
+        {
+          "id": "supabase-egress",
+          "severity": "warning",
+          "trigger": "egress_overage",
+          "headline": "Egress overage at $0.09/GB",
+          "detail": "Above 250 GB/mo cached/uncached egress, bills grow at $0.09/GB."
+        }
+      ]
+    },
+    {
+      "id": "supabase-auth",
+      "name": "Supabase Auth",
+      "category": "auth",
+      "official_url": "https://supabase.com/pricing",
+      "rss_url": "https://supabase.com/changelog/rss.xml",
+      "last_verified": "2026-12-20",
+      "cheaper_alternative_id": "better-auth",
+      "field_note": "Included with Supabase DB plans (50K MAU free, 100K on Pro). Only triggers extra MAU charges above 100K at $0.00325/MAU—6x cheaper than Clerk.",
+      "tiers": [
+        {
+          "id": "free",
+          "name": "Free (Included)",
+          "base_usd": 0.0,
+          "per_seat_usd": 0.0,
+          "included_seats": 100,
+          "commercial_allowed": true,
+          "soc2_included": false,
+          "max_mau": 50000,
+          "max_db_gb": 0.0,
+          "included_egress_gb": 0.0,
+          "overage_egress_per_gb_usd": 0.0,
+          "max_emails_per_month": 0,
+          "max_emails_per_day": 0,
+          "included_emails_per_month": 0,
+          "overage_email_per_1k_usd": 0.0,
+          "mau_overage_after": 0,
+          "mau_overage_usd": 0.0,
+          "db_overage_per_gb_usd": 0.0,
+          "caveat": "Free up to 50K MAU; project pauses after 7 days idle unless on DB Pro."
+        },
+        {
+          "id": "pro-addon",
+          "name": "Pro Overage Tier",
+          "base_usd": 0.0,
+          "per_seat_usd": 0.0,
+          "included_seats": 100,
+          "commercial_allowed": true,
+          "soc2_included": true,
+          "max_mau": 10000000,
+          "max_db_gb": 0.0,
+          "included_egress_gb": 0.0,
+          "overage_egress_per_gb_usd": 0.0,
+          "max_emails_per_month": 0,
+          "max_emails_per_day": 0,
+          "included_emails_per_month": 0,
+          "overage_email_per_1k_usd": 0.0,
+          "mau_overage_after": 100000,
+          "mau_overage_usd": 0.00325,
+          "db_overage_per_gb_usd": 0.0,
+          "caveat": "Included in Supabase DB Pro up to 100K MAU; $0.00325/MAU thereafter."
+        }
+      ],
+      "cliffs": [
+        {
+          "id": "sb-auth-overage",
+          "severity": "info",
+          "trigger": "mau_overage",
+          "headline": "Exceeded 100K MAU ($0.00325/MAU)",
+          "detail": "Note: assumes Supabase DB Pro ($25/mo) is billed in the Database layer."
+        }
+      ]
+    },
+    {
+      "id": "turso",
+      "name": "Turso (libSQL)",
+      "category": "database",
+      "official_url": "https://turso.tech/pricing",
+      "rss_url": null,
+      "last_verified": "2026-12-20",
+      "cheaper_alternative_id": null,
+      "field_note": "Very generous free tier (5 GB, 500M row reads). Great fit for read-heavy SQLite/libSQL apps and multi-tenant DB-per-user setups.",
+      "tiers": [
+        {
+          "id": "free",
+          "name": "Starter (Free)",
+          "base_usd": 0.0,
+          "per_seat_usd": 0.0,
+          "included_seats": 100,
+          "commercial_allowed": true,
+          "soc2_included": false,
+          "max_mau": 25000,
+          "max_db_gb": 5.0,
+          "included_egress_gb": 100.0,
+          "overage_egress_per_gb_usd": 0.0,
+          "max_emails_per_month": 0,
+          "max_emails_per_day": 0,
+          "included_emails_per_month": 0,
+          "overage_email_per_1k_usd": 0.0,
+          "mau_overage_after": 0,
+          "mau_overage_usd": 0.0,
+          "db_overage_per_gb_usd": 0.0,
+          "caveat": "5 GB storage, 500M reads/mo, 10M writes/mo."
+        },
+        {
+          "id": "developer",
+          "name": "Developer",
+          "base_usd": 4.99,
+          "per_seat_usd": 0.0,
+          "included_seats": 100,
+          "commercial_allowed": true,
+          "soc2_included": false,
+          "max_mau": 50000,
+          "max_db_gb": 9.0,
+          "included_egress_gb": 500.0,
+          "overage_egress_per_gb_usd": 0.0,
+          "max_emails_per_month": 0,
+          "max_emails_per_day": 0,
+          "included_emails_per_month": 0,
+          "overage_email_per_1k_usd": 0.0,
+          "mau_overage_after": 0,
+          "mau_overage_usd": 0.0,
+          "db_overage_per_gb_usd": 0.75,
+          "caveat": "9 GB storage included ($0.75/GB extra), 2.5B reads/mo."
+        },
+        {
+          "id": "scaler",
+          "name": "Scaler",
+          "base_usd": 29.0,
+          "per_seat_usd": 0.0,
+          "included_seats": 100,
+          "commercial_allowed": true,
+          "soc2_included": false,
+          "max_mau": 250000,
+          "max_db_gb": 24.0,
+          "included_egress_gb": 2000.0,
+          "overage_egress_per_gb_usd": 0.0,
+          "max_emails_per_month": 0,
+          "max_emails_per_day": 0,
+          "included_emails_per_month": 0,
+          "overage_email_per_1k_usd": 0.0,
+          "mau_overage_after": 0,
+          "mau_overage_usd": 0.0,
+          "db_overage_per_gb_usd": 0.75,
+          "caveat": "24 GB storage included, unlimited row reads."
+        },
+        {
+          "id": "pro",
+          "name": "Pro",
+          "base_usd": 99.0,
+          "per_seat_usd": 0.0,
+          "included_seats": 100,
+          "commercial_allowed": true,
+          "soc2_included": true,
+          "max_mau": 10000000,
+          "max_db_gb": 100.0,
+          "included_egress_gb": 5000.0,
+          "overage_egress_per_gb_usd": 0.0,
+          "max_emails_per_month": 0,
+          "max_emails_per_day": 0,
+          "included_emails_per_month": 0,
+          "overage_email_per_1k_usd": 0.0,
+          "mau_overage_after": 0,
+          "mau_overage_usd": 0.0,
+          "db_overage_per_gb_usd": 0.75,
+          "caveat": "100 GB storage, SOC2 compliance."
+        }
+      ],
+      "cliffs": [
+        {
+          "id": "turso-scaler-jump",
+          "severity": "info",
+          "trigger": "paid_tier_jump",
+          "headline": "Stepped to paid Turso plan",
+          "detail": "Moving beyond free quotas steps predictably from $4.99 Developer to $29 Scaler."
+        }
+      ]
+    },
+    {
+      "id": "vercel",
+      "name": "Vercel",
+      "category": "hosting",
+      "official_url": "https://vercel.com/pricing",
+      "rss_url": "https://vercel.com/changelog/rss.xml",
+      "last_verified": "2026-12-20",
+      "cheaper_alternative_id": "cloudflare",
+      "field_note": "Hobby is free only for non-commercial personal work. The moment you charge users or add a second deploying dev, you jump to $20/seat/mo Pro.",
+      "tiers": [
+        {
+          "id": "hobby",
+          "name": "Hobby",
+          "base_usd": 0.0,
+          "per_seat_usd": 0.0,
+          "included_seats": 1,
+          "commercial_allowed": false,
+          "soc2_included": false,
+          "max_mau": 100000,
+          "max_db_gb": 0.0,
+          "included_egress_gb": 100.0,
+          "overage_egress_per_gb_usd": 0.0,
+          "max_emails_per_month": 0,
+          "max_emails_per_day": 0,
+          "included_emails_per_month": 0,
+          "overage_email_per_1k_usd": 0.0,
+          "mau_overage_after": 0,
+          "mau_overage_usd": 0.0,
+          "db_overage_per_gb_usd": 0.0,
+          "caveat": "Non-commercial projects only; single seat."
+        },
+        {
+          "id": "pro",
+          "name": "Pro",
+          "base_usd": 20.0,
+          "per_seat_usd": 20.0,
+          "included_seats": 1,
+          "commercial_allowed": true,
+          "soc2_included": true,
+          "max_mau": 10000000,
+          "max_db_gb": 0.0,
+          "included_egress_gb": 1000.0,
+          "overage_egress_per_gb_usd": 0.15,
+          "max_emails_per_month": 0,
+          "max_emails_per_day": 0,
+          "included_emails_per_month": 0,
+          "overage_email_per_1k_usd": 0.0,
+          "mau_overage_after": 0,
+          "mau_overage_usd": 0.0,
+          "db_overage_per_gb_usd": 0.0,
+          "caveat": "Includes 1 deploying seat and 1 TB egress ($0.15/GB overage)."
+        }
+      ],
+      "cliffs": [
+        {
+          "id": "vercel-commercial",
+          "severity": "critical",
+          "trigger": "commercial_disallowed",
+          "headline": "Hobby forbids commercial use",
+          "detail": "Monetized apps must run on Pro ($20/seat/mo) even at 100 users."
+        },
+        {
+          "id": "vercel-extra-seat",
+          "severity": "warning",
+          "trigger": "extra_seats",
+          "headline": "Per-seat deploying tax",
+          "detail": "Each additional deploying team member adds $20/mo on Pro."
+        },
+        {
+          "id": "vercel-egress",
+          "severity": "warning",
+          "trigger": "egress_overage",
+          "headline": "Bandwidth overage at $0.15/GB",
+          "detail": "Exceeding 1 TB/mo egress bills $0.15 per extra GB."
+        }
+      ]
+    }
+  ],
+  "models": [
+    {
+      "id": "openai/gpt-6.2-astra",
+      "provider": "OpenAI",
+      "name": "GPT-6.2 Astra",
+      "input_per_1m_usd": 8.0,
+      "output_per_1m_usd": 40.0,
+      "cached_input_per_1m_usd": 0.4,
+      "long_context_threshold_tokens": null,
+      "long_context_input_per_1m_usd": null,
+      "long_context_output_per_1m_usd": null,
+      "official_url": "https://developers.openai.com/api/docs/pricing",
+      "last_verified": "2026-12-20",
+      "cheaper_alternative_id": "openai/gpt-6.2-sol",
+      "field_note": "Flagship tier ($8/$40 per 1M). Use only for hard reasoning steps; routing routine turns to GPT-6 Luna cuts token spend by ~80x."
+    },
+    {
+      "id": "openai/gpt-6.2-sol",
+      "provider": "OpenAI",
+      "name": "GPT-6.2 Sol",
+      "input_per_1m_usd": 2.0,
+      "output_per_1m_usd": 10.0,
+      "cached_input_per_1m_usd": 0.1,
+      "long_context_threshold_tokens": null,
+      "long_context_input_per_1m_usd": null,
+      "long_context_output_per_1m_usd": null,
+      "official_url": "https://developers.openai.com/api/docs/pricing",
+      "last_verified": "2026-12-20",
+      "cheaper_alternative_id": "openai/gpt-6-luna",
+      "field_note": "Default production balance for coding/agent loops. 95% cache hit rate brings input down to $0.10/1M."
+    },
+    {
+      "id": "openai/gpt-6-luna",
+      "provider": "OpenAI",
+      "name": "GPT-6 Luna",
+      "input_per_1m_usd": 0.1,
+      "output_per_1m_usd": 0.5,
+      "cached_input_per_1m_usd": 0.01,
+      "long_context_threshold_tokens": null,
+      "long_context_input_per_1m_usd": null,
+      "long_context_output_per_1m_usd": null,
+      "official_url": "https://developers.openai.com/api/docs/pricing",
+      "last_verified": "2026-12-20",
+      "cheaper_alternative_id": null,
+      "field_note": "Lowest-cost OpenAI tier for classification, extraction, and high-volume chat turns."
+    },
+    {
+      "id": "anthropic/claude-fable-5.2",
+      "provider": "Anthropic",
+      "name": "Claude Fable 5.2",
+      "input_per_1m_usd": 8.0,
+      "output_per_1m_usd": 40.0,
+      "cached_input_per_1m_usd": 0.2,
+      "long_context_threshold_tokens": null,
+      "long_context_input_per_1m_usd": null,
+      "long_context_output_per_1m_usd": null,
+      "official_url": "https://www.anthropic.com/pricing",
+      "last_verified": "2026-12-20",
+      "cheaper_alternative_id": "anthropic/claude-sonnet-5.5",
+      "field_note": "Flagship Claude model ($8/$40). Cache reads drop to 0.025x ($0.20/1M); uncached agent retries hurt fast."
+    },
+    {
+      "id": "anthropic/claude-sonnet-5.5",
+      "provider": "Anthropic",
+      "name": "Claude Sonnet 5.5",
+      "input_per_1m_usd": 2.0,
+      "output_per_1m_usd": 10.0,
+      "cached_input_per_1m_usd": 0.1,
+      "long_context_threshold_tokens": null,
+      "long_context_input_per_1m_usd": null,
+      "long_context_output_per_1m_usd": null,
+      "official_url": "https://www.anthropic.com/pricing",
+      "last_verified": "2026-12-20",
+      "cheaper_alternative_id": "anthropic/claude-haiku-5.5",
+      "field_note": "Strong cost-quality workhorse at $2/$10. Matches GPT-6.2 Sol headline rates."
+    },
+    {
+      "id": "anthropic/claude-haiku-5.5",
+      "provider": "Anthropic",
+      "name": "Claude Haiku 5.5",
+      "input_per_1m_usd": 0.1,
+      "output_per_1m_usd": 0.5,
+      "cached_input_per_1m_usd": 0.01,
+      "long_context_threshold_tokens": 100000,
+      "long_context_input_per_1m_usd": 0.5,
+      "long_context_output_per_1m_usd": 2.5,
+      "official_url": "https://www.anthropic.com/pricing",
+      "last_verified": "2026-12-20",
+      "cheaper_alternative_id": "openai/gpt-6-luna",
+      "field_note": "Hidden 5x cliff: prompts over 100K input tokens jump from $0.10/$0.50 to $0.50/$2.50 per 1M."
+    },
+    {
+      "id": "google/gemini-4-carbon",
+      "provider": "Google",
+      "name": "Gemini 4 Carbon",
+      "input_per_1m_usd": 4.0,
+      "output_per_1m_usd": 20.0,
+      "cached_input_per_1m_usd": 0.2,
+      "long_context_threshold_tokens": null,
+      "long_context_input_per_1m_usd": null,
+      "long_context_output_per_1m_usd": null,
+      "official_url": "https://ai.google.dev/pricing",
+      "last_verified": "2026-12-20",
+      "cheaper_alternative_id": "google/gemini-3.8-flash",
+      "field_note": "Replaced deprecated Gemini 4 Argon on Dec 15, 2026. No free tier on Carbon."
+    },
+    {
+      "id": "google/gemini-4-neon",
+      "provider": "Google",
+      "name": "Gemini 4 Neon",
+      "input_per_1m_usd": 3.0,
+      "output_per_1m_usd": 15.0,
+      "cached_input_per_1m_usd": 0.15,
+      "long_context_threshold_tokens": null,
+      "long_context_input_per_1m_usd": null,
+      "long_context_output_per_1m_usd": null,
+      "official_url": "https://ai.google.dev/pricing",
+      "last_verified": "2026-12-20",
+      "cheaper_alternative_id": "google/gemini-3.8-flash",
+      "field_note": "Mid-upper tier between Flash and Carbon ($3/$15 per 1M)."
+    },
+    {
+      "id": "google/gemini-3.8-flash",
+      "provider": "Google",
+      "name": "Gemini 3.8 Flash",
+      "input_per_1m_usd": 0.75,
+      "output_per_1m_usd": 3.75,
+      "cached_input_per_1m_usd": 0.08,
+      "long_context_threshold_tokens": null,
+      "long_context_input_per_1m_usd": null,
+      "long_context_output_per_1m_usd": null,
+      "official_url": "https://ai.google.dev/pricing",
+      "last_verified": "2026-12-20",
+      "cheaper_alternative_id": "deepseek/deepseek-v4.1-flash",
+      "field_note": "Watch Jan 1, 2027 cliff: published Standard, Batch, and cache storage rates are scheduled to double."
+    },
+    {
+      "id": "deepseek/deepseek-v4.1-flash",
+      "provider": "DeepSeek",
+      "name": "DeepSeek V4.1 Flash (Peak)",
+      "input_per_1m_usd": 0.3,
+      "output_per_1m_usd": 1.2,
+      "cached_input_per_1m_usd": 0.006,
+      "long_context_threshold_tokens": null,
+      "long_context_input_per_1m_usd": null,
+      "long_context_output_per_1m_usd": null,
+      "official_url": "https://api-docs.deepseek.com/quick_start/pricing",
+      "last_verified": "2026-12-20",
+      "cheaper_alternative_id": "openai/gpt-6-luna",
+      "field_note": "Modeled at peak rates ($0.30/$1.20). Off-peak hours (weekends + outside peak UTC windows) are half price."
+    },
+    {
+      "id": "deepseek/deepseek-v4-pro",
+      "provider": "DeepSeek",
+      "name": "DeepSeek V4 Pro (Peak)",
+      "input_per_1m_usd": 1.32,
+      "output_per_1m_usd": 3.96,
+      "cached_input_per_1m_usd": 0.044,
+      "long_context_threshold_tokens": null,
+      "long_context_input_per_1m_usd": null,
+      "long_context_output_per_1m_usd": null,
+      "official_url": "https://api-docs.deepseek.com/quick_start/pricing",
+      "last_verified": "2026-12-20",
+      "cheaper_alternative_id": "deepseek/deepseek-v4.1-flash",
+      "field_note": "Peak rates modeled conservatively ($1.32/$3.96). Off-peak rates are 50% lower."
+    },
+    {
+      "id": "mistral/mistral-large-4",
+      "provider": "Mistral",
+      "name": "Mistral Large 4",
+      "input_per_1m_usd": 0.7,
+      "output_per_1m_usd": 2.1,
+      "cached_input_per_1m_usd": 0.07,
+      "long_context_threshold_tokens": null,
+      "long_context_input_per_1m_usd": null,
+      "long_context_output_per_1m_usd": null,
+      "official_url": "https://mistral.ai/technology/#pricing",
+      "last_verified": "2026-12-20",
+      "cheaper_alternative_id": "deepseek/deepseek-v4.1-flash",
+      "field_note": "Standard global rates; regional EU inference and priority lanes are priced separately."
+    }
+  ],
+  "credits": [
+    {
+      "id": "anthropic-startup-program",
+      "name": "Anthropic Startup Program",
+      "provider": "Anthropic",
+      "category": "ai",
+      "status": "waitlist",
+      "headline_value_usd": 25000,
+      "realistic_solo_value_usd": 0,
+      "realistic_funded_value_usd": 0,
+      "expiry_months": 12,
+      "company_requirement": "any_registered",
+      "funding_requirement": "vc_funded",
+      "student_or_oss_only": false,
+      "requires_custom_domain_email": true,
+      "requires_live_website": true,
+      "covers_service_ids": [
+        "anthropic/claude-fable-5.2",
+        "anthropic/claude-sonnet-5.5",
+        "anthropic/claude-haiku-5.5"
+      ],
+      "exclusions": [
+        "Cohort periodically fills up; institutional equity funding required in practice.",
+        "Company generally must be founded within the last 4 years."
+      ],
+      "common_rejection_reasons": [
+        "Cohort capacity reached / waitlist status.",
+        "Bootstrapped team without institutional equity investor."
+      ],
+      "official_url": "https://www.anthropic.com/startups",
+      "last_verified": "2026-12-20",
+      "field_note": "Flagged WAITLIST (cohort full as of late 2026 checks). Do not build your launch budget assuming free Claude API credits."
+    },
+    {
+      "id": "aws-activate-founders",
+      "name": "AWS Activate Founders",
+      "provider": "Amazon Web Services",
+      "category": "cloud",
+      "status": "open",
+      "headline_value_usd": 5000,
+      "realistic_solo_value_usd": 1000,
+      "realistic_funded_value_usd": 1000,
+      "expiry_months": 24,
+      "company_requirement": "any_registered",
+      "funding_requirement": "bootstrapped",
+      "student_or_oss_only": false,
+      "requires_custom_domain_email": true,
+      "requires_live_website": true,
+      "covers_service_ids": [
+        "aws-ses"
+      ],
+      "exclusions": [
+        "Does not cover AWS Marketplace third-party software purchases.",
+        "Lifetime credit cap applies; cannot re-claim Founders after Portfolio."
+      ],
+      "common_rejection_reasons": [
+        "Using a free Gmail/Outlook email instead of a custom domain email.",
+        "Submitting a placeholder landing page with no real product description.",
+        "Applying with an AWS account that previously received Activate credits."
+      ],
+      "official_url": "https://aws.amazon.com/startups/credits/",
+      "last_verified": "2026-12-20",
+      "field_note": "Most self-funded founders receive $1,000 (selected cohorts can reach $5,000). Apply only when you are ready to spend it over 24 months."
+    },
+    {
+      "id": "aws-activate-portfolio",
+      "name": "AWS Activate Portfolio",
+      "provider": "Amazon Web Services",
+      "category": "cloud",
+      "status": "open",
+      "headline_value_usd": 200000,
+      "realistic_solo_value_usd": 0,
+      "realistic_funded_value_usd": 25000,
+      "expiry_months": 24,
+      "company_requirement": "any_registered",
+      "funding_requirement": "accelerator_or_vc",
+      "student_or_oss_only": false,
+      "requires_custom_domain_email": true,
+      "requires_live_website": true,
+      "covers_service_ids": [
+        "aws-ses"
+      ],
+      "exclusions": [
+        "Requires an official Activate Provider Organization ID from a VC or accelerator.",
+        "Does not cover Marketplace licenses or domain registrations."
+      ],
+      "common_rejection_reasons": [
+        "No affiliated investor or accelerator Org ID.",
+        "Company older than 10 years or past Series B."
+      ],
+      "official_url": "https://aws.amazon.com/startups/credits/",
+      "last_verified": "2026-12-20",
+      "field_note": "Headline says up to $200K, but bootstrapped founders cannot apply. Paid perk directories often blur Founders ($1K) and Portfolio ($25K-$200K)."
+    },
+    {
+      "id": "cloudflare-for-startups",
+      "name": "Cloudflare for Startups",
+      "provider": "Cloudflare",
+      "category": "cloud",
+      "status": "open",
+      "headline_value_usd": 350000,
+      "realistic_solo_value_usd": 10000,
+      "realistic_funded_value_usd": 25000,
+      "expiry_months": 12,
+      "company_requirement": "any_registered",
+      "funding_requirement": "bootstrapped",
+      "student_or_oss_only": false,
+      "requires_custom_domain_email": true,
+      "requires_live_website": true,
+      "covers_service_ids": [
+        "cloudflare"
+      ],
+      "exclusions": [
+        "Hard 12-month expiry with no rollovers.",
+        "R2 object storage usage capped at $10K regardless of credit tier."
+      ],
+      "common_rejection_reasons": [
+        "Website is parked, broken, or clearly not a software product.",
+        "Personal email domain or missing public business presence."
+      ],
+      "official_url": "https://www.cloudflare.com/startups/",
+      "last_verified": "2026-12-20",
+      "field_note": "Very high practical value because Cloudflare Workers/Pages already allow cheap baseline hosting. Bootstrapped tier usually lands at $5K-$10K for 1 year."
+    },
+    {
+      "id": "digitalocean-hatch",
+      "name": "DigitalOcean Hatch",
+      "provider": "DigitalOcean",
+      "category": "cloud",
+      "status": "paused",
+      "headline_value_usd": 100000,
+      "realistic_solo_value_usd": 0,
+      "realistic_funded_value_usd": 0,
+      "expiry_months": 12,
+      "company_requirement": "any_registered",
+      "funding_requirement": "bootstrapped",
+      "student_or_oss_only": false,
+      "requires_custom_domain_email": true,
+      "requires_live_website": true,
+      "covers_service_ids": [],
+      "exclusions": [
+        "New applications are currently paused pending a relaunched program expected in early 2027.",
+        "Historically core credits excluded GPU Droplets and expired strictly at 12 months."
+      ],
+      "common_rejection_reasons": [
+        "Applications paused as of December 2026 check."
+      ],
+      "official_url": "https://www.digitalocean.com/startups",
+      "last_verified": "2026-12-20",
+      "field_note": "Flagged PAUSED on 2026-12-20. Many directories still advertise Hatch credits as active—we keep it visible with a paused status so you do not waste time."
+    },
+    {
+      "id": "elevenlabs-grants",
+      "name": "ElevenLabs Grants",
+      "provider": "ElevenLabs",
+      "category": "ai",
+      "status": "open",
+      "headline_value_usd": 5500,
+      "realistic_solo_value_usd": 4000,
+      "realistic_funded_value_usd": 5500,
+      "expiry_months": 12,
+      "company_requirement": "any_registered",
+      "funding_requirement": "bootstrapped",
+      "student_or_oss_only": false,
+      "requires_custom_domain_email": true,
+      "requires_live_website": true,
+      "covers_service_ids": [],
+      "exclusions": [
+        "Credit covers 33M characters over 12 months (non-cash API usage).",
+        "Restricted to early-stage companies under 25 employees."
+      ],
+      "common_rejection_reasons": [
+        "No clear voice/audio use case or live demo.",
+        "Non-business email or existing paid enterprise plan."
+      ],
+      "official_url": "https://elevenlabs.io/startup-grants",
+      "last_verified": "2026-12-20",
+      "field_note": "One of the few direct AI API grants open to bootstrapped builders without a VC referral—requires a working product description."
+    },
+    {
+      "id": "github-student-and-startups",
+      "name": "GitHub Student Developer Pack / Startups",
+      "provider": "GitHub",
+      "category": "tools",
+      "status": "open",
+      "headline_value_usd": 5000,
+      "realistic_solo_value_usd": 500,
+      "realistic_funded_value_usd": 5000,
+      "expiry_months": 12,
+      "company_requirement": "none",
+      "funding_requirement": "bootstrapped",
+      "student_or_oss_only": true,
+      "requires_custom_domain_email": false,
+      "requires_live_website": false,
+      "covers_service_ids": [],
+      "exclusions": [
+        "Student Pack requires verified school enrollment (no company needed).",
+        "GitHub for Startups (20 Enterprise seats) requires an approved investor/partner."
+      ],
+      "common_rejection_reasons": [
+        "Missing valid academic ID/email for Student Pack.",
+        "Applying to GitHub for Startups without an official partner organization."
+      ],
+      "official_url": "https://education.github.com/pack",
+      "last_verified": "2026-12-20",
+      "field_note": "If you are a student or OSS maintainer, this is the cleanest zero-company path to free domains, dev tooling, and cloud starter credits."
+    },
+    {
+      "id": "google-cloud-scale",
+      "name": "Google for Startups Cloud (Scale)",
+      "provider": "Google Cloud",
+      "category": "cloud",
+      "status": "open",
+      "headline_value_usd": 200000,
+      "realistic_solo_value_usd": 0,
+      "realistic_funded_value_usd": 100000,
+      "expiry_months": 24,
+      "company_requirement": "any_registered",
+      "funding_requirement": "vc_funded",
+      "student_or_oss_only": false,
+      "requires_custom_domain_email": true,
+      "requires_live_website": true,
+      "covers_service_ids": [
+        "google/gemini-4-carbon",
+        "google/gemini-4-neon"
+      ],
+      "exclusions": [
+        "Year 2 is NOT $100K upfront cash credit—it is a 20% usage discount capped at $100K.",
+        "Requires verified institutional funding (Seed to Series A)."
+      ],
+      "common_rejection_reasons": [
+        "Bootstrapped / self-funded company without institutional equity investors.",
+        "Applying after Series B or with prior GCP startup credits."
+      ],
+      "official_url": "https://cloud.google.com/startup",
+      "last_verified": "2026-12-20",
+      "field_note": "Common marketing trap: Year 1 can be up to $100K credits, Year 2 is only 20% off your bill—so you only capture the full headline if you spend $500K in Year 2."
+    },
+    {
+      "id": "google-cloud-start",
+      "name": "Google for Startups Cloud (Start)",
+      "provider": "Google Cloud",
+      "category": "cloud",
+      "status": "open",
+      "headline_value_usd": 2000,
+      "realistic_solo_value_usd": 2000,
+      "realistic_funded_value_usd": 2000,
+      "expiry_months": 12,
+      "company_requirement": "any_registered",
+      "funding_requirement": "bootstrapped",
+      "student_or_oss_only": false,
+      "requires_custom_domain_email": true,
+      "requires_live_website": true,
+      "covers_service_ids": [
+        "google/gemini-3.8-flash",
+        "google/gemini-4-neon"
+      ],
+      "exclusions": [
+        "Only valid for Google Cloud billing accounts that have not already used startup credits.",
+        "12-month clock starts at approval."
+      ],
+      "common_rejection_reasons": [
+        "Personal email address instead of company domain.",
+        "Billing account attached to an older GCP trial that already consumed promos."
+      ],
+      "official_url": "https://cloud.google.com/startup",
+      "last_verified": "2026-12-20",
+      "field_note": "Honest self-serve entry tier for pre-funded teams. Good runway for Cloud Run, Postgres, and Vertex AI experiments for year one."
+    },
+    {
+      "id": "microsoft-founders-hub",
+      "name": "Microsoft for Startups Founders Hub",
+      "provider": "Microsoft Azure",
+      "category": "cloud",
+      "status": "open",
+      "headline_value_usd": 150000,
+      "realistic_solo_value_usd": 5000,
+      "realistic_funded_value_usd": 25000,
+      "expiry_months": 12,
+      "company_requirement": "any_registered",
+      "funding_requirement": "bootstrapped",
+      "student_or_oss_only": false,
+      "requires_custom_domain_email": true,
+      "requires_live_website": true,
+      "covers_service_ids": [
+        "openai/gpt-6.2-sol",
+        "openai/gpt-6-luna"
+      ],
+      "exclusions": [
+        "Higher tiers ($25K-$150K) require milestone progression and business verification.",
+        "Some third-party models on Azure AI Foundry do not deduct cleanly from Azure promo credits."
+      ],
+      "common_rejection_reasons": [
+        "Agency/consultancy business model rather than software product.",
+        "Missing LinkedIn profile or vague product description."
+      ],
+      "official_url": "https://www.microsoft.com/en-us/startups",
+      "last_verified": "2026-12-20",
+      "field_note": "One of the strongest realistic programs for bootstrapped devs: verified basic tier gives ~$5K Azure + GitHub/M365 perks without a VC."
+    },
+    {
+      "id": "mongodb-for-startups",
+      "name": "MongoDB for Startups",
+      "provider": "MongoDB",
+      "category": "infra",
+      "status": "open",
+      "headline_value_usd": 15000,
+      "realistic_solo_value_usd": 500,
+      "realistic_funded_value_usd": 5000,
+      "expiry_months": 12,
+      "company_requirement": "any_registered",
+      "funding_requirement": "bootstrapped",
+      "student_or_oss_only": false,
+      "requires_custom_domain_email": true,
+      "requires_live_website": true,
+      "covers_service_ids": [
+        "mongodb-atlas"
+      ],
+      "exclusions": [
+        "Strict one-time redemption per company/org.",
+        "Larger $5K-$15K AI/Atlas tracks typically require partner referrals."
+      ],
+      "common_rejection_reasons": [
+        "Already redeemed an Atlas credit code previously.",
+        "Applying before you actually need Atlas Flex/M10 clusters (wastes the 12-mo clock)."
+      ],
+      "official_url": "https://www.mongodb.com/solutions/startups",
+      "last_verified": "2026-12-20",
+      "field_note": "One-shot warning: do not redeem during side-project prototyping when M0 Free covers 512 MB. Save the code until production traffic hits."
+    },
+    {
+      "id": "neon-startup-program",
+      "name": "Neon Startup Program",
+      "provider": "Neon",
+      "category": "infra",
+      "status": "open",
+      "headline_value_usd": 100000,
+      "realistic_solo_value_usd": 0,
+      "realistic_funded_value_usd": 10000,
+      "expiry_months": 12,
+      "company_requirement": "any_registered",
+      "funding_requirement": "accelerator_or_vc",
+      "student_or_oss_only": false,
+      "requires_custom_domain_email": true,
+      "requires_live_website": true,
+      "covers_service_ids": [
+        "neon"
+      ],
+      "exclusions": [
+        "Large headline credits are partner/VC gated.",
+        "Expires 12 months after activation."
+      ],
+      "common_rejection_reasons": [
+        "Applying directly without an accelerator, VC, or incubator affiliation."
+      ],
+      "official_url": "https://neon.com/startups",
+      "last_verified": "2026-12-20",
+      "field_note": "Headline up to $100K sounds great, but without partner backing plan for the Free tier or ~$16/mo Launch usage billing."
+    },
+    {
+      "id": "notion-for-startups",
+      "name": "Notion for Startups",
+      "provider": "Notion",
+      "category": "tools",
+      "status": "open",
+      "headline_value_usd": 12000,
+      "realistic_solo_value_usd": 600,
+      "realistic_funded_value_usd": 6000,
+      "expiry_months": 6,
+      "company_requirement": "any_registered",
+      "funding_requirement": "bootstrapped",
+      "student_or_oss_only": false,
+      "requires_custom_domain_email": true,
+      "requires_live_website": true,
+      "covers_service_ids": [],
+      "exclusions": [
+        "One-time redemption per company across ALL partner channels.",
+        "Self-serve tier offers up to 3 months free; 6 months requires a partner code."
+      ],
+      "common_rejection_reasons": [
+        "Workspace previously used a Notion promo or paid Business plan."
+      ],
+      "official_url": "https://www.notion.so/startups",
+      "last_verified": "2026-12-20",
+      "field_note": "Directories quote '$12K value' assuming a large team seat count. For a 1-2 person team, 3 months Business is really ~$150-$600 of savings."
+    },
+    {
+      "id": "nvidia-inception",
+      "name": "NVIDIA Inception",
+      "provider": "NVIDIA",
+      "category": "ai",
+      "status": "open",
+      "headline_value_usd": 0,
+      "realistic_solo_value_usd": 0,
+      "realistic_funded_value_usd": 0,
+      "expiry_months": 12,
+      "company_requirement": "any_registered",
+      "funding_requirement": "bootstrapped",
+      "student_or_oss_only": false,
+      "requires_custom_domain_email": true,
+      "requires_live_website": true,
+      "covers_service_ids": [],
+      "exclusions": [
+        "Grants $0 direct cash itself; instead unlocks partner cloud credit invitations and DLI training.",
+        "Requires an incorporated company building an AI/ML product."
+      ],
+      "common_rejection_reasons": [
+        "No registered company or no AI component in the product.",
+        "Consultancies and agencies are rejected."
+      ],
+      "official_url": "https://www.nvidia.com/en-us/startups/",
+      "last_verified": "2026-12-20",
+      "field_note": "Listed honestly at $0 direct credits—its real value is unlocking partner cloud credit paths and hardware discounts once your company is live."
+    },
+    {
+      "id": "openai-startup-credits",
+      "name": "OpenAI Startup Credits",
+      "provider": "OpenAI",
+      "category": "ai",
+      "status": "open",
+      "headline_value_usd": 2500,
+      "realistic_solo_value_usd": 0,
+      "realistic_funded_value_usd": 2500,
+      "expiry_months": 12,
+      "company_requirement": "any_registered",
+      "funding_requirement": "accelerator_or_vc",
+      "student_or_oss_only": false,
+      "requires_custom_domain_email": true,
+      "requires_live_website": true,
+      "covers_service_ids": [
+        "openai/gpt-6.2-astra",
+        "openai/gpt-6.2-sol",
+        "openai/gpt-6-luna"
+      ],
+      "exclusions": [
+        "Credits are routed primarily through partner VCs, accelerators, and programs like Microsoft Founders Hub / Brex.",
+        "Valid only for OpenAI API usage; non-transferable."
+      ],
+      "common_rejection_reasons": [
+        "Cold application with no partner VC or accelerator referral.",
+        "Existing spent OpenAI API credit tier."
+      ],
+      "official_url": "https://openai.com/startups/",
+      "last_verified": "2026-12-20",
+      "field_note": "If you are bootstrapped, do not pay a perks site hoping for $2,500 OpenAI credits—apply to Microsoft Founders Hub directly instead."
+    },
+    {
+      "id": "ovhcloud-startup",
+      "name": "OVHcloud Startup Program",
+      "provider": "OVHcloud",
+      "category": "cloud",
+      "status": "open",
+      "headline_value_usd": 100000,
+      "realistic_solo_value_usd": 10000,
+      "realistic_funded_value_usd": 20000,
+      "expiry_months": 12,
+      "company_requirement": "any_registered",
+      "funding_requirement": "bootstrapped",
+      "student_or_oss_only": false,
+      "requires_custom_domain_email": true,
+      "requires_live_website": true,
+      "covers_service_ids": [],
+      "exclusions": [
+        "Top $100K tier is reserved for scale-ups and AI/partner-backed startups.",
+        "Requires new or early-stage OVHcloud Public Cloud project."
+      ],
+      "common_rejection_reasons": [
+        "Reseller/hosting agency business model.",
+        "No working product site or pitch summary."
+      ],
+      "official_url": "https://startup.ovhcloud.com/",
+      "last_verified": "2026-12-20",
+      "field_note": "Entry Start tier gives around EUR 10K (~$10K) valid for 12 months. Underrated for EU/global founders who don't have a US LLC."
+    },
+    {
+      "id": "posthog-for-startups",
+      "name": "PostHog for Startups",
+      "provider": "PostHog",
+      "category": "tools",
+      "status": "open",
+      "headline_value_usd": 50000,
+      "realistic_solo_value_usd": 50000,
+      "realistic_funded_value_usd": 50000,
+      "expiry_months": 12,
+      "company_requirement": "any_registered",
+      "funding_requirement": "bootstrapped",
+      "student_or_oss_only": false,
+      "requires_custom_domain_email": true,
+      "requires_live_website": true,
+      "covers_service_ids": [],
+      "exclusions": [
+        "Valid for 12 months; must be under 2 years old and under $5M raised.",
+        "Credits cover analytics/session replay/flags, not cash."
+      ],
+      "common_rejection_reasons": [
+        "Company older than 2 years or already a paying PostHog customer.",
+        "Missing live domain matching applicant email."
+      ],
+      "official_url": "https://posthog.com/startups",
+      "last_verified": "2026-12-20",
+      "field_note": "Unusually transparent terms (published right in PostHog's public handbook). Hard cliff at month 12: prune event ingestion before expiry."
+    },
+    {
+      "id": "scaleway-startup",
+      "name": "Scaleway Startup Program",
+      "provider": "Scaleway",
+      "category": "cloud",
+      "status": "open",
+      "headline_value_usd": 38000,
+      "realistic_solo_value_usd": 1000,
+      "realistic_funded_value_usd": 12000,
+      "expiry_months": 12,
+      "company_requirement": "any_registered",
+      "funding_requirement": "bootstrapped",
+      "student_or_oss_only": false,
+      "requires_custom_domain_email": true,
+      "requires_live_website": true,
+      "covers_service_ids": [],
+      "exclusions": [
+        "Headline EUR 36K (~$38K) is tiered; earliest self-funded tier starts around $1K-$5K.",
+        "Primary infrastructure is in European regions."
+      ],
+      "common_rejection_reasons": [
+        "Service agencies or crypto mining workloads.",
+        "Incomplete company details or non-domain email."
+      ],
+      "official_url": "https://www.scaleway.com/en/startup-program/",
+      "last_verified": "2026-12-20",
+      "field_note": "Strong European cloud option for GDPR-sensitive apps; generally friendlier to non-US registered startups than Silicon Valley-centric perks."
+    },
+    {
+      "id": "sentry-for-startups",
+      "name": "Sentry for Startups",
+      "provider": "Sentry",
+      "category": "tools",
+      "status": "open",
+      "headline_value_usd": 5000,
+      "realistic_solo_value_usd": 500,
+      "realistic_funded_value_usd": 5000,
+      "expiry_months": 12,
+      "company_requirement": "any_registered",
+      "funding_requirement": "bootstrapped",
+      "student_or_oss_only": false,
+      "requires_custom_domain_email": true,
+      "requires_live_website": true,
+      "covers_service_ids": [],
+      "exclusions": [
+        "New Sentry organizations only; credits expire after 12 months.",
+        "Higher $5K tier generally requires partner/funding verification."
+      ],
+      "common_rejection_reasons": [
+        "Existing paid Sentry org trying to switch onto promo credits."
+      ],
+      "official_url": "https://sentry.io/for/startups/",
+      "last_verified": "2026-12-20",
+      "field_note": "Good year-one error monitoring buffer for new orgs; self-serve solo builders typically qualify near the $500 entry tier."
+    },
+    {
+      "id": "supabase-startups",
+      "name": "Supabase for Startups",
+      "provider": "Supabase",
+      "category": "infra",
+      "status": "open",
+      "headline_value_usd": 10000,
+      "realistic_solo_value_usd": 0,
+      "realistic_funded_value_usd": 5000,
+      "expiry_months": 12,
+      "company_requirement": "any_registered",
+      "funding_requirement": "accelerator_or_vc",
+      "student_or_oss_only": false,
+      "requires_custom_domain_email": true,
+      "requires_live_website": true,
+      "covers_service_ids": [
+        "supabase",
+        "supabase-auth"
+      ],
+      "exclusions": [
+        "Top credit tier ($10K) is redeemed through partner accelerators/investors.",
+        "Valid only on eligible new or qualifying organization billing."
+      ],
+      "common_rejection_reasons": [
+        "No partner referral code or accelerator affiliation.",
+        "Attempting to apply credits to an account already on Team/Enterprise."
+      ],
+      "official_url": "https://supabase.com/partners/integrations",
+      "last_verified": "2026-12-20",
+      "field_note": "Listed everywhere as '$10K Supabase credits' without noting partner gating. Solo founders without a partner code should budget $25/mo Pro."
+    }
+  ],
+  "presets": [
+    {
+      "id": "ai-saas-mvp",
+      "name": "AI SaaS MVP",
+      "summary": "Popular default stack (Vercel + Supabase + Clerk + Resend + Sonnet 5.5) showing the classic early-stage cliffs.",
+      "hosting_id": "vercel",
+      "database_id": "supabase",
+      "auth_id": "clerk",
+      "email_id": "resend",
+      "llm_model_id": "anthropic/claude-sonnet-5.5",
+      "mau": 10000,
+      "seats": 2,
+      "db_gb": 2.0,
+      "egress_gb": 60.0,
+      "emails_per_month": 5000,
+      "ai_requests_per_day": 1200,
+      "avg_input_tokens": 3500,
+      "avg_output_tokens": 700,
+      "cache_hit_pct": 30.0,
+      "commercial": true,
+      "need_soc2": false
+    },
+    {
+      "id": "classic-micro-saas",
+      "name": "Classic Micro-SaaS",
+      "summary": "Non-AI B2B app scaling toward 50K+ users where auth and email caps become the surprise bill items.",
+      "hosting_id": "railway",
+      "database_id": "supabase",
+      "auth_id": "clerk",
+      "email_id": "postmark",
+      "llm_model_id": "none",
+      "mau": 60000,
+      "seats": 2,
+      "db_gb": 10.0,
+      "egress_gb": 300.0,
+      "emails_per_month": 25000,
+      "ai_requests_per_day": 0,
+      "avg_input_tokens": 2000,
+      "avg_output_tokens": 500,
+      "cache_hit_pct": 0.0,
+      "commercial": true,
+      "need_soc2": false
+    },
+    {
+      "id": "indie-5-dollar",
+      "name": "Ultra-Cheap Indie Stack",
+      "summary": "Cloudflare + Turso + Better Auth + Amazon SES + Haiku 5.5 kept near $0-$15/mo for early validation.",
+      "hosting_id": "cloudflare",
+      "database_id": "turso",
+      "auth_id": "better-auth",
+      "email_id": "aws-ses",
+      "llm_model_id": "anthropic/claude-haiku-5.5",
+      "mau": 5000,
+      "seats": 1,
+      "db_gb": 1.0,
+      "egress_gb": 20.0,
+      "emails_per_month": 4000,
+      "ai_requests_per_day": 400,
+      "avg_input_tokens": 2000,
+      "avg_output_tokens": 500,
+      "cache_hit_pct": 50.0,
+      "commercial": true,
+      "need_soc2": false
+    }
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-20",
+      "scope": "netlify & github-pages",
+      "author": "TierLedge Maintainer",
+      "note": "Added Netlify (300-credit / ~15 GB hard pause on Free, April 2026 20-credits/GB bandwidth rate, flat $20 Pro with unlimited seats) and GitHub Pages (1 GB cap, 100 GB soft bandwidth, non-commercial terms)."
+    },
+    {
+      "date": "2026-12-20",
+      "scope": "Initial release dataset",
+      "author": "TierLedge Maintainer",
+      "note": "Checked official pricing pages for 15 infrastructure services, 12 LLM API models, and 20 startup credit programs. Flagged DigitalOcean Hatch as paused and Anthropic Startup Program as waitlist/cohort-full."
+    },
+    {
+      "date": "2026-12-20",
+      "scope": "gemini-3.8-flash",
+      "author": "TierLedge Maintainer",
+      "note": "Added scheduled Jan 1, 2027 rate-doubling warning to field note based on published December 2026 pricing notice."
+    },
+    {
+      "date": "2026-12-20",
+      "scope": "hetzner",
+      "author": "TierLedge Maintainer",
+      "note": "Updated CX23/CX33 baseline to reflect June 2026 Hetzner Cloud price increases (~$7.10/mo incl. IPv4)."
+    },
+    {
+      "date": "2026-12-20",
+      "scope": "aws-ses",
+      "author": "TierLedge Maintainer",
+      "note": "Removed legacy 3,000/mo free tier assumption for new accounts created after July 2026; defaulted to $0.16/1K Essentials."
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "id": "cloudflare-for-startups",
+  "name": "Cloudflare for Startups",
+  "provider": "Cloudflare",
+  "category": "cloud",
+  "status": "open",
+  "headline_value_usd": 350000,
+  "realistic_solo_value_usd": 10000,
+  "realistic_funded_value_usd": 25000,
+  "expiry_months": 12,
+  "company_requirement": "any_registered",
+  "funding_requirement": "bootstrapped",
+  "student_or_oss_only": false,
+  "requires_custom_domain_email": true,
+  "requires_live_website": true,
+  "covers_service_ids": ["cloudflare"],
+  "exclusions": [
+    "Hard 12-month expiry with no rollovers.",
+    "R2 object storage usage capped at $10K regardless of credit tier."
+  ],
+  "common_rejection_reasons": [
+    "Website is parked, broken, or clearly not a software product.",
+    "Personal email domain or missing public business presence."
+  ],
+  "official_url": "https://www.cloudflare.com/startups/",
+  "last_verified": "2026-12-20",
+  "field_note": "Very high practical value because Cloudflare Workers/Pages already allow cheap baseline hosting. Bootstrapped tier usually lands at $5K-$10K for 1 year."
+}

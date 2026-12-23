@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: cargo test --workspace
+      - run: cargo run -p tierledge-engine -- validate --data data
+      - run: cargo run -p tierledge-engine -- export --data data --out web/src/data/bundle.json
+      - run: cargo run -p tierledge-watcher -- freshness --data data --max-age-days 30
+      - run: node scripts/check-parity.mjs
+      - run: npm ci
+        working-directory: web
+      - run: npm run build
+        working-directory: web

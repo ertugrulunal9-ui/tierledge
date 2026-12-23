@@ -1,0 +1,196 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import rawBundle from '../../data/bundle.json';
+import { buildScenarioInputs, COMPARISONS } from '../../lib/comparisons';
+import { estimateService } from '../../lib/pricing';
+import { buildBreadcrumbSchema, buildFaqSchema, buildTechArticleSchema } from '../../lib/seo';
+import { reportIssueUrl } from '../../lib/siteConfig';
+import type { Dataset, Service } from '../../lib/types';
+import { buildStackUrl } from '../../lib/urlState';
+
+export async function getStaticPaths() {
+  const ds = rawBundle as Dataset;
+  return ds.services.map((svc) => ({ params: { id: svc.id }, props: { svc } }));
+}
+
+interface Props { svc: Service; }
+const { svc } = Astro.props;
+const ds = rawBundle as Dataset;
+const first = svc.tiers[0];
+const nextPaid = svc.tiers.find((t) => t.base_usd > first.base_usd);
+const scenarios = buildScenarioInputs(svc.category).map((sc) => ({
+  label: sc.label,
+  est: estimateService(svc, sc.input),
+}));
+const altSvc = svc.cheaper_alternative_id ? ds.services.find((s) => s.id === svc.cheaper_alternative_id) : undefined;
+const relatedComparisons = COMPARISONS.filter((c) => c.leftId === svc.id || c.rightId === svc.id);
+const coveringCredits = ds.credits.filter((c) => c.covers_service_ids.includes(svc.id));
+
+const basePreset = ds.presets[0];
+const simPartial: Record<string, string> = {};
+if (svc.category === 'hosting') simPartial.hosting_id = svc.id;
+if (svc.category === 'database') simPartial.database_id = svc.id;
+if (svc.category === 'auth') simPartial.auth_id = svc.id;
+if (svc.category === 'email') simPartial.email_id = svc.id;
+const simUrl = buildStackUrl(simPartial, basePreset);
+
+const answerSummary = `${svc.name} starts with ${first.name} ($${first.base_usd}/mo)${first.commercial_allowed ? ', which allows commercial projects' : ', which does NOT allow commercial projects'}. ${nextPaid ? `The next paid tier is ${nextPaid.name} at $${nextPaid.base_usd}/mo${nextPaid.per_seat_usd > 0 ? ` plus $${nextPaid.per_seat_usd}/extra seat` : ''}.` : 'No fixed paid tier jump is required beyond usage or self-hosting.'} Verified against official pricing docs on ${svc.last_verified}.`;
+
+const faqs = [
+  {
+    q: `Does ${svc.name} allow commercial apps on its entry tier (${first.name})?`,
+    a: first.commercial_allowed
+      ? `Yes. ${first.name} ($${first.base_usd}/mo) permits commercial usage within its stated quotas (${first.caveat}).`
+      : `No. ${first.name} restricts usage to non-commercial projects. Commercial apps must upgrade to ${nextPaid ? `${nextPaid.name} ($${nextPaid.base_usd}/mo)` : 'a commercial tier'}.`,
+  },
+  {
+    q: `What is the main pricing cliff on ${svc.name}?`,
+    a: svc.cliffs.length > 0
+      ? `${svc.cliffs[0].headline}: ${svc.cliffs[0].detail}`
+      : `No sharp tier cliff is currently flagged for ${svc.name}; costs scale predictably per published usage (${first.caveat}).`,
+  },
+  {
+    q: `Is there a cheaper alternative to ${svc.name} tracked on TierLedge?`,
+    a: altSvc
+      ? `Yes. TierLedge models ${altSvc.name} as a lower-cost alternative depending on your seat, traffic, and compliance requirements.`
+      : `${svc.name} is currently treated as a baseline cost option in the ${svc.category} category with no lower-cost swap configured.`,
+  },
+];
+
+const pagePath = `/services/${svc.id}/`;
+const title = `${svc.name} Pricing Cliffs & Limits (Dec 2026) | TierLedge`;
+const desc = `${svc.name} tier limits, commercial rules, hidden pricing cliffs, and 4 pre-computed cost scenarios verified ${svc.last_verified}.`;
+const jsonLd = [
+  buildTechArticleSchema({ title, description: desc, path: pagePath, dateModified: svc.last_verified, citationUrl: svc.official_url }),
+  buildBreadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'Services', path: '/services/' },
+    { name: svc.name, path: pagePath },
+  ]),
+  buildFaqSchema(faqs),
+];
+const issueUrl = reportIssueUrl(`Outdated price: ${svc.id}`, `Source: ${svc.official_url}\nLast verified: ${svc.last_verified}`);
+---
+<BaseLayout title={title} description={desc} active="services" canonicalPath={pagePath} ogType="article" jsonLd={jsonLd}>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a> / <a href="/services/">Services</a> / {svc.name}
+  </nav>
+  <h1>{svc.name} Pricing Cliffs &amp; Tier Limits</h1>
+  <p class="subtitle">Category: <span class="mono">{svc.category}</span> · Verified <span class="mono">{svc.last_verified}</span> · Zero affiliate weighting.</p>
+
+  <div class="answer-box">
+    <strong>Direct answer:</strong> {answerSummary}
+  </div>
+
+  <div class="action-row">
+    <a href={simUrl} class="btn btn-primary" style="text-decoration:none;">Simulate {svc.name} in Calculator</a>
+    <a href={svc.official_url} target="_blank" rel="noopener noreferrer" class="btn" style="text-decoration:none;">Official Pricing Page</a>
+    <a href={issueUrl} target="_blank" rel="noopener noreferrer" class="btn" style="text-decoration:none;">Report Outdated Price</a>
+  </div>
+
+  <div class="panel">
+    <h2>Tier Breakdown &amp; Hard Limits</h2>
+    <p class="field-note" style="margin:0 0 10px;"><strong>Field note:</strong> {svc.field_note}</p>
+    <div class="table-scroll">
+      <table class="ledger">
+        <thead>
+          <tr>
+            <th>Tier</th>
+            <th class="num">Base / mo</th>
+            <th class="num">Seat Policy</th>
+            <th>Commercial</th>
+            <th>SOC2</th>
+            <th>Limits &amp; Caveat</th>
+          </tr>
+        </thead>
+        <tbody>
+          {svc.tiers.map((t) => (
+            <tr>
+              <td><strong>{t.name}</strong></td>
+              <td class="num mono">${t.base_usd.toFixed(2)}</td>
+              <td class="num mono">{t.per_seat_usd > 0 ? `$${t.per_seat_usd}/seat (${t.included_seats} incl.)` : `${t.included_seats} incl.`}</td>
+              <td><span class={t.commercial_allowed ? 'badge badge-ok' : 'badge badge-cliff'}>{t.commercial_allowed ? 'Yes' : 'No'}</span></td>
+              <td><span class={t.soc2_included ? 'badge badge-ok' : 'badge badge-neutral'}>{t.soc2_included ? 'Yes' : 'No'}</span></td>
+              <td style="font-size:12px;">{t.caveat}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Documented Pricing Cliffs ({svc.cliffs.length})</h2>
+    {svc.cliffs.length === 0 ? (
+      <p class="field-note" style="margin:0;">No sudden tier cliffs are currently flagged for {svc.name}. Monitor usage rates on the official page above.</p>
+    ) : (
+      <div class="cliff-list">
+        {svc.cliffs.map((c) => (
+          <div class={`cliff-card ${c.severity}`}>
+            <strong>{c.headline}</strong> <span class="badge badge-neutral">{c.trigger}</span>
+            <div class="field-note">{c.detail}</div>
+          </div>
+        ))}
+      </div>
+    )}
+  </div>
+
+  <div class="panel">
+    <h2>Pre-Computed Cost Scenarios</h2>
+    <div class="table-scroll">
+      <table class="ledger">
+        <thead>
+          <tr><th>Scenario</th><th>Selected Tier</th><th class="num">Monthly USD</th><th>Formula</th></tr>
+        </thead>
+        <tbody>
+          {scenarios.map((sc) => (
+            <tr>
+              <td><strong>{sc.label}</strong></td>
+              <td>{sc.est.selected_tier}</td>
+              <td class="num mono">${sc.est.monthly_usd.toFixed(2)}</td>
+              <td class="mono" style="font-size:11.5px;">{sc.est.formula}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  {(altSvc || relatedComparisons.length > 0 || coveringCredits.length > 0) && (
+    <div class="panel">
+      <h2>Alternatives, Comparisons &amp; Startup Credits</h2>
+      <div class="link-grid">
+        {altSvc && (
+          <a class="link-card" href={`/services/${altSvc.id}/`}>
+            <strong>Lower-cost alternative: {altSvc.name}</strong>
+            <div class="field-note">{altSvc.field_note}</div>
+          </a>
+        )}
+        {relatedComparisons.map((cmp) => (
+          <a class="link-card" href={`/compare/${cmp.slug}/`}>
+            <strong>Compare: {cmp.slug.replace(/-/g, ' ')}</strong>
+            <div class="field-note">{cmp.angle}</div>
+          </a>
+        ))}
+        {coveringCredits.map((cr) => (
+          <a class="link-card" href={`/credits/${cr.id}/`}>
+            <strong>Credit: {cr.name} ({cr.status})</strong>
+            <div class="field-note">Realistic solo: ${cr.realistic_solo_value_usd.toLocaleString('en-US')} · Headline: ${cr.headline_value_usd.toLocaleString('en-US')}</div>
+          </a>
+        ))}
+      </div>
+    </div>
+  )}
+
+  <div class="panel">
+    <h2>Frequently Asked Questions</h2>
+    <div class="faq-list">
+      {faqs.map((f) => (
+        <div class="faq-item">
+          <h3>{f.q}</h3>
+          <p>{f.a}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+</BaseLayout>

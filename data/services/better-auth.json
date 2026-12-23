@@ -1,0 +1,34 @@
+{
+  "id": "better-auth",
+  "name": "Better Auth (Self-Hosted OSS)",
+  "category": "auth",
+  "official_url": "https://www.better-auth.com/",
+  "rss_url": null,
+  "last_verified": "2026-12-20",
+  "cheaper_alternative_id": null,
+  "field_note": "MIT open-source library running directly in your app and Postgres/SQLite DB. $0 auth bill forever; you trade setup time and security updates for zero per-user tax.",
+  "tiers": [
+    {
+      "id": "oss",
+      "name": "Open Source (MIT)",
+      "base_usd": 0,
+      "per_seat_usd": 0,
+      "included_seats": 100000,
+      "commercial_allowed": true,
+      "soc2_included": true,
+      "max_mau": 100000000,
+      "max_db_gb": 0,
+      "included_egress_gb": 0,
+      "overage_egress_per_gb_usd": 0,
+      "max_emails_per_month": 0,
+      "max_emails_per_day": 0,
+      "included_emails_per_month": 0,
+      "overage_email_per_1k_usd": 0,
+      "mau_overage_after": 0,
+      "mau_overage_usd": 0,
+      "db_overage_per_gb_usd": 0,
+      "caveat": "$0/mo license fee; uses your existing app server and database."
+    }
+  ],
+  "cliffs": []
+}

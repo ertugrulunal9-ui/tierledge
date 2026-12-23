@@ -1,0 +1,27 @@
+{
+  "id": "notion-for-startups",
+  "name": "Notion for Startups",
+  "provider": "Notion",
+  "category": "tools",
+  "status": "open",
+  "headline_value_usd": 12000,
+  "realistic_solo_value_usd": 600,
+  "realistic_funded_value_usd": 6000,
+  "expiry_months": 6,
+  "company_requirement": "any_registered",
+  "funding_requirement": "bootstrapped",
+  "student_or_oss_only": false,
+  "requires_custom_domain_email": true,
+  "requires_live_website": true,
+  "covers_service_ids": [],
+  "exclusions": [
+    "One-time redemption per company across ALL partner channels.",
+    "Self-serve tier offers up to 3 months free; 6 months requires a partner code."
+  ],
+  "common_rejection_reasons": [
+    "Workspace previously used a Notion promo or paid Business plan."
+  ],
+  "official_url": "https://www.notion.so/startups",
+  "last_verified": "2026-12-20",
+  "field_note": "Directories quote '$12K value' assuming a large team seat count. For a 1-2 person team, 3 months Business is really ~$150-$600 of savings."
+}

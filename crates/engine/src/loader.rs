@@ -1,0 +1,117 @@
+use std::collections::HashSet;
+use std::fs;
+use std::path::Path;
+
+use crate::schema::{ChangelogEntry, CreditProgram, Dataset, LlmModel, Preset, Service};
+
+pub fn load_dataset(data_dir: &Path) -> Result<Dataset, String> {
+    let mut services: Vec<Service> = load_dir(&data_dir.join("services"))?;
+    services.sort_by(|a, b| a.id.cmp(&b.id));
+    let mut credits: Vec<CreditProgram> = load_dir(&data_dir.join("credits"))?;
+    credits.sort_by(|a, b| a.id.cmp(&b.id));
+    let models: Vec<LlmModel> = load_file(&data_dir.join("models.json"))?;
+    let presets: Vec<Preset> = load_file(&data_dir.join("presets.json"))?;
+    let changelog: Vec<ChangelogEntry> = load_file(&data_dir.join("changelog.json"))?;
+    let ds = Dataset { services, models, credits, presets, changelog };
+    validate_dataset(&ds)?;
+    Ok(ds)
+}
+
+fn load_file<T: serde::de::DeserializeOwned>(path: &Path) -> Result<T, String> {
+    let raw = fs::read_to_string(path)
+        .map_err(|e| format!("failed reading {}: {}", path.display(), e))?;
+    serde_json::from_str(&raw).map_err(|e| format!("invalid schema in {}: {}", path.display(), e))
+}
+
+fn load_dir<T: serde::de::DeserializeOwned>(dir: &Path) -> Result<Vec<T>, String> {
+    let mut out = Vec::new();
+    let entries = fs::read_dir(dir)
+        .map_err(|e| format!("failed reading dir {}: {}", dir.display(), e))?;
+    for entry in entries {
+        let path = entry.map_err(|e| e.to_string())?.path();
+        if path.extension().and_then(|s| s.to_str()) == Some("json") {
+            out.push(load_file(&path)?);
+        }
+    }
+    Ok(out)
+}
+
+pub fn validate_date(s: &str, ctx: &str) -> Result<(), String> {
+    let b = s.as_bytes();
+    let ok = b.len() == 10
+        && b[4] == b'-'
+        && b[7] == b'-'
+        && b.iter().enumerate().all(|(i, c)| i == 4 || i == 7 || c.is_ascii_digit());
+    if !ok {
+        return Err(format!("invalid YYYY-MM-DD date '{}' in {}", s, ctx));
+    }
+    Ok(())
+}
+
+pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
+    let mut svc_ids = HashSet::new();
+    for s in &ds.services {
+        validate_date(&s.last_verified, &s.id)?;
+        if s.tiers.is_empty() {
+            return Err(format!("service {} has no tiers", s.id));
+        }
+        if !s.official_url.starts_with("https://") {
+            return Err(format!("service {} URL must use https://", s.id));
+        }
+        if !svc_ids.insert(s.id.as_str()) {
+            return Err(format!("duplicate service id {}", s.id));
+        }
+    }
+    for s in &ds.services {
+        if let Some(alt) = &s.cheaper_alternative_id {
+            if !svc_ids.contains(alt.as_str()) {
+                return Err(format!("service {} references missing alt {}", s.id, alt));
+            }
+        }
+    }
+    let mut model_ids = HashSet::new();
+    for m in &ds.models {
+        validate_date(&m.last_verified, &m.id)?;
+        if !model_ids.insert(m.id.as_str()) {
+            return Err(format!("duplicate model id {}", m.id));
+        }
+    }
+    for m in &ds.models {
+        if let Some(alt) = &m.cheaper_alternative_id {
+            if !model_ids.contains(alt.as_str()) {
+                return Err(format!("model {} references missing alt {}", m.id, alt));
+            }
+        }
+    }
+    for c in &ds.credits {
+        validate_date(&c.last_verified, &c.id)?;
+        if !matches!(c.status.as_str(), "open" | "paused" | "waitlist") {
+            return Err(format!("invalid status '{}' on credit {}", c.status, c.id));
+        }
+        if !matches!(c.company_requirement.as_str(), "none" | "any_registered" | "us_or_eu") {
+            return Err(format!("invalid company_requirement on {}", c.id));
+        }
+        if !matches!(c.funding_requirement.as_str(), "bootstrapped" | "accelerator_or_vc" | "vc_funded") {
+            return Err(format!("invalid funding_requirement on {}", c.id));
+        }
+        for target in &c.covers_service_ids {
+            if !svc_ids.contains(target.as_str()) && !model_ids.contains(target.as_str()) {
+                return Err(format!("credit {} references missing target {}", c.id, target));
+            }
+        }
+    }
+    for p in &ds.presets {
+        for sid in [&p.hosting_id, &p.database_id, &p.auth_id, &p.email_id] {
+            if !svc_ids.contains(sid.as_str()) {
+                return Err(format!("preset {} references missing service {}", p.id, sid));
+            }
+        }
+        if p.llm_model_id != "none" && !model_ids.contains(p.llm_model_id.as_str()) {
+            return Err(format!("preset {} references missing model {}", p.id, p.llm_model_id));
+        }
+    }
+    for ch in &ds.changelog {
+        validate_date(&ch.date, &ch.scope)?;
+    }
+    Ok(())
+}

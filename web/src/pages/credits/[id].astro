@@ -1,0 +1,161 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import rawBundle from '../../data/bundle.json';
+import { buildBreadcrumbSchema, buildFaqSchema, buildTechArticleSchema } from '../../lib/seo';
+import { reportIssueUrl } from '../../lib/siteConfig';
+import type { CreditProgram, Dataset } from '../../lib/types';
+
+export async function getStaticPaths() {
+  const ds = rawBundle as Dataset;
+  return ds.credits.map((credit) => ({ params: { id: credit.id }, props: { credit } }));
+}
+
+interface Props { credit: CreditProgram; }
+const { credit } = Astro.props;
+const ds = rawBundle as Dataset;
+
+const companyLabel = credit.company_requirement === 'none'
+  ? 'No registered company required'
+  : credit.company_requirement === 'us_or_eu'
+    ? 'US or EU legal entity required'
+    : 'Any registered company';
+const fundingLabel = credit.funding_requirement === 'bootstrapped'
+  ? 'Bootstrapped / self-funded allowed'
+  : credit.funding_requirement === 'accelerator_or_vc'
+    ? 'Accelerator or approved partner Org ID required'
+    : 'Institutional VC funding required';
+
+const coveredServices = credit.covers_service_ids
+  .map((id) => ds.services.find((s) => s.id === id))
+  .filter((s): s is NonNullable<typeof s> => Boolean(s));
+
+const answerSummary = `${credit.name} (${credit.provider}) is currently marked ${credit.status.toUpperCase()} as of ${credit.last_verified}. Marketing materials advertise up to $${credit.headline_value_usd.toLocaleString('en-US')}, while TierLedge estimates realistic self-serve value at $${credit.realistic_solo_value_usd.toLocaleString('en-US')} for solo bootstrapped founders and $${credit.realistic_funded_value_usd.toLocaleString('en-US')} for partner/VC-backed startups over ${credit.expiry_months} months.`;
+
+const faqs = [
+  {
+    q: `Can a bootstrapped solo founder qualify for ${credit.name}?`,
+    a: credit.status !== 'open'
+      ? `Not currently—this program is flagged as ${credit.status} as of ${credit.last_verified}.`
+      : credit.funding_requirement === 'bootstrapped' && !credit.student_or_oss_only
+        ? `Yes, provided you meet the company requirement (${companyLabel}). Expect roughly $${credit.realistic_solo_value_usd.toLocaleString('en-US')} realistically rather than the $${credit.headline_value_usd.toLocaleString('en-US')} headline.`
+        : `Generally no. ${fundingLabel}${credit.student_or_oss_only ? ' and student/OSS maintainer verification is required.' : '.'}`,
+  },
+  {
+    q: `When do ${credit.name} credits expire?`,
+    a: `Approved credits typically expire after ${credit.expiry_months} months. Plan infrastructure spend carefully before the expiration cliff converts usage into cash billing.`,
+  },
+  {
+    q: `What are the most common rejection reasons for ${credit.name}?`,
+    a: credit.common_rejection_reasons.join(' '),
+  },
+];
+
+const pagePath = `/credits/${credit.id}/`;
+const title = `${credit.name} Eligibility & Realistic Value (Dec 2026) | TierLedge`;
+const desc = `Check ${credit.name} status (${credit.status}), real solo value ($${credit.realistic_solo_value_usd.toLocaleString('en-US')}), exclusions, and rejection reasons verified ${credit.last_verified}.`;
+const jsonLd = [
+  buildTechArticleSchema({ title, description: desc, path: pagePath, dateModified: credit.last_verified, citationUrl: credit.official_url }),
+  buildBreadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'Startup Credits', path: '/credits/' },
+    { name: credit.name, path: pagePath },
+  ]),
+  buildFaqSchema(faqs),
+];
+const badgeCls = credit.status === 'open' ? 'badge-ok' : 'badge-warn';
+const issueUrl = reportIssueUrl(`Outdated credit rule: ${credit.id}`, `Source: ${credit.official_url}\nLast verified: ${credit.last_verified}`);
+---
+<BaseLayout title={title} description={desc} active="credits" canonicalPath={pagePath} ogType="article" jsonLd={jsonLd}>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a> / <a href="/credits/">Credits</a> / {credit.name}
+  </nav>
+  <h1>{credit.name} <span class={`badge ${badgeCls}`} style="vertical-align:middle;">{credit.status}</span></h1>
+  <p class="subtitle">{credit.provider} · Category: <span class="mono">{credit.category}</span> · Verified <span class="mono">{credit.last_verified}</span></p>
+
+  <div class="answer-box">
+    <strong>Direct answer:</strong> {answerSummary}
+  </div>
+
+  <div class="kpi-strip">
+    <div class="kpi">
+      <div class="kpi-label">Headline Advertised</div>
+      <div class="kpi-value">${credit.headline_value_usd.toLocaleString('en-US')}</div>
+      <div class="kpi-sub">Marketing maximum</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Realistic Solo Value</div>
+      <div class="kpi-value ok">${credit.realistic_solo_value_usd.toLocaleString('en-US')}</div>
+      <div class="kpi-sub">Bootstrapped estimate</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Realistic Funded Value</div>
+      <div class="kpi-value">${credit.realistic_funded_value_usd.toLocaleString('en-US')}</div>
+      <div class="kpi-sub">Partner/VC estimate · {credit.expiry_months}m expiry</div>
+    </div>
+  </div>
+
+  <div class="action-row">
+    <a href={credit.official_url} target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="text-decoration:none;">Official Application Page</a>
+    <a href="/credits/" class="btn" style="text-decoration:none;">Filter All {ds.credits.length} Programs</a>
+    <a href={issueUrl} target="_blank" rel="noopener noreferrer" class="btn" style="text-decoration:none;">Report Outdated Rule</a>
+  </div>
+
+  <div class="panel">
+    <h2>Eligibility Requirements</h2>
+    <p class="field-note" style="margin:0 0 10px;"><strong>Field note:</strong> {credit.field_note}</p>
+    <div class="table-scroll">
+      <table class="ledger">
+        <tbody>
+          <tr><td><strong>Program Status</strong></td><td><span class={`badge ${badgeCls}`}>{credit.status}</span></td></tr>
+          <tr><td><strong>Company Requirement</strong></td><td>{companyLabel}</td></tr>
+          <tr><td><strong>Funding Requirement</strong></td><td>{fundingLabel}</td></tr>
+          <tr><td><strong>Student / OSS Only</strong></td><td>{credit.student_or_oss_only ? 'Yes' : 'No'}</td></tr>
+          <tr><td><strong>Custom Domain Email</strong></td><td>{credit.requires_custom_domain_email ? 'Required' : 'Not required'}</td></tr>
+          <tr><td><strong>Live Website</strong></td><td>{credit.requires_live_website ? 'Required' : 'Not required'}</td></tr>
+          <tr><td><strong>Expiry Window</strong></td><td class="mono">{credit.expiry_months} months</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="compare-grid">
+    <div class="panel" style="margin:0;">
+      <h2>Exclusions &amp; Fine Print</h2>
+      <ul style="margin:0;padding-left:18px;font-size:13px;">
+        {credit.exclusions.map((e) => <li style="margin-bottom:6px;">{e}</li>)}
+      </ul>
+    </div>
+    <div class="panel" style="margin:0;">
+      <h2>Common Rejection Reasons</h2>
+      <ul style="margin:0;padding-left:18px;font-size:13px;">
+        {credit.common_rejection_reasons.map((e) => <li style="margin-bottom:6px;">{e}</li>)}
+      </ul>
+    </div>
+  </div>
+
+  {coveredServices.length > 0 && (
+    <div class="panel" style="margin-top:16px;">
+      <h2>Tracked Services Covered by This Program</h2>
+      <div class="link-grid">
+        {coveredServices.map((s) => (
+          <a class="link-card" href={`/services/${s.id}/`}>
+            <strong>{s.name}</strong>
+            <div class="field-note">{s.category} · verified {s.last_verified}</div>
+          </a>
+        ))}
+      </div>
+    </div>
+  )}
+
+  <div class="panel" style="margin-top:16px;">
+    <h2>Frequently Asked Questions</h2>
+    <div class="faq-list">
+      {faqs.map((f) => (
+        <div class="faq-item">
+          <h3>{f.q}</h3>
+          <p>{f.a}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+</BaseLayout>

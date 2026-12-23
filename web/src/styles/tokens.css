@@ -1,0 +1,32 @@
+:root {
+  --bg-paper: #faf9f5;
+  --bg-surface: #ffffff;
+  --bg-muted: #f3f1ea;
+  --ink: #18181b;
+  --ink-secondary: #57534e;
+  --ink-muted: #78716c;
+  --border: #e5e2da;
+  --border-strong: #cfcac0;
+
+  --accent: #1e3a5f;
+  --accent-hover: #162c49;
+  --accent-soft: #eef3f8;
+
+  --cliff: #b91c1c;
+  --cliff-bg: #fef2f2;
+  --cliff-border: #fecaca;
+
+  --ok: #166534;
+  --ok-bg: #f0fdf4;
+  --ok-border: #bbf7d0;
+
+  --warn: #92400e;
+  --warn-bg: #fffbeb;
+  --warn-border: #fde68a;
+
+  --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --radius: 4px;
+  --max-w: 1180px;
+}

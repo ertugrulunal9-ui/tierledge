@@ -1,0 +1,115 @@
+import { canonicalUrl, DEFAULT_AUTHOR, OG_IMAGE_PATH, SITE_NAME, SITE_URL } from './siteConfig';
+
+export interface FaqItem {
+  q: string;
+  a: string;
+}
+
+export interface BreadcrumbItem {
+  name: string;
+  path: string;
+}
+
+export function buildWebAppSchema(): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: SITE_NAME,
+    url: `${SITE_URL}/`,
+    applicationCategory: 'DeveloperApplication',
+    operatingSystem: 'Web',
+    browserRequirements: 'Requires JavaScript for live calculations; datasheets are static HTML.',
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'USD',
+    },
+    description: 'Open-math full-stack cloud, LLM API, and startup credit pricing cliff simulator with zero paywalls.',
+    image: `${SITE_URL}${OG_IMAGE_PATH}`,
+  };
+}
+
+export function buildDatasetSchema(totalRecords: number, lastVerified: string): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Dataset',
+    name: `${SITE_NAME} Cloud, LLM & Startup Credit Pricing Dataset`,
+    description: `Structured pricing tiers, jump cliffs, LLM token rates, and startup credit eligibility rules covering ${totalRecords} tracked vendor records.`,
+    url: canonicalUrl('/methodology/'),
+    dateModified: lastVerified,
+    creator: {
+      '@type': 'Organization',
+      name: SITE_NAME,
+      url: `${SITE_URL}/`,
+    },
+    distribution: [
+      {
+        '@type': 'DataDownload',
+        encodingFormat: 'application/json',
+        contentUrl: `${SITE_URL}/data/tierledge-dataset.json`,
+      },
+      {
+        '@type': 'DataDownload',
+        encodingFormat: 'text/plain',
+        contentUrl: `${SITE_URL}/llms-full.txt`,
+      },
+    ],
+  };
+}
+
+export function buildBreadcrumbSchema(items: BreadcrumbItem[]): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: items.map((item, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: item.name,
+      item: canonicalUrl(item.path),
+    })),
+  };
+}
+
+export function buildFaqSchema(faqs: FaqItem[]): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({
+      '@type': 'Question',
+      name: f.q,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: f.a,
+      },
+    })),
+  };
+}
+
+export function buildTechArticleSchema(args: {
+  title: string;
+  description: string;
+  path: string;
+  dateModified: string;
+  citationUrl?: string;
+}): Record<string, unknown> {
+  const schema: Record<string, unknown> = {
+    '@context': 'https://schema.org',
+    '@type': 'TechArticle',
+    headline: args.title,
+    description: args.description,
+    url: canonicalUrl(args.path),
+    dateModified: args.dateModified,
+    author: {
+      '@type': 'Organization',
+      name: DEFAULT_AUTHOR,
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: SITE_NAME,
+      url: `${SITE_URL}/`,
+    },
+    image: `${SITE_URL}${OG_IMAGE_PATH}`,
+  };
+  if (args.citationUrl) schema.citation = args.citationUrl;
+  return schema;
+}

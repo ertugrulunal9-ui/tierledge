@@ -1,0 +1,234 @@
+use std::path::Path;
+
+use tierledge_engine::credits::evaluate_credits;
+use tierledge_engine::loader::load_dataset;
+use tierledge_engine::pricing::{estimate_llm, estimate_service, peak_daily_emails, simulate_stack};
+use tierledge_engine::schema::{CreditProfile, StackInput};
+
+fn ds() -> tierledge_engine::schema::Dataset {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data");
+    load_dataset(&dir).expect("valid dataset")
+}
+
+fn base_input() -> StackInput {
+    StackInput {
+        hosting_id: "cloudflare".into(),
+        database_id: "turso".into(),
+        auth_id: "better-auth".into(),
+        email_id: "aws-ses".into(),
+        llm_model_id: "none".into(),
+        mau: 1_000,
+        seats: 1,
+        db_gb: 0.4,
+        egress_gb: 10.0,
+        emails_per_month: 500,
+        ai_requests_per_day: 0,
+        avg_input_tokens: 2_000,
+        avg_output_tokens: 500,
+        cache_hit_pct: 0.0,
+        commercial: true,
+        need_soc2: false,
+    }
+}
+
+#[test]
+fn dataset_has_expected_counts() {
+    let d = ds();
+    assert_eq!(d.services.len(), 17);
+    assert_eq!(d.models.len(), 12);
+    assert_eq!(d.credits.len(), 20);
+    assert_eq!(d.presets.len(), 3);
+}
+
+#[test]
+fn vercel_commercial_and_seats_cliff() {
+    let d = ds();
+    let svc = d.services.iter().find(|s| s.id == "vercel").unwrap();
+    let mut inp = base_input();
+    inp.commercial = false;
+    assert_eq!(estimate_service(svc, &inp).monthly_usd, 0.0);
+
+    inp.commercial = true;
+    inp.seats = 2;
+    let est = estimate_service(svc, &inp);
+    assert_eq!(est.selected_tier, "Pro");
+    assert_eq!(est.monthly_usd, 40.0);
+    assert!(est.cliffs.iter().any(|c| c.headline.contains("commercial")));
+}
+
+#[test]
+fn supabase_soc2_cliff_hits_599() {
+    let d = ds();
+    let svc = d.services.iter().find(|s| s.id == "supabase").unwrap();
+    let mut inp = base_input();
+    inp.db_gb = 2.0;
+    let pro = estimate_service(svc, &inp);
+    assert_eq!(pro.monthly_usd, 25.0);
+
+    inp.need_soc2 = true;
+    let team = estimate_service(svc, &inp);
+    assert_eq!(team.monthly_usd, 599.0);
+    assert!(team.cliffs.iter().any(|c| c.severity == "critical"));
+}
+
+#[test]
+fn clerk_100k_mru_cliff_equals_1025() {
+    let d = ds();
+    let svc = d.services.iter().find(|s| s.id == "clerk").unwrap();
+    let mut inp = base_input();
+    inp.mau = 100_000;
+    let est = estimate_service(svc, &inp);
+    assert_eq!(est.monthly_usd, 1025.0);
+    assert!(est.cliffs.iter().any(|c| c.severity == "critical"));
+}
+
+#[test]
+fn resend_daily_spike_triggers_pro() {
+    let d = ds();
+    let svc = d.services.iter().find(|s| s.id == "resend").unwrap();
+    let mut inp = base_input();
+    // 1500/30 * 2.5 = 125/day > 100/day free cap
+    assert_eq!(peak_daily_emails(1_500), 125);
+    inp.emails_per_month = 1_500;
+    let est = estimate_service(svc, &inp);
+    assert_eq!(est.selected_tier, "Pro");
+    assert_eq!(est.monthly_usd, 20.0);
+}
+
+#[test]
+fn aws_ses_no_free_tier_since_july_2026() {
+    let d = ds();
+    let svc = d.services.iter().find(|s| s.id == "aws-ses").unwrap();
+    let mut inp = base_input();
+    inp.emails_per_month = 100_000;
+    assert_eq!(estimate_service(svc, &inp).monthly_usd, 16.0);
+}
+
+#[test]
+fn haiku_long_context_cliff_5x() {
+    let d = ds();
+    let m = d.models.iter().find(|x| x.id == "anthropic/claude-haiku-5.5").unwrap();
+    let mut inp = base_input();
+    inp.ai_requests_per_day = 10;
+    inp.avg_input_tokens = 120_000;
+    inp.avg_output_tokens = 1_000;
+    let est = estimate_llm(m, &inp);
+    // 300 reqs * 120K = 36M in * $0.50 = $18.00; 0.3M out * $2.50 = $0.75
+    assert_eq!(est.selected_tier, "Long Context");
+    assert_eq!(est.monthly_usd, 18.75);
+    assert_eq!(est.cliffs.len(), 1);
+}
+
+#[test]
+fn full_simulation_swaps_and_expiry_curve() {
+    let d = ds();
+    let mut inp = base_input();
+    inp.hosting_id = "vercel".into();
+    inp.database_id = "supabase".into();
+    inp.auth_id = "clerk".into();
+    inp.email_id = "resend".into();
+    inp.mau = 10_000;
+    inp.seats = 2;
+    inp.db_gb = 2.0;
+    inp.emails_per_month = 5_000;
+    let out = simulate_stack(&d, &inp, 500.0, 12).unwrap();
+    // Vercel $40 + Supabase $25 + Clerk $0 + Resend $20 = $85
+    assert_eq!(out.total_monthly_usd, 85.0);
+    assert!(out.cheaper_alternative.monthly_savings_usd > 40.0);
+    assert_eq!(out.expiry_cliff_24m.len(), 24);
+    assert_eq!(out.expiry_cliff_24m[0].billed_usd, 0.0);
+    assert_eq!(out.expiry_cliff_24m[12].billed_usd, 85.0);
+}
+
+#[test]
+fn credits_filter_no_company_vs_bootstrapped_vs_vc() {
+    let d = ds();
+    let none_prof = CreditProfile {
+        company_status: "none".into(),
+        funding_stage: "bootstrapped".into(),
+        is_student_or_oss: false,
+        category: "all".into(),
+    };
+    let r_none = evaluate_credits(&d, &none_prof);
+    assert_eq!(r_none.eligible_count, 0);
+    assert_eq!(r_none.realistic_total_usd, 0);
+
+    let solo_prof = CreditProfile {
+        company_status: "any_registered".into(),
+        funding_stage: "bootstrapped".into(),
+        is_student_or_oss: false,
+        category: "all".into(),
+    };
+    let r_solo = evaluate_credits(&d, &solo_prof);
+    assert!(r_solo.eligible_count >= 9);
+    assert!(r_solo.realistic_total_usd < r_solo.headline_total_usd);
+    // DigitalOcean Hatch must stay paused
+    let hatch = r_solo.items.iter().find(|i| i.id == "digitalocean-hatch").unwrap();
+    assert_eq!(hatch.eligibility, "conditional_or_paused");
+}
+
+#[test]
+fn netlify_free_15gb_cliff_and_flat_pro_seats() {
+    let d = ds();
+    let svc = d.services.iter().find(|s| s.id == "netlify").unwrap();
+    let mut inp = base_input();
+    inp.egress_gb = 10.0;
+    inp.seats = 1;
+    let free = estimate_service(svc, &inp);
+    assert_eq!(free.selected_tier, "Free (300 Credits)");
+    assert_eq!(free.monthly_usd, 0.0);
+
+    inp.egress_gb = 25.0;
+    let personal = estimate_service(svc, &inp);
+    assert_eq!(personal.selected_tier, "Personal (1K Credits)");
+    assert_eq!(personal.monthly_usd, 9.0);
+    assert!(personal.cliffs.iter().any(|c| c.headline.contains("300-credit")));
+
+    inp.seats = 3;
+    let pro = estimate_service(svc, &inp);
+    assert_eq!(pro.selected_tier, "Pro (3K Credits)");
+    assert_eq!(pro.monthly_usd, 20.0);
+}
+
+#[test]
+fn github_pages_flags_commercial_cliff() {
+    let d = ds();
+    let svc = d.services.iter().find(|s| s.id == "github-pages").unwrap();
+    let mut inp = base_input();
+    inp.commercial = true;
+    let est = estimate_service(svc, &inp);
+    assert_eq!(est.monthly_usd, 0.0);
+    assert!(est.cliffs.iter().any(|c| c.severity == "critical" && c.headline.contains("commercial")));
+}
+
+#[test]
+fn llm_swap_suggests_cheaper_tier_and_avoids_long_context_cliff() {
+    let d = ds();
+    let mut inp = base_input();
+    inp.llm_model_id = "anthropic/claude-sonnet-5.5".into();
+    inp.ai_requests_per_day = 1_200;
+    inp.avg_input_tokens = 3_500;
+    inp.avg_output_tokens = 700;
+    inp.cache_hit_pct = 30.0;
+    let out = simulate_stack(&d, &inp, 0.0, 12).unwrap();
+    let swap = out.cheaper_alternative.swaps.iter().find(|s| s.category == "llm").expect("expected llm swap");
+    assert_eq!(swap.from_id, "anthropic/claude-sonnet-5.5");
+    assert_eq!(swap.to_id, "anthropic/claude-haiku-5.5");
+    assert!(swap.savings_usd > 400.0);
+
+    // Haiku over 100K tokens jumps 5x -> should recommend GPT-6 Luna
+    inp.llm_model_id = "anthropic/claude-haiku-5.5".into();
+    inp.ai_requests_per_day = 10;
+    inp.avg_input_tokens = 120_000;
+    inp.avg_output_tokens = 1_000;
+    inp.cache_hit_pct = 0.0;
+    let long_out = simulate_stack(&d, &inp, 0.0, 12).unwrap();
+    let long_swap = long_out.cheaper_alternative.swaps.iter().find(|s| s.category == "llm").expect("expected long-context llm swap");
+    assert_eq!(long_swap.to_id, "openai/gpt-6-luna");
+    assert!(long_swap.savings_usd > 10.0);
+
+    // Haiku under 100K tokens matches GPT-6 Luna pricing -> no llm swap
+    inp.avg_input_tokens = 2_000;
+    let std_out = simulate_stack(&d, &inp, 0.0, 12).unwrap();
+    assert!(!std_out.cheaper_alternative.swaps.iter().any(|s| s.category == "llm"));
+}

@@ -1,0 +1,51 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import rawBundle from '../../data/bundle.json';
+import { buildScenarioInputs, COMPARISONS } from '../../lib/comparisons';
+import { estimateService } from '../../lib/pricing';
+import { buildBreadcrumbSchema } from '../../lib/seo';
+import type { Dataset } from '../../lib/types';
+
+const ds = rawBundle as Dataset;
+const cards = COMPARISONS.map((cmp) => {
+  const left = ds.services.find((s) => s.id === cmp.leftId)!;
+  const right = ds.services.find((s) => s.id === cmp.rightId)!;
+  const mid = buildScenarioInputs(cmp.category)[2]; // Growing Team (3 Seats, 25K MAU)
+  const lEst = estimateService(left, mid.input);
+  const rEst = estimateService(right, mid.input);
+  return { cmp, left, right, lEst, rEst, label: mid.label };
+});
+const jsonLd = buildBreadcrumbSchema([
+  { name: 'Home', path: '/' },
+  { name: 'Compare', path: '/compare/' },
+]);
+---
+<BaseLayout
+  title="Developer Stack Cost Comparisons (Dec 2026) | TierLedge"
+  description="Side-by-side pricing cliff comparisons computed from official December 2026 tiers: Vercel vs Cloudflare, Netlify vs Cloudflare, Supabase vs Neon, Clerk vs Better Auth, and more."
+  active="compare"
+  canonicalPath="/compare/"
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a> / Compare
+  </nav>
+  <h1>Head-to-Head Pricing Cliff Comparisons</h1>
+  <p class="subtitle">
+    Every figure below is computed at build time from the exact same pricing rules used in the live simulator—zero editorial guesswork.
+  </p>
+
+  <div class="compare-grid">
+    {cards.map(({ cmp, left, right, lEst, rEst, label }) => (
+      <a class="link-card" href={`/compare/${cmp.slug}/`}>
+        <div class="mono" style="font-size:11px;color:var(--ink-muted);text-transform:uppercase;">{cmp.category}</div>
+        <strong style="font-size:16px;display:block;margin:2px 0 6px;">{left.name} vs {right.name}</strong>
+        <p class="field-note" style="margin:0 0 8px;">{cmp.angle}</p>
+        <div class="credit-money" style="margin:0;">
+          <div><span class="field-note">{left.id} ({label})</span><div><strong>${lEst.monthly_usd.toFixed(2)}/mo</strong></div></div>
+          <div><span class="field-note">{right.id} ({label})</span><div><strong>${rEst.monthly_usd.toFixed(2)}/mo</strong></div></div>
+        </div>
+      </a>
+    ))}
+  </div>
+</BaseLayout>

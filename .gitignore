@@ -1,0 +1,8 @@
+/target/
+/web/node_modules/
+/web/dist/
+/web/.astro/
+/.watcher-snapshots/
+/.parity-tmp/
+/watch-report.txt
+.DS_Store

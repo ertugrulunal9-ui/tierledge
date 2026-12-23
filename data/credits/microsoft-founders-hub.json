@@ -1,0 +1,28 @@
+{
+  "id": "microsoft-founders-hub",
+  "name": "Microsoft for Startups Founders Hub",
+  "provider": "Microsoft Azure",
+  "category": "cloud",
+  "status": "open",
+  "headline_value_usd": 150000,
+  "realistic_solo_value_usd": 5000,
+  "realistic_funded_value_usd": 25000,
+  "expiry_months": 12,
+  "company_requirement": "any_registered",
+  "funding_requirement": "bootstrapped",
+  "student_or_oss_only": false,
+  "requires_custom_domain_email": true,
+  "requires_live_website": true,
+  "covers_service_ids": ["openai/gpt-6.2-sol", "openai/gpt-6-luna"],
+  "exclusions": [
+    "Higher tiers ($25K-$150K) require milestone progression and business verification.",
+    "Some third-party models on Azure AI Foundry do not deduct cleanly from Azure promo credits."
+  ],
+  "common_rejection_reasons": [
+    "Agency/consultancy business model rather than software product.",
+    "Missing LinkedIn profile or vague product description."
+  ],
+  "official_url": "https://www.microsoft.com/en-us/startups",
+  "last_verified": "2026-12-20",
+  "field_note": "One of the strongest realistic programs for bootstrapped devs: verified basic tier gives ~$5K Azure + GitHub/M365 perks without a VC."
+}

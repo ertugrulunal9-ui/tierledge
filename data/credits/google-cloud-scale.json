@@ -1,0 +1,28 @@
+{
+  "id": "google-cloud-scale",
+  "name": "Google for Startups Cloud (Scale)",
+  "provider": "Google Cloud",
+  "category": "cloud",
+  "status": "open",
+  "headline_value_usd": 200000,
+  "realistic_solo_value_usd": 0,
+  "realistic_funded_value_usd": 100000,
+  "expiry_months": 24,
+  "company_requirement": "any_registered",
+  "funding_requirement": "vc_funded",
+  "student_or_oss_only": false,
+  "requires_custom_domain_email": true,
+  "requires_live_website": true,
+  "covers_service_ids": ["google/gemini-4-carbon", "google/gemini-4-neon"],
+  "exclusions": [
+    "Year 2 is NOT $100K upfront cash credit—it is a 20% usage discount capped at $100K.",
+    "Requires verified institutional funding (Seed to Series A)."
+  ],
+  "common_rejection_reasons": [
+    "Bootstrapped / self-funded company without institutional equity investors.",
+    "Applying after Series B or with prior GCP startup credits."
+  ],
+  "official_url": "https://cloud.google.com/startup",
+  "last_verified": "2026-12-20",
+  "field_note": "Common marketing trap: Year 1 can be up to $100K credits, Year 2 is only 20% off your bill—so you only capture the full headline if you spend $500K in Year 2."
+}

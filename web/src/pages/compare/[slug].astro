@@ -1,0 +1,159 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import rawBundle from '../../data/bundle.json';
+import { buildScenarioInputs, COMPARISONS, type ComparisonDef } from '../../lib/comparisons';
+import { estimateService } from '../../lib/pricing';
+import { buildBreadcrumbSchema, buildFaqSchema, buildTechArticleSchema } from '../../lib/seo';
+import type { Dataset } from '../../lib/types';
+import { buildStackUrl } from '../../lib/urlState';
+
+export async function getStaticPaths() {
+  return COMPARISONS.map((cmp) => ({ params: { slug: cmp.slug }, props: { cmp } }));
+}
+
+interface Props { cmp: ComparisonDef; }
+const { cmp } = Astro.props;
+const ds = rawBundle as Dataset;
+const left = ds.services.find((s) => s.id === cmp.leftId)!;
+const right = ds.services.find((s) => s.id === cmp.rightId)!;
+
+const rows = buildScenarioInputs(cmp.category).map((sc) => {
+  const l = estimateService(left, sc.input);
+  const r = estimateService(right, sc.input);
+  const diff = Math.round((l.monthly_usd - r.monthly_usd) * 100) / 100;
+  return { label: sc.label, l, r, diff };
+});
+
+const solo = rows[1];
+const team = rows[2];
+const scale = rows[3];
+const cheaperAtTeam = team.diff > 0 ? right : team.diff < 0 ? left : undefined;
+const latest = left.last_verified >= right.last_verified ? left.last_verified : right.last_verified;
+
+const answerSummary = cheaperAtTeam
+  ? `At Growing Team scale (3 seats, 25K MAU, commercial), ${cheaperAtTeam.name} is cheaper at $${Math.min(team.l.monthly_usd, team.r.monthly_usd).toFixed(2)}/mo versus $${Math.max(team.l.monthly_usd, team.r.monthly_usd).toFixed(2)}/mo—saving $${Math.abs(team.diff).toFixed(2)}/mo ($${(Math.abs(team.diff) * 12).toFixed(0)}/yr). ${cmp.angle}`
+  : `At Growing Team scale (3 seats, 25K MAU), ${left.name} and ${right.name} tie at $${team.l.monthly_usd.toFixed(2)}/mo, though their cliff triggers differ significantly. ${cmp.angle}`;
+
+const faqs = [
+  {
+    q: `Which is cheaper for a commercial solo launch: ${left.name} or ${right.name}?`,
+    a: `${left.name} costs $${solo.l.monthly_usd.toFixed(2)}/mo (${solo.l.selected_tier}) and ${right.name} costs $${solo.r.monthly_usd.toFixed(2)}/mo (${solo.r.selected_tier}) under our Commercial Solo Launch scenario (5K MAU, 1 seat, 30 GB egress, 1.5 GB DB, 2K emails/mo).`,
+  },
+  {
+    q: `What happens at 100K MAU with SOC2 compliance required?`,
+    a: `${left.name} reaches $${scale.l.monthly_usd.toFixed(2)}/mo (${scale.l.selected_tier}) while ${right.name} reaches $${scale.r.monthly_usd.toFixed(2)}/mo (${scale.r.selected_tier}). Check triggered cliffs below for non-linear jumps.`,
+  },
+  {
+    q: `Where do these comparison numbers come from?`,
+    a: `All calculations come from TierLedge's Rust-validated JSON records checked on ${latest} against official vendor pricing pages (${left.official_url} and ${right.official_url}).`,
+  },
+];
+
+const basePreset = ds.presets[0];
+const leftPartial: Record<string, string> = {};
+const rightPartial: Record<string, string> = {};
+if (cmp.category === 'hosting') { leftPartial.hosting_id = left.id; rightPartial.hosting_id = right.id; }
+if (cmp.category === 'database') { leftPartial.database_id = left.id; rightPartial.database_id = right.id; }
+if (cmp.category === 'auth') { leftPartial.auth_id = left.id; rightPartial.auth_id = right.id; }
+if (cmp.category === 'email') { leftPartial.email_id = left.id; rightPartial.email_id = right.id; }
+
+const pagePath = `/compare/${cmp.slug}/`;
+const title = `${left.name} vs ${right.name} Pricing Cliffs (Dec 2026) | TierLedge`;
+const desc = `${cmp.angle} Verified ${latest} across 4 usage scenarios.`;
+const jsonLd = [
+  buildTechArticleSchema({ title, description: desc, path: pagePath, dateModified: latest, citationUrl: left.official_url }),
+  buildBreadcrumbSchema([
+    { name: 'Home', path: '/' },
+    { name: 'Compare', path: '/compare/' },
+    { name: `${left.name} vs ${right.name}`, path: pagePath },
+  ]),
+  buildFaqSchema(faqs),
+];
+---
+<BaseLayout title={title} description={desc} active="compare" canonicalPath={pagePath} ogType="article" jsonLd={jsonLd}>
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="/">Home</a> / <a href="/compare/">Compare</a> / {left.name} vs {right.name}
+  </nav>
+  <h1>{left.name} vs {right.name}: Pricing &amp; Cliff Comparison</h1>
+  <p class="subtitle">Category: <span class="mono">{cmp.category}</span> · Verified <span class="mono">{latest}</span> · Open deterministic math.</p>
+
+  <div class="answer-box">
+    <strong>Direct answer:</strong> {answerSummary}
+  </div>
+
+  <div class="action-row">
+    <a href={buildStackUrl(leftPartial, basePreset)} class="btn btn-primary" style="text-decoration:none;">Simulate {left.name}</a>
+    <a href={buildStackUrl(rightPartial, basePreset)} class="btn" style="text-decoration:none;">Simulate {right.name}</a>
+    <a href={`/services/${left.id}/`} class="btn" style="text-decoration:none;">{left.name} Datasheet</a>
+    <a href={`/services/${right.id}/`} class="btn" style="text-decoration:none;">{right.name} Datasheet</a>
+  </div>
+
+  <div class="panel">
+    <h2>4-Scenario Cost Comparison</h2>
+    <div class="table-scroll">
+      <table class="ledger">
+        <thead>
+          <tr>
+            <th>Scenario</th>
+            <th>{left.name}</th>
+            <th>{right.name}</th>
+            <th class="num">Difference</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr>
+              <td><strong>{r.label}</strong></td>
+              <td class="mono">${r.l.monthly_usd.toFixed(2)}/mo <div class="field-note">{r.l.selected_tier}</div></td>
+              <td class="mono">${r.r.monthly_usd.toFixed(2)}/mo <div class="field-note">{r.r.selected_tier}</div></td>
+              <td class="num mono">
+                {r.diff === 0 ? 'Tie' : r.diff > 0 ? `${right.id} saves $${r.diff.toFixed(2)}` : `${left.id} saves $${Math.abs(r.diff).toFixed(2)}`}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="compare-grid">
+    <div class="panel" style="margin:0;">
+      <h2>{left.name} Cliffs ({left.cliffs.length})</h2>
+      <p class="field-note" style="margin:0 0 8px;">{left.field_note}</p>
+      {left.cliffs.length === 0 ? (
+        <div class="field-note">No sharp cliffs flagged.</div>
+      ) : (
+        <div class="cliff-list">
+          {left.cliffs.map((c) => (
+            <div class={`cliff-card ${c.severity}`}><strong>{c.headline}</strong><div class="field-note">{c.detail}</div></div>
+          ))}
+        </div>
+      )}
+    </div>
+    <div class="panel" style="margin:0;">
+      <h2>{right.name} Cliffs ({right.cliffs.length})</h2>
+      <p class="field-note" style="margin:0 0 8px;">{right.field_note}</p>
+      {right.cliffs.length === 0 ? (
+        <div class="field-note">No sharp cliffs flagged.</div>
+      ) : (
+        <div class="cliff-list">
+          {right.cliffs.map((c) => (
+            <div class={`cliff-card ${c.severity}`}><strong>{c.headline}</strong><div class="field-note">{c.detail}</div></div>
+          ))}
+        </div>
+      )}
+    </div>
+  </div>
+
+  <div class="panel" style="margin-top:16px;">
+    <h2>Frequently Asked Questions</h2>
+    <div class="faq-list">
+      {faqs.map((f) => (
+        <div class="faq-item">
+          <h3>{f.q}</h3>
+          <p>{f.a}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+</BaseLayout>

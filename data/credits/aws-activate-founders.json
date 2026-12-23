@@ -1,0 +1,29 @@
+{
+  "id": "aws-activate-founders",
+  "name": "AWS Activate Founders",
+  "provider": "Amazon Web Services",
+  "category": "cloud",
+  "status": "open",
+  "headline_value_usd": 5000,
+  "realistic_solo_value_usd": 1000,
+  "realistic_funded_value_usd": 1000,
+  "expiry_months": 24,
+  "company_requirement": "any_registered",
+  "funding_requirement": "bootstrapped",
+  "student_or_oss_only": false,
+  "requires_custom_domain_email": true,
+  "requires_live_website": true,
+  "covers_service_ids": ["aws-ses"],
+  "exclusions": [
+    "Does not cover AWS Marketplace third-party software purchases.",
+    "Lifetime credit cap applies; cannot re-claim Founders after Portfolio."
+  ],
+  "common_rejection_reasons": [
+    "Using a free Gmail/Outlook email instead of a custom domain email.",
+    "Submitting a placeholder landing page with no real product description.",
+    "Applying with an AWS account that previously received Activate credits."
+  ],
+  "official_url": "https://aws.amazon.com/startups/credits/",
+  "last_verified": "2026-12-20",
+  "field_note": "Most self-funded founders receive $1,000 (selected cohorts can reach $5,000). Apply only when you are ready to spend it over 24 months."
+}
