@@ -10,7 +10,12 @@ const keyOf = (line) => line.trim().replace(/, age=\d+d\)$/, ')');
 module.exports = async ({ github, context, core }, reportPath = 'watch-report.txt') => {
   const { repo, serverUrl, runId } = context;
   const report = fs.existsSync(reportPath) ? fs.readFileSync(reportPath, 'utf8') : '';
-  const findings = report.split('\n').map((l) => l.trim()).filter((l) => /^(CHANGED|STALE|RSS) \[/.test(l));
+  const findings = [];
+  for (const line of report.split('\n')) {
+    if (/^\s*(CHANGED|STALE|RSS) \[/.test(line)) findings.push(line.trim());
+    // The removed and added price lines belong to the page change above them.
+    else if (/^ {2}[-+] /.test(line) && findings.at(-1)?.startsWith('CHANGED')) findings[findings.length - 1] += `\n${line}`;
+  }
 
   // Only the bot's own text counts: in a public repo anyone can open an issue or comment.
   const issues = (await github.paginate(github.rest.issues.listForRepo, { ...repo, state: 'all', creator: BOT, per_page: 100 }))
