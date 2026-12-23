@@ -4,7 +4,7 @@
   "category": "database",
   "official_url": "https://neon.com/pricing",
   "rss_url": "https://neon.com/blog/rss.xml",
-  "last_verified": "2026-12-20",
+  "last_verified": "2026-12-23",
   "cheaper_alternative_id": null,
   "field_note": "Usage-based billing ($0.106/CU-hr Launch, $0.35/GB-mo storage) with scale-to-zero makes low-traffic prod cheaper than flat $25 plans.",
   "tiers": [
@@ -17,7 +17,7 @@
       "commercial_allowed": true,
       "soc2_included": false,
       "max_mau": 15000,
-      "max_db_gb": 0.5,
+      "max_db_gb": 1,
       "included_egress_gb": 5,
       "overage_egress_per_gb_usd": 0,
       "max_emails_per_month": 0,
@@ -27,7 +27,7 @@
       "mau_overage_after": 0,
       "mau_overage_usd": 0,
       "db_overage_per_gb_usd": 0,
-      "caveat": "0.5 GB storage, 100 CU-hrs/mo, scales to zero after 5 min idle."
+      "caveat": "1 GB storage, 100 CU-hrs/mo, scales to zero after 5 min idle."
     },
     {
       "id": "launch",
@@ -39,8 +39,8 @@
       "soc2_included": false,
       "max_mau": 50000,
       "max_db_gb": 10,
-      "included_egress_gb": 100,
-      "overage_egress_per_gb_usd": 0.1,
+      "included_egress_gb": 500,
+      "overage_egress_per_gb_usd": 0.09,
       "max_emails_per_month": 0,
       "max_emails_per_day": 0,
       "included_emails_per_month": 0,
@@ -60,8 +60,8 @@
       "soc2_included": true,
       "max_mau": 10000000,
       "max_db_gb": 50,
-      "included_egress_gb": 250,
-      "overage_egress_per_gb_usd": 0.1,
+      "included_egress_gb": 500,
+      "overage_egress_per_gb_usd": 0.09,
       "max_emails_per_month": 0,
       "max_emails_per_day": 0,
       "included_emails_per_month": 0,

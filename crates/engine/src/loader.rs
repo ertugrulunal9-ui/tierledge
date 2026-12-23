@@ -75,6 +75,9 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
         if !model_ids.insert(m.id.as_str()) {
             return Err(format!("duplicate model id {}", m.id));
         }
+        if let Some(p) = &m.scheduled_price {
+            validate_date(&p.effective_date, &format!("{} scheduled_price", m.id))?;
+        }
     }
     for m in &ds.models {
         if let Some(alt) = &m.cheaper_alternative_id {

@@ -1,13 +1,13 @@
 import rawBundle from '../data/bundle.json';
 import { evaluateCredits } from '../lib/credits';
-import { simulateStack } from '../lib/pricing';
+import { applyScheduledPrices, simulateStack } from '../lib/pricing';
 import { formatProfileSummary, loadCreditProfile } from '../lib/profileStore';
 import { reportIssueUrl } from '../lib/siteConfig';
 import type { Dataset, StackInput } from '../lib/types';
 import { parseField, readStackFromUrl, writeStackToUrl, type NumericField } from '../lib/urlState';
 import { renderExpirySvg, renderScalingSvg } from './chart';
 
-const ds = rawBundle as Dataset;
+const ds = applyScheduledPrices(rawBundle as Dataset, new Date().toISOString().slice(0, 10));
 const defaultPreset = ds.presets[0];
 const state: StackInput = readStackFromUrl({ ...defaultPreset }, ds);
 const openMath = new Set<string>();

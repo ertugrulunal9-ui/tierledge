@@ -15,7 +15,7 @@ fs.mkdirSync(tmpDir, { recursive: true });
 fs.writeFileSync(path.join(tmpDir, 'pricing.ts'), tsPricing);
 fs.writeFileSync(path.join(tmpDir, 'credits.ts'), tsCredits);
 
-const { simulateStack } = await import(path.join(tmpDir, 'pricing.ts'));
+const { applyScheduledPrices, simulateStack } = await import(path.join(tmpDir, 'pricing.ts'));
 const { evaluateCredits } = await import(path.join(tmpDir, 'credits.ts'));
 
 function runRust(args) {
@@ -74,13 +74,30 @@ const cases = [
   },
 ];
 
+// Same stack on both sides of an announced price change, plus a cached long-context prompt.
+const llmCase = (label, llm_model_id, avg_input_tokens, date) => ({
+  label, date, credit: 0, months: 12,
+  inp: {
+    hosting_id: 'cloudflare', database_id: 'neon', auth_id: 'better-auth', email_id: 'resend',
+    llm_model_id, mau: 5000, seats: 1, db_gb: 1, egress_gb: 5,
+    emails_per_month: 500, ai_requests_per_day: 1000, avg_input_tokens, avg_output_tokens: 1000,
+    cache_hit_pct: 50, commercial: true, need_soc2: false,
+  },
+});
+cases.push(
+  llmCase('llm:gemini-before-change', 'google/gemini-3.8-flash', 10000, '2026-12-31'),
+  llmCase('llm:gemini-after-change', 'google/gemini-3.8-flash', 10000, '2027-01-01'),
+  llmCase('llm:astra-long-cached', 'openai/gpt-6.3-astra', 300000, '2026-12-31'),
+);
+
 let failed = 0;
 const layerKey = (o) => o.layers.map((l) => `${l.service_id}:${l.selected_tier}:${l.fits}:${l.monthly_usd}`).join('|');
 const swapKey = (o) => o.cheaper_alternative.swaps.map((s) => `${s.from_id}>${s.to_id}:${s.savings_usd}`).join('|');
 for (const c of cases) {
   const failedBefore = failed;
-  const rust = runRust(['simulate', '--data', 'data', '--input', JSON.stringify(c.inp), '--credit-usd', String(c.credit), '--credit-months', String(c.months)]);
-  const ts = simulateStack(bundle, c.inp, c.credit, c.months);
+  const date = c.date ?? new Date().toISOString().slice(0, 10);
+  const rust = runRust(['simulate', '--data', 'data', '--date', date, '--input', JSON.stringify(c.inp), '--credit-usd', String(c.credit), '--credit-months', String(c.months)]);
+  const ts = simulateStack(applyScheduledPrices(bundle, date), c.inp, c.credit, c.months);
   const checks = [
     ['total_monthly_usd', rust.total_monthly_usd, ts.total_monthly_usd],
     ['total_annual_usd', rust.total_annual_usd, ts.total_annual_usd],

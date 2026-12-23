@@ -2,7 +2,7 @@ use std::path::Path;
 
 use tierledge_engine::credits::evaluate_credits;
 use tierledge_engine::loader::load_dataset;
-use tierledge_engine::pricing::{estimate_llm, estimate_service, peak_daily_emails, simulate_stack};
+use tierledge_engine::pricing::{apply_scheduled_prices, estimate_llm, estimate_service, peak_daily_emails, simulate_stack};
 use tierledge_engine::schema::{CreditProfile, StackInput};
 
 fn ds() -> tierledge_engine::schema::Dataset {
@@ -35,7 +35,7 @@ fn base_input() -> StackInput {
 fn dataset_has_expected_counts() {
     let d = ds();
     assert_eq!(d.services.len(), 17);
-    assert_eq!(d.models.len(), 12);
+    assert_eq!(d.models.len(), 15);
     assert_eq!(d.credits.len(), 20);
     assert_eq!(d.presets.len(), 3);
 }
@@ -102,6 +102,53 @@ fn aws_ses_no_free_tier_since_july_2026() {
     let mut inp = base_input();
     inp.emails_per_month = 100_000;
     assert_eq!(estimate_service(svc, &inp).monthly_usd, 16.0);
+}
+
+fn llm_input(input_tokens: u64, cache_hit_pct: f64) -> StackInput {
+    let mut inp = base_input();
+    inp.ai_requests_per_day = 1000;
+    inp.avg_input_tokens = input_tokens;
+    inp.avg_output_tokens = 1000;
+    inp.cache_hit_pct = cache_hit_pct;
+    inp
+}
+
+#[test]
+fn announced_price_change_applies_on_its_effective_date() {
+    let gemini = |today: &str| {
+        let mut d = ds();
+        apply_scheduled_prices(&mut d, today);
+        let m = d.models.iter().find(|x| x.id == "google/gemini-3.8-flash").unwrap();
+        // 300M in (half cached) + 30M out per month
+        estimate_llm(m, &llm_input(10_000, 50.0)).monthly_usd
+    };
+    assert_eq!(gemini("2026-12-31"), 236.25);
+    assert_eq!(gemini("2027-01-01"), 472.5);
+}
+
+#[test]
+fn long_context_also_raises_the_cached_rate() {
+    let d = ds();
+    let haiku = d.models.iter().find(|x| x.id == "anthropic/claude-haiku-5.5").unwrap();
+    // 3,600M in, half cached: 1,800M x $0.50 + 1,800M x $0.05 + 30M out x $2.50
+    assert_eq!(estimate_llm(haiku, &llm_input(120_000, 50.0)).monthly_usd, 1065.0);
+
+    let sol = d.models.iter().find(|x| x.id == "openai/gpt-6.2-sol").unwrap();
+    assert_eq!(estimate_llm(sol, &llm_input(272_000, 0.0)).selected_tier, "Standard API");
+    assert_eq!(estimate_llm(sol, &llm_input(272_001, 0.0)).selected_tier, "Long Context");
+}
+
+#[test]
+fn neon_free_tier_covers_one_gb() {
+    let d = ds();
+    let mut inp = base_input();
+    inp.egress_gb = 5.0;
+    inp.db_gb = 1.0;
+    assert_eq!(estimate_service(service(&d, "neon"), &inp).monthly_usd, 0.0);
+    // Launch includes 500 GB egress, then $0.09/GB
+    inp.db_gb = 2.0;
+    inp.egress_gb = 600.0;
+    assert_eq!(estimate_service(service(&d, "neon"), &inp).monthly_usd, 25.0);
 }
 
 #[test]

@@ -160,15 +160,27 @@ pub fn estimate_service(svc: &Service, inp: &StackInput) -> LayerEstimate {
     }
 }
 
+/// Switches models to vendor-announced prices that are in effect on `today` (YYYY-MM-DD, UTC).
+pub fn apply_scheduled_prices(ds: &mut Dataset, today: &str) {
+    for m in &mut ds.models {
+        if let Some(p) = m.scheduled_price.take_if(|p| p.effective_date.as_str() <= today) {
+            m.input_per_1m_usd = p.input_per_1m_usd;
+            m.output_per_1m_usd = p.output_per_1m_usd;
+            m.cached_input_per_1m_usd = p.cached_input_per_1m_usd;
+        }
+    }
+}
+
 pub fn estimate_llm(model: &LlmModel, inp: &StackInput) -> LayerEstimate {
     let monthly_reqs = inp.ai_requests_per_day as f64 * 30.0;
     let is_long = model.long_context_threshold_tokens.map(|th| inp.avg_input_tokens > th).unwrap_or(false);
     let in_rate = if is_long { model.long_context_input_per_1m_usd.unwrap_or(model.input_per_1m_usd) } else { model.input_per_1m_usd };
     let out_rate = if is_long { model.long_context_output_per_1m_usd.unwrap_or(model.output_per_1m_usd) } else { model.output_per_1m_usd };
+    let cached_rate = if is_long { model.long_context_cached_input_per_1m_usd.unwrap_or(model.cached_input_per_1m_usd) } else { model.cached_input_per_1m_usd };
     let cache_frac = (inp.cache_hit_pct / 100.0).clamp(0.0, 0.9);
     let in_m = (monthly_reqs * inp.avg_input_tokens as f64) / 1_000_000.0;
     let out_m = (monthly_reqs * inp.avg_output_tokens as f64) / 1_000_000.0;
-    let cost = in_m * (1.0 - cache_frac) * in_rate + in_m * cache_frac * model.cached_input_per_1m_usd + out_m * out_rate;
+    let cost = in_m * (1.0 - cache_frac) * in_rate + in_m * cache_frac * cached_rate + out_m * out_rate;
     let mut cliffs = Vec::new();
     if is_long {
         cliffs.push(TriggeredCliff {
@@ -186,7 +198,7 @@ pub fn estimate_llm(model: &LlmModel, inp: &StackInput) -> LayerEstimate {
         selected_tier: if is_long { "Long Context".into() } else { "Standard API".into() },
         fits: true,
         monthly_usd: round2(cost),
-        formula: format!("{:.2}M in ({:.0}% cached @ ${:.3}, uncached @ ${:.2}) + {:.2}M out @ ${:.2} => ${:.2}/mo", in_m, cache_frac * 100.0, model.cached_input_per_1m_usd, in_rate, out_m, out_rate, round2(cost)),
+        formula: format!("{:.2}M in ({:.0}% cached @ ${:.3}, uncached @ ${:.2}) + {:.2}M out @ ${:.2} => ${:.2}/mo", in_m, cache_frac * 100.0, cached_rate, in_rate, out_m, out_rate, round2(cost)),
         caveat: "Modeled as 30 days x daily requests; retries not added.".into(),
         field_note: model.field_note.clone(),
         last_verified: model.last_verified.clone(),
