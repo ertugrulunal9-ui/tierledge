@@ -240,6 +240,43 @@ fn unmet_requirements_are_flagged_and_never_suggested_as_a_swap() {
 }
 
 #[test]
+fn railway_free_plan_is_a_hard_stop_and_pro_is_per_workspace() {
+    let d = ds();
+    let railway = |mau: u64, egress_gb: f64, seats: u32| {
+        let mut inp = base_input();
+        inp.commercial = true;
+        inp.mau = mau;
+        inp.egress_gb = egress_gb;
+        inp.seats = seats;
+        let est = estimate_service(service(&d, "railway"), &inp);
+        (est.selected_tier, est.monthly_usd)
+    };
+    assert_eq!(railway(5_000, 50.0, 1), ("Free".into(), 0.0));
+    assert_eq!(railway(5_000, 51.0, 1), ("Hobby".into(), 5.0));
+    assert_eq!(railway(5_001, 50.0, 1), ("Hobby".into(), 5.0));
+    assert_eq!(railway(5_000, 50.0, 2), ("Pro".into(), 20.0));
+    assert_eq!(railway(5_000, 50.0, 10), ("Pro".into(), 20.0));
+}
+
+#[test]
+fn resend_picks_the_cheapest_volume_plan() {
+    let d = ds();
+    let resend = |emails: u64| {
+        let mut inp = base_input();
+        inp.emails_per_month = emails;
+        inp.need_soc2 = true; // included in every plan
+        let est = estimate_service(service(&d, "resend"), &inp);
+        (est.selected_tier, est.monthly_usd)
+    };
+    assert_eq!(resend(1_000), ("Free".into(), 0.0));
+    assert_eq!(resend(60_000), ("Pro".into(), 29.0));
+    assert_eq!(resend(100_000), ("Pro 100K".into(), 35.0));
+    assert_eq!(resend(150_000), ("Scale".into(), 135.0));
+    assert_eq!(resend(200_000), ("Scale 200K".into(), 160.0));
+    assert_eq!(resend(500_000), ("Scale 500K".into(), 350.0));
+}
+
+#[test]
 fn flyio_has_no_seat_cap_and_soc2_on_every_plan() {
     let d = ds();
     let mut inp = base_input();

@@ -729,11 +729,32 @@
       "category": "hosting",
       "official_url": "https://railway.com/pricing",
       "rss_url": "https://railway.com/changelog/rss.xml",
-      "last_verified": "2026-12-20",
+      "last_verified": "2026-12-23",
       "cheaper_alternative_id": "hetzner",
       "static_only": false,
-      "field_note": "Usage credit model: $5 Hobby includes $5 of compute; egress is $0.05/GB which quietly adds up on media-heavy apps.",
+      "field_note": "Free and the $5 Hobby plan both include $5 of usage, but Free stops your services when it runs out while Hobby bills the excess. Egress is $0.05/GB, which adds up on media-heavy apps.",
       "tiers": [
+        {
+          "id": "free",
+          "name": "Free",
+          "base_usd": 0.0,
+          "per_seat_usd": 0.0,
+          "included_seats": 1,
+          "commercial_allowed": true,
+          "soc2_included": false,
+          "max_mau": 5000,
+          "max_db_gb": 0.0,
+          "included_egress_gb": 50.0,
+          "overage_egress_per_gb_usd": 0.0,
+          "max_emails_per_month": 0,
+          "max_emails_per_day": 0,
+          "included_emails_per_month": 0,
+          "overage_email_per_1k_usd": 0.0,
+          "mau_overage_after": 0,
+          "mau_overage_usd": 0.0,
+          "db_overage_per_gb_usd": 0.0,
+          "caveat": "$5/mo usage credit; services stop when it runs out. Modeled as 5K MAU and 50 GB egress ($2.50). 1 project, 0.5 GB RAM per service, no custom domain for containers."
+        },
         {
           "id": "hobby",
           "name": "Hobby",
@@ -759,8 +780,8 @@
           "id": "pro",
           "name": "Pro",
           "base_usd": 20.0,
-          "per_seat_usd": 20.0,
-          "included_seats": 1,
+          "per_seat_usd": 0.0,
+          "included_seats": 100,
           "commercial_allowed": true,
           "soc2_included": true,
           "max_mau": 10000000,
@@ -774,7 +795,7 @@
           "mau_overage_after": 20000,
           "mau_overage_usd": 0.0005,
           "db_overage_per_gb_usd": 0.0,
-          "caveat": "Pro seat fee is $20/dev/mo (includes $20 credit)."
+          "caveat": "$20/mo per workspace with unlimited seats; includes $20 usage credit."
         }
       ],
       "cliffs": [
@@ -782,8 +803,8 @@
           "id": "railway-pro-jump",
           "severity": "warning",
           "trigger": "extra_seats",
-          "headline": "Team seats require Pro ($20/seat)",
-          "detail": "Adding a second seat or SOC2 moves Railway from $5 Hobby to $20/seat Pro."
+          "headline": "Team seats require Pro ($20/workspace)",
+          "detail": "Adding a second seat or SOC2 moves Railway to Pro at $20/mo per workspace. Pro seats are unlimited."
         },
         {
           "id": "railway-egress",
@@ -800,7 +821,7 @@
       "category": "email",
       "official_url": "https://resend.com/pricing",
       "rss_url": "https://resend.com/changelog/rss.xml",
-      "last_verified": "2026-12-20",
+      "last_verified": "2026-12-23",
       "cheaper_alternative_id": "aws-ses",
       "static_only": false,
       "field_note": "The hidden trap is the 100 emails/day hard cap on Free. One Product Hunt spike or signup wave hits the daily cap well below 3,000/mo and forces $20 Pro.",
@@ -812,7 +833,7 @@
           "per_seat_usd": 0.0,
           "included_seats": 100,
           "commercial_allowed": true,
-          "soc2_included": false,
+          "soc2_included": true,
           "max_mau": 10000000,
           "max_db_gb": 0.0,
           "included_egress_gb": 0.0,
@@ -824,7 +845,7 @@
           "mau_overage_after": 0,
           "mau_overage_usd": 0.0,
           "db_overage_per_gb_usd": 0.0,
-          "caveat": "3,000 emails/mo max, hard 100 emails/day cap (1 domain)."
+          "caveat": "3,000 emails/mo max, hard 100 emails/day cap (3 domains)."
         },
         {
           "id": "pro",
@@ -833,7 +854,7 @@
           "per_seat_usd": 0.0,
           "included_seats": 100,
           "commercial_allowed": true,
-          "soc2_included": false,
+          "soc2_included": true,
           "max_mau": 10000000,
           "max_db_gb": 0.0,
           "included_egress_gb": 0.0,
@@ -846,6 +867,27 @@
           "mau_overage_usd": 0.0,
           "db_overage_per_gb_usd": 0.0,
           "caveat": "50,000 emails/mo included, no daily limit, $0.90/1K overage."
+        },
+        {
+          "id": "pro-100k",
+          "name": "Pro 100K",
+          "base_usd": 35.0,
+          "per_seat_usd": 0.0,
+          "included_seats": 100,
+          "commercial_allowed": true,
+          "soc2_included": true,
+          "max_mau": 10000000,
+          "max_db_gb": 0.0,
+          "included_egress_gb": 0.0,
+          "overage_egress_per_gb_usd": 0.0,
+          "max_emails_per_month": 100000,
+          "max_emails_per_day": 0,
+          "included_emails_per_month": 100000,
+          "overage_email_per_1k_usd": 0.0,
+          "mau_overage_after": 0,
+          "mau_overage_usd": 0.0,
+          "db_overage_per_gb_usd": 0.0,
+          "caveat": "100,000 emails/mo included, no daily limit. Higher volumes are modeled on Scale."
         },
         {
           "id": "scale",
@@ -866,7 +908,49 @@
           "mau_overage_after": 0,
           "mau_overage_usd": 0.0,
           "db_overage_per_gb_usd": 0.0,
-          "caveat": "100,000 emails/mo included, SOC2, $0.90/1K overage."
+          "caveat": "100,000 emails/mo included, $0.90/1K overage. Adds 1,000 domains and optional dedicated IPs."
+        },
+        {
+          "id": "scale-200k",
+          "name": "Scale 200K",
+          "base_usd": 160.0,
+          "per_seat_usd": 0.0,
+          "included_seats": 100,
+          "commercial_allowed": true,
+          "soc2_included": true,
+          "max_mau": 10000000,
+          "max_db_gb": 0.0,
+          "included_egress_gb": 0.0,
+          "overage_egress_per_gb_usd": 0.0,
+          "max_emails_per_month": 10000000,
+          "max_emails_per_day": 0,
+          "included_emails_per_month": 200000,
+          "overage_email_per_1k_usd": 0.8,
+          "mau_overage_after": 0,
+          "mau_overage_usd": 0.0,
+          "db_overage_per_gb_usd": 0.0,
+          "caveat": "200,000 emails/mo included, $0.80/1K overage."
+        },
+        {
+          "id": "scale-500k",
+          "name": "Scale 500K",
+          "base_usd": 350.0,
+          "per_seat_usd": 0.0,
+          "included_seats": 100,
+          "commercial_allowed": true,
+          "soc2_included": true,
+          "max_mau": 10000000,
+          "max_db_gb": 0.0,
+          "included_egress_gb": 0.0,
+          "overage_egress_per_gb_usd": 0.0,
+          "max_emails_per_month": 10000000,
+          "max_emails_per_day": 0,
+          "included_emails_per_month": 500000,
+          "overage_email_per_1k_usd": 0.7,
+          "mau_overage_after": 0,
+          "mau_overage_usd": 0.0,
+          "db_overage_per_gb_usd": 0.0,
+          "caveat": "500,000 emails/mo included, $0.70/1K overage."
         }
       ],
       "cliffs": [
@@ -882,7 +966,7 @@
           "severity": "warning",
           "trigger": "paid_tier_jump",
           "headline": "Stepped to Resend paid tier",
-          "detail": "AWS SES delivers 100K emails for ~$16/mo vs $90/mo on Resend Scale."
+          "detail": "AWS SES delivers 100K emails for ~$16/mo vs $35/mo on Resend Pro."
         }
       ]
     },
