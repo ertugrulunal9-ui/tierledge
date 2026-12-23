@@ -45,7 +45,7 @@ const jsonLd = [
       <li><strong>24-month expiry cliff:</strong> deducts the selected startup credit from monthly spend until either the credit balance reaches $0 or the program expiry window (12 or 24 months) ends, then switches to billed cash.</li>
       <li><strong>Plan selection:</strong> prices the cheapest tier that meets your commercial, SOC2, seat, and usage requirements. If no tier does, the simulator says so and shows the top tier for reference only.</li>
       <li><strong>Egress:</strong> one monthly egress figure is applied to both the hosting and the database layer, against each provider's own cap or overage rate. This is an upper bound if most traffic is served from a CDN.</li>
-      <li><strong>Cheaper-alternative swaps:</strong> tries each service's curated <code class="mono">cheaper_alternative_id</code> first, then the cheapest service in the same category. A swap is only offered if it meets the same requirements. LLM choices use the curated alternative only.</li>
+      <li><strong>Cheaper-alternative swaps:</strong> tries each service's curated <code class="mono">cheaper_alternative_id</code> first, then the cheapest service in the same category. A swap is only offered if it meets the same requirements, and no saving is claimed against a service with no plan that fits. LLM choices use the curated alternative only.</li>
     </ul>
   </div>
 

@@ -265,6 +265,8 @@ export function simulateStack(ds: Dataset, inp: StackInput, creditOffsetUsd = 10
       }
       continue;
     }
+    // Without a qualifying plan the price is a reference, not a baseline for savings.
+    if (!l.fits) continue;
     const svc = findSvc(l.service_id);
     const alt = svc && cheaperService(ds, svc, l.monthly_usd, inp);
     if (alt) {

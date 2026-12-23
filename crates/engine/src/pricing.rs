@@ -273,6 +273,10 @@ pub fn simulate_stack(ds: &Dataset, inp: &StackInput, credit_offset_usd: f64, ex
             }
             continue;
         }
+        // Without a qualifying plan the price is a reference, not a baseline for savings.
+        if !l.fits {
+            continue;
+        }
         if let Ok(svc) = find_svc(&l.service_id) {
             if let Some((alt_id, alt_usd)) = cheaper_service(ds, svc, l.monthly_usd, inp) {
                 let save = round2(l.monthly_usd - alt_usd);

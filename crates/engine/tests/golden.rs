@@ -180,7 +180,12 @@ fn unmet_requirements_are_flagged_and_never_suggested_as_a_swap() {
     assert!(est.cliffs[0].headline.contains("SOC2"));
     assert!(!est.cliffs.iter().any(|c| c.headline.contains("CX33")), "tier step-up is not the reason");
 
-    // Railway's curated alternative is Hetzner, which has no SOC2 plan.
+    // Hetzner's price is only a reference here, so no saving can be claimed against it.
+    inp.hosting_id = "hetzner".into();
+    let out = simulate_stack(&d, &inp, 0.0, 12).unwrap();
+    assert!(!out.cheaper_alternative.swaps.iter().any(|s| s.category == "hosting"));
+
+    // Railway Pro includes SOC2, but its curated alternative is Hetzner, which does not.
     inp.hosting_id = "railway".into();
     let out = simulate_stack(&d, &inp, 0.0, 12).unwrap();
     let swap = out.cheaper_alternative.swaps.iter().find(|s| s.category == "hosting").unwrap();

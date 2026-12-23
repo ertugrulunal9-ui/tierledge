@@ -97,14 +97,15 @@ function render(): void {
       </div>`).join('')}</div>`;
 
   const altBox = el('alt-container');
+  const unfit = res.layers.filter((l) => !l.fits).map((l) => l.service_name);
+  const unfitNote = unfit.length > 0
+    ? `<div class="field-note" style="margin-top:10px;">${esc(unfit.join(', '))} cannot meet your requirements at any tracked plan, so this total is not a usable quote. Choose another service, or see the warnings below.</div>`
+    : '';
   if (res.cheaper_alternative.swaps.length === 0) {
-    const unfit = res.layers.filter((l) => !l.fits).map((l) => l.service_name);
-    altBox.innerHTML = `<div class="field-note" style="margin-top:10px;">${unfit.length > 0
-      ? `${esc(unfit.join(', '))} cannot meet your requirements at any tracked plan, so this total is not a usable quote. See the warnings below.`
-      : 'No tracked alternative that meets these requirements costs less than your selected stack.'}</div>`;
+    altBox.innerHTML = unfitNote || '<div class="field-note" style="margin-top:10px;">No tracked alternative that meets these requirements costs less than your selected stack.</div>';
   } else {
     const summary = res.cheaper_alternative.swaps.map((sw) => `${sw.from_id} -> ${sw.to_id} (-${fmt(sw.savings_usd)})`).join(' · ');
-    altBox.innerHTML = `<div class="alt-banner">
+    altBox.innerHTML = `${unfitNote}<div class="alt-banner">
       <div><strong>Save ${fmt(res.cheaper_alternative.monthly_savings_usd)}/mo (${fmt(res.cheaper_alternative.annual_savings_usd)}/yr)</strong><div class="field-note mono">${esc(summary)}</div><div class="field-note">Compares price only. Check migration effort (e.g. Postgres to SQLite) before switching.</div></div>
       <button id="btn-apply-swaps" class="btn btn-primary" type="button">Apply cheaper swaps</button>
     </div>`;
