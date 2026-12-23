@@ -193,6 +193,17 @@ fn unmet_requirements_are_flagged_and_never_suggested_as_a_swap() {
 }
 
 #[test]
+fn flyio_has_no_seat_cap_and_soc2_on_every_plan() {
+    let d = ds();
+    let mut inp = base_input();
+    inp.seats = 20;
+    inp.need_soc2 = true;
+    let est = estimate_service(service(&d, "flyio"), &inp);
+    assert!(est.fits);
+    assert_eq!(est.monthly_usd, 7.0);
+}
+
+#[test]
 fn swap_falls_back_to_cheapest_in_category() {
     let d = ds();
     let mut inp = base_input();

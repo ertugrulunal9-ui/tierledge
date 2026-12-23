@@ -13,9 +13,9 @@
       "name": "Pay-As-You-Go (1 Machine)",
       "base_usd": 7,
       "per_seat_usd": 0,
-      "included_seats": 10,
+      "included_seats": 100,
       "commercial_allowed": true,
-      "soc2_included": false,
+      "soc2_included": true,
       "max_mau": 25000,
       "max_db_gb": 0,
       "included_egress_gb": 100,
@@ -27,14 +27,14 @@
       "mau_overage_after": 10000,
       "mau_overage_usd": 0.0004,
       "db_overage_per_gb_usd": 0,
-      "caveat": "No permanent free tier. Estimate: ~$5 minimal VM + $2 dedicated IPv4."
+      "caveat": "No permanent free tier. Estimate: ~$5 minimal VM + $2 dedicated IPv4. SOC2 report is free on every plan (NDA required)."
     },
     {
       "id": "payg-ha",
       "name": "Pay-As-You-Go (HA Cluster)",
       "base_usd": 29,
       "per_seat_usd": 0,
-      "included_seats": 10,
+      "included_seats": 100,
       "commercial_allowed": true,
       "soc2_included": true,
       "max_mau": 10000000,
@@ -48,7 +48,7 @@
       "mau_overage_after": 25000,
       "mau_overage_usd": 0.0004,
       "db_overage_per_gb_usd": 0,
-      "caveat": "Multi-machine HA setup + compliance tier."
+      "caveat": "Multi-machine HA setup. SOC2 report is free on every plan (NDA required)."
     }
   ],
   "cliffs": [
