@@ -29,6 +29,7 @@ jobs:
             exit "$code"
           fi
       - run: node scripts/check-parity.mjs
+      - run: node --test .github/scripts/policy-watch-issue.test.cjs
       - run: npm ci
         working-directory: web
       - run: npm run build
