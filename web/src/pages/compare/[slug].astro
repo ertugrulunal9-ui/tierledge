@@ -41,7 +41,13 @@ const latest = latestOf(left.last_verified, right.last_verified);
 const checked = left.last_verified === right.last_verified
   ? `Prices last checked on ${latest}.`
   : `${leftName} prices last checked on ${left.last_verified}, ${rightName} on ${right.last_verified}.`;
-const notes = pricingNotes(ds, [left, right]);
+// A database that shares a workspace with its vendor's hosting costs less next to an app hosted there.
+const sharer = [left, right].find((s) => s.shares_workspace_with_id);
+const sharedTeam = sharer && estimateLayer(ds, sharer, { ...buildScenarioInputs()[2].input, hosting_id: sharer.shares_workspace_with_id! });
+const notes = [
+  ...pricingNotes(ds, [left, right]),
+  ...(sharer && sharedTeam ? [`With the app on the same host, ${shortName(sharer.name)} for the Growing Team scenario costs ${priceLabel(sharedTeam)}.`] : []),
+];
 const ranges = winnerRanges(ds, left, right);
 const mauRange = (from: number, to: number) => (from === to ? from.toLocaleString('en-US') : `${from.toLocaleString('en-US')} to ${to.toLocaleString('en-US')}`);
 const costSpan = (a: LayerEstimate, b: LayerEstimate) => (!a.fits && !b.fits ? 'No plan fits' : priceLabel(a) === priceLabel(b) ? priceLabel(a) : a.fits && !b.fits ? `${priceLabel(a)}, then no plan fits` : `${priceLabel(a)} to ${priceLabel(b)}`);
@@ -54,6 +60,7 @@ const sizeNotes = [
   sized.some((s) => s.id === 'neon') && 'Neon is priced as a server that stays at this size all month (730 hours). Its autoscaling can cost less.',
   sized.some((s) => s.id === 'supabase') && 'Supabase servers with up to 4 GB of memory share their processor.',
   sized.some((s) => s.id === 'planetscale') && 'PlanetScale is priced as a single server without a standby. High availability costs about three times as much.',
+  sized.some((s) => s.id === 'render-postgres') && 'Render Postgres is priced as a single server without a standby. A standby costs as much again.',
   sized.some((s) => s.id === 'mongodb-atlas') && 'Dedicated Atlas clusters run on several servers with automatic failover.',
   ...[left, right].filter((s) => !soldByMemory(s)).map((s) => `${shortName(s.name)} bills rows and storage, not server memory, so its price stays the same.`),
 ].filter(Boolean);

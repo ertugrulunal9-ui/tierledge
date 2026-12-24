@@ -164,6 +164,20 @@ export const COMPARISONS: ComparisonDef[] = [
     angle: 'Compares Neon, which bills Postgres by the hour and can sleep when idle, against PlanetScale Postgres, a server that is always on at a fixed monthly price.',
   },
   {
+    slug: 'supabase-vs-render-postgres',
+    leftId: 'supabase',
+    rightId: 'render-postgres',
+    category: 'database',
+    angle: 'Compares Supabase, where a $25 plan includes a 1 GB server, auth and storage, against Render Postgres, a database only, from $6/mo plus $0.30/GB of storage.',
+  },
+  {
+    slug: 'neon-vs-render-postgres',
+    leftId: 'neon',
+    rightId: 'render-postgres',
+    category: 'database',
+    angle: 'Compares Neon, which bills Postgres by the hour and can sleep when idle, against Render Postgres, an always-on server from $6/mo whose free version expires after 30 days.',
+  },
+  {
     slug: 'clerk-vs-better-auth',
     leftId: 'clerk',
     rightId: 'better-auth',

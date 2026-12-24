@@ -92,8 +92,16 @@ export function bundleNote(ds: Pick<Dataset, 'services'>, svc: Service): string 
   return `${shortName(svc.name)} is only sold as part of ${seller}, so its price here includes the ${seller} plan it needs. If ${seller} is already your database, you pay for that plan once.`;
 }
 
+/** For a database that lives in the same workspace as a host: what a team pays when it uses only one of the two. */
+export function workspaceNote(ds: Pick<Dataset, 'services'>, svc: Service): string {
+  const host = ds.services.find((s) => s.id === svc.shares_workspace_with_id);
+  const fee = Math.max(0, ...svc.tiers.map((t) => t.workspace_fee_usd));
+  if (!host || fee === 0) return '';
+  return `${shortName(svc.name)} prices for a team or with SOC2 include the ${usd(fee)}/mo ${shortName(host.name)} workspace fee. If ${shortName(host.name)} also hosts your app, you pay that fee once, and traffic between the app and the database is free.`;
+}
+
 /** Memory of the smallest always-on server, the size database prices are based on. */
-const DATABASE_MEMORY: Record<string, string> = { supabase: '1 GB', neon: '1 GB', planetscale: '1 GB', 'mongodb-atlas': '2 GB' };
+const DATABASE_MEMORY: Record<string, string> = { supabase: '1 GB', neon: '1 GB', planetscale: '1 GB', 'render-postgres': '1 GB', 'mongodb-atlas': '2 GB' };
 
 /** Says which server size database prices assume, for the databases shown on the page. */
 export function databaseSizeNote(svcs: Service[]): string {
@@ -102,7 +110,10 @@ export function databaseSizeNote(svcs: Service[]): string {
   const sizes = listNames(sized.map((s) => `${DATABASE_MEMORY[s.id]} of memory on ${shortName(s.name)}`));
   const byRows = svcs.some((s) => s.id === 'turso') ? ' Turso bills rows read and written instead of server size.' : '';
   const sleeping = svcs.some((s) => s.id === 'neon') ? ' Neon below 10,000 users is priced as a database that sleeps when idle, with about 9 hours of use a day, as in its own example app.' : '';
-  const small = svcs.some((s) => s.id === 'planetscale') ? ' PlanetScale below 10,000 users is priced on its 512 MB server.' : '';
+  const small = [
+    svcs.some((s) => s.id === 'planetscale') && ' PlanetScale up to 10,000 users is priced on its 512 MB server.',
+    svcs.some((s) => s.id === 'render-postgres') && ' Render Postgres up to 5,000 users is priced on its 256 MB server.',
+  ].filter(Boolean).join('');
   return `Paid prices assume the smallest database server running around the clock: ${sizes}.${sleeping}${small} A busy app needs a bigger one, which costs more: the simulator prices servers up to 32 GB.${byRows}`;
 }
 
@@ -131,7 +142,7 @@ export function hostComputeNote(svcs: Service[]): string {
 
 /** What a reader has to know about the prices of these services, one sentence group per subject. */
 export function pricingNotes(ds: Pick<Dataset, 'services'>, svcs: Service[]): string[] {
-  return [...svcs.map((s) => bundleNote(ds, s)), databaseSizeNote(svcs), hostComputeNote(svcs)].filter(Boolean);
+  return [...svcs.map((s) => bundleNote(ds, s)), ...svcs.map((s) => workspaceNote(ds, s)), databaseSizeNote(svcs), hostComputeNote(svcs)].filter(Boolean);
 }
 
 /** DeepSeek charges half outside peak hours; we price every hour at the peak rate. */

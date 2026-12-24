@@ -27,6 +27,12 @@ function meteredUsage(t: Tier, inp: StackInput) {
   return { egressOver, mauOver, egressUsd: egressOver * t.overage_egress_per_gb_usd, mauUsd: mauOver * t.mau_overage_usd };
 }
 
+/** The storage a database is billed for, rounded up to the size the vendor sells. */
+function billedStorage(t: Tier, dbGb: number): number {
+  if (t.db_step_gb === 0) return dbGb;
+  return dbGb <= 1 ? 1 : Math.ceil(dbGb / t.db_step_gb) * t.db_step_gb;
+}
+
 /** The monthly charge for a database server with the memory asked for, or undefined when the plan sells none that big. */
 function dbServerExtra(t: Tier, memoryGb: number): number | undefined {
   return memoryGb <= t.db_memory_gb ? 0 : t.db_sizes.find((s) => s.memory_gb >= memoryGb)?.extra_usd;
@@ -100,7 +106,7 @@ function priceTier(tier: Tier, inp: StackInput, cat: string): TierCost {
     total += egressUsd;
     parts.push(`${egressOver.toFixed(1)} GB egress x $${tier.overage_egress_per_gb_usd.toFixed(3)} = $${egressUsd.toFixed(2)}`);
   }
-  const dbOver = cat === 'database' ? Math.max(0, inp.db_gb - tier.max_db_gb) : 0;
+  const dbOver = cat === 'database' ? Math.max(0, billedStorage(tier, inp.db_gb) - tier.max_db_gb) : 0;
   if (dbOver > 0 && tier.db_overage_per_gb_usd > 0) {
     const add = dbOver * tier.db_overage_per_gb_usd;
     total += add;
@@ -193,8 +199,10 @@ export function estimateService(svc: Service, inp: StackInput): LayerEstimate {
 /**
  * Prices a service inside a stack. A service sold only as part of another vendor's plans (Supabase
  * Auth) also needs one of those plans; it is added here unless the database layer already pays for it.
+ * A database in the same workspace as the host (Render Postgres) shares the workspace fee the host pays.
  */
 export function estimateLayer(ds: Pick<Dataset, 'services'>, svc: Service, inp: StackInput): LayerEstimate {
+  if (svc.shares_workspace_with_id !== null && svc.shares_workspace_with_id === inp.hosting_id) return estimateInHostWorkspace(ds, svc, inp);
   const est = estimateService(svc, inp);
   const host = svc.bundled_with_id !== inp.database_id ? ds.services.find((s) => s.id === svc.bundled_with_id) : undefined;
   if (!host) return est;
@@ -217,6 +225,20 @@ export function estimateLayer(ds: Pick<Dataset, 'services'>, svc: Service, inp: 
       detail: `${svc.name} is only sold as part of ${hostName}. If ${hostName} is also your database, you pay for the plan once.`,
       official_url: svc.official_url,
     }, ...est.cliffs],
+  };
+}
+
+function estimateInHostWorkspace(ds: Pick<Dataset, 'services'>, svc: Service, inp: StackInput): LayerEstimate {
+  // The host layer already counts the app's traffic, and queries stay on the private network.
+  const est = estimateService(svc, { ...inp, egress_gb: 0 });
+  const fee = svc.tiers.find((t) => t.name === est.selected_tier)?.workspace_fee_usd ?? 0;
+  if (fee === 0) return est;
+  const hostName = ds.services.find((s) => s.id === inp.hosting_id)?.name ?? '';
+  const total = round2(est.monthly_usd - fee);
+  return {
+    ...est,
+    monthly_usd: total,
+    formula: `${est.formula.split(' => ')[0]} - $${fee.toFixed(2)} workspace fee paid with ${hostName} hosting => $${total.toFixed(2)}/mo`,
   };
 }
 
@@ -281,32 +303,44 @@ export function estimateLlm(model: LlmModel, inp: LlmVolume): LayerEstimate {
   };
 }
 
+const LAYER_FIELD = { hosting: 'hosting_id', database: 'database_id', auth: 'auth_id', email: 'email_id' } as const;
+
+/** The stack with the service of one category replaced. */
+const withService = (inp: StackInput, svc: Service): StackInput => ({ ...inp, [LAYER_FIELD[svc.category as keyof typeof LAYER_FIELD]]: svc.id });
+
 /**
- * The curated alternative wins when it meets the requirements and costs less. Otherwise
+ * What the four service layers cost together. Some prices depend on another layer: Supabase Auth
+ * comes with the Supabase plan, and Render Postgres shares a workspace fee with Render hosting.
+ */
+function servicesUsd(ds: Dataset, inp: StackInput): number {
+  return round2(Object.values(LAYER_FIELD).reduce((sum, field) => {
+    const svc = ds.services.find((s) => s.id === inp[field]);
+    return sum + (svc ? estimateLayer(ds, svc, inp).monthly_usd : 0);
+  }, 0));
+}
+
+/**
+ * The curated alternative wins when it meets the requirements and makes the stack cheaper. Otherwise
  * falls back to the cheapest service in the category that does, so "no swap" really
  * means nothing tracked is cheaper. Static-only hosts cannot replace a server runtime.
- * Leaving a database whose plan also carries the auth layer brings that plan's price back.
  * When a server size is asked for, a database that does not sell one is not a like-for-like swap.
  */
-function cheaperService(ds: Dataset, svc: Service, currentUsd: number, inp: StackInput): { id: string; monthlyUsd: number } | undefined {
-  const carriedAuth = ds.services.find((a) => a.id === inp.auth_id && a.bundled_with_id === svc.id);
+function cheaperService(ds: Dataset, svc: Service, inp: StackInput): { svc: Service; saved: number } | undefined {
+  const currentUsd = servicesUsd(ds, inp);
   const quote = (s: Service) => {
     if (svc.category === 'database' && inp.db_memory_gb > 0 && !soldByMemory(s)) return undefined;
-    const est = estimateLayer(ds, s, inp);
-    const authExtra = carriedAuth
-      ? estimateLayer(ds, carriedAuth, { ...inp, database_id: s.id }).monthly_usd - estimateLayer(ds, carriedAuth, inp).monthly_usd
-      : 0;
-    const monthlyUsd = round2(est.monthly_usd + authExtra);
-    return est.fits && monthlyUsd + 0.01 < currentUsd ? { id: s.id, monthlyUsd } : undefined;
+    const moved = withService(inp, s);
+    const saved = round2(currentUsd - servicesUsd(ds, moved));
+    return estimateLayer(ds, s, moved).fits && saved > 0.01 ? { svc: s, saved } : undefined;
   };
   const curatedSvc = ds.services.find((s) => s.id === svc.cheaper_alternative_id);
   const curated = curatedSvc && quote(curatedSvc);
   if (curated) return curated;
-  let best: { id: string; monthlyUsd: number } | undefined;
+  let best: { svc: Service; saved: number } | undefined;
   for (const s of ds.services) {
     if (s.category !== svc.category || s.id === svc.id || s.static_only) continue;
     const q = quote(s);
-    if (q && (!best || q.monthlyUsd < best.monthlyUsd)) best = q;
+    if (q && (!best || q.saved > best.saved)) best = q;
   }
   return best;
 }
@@ -351,6 +385,8 @@ export function simulateStack(ds: Dataset, inp: StackInput, creditOffsetUsd = 10
 
   let altTotal = total;
   const swaps: SwapPair[] = [];
+  // Each swap is priced on the stack the earlier ones leave, so together they reach `altTotal`.
+  let swapped = inp;
   for (const l of layers) {
     if (l.category === 'llm') {
       const m = ds.models.find((x) => x.id === l.service_id);
@@ -370,11 +406,11 @@ export function simulateStack(ds: Dataset, inp: StackInput, creditOffsetUsd = 10
     // Without a qualifying plan the price is a reference, not a baseline for savings.
     if (!l.fits) continue;
     const svc = findSvc(l.service_id);
-    const alt = svc && cheaperService(ds, svc, l.monthly_usd, inp);
+    const alt = svc && cheaperService(ds, svc, swapped);
     if (alt) {
-      const save = round2(l.monthly_usd - alt.monthlyUsd);
-      altTotal = round2(altTotal - save);
-      swaps.push({ category: l.category, from_id: l.service_id, to_id: alt.id, savings_usd: save });
+      altTotal = round2(altTotal - alt.saved);
+      swapped = withService(swapped, alt.svc);
+      swaps.push({ category: l.category, from_id: l.service_id, to_id: alt.svc.id, savings_usd: alt.saved });
     }
   }
   let rem = Math.max(0, creditOffsetUsd);

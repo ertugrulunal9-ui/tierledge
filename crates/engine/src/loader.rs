@@ -86,6 +86,17 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
             }
         }
     }
+    for s in &ds.services {
+        let host = s.shares_workspace_with_id.as_ref();
+        if host.is_some_and(|id| !ds.services.iter().any(|h| h.id == *id && h.category == "hosting")) {
+            return Err(format!("service {} must share a workspace with a tracked host", s.id));
+        }
+        for t in &s.tiers {
+            if t.workspace_fee_usd < 0.0 || t.workspace_fee_usd > t.base_usd || (t.workspace_fee_usd > 0.0 && host.is_none()) {
+                return Err(format!("tier {} of {} has a workspace fee that is not part of a shared base price", t.id, s.id));
+            }
+        }
+    }
     let mut model_ids = HashSet::new();
     for m in &ds.models {
         validate_date(&m.last_verified, &m.id)?;

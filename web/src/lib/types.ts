@@ -27,6 +27,10 @@ export interface Tier {
   db_memory_gb: number;
   /** Bigger database servers on the same plan, smallest first, with the monthly charge on top of the base price. */
   db_sizes: { memory_gb: number; extra_usd: number }[];
+  /** Storage is sold as 1 GB or in multiples of this many GB. 0 when it is billed by the GB. */
+  db_step_gb: number;
+  /** The part of the base price that is the vendor's workspace fee, paid once per workspace. */
+  workspace_fee_usd: number;
   caveat: string;
 }
 
@@ -49,6 +53,8 @@ export interface Service {
   static_only: boolean;
   /** Sold only inside this other service's plans, so it needs one of them. */
   bundled_with_id: string | null;
+  /** Lives in the same workspace as this host: one workspace fee, and no traffic charge between the two. */
+  shares_workspace_with_id: string | null;
   field_note: string;
   tiers: Tier[];
   cliffs: CliffDef[];

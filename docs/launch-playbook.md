@@ -67,7 +67,7 @@ Bu rehber, TierLedge'i **sıfır ücretli servis, sıfır API, sıfır veritaban
 > - Dead or paused programs stay listed for months.
 >
 > What TierLedge includes right now (verified Dec 24, 2026):
-> - 23 infrastructure services (Vercel, Cloudflare, Netlify, GitHub Pages, Railway, Render, Fly.io, Hetzner, DigitalOcean, Supabase, Neon, PlanetScale, Turso, MongoDB Atlas, Clerk, Auth0, WorkOS, Firebase Authentication, Supabase Auth, Better Auth, Resend, Amazon SES, Postmark) + 18 LLM API models.
+> - 24 infrastructure services (Vercel, Cloudflare, Netlify, GitHub Pages, Railway, Render, Fly.io, Hetzner, DigitalOcean, Supabase, Neon, PlanetScale, Render Postgres, Turso, MongoDB Atlas, Clerk, Auth0, WorkOS, Firebase Authentication, Supabase Auth, Better Auth, Resend, Amazon SES, Postmark) + 18 LLM API models.
 > - Explicit "Show math" formulas and blunt field notes per tier (e.g., Clerk's $0.02/MRU cliff past 50K, Supabase's $25 -> $599 SOC2 jump, Netlify's 300-credit / ~15 GB hard pause on new Free accounts, Resend's 100/day cap).
 > - 20 credit programs split by marketing headline vs. realistic solo/funded value (DigitalOcean Hatch flagged paused, Anthropic cohort flagged waitlist). Right now a bootstrapped registered company sees ~$1.58M in headline numbers vs. ~$91K realistic direct self-serve value.
 > - Stack state encodes into the URL query string, zero cookies, zero accounts, zero backend.

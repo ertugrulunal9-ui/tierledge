@@ -25,6 +25,17 @@ fn metered_usage(t: &Tier, inp: &StackInput) -> Metered {
     Metered { egress_over, mau_over, egress_usd: egress_over * t.overage_egress_per_gb_usd, mau_usd: mau_over as f64 * t.mau_overage_usd }
 }
 
+/// The storage a database is billed for, rounded up to the size the vendor sells.
+fn billed_storage(t: &Tier, db_gb: f64) -> f64 {
+    if t.db_step_gb == 0.0 {
+        db_gb
+    } else if db_gb <= 1.0 {
+        1.0
+    } else {
+        (db_gb / t.db_step_gb).ceil() * t.db_step_gb
+    }
+}
+
 /// The monthly charge for a database server with the memory asked for, or `None` when the plan sells none that big.
 fn db_server_extra(t: &Tier, memory_gb: f64) -> Option<f64> {
     if memory_gb <= t.db_memory_gb {
@@ -119,7 +130,7 @@ fn price_tier(tier: &Tier, inp: &StackInput, cat: &str) -> TierCost {
         total += egress_usd;
         parts.push(format!("{:.1} GB egress x ${:.3} = ${:.2}", egress_over, tier.overage_egress_per_gb_usd, egress_usd));
     }
-    let db_over = if cat == "database" { (inp.db_gb - tier.max_db_gb).max(0.0) } else { 0.0 };
+    let db_over = if cat == "database" { (billed_storage(tier, inp.db_gb) - tier.max_db_gb).max(0.0) } else { 0.0 };
     if db_over > 0.0 && tier.db_overage_per_gb_usd > 0.0 {
         let add = db_over * tier.db_overage_per_gb_usd;
         total += add;
@@ -223,7 +234,11 @@ pub fn estimate_service(svc: &Service, inp: &StackInput) -> LayerEstimate {
 
 /// Prices a service inside a stack. A service sold only as part of another vendor's plans (Supabase
 /// Auth) also needs one of those plans; it is added here unless the database layer already pays for it.
+/// A database in the same workspace as the host (Render Postgres) shares the workspace fee the host pays.
 pub fn estimate_layer(ds: &Dataset, svc: &Service, inp: &StackInput) -> LayerEstimate {
+    if svc.shares_workspace_with_id.as_ref() == Some(&inp.hosting_id) {
+        return estimate_in_host_workspace(ds, svc, inp);
+    }
     let mut est = estimate_service(svc, inp);
     let host = svc.bundled_with_id.as_ref()
         .filter(|id| **id != inp.database_id)
@@ -249,6 +264,20 @@ pub fn estimate_layer(ds: &Dataset, svc: &Service, inp: &StackInput) -> LayerEst
     est.fits = est.fits && plan.fits;
     est.selected_tier = plan_name;
     est.monthly_usd = total;
+    est
+}
+
+fn estimate_in_host_workspace(ds: &Dataset, svc: &Service, inp: &StackInput) -> LayerEstimate {
+    // The host layer already counts the app's traffic, and queries stay on the private network.
+    let mut est = estimate_service(svc, &StackInput { egress_gb: 0.0, ..inp.clone() });
+    let fee = svc.tiers.iter().find(|t| t.name == est.selected_tier).map_or(0.0, |t| t.workspace_fee_usd);
+    if fee == 0.0 {
+        return est;
+    }
+    let host_name = ds.services.iter().find(|s| s.id == inp.hosting_id).map_or("", |h| h.name.as_str());
+    est.monthly_usd = round2(est.monthly_usd - fee);
+    let own_parts = est.formula.split(" => ").next().unwrap_or_default().to_string();
+    est.formula = format!("{} - ${:.2} workspace fee paid with {} hosting => ${:.2}/mo", own_parts, fee, host_name, est.monthly_usd);
     est
 }
 
@@ -299,36 +328,48 @@ pub fn estimate_llm(model: &LlmModel, inp: &StackInput) -> LayerEstimate {
     }
 }
 
-/// The curated alternative wins when it meets the requirements and costs less. Otherwise
+/// The stack with the service of one category replaced.
+fn with_service(inp: &StackInput, svc: &Service) -> StackInput {
+    let mut moved = inp.clone();
+    match svc.category.as_str() {
+        "hosting" => moved.hosting_id = svc.id.clone(),
+        "database" => moved.database_id = svc.id.clone(),
+        "auth" => moved.auth_id = svc.id.clone(),
+        _ => moved.email_id = svc.id.clone(),
+    }
+    moved
+}
+
+/// What the four service layers cost together. Some prices depend on another layer: Supabase Auth
+/// comes with the Supabase plan, and Render Postgres shares a workspace fee with Render hosting.
+fn services_usd(ds: &Dataset, inp: &StackInput) -> f64 {
+    let ids = [&inp.hosting_id, &inp.database_id, &inp.auth_id, &inp.email_id];
+    round2(ids.iter().filter_map(|id| ds.services.iter().find(|s| s.id == **id)).map(|s| estimate_layer(ds, s, inp).monthly_usd).sum())
+}
+
+/// The curated alternative wins when it meets the requirements and makes the stack cheaper. Otherwise
 /// falls back to the cheapest service in the category that does, so "no swap" really
 /// means nothing tracked is cheaper. Static-only hosts cannot replace a server runtime.
-/// Leaving a database whose plan also carries the auth layer brings that plan's price back.
 /// When a server size is asked for, a database that does not sell one is not a like-for-like swap.
-fn cheaper_service(ds: &Dataset, svc: &Service, current_usd: f64, inp: &StackInput) -> Option<(String, f64)> {
-    let carried_auth = ds.services.iter().find(|a| a.id == inp.auth_id && a.bundled_with_id.as_ref() == Some(&svc.id));
-    let quote = |s: &Service| {
+fn cheaper_service<'a>(ds: &'a Dataset, svc: &Service, inp: &StackInput) -> Option<(&'a Service, f64)> {
+    let current_usd = services_usd(ds, inp);
+    let saving = |s: &Service| {
         if svc.category == "database" && inp.db_memory_gb > 0.0 && !sold_by_memory(s) {
             return None;
         }
-        let est = estimate_layer(ds, s, inp);
-        let auth_extra = carried_auth.map_or(0.0, |a| {
-            let moved = StackInput { database_id: s.id.clone(), ..inp.clone() };
-            estimate_layer(ds, a, &moved).monthly_usd - estimate_layer(ds, a, inp).monthly_usd
-        });
-        let monthly_usd = round2(est.monthly_usd + auth_extra);
-        (est.fits && monthly_usd + 0.01 < current_usd).then_some((s.id.clone(), monthly_usd))
+        let moved = with_service(inp, s);
+        let saved = round2(current_usd - services_usd(ds, &moved));
+        (estimate_layer(ds, s, &moved).fits && saved > 0.01).then_some(saved)
     };
-    let curated = svc.cheaper_alternative_id.as_ref()
-        .and_then(|id| ds.services.iter().find(|s| s.id == *id))
-        .and_then(&quote);
-    if curated.is_some() {
-        return curated;
+    let curated = svc.cheaper_alternative_id.as_ref().and_then(|id| ds.services.iter().find(|s| s.id == *id));
+    if let Some((s, saved)) = curated.and_then(|s| saving(s).map(|saved| (s, saved))) {
+        return Some((s, saved));
     }
-    let mut best: Option<(String, f64)> = None;
+    let mut best: Option<(&Service, f64)> = None;
     for s in ds.services.iter().filter(|s| s.category == svc.category && s.id != svc.id && !s.static_only) {
-        if let Some(q) = quote(s) {
-            if best.as_ref().is_none_or(|b| q.1 < b.1) {
-                best = Some(q);
+        if let Some(saved) = saving(s) {
+            if best.is_none_or(|b| saved > b.1) {
+                best = Some((s, saved));
             }
         }
     }
@@ -372,6 +413,8 @@ pub fn simulate_stack(ds: &Dataset, inp: &StackInput, credit_offset_usd: f64, ex
 
     let mut alt_total = total;
     let mut swaps = Vec::new();
+    // Each swap is priced on the stack the earlier ones leave, so together they reach `alt_total`.
+    let mut swapped = inp.clone();
     for l in &layers {
         if l.category == "llm" {
             if let Some(m) = ds.models.iter().find(|x| x.id == l.service_id) {
@@ -393,10 +436,10 @@ pub fn simulate_stack(ds: &Dataset, inp: &StackInput, credit_offset_usd: f64, ex
             continue;
         }
         if let Ok(svc) = find_svc(&l.service_id) {
-            if let Some((alt_id, alt_usd)) = cheaper_service(ds, svc, l.monthly_usd, inp) {
-                let save = round2(l.monthly_usd - alt_usd);
+            if let Some((alt, save)) = cheaper_service(ds, svc, &swapped) {
                 alt_total = round2(alt_total - save);
-                swaps.push(SwapPair { category: l.category.clone(), from_id: l.service_id.clone(), to_id: alt_id, savings_usd: save });
+                swapped = with_service(&swapped, alt);
+                swaps.push(SwapPair { category: l.category.clone(), from_id: l.service_id.clone(), to_id: alt.id.clone(), savings_usd: save });
             }
         }
     }

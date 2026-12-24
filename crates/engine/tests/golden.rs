@@ -35,7 +35,7 @@ fn base_input() -> StackInput {
 #[test]
 fn dataset_has_expected_counts() {
     let d = ds();
-    assert_eq!(d.services.len(), 23);
+    assert_eq!(d.services.len(), 24);
     assert_eq!(d.models.len(), 18);
     assert_eq!(d.credits.len(), 20);
     assert_eq!(d.presets.len(), 3);
@@ -726,4 +726,53 @@ fn a_bigger_database_server_costs_its_published_price() {
     // No free plan keeps a server of a chosen size running, and no plan sells one this big.
     assert!(!price("supabase", 1.0, false).selected_tier.contains("Free"));
     assert!(!price("mongodb-atlas", 64.0, false).fits);
+}
+
+#[test]
+fn render_postgres_shares_its_workspace_fee_with_render_hosting() {
+    let d = ds();
+    let mut inp = base_input();
+    (inp.commercial, inp.mau, inp.db_gb, inp.egress_gb) = (true, 5_000, 1.5, 30.0);
+    (inp.hosting_id, inp.database_id) = ("cloudflare".into(), "render-postgres".into());
+    let price = |inp: &StackInput| {
+        let est = estimate_layer(&d, service(&d, "render-postgres"), inp);
+        assert!(est.fits);
+        est.monthly_usd
+    };
+    // One person: $6 server + 5 GB of storage at $0.30 + 25 GB of traffic at $0.15.
+    assert_eq!(price(&inp), 11.25);
+    // Next to an app on Render the queries stay on the private network.
+    inp.hosting_id = "render".into();
+    assert_eq!(price(&inp), 7.5);
+
+    // A team on 1 GB of memory: $25 workspace + $19 server + 10 GB of storage + 35 GB of traffic.
+    (inp.hosting_id, inp.seats, inp.mau, inp.db_gb, inp.egress_gb) = ("cloudflare".into(), 3, 25_000, 8.0, 60.0);
+    assert_eq!(price(&inp), 52.25);
+    inp.hosting_id = "render".into();
+    assert_eq!(price(&inp), 22.0);
+    inp.db_memory_gb = 8.0;
+    assert_eq!(price(&inp), 103.0);
+}
+
+#[test]
+fn swaps_add_up_when_services_share_a_plan() {
+    let d = ds();
+    for (hosting, database, auth) in [("render", "render-postgres", "clerk"), ("vercel", "supabase", "supabase-auth"), ("render", "supabase", "supabase-auth")] {
+        let mut inp = base_input();
+        (inp.commercial, inp.mau, inp.seats) = (true, 25_000, 3);
+        (inp.hosting_id, inp.database_id, inp.auth_id) = (hosting.into(), database.into(), auth.into());
+        let before = simulate_stack(&d, &inp, 0.0, 12).unwrap();
+        for swap in &before.cheaper_alternative.swaps {
+            match swap.category.as_str() {
+                "hosting" => inp.hosting_id = swap.to_id.clone(),
+                "database" => inp.database_id = swap.to_id.clone(),
+                "auth" => inp.auth_id = swap.to_id.clone(),
+                "email" => inp.email_id = swap.to_id.clone(),
+                _ => inp.llm_model_id = swap.to_id.clone(),
+            }
+        }
+        assert!(!before.cheaper_alternative.swaps.is_empty());
+        let after = simulate_stack(&d, &inp, 0.0, 12).unwrap().total_monthly_usd;
+        assert!((after - before.cheaper_alternative.alt_monthly_usd).abs() < 0.02, "{hosting} + {database}: promised {}, got {after}", before.cheaper_alternative.alt_monthly_usd);
+    }
 }

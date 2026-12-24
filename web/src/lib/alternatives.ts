@@ -11,6 +11,7 @@ export const DATABASE_ENGINE: Record<string, string> = {
   supabase: 'Postgres',
   neon: 'Postgres',
   planetscale: 'Postgres',
+  'render-postgres': 'Postgres',
   turso: 'SQLite (libSQL)',
   'mongodb-atlas': 'MongoDB',
 };

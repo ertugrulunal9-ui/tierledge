@@ -37,6 +37,12 @@ pub struct Tier {
     /// Bigger database servers on the same plan, smallest first.
     #[serde(default)]
     pub db_sizes: Vec<DbSize>,
+    /// Storage is sold as 1 GB or in multiples of this many GB. 0 when it is billed by the GB.
+    #[serde(default)]
+    pub db_step_gb: f64,
+    /// The part of the base price that is the vendor's workspace fee, paid once per workspace.
+    #[serde(default)]
+    pub workspace_fee_usd: f64,
     pub caveat: String,
 }
 
@@ -74,6 +80,9 @@ pub struct Service {
     /// Sold only inside this other service's plans, so it needs one of them.
     #[serde(default)]
     pub bundled_with_id: Option<String>,
+    /// Lives in the same workspace as this host: one workspace fee, and no traffic charge between the two.
+    #[serde(default)]
+    pub shares_workspace_with_id: Option<String>,
     pub field_note: String,
     pub tiers: Vec<Tier>,
     pub cliffs: Vec<CliffDef>,

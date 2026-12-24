@@ -122,7 +122,7 @@ for (const [hosting_id, auth_id, mau, seats, commercial] of [['render', 'auth0',
 }
 
 // Database servers by memory: sold as an add-on, by the hour, as separate plans, and not at all.
-for (const [database_id, db_memory_gb, need_soc2] of [['supabase', 8, true], ['neon', 16, false], ['neon', 2, true], ['mongodb-atlas', 3, false], ['mongodb-atlas', 64, false], ['turso', 32, false], ['planetscale', 0.5, false], ['planetscale', 16, true]]) {
+for (const [database_id, db_memory_gb, need_soc2] of [['supabase', 8, true], ['neon', 16, false], ['neon', 2, true], ['mongodb-atlas', 3, false], ['mongodb-atlas', 64, false], ['turso', 32, false], ['planetscale', 0.5, false], ['planetscale', 16, true], ['render-postgres', 0, false], ['render-postgres', 8, true]]) {
   cases.push({
     label: `server:${database_id}-${db_memory_gb}gb`,
     inp: {
@@ -130,6 +130,21 @@ for (const [database_id, db_memory_gb, need_soc2] of [['supabase', 8, true], ['n
       llm_model_id: 'none', mau: 20000, seats: 1, db_gb: 6, db_memory_gb, egress_gb: 100,
       emails_per_month: 500, ai_requests_per_day: 0, avg_input_tokens: 2000, avg_output_tokens: 500,
       cache_hit_pct: 0, commercial: true, need_soc2,
+    },
+    credit: 0,
+    months: 12,
+  });
+}
+
+// Render hosting and Render Postgres share one workspace; storage comes in steps of 5 GB.
+for (const [hosting_id, seats, mau, db_gb] of [['render', 1, 4000, 0.8], ['render', 3, 25000, 5], ['cloudflare', 3, 25000, 5.1], ['netlify', 1, 60000, 21]]) {
+  cases.push({
+    label: `workspace:${hosting_id}-${seats}-${mau / 1000}k`,
+    inp: {
+      hosting_id, database_id: 'render-postgres', auth_id: 'better-auth', email_id: 'resend',
+      llm_model_id: 'none', mau, seats, db_gb, egress_gb: 60,
+      emails_per_month: 500, ai_requests_per_day: 0, avg_input_tokens: 2000, avg_output_tokens: 500,
+      cache_hit_pct: 0, commercial: true, need_soc2: false,
     },
     credit: 0,
     months: 12,
@@ -166,6 +181,7 @@ for (const c of cases) {
     ['alt_monthly_usd', rust.cheaper_alternative.alt_monthly_usd, ts.cheaper_alternative.alt_monthly_usd],
     ['layers', layerKey(rust), layerKey(ts)],
     ['swaps', swapKey(rust), swapKey(ts)],
+    ['formulas', rust.layers.map((l) => l.formula).join('|'), ts.layers.map((l) => l.formula).join('|')],
     ['cliffs', rust.cliffs.map((x) => x.headline).join('|'), ts.cliffs.map((x) => x.headline).join('|')],
     ['expiry_m13', rust.expiry_cliff_24m[12].billed_usd, ts.expiry_cliff_24m[12].billed_usd],
   ];
