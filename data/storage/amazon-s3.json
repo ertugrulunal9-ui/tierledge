@@ -11,9 +11,11 @@
       "name": "Pay as you go",
       "base_usd": 0,
       "usage_credit_usd": 0,
+      "minimum_usd": 0,
       "stops_at_included": false,
       "max_egress_gb": 0,
       "max_reads": 0,
+      "max_egress_x_stored": 0,
       "included_stored_gb": 0,
       "stored_steps": [
         {
@@ -31,6 +33,7 @@
       ],
       "cached_pct": 0,
       "included_egress_gb": 100,
+      "included_egress_x_stored": 0,
       "egress_steps": [
         {
           "up_to_gb": 10240,

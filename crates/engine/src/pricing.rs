@@ -676,11 +676,14 @@ fn price_storage_plan(p: &StoragePlan, u: StorageUse) -> Option<StorageEstimate>
     if (p.max_egress_gb > 0 && u.egress_gb > p.max_egress_gb) || (p.max_reads > 0 && u.reads > p.max_reads) {
         return None;
     }
+    if p.max_egress_x_stored > 0 && u.egress_gb > p.max_egress_x_stored * u.stored_gb {
+        return None;
+    }
     let over = |used: f64, included: u64| (used - included as f64).max(0.0);
     let millions = |n: f64| if p.whole_units { (n / 1e6).ceil() } else { n / 1e6 };
     let cached = |n: u64| n as f64 * f64::from(p.cached_pct) / 100.0;
     let stored = over(u.stored_gb as f64, p.included_stored_gb);
-    let from_storage = over(u.egress_gb as f64 - cached(u.egress_gb), p.included_egress_gb);
+    let from_storage = over(u.egress_gb as f64 - cached(u.egress_gb), p.included_egress_gb + p.included_egress_x_stored * u.stored_gb);
     let from_cdn = over(cached(u.egress_gb), p.included_cached_gb);
     let writes = over(u.writes as f64, p.included_writes);
     let reads = over(u.reads as f64 - cached(u.reads), p.included_reads);
@@ -708,10 +711,16 @@ fn price_storage_plan(p: &StoragePlan, u: StorageUse) -> Option<StorageEstimate>
     if credit > 0.0 {
         formula.push_str(&format!(" - ${credit:.2} usage credit"));
     }
-    Some(StorageEstimate { plan: p.name.clone(), monthly_usd: round2(p.base_usd + used - credit), formula })
+    let mut total = round2(p.base_usd + used - credit);
+    if total < p.minimum_usd {
+        total = p.minimum_usd;
+        formula.push_str(&format!(", raised to the ${total:.2} minimum"));
+    }
+    Some(StorageEstimate { plan: p.name.clone(), monthly_usd: total, formula })
 }
 
-/// The cheapest plan of this storage service for one month of use.
+/// The cheapest plan of this storage service for one month of use. `None` when the vendor's own
+/// policy does not allow this much traffic for what is stored.
 pub fn estimate_storage(svc: &StorageService, usage: StorageUse) -> Option<StorageEstimate> {
     let mut best: Option<StorageEstimate> = None;
     for e in svc.plans.iter().filter_map(|p| price_storage_plan(p, usage)) {

@@ -216,12 +216,18 @@ export interface StoragePlan {
   /** Most traffic and downloads the plan allows; 0 when it has no such limit. */
   max_egress_gb: number;
   max_reads: number;
+  /** Most traffic the vendor's policy allows, as a multiple of the GB stored; 0 when there is none. */
+  max_egress_x_stored: number;
+  /** The least you pay in a month, however little you use. */
+  minimum_usd: number;
   included_stored_gb: number;
   stored_steps: StorageStep[];
   /** Share of downloads answered by the vendor's own CDN. 0 when no CDN is part of the product. */
   cached_pct: number;
   /** Traffic and downloads that reach the storage itself. */
   included_egress_gb: number;
+  /** Free traffic that grows with the data: this many times the GB stored. */
+  included_egress_x_stored: number;
   egress_steps: StorageStep[];
   /** Traffic answered by the CDN. */
   included_cached_gb: number;

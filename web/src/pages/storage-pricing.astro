@@ -1,10 +1,10 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import rawBundle from '../data/bundle.json';
-import { checkedSpan, latestOf, monthYear, pageTitle, usd } from '../lib/display';
+import { checkedSpan, latestOf, listNames, monthYear, pageTitle, usd } from '../lib/display';
 import { estimateStorage } from '../lib/pricing';
 import { buildBreadcrumbSchema, buildFaqSchema } from '../lib/seo';
-import { describeStorage, gbLabel, rankStorage, STORAGE_LIMITS, STORAGE_START } from '../lib/storage';
+import { describeStorage, gbLabel, rankStorage, storageDetail, STORAGE_LIMITS, STORAGE_START } from '../lib/storage';
 import type { Dataset, StoragePlan, StorageService, StorageUse } from '../lib/types';
 
 const ds = rawBundle as Dataset;
@@ -16,7 +16,10 @@ const get = (id: string): StorageService => {
 };
 const cost = (id: string, usage: StorageUse): string => usd(estimateStorage(get(id), usage)!.monthly_usd);
 const start = rankStorage(ds, STORAGE_START);
-const [cheapest, dearest] = [start[0], start[start.length - 1]];
+const priced = start.filter((r) => r.est);
+const [cheapest, dearest] = [priced[0], priced[priced.length - 1]];
+const s3Files = estimateStorage(get('amazon-s3'), { ...STORAGE_START, egress_gb: 0 })!.monthly_usd;
+const s3Traffic = estimateStorage(get('amazon-s3'), STORAGE_START)!.monthly_usd - s3Files;
 const latest = latestOf(...services.map((s) => s.last_verified));
 
 const USES: { name: string; use: StorageUse }[] = [
@@ -32,11 +35,12 @@ const short = (n: number) => (n >= 10 || Number.isInteger(n) ? `$${Math.round(n)
 
 /** The plan whose unit prices the table shows: the first one that charges for more use. */
 const paid = (s: StorageService): StoragePlan => s.plans.find((p) => !p.stops_at_included)!;
-const rate = (n: number) => `$${Number(n.toPrecision(4))}`;
+const rate = (n: number) => `$${Number(n.toPrecision(3))}`;
 const amount = (n: number) => (n >= 1e6 ? `${n / 1e6}M` : n.toLocaleString('en-US'));
 function trafficPrice(p: StoragePlan): string {
-  if (p.egress_steps.length === 0) return 'Free';
+  if (p.egress_steps.length === 0) return p.max_egress_x_stored > 0 ? 'Free up to what you store' : 'Free';
   const first = rate(p.egress_steps[0].usd_per_gb);
+  if (p.included_egress_x_stored > 0) return `Free up to ${p.included_egress_x_stored}x what you store, then ${first}`;
   if (p.cached_pct === 0) return first;
   return p.cached_usd_per_gb > 0 ? `${first}, or ${rate(p.cached_usd_per_gb)} from its CDN` : `${first} on a cache miss`;
 }
@@ -49,6 +53,7 @@ function firstAmounts(p: StoragePlan): string {
     p.included_reads > 0 && `${amount(p.included_reads)} downloads`,
     p.usage_credit_usd > 0 && `$${p.usage_credit_usd} of usage`,
   ].filter(Boolean).join(', ');
+  if (parts === '') return `Nothing; you pay at least $${p.minimum_usd}`;
   return p.base_usd > 0 ? `${parts} for $${p.base_usd}/mo` : `${parts} free`;
 }
 
@@ -57,8 +62,13 @@ if (r2.egress_steps.length > 0 || r2.stored_steps[0].usd_per_gb >= s3.stored_ste
 if (r2.write_usd_per_1m >= s3.write_usd_per_1m || r2.read_usd_per_1m >= s3.read_usd_per_1m) throw new Error('R2 requests no longer cost less than on S3: rewrite the S3 vs R2 answers');
 const tb: StorageUse = { stored_gb: 0, egress_gb: 1000, writes: 0, reads: 0 };
 const gcs = paid(get('google-cloud-storage'));
-const spaces = paid(get('digitalocean-spaces'));
-if (spaces.included_egress_gb < tb.egress_gb) throw new Error('Spaces no longer includes 1 TB of traffic: rewrite the 1 TB answer');
+const b2 = paid(get('backblaze-b2'));
+if (b2.included_stored_gb !== r2.included_stored_gb) throw new Error('R2 and B2 no longer share the largest free amount: rewrite the free storage answer');
+const nameWithBase = (id: string) => `${get(id).name} ($${paid(get(id)).base_usd})`;
+const coverTb = ['digitalocean-spaces', 'hetzner-object-storage'];
+if (coverTb.some((id) => paid(get(id)).included_egress_gb < tb.egress_gb)) throw new Error('A base price no longer includes 1 TB of traffic: rewrite the 1 TB answer');
+const freeTraffic = services.filter((s) => paid(s).egress_steps.length === 0 && paid(s).max_egress_x_stored === 0);
+const forBackups = rankStorage(ds, backups).filter((r) => r.est).slice(0, 3);
 const supabaseFree = get('supabase-storage').plans.find((p) => p.stops_at_included)!;
 const miss = 100 - paid(get('vercel-blob')).cached_pct;
 
@@ -73,11 +83,15 @@ const faqs = [
   },
   {
     q: 'How much does 1 TB of downloads cost?',
-    a: `Traffic alone, as a monthly bill: ${cost('amazon-s3', tb)} on Amazon S3 and ${cost('google-cloud-storage', tb)} on Google Cloud Storage. Cloudflare R2 charges nothing for it. On DigitalOcean Spaces the $${spaces.base_usd} fee covers it. On Vercel Blob it uses part of the $${paid(get('vercel-blob')).usage_credit_usd} credit that comes with a Pro seat, and on Supabase it brings the $${paid(get('supabase-storage')).base_usd} Pro plan to ${cost('supabase-storage', tb)}.`,
+    a: `Traffic alone, as a monthly bill: ${cost('google-cloud-storage', tb)} on Google Cloud Storage, ${cost('amazon-s3', tb)} on Amazon S3 and ${cost('bunny-storage', tb)} on bunny.net. ${listNames(freeTraffic.map((s) => s.name))} charge nothing for it. The base price covers it on ${listNames(coverTb.map(nameWithBase))}. Backblaze B2 gives you ${b2.included_egress_x_stored} times what you store for free. On Vercel Blob 1 TB uses part of the $${paid(get('vercel-blob')).usage_credit_usd} credit that comes with a Pro seat, and on Supabase it brings the $${paid(get('supabase-storage')).base_usd} Pro plan to ${cost('supabase-storage', tb)}.`,
+  },
+  {
+    q: 'What is the cheapest place for backups?',
+    a: `For ${gbLabel(backups.stored_gb)} that nobody downloads: ${listNames(forBackups.map((r) => `${r.svc.name} at ${usd(r.est!.monthly_usd)}`))} a month. Check the rules before you choose: Wasabi bills a deleted file for at least 90 days, and Hetzner stores only in Europe.`,
   },
   {
     q: 'Is there free object storage?',
-    a: `Cloudflare R2 has the largest free amount here: ${r2.included_stored_gb} GB a month. Google Cloud Storage includes ${gcs.included_stored_gb} GB in three US regions, and Supabase Free ${supabaseFree.included_stored_gb} GB, but it pauses a project after 7 days without activity. Vercel Blob includes 1 GB on Hobby, for non-commercial use only. Amazon S3 has no free storage in its price list, only ${s3.included_egress_gb} GB of traffic.`,
+    a: `Cloudflare R2 and Backblaze B2 have the largest free amounts here: ${r2.included_stored_gb} GB each. Tigris includes ${paid(get('tigris')).included_stored_gb} GB and Google Cloud Storage ${gcs.included_stored_gb} GB, but only in three US regions. Supabase Free holds ${supabaseFree.included_stored_gb} GB and pauses a project after 7 days without activity. Vercel Blob includes 1 GB on Hobby, for non-commercial use only. Amazon S3 has no free storage in its price list, only ${s3.included_egress_gb} GB of traffic.`,
   },
 ];
 const title = pageTitle(`S3 vs R2 and ${services.length - 2} More: Object Storage Pricing (${monthYear(latest)})`);
@@ -100,7 +114,7 @@ const inputs = [
   <p class="subtitle">What it costs to keep files and serve them. Prices were last checked {checkedSpan(services.map((s) => s.last_verified))}.</p>
 
   <div class="answer-box">
-    <strong>Direct answer:</strong> with {gbLabel(STORAGE_START.stored_gb)} stored and {gbLabel(STORAGE_START.egress_gb)} downloaded a month, you pay from {usd(cheapest.est.monthly_usd)} on {cheapest.svc.name} to {usd(dearest.est.monthly_usd)} on {dearest.svc.name}. Amazon S3 costs {cost('amazon-s3', STORAGE_START)}. Traffic makes the difference: storing a GB costs about the same everywhere.
+    <strong>Direct answer:</strong> with {gbLabel(STORAGE_START.stored_gb)} stored and {gbLabel(STORAGE_START.egress_gb)} downloaded a month, you pay from {usd(cheapest.est!.monthly_usd)} on {cheapest.svc.name} to {usd(dearest.est!.monthly_usd)} on {dearest.svc.name}. Amazon S3 costs {cost('amazon-s3', STORAGE_START)}, of which {usd(s3Traffic)} is for traffic. {listNames(freeTraffic.map((s) => s.name))} do not charge for traffic at all.
   </div>
 
   <div class="panel stack-gap">
@@ -119,22 +133,22 @@ const inputs = [
       <table class="ledger versus">
         <thead><tr><th>Service</th><th class="num">Monthly</th></tr></thead>
         <tbody id="storage-body">
-          {start.map(({ svc, est }) => (
+          {start.map((r) => (
             <tr>
-              <td><strong>{svc.name}</strong><div class="field-note">{est.plan}: {est.formula}</div></td>
-              <td class="num"><strong>{usd(est.monthly_usd)}</strong></td>
+              <td><strong>{r.svc.name}</strong><div class="field-note">{storageDetail(r)}</div></td>
+              <td class:list={['num', { words: !r.est }]}>{r.est ? <strong>{usd(r.est.monthly_usd)}</strong> : 'Not a fit'}</td>
             </tr>
           ))}
         </tbody>
       </table>
     </div>
-    <p class="field-note" style="margin:10px 0;">Standard storage in a US region, with downloads going to the internet. Vercel and Supabase serve files through their own CDN; we count {miss}% of those downloads as cache misses, the share in Vercel's own example. A CDN you put in front of the others is not counted. GB and GiB are treated as the same.</p>
+    <p class="field-note" style="margin:10px 0;">Standard storage in a US region (Hetzner: Europe), with downloads going to the internet. Vercel and Supabase serve files through their own CDN; we count {miss}% of those downloads as cache misses, the share in Vercel's own example. A CDN you put in front of the others is not counted. GB and GiB are treated as the same.</p>
     <button type="button" class="btn" id="storage-copy">Copy link to this estimate</button>
   </div>
 
   <div class="panel">
     <h2>Four typical uses</h2>
-    <p class="field-note panel-note">Dollars a month, rounded from $10 up. Green marks the lowest price.</p>
+    <p class="field-note panel-note">Dollars a month, rounded from $10 up. Green marks the lowest price. A dash means the traffic is more than the service's policy allows.</p>
     <div class="table-scroll">
       <table class="ledger versus">
         <thead><tr><th>Service</th>{byUse.map((u) => <th class="num">{u.name}</th>)}</tr></thead>
@@ -144,7 +158,7 @@ const inputs = [
               <td><strong>{s.name}</strong></td>
               {byUse.map((u) => {
                 const est = u.ranked.find((r) => r.svc.id === s.id)!.est;
-                return <td class:list={['num', { cheapest: est.monthly_usd === u.ranked[0].est.monthly_usd }]}>{short(est.monthly_usd)}</td>;
+                return <td class:list={['num', { cheapest: est && est.monthly_usd === u.ranked[0].est!.monthly_usd }]}>{est ? short(est.monthly_usd) : '–'}</td>;
               })}
             </tr>
           ))}

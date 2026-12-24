@@ -124,7 +124,8 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
         if s.service_id.as_ref().is_some_and(|id| !svc_ids.contains(id.as_str())) {
             return Err(format!("storage {} belongs to a service that is not tracked", s.id));
         }
-        // The page prices any size, so one plan must have no upper limit.
+        // The page prices any size, so one plan must have no upper limit. A policy that ties traffic
+        // to the data stored is not a size limit.
         if !s.plans.iter().any(|p| !p.stops_at_included && p.max_egress_gb == 0 && p.max_reads == 0) {
             return Err(format!("storage {} has no plan for every size", s.id));
         }

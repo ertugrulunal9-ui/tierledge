@@ -325,12 +325,18 @@ pub struct StoragePlan {
     /// Most traffic and downloads the plan allows; 0 when it has no such limit.
     pub max_egress_gb: u64,
     pub max_reads: u64,
+    /// Most traffic the vendor's policy allows, as a multiple of the GB stored; 0 when there is none.
+    pub max_egress_x_stored: u64,
+    /// The least you pay in a month, however little you use.
+    pub minimum_usd: f64,
     pub included_stored_gb: u64,
     pub stored_steps: Vec<StorageStep>,
     /// Share of downloads answered by the vendor's own CDN. 0 when no CDN is part of the product.
     pub cached_pct: u32,
     /// Traffic and downloads that reach the storage itself.
     pub included_egress_gb: u64,
+    /// Free traffic that grows with the data: this many times the GB stored.
+    pub included_egress_x_stored: u64,
     pub egress_steps: Vec<StorageStep>,
     /// Traffic answered by the CDN.
     pub included_cached_gb: u64,

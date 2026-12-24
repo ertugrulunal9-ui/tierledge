@@ -1,0 +1,45 @@
+{
+  "id": "hetzner-object-storage",
+  "name": "Hetzner Object Storage",
+  "vendor": "Hetzner",
+  "service_id": "hetzner",
+  "official_url": "https://www.hetzner.com/storage/object-storage/",
+  "last_verified": "2026-12-24",
+  "note": "Stored in Germany or Finland only. The $7.99/mo base price includes 1 TB of storage and 1 TB of traffic. More storage is billed at $0.0123 per TB and hour, about $8.98 per TB a month, and more traffic at $1.20 per TB. Requests are free. Files under 64 kB are billed as 64 kB. Prices exclude VAT.",
+  "plans": [
+    {
+      "name": "Base price",
+      "base_usd": 7.99,
+      "usage_credit_usd": 0,
+      "minimum_usd": 0,
+      "stops_at_included": false,
+      "max_egress_gb": 0,
+      "max_reads": 0,
+      "max_egress_x_stored": 0,
+      "included_stored_gb": 1000,
+      "stored_steps": [
+        {
+          "up_to_gb": 0,
+          "usd_per_gb": 0.008979
+        }
+      ],
+      "cached_pct": 0,
+      "included_egress_gb": 1000,
+      "included_egress_x_stored": 0,
+      "egress_steps": [
+        {
+          "up_to_gb": 0,
+          "usd_per_gb": 0.0012
+        }
+      ],
+      "included_cached_gb": 0,
+      "cached_usd_per_gb": 0,
+      "included_writes": 0,
+      "write_usd_per_1m": 0,
+      "included_reads": 0,
+      "read_usd_per_1m": 0,
+      "cdn_request_usd_per_1m": 0,
+      "whole_units": false
+    }
+  ]
+}

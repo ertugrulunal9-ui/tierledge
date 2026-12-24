@@ -635,11 +635,12 @@ function steppedUsd(gb: number, steps: StorageStep[]): number {
 
 function priceStoragePlan(p: StoragePlan, u: StorageUse): StorageEstimate | undefined {
   if ((p.max_egress_gb > 0 && u.egress_gb > p.max_egress_gb) || (p.max_reads > 0 && u.reads > p.max_reads)) return undefined;
+  if (p.max_egress_x_stored > 0 && u.egress_gb > p.max_egress_x_stored * u.stored_gb) return undefined;
   const over = (used: number, included: number) => Math.max(0, used - included);
   const millions = (n: number) => (p.whole_units ? Math.ceil(n / 1e6) : n / 1e6);
   const cached = (n: number) => (n * p.cached_pct) / 100;
   const stored = over(u.stored_gb, p.included_stored_gb);
-  const fromStorage = over(u.egress_gb - cached(u.egress_gb), p.included_egress_gb);
+  const fromStorage = over(u.egress_gb - cached(u.egress_gb), p.included_egress_gb + p.included_egress_x_stored * u.stored_gb);
   const fromCdn = over(cached(u.egress_gb), p.included_cached_gb);
   const writes = over(u.writes, p.included_writes);
   const reads = over(u.reads - cached(u.reads), p.included_reads);
@@ -660,10 +661,18 @@ function priceStoragePlan(p: StoragePlan, u: StorageUse): StorageEstimate | unde
   parts.push(...usage.filter(([, amount]) => amount > 0).map(([name, amount]) => `${name} $${fixed(amount, 2)}`));
   let formula = parts.length === 0 ? 'within the free amounts' : parts.join(' + ');
   if (credit > 0) formula += ` - $${fixed(credit, 2)} usage credit`;
-  return { plan: p.name, monthly_usd: round2(p.base_usd + used - credit), formula };
+  let total = round2(p.base_usd + used - credit);
+  if (total < p.minimum_usd) {
+    total = p.minimum_usd;
+    formula += `, raised to the $${fixed(total, 2)} minimum`;
+  }
+  return { plan: p.name, monthly_usd: total, formula };
 }
 
-/** The cheapest plan of this storage service for one month of use. */
+/**
+ * The cheapest plan of this storage service for one month of use. `undefined` when the vendor's own
+ * policy does not allow this much traffic for what is stored.
+ */
 export function estimateStorage(svc: StorageService, usage: StorageUse): StorageEstimate | undefined {
   let best: StorageEstimate | undefined;
   for (const p of svc.plans) {

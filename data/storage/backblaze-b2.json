@@ -1,0 +1,45 @@
+{
+  "id": "backblaze-b2",
+  "name": "Backblaze B2",
+  "vendor": "Backblaze",
+  "service_id": null,
+  "official_url": "https://www.backblaze.com/cloud-storage/pricing",
+  "last_verified": "2026-12-24",
+  "note": "The first 10 GB are free, then $6.95 per TB for 30 days. Each month you can download three times what you store for free, then it costs $0.01/GB. Uploads and downloads have no request fee. Traffic to many CDN partners is free without that limit.",
+  "plans": [
+    {
+      "name": "Pay as you go",
+      "base_usd": 0,
+      "usage_credit_usd": 0,
+      "minimum_usd": 0,
+      "stops_at_included": false,
+      "max_egress_gb": 0,
+      "max_reads": 0,
+      "max_egress_x_stored": 0,
+      "included_stored_gb": 10,
+      "stored_steps": [
+        {
+          "up_to_gb": 0,
+          "usd_per_gb": 0.00695
+        }
+      ],
+      "cached_pct": 0,
+      "included_egress_gb": 0,
+      "included_egress_x_stored": 3,
+      "egress_steps": [
+        {
+          "up_to_gb": 0,
+          "usd_per_gb": 0.01
+        }
+      ],
+      "included_cached_gb": 0,
+      "cached_usd_per_gb": 0,
+      "included_writes": 0,
+      "write_usd_per_1m": 0,
+      "included_reads": 0,
+      "read_usd_per_1m": 0,
+      "cdn_request_usd_per_1m": 0,
+      "whole_units": false
+    }
+  ]
+}

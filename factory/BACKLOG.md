@@ -26,8 +26,8 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
 - Netlify'da artan paket kredisinin sonraki aya devredip devretmediği bilinmiyor (docs.netlify.com bu ortamdan açılmıyor); hesap devretmediğini varsayıyor.
 - 7 Ocak 2027'de Netlify Server genel kullanıma açılıyor (GB-saat başına 3 kredi). O gün sayfasında doğrula, gerekiyorsa kaydı güncelle.
 - Coolify ile kendi sunucusunda barındırma seçeneği.
-- Depolama sayfasında eksik: Backblaze B2, Wasabi, Tigris, bunny.net (sayfaları bu ortamdan açılmıyordu) ve Hetzner Object Storage (okunan sayfada fiyat yalnızca avro, site dolarla çalışıyor).
-  Soğuk saklama sınıfları ve ABD dışı bölgeler de yok.
+- Depolama sayfasında soğuk saklama sınıfları, ABD dışı bölgeler ve Azure Blob Storage yok. Hetzner'in dolar fiyatı sayfasının kullandığı
+  `website-price-api.hetzner.com/api/v1/products/CLOUD_84` (85: ek depolama, 86: ek trafik) adresinde; sayfanın düz metni yalnızca avro gösteriyor.
 - SSO müşteri sayısı ana hesaplayıcıda da seçilebilsin; şimdilik yalnızca `/sso-pricing/` sayfasında. O sayfaya AWS Cognito gibi yeni kimlik servisleri eklenebilir.
 - DeepSeek için yoğun olmayan saat payı: şu an bütün gün yoğun saat fiyatı kullanılıyor.
 - Sayfaya özel paylaşım görseli (derleme sırasında, ücretsiz).

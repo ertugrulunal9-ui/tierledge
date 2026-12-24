@@ -4826,6 +4826,8 @@
           "stops_at_included": false,
           "max_egress_gb": 0,
           "max_reads": 0,
+          "max_egress_x_stored": 0,
+          "minimum_usd": 0.0,
           "included_stored_gb": 0,
           "stored_steps": [
             {
@@ -4843,6 +4845,7 @@
           ],
           "cached_pct": 0,
           "included_egress_gb": 100,
+          "included_egress_x_stored": 0,
           "egress_steps": [
             {
               "up_to_gb": 10240,
@@ -4873,6 +4876,96 @@
       ]
     },
     {
+      "id": "backblaze-b2",
+      "name": "Backblaze B2",
+      "vendor": "Backblaze",
+      "service_id": null,
+      "official_url": "https://www.backblaze.com/cloud-storage/pricing",
+      "last_verified": "2026-12-24",
+      "note": "The first 10 GB are free, then $6.95 per TB for 30 days. Each month you can download three times what you store for free, then it costs $0.01/GB. Uploads and downloads have no request fee. Traffic to many CDN partners is free without that limit.",
+      "plans": [
+        {
+          "name": "Pay as you go",
+          "base_usd": 0.0,
+          "usage_credit_usd": 0.0,
+          "stops_at_included": false,
+          "max_egress_gb": 0,
+          "max_reads": 0,
+          "max_egress_x_stored": 0,
+          "minimum_usd": 0.0,
+          "included_stored_gb": 10,
+          "stored_steps": [
+            {
+              "up_to_gb": 0,
+              "usd_per_gb": 0.00695
+            }
+          ],
+          "cached_pct": 0,
+          "included_egress_gb": 0,
+          "included_egress_x_stored": 3,
+          "egress_steps": [
+            {
+              "up_to_gb": 0,
+              "usd_per_gb": 0.01
+            }
+          ],
+          "included_cached_gb": 0,
+          "cached_usd_per_gb": 0.0,
+          "included_writes": 0,
+          "write_usd_per_1m": 0.0,
+          "included_reads": 0,
+          "read_usd_per_1m": 0.0,
+          "cdn_request_usd_per_1m": 0.0,
+          "whole_units": false
+        }
+      ]
+    },
+    {
+      "id": "bunny-storage",
+      "name": "bunny.net Storage",
+      "vendor": "bunny.net",
+      "service_id": null,
+      "official_url": "https://bunny.net/pricing/storage/",
+      "last_verified": "2026-12-24",
+      "note": "Standard tier in one storage region. Files are served through its CDN at $0.01/GB in Europe and North America, and more elsewhere. The Volume network, with fewer locations, costs $0.005/GB. There is no request fee. For more than 50 TB stored or 100 TB of traffic it asks you to contact sales.",
+      "plans": [
+        {
+          "name": "Standard",
+          "base_usd": 0.0,
+          "usage_credit_usd": 0.0,
+          "stops_at_included": false,
+          "max_egress_gb": 0,
+          "max_reads": 0,
+          "max_egress_x_stored": 0,
+          "minimum_usd": 1.0,
+          "included_stored_gb": 0,
+          "stored_steps": [
+            {
+              "up_to_gb": 0,
+              "usd_per_gb": 0.01
+            }
+          ],
+          "cached_pct": 0,
+          "included_egress_gb": 0,
+          "included_egress_x_stored": 0,
+          "egress_steps": [
+            {
+              "up_to_gb": 0,
+              "usd_per_gb": 0.01
+            }
+          ],
+          "included_cached_gb": 0,
+          "cached_usd_per_gb": 0.0,
+          "included_writes": 0,
+          "write_usd_per_1m": 0.0,
+          "included_reads": 0,
+          "read_usd_per_1m": 0.0,
+          "cdn_request_usd_per_1m": 0.0,
+          "whole_units": false
+        }
+      ]
+    },
+    {
       "id": "cloudflare-r2",
       "name": "Cloudflare R2",
       "vendor": "Cloudflare",
@@ -4888,6 +4981,8 @@
           "stops_at_included": false,
           "max_egress_gb": 0,
           "max_reads": 0,
+          "max_egress_x_stored": 0,
+          "minimum_usd": 0.0,
           "included_stored_gb": 10,
           "stored_steps": [
             {
@@ -4897,6 +4992,7 @@
           ],
           "cached_pct": 0,
           "included_egress_gb": 0,
+          "included_egress_x_stored": 0,
           "egress_steps": [],
           "included_cached_gb": 0,
           "cached_usd_per_gb": 0.0,
@@ -4925,6 +5021,8 @@
           "stops_at_included": false,
           "max_egress_gb": 0,
           "max_reads": 0,
+          "max_egress_x_stored": 0,
+          "minimum_usd": 0.0,
           "included_stored_gb": 250,
           "stored_steps": [
             {
@@ -4934,6 +5032,7 @@
           ],
           "cached_pct": 0,
           "included_egress_gb": 1024,
+          "included_egress_x_stored": 0,
           "egress_steps": [
             {
               "up_to_gb": 0,
@@ -4967,6 +5066,8 @@
           "stops_at_included": false,
           "max_egress_gb": 0,
           "max_reads": 0,
+          "max_egress_x_stored": 0,
+          "minimum_usd": 0.0,
           "included_stored_gb": 5,
           "stored_steps": [
             {
@@ -4976,6 +5077,7 @@
           ],
           "cached_pct": 0,
           "included_egress_gb": 100,
+          "included_egress_x_stored": 0,
           "egress_steps": [
             {
               "up_to_gb": 10240,
@@ -5002,6 +5104,51 @@
       ]
     },
     {
+      "id": "hetzner-object-storage",
+      "name": "Hetzner Object Storage",
+      "vendor": "Hetzner",
+      "service_id": "hetzner",
+      "official_url": "https://www.hetzner.com/storage/object-storage/",
+      "last_verified": "2026-12-24",
+      "note": "Stored in Germany or Finland only. The $7.99/mo base price includes 1 TB of storage and 1 TB of traffic. More storage is billed at $0.0123 per TB and hour, about $8.98 per TB a month, and more traffic at $1.20 per TB. Requests are free. Files under 64 kB are billed as 64 kB. Prices exclude VAT.",
+      "plans": [
+        {
+          "name": "Base price",
+          "base_usd": 7.99,
+          "usage_credit_usd": 0.0,
+          "stops_at_included": false,
+          "max_egress_gb": 0,
+          "max_reads": 0,
+          "max_egress_x_stored": 0,
+          "minimum_usd": 0.0,
+          "included_stored_gb": 1000,
+          "stored_steps": [
+            {
+              "up_to_gb": 0,
+              "usd_per_gb": 0.008979
+            }
+          ],
+          "cached_pct": 0,
+          "included_egress_gb": 1000,
+          "included_egress_x_stored": 0,
+          "egress_steps": [
+            {
+              "up_to_gb": 0,
+              "usd_per_gb": 0.0012
+            }
+          ],
+          "included_cached_gb": 0,
+          "cached_usd_per_gb": 0.0,
+          "included_writes": 0,
+          "write_usd_per_1m": 0.0,
+          "included_reads": 0,
+          "read_usd_per_1m": 0.0,
+          "cdn_request_usd_per_1m": 0.0,
+          "whole_units": false
+        }
+      ]
+    },
+    {
       "id": "supabase-storage",
       "name": "Supabase Storage",
       "vendor": "Supabase",
@@ -5017,10 +5164,13 @@
           "stops_at_included": true,
           "max_egress_gb": 0,
           "max_reads": 0,
+          "max_egress_x_stored": 0,
+          "minimum_usd": 0.0,
           "included_stored_gb": 1,
           "stored_steps": [],
           "cached_pct": 70,
           "included_egress_gb": 5,
+          "included_egress_x_stored": 0,
           "egress_steps": [],
           "included_cached_gb": 5,
           "cached_usd_per_gb": 0.0,
@@ -5038,6 +5188,8 @@
           "stops_at_included": false,
           "max_egress_gb": 0,
           "max_reads": 0,
+          "max_egress_x_stored": 0,
+          "minimum_usd": 0.0,
           "included_stored_gb": 100,
           "stored_steps": [
             {
@@ -5047,6 +5199,7 @@
           ],
           "cached_pct": 70,
           "included_egress_gb": 250,
+          "included_egress_x_stored": 0,
           "egress_steps": [
             {
               "up_to_gb": 0,
@@ -5059,6 +5212,46 @@
           "write_usd_per_1m": 0.0,
           "included_reads": 0,
           "read_usd_per_1m": 0.0,
+          "cdn_request_usd_per_1m": 0.0,
+          "whole_units": false
+        }
+      ]
+    },
+    {
+      "id": "tigris",
+      "name": "Tigris",
+      "vendor": "Tigris",
+      "service_id": null,
+      "official_url": "https://www.tigrisdata.com/pricing/",
+      "last_verified": "2026-12-24",
+      "note": "Standard storage, spread over regions by default at the same price. Traffic out is free. Each month 5 GB, 10,000 uploads and 100,000 downloads are free.",
+      "plans": [
+        {
+          "name": "Pay as you go",
+          "base_usd": 0.0,
+          "usage_credit_usd": 0.0,
+          "stops_at_included": false,
+          "max_egress_gb": 0,
+          "max_reads": 0,
+          "max_egress_x_stored": 0,
+          "minimum_usd": 0.0,
+          "included_stored_gb": 5,
+          "stored_steps": [
+            {
+              "up_to_gb": 0,
+              "usd_per_gb": 0.02
+            }
+          ],
+          "cached_pct": 0,
+          "included_egress_gb": 0,
+          "included_egress_x_stored": 0,
+          "egress_steps": [],
+          "included_cached_gb": 0,
+          "cached_usd_per_gb": 0.0,
+          "included_writes": 10000,
+          "write_usd_per_1m": 5.0,
+          "included_reads": 100000,
+          "read_usd_per_1m": 0.5,
           "cdn_request_usd_per_1m": 0.0,
           "whole_units": false
         }
@@ -5080,6 +5273,8 @@
           "stops_at_included": false,
           "max_egress_gb": 1000,
           "max_reads": 1000000,
+          "max_egress_x_stored": 0,
+          "minimum_usd": 0.0,
           "included_stored_gb": 0,
           "stored_steps": [
             {
@@ -5089,6 +5284,7 @@
           ],
           "cached_pct": 70,
           "included_egress_gb": 0,
+          "included_egress_x_stored": 0,
           "egress_steps": [
             {
               "up_to_gb": 0,
@@ -5111,6 +5307,8 @@
           "stops_at_included": false,
           "max_egress_gb": 50000,
           "max_reads": 10000000,
+          "max_egress_x_stored": 0,
+          "minimum_usd": 0.0,
           "included_stored_gb": 0,
           "stored_steps": [
             {
@@ -5120,6 +5318,7 @@
           ],
           "cached_pct": 70,
           "included_egress_gb": 0,
+          "included_egress_x_stored": 0,
           "egress_steps": [
             {
               "up_to_gb": 0,
@@ -5142,6 +5341,8 @@
           "stops_at_included": false,
           "max_egress_gb": 50000,
           "max_reads": 50000000,
+          "max_egress_x_stored": 0,
+          "minimum_usd": 0.0,
           "included_stored_gb": 0,
           "stored_steps": [
             {
@@ -5151,6 +5352,7 @@
           ],
           "cached_pct": 70,
           "included_egress_gb": 0,
+          "included_egress_x_stored": 0,
           "egress_steps": [
             {
               "up_to_gb": 0,
@@ -5173,6 +5375,8 @@
           "stops_at_included": false,
           "max_egress_gb": 50000,
           "max_reads": 150000000,
+          "max_egress_x_stored": 0,
+          "minimum_usd": 0.0,
           "included_stored_gb": 0,
           "stored_steps": [
             {
@@ -5182,6 +5386,7 @@
           ],
           "cached_pct": 70,
           "included_egress_gb": 0,
+          "included_egress_x_stored": 0,
           "egress_steps": [
             {
               "up_to_gb": 0,
@@ -5204,6 +5409,8 @@
           "stops_at_included": false,
           "max_egress_gb": 0,
           "max_reads": 0,
+          "max_egress_x_stored": 0,
+          "minimum_usd": 0.0,
           "included_stored_gb": 0,
           "stored_steps": [
             {
@@ -5213,6 +5420,7 @@
           ],
           "cached_pct": 70,
           "included_egress_gb": 0,
+          "included_egress_x_stored": 0,
           "egress_steps": [
             {
               "up_to_gb": 0,
@@ -5226,6 +5434,46 @@
           "included_reads": 0,
           "read_usd_per_1m": 0.4,
           "cdn_request_usd_per_1m": 2.0,
+          "whole_units": false
+        }
+      ]
+    },
+    {
+      "id": "wasabi",
+      "name": "Wasabi",
+      "vendor": "Wasabi",
+      "service_id": null,
+      "official_url": "https://wasabi.com/pricing",
+      "last_verified": "2026-12-24",
+      "note": "You pay for at least 1 TB. Traffic and requests are free, but its policy expects you to download no more each month than you store, and it can limit accounts that regularly do. Files deleted within 90 days are billed for the full 90 days.",
+      "plans": [
+        {
+          "name": "Pay as you go",
+          "base_usd": 7.99,
+          "usage_credit_usd": 0.0,
+          "stops_at_included": false,
+          "max_egress_gb": 0,
+          "max_reads": 0,
+          "max_egress_x_stored": 1,
+          "minimum_usd": 0.0,
+          "included_stored_gb": 1000,
+          "stored_steps": [
+            {
+              "up_to_gb": 0,
+              "usd_per_gb": 0.00799
+            }
+          ],
+          "cached_pct": 0,
+          "included_egress_gb": 0,
+          "included_egress_x_stored": 0,
+          "egress_steps": [],
+          "included_cached_gb": 0,
+          "cached_usd_per_gb": 0.0,
+          "included_writes": 0,
+          "write_usd_per_1m": 0.0,
+          "included_reads": 0,
+          "read_usd_per_1m": 0.0,
+          "cdn_request_usd_per_1m": 0.0,
           "whole_units": false
         }
       ]

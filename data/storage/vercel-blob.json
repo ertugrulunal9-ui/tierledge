@@ -11,9 +11,11 @@
       "name": "Pro",
       "base_usd": 20,
       "usage_credit_usd": 20,
+      "minimum_usd": 0,
       "stops_at_included": false,
       "max_egress_gb": 1000,
       "max_reads": 1000000,
+      "max_egress_x_stored": 0,
       "included_stored_gb": 0,
       "stored_steps": [
         {
@@ -23,6 +25,7 @@
       ],
       "cached_pct": 70,
       "included_egress_gb": 0,
+      "included_egress_x_stored": 0,
       "egress_steps": [
         {
           "up_to_gb": 0,
@@ -42,9 +45,11 @@
       "name": "Pro + $20 CDN tier",
       "base_usd": 40,
       "usage_credit_usd": 20,
+      "minimum_usd": 0,
       "stops_at_included": false,
       "max_egress_gb": 50000,
       "max_reads": 10000000,
+      "max_egress_x_stored": 0,
       "included_stored_gb": 0,
       "stored_steps": [
         {
@@ -54,6 +59,7 @@
       ],
       "cached_pct": 70,
       "included_egress_gb": 0,
+      "included_egress_x_stored": 0,
       "egress_steps": [
         {
           "up_to_gb": 0,
@@ -73,9 +79,11 @@
       "name": "Pro + $100 CDN tier",
       "base_usd": 120,
       "usage_credit_usd": 20,
+      "minimum_usd": 0,
       "stops_at_included": false,
       "max_egress_gb": 50000,
       "max_reads": 50000000,
+      "max_egress_x_stored": 0,
       "included_stored_gb": 0,
       "stored_steps": [
         {
@@ -85,6 +93,7 @@
       ],
       "cached_pct": 70,
       "included_egress_gb": 0,
+      "included_egress_x_stored": 0,
       "egress_steps": [
         {
           "up_to_gb": 0,
@@ -104,9 +113,11 @@
       "name": "Pro + $300 CDN tier",
       "base_usd": 320,
       "usage_credit_usd": 20,
+      "minimum_usd": 0,
       "stops_at_included": false,
       "max_egress_gb": 50000,
       "max_reads": 150000000,
+      "max_egress_x_stored": 0,
       "included_stored_gb": 0,
       "stored_steps": [
         {
@@ -116,6 +127,7 @@
       ],
       "cached_pct": 70,
       "included_egress_gb": 0,
+      "included_egress_x_stored": 0,
       "egress_steps": [
         {
           "up_to_gb": 0,
@@ -135,9 +147,11 @@
       "name": "Pro, on-demand CDN",
       "base_usd": 20,
       "usage_credit_usd": 20,
+      "minimum_usd": 0,
       "stops_at_included": false,
       "max_egress_gb": 0,
       "max_reads": 0,
+      "max_egress_x_stored": 0,
       "included_stored_gb": 0,
       "stored_steps": [
         {
@@ -147,6 +161,7 @@
       ],
       "cached_pct": 70,
       "included_egress_gb": 0,
+      "included_egress_x_stored": 0,
       "egress_steps": [
         {
           "up_to_gb": 0,

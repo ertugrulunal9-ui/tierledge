@@ -954,6 +954,17 @@ fn storage_prices_match_the_vendors_own_examples() {
     supabase.plans[1].cached_pct = 100;
     assert_eq!(on(&supabase, 100, 800, 0, 0).formula, "$25.00 plan + traffic $16.50");
 
+    // Wasabi: 100 TB of 1,024 GB cost $818. More downloads than stored data break its policy.
+    assert_eq!(usd("wasabi", 102_400, 19_900, 0, 0).round(), 818.0);
+    assert_eq!(estimate_storage(&get("wasabi"), StorageUse { stored_gb: 100, egress_gb: 101, writes: 0, reads: 0 }), None);
+    // bunny.net's CDN calculator: 200 GB in Europe and North America cost $2; its bills start at $1.
+    assert_eq!([usd("bunny-storage", 0, 200, 0, 0), usd("bunny-storage", 20, 10, 0, 0)], [2.0, 1.0]);
+    // Backblaze: 1 TB stored gives 3 TB of free downloads, then $0.01/GB.
+    assert_eq!([usd("backblaze-b2", 1_010, 3_030, 5, 5), usd("backblaze-b2", 1_010, 3_130, 5, 5)], [6.95, 7.95]);
+    // Hetzner: 2 TB for a month of 730 hours is $7.99 + 730 x $0.0123.
+    assert_eq!(usd("hetzner-object-storage", 2_000, 2_000, 0, 0), round2(7.99 + 730.0 * 0.0123 + 1.20));
+    assert_eq!(usd("tigris", 105, 1_000_000, 1_010_000, 1_100_000), 2.0 + 5.0 + 0.5);
+
     // Vercel: 50 GB, 336,000 advanced operations, 2.5M downloads with 70% cache hits and 350 GB cost $26.93
     // with the CDN requests included. They are $2 per million today, so $5 comes on top.
     let blob = on(&get("vercel-blob"), 50, 350, 336_000, 2_500_000);

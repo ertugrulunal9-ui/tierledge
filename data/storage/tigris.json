@@ -1,0 +1,40 @@
+{
+  "id": "tigris",
+  "name": "Tigris",
+  "vendor": "Tigris",
+  "service_id": null,
+  "official_url": "https://www.tigrisdata.com/pricing/",
+  "last_verified": "2026-12-24",
+  "note": "Standard storage, spread over regions by default at the same price. Traffic out is free. Each month 5 GB, 10,000 uploads and 100,000 downloads are free.",
+  "plans": [
+    {
+      "name": "Pay as you go",
+      "base_usd": 0,
+      "usage_credit_usd": 0,
+      "minimum_usd": 0,
+      "stops_at_included": false,
+      "max_egress_gb": 0,
+      "max_reads": 0,
+      "max_egress_x_stored": 0,
+      "included_stored_gb": 5,
+      "stored_steps": [
+        {
+          "up_to_gb": 0,
+          "usd_per_gb": 0.02
+        }
+      ],
+      "cached_pct": 0,
+      "included_egress_gb": 0,
+      "included_egress_x_stored": 0,
+      "egress_steps": [],
+      "included_cached_gb": 0,
+      "cached_usd_per_gb": 0,
+      "included_writes": 10000,
+      "write_usd_per_1m": 5,
+      "included_reads": 100000,
+      "read_usd_per_1m": 0.5,
+      "cdn_request_usd_per_1m": 0,
+      "whole_units": false
+    }
+  ]
+}
