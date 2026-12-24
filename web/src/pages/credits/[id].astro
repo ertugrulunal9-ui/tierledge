@@ -26,11 +26,13 @@ const fundingLabel = credit.funding_requirement === 'bootstrapped'
     ? 'Accelerator or approved partner Org ID required'
     : 'Institutional VC funding required';
 
+const ruleLabel = (required: boolean | null) => (required === null ? 'Not stated by the vendor' : required ? 'Required' : 'Not required');
+
 const coveredServices = credit.covers_service_ids
   .map((id) => ds.services.find((s) => s.id === id))
   .filter((s): s is NonNullable<typeof s> => Boolean(s));
 
-const answerSummary = `${credit.name} (${credit.provider}) is currently marked ${credit.status.toUpperCase()} as of ${credit.last_verified}. Marketing materials advertise up to $${credit.headline_value_usd.toLocaleString('en-US')}, while TierLedge estimates realistic self-serve value at $${credit.realistic_solo_value_usd.toLocaleString('en-US')} for solo bootstrapped founders and $${credit.realistic_funded_value_usd.toLocaleString('en-US')} for partner/VC-backed startups over ${credit.expiry_months} months.`;
+const answerSummary = `${credit.name} (${credit.provider}) is currently marked ${credit.status.toUpperCase()} as of ${credit.last_verified}. Marketing materials advertise up to $${credit.headline_value_usd.toLocaleString('en-US')}, while TierLedge estimates realistic self-serve value at $${credit.realistic_solo_value_usd.toLocaleString('en-US')} for solo bootstrapped founders and $${credit.realistic_funded_value_usd.toLocaleString('en-US')} for partner/VC-backed startups${credit.expiry_months === null ? '' : ` over ${credit.expiry_months} months`}.`;
 
 const faqs = [
   {
@@ -43,7 +45,9 @@ const faqs = [
   },
   {
     q: `When do ${credit.name} credits expire?`,
-    a: `Approved credits typically expire after ${credit.expiry_months} months. Plan infrastructure spend carefully before the expiration cliff converts usage into cash billing.`,
+    a: credit.expiry_months === null
+      ? `${credit.provider} does not publish an expiry period for this program. Ask before you plan spending around it, because usage is billed in cash once credits run out.`
+      : `Approved credits typically expire after ${credit.expiry_months} months. Plan infrastructure spend carefully before the expiration cliff converts usage into cash billing.`,
   },
   {
     q: `What are the most common rejection reasons for ${credit.name}?`,
@@ -92,7 +96,7 @@ const issueUrl = reportIssueUrl(`Outdated credit rule: ${credit.id}`, `Source: $
     <div class="kpi">
       <div class="kpi-label">Realistic Funded Value</div>
       <div class="kpi-value">${credit.realistic_funded_value_usd.toLocaleString('en-US')}</div>
-      <div class="kpi-sub">Partner/VC estimate · {credit.expiry_months}m expiry</div>
+      <div class="kpi-sub">Partner/VC estimate{credit.expiry_months !== null && ` · ${credit.expiry_months}m expiry`}</div>
     </div>
   </div>
 
@@ -112,9 +116,9 @@ const issueUrl = reportIssueUrl(`Outdated credit rule: ${credit.id}`, `Source: $
           <tr><td><strong>Company Requirement</strong></td><td>{companyLabel}</td></tr>
           <tr><td><strong>Funding Requirement</strong></td><td>{fundingLabel}</td></tr>
           <tr><td><strong>Student / OSS Only</strong></td><td>{credit.student_or_oss_only ? 'Yes' : 'No'}</td></tr>
-          <tr><td><strong>Custom Domain Email</strong></td><td>{credit.requires_custom_domain_email ? 'Required' : 'Not required'}</td></tr>
-          <tr><td><strong>Live Website</strong></td><td>{credit.requires_live_website ? 'Required' : 'Not required'}</td></tr>
-          <tr><td><strong>Expiry Window</strong></td><td class="mono">{credit.expiry_months} months</td></tr>
+          <tr><td><strong>Custom Domain Email</strong></td><td>{ruleLabel(credit.requires_custom_domain_email)}</td></tr>
+          <tr><td><strong>Live Website</strong></td><td>{ruleLabel(credit.requires_live_website)}</td></tr>
+          <tr><td><strong>Expiry Window</strong></td><td class="mono">{credit.expiry_months === null ? 'Not stated by the vendor' : `${credit.expiry_months} months`}</td></tr>
         </tbody>
       </table>
     </div>

@@ -97,12 +97,13 @@ export interface CreditProgram {
   headline_value_usd: number;
   realistic_solo_value_usd: number;
   realistic_funded_value_usd: number;
-  expiry_months: number;
+  expiry_months: number | null;
   company_requirement: string;
   funding_requirement: string;
   student_or_oss_only: boolean;
-  requires_custom_domain_email: boolean;
-  requires_live_website: boolean;
+  /** null when the vendor does not state the rule either way. */
+  requires_custom_domain_email: boolean | null;
+  requires_live_website: boolean | null;
   covers_service_ids: string[];
   exclusions: string[];
   common_rejection_reasons: string[];
@@ -228,7 +229,7 @@ export interface EvaluatedCredit {
   reason: string;
   headline_value_usd: number;
   realistic_value_usd: number;
-  expiry_months: number;
+  expiry_months: number | null;
   official_url: string;
   last_verified: string;
 }

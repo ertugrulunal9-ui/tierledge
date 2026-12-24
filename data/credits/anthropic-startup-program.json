@@ -4,25 +4,26 @@
   "provider": "Anthropic",
   "category": "ai",
   "status": "waitlist",
-  "headline_value_usd": 25000,
+  "headline_value_usd": 100000,
   "realistic_solo_value_usd": 0,
   "realistic_funded_value_usd": 0,
-  "expiry_months": 12,
+  "expiry_months": null,
   "company_requirement": "any_registered",
   "funding_requirement": "vc_funded",
   "student_or_oss_only": false,
-  "requires_custom_domain_email": true,
-  "requires_live_website": true,
+  "requires_custom_domain_email": null,
+  "requires_live_website": null,
   "covers_service_ids": ["anthropic/claude-fable-5.2", "anthropic/claude-opus-5.6", "anthropic/claude-sonnet-5.6", "anthropic/claude-sonnet-5.5", "anthropic/claude-haiku-5.5"],
   "exclusions": [
-    "Cohort periodically fills up; institutional equity funding required in practice.",
-    "Company generally must be founded within the last 4 years."
+    "The program is not accepting new applications: its current cohort is full.",
+    "Credits work only on Anthropic's own Claude API, not on AWS, Google Cloud, Azure or other platforms.",
+    "The credits of up to $100,000 are claimed through a VC in Anthropic's partner network."
   ],
   "common_rejection_reasons": [
-    "Cohort capacity reached / waitlist status.",
-    "Bootstrapped team without institutional equity investor."
+    "The cohort is full, so applications still in review were turned down.",
+    "Anthropic weighs traction, investment and funding, and use of Claude."
   ],
-  "official_url": "https://www.anthropic.com/startups",
-  "last_verified": "2026-12-20",
-  "field_note": "Flagged WAITLIST (cohort full as of late 2026 checks). Do not build your launch budget assuming free Claude API credits."
+  "official_url": "https://claude.com/programs/startups",
+  "last_verified": "2026-12-24",
+  "field_note": "Also called Claude Startups. The cohort is full and new applications are closed. If a VC in Anthropic's partner network backs you, ask them about credits: the program page says up to $100,000."
 }

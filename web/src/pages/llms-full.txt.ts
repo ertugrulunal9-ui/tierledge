@@ -48,8 +48,8 @@ export async function GET(): Promise<Response> {
   for (const c of bundle.credits) {
     lines.push(`### ${c.name} (\`${c.id}\`, status: ${c.status})`);
     lines.push(`- URL: ${SITE_URL}/credits/${c.id}/ | Official: ${c.official_url} | Verified: ${c.last_verified}`);
-    lines.push(`- Amounts: Headline $${c.headline_value_usd.toLocaleString('en-US')} | Realistic solo $${c.realistic_solo_value_usd.toLocaleString('en-US')} | Realistic funded $${c.realistic_funded_value_usd.toLocaleString('en-US')} | Expiry: ${c.expiry_months} months`);
-    lines.push(`- Requirements: company=${c.company_requirement}, funding=${c.funding_requirement}, student_or_oss_only=${c.student_or_oss_only}, custom_domain_email=${c.requires_custom_domain_email}, live_website=${c.requires_live_website}`);
+    lines.push(`- Amounts: Headline $${c.headline_value_usd.toLocaleString('en-US')} | Realistic solo $${c.realistic_solo_value_usd.toLocaleString('en-US')} | Realistic funded $${c.realistic_funded_value_usd.toLocaleString('en-US')} | Expiry: ${c.expiry_months === null ? 'not stated' : `${c.expiry_months} months`}`);
+    lines.push(`- Requirements: company=${c.company_requirement}, funding=${c.funding_requirement}, student_or_oss_only=${c.student_or_oss_only}, custom_domain_email=${c.requires_custom_domain_email ?? 'not stated'}, live_website=${c.requires_live_website ?? 'not stated'}`);
     lines.push(`- Field note: ${c.field_note}`);
     if (c.exclusions.length > 0) lines.push(`- Exclusions: ${c.exclusions.join(' ')}`);
     if (c.common_rejection_reasons.length > 0) lines.push(`- Common rejections: ${c.common_rejection_reasons.join(' ')}`);

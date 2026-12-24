@@ -52,7 +52,7 @@ function render(): void {
       <div class="credit-head">
         <div>
           <a href="/credits/${esc(full.id)}/"><strong>${esc(full.name)}</strong></a>
-          <div class="field-note">${esc(full.provider)} · ${esc(full.category)} · expires ${full.expiry_months} mo</div>
+          <div class="field-note">${esc(full.provider)} · ${esc(full.category)}${full.expiry_months === null ? '' : ` · expires ${full.expiry_months} mo`}</div>
         </div>
         <span class="badge ${badgeCls}">${esc(badgeTxt)}</span>
       </div>

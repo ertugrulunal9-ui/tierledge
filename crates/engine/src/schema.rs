@@ -143,12 +143,14 @@ pub struct CreditProgram {
     pub headline_value_usd: u64,
     pub realistic_solo_value_usd: u64,
     pub realistic_funded_value_usd: u64,
-    pub expiry_months: u32,
+    /// `None` when the vendor does not say when approved credits run out.
+    pub expiry_months: Option<u32>,
     pub company_requirement: String,
     pub funding_requirement: String,
     pub student_or_oss_only: bool,
-    pub requires_custom_domain_email: bool,
-    pub requires_live_website: bool,
+    /// `None` when the vendor does not state the rule either way.
+    pub requires_custom_domain_email: Option<bool>,
+    pub requires_live_website: Option<bool>,
     pub covers_service_ids: Vec<String>,
     pub exclusions: Vec<String>,
     pub common_rejection_reasons: Vec<String>,
@@ -310,7 +312,7 @@ pub struct EvaluatedCredit {
     pub reason: String,
     pub headline_value_usd: u64,
     pub realistic_value_usd: u64,
-    pub expiry_months: u32,
+    pub expiry_months: Option<u32>,
     pub official_url: String,
     pub last_verified: String,
 }
