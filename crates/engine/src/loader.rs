@@ -80,6 +80,16 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
         if !model_ids.insert(m.id.as_str()) {
             return Err(format!("duplicate model id {}", m.id));
         }
+        if m.cache_write_per_1m_usd.is_some_and(|w| w < m.input_per_1m_usd) {
+            return Err(format!("model {} has a cache-write rate below its input rate", m.id));
+        }
+        if m.cache_write_per_1m_usd.is_some() != m.cache_write_ttl_minutes.is_some() {
+            return Err(format!("model {} needs both a cache-write rate and its lifetime, or neither", m.id));
+        }
+        let writes_long = m.cache_write_per_1m_usd.is_some() && m.long_context_threshold_tokens.is_some();
+        if writes_long != m.long_context_cache_write_per_1m_usd.is_some() {
+            return Err(format!("model {} needs a long-context cache-write rate exactly when it has both a write rate and a threshold", m.id));
+        }
         if let Some(p) = &m.scheduled_price {
             validate_date(&p.effective_date, &format!("{} scheduled_price", m.id))?;
         }

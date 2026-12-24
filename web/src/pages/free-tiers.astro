@@ -27,11 +27,11 @@ const faqs = [
   },
   {
     q: 'Which of these services have no free tier?',
-    a: `${names(paidOnly)}. Amazon SES bills from the first email on new accounts, and the others bill for any always-on server.`,
+    a: `${names(paidOnly)}. Amazon SES bills from the first email, and Hetzner Cloud from the first server.`,
   },
   {
     q: 'Does a free tier stop or start billing when I pass the limit?',
-    a: 'It depends on the vendor. Netlify Free pauses your sites, Railway Free stops your services, and Resend Free caps sending at 100 emails a day. Read the limits column for each service before you launch.',
+    a: 'It depends on the vendor. Netlify Free pauses your sites, Railway Free stops your services, and Resend Free caps sending at 100 emails a day. Fly.io keeps running but bills the whole month, including the $5 that was free. Read the limits column for each service before you launch.',
   },
 ];
 const title = pageTitle(`Developer Free Tiers Compared (${monthYear(latest)})`);

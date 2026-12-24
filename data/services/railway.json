@@ -4,9 +4,9 @@
   "category": "hosting",
   "official_url": "https://railway.com/pricing",
   "rss_url": "https://railway.com/changelog/rss.xml",
-  "last_verified": "2026-12-23",
+  "last_verified": "2026-12-24",
   "cheaper_alternative_id": "hetzner",
-  "field_note": "Free and the $5 Hobby plan both include $5 of usage, but Free stops your services when it runs out while Hobby bills the excess. Egress is $0.05/GB, which adds up on media-heavy apps.",
+  "field_note": "Free and the $5 Hobby plan both include $5 of usage, but Free stops your services when it runs out while Hobby bills the excess. Service egress is $0.05/GB; static websites have free bandwidth.",
   "tiers": [
     {
       "id": "free",
@@ -27,14 +27,14 @@
       "mau_overage_after": 0,
       "mau_overage_usd": 0,
       "db_overage_per_gb_usd": 0,
-      "caveat": "$5/mo usage credit; services stop when it runs out. Modeled as 5K MAU and 50 GB egress ($2.50). 1 project, 0.5 GB RAM per service, no custom domain for containers."
+      "caveat": "$5/mo usage credit; services stop when it runs out and sleep after 5 to 10 idle minutes. Modeled as 5K MAU and 50 GB egress ($2.50). 1 project, 0.5 GB RAM per service, no custom domain for containers."
     },
     {
       "id": "hobby",
       "name": "Hobby",
       "base_usd": 5,
       "per_seat_usd": 0,
-      "included_seats": 1,
+      "included_seats": 3,
       "commercial_allowed": true,
       "soc2_included": false,
       "max_mau": 50000,
@@ -48,7 +48,7 @@
       "mau_overage_after": 5000,
       "mau_overage_usd": 0.0005,
       "db_overage_per_gb_usd": 0,
-      "caveat": "$5/mo minimum includes $5 usage credit; compute modeled above 5K MAU + $0.05/GB egress."
+      "caveat": "$5/mo minimum includes $5 of usage. Compute modeled above 5K MAU, egress $0.05/GB. Up to 3 members per project."
     },
     {
       "id": "pro",
@@ -77,15 +77,15 @@
       "id": "railway-pro-jump",
       "severity": "warning",
       "trigger": "extra_seats",
-      "headline": "Team seats require Pro ($20/workspace)",
-      "detail": "Adding a second seat or SOC2 moves Railway to Pro at $20/mo per workspace. Pro seats are unlimited."
+      "headline": "Free is for 1 person, Hobby allows 3 per project",
+      "detail": "Larger teams, or the SOC2 report, need Pro at $20/mo per workspace. Pro seats are unlimited."
     },
     {
       "id": "railway-egress",
       "severity": "warning",
       "trigger": "egress_overage",
-      "headline": "Egress metered at $0.05/GB",
-      "detail": "High bandwidth workloads quickly exceed the included credit."
+      "headline": "Service egress is metered at $0.05/GB",
+      "detail": "Traffic from your services uses up the included credit first. Static websites on the Railway CDN have free bandwidth."
     }
   ]
 }

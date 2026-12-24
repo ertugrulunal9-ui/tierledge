@@ -4,7 +4,7 @@
   "category": "database",
   "official_url": "https://supabase.com/pricing",
   "rss_url": "https://supabase.com/changelog/rss.xml",
-  "last_verified": "2026-12-20",
+  "last_verified": "2026-12-24",
   "cheaper_alternative_id": "neon",
   "field_note": "Free projects pause after 7 days of inactivity and lack daily backups. Production apps hit the $25 Pro floor fast; SOC2 forces Team at $599/mo.",
   "tiers": [
@@ -48,7 +48,7 @@
       "mau_overage_after": 0,
       "mau_overage_usd": 0,
       "db_overage_per_gb_usd": 0.125,
-      "caveat": "Compute for one Micro project included, extra projects from $10/mo each. 8 GB DB ($0.125/GB extra), 250 GB egress ($0.09/GB extra), 7-day daily backups."
+      "caveat": "Includes the smallest paid database server (Micro, 1 GB of memory); Small costs about $15, Medium $60 and Large $110 a month, less a $10 credit. 8 GB of disk ($0.125/GB extra), 250 GB of egress ($0.09/GB extra), 7 days of daily backups."
     },
     {
       "id": "team",
@@ -92,7 +92,7 @@
       "severity": "warning",
       "trigger": "egress_overage",
       "headline": "Egress overage at $0.09/GB",
-      "detail": "Above 250 GB/mo cached/uncached egress, bills grow at $0.09/GB."
+      "detail": "Pro and Team include 250 GB of uncached egress, then $0.09/GB. Cached egress has its own 250 GB, then $0.03/GB. Pro has a spend cap that is on by default."
     }
   ]
 }

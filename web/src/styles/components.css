@@ -458,4 +458,8 @@ a.btn { text-decoration: none; }
 @media (max-width: 560px) {
   .kpi-strip { grid-template-columns: 1fr; }
   .filter-bar { grid-template-columns: 1fr; }
+  /* Two-model tables fit a phone without scrolling sideways. */
+  .ledger.versus { min-width: 0; }
+  .ledger.versus th, .ledger.versus td { padding: 8px 6px; }
+  .ledger.versus th.num, .ledger.versus td.num { white-space: normal; }
 }

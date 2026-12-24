@@ -63,6 +63,11 @@ export interface LlmModel {
   long_context_output_per_1m_usd: number | null;
   /** Cached-input rate above the threshold; falls back to the standard cached rate. */
   long_context_cached_input_per_1m_usd: number | null;
+  /** Total rate for input written to the cache at the default lifetime; null when the vendor publishes none. */
+  cache_write_per_1m_usd: number | null;
+  long_context_cache_write_per_1m_usd: number | null;
+  /** Default cache lifetime that the write rate pays for. */
+  cache_write_ttl_minutes: number | null;
   /** Vendor-announced price change that takes over on its effective date. */
   scheduled_price: ScheduledPrice | null;
   official_url: string;

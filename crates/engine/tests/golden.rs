@@ -35,7 +35,7 @@ fn base_input() -> StackInput {
 fn dataset_has_expected_counts() {
     let d = ds();
     assert_eq!(d.services.len(), 17);
-    assert_eq!(d.models.len(), 15);
+    assert_eq!(d.models.len(), 18);
     assert_eq!(d.credits.len(), 20);
     assert_eq!(d.presets.len(), 3);
 }
@@ -150,12 +150,12 @@ fn resend_daily_spike_triggers_pro() {
 }
 
 #[test]
-fn aws_ses_no_free_tier_since_july_2026() {
+fn aws_ses_is_priced_a_la_carte_with_no_free_tier() {
     let d = ds();
     let svc = d.services.iter().find(|s| s.id == "aws-ses").unwrap();
     let mut inp = base_input();
     inp.emails_per_month = 100_000;
-    assert_eq!(estimate_service(svc, &inp).monthly_usd, 16.0);
+    assert_eq!(estimate_service(svc, &inp).monthly_usd, 10.0);
 }
 
 fn llm_input(input_tokens: u64, cache_hit_pct: f64) -> StackInput {
@@ -196,13 +196,89 @@ fn long_context_also_raises_the_cached_rate() {
 fn neon_free_tier_covers_one_gb() {
     let d = ds();
     let mut inp = base_input();
+    inp.mau = 500;
     inp.egress_gb = 5.0;
     inp.db_gb = 1.0;
     assert_eq!(estimate_service(service(&d, "neon"), &inp).monthly_usd, 0.0);
     // Launch includes 500 GB egress, then $0.09/GB
     inp.db_gb = 2.0;
     inp.egress_gb = 600.0;
-    assert_eq!(estimate_service(service(&d, "neon"), &inp).monthly_usd, 25.0);
+    assert_eq!(estimate_service(service(&d, "neon"), &inp).monthly_usd, 24.54);
+}
+
+/// The "Lakebase Postgres" line of the example apps on neon.com/pricing.
+#[test]
+fn neon_estimates_match_the_vendors_own_example_apps() {
+    let d = ds();
+    let neon = |mau: u64, db_gb: f64, need_soc2: bool| {
+        let mut inp = base_input();
+        inp.mau = mau;
+        inp.db_gb = db_gb;
+        inp.need_soc2 = need_soc2;
+        estimate_service(service(&d, "neon"), &inp).monthly_usd
+    };
+    assert_eq!(neon(1_000, 1.0, false), 15.19);
+    assert_eq!(neon(10_000, 5.0, false), 21.89);
+    // Above that, every database stays at its smallest always-on size.
+    assert_eq!(neon(100_000, 5.0, false), 21.89);
+    assert_eq!(neon(100_000, 5.0, true), 43.93); // 190 x $0.222 + 5 GB x $0.35
+}
+
+#[test]
+fn turso_teams_and_soc2_need_the_bigger_plans() {
+    let d = ds();
+    let turso = |seats: u32, need_soc2: bool| {
+        let mut inp = base_input();
+        inp.seats = seats;
+        inp.need_soc2 = need_soc2;
+        estimate_service(service(&d, "turso"), &inp).monthly_usd
+    };
+    assert_eq!(turso(1, false), 0.0);
+    assert_eq!(turso(2, false), 29.0);
+    assert_eq!(turso(1, true), 499.0);
+}
+
+#[test]
+fn clerk_soc2_and_fourth_seat_need_business() {
+    let d = ds();
+    let clerk = |mau: u64, seats: u32, need_soc2: bool| {
+        let mut inp = base_input();
+        inp.mau = mau;
+        inp.seats = seats;
+        inp.need_soc2 = need_soc2;
+        estimate_service(service(&d, "clerk"), &inp).monthly_usd
+    };
+    assert_eq!(clerk(1_000, 3, false), 0.0);
+    assert_eq!(clerk(1_000, 4, false), 300.0);
+    assert_eq!(clerk(1_000, 12, false), 340.0); // two seats past the ten included
+    assert_eq!(clerk(1_000, 1, true), 300.0);
+    assert_eq!(clerk(150_000, 1, true), 2200.0); // $300 + 50,000 x $0.02 + 50,000 x $0.018
+}
+
+#[test]
+fn atlas_dedicated_bills_egress_from_the_first_gb_and_keeps_preview_out_of_soc2() {
+    let d = ds();
+    let atlas = |db_gb: f64, need_soc2: bool| {
+        let mut inp = base_input();
+        inp.db_gb = db_gb;
+        inp.need_soc2 = need_soc2;
+        let est = estimate_service(service(&d, "mongodb-atlas"), &inp);
+        (est.selected_tier, est.monthly_usd, est.fits)
+    };
+    assert_eq!(atlas(5.0, false), ("Flex (Usage Est.)".into(), 8.0, true));
+    assert_eq!(atlas(10.0, true), ("Dedicated M10".into(), 57.84, true)); // 10 GB x $0.09
+    assert_eq!(atlas(50.0, false), ("Dedicated M10 Infinite (Preview)".into(), 80.14, true));
+    assert_eq!(atlas(20.0, true), ("Dedicated M20".into(), 146.9, true));
+    assert!(!atlas(50.0, true).2);
+}
+
+#[test]
+fn cloudflare_never_charges_for_bandwidth() {
+    let d = ds();
+    let mut inp = base_input();
+    inp.egress_gb = 100_000.0;
+    inp.need_soc2 = true;
+    assert_eq!(estimate_service(service(&d, "cloudflare"), &inp).monthly_usd, 0.0);
 }
 
 #[test]
@@ -279,7 +355,7 @@ fn unmet_requirements_are_flagged_and_never_suggested_as_a_swap() {
     assert!(!est.fits);
     assert_eq!(est.cliffs[0].severity, "critical");
     assert!(est.cliffs[0].headline.contains("SOC2"));
-    assert!(!est.cliffs.iter().any(|c| c.headline.contains("CX33")), "tier step-up is not the reason");
+    assert!(!est.cliffs.iter().any(|c| c.headline.contains("bigger CPX")), "tier step-up is not the reason");
 
     // Hetzner's price is only a reference here, so no saving can be claimed against it.
     inp.hosting_id = "hetzner".into();
@@ -294,7 +370,7 @@ fn unmet_requirements_are_flagged_and_never_suggested_as_a_swap() {
 }
 
 #[test]
-fn railway_free_plan_is_a_hard_stop_and_pro_is_per_workspace() {
+fn railway_free_is_a_hard_stop_hobby_takes_three_people_and_pro_is_per_workspace() {
     let d = ds();
     let railway = |mau: u64, egress_gb: f64, seats: u32| {
         let mut inp = base_input();
@@ -308,7 +384,8 @@ fn railway_free_plan_is_a_hard_stop_and_pro_is_per_workspace() {
     assert_eq!(railway(5_000, 50.0, 1), ("Free".into(), 0.0));
     assert_eq!(railway(5_000, 51.0, 1), ("Hobby".into(), 5.0));
     assert_eq!(railway(5_001, 50.0, 1), ("Hobby".into(), 5.0));
-    assert_eq!(railway(5_000, 50.0, 2), ("Pro".into(), 20.0));
+    assert_eq!(railway(5_000, 50.0, 3), ("Hobby".into(), 5.0));
+    assert_eq!(railway(5_000, 50.0, 4), ("Pro".into(), 20.0));
     assert_eq!(railway(5_000, 50.0, 10), ("Pro".into(), 20.0));
 }
 
@@ -325,20 +402,28 @@ fn resend_picks_the_cheapest_volume_plan() {
     assert_eq!(resend(1_000), ("Free".into(), 0.0));
     assert_eq!(resend(60_000), ("Pro".into(), 29.0));
     assert_eq!(resend(100_000), ("Pro 100K".into(), 35.0));
-    assert_eq!(resend(150_000), ("Scale".into(), 135.0));
-    assert_eq!(resend(200_000), ("Scale 200K".into(), 160.0));
+    assert_eq!(resend(150_000), ("Pro 100K".into(), 80.0));
+    assert_eq!(resend(300_000), ("Pro 100K".into(), 215.0));
     assert_eq!(resend(500_000), ("Scale 500K".into(), 350.0));
+    assert_eq!(resend(1_000_000), ("Scale 1M".into(), 650.0));
 }
 
 #[test]
-fn flyio_has_no_seat_cap_and_soc2_on_every_plan() {
+fn flyio_free_allowance_is_lost_once_passed_and_a_fourth_user_needs_team() {
     let d = ds();
-    let mut inp = base_input();
-    inp.seats = 20;
-    inp.need_soc2 = true;
-    let est = estimate_service(service(&d, "flyio"), &inp);
-    assert!(est.fits);
-    assert_eq!(est.monthly_usd, 7.0);
+    let fly = |mau: u64, egress_gb: f64, seats: u32| {
+        let mut inp = base_input();
+        inp.mau = mau;
+        inp.egress_gb = egress_gb;
+        inp.seats = seats;
+        let est = estimate_service(service(&d, "flyio"), &inp);
+        (est.selected_tier, est.monthly_usd)
+    };
+    assert_eq!(fly(10_000, 30.0, 1), ("Free".into(), 0.0));
+    // One $4.39 machine plus every GB at $0.02, not just the GB above the free $5.
+    assert_eq!(fly(10_000, 31.0, 1), ("Developer (Usage Est.)".into(), 5.01));
+    assert_eq!(fly(100_000, 100.0, 3), ("Developer (Usage Est.)".into(), 45.9));
+    assert_eq!(fly(10_000, 30.0, 4), ("Team".into(), 250.0));
 }
 
 #[test]
@@ -349,7 +434,7 @@ fn swap_falls_back_to_cheapest_in_category() {
     inp.db_gb = 2.0;
     let out = simulate_stack(&d, &inp, 0.0, 12).unwrap();
     let swap = out.cheaper_alternative.swaps.iter().find(|s| s.category == "database").unwrap();
-    assert_eq!((swap.to_id.as_str(), swap.savings_usd), ("turso", 16.0));
+    assert_eq!((swap.to_id.as_str(), swap.savings_usd), ("turso", 15.54));
 
     // A static host is cheaper than Workers Paid here but cannot run a server.
     inp.commercial = false;
@@ -365,10 +450,20 @@ fn picks_cheapest_fitting_tier_not_first() {
     inp.emails_per_month = 49_000;
     let postmark = estimate_service(service(&d, "postmark"), &inp);
     assert_eq!((postmark.selected_tier.as_str(), postmark.monthly_usd), ("Basic 50K", 55.0));
+    // Basic stops at 4 users, Pro at 6.
+    inp.seats = 5;
+    assert_eq!(estimate_service(service(&d, "postmark"), &inp).monthly_usd, 60.5);
+    inp.seats = 7;
+    assert_eq!(estimate_service(service(&d, "postmark"), &inp).monthly_usd, 64.8); // Platform 10K: $18 + 39 x $1.20
+    inp.seats = 1;
 
     inp.egress_gb = 200.0;
     let netlify = estimate_service(service(&d, "netlify"), &inp);
     assert_eq!((netlify.selected_tier.as_str(), netlify.monthly_usd), ("Pro (3K Credits)", 26.65));
+    inp.egress_gb = 500.0;
+    assert_eq!(estimate_service(service(&d, "netlify"), &inp).monthly_usd, 63.0);
+    inp.need_soc2 = true;
+    assert!(!estimate_service(service(&d, "netlify"), &inp).fits);
 }
 
 #[test]

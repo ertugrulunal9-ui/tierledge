@@ -2,6 +2,26 @@
 
 En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı rakamları sohbetteki raporda kalır.
 
+## Vardiya arası: 24 Aralık 2026, fiyat denetimi (yayın bekliyor)
+
+17 hizmet ve bütün LLM modelleri satıcıların kendi sayfalarıyla karşılaştırıldı.
+
+**Yanlış çıkan ve düzeltilenler:**
+- Turso Pro ayda 99 değil 499 dolar; ekip hesabı Scaler'dan (29 dolar) başlıyor.
+- Clerk'te SOC2 raporu ve dördüncü panel kullanıcısı 300 dolarlık Business planı istiyor, 25 dolarlık Pro yetmiyor.
+- Fly.io'nun ücretsiz planı geri gelmiş; dördüncü kullanıcı 250 dolarlık Team planına geçiriyor.
+- Hetzner'in ucuz CX sunucuları satışta değil; sipariş edilebilen CPX serisi fiyatlanıyor.
+- Netlify'da SOC2 yalnızca Enterprise'da; dört yeni Pro kredi kademesi eklendi, bozuk haber akışı adresi düzeltildi.
+- Postmark'ın 18 ücretli planı ve kullanıcı sınırları, Resend'in üç büyük planı, Amazon SES'in ucuz tarifesi eklendi.
+- Neon ve MongoDB Atlas'ta kaynağı olmayan tahmini ücretler kaldırıldı; Neon kendi örnek uygulamalarına dayanıyor.
+- Cloudflare Free SOC2 kapsamında ve trafik sınırı yok; ücretsiz planda kart bilgisi toplamak yasak.
+
+**Üretilen:** 12 LLM karşılaştırma sayfası, önbelleğe yazma ücretleri, 3 yeni model (GPT-6.1 Terra, Gemini Helium,
+Gemini 3.5 Flash-Lite). `check-site.mjs` artık elle yazılmış metindeki her dolar tutarını kayıtla karşılaştırıyor.
+
+**Ders:** Yanlışların çoğu koltuk sayısı ve SOC2 satırlarındaydı, liste fiyatında değil. Kayıt kontrol edilirken
+satıcının plan karşılaştırma tablosunun tamamı okunur.
+
 ## 1. Vardiya: 24 Aralık 2026
 
 **Teşhis:** Hesap motoru sağlamdı ama insanların aradığı sayfalar yoktu, telefonda her sayfa yana taşıyordu.

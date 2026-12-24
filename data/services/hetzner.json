@@ -2,16 +2,37 @@
   "id": "hetzner",
   "name": "Hetzner Cloud (VPS)",
   "category": "hosting",
-  "official_url": "https://www.hetzner.com/cloud/cost-optimized/",
+  "official_url": "https://www.hetzner.com/cloud/regular-performance/",
   "rss_url": null,
-  "last_verified": "2026-12-20",
+  "last_verified": "2026-12-24",
   "cheaper_alternative_id": null,
-  "field_note": "Prices rose sharply in June 2026, yet CX23 ($7.10 incl. IPv4) with 20 TB egress still beats PaaS bills by 3x-5x if you manage your own VPS.",
+  "field_note": "The cheapest servers, CX23 ($7.09/mo) and CX33 ($10.59/mo), were marked not available on Dec 24, 2026, so we price the CPX line you can order. It still includes 20 TB of traffic if you run your own server.",
   "tiers": [
     {
-      "id": "cx23",
-      "name": "CX23 (2 vCPU / 4 GB)",
-      "base_usd": 7.1,
+      "id": "cpx12",
+      "name": "CPX12 (1 vCPU / 2 GB)",
+      "base_usd": 11.59,
+      "per_seat_usd": 0,
+      "included_seats": 100,
+      "commercial_allowed": true,
+      "soc2_included": false,
+      "max_mau": 25000,
+      "max_db_gb": 0,
+      "included_egress_gb": 20000,
+      "overage_egress_per_gb_usd": 0.0012,
+      "max_emails_per_month": 0,
+      "max_emails_per_day": 0,
+      "included_emails_per_month": 0,
+      "overage_email_per_1k_usd": 0,
+      "mau_overage_after": 0,
+      "mau_overage_usd": 0,
+      "db_overage_per_gb_usd": 0,
+      "caveat": "Helsinki price with IPv4, before VAT; Germany costs more. 20 TB of EU traffic included. You handle patching and backups."
+    },
+    {
+      "id": "cpx22",
+      "name": "CPX22 (2 vCPU / 4 GB)",
+      "base_usd": 20.09,
       "per_seat_usd": 0,
       "included_seats": 100,
       "commercial_allowed": true,
@@ -19,7 +40,7 @@
       "max_mau": 50000,
       "max_db_gb": 0,
       "included_egress_gb": 20000,
-      "overage_egress_per_gb_usd": 0.001,
+      "overage_egress_per_gb_usd": 0.0012,
       "max_emails_per_month": 0,
       "max_emails_per_day": 0,
       "included_emails_per_month": 0,
@@ -27,12 +48,12 @@
       "mau_overage_after": 0,
       "mau_overage_usd": 0,
       "db_overage_per_gb_usd": 0,
-      "caveat": "EUR 5.99 + IPv4 USD conversion approx. $7.10/mo. Includes 20 TB EU egress; self-managed."
+      "caveat": "Helsinki price with IPv4, before VAT; Germany costs more. 20 TB of EU traffic included. You handle patching and backups."
     },
     {
-      "id": "cx33",
-      "name": "CX33 (4 vCPU / 8 GB)",
-      "base_usd": 10.5,
+      "id": "cpx32",
+      "name": "CPX32 (4 vCPU / 8 GB)",
+      "base_usd": 36.09,
       "per_seat_usd": 0,
       "included_seats": 100,
       "commercial_allowed": true,
@@ -40,7 +61,7 @@
       "max_mau": 500000,
       "max_db_gb": 0,
       "included_egress_gb": 20000,
-      "overage_egress_per_gb_usd": 0.001,
+      "overage_egress_per_gb_usd": 0.0012,
       "max_emails_per_month": 0,
       "max_emails_per_day": 0,
       "included_emails_per_month": 0,
@@ -48,7 +69,7 @@
       "mau_overage_after": 0,
       "mau_overage_usd": 0,
       "db_overage_per_gb_usd": 0,
-      "caveat": "4 vCPU / 8 GB RAM, 80 GB NVMe, 20 TB egress. You own patching & backups."
+      "caveat": "Helsinki price with IPv4, before VAT; Germany costs more. 20 TB of EU traffic included. You handle patching and backups."
     }
   ],
   "cliffs": [
@@ -56,8 +77,8 @@
       "id": "hetzner-resize",
       "severity": "info",
       "trigger": "paid_tier_jump",
-      "headline": "Stepped up to CX33 ($10.50/mo)",
-      "detail": "Above 50K MAU, plan for 4 vCPU / 8 GB RAM or add a second node."
+      "headline": "Stepped up to a bigger CPX server",
+      "detail": "We plan 2 vCPU / 4 GB above 25K users and 4 vCPU / 8 GB ($36.09/mo) above 50K, or a second server."
     }
   ]
 }

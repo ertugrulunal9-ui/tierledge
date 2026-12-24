@@ -4,7 +4,7 @@
   "category": "hosting",
   "official_url": "https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits",
   "rss_url": null,
-  "last_verified": "2026-12-20",
+  "last_verified": "2026-12-24",
   "cheaper_alternative_id": "cloudflare",
   "static_only": true,
   "field_note": "Free static host for docs and open-source repos (1 GB site cap, 100 GB soft bandwidth). Caveat: public repos only on Free, no server functions, and GitHub terms prohibit running an online commercial business.",

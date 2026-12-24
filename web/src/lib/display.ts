@@ -83,10 +83,32 @@ export function bundleNote(ds: Pick<Dataset, 'services'>, svc: Service): string 
   return `${shortName(svc.name)} is only sold as part of ${seller}, so its price here includes the ${seller} plan it needs. If ${seller} is already your database, you pay for that plan once.`;
 }
 
+/** Memory of the smallest always-on server, the size database prices are based on. */
+const DATABASE_MEMORY: Record<string, string> = { supabase: '1 GB', neon: '1 GB', 'mongodb-atlas': '2 GB' };
+
+/** Says which server size database prices assume, for the databases shown on the page. */
+export function databaseSizeNote(svcs: Service[]): string {
+  const sized = svcs.filter((s) => DATABASE_MEMORY[s.id]);
+  if (sized.length === 0) return '';
+  const sizes = listNames(sized.map((s) => `${DATABASE_MEMORY[s.id]} of memory on ${shortName(s.name)}`));
+  const byRows = svcs.some((s) => s.id === 'turso') ? ' Turso bills rows read and written instead of server size.' : '';
+  return `Paid prices assume the smallest always-on database server: ${sizes}. A busy app needs a bigger one, which costs more.${byRows}`;
+}
+
 /** DeepSeek charges half outside peak hours; we price every hour at the peak rate. */
 export function peakRateNote(models: Pick<LlmModel, 'name'>[]): string {
   const names = models.filter((m) => m.name.endsWith('(Peak)')).map((m) => shortName(m.name));
   return names.length === 0 ? '' : `${listNames(names)} ${names.length === 1 ? 'is' : 'are'} priced at peak rates all day. Off-peak requests cost half.`;
+}
+
+/** Vendors that bill cache writes above the input rate; our totals price them as normal input. */
+export function cacheWriteNote(models: Pick<LlmModel, 'provider' | 'input_per_1m_usd' | 'cache_write_per_1m_usd'>[]): string {
+  const writers = models.filter((m) => m.cache_write_per_1m_usd !== null);
+  if (writers.length === 0) return '';
+  const ratios = [...new Set(writers.map((m) => Math.round((m.cache_write_per_1m_usd! / m.input_per_1m_usd) * 100) / 100))];
+  if (ratios.length > 1) throw new Error('Cache-write markups differ by model: name them one by one in this note');
+  const providers = [...new Set(writers.map((m) => m.provider))];
+  return `With caching on, ${listNames(providers)} bill input they store in the cache at ${ratios[0]}x the input rate. Totals here count it at the normal rate, so a workload that keeps caching new input costs a little more.`;
 }
 
 export type FreeTierKind = 'free' | 'metered' | 'none';

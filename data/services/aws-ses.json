@@ -4,9 +4,9 @@
   "category": "email",
   "official_url": "https://aws.amazon.com/ses/pricing/",
   "rss_url": null,
-  "last_verified": "2026-12-20",
+  "last_verified": "2026-12-24",
   "cheaper_alternative_id": null,
-  "field_note": "New AWS accounts no longer get a permanent free tier as of July 2026; Essentials defaults to $0.16/1K emails ($0.10/1K a la carte). Still the cheapest at volume.",
+  "field_note": "The cheapest option at volume: $0.10 per 1,000 emails a la carte. Accounts new to SES start on Essentials at $0.16 per 1,000 and have to switch themselves.",
   "tiers": [
     {
       "id": "essentials",
@@ -27,7 +27,28 @@
       "mau_overage_after": 0,
       "mau_overage_usd": 0,
       "db_overage_per_gb_usd": 0,
-      "caveat": "$0.16/1K emails on Essentials default ($0.10/1K a la carte). Requires sandbox exit review."
+      "caveat": "$0.16 per 1,000 emails, no monthly fee. The default for accounts new to SES since July 21, 2026. New accounts start in a sandbox until AWS reviews them."
+    },
+    {
+      "id": "a-la-carte",
+      "name": "A La Carte (Pay-As-You-Go)",
+      "base_usd": 0,
+      "per_seat_usd": 0,
+      "included_seats": 100,
+      "commercial_allowed": true,
+      "soc2_included": true,
+      "max_mau": 100000000,
+      "max_db_gb": 0,
+      "included_egress_gb": 0,
+      "overage_egress_per_gb_usd": 0,
+      "max_emails_per_month": 100000000,
+      "max_emails_per_day": 0,
+      "included_emails_per_month": 0,
+      "overage_email_per_1k_usd": 0.1,
+      "mau_overage_after": 0,
+      "mau_overage_usd": 0,
+      "db_overage_per_gb_usd": 0,
+      "caveat": "$0.10 per 1,000 emails plus $0.12/GB of attachments, no monthly fee. New accounts start on Essentials and can switch to it at any time."
     }
   ],
   "cliffs": []

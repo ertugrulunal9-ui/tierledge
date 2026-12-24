@@ -4,7 +4,7 @@
   "category": "auth",
   "official_url": "https://supabase.com/pricing",
   "rss_url": "https://supabase.com/changelog/rss.xml",
-  "last_verified": "2026-12-20",
+  "last_verified": "2026-12-24",
   "cheaper_alternative_id": "better-auth",
   "bundled_with_id": "supabase",
   "field_note": "Included with Supabase DB plans (50K MAU free, 100K on Pro). Extra MAU are billed only above 100K, at $0.00325 each; Clerk charges $0.018 at that volume.",

@@ -2,7 +2,8 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import rawBundle from '../../data/bundle.json';
 import { BUILD_DATE, modelSlug, monthYear, pageTitle, peakRateNote, rate, usd } from '../../lib/display';
-import { describeUsage, priceRank, rankModels, tiedModels, WORKLOADS } from '../../lib/llm';
+import { cacheWriteCeiling, describeUsage, priceRank, rankModels, tiedModels, WORKLOADS } from '../../lib/llm';
+import { llmPairs } from '../../lib/llmCompare';
 import { applyScheduledPrices, lastDayBefore, round2 } from '../../lib/pricing';
 import { buildBreadcrumbSchema, buildFaqSchema, buildTechArticleSchema } from '../../lib/seo';
 import { reportIssueUrl } from '../../lib/siteConfig';
@@ -36,6 +37,9 @@ const siblings = ds.models.filter((x) => x.provider === m.provider && x.id !== m
 const longIn = m.long_context_input_per_1m_usd ?? m.input_per_1m_usd;
 const longOut = m.long_context_output_per_1m_usd ?? m.output_per_1m_usd;
 const longCached = m.long_context_cached_input_per_1m_usd ?? m.cached_input_per_1m_usd;
+
+const pairs = llmPairs(ds.models).filter((p) => p.left.id === m.id || p.right.id === m.id);
+const agent = WORKLOADS.find((w) => w.id === 'agent')!;
 
 const headline = `${m.name} costs ${rate(m.input_per_1m_usd)} per 1M input tokens and ${rate(m.output_per_1m_usd)} per 1M output tokens${until}. Cached input costs ${rate(m.cached_input_per_1m_usd)}.`;
 const nextSentence = next
@@ -105,6 +109,12 @@ const calc = (w: (typeof WORKLOADS)[number]) => `/llm/?req=${w.requestsPerDay}&i
         </tbody>
       </table>
     </div>
+    {m.cache_write_per_1m_usd !== null && (
+      <p class="field-note" style="margin:10px 0 0;">
+        Input written to the cache costs {rate(m.cache_write_per_1m_usd)} per 1M tokens instead of {rate(m.input_per_1m_usd)} (default {m.cache_write_ttl_minutes}-minute cache).
+        The totals below leave that out. For the {agent.label.toLowerCase()} it adds at most {usd(cacheWriteCeiling(m, agent))}/mo.
+      </p>
+    )}
   </div>
 
   <div class="panel">
@@ -163,6 +173,15 @@ const calc = (w: (typeof WORKLOADS)[number]) => `/llm/?req=${w.requestsPerDay}&i
     ))}
     <p class="field-note" style="margin:10px 0 0;">{peakRateNote(ds.models)}</p>
   </div>
+
+  {pairs.length > 0 && (
+    <div class="panel">
+      <h2>Compare {m.name}</h2>
+      <div class="link-grid">
+        {pairs.map((p) => <a class="link-card" href={p.path}><strong>{p.title}</strong></a>)}
+      </div>
+    </div>
+  )}
 
   {siblings.length > 0 && (
     <div class="panel">

@@ -4,16 +4,16 @@
   "category": "database",
   "official_url": "https://turso.tech/pricing",
   "rss_url": null,
-  "last_verified": "2026-12-20",
+  "last_verified": "2026-12-24",
   "cheaper_alternative_id": null,
-  "field_note": "Very generous free tier (5 GB, 500M row reads). Great fit for read-heavy SQLite/libSQL apps and multi-tenant DB-per-user setups.",
+  "field_note": "The free plan is generous for a solo developer: 5 GB and 500M rows read a month. Teams need Scaler at $29/mo, and the SOC2 report needs Pro at $499/mo.",
   "tiers": [
     {
       "id": "free",
-      "name": "Starter (Free)",
+      "name": "Free",
       "base_usd": 0,
       "per_seat_usd": 0,
-      "included_seats": 100,
+      "included_seats": 1,
       "commercial_allowed": true,
       "soc2_included": false,
       "max_mau": 25000,
@@ -27,14 +27,14 @@
       "mau_overage_after": 0,
       "mau_overage_usd": 0,
       "db_overage_per_gb_usd": 0,
-      "caveat": "5 GB storage, 500M reads/mo, 10M writes/mo."
+      "caveat": "5 GB storage, 500M rows read and 10M rows written a month, 100 databases. Personal accounts only: teams start on Scaler."
     },
     {
       "id": "developer",
       "name": "Developer",
-      "base_usd": 4.99,
+      "base_usd": 5.99,
       "per_seat_usd": 0,
-      "included_seats": 100,
+      "included_seats": 1,
       "commercial_allowed": true,
       "soc2_included": false,
       "max_mau": 50000,
@@ -48,7 +48,7 @@
       "mau_overage_after": 0,
       "mau_overage_usd": 0,
       "db_overage_per_gb_usd": 0.75,
-      "caveat": "9 GB storage included ($0.75/GB extra), 2.5B reads/mo."
+      "caveat": "9 GB storage, then $0.75/GB; 2.5B rows read a month. $4.99/mo only when billed yearly. Personal accounts only."
     },
     {
       "id": "scaler",
@@ -68,19 +68,19 @@
       "overage_email_per_1k_usd": 0,
       "mau_overage_after": 0,
       "mau_overage_usd": 0,
-      "db_overage_per_gb_usd": 0.75,
-      "caveat": "24 GB storage included, unlimited row reads."
+      "db_overage_per_gb_usd": 0.5,
+      "caveat": "24 GB storage, then $0.50/GB; 100B rows read a month. The first plan with teams. $24.92/mo when billed yearly."
     },
     {
       "id": "pro",
       "name": "Pro",
-      "base_usd": 99,
+      "base_usd": 499,
       "per_seat_usd": 0,
       "included_seats": 100,
       "commercial_allowed": true,
       "soc2_included": true,
       "max_mau": 10000000,
-      "max_db_gb": 100,
+      "max_db_gb": 50,
       "included_egress_gb": 0,
       "overage_egress_per_gb_usd": 0,
       "max_emails_per_month": 0,
@@ -89,17 +89,31 @@
       "overage_email_per_1k_usd": 0,
       "mau_overage_after": 0,
       "mau_overage_usd": 0,
-      "db_overage_per_gb_usd": 0.75,
-      "caveat": "100 GB storage, SOC2 compliance."
+      "db_overage_per_gb_usd": 0.45,
+      "caveat": "50 GB storage, then $0.45/GB; 250B rows read a month. SOC2, HIPAA and SSO. $416.58/mo when billed yearly."
     }
   ],
   "cliffs": [
     {
+      "id": "turso-teams",
+      "severity": "warning",
+      "trigger": "extra_seats",
+      "headline": "Teams need Scaler ($29/mo)",
+      "detail": "Turso Free and Developer are personal accounts. Creating an organization that other people can join requires the Scaler plan."
+    },
+    {
+      "id": "turso-soc2",
+      "severity": "critical",
+      "trigger": "soc2_required",
+      "headline": "SOC2 needs Turso Pro ($499/mo)",
+      "detail": "No plan below Pro includes SOC2, so the step up from Scaler is $29 to $499/mo."
+    },
+    {
       "id": "turso-scaler-jump",
       "severity": "info",
       "trigger": "paid_tier_jump",
-      "headline": "Stepped to paid Turso plan",
-      "detail": "Moving beyond free quotas steps predictably from $4.99 Developer to $29 Scaler."
+      "headline": "Stepped to a paid Turso plan",
+      "detail": "Paid plans run from $5.99 (Developer) to $29 (Scaler) and $499 (Pro). Usage above a plan is blocked unless you turn overages on."
     }
   ]
 }

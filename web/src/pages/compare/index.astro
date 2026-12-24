@@ -4,6 +4,7 @@ import rawBundle from '../../data/bundle.json';
 import { buildScenarioInputs, COMPARISONS } from '../../lib/comparisons';
 import { ALTERNATIVE_PAGE_IDS } from '../../lib/alternatives';
 import { shortName } from '../../lib/display';
+import { llmPairs } from '../../lib/llmCompare';
 import { estimateLayer, priceLabel } from '../../lib/pricing';
 import { buildBreadcrumbSchema } from '../../lib/seo';
 import type { Dataset } from '../../lib/types';
@@ -43,6 +44,13 @@ const jsonLd = buildBreadcrumbSchema([
       {ALTERNATIVE_PAGE_IDS.map((id) => (
         <a class="btn" href={`/alternatives/${id}/`}>{shortName(ds.services.find((s) => s.id === id)!.name)} alternatives</a>
       ))}
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Comparing LLM APIs?</h2>
+    <div class="action-row" style="margin-bottom:0;">
+      {llmPairs(ds.models).map((p) => <a class="btn" href={p.path}>{p.title}</a>)}
     </div>
   </div>
 

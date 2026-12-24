@@ -1,0 +1,227 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import CheaperCell from '../../../components/CheaperCell.astro';
+import rawBundle from '../../../data/bundle.json';
+import { BUILD_DATE, latestOf, modelSlug, monthYear, pageTitle, peakRateNote, rate, shortName, usd } from '../../../lib/display';
+import { cacheWriteCeiling, describeUsage, WORKLOADS } from '../../../lib/llm';
+import { compareStandardRates, llmPairs, promptLengths, type LlmPair } from '../../../lib/llmCompare';
+import { applyScheduledPrices, lastDayBefore, llmCost, round2 } from '../../../lib/pricing';
+import { buildBreadcrumbSchema, buildFaqSchema, buildTechArticleSchema } from '../../../lib/seo';
+import type { Dataset, LlmModel } from '../../../lib/types';
+
+export async function getStaticPaths() {
+  const ds = applyScheduledPrices(rawBundle as Dataset, BUILD_DATE);
+  return llmPairs(ds.models).map((pair) => ({ params: { slug: pair.slug }, props: { pair } }));
+}
+
+interface Props { pair: LlmPair; }
+const { pair } = Astro.props;
+const { left, right, path } = pair;
+const both = [left, right];
+const name = (m: LlmModel) => shortName(m.name);
+const [leftName, rightName] = both.map(name);
+const tokens = (n: number) => n.toLocaleString('en-US');
+
+// The page is built once, so a price that is about to change is shown with its dates.
+const changing = both.find((m) => m.scheduled_price);
+const changeDate = changing?.scheduled_price?.effective_date;
+const lastDay = changeDate && lastDayBefore(changeDate);
+const later = changeDate ? (both.map((m) => applyScheduledPrices({ models: [m] } as Dataset, changeDate).models[0]) as [LlmModel, LlmModel]) : undefined;
+
+const monthly = (m: LlmModel, w: (typeof WORKLOADS)[number]) => round2(llmCost(m, { ai_requests_per_day: w.requestsPerDay, avg_input_tokens: w.inputTokens, avg_output_tokens: w.outputTokens, cache_hit_pct: w.cachePct }).cost);
+const compare = (l: LlmModel, r: LlmModel) => WORKLOADS.map((w) => {
+  const costs = { left: monthly(l, w), right: monthly(r, w) };
+  return { w, ...costs, diff: round2(costs.left - costs.right) };
+});
+const cheaper = (diff: number) => (diff === 0 ? { who: 'Same price' } : { who: diff > 0 ? rightName : leftName, by: `by ${usd(Math.abs(diff))}` });
+const rows = compare(left, right);
+const laterRows = later && compare(...later);
+
+const rates = (m: LlmModel) => `${rate(m.input_per_1m_usd)} in, ${rate(m.cached_input_per_1m_usd)} cached and ${rate(m.output_per_1m_usd)} out`;
+const ratio = (l: LlmModel, r: LlmModel) => {
+  const [chat] = compare(l, r);
+  const usage = l === left ? ` at ${describeUsage(chat.w)}` : '';
+  const [low, high] = [Math.min(chat.left, chat.right), Math.max(chat.left, chat.right)];
+  return `${usd(low)} against ${usd(high)}/mo for ${l === left ? 'a' : 'the same'} ${chat.w.label.toLowerCase()}${usage}`;
+};
+function verdict(l: LlmModel, r: LlmModel): string {
+  const result = compareStandardRates(l, r);
+  if (result === 'same') return `${leftName} and ${rightName} have the same standard rates: ${rates(l)} per 1M tokens.`;
+  if (result === 'depends') return `Neither is always cheaper: it depends on your mix of input, cached and output tokens. ${leftName} costs ${rates(l)} per 1M tokens, ${rightName} ${rates(r)}.`;
+  const winner = result.cheaper === 'left' ? leftName : rightName;
+  if (result.when === 'cached') {
+    return `${leftName} and ${rightName} both cost ${rate(l.input_per_1m_usd)} in and ${rate(l.output_per_1m_usd)} out per 1M tokens. ${winner} is cheaper once you cache prompts: cached input costs ${rate(l.cached_input_per_1m_usd)} on ${leftName} and ${rate(r.cached_input_per_1m_usd)} on ${rightName}.`;
+  }
+  if (result.when === 'sometimes') return `${winner} costs the same or less at every mix of tokens: ${ratio(l, r)}.`;
+  return `${winner} is cheaper at every mix of input and output tokens, with up to 90% of input cached: ${ratio(l, r)}.`;
+}
+const longSentence = both
+  .filter((m) => m.long_context_threshold_tokens)
+  .map((m) => `Above ${tokens(m.long_context_threshold_tokens!)} input tokens, ${name(m)} bills the whole request at ${rate(m.long_context_input_per_1m_usd ?? m.input_per_1m_usd)} in and ${rate(m.long_context_output_per_1m_usd ?? m.output_per_1m_usd)} out.`)
+  .join(' ');
+const peak = peakRateNote(both);
+const answer = [
+  later ? `Through ${lastDay}: ${verdict(left, right)} From ${changeDate}: ${verdict(...later)}` : verdict(left, right),
+  peak,
+].filter(Boolean).join(' ');
+
+const lengths = promptLengths(left, right);
+const hasStep = both.some((m) => m.long_context_threshold_tokens);
+const lengthRows = (l: LlmModel, r: LlmModel) => lengths.map((input) => {
+  const cost = (m: LlmModel) => llmCost(m, { ai_requests_per_day: 1000 / 30, avg_input_tokens: input, avg_output_tokens: 1000, cache_hit_pct: 0 }).cost;
+  return { input, left: cost(l), right: cost(r) };
+});
+
+const writers = both.filter((m) => m.cache_write_per_1m_usd !== null);
+const agent = WORKLOADS.find((w) => w.id === 'agent')!;
+const writeSentence = (m: LlmModel) => `${name(m)} bills input it writes to the cache at ${rate(m.cache_write_per_1m_usd!)} per 1M tokens instead of ${rate(m.input_per_1m_usd)} (default ${m.cache_write_ttl_minutes}-minute cache). For the ${agent.label.toLowerCase()} workload that adds at most ${usd(cacheWriteCeiling(m, agent))}/mo.`;
+
+const latest = latestOf(left.last_verified, right.last_verified);
+const checked = left.last_verified === right.last_verified
+  ? `Prices last checked on ${latest}.`
+  : `${leftName} prices last checked on ${left.last_verified}, ${rightName} on ${right.last_verified}.`;
+
+const faqs = [
+  { q: `Which API is cheaper, ${leftName} or ${rightName}?`, a: answer },
+  {
+    q: `Do ${leftName} and ${rightName} charge more for long prompts?`,
+    a: longSentence
+      ? `${longSentence}${both.filter((m) => !m.long_context_threshold_tokens).map((m) => ` We have not recorded a separate long-context rate for ${name(m)}.`).join('')}`
+      : `We have not recorded a separate long-context rate for either model.`,
+  },
+  {
+    q: `Does prompt caching change which one is cheaper?`,
+    a: `Cached input costs ${rate(left.cached_input_per_1m_usd)} per 1M tokens on ${leftName} and ${rate(right.cached_input_per_1m_usd)} on ${rightName}${lastDay ? ` through ${lastDay}` : ''}. ${writers.map(writeSentence).join(' ')}`.trim(),
+  },
+];
+
+const title = pageTitle(`${pair.title}: API Pricing (${monthYear(latest)})`);
+const desc = `${pair.title} API cost for 4 workloads, with caching${hasStep ? ', long-context' : ''}${changeDate ? ` and the ${changeDate} price change` : ' and output rates'}. Prices checked on the vendors' own pages.`;
+const jsonLd = [
+  buildTechArticleSchema({ title, description: desc, path, dateModified: latest, citationUrl: left.official_url }),
+  buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'LLM prices', path: '/llm/' }, { name: pair.title, path }]),
+  buildFaqSchema(faqs),
+];
+const calc = (w: (typeof WORKLOADS)[number]) => `/llm/?req=${w.requestsPerDay}&in=${w.inputTokens}&out=${w.outputTokens}&cache=${w.cachePct}`;
+const related = llmPairs((rawBundle as Dataset).models).filter((p) => p.slug !== pair.slug && [p.left.id, p.right.id].some((id) => id === left.id || id === right.id));
+const RATE_ROWS: { label: string; note?: string; value: (m: LlmModel) => number | null }[] = [
+  { label: 'Input', value: (m) => m.input_per_1m_usd },
+  { label: 'Cached input', value: (m) => m.cached_input_per_1m_usd },
+  { label: 'Cache write', note: 'input stored for reuse', value: (m) => m.cache_write_per_1m_usd },
+  { label: 'Output', value: (m) => m.output_per_1m_usd },
+];
+---
+<BaseLayout title={title} description={desc} active="llm" canonicalPath={path} ogType="article" jsonLd={jsonLd}>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/llm/">LLM prices</a> / {pair.title}</nav>
+  <h1>{pair.title}: API pricing</h1>
+  <p class="subtitle">{checked} Price only: a cheaper model may need more retries or give weaker answers.</p>
+
+  <div class="answer-box">{answer} {longSentence}</div>
+
+  <div class="action-row">
+    <a class="btn btn-primary" href={calc(WORKLOADS[0])}>Calculate with my volume</a>
+    {both.map((m) => <a class="btn" href={`/llm/${modelSlug(m)}/`}>{name(m)} rates</a>)}
+  </div>
+
+  <div class="panel">
+    <h2>Monthly cost for four workloads</h2>
+    <div class="table-scroll">
+      <table class="ledger versus">
+        <thead><tr><th>Workload</th><th class="num">{leftName}</th><th class="num">{rightName}</th><th class="num">Cheaper</th></tr></thead>
+        <tbody>
+          {rows.map((r, i) => (
+            <>
+              <tr>
+                <td><a href={calc(r.w)}><strong>{r.w.label}</strong></a><div class="field-note">{describeUsage(r.w)}{lastDay && `, through ${lastDay}`}</div></td>
+                <td class="num">{usd(r.left)}</td>
+                <td class="num">{usd(r.right)}</td>
+                <CheaperCell {...cheaper(r.diff)} />
+              </tr>
+              {laterRows && (
+                <tr>
+                  <td><div class="field-note">{r.w.label} from {changeDate}</div></td>
+                  <td class="num">{usd(laterRows[i].left)}</td>
+                  <td class="num">{usd(laterRows[i].right)}</td>
+                  <CheaperCell {...cheaper(laterRows[i].diff)} />
+                </tr>
+              )}
+            </>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="field-note" style="margin:10px 0 0;">Workload volumes are our examples.{writers.length > 0 && ' Totals leave out the extra charge for cache writes, explained below.'} {peak}</p>
+  </div>
+
+  <div class="panel">
+    <h2>Rates per 1M tokens</h2>
+    <div class="table-scroll">
+      <table class="ledger versus">
+        <thead><tr><th>Rate</th><th class="num">{leftName}</th><th class="num">{rightName}</th></tr></thead>
+        <tbody>
+          {RATE_ROWS.map((row) => (
+            <tr>
+              <td><strong>{row.label}</strong>{row.note && <div class="field-note">{row.note}</div>}</td>
+              {both.map((m) => { const v = row.value(m); return <td class="num">{v === null ? 'None listed' : rate(v)}</td>; })}
+            </tr>
+          ))}
+          {hasStep && (
+            <tr>
+              <td><strong>Long prompts</strong><div class="field-note">input / output</div></td>
+              {both.map((m) => (
+                <td class="num">{m.long_context_threshold_tokens ? <>{rate(m.long_context_input_per_1m_usd ?? m.input_per_1m_usd)} / {rate(m.long_context_output_per_1m_usd ?? m.output_per_1m_usd)}<div class="field-note">above {tokens(m.long_context_threshold_tokens)} tokens</div></> : 'None listed'}</td>
+              ))}
+            </tr>
+          )}
+          {changing?.scheduled_price && (
+            <tr>
+              <td><strong>From {changeDate}</strong><div class="field-note">input / cached / output</div></td>
+              {both.map((m) => (
+                <td class="num">{m.scheduled_price ? `${rate(m.scheduled_price.input_per_1m_usd)} / ${rate(m.scheduled_price.cached_input_per_1m_usd)} / ${rate(m.scheduled_price.output_per_1m_usd)}` : 'No change'}</td>
+              ))}
+            </tr>
+          )}
+        </tbody>
+      </table>
+    </div>
+    {writers.map((m) => <p class="field-note" style="margin:10px 0 0;">{writeSentence(m)}</p>)}
+  </div>
+
+  {hasStep && (
+    <div class="panel">
+      <h2>How prompt length changes the price</h2>
+      <p class="field-note panel-note">Cost of 1,000 requests with 1,000 output tokens each and no caching{lastDay && `, at the prices in effect through ${lastDay}`}.</p>
+      <div class="table-scroll">
+        <table class="ledger versus">
+          <thead><tr><th>Input tokens per request</th><th class="num">{leftName}</th><th class="num">{rightName}</th><th class="num">Cheaper</th></tr></thead>
+          <tbody>
+            {lengthRows(left, right).map((r) => (
+              <tr>
+                <td class="mono">{tokens(r.input)}</td>
+                <td class="num">{usd(r.left)}</td>
+                <td class="num">{usd(r.right)}</td>
+                <CheaperCell {...cheaper(round2(round2(r.left) - round2(r.right)))} />
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  )}
+
+  <div class="panel">
+    <h2>Questions about {pair.title}</h2>
+    <div class="faq-list">
+      {faqs.map((f) => (<div class="faq-item"><h3>{f.q}</h3><p>{f.a}</p></div>))}
+    </div>
+  </div>
+
+  {related.length > 0 && (
+    <div class="panel">
+      <h2>Related comparisons</h2>
+      <div class="link-grid">
+        {related.map((p) => <a class="link-card" href={p.path}><strong>{p.title}</strong></a>)}
+      </div>
+    </div>
+  )}
+</BaseLayout>

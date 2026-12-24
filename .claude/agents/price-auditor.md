@@ -11,9 +11,10 @@ the current terms at the vendor. The vendor's own pricing page, documentation or
 cannot be opened, search with the vendor's domain as the only allowed domain and say that the record was checked
 through search results only. Blogs and comparison sites can raise a doubt but never settle one.
 
-Look at every field that changes a bill or a decision: base price, seat price, included amounts, overage rates,
-hard caps, commercial-use terms, SOC2 availability, program status and eligibility. Watch for announced changes
-with a future date.
+Look at every field that changes a bill or a decision: base price, seat price, how many people each plan allows,
+included amounts, overage rates, hard caps, commercial-use terms, SOC2 availability, whether the plan can be ordered
+today, program status and eligibility. Read the vendor's whole plan comparison table: most errors found so far were
+in the seat and SOC2 rows, not in the list price. Watch for announced changes with a future date.
 
 For each record report one of:
 - `CONFIRMED`: every field you could check matches. List any field you could not check.

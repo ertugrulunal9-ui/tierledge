@@ -15,7 +15,7 @@ Built with a hybrid **Rust (`engine` + `watcher`) + Astro (strict TypeScript + V
 - `crates/watcher/` — Polite HTML digest watcher (persisted via GitHub Actions cache), RSS/Atom policy keyword scanner, dynamic UTC freshness checker.
 - `web/` — Static Astro site with Vanilla CSS editorial datasheet styling, LLM price calculator and model pages (`/llm/`), free-tier table (`/free-tiers/`), generated datasheets (`/services/[id]/`, `/credits/[id]/`, `/compare/[slug]/`, `/alternatives/[id]/`), Schema.org JSON-LD, 1200×630 `og-card.png`, Netlify Forms alerts, and machine-readable endpoints (`/sitemap.xml`, `/changelog.xml`, `/llms.txt`, `/llms-full.txt`, `/data/tierledge-dataset.json`).
 - `scripts/check-parity.mjs` — Asserts penny-for-penny parity between the Rust engine and browser TypeScript mirror.
-- `scripts/check-site.mjs` — Release gate for the built site: dead links, titles, canonicals, JSON-LD, sitemap coverage.
+- `scripts/check-site.mjs` — Release gate for the built site: dead links, titles, canonicals, JSON-LD, sitemap coverage, prices quoted in text.
 - `scripts/indexnow.mjs` — Tells IndexNow search engines about changed pages after a release (free, no account).
 - `factory/` — Charter, work queue and log of the autonomous factory that maintains the site; its agents are in `.claude/`.
 - `netlify.toml` — Zero-cost Netlify static deployment & security headers config.

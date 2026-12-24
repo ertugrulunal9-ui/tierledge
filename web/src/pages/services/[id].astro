@@ -115,7 +115,7 @@ const issueUrl = reportIssueUrl(`Outdated price: ${svc.id}`, `Source: ${svc.offi
               <td class="num mono">{seatPolicy(t)}</td>
               <td><span class={t.commercial_allowed ? 'badge badge-ok' : 'badge badge-cliff'}>{t.commercial_allowed ? 'Yes' : 'No'}</span></td>
               <td><span class={t.soc2_included ? 'badge badge-ok' : 'badge badge-neutral'}>{t.soc2_included ? 'Yes' : 'No'}</span></td>
-              <td style="font-size:12px;">{t.caveat}</td>
+              <td style="font-size:12px;min-width:240px;">{t.caveat}</td>
             </tr>
           ))}
         </tbody>

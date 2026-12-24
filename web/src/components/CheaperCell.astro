@@ -1,0 +1,5 @@
+---
+interface Props { who: string; by?: string; }
+const { who, by } = Astro.props;
+---
+<td class="num"><span style="font-family:var(--font-sans);">{who}</span>{by && <div class="field-note mono">{by}</div>}</td>
