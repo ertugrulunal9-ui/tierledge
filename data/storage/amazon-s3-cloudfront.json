@@ -5,7 +5,8 @@
   "service_id": null,
   "official_url": "https://aws.amazon.com/cloudfront/pricing/",
   "last_verified": "2026-12-24",
-  "note": "The same S3 storage behind Amazon's own CDN. S3 does not charge for traffic to CloudFront. Pay as you go, 1 TB and 10M requests a month are free, then the first 10 TB cost $0.085/GB in North America and 1M HTTPS requests cost $1. Flat plans cost $0, $15, $200 or $1,000 a month with no overage charge. They include some S3 storage and allow 100 GB (free plan) or 50 TB of traffic.",
+  "advises_cdn": false,
+  "note": "The same S3 storage behind Amazon's own CDN. S3 does not charge for traffic to CloudFront. Pay as you go, 1 TB and 10M requests a month are free. Traffic up to 10 TB then costs $0.085/GB in North America, and 1M HTTPS requests cost $1. Flat plans cost $0, $15, $200 or $1,000 a month with no overage charge. They include some S3 storage and allow 100 GB (free plan) or 50 TB of traffic.",
   "plans": [
     {
       "name": "Pay as you go",
@@ -36,27 +37,27 @@
       "included_egress_x_stored": 0,
       "egress_steps": [
         {
-          "up_to_gb": 10240,
+          "up_to_gb": 9216,
           "usd_per_gb": 0.085
         },
         {
-          "up_to_gb": 51200,
+          "up_to_gb": 50176,
           "usd_per_gb": 0.08
         },
         {
-          "up_to_gb": 153600,
+          "up_to_gb": 152576,
           "usd_per_gb": 0.06
         },
         {
-          "up_to_gb": 512000,
+          "up_to_gb": 510976,
           "usd_per_gb": 0.04
         },
         {
-          "up_to_gb": 1048576,
+          "up_to_gb": 1047552,
           "usd_per_gb": 0.03
         },
         {
-          "up_to_gb": 5242880,
+          "up_to_gb": 5241856,
           "usd_per_gb": 0.025
         },
         {

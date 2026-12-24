@@ -954,11 +954,11 @@ fn storage_prices_match_the_vendors_own_examples() {
     supabase.plans[1].cached_pct = 100;
     assert_eq!(on(&supabase, 100, 800, 0, 0).formula, "$25.00 plan + traffic $16.50");
 
-    // Wasabi: 100 TB of 1,024 GB cost $818. More downloads than stored data break its policy.
-    assert_eq!(usd("wasabi", 102_400, 19_900, 0, 0).round(), 818.0);
+    // Wasabi: $7.99 per TB of 1,024 GB, so 100 TB cost $799. More downloads than stored data break its policy.
+    assert_eq!([usd("wasabi", 1_024, 0, 0, 0), usd("wasabi", 102_400, 19_900, 0, 0).round()], [7.99, 799.0]);
     assert_eq!(estimate_storage(&get("wasabi"), StorageUse { stored_gb: 100, egress_gb: 101, writes: 0, reads: 0 }), None);
-    // bunny.net's CDN calculator: 200 GB in Europe and North America cost $2; its bills start at $1.
-    assert_eq!([usd("bunny-storage", 0, 200, 0, 0), usd("bunny-storage", 20, 10, 0, 0)], [2.0, 1.0]);
+    // bunny.net's CDN calculator: 250 GB cost $1.25 on the Volume tier. Its bills start at $1.
+    assert_eq!([usd("bunny-storage", 0, 250, 0, 0), usd("bunny-storage", 20, 10, 0, 0)], [1.25, 1.0]);
     // Backblaze: 1 TB stored gives 3 TB of free downloads, then $0.01/GB.
     assert_eq!([usd("backblaze-b2", 1_010, 3_030, 5, 5), usd("backblaze-b2", 1_010, 3_130, 5, 5)], [6.95, 7.95]);
     // Hetzner: 2 TB for a month of 730 hours is $7.99 + 730 x $0.0123.
@@ -996,6 +996,11 @@ fn storage_steps_and_limits() {
     let s3_cdn = |stored, egress, reads| on("amazon-s3-cloudfront", stored, egress, reads);
     assert_eq!(s3_cdn(100, 1_024, 10_000_000).formula, "storage $2.30 + requests $1.20");
     assert_eq!(s3_cdn(0, 1_124, 0).monthly_usd, 8.50);
+    // The free TB is part of the first 10 TB: 9 TB at $0.085, 40 TB at $0.080, then $0.060. S3 storage and reads are nothing here.
+    let mut metered = d.storage.iter().find(|s| s.id == "amazon-s3-cloudfront").unwrap().clone();
+    metered.plans.truncate(1);
+    let egress = |egress_gb| estimate_storage(&metered, StorageUse { stored_gb: 0, egress_gb, writes: 0, reads: 0 }).unwrap().monthly_usd;
+    assert_eq!([egress(10_240), egress(10_340), egress(51_300)], [783.36, 791.36, round2(783.36 + 3_276.80 + 6.0)]);
     // Its flat plans take over once traffic costs more, and stop at their allowances.
     assert_eq!((s3_cdn(100, 5_000, 1_000_000).plan, s3_cdn(100, 5_000, 1_000_000).monthly_usd), ("CloudFront Pro".into(), 15.0 + 1.15 + 0.12));
     assert_eq!([s3_cdn(1_000, 10_000, 20_000_000).plan, s3_cdn(1_000, 10_000, 200_000_000).plan], ["CloudFront Business", "Pay as you go"]);

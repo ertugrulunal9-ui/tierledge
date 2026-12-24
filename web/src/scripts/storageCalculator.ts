@@ -11,7 +11,7 @@ function render(): void {
   const rows = rankStorage(ds, state);
   document.getElementById('storage-usage')!.textContent = `${describeStorage(state)}.`;
   document.getElementById('storage-body')!.innerHTML = rows.map((r) => `<tr>
-    <td><strong>${esc(r.svc.name)}</strong><div class="field-note">${esc(storageDetail(r))}</div></td>
+    <td><strong>${esc(r.svc.name)}</strong><div class="field-note">${esc(storageDetail(r, state))}</div></td>
     <td class="num${r.est ? '' : ' words'}">${r.est ? `<strong>${usd(r.est.monthly_usd)}</strong>` : 'Not a fit'}</td>
   </tr>`).join('');
   const fitting = rows.filter((r) => r.est);

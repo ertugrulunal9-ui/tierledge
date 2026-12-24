@@ -5,7 +5,8 @@
   "service_id": "hetzner",
   "official_url": "https://www.hetzner.com/storage/object-storage/",
   "last_verified": "2026-12-24",
-  "note": "Stored in Germany or Finland only. The $7.99/mo base price includes 1 TB of storage and 1 TB of traffic. More storage is billed at $0.0123 per TB and hour, about $8.98 per TB a month, and more traffic at $1.20 per TB. Requests are free. Files under 64 kB are billed as 64 kB. Prices exclude VAT.",
+  "advises_cdn": true,
+  "note": "Stored in Germany or Finland only. The $7.99/mo base price includes 1 TB of storage and 1 TB of traffic. More storage is billed at $0.0123 per TB and hour, about $8.98 per TB a month, and more traffic at $1.20 per TB. Requests are free. Hetzner says the service is not designed to serve files directly to thousands of visitors and recommends a CDN in front of it. Files under 64 kB are billed as 64 kB. Prices exclude VAT.",
   "plans": [
     {
       "name": "Base price",

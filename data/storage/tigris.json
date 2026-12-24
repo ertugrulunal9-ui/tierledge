@@ -5,6 +5,7 @@
   "service_id": null,
   "official_url": "https://www.tigrisdata.com/pricing/",
   "last_verified": "2026-12-24",
+  "advises_cdn": false,
   "note": "Standard storage, spread over regions by default at the same price. Traffic out is free. Each month 5 GB, 10,000 uploads and 100,000 downloads are free.",
   "plans": [
     {

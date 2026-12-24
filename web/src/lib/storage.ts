@@ -31,6 +31,13 @@ export function describeStorage(u: StorageUse): string {
 }
 
 /** What a row says under the name of the service. */
-export function storageDetail({ est }: StorageRow): string {
-  return est ? `${est.plan}: ${est.formula}` : 'Its policy expects you to download no more than you store';
+export function storageDetail({ svc, est }: StorageRow, usage: StorageUse): string {
+  if (!est) return 'Its policy expects you to download no more than you store';
+  const advice = needsCdn(svc, usage) ? `. ${svc.vendor} asks for a CDN in front if many people download` : '';
+  return `${est.plan}: ${est.formula}${advice}`;
+}
+
+/** Whether these files go to visitors although the vendor does not want to serve large audiences itself. */
+export function needsCdn(svc: StorageService, usage: StorageUse): boolean {
+  return svc.advises_cdn && usage.egress_gb > 0;
 }

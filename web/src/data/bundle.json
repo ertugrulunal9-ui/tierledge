@@ -4817,6 +4817,7 @@
       "service_id": null,
       "official_url": "https://aws.amazon.com/s3/pricing/",
       "last_verified": "2026-12-24",
+      "advises_cdn": false,
       "note": "S3 Standard in US East (N. Virginia), with files served straight from the bucket. The first 100 GB of traffic out of AWS each month is free, shared by all your AWS services. Traffic to CloudFront and to other AWS services in the same region is free. The colder storage classes cost less to store and more to read.",
       "plans": [
         {
@@ -4883,7 +4884,8 @@
       "service_id": null,
       "official_url": "https://aws.amazon.com/cloudfront/pricing/",
       "last_verified": "2026-12-24",
-      "note": "The same S3 storage behind Amazon's own CDN. S3 does not charge for traffic to CloudFront. Pay as you go, 1 TB and 10M requests a month are free, then the first 10 TB cost $0.085/GB in North America and 1M HTTPS requests cost $1. Flat plans cost $0, $15, $200 or $1,000 a month with no overage charge. They include some S3 storage and allow 100 GB (free plan) or 50 TB of traffic.",
+      "advises_cdn": false,
+      "note": "The same S3 storage behind Amazon's own CDN. S3 does not charge for traffic to CloudFront. Pay as you go, 1 TB and 10M requests a month are free. Traffic up to 10 TB then costs $0.085/GB in North America, and 1M HTTPS requests cost $1. Flat plans cost $0, $15, $200 or $1,000 a month with no overage charge. They include some S3 storage and allow 100 GB (free plan) or 50 TB of traffic.",
       "plans": [
         {
           "name": "Pay as you go",
@@ -4914,27 +4916,27 @@
           "included_egress_x_stored": 0,
           "egress_steps": [
             {
-              "up_to_gb": 10240,
+              "up_to_gb": 9216,
               "usd_per_gb": 0.085
             },
             {
-              "up_to_gb": 51200,
+              "up_to_gb": 50176,
               "usd_per_gb": 0.08
             },
             {
-              "up_to_gb": 153600,
+              "up_to_gb": 152576,
               "usd_per_gb": 0.06
             },
             {
-              "up_to_gb": 512000,
+              "up_to_gb": 510976,
               "usd_per_gb": 0.04
             },
             {
-              "up_to_gb": 1048576,
+              "up_to_gb": 1047552,
               "usd_per_gb": 0.03
             },
             {
-              "up_to_gb": 5242880,
+              "up_to_gb": 5241856,
               "usd_per_gb": 0.025
             },
             {
@@ -5113,6 +5115,7 @@
       "service_id": null,
       "official_url": "https://www.backblaze.com/cloud-storage/pricing",
       "last_verified": "2026-12-24",
+      "advises_cdn": false,
       "note": "The first 10 GB are free, then $6.95 per TB for 30 days. Each month you can download three times what you store for free, then it costs $0.01/GB. Uploads and downloads have no request fee. Traffic to many CDN partners is free without that limit.",
       "plans": [
         {
@@ -5159,10 +5162,11 @@
       "service_id": null,
       "official_url": "https://bunny.net/pricing/storage/",
       "last_verified": "2026-12-24",
-      "note": "Standard tier in one storage region. Files are served through its CDN at $0.01/GB in Europe and North America, and more elsewhere. The Volume network, with fewer locations, costs $0.005/GB. There is no request fee. For more than 50 TB stored or 100 TB of traffic it asks you to contact sales.",
+      "advises_cdn": false,
+      "note": "HDD storage in one region. Files are served through its CDN. We use the Volume network, which has 10 locations and one price worldwide. The Standard network has more locations and costs $0.01/GB in Europe and North America, and more elsewhere. There is no request fee. For more than 50 TB stored it asks you to contact sales.",
       "plans": [
         {
-          "name": "Standard",
+          "name": "Volume network",
           "base_usd": 0.0,
           "usage_credit_usd": 0.0,
           "stops_at_included": false,
@@ -5182,8 +5186,12 @@
           "included_egress_x_stored": 0,
           "egress_steps": [
             {
+              "up_to_gb": 500000,
+              "usd_per_gb": 0.005
+            },
+            {
               "up_to_gb": 0,
-              "usd_per_gb": 0.01
+              "usd_per_gb": 0.004
             }
           ],
           "included_cached_gb": 0,
@@ -5205,6 +5213,7 @@
       "service_id": "cloudflare",
       "official_url": "https://developers.cloudflare.com/r2/pricing/",
       "last_verified": "2026-12-24",
+      "advises_cdn": false,
       "note": "Standard storage. Traffic out is free. Each month 10 GB, 1M uploads and 10M downloads are free, then usage is rounded up to the next GB and the next million requests. Storage costs $0.0185/GB on subscriptions started from January 1, 2027. Older ones pay $0.015/GB until March 15, 2027. To serve files in production you need a domain on Cloudflare.",
       "plans": [
         {
@@ -5246,6 +5255,7 @@
       "service_id": "digitalocean",
       "official_url": "https://www.digitalocean.com/pricing/spaces-object-storage",
       "last_verified": "2026-12-24",
+      "advises_cdn": false,
       "note": "The $5/mo fee includes 250 GiB of storage, 1 TiB of traffic, a CDN and up to 100 buckets. The price page lists no fee for requests. If you switch the CDN on, traffic from the bucket to the CDN counts as well.",
       "plans": [
         {
@@ -5292,6 +5302,7 @@
       "service_id": null,
       "official_url": "https://cloud.google.com/storage/pricing",
       "last_verified": "2026-12-24",
+      "advises_cdn": false,
       "note": "Standard storage in us-east1 (South Carolina). Each month 5 GB, 5,000 uploads and 50,000 downloads are free in three US regions, and so are 100 GB of traffic to each destination except Australia and China. Traffic to those two costs more than the price used here.",
       "plans": [
         {
@@ -5346,7 +5357,8 @@
       "service_id": "hetzner",
       "official_url": "https://www.hetzner.com/storage/object-storage/",
       "last_verified": "2026-12-24",
-      "note": "Stored in Germany or Finland only. The $7.99/mo base price includes 1 TB of storage and 1 TB of traffic. More storage is billed at $0.0123 per TB and hour, about $8.98 per TB a month, and more traffic at $1.20 per TB. Requests are free. Files under 64 kB are billed as 64 kB. Prices exclude VAT.",
+      "advises_cdn": true,
+      "note": "Stored in Germany or Finland only. The $7.99/mo base price includes 1 TB of storage and 1 TB of traffic. More storage is billed at $0.0123 per TB and hour, about $8.98 per TB a month, and more traffic at $1.20 per TB. Requests are free. Hetzner says the service is not designed to serve files directly to thousands of visitors and recommends a CDN in front of it. Files under 64 kB are billed as 64 kB. Prices exclude VAT.",
       "plans": [
         {
           "name": "Base price",
@@ -5392,6 +5404,7 @@
       "service_id": "supabase",
       "official_url": "https://supabase.com/docs/guides/platform/manage-your-usage/storage-size",
       "last_verified": "2026-12-24",
+      "advises_cdn": false,
       "note": "Part of a Supabase project, so the $25/mo also pays for a database and auth. Files served from its CDN cost $0.03/GB after 250 GB, all other traffic $0.09/GB after another 250 GB that your database shares. A spend cap is on by default and stops usage at the included amounts until you turn it off. The price page lists no fee for requests. Free projects take files up to 50 MB and pause after 7 days without activity.",
       "plans": [
         {
@@ -5463,6 +5476,7 @@
       "service_id": null,
       "official_url": "https://www.tigrisdata.com/pricing/",
       "last_verified": "2026-12-24",
+      "advises_cdn": false,
       "note": "Standard storage, spread over regions by default at the same price. Traffic out is free. Each month 5 GB, 10,000 uploads and 100,000 downloads are free.",
       "plans": [
         {
@@ -5504,6 +5518,7 @@
       "service_id": "vercel",
       "official_url": "https://vercel.com/docs/vercel-blob/usage-and-pricing",
       "last_verified": "2026-12-24",
+      "advises_cdn": false,
       "note": "Washington, D.C. rates, on Pro with one seat at $20/mo, whose $20 credit pays for usage first. We use on-demand CDN prices: Vercel's flat CDN tiers are not for file hosting, or for media and files that make up most of your traffic. If your files are a small part of a normal website, those tiers cover the traffic and you pay less. Files over 512 MB are never cached. The free Hobby plan holds 1 GB and is for non-commercial use.",
       "plans": [
         {
@@ -5550,7 +5565,8 @@
       "service_id": null,
       "official_url": "https://wasabi.com/pricing",
       "last_verified": "2026-12-24",
-      "note": "You pay for at least 1 TB. Traffic and requests are free, but its policy expects you to download no more each month than you store, and it can limit accounts that regularly do. Files deleted within 90 days are billed for the full 90 days.",
+      "advises_cdn": false,
+      "note": "You pay for at least 1 TB, which it counts as 1,024 GB. Traffic and requests are free, but its policy expects you to download no more each month than you store, and it can limit or suspend accounts that regularly do. Files deleted within 90 days are billed for the full 90 days.",
       "plans": [
         {
           "name": "Pay as you go",
@@ -5561,11 +5577,11 @@
           "max_reads": 0,
           "max_egress_x_stored": 1,
           "minimum_usd": 0.0,
-          "included_stored_gb": 1000,
+          "included_stored_gb": 1024,
           "stored_steps": [
             {
               "up_to_gb": 0,
-              "usd_per_gb": 0.00799
+              "usd_per_gb": 0.0078
             }
           ],
           "cached_pct": 0,

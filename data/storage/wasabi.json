@@ -5,7 +5,8 @@
   "service_id": null,
   "official_url": "https://wasabi.com/pricing",
   "last_verified": "2026-12-24",
-  "note": "You pay for at least 1 TB. Traffic and requests are free, but its policy expects you to download no more each month than you store, and it can limit accounts that regularly do. Files deleted within 90 days are billed for the full 90 days.",
+  "advises_cdn": false,
+  "note": "You pay for at least 1 TB, which it counts as 1,024 GB. Traffic and requests are free, but its policy expects you to download no more each month than you store, and it can limit or suspend accounts that regularly do. Files deleted within 90 days are billed for the full 90 days.",
   "plans": [
     {
       "name": "Pay as you go",
@@ -16,11 +17,11 @@
       "max_egress_gb": 0,
       "max_reads": 0,
       "max_egress_x_stored": 1,
-      "included_stored_gb": 1000,
+      "included_stored_gb": 1024,
       "stored_steps": [
         {
           "up_to_gb": 0,
-          "usd_per_gb": 0.00799
+          "usd_per_gb": 0.0078
         }
       ],
       "cached_pct": 0,

@@ -309,6 +309,8 @@ pub struct StorageService {
     pub service_id: Option<String>,
     pub official_url: String,
     pub last_verified: String,
+    /// The vendor asks for a CDN of another company in front of files that many people download.
+    pub advises_cdn: bool,
     pub note: String,
     pub plans: Vec<StoragePlan>,
 }

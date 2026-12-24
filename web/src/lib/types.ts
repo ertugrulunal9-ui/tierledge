@@ -202,6 +202,8 @@ export interface StorageService {
   service_id: string | null;
   official_url: string;
   last_verified: string;
+  /** The vendor asks for a CDN of another company in front of files that many people download. */
+  advises_cdn: boolean;
   note: string;
   plans: StoragePlan[];
 }

@@ -5,6 +5,7 @@
   "service_id": null,
   "official_url": "https://cloud.google.com/storage/pricing",
   "last_verified": "2026-12-24",
+  "advises_cdn": false,
   "note": "Standard storage in us-east1 (South Carolina). Each month 5 GB, 5,000 uploads and 50,000 downloads are free in three US regions, and so are 100 GB of traffic to each destination except Australia and China. Traffic to those two costs more than the price used here.",
   "plans": [
     {

@@ -5,6 +5,7 @@
   "service_id": "digitalocean",
   "official_url": "https://www.digitalocean.com/pricing/spaces-object-storage",
   "last_verified": "2026-12-24",
+  "advises_cdn": false,
   "note": "The $5/mo fee includes 250 GiB of storage, 1 TiB of traffic, a CDN and up to 100 buckets. The price page lists no fee for requests. If you switch the CDN on, traffic from the bucket to the CDN counts as well.",
   "plans": [
     {

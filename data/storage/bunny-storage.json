@@ -5,10 +5,11 @@
   "service_id": null,
   "official_url": "https://bunny.net/pricing/storage/",
   "last_verified": "2026-12-24",
-  "note": "Standard tier in one storage region. Files are served through its CDN at $0.01/GB in Europe and North America, and more elsewhere. The Volume network, with fewer locations, costs $0.005/GB. There is no request fee. For more than 50 TB stored or 100 TB of traffic it asks you to contact sales.",
+  "advises_cdn": false,
+  "note": "HDD storage in one region. Files are served through its CDN. We use the Volume network, which has 10 locations and one price worldwide. The Standard network has more locations and costs $0.01/GB in Europe and North America, and more elsewhere. There is no request fee. For more than 50 TB stored it asks you to contact sales.",
   "plans": [
     {
-      "name": "Standard",
+      "name": "Volume network",
       "base_usd": 0,
       "usage_credit_usd": 0,
       "minimum_usd": 1,
@@ -28,8 +29,12 @@
       "included_egress_x_stored": 0,
       "egress_steps": [
         {
+          "up_to_gb": 500000,
+          "usd_per_gb": 0.005
+        },
+        {
           "up_to_gb": 0,
-          "usd_per_gb": 0.01
+          "usd_per_gb": 0.004
         }
       ],
       "included_cached_gb": 0,

@@ -5,6 +5,7 @@
   "service_id": "vercel",
   "official_url": "https://vercel.com/docs/vercel-blob/usage-and-pricing",
   "last_verified": "2026-12-24",
+  "advises_cdn": false,
   "note": "Washington, D.C. rates, on Pro with one seat at $20/mo, whose $20 credit pays for usage first. We use on-demand CDN prices: Vercel's flat CDN tiers are not for file hosting, or for media and files that make up most of your traffic. If your files are a small part of a normal website, those tiers cover the traffic and you pay less. Files over 512 MB are never cached. The free Hobby plan holds 1 GB and is for non-commercial use.",
   "plans": [
     {

@@ -5,6 +5,7 @@
   "service_id": null,
   "official_url": "https://www.backblaze.com/cloud-storage/pricing",
   "last_verified": "2026-12-24",
+  "advises_cdn": false,
   "note": "The first 10 GB are free, then $6.95 per TB for 30 days. Each month you can download three times what you store for free, then it costs $0.01/GB. Uploads and downloads have no request fee. Traffic to many CDN partners is free without that limit.",
   "plans": [
     {

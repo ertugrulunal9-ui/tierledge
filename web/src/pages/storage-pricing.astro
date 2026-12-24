@@ -4,7 +4,7 @@ import rawBundle from '../data/bundle.json';
 import { checkedSpan, latestOf, listNames, monthYear, pageTitle, usd } from '../lib/display';
 import { estimateStorage } from '../lib/pricing';
 import { buildBreadcrumbSchema, buildFaqSchema } from '../lib/seo';
-import { describeStorage, gbLabel, rankStorage, storageDetail, STORAGE_LIMITS, STORAGE_START } from '../lib/storage';
+import { describeStorage, gbLabel, needsCdn, rankStorage, storageDetail, STORAGE_LIMITS, STORAGE_START } from '../lib/storage';
 import type { Dataset, StoragePlan, StorageService, StorageUse } from '../lib/types';
 
 const ds = rawBundle as Dataset;
@@ -28,7 +28,11 @@ const USES: { name: string; use: StorageUse }[] = [
   { name: 'Media site', use: { stored_gb: 1000, egress_gb: 10_000, writes: 200_000, reads: 20_000_000 } },
   { name: 'Backups', use: { stored_gb: 5000, egress_gb: 0, writes: 50_000, reads: 0 } },
 ];
-const byUse = USES.map((u) => ({ ...u, ranked: rankStorage(ds, u.use) }));
+const byUse = USES.map((u) => {
+  const ranked = rankStorage(ds, u.use);
+  return { ...u, ranked, lowest: ranked.find((r) => !needsCdn(r.svc, u.use))!.est!.monthly_usd };
+});
+const cdnAdvised = services.filter((s) => s.advises_cdn).map((s) => s.name);
 const [media, backups] = [USES[2].use, USES[3].use];
 /** Cents matter for the smallest bills only; whole dollars keep the table narrow on a phone. */
 const short = (n: number) => (n >= 10 || Number.isInteger(n) ? `$${Math.round(n).toLocaleString('en-US')}` : usd(n));
@@ -100,7 +104,7 @@ const faqs = [
   },
   {
     q: 'What is the cheapest place for backups?',
-    a: `For ${gbLabel(backups.stored_gb)} that nobody downloads: ${listNames(forBackups.map((r) => `${r.svc.name} at ${usd(r.est!.monthly_usd)}`))} a month. Check the rules before you choose: Wasabi bills a deleted file for at least 90 days, and Hetzner stores only in Europe.`,
+    a: `In standard storage, ${gbLabel(backups.stored_gb)} that nobody downloads costs ${listNames(forBackups.map((r) => `${usd(r.est!.monthly_usd)} on ${r.svc.name}`))} a month. Check the rules before you choose: Wasabi bills a deleted file for at least 90 days, and Hetzner stores only in Europe. Archive classes, such as those of S3, Google Cloud Storage and Tigris, cost less to store. They come with a minimum storage time, and often with a fee or a wait to read files back. We do not price them here.`,
   },
   {
     q: 'Is there free object storage?',
@@ -148,7 +152,7 @@ const inputs = [
         <tbody id="storage-body">
           {start.map((r) => (
             <tr>
-              <td><strong>{r.svc.name}</strong><div class="field-note">{storageDetail(r)}</div></td>
+              <td><strong>{r.svc.name}</strong><div class="field-note">{storageDetail(r, STORAGE_START)}</div></td>
               <td class:list={['num', { words: !r.est }]}>{r.est ? <strong>{usd(r.est.monthly_usd)}</strong> : 'Not a fit'}</td>
             </tr>
           ))}
@@ -161,7 +165,7 @@ const inputs = [
 
   <div class="panel">
     <h2>Four typical uses</h2>
-    <p class="field-note panel-note">Dollars a month, rounded from $10 up. Green marks the lowest price. A dash means the traffic is more than the service's policy allows.</p>
+    <p class="field-note panel-note">Dollars a month, rounded from $10 up. Green marks the lowest price. A dash means the traffic is more than the service's policy allows. {listNames(cdnAdvised)} is marked for backups only, because the vendor asks for a CDN in front of files that many people download.</p>
     <div class="table-scroll">
       <table class="ledger versus">
         <thead><tr><th>Service</th>{byUse.map((u) => <th class="num">{u.name}</th>)}</tr></thead>
@@ -171,7 +175,7 @@ const inputs = [
               <td><strong>{s.name}</strong></td>
               {byUse.map((u) => {
                 const est = u.ranked.find((r) => r.svc.id === s.id)!.est;
-                return <td class:list={['num', { cheapest: est && est.monthly_usd === u.ranked[0].est!.monthly_usd }]}>{est ? short(est.monthly_usd) : '–'}</td>;
+                return <td class:list={['num', { cheapest: est && est.monthly_usd === u.lowest && !needsCdn(s, u.use) }]}>{est ? short(est.monthly_usd) : '–'}</td>;
               })}
             </tr>
           ))}
@@ -205,7 +209,7 @@ const inputs = [
         </tbody>
       </table>
     </div>
-    <p class="field-note" style="margin:10px 0 0;">First step of each price list. Amazon charges less per GB for very large volumes, and Google does for traffic. The calculator above uses those steps, and CloudFront's flat plans where they cost less.</p>
+    <p class="field-note" style="margin:10px 0 0;">First step of each price list. Amazon charges less per GB for very large volumes, and Google does for traffic. The calculator above uses those steps, and CloudFront's flat plans where they cost less. For bunny.net you see its Volume network.</p>
   </div>
 
   <div class="panel">
