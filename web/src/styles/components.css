@@ -387,6 +387,8 @@ a.btn { text-decoration: none; }
 
 .ledger td.cheapest { color: var(--ok); font-weight: 600; }
 
+.ledger td.num .field-note { white-space: normal; }
+
 .calc-controls {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -458,9 +460,12 @@ a.btn { text-decoration: none; }
 @media (max-width: 560px) {
   .kpi-strip { grid-template-columns: 1fr; }
   .filter-bar { grid-template-columns: 1fr; }
-  /* Two-model tables fit a phone without scrolling sideways. */
+  /* Side-by-side price tables fit a phone without scrolling sideways. */
   .ledger.versus { min-width: 0; }
-  .ledger.versus th, .ledger.versus td { padding: 8px 4px; }
+  .ledger.versus th, .ledger.versus td { padding: 8px 3px; }
   .ledger.versus th.num, .ledger.versus td.num { white-space: normal; }
-  .ledger.versus td.num { font-size: 12px; }
+  .ledger.versus td { font-size: 12px; }
+  .ledger.versus th { font-size: 10px; letter-spacing: 0; }
+  .ledger.versus td .field-note { font-size: 11px; }
+  .ledger.versus td, .ledger.versus td .mono { letter-spacing: -0.01em; }
 }

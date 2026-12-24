@@ -131,6 +131,11 @@ fn price_tier(tier: &Tier, inp: &StackInput, cat: &str) -> TierCost {
     TierCost { total, parts, egress_over, mau_over }
 }
 
+/// Whether the service sells database servers by memory. The others bill rows and storage.
+fn sold_by_memory(svc: &Service) -> bool {
+    svc.tiers.iter().any(|t| t.db_memory_gb > 0.0)
+}
+
 /// Requirements no tier of this service can meet, for the "no plan fits" warning.
 fn unmet_requirements(svc: &Service, inp: &StackInput) -> String {
     let mut unmet = Vec::new();
@@ -150,7 +155,7 @@ fn unmet_requirements(svc: &Service, inp: &StackInput) -> String {
 /// top tier for reference and marks the estimate `fits: false`.
 pub fn estimate_service(svc: &Service, inp: &StackInput) -> LayerEstimate {
     let peak_day = peak_daily_emails(inp.emails_per_month);
-    let sized = svc.tiers.iter().any(|t| t.db_memory_gb > 0.0);
+    let sized = sold_by_memory(svc);
     let mut best: Option<(&Tier, TierCost)> = None;
     for t in svc.tiers.iter().filter(|t| tier_fits(t, inp, &svc.category, peak_day, sized)) {
         let cost = price_tier(t, inp, &svc.category);
@@ -169,6 +174,7 @@ pub fn estimate_service(svc: &Service, inp: &StackInput) -> LayerEstimate {
         "commercial_disallowed" => inp.commercial && !first.commercial_allowed,
         "extra_seats" => inp.seats > first.included_seats && tier.id != first.id,
         "egress_overage" => egress_over > 0.0 && tier.overage_egress_per_gb_usd > 0.0,
+        "free_user_limit" => first.max_mau > 0 && inp.mau > first.max_mau,
         "paid_tier_jump" => fits && tier.id != first.id && tier.base_usd > first.base_usd,
         "soc2_required" => inp.need_soc2 && !first.soc2_included,
         "always_on_floor" => tier.base_usd > 0.0,
@@ -290,9 +296,13 @@ pub fn estimate_llm(model: &LlmModel, inp: &StackInput) -> LayerEstimate {
 /// falls back to the cheapest service in the category that does, so "no swap" really
 /// means nothing tracked is cheaper. Static-only hosts cannot replace a server runtime.
 /// Leaving a database whose plan also carries the auth layer brings that plan's price back.
+/// When a server size is asked for, a database that does not sell one is not a like-for-like swap.
 fn cheaper_service(ds: &Dataset, svc: &Service, current_usd: f64, inp: &StackInput) -> Option<(String, f64)> {
     let carried_auth = ds.services.iter().find(|a| a.id == inp.auth_id && a.bundled_with_id.as_ref() == Some(&svc.id));
     let quote = |s: &Service| {
+        if svc.category == "database" && inp.db_memory_gb > 0.0 && !sold_by_memory(s) {
+            return None;
+        }
         let est = estimate_layer(ds, s, inp);
         let auth_extra = carried_auth.map_or(0.0, |a| {
             let moved = StackInput { database_id: s.id.clone(), ..inp.clone() };

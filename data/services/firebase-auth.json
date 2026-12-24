@@ -27,11 +27,11 @@
       "mau_overage_after": 0,
       "mau_overage_usd": 0,
       "db_overage_per_gb_usd": 0,
-      "caveat": "No charge per user for email, social and anonymous sign-in. SMS sign-in needs the Blaze plan and is billed per message. Password reset emails are limited to 150 a day on the free Spark plan."
+      "caveat": "No charge per user for email, social and anonymous sign-in. SMS sign-in needs the Blaze plan and is billed per message. The free Spark plan sends 150 password reset emails and 5 email sign-in links a day."
     },
     {
       "id": "identity-100k",
-      "name": "With Identity Platform, to 100K MAU",
+      "name": "Identity Platform upgrade, to 100K MAU",
       "base_usd": 0,
       "per_seat_usd": 0,
       "included_seats": 100,
@@ -52,7 +52,7 @@
     },
     {
       "id": "identity-1m",
-      "name": "With Identity Platform, to 1M MAU",
+      "name": "Identity Platform upgrade, to 1M MAU",
       "base_usd": 275,
       "per_seat_usd": 0,
       "included_seats": 100,

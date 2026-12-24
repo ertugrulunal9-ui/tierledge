@@ -151,6 +151,7 @@ export function estimateService(svc: Service, inp: StackInput): LayerEstimate {
         case 'commercial_disallowed': return inp.commercial && !first.commercial_allowed;
         case 'extra_seats': return inp.seats > first.included_seats && tier.id !== first.id;
         case 'egress_overage': return egressOver > 0 && tier.overage_egress_per_gb_usd > 0;
+        case 'free_user_limit': return first.max_mau > 0 && inp.mau > first.max_mau;
         case 'paid_tier_jump': return fits && tier.id !== first.id && tier.base_usd > first.base_usd;
         case 'soc2_required': return inp.need_soc2 && !first.soc2_included;
         case 'always_on_floor': return tier.base_usd > 0;
@@ -284,10 +285,12 @@ export function estimateLlm(model: LlmModel, inp: LlmVolume): LayerEstimate {
  * falls back to the cheapest service in the category that does, so "no swap" really
  * means nothing tracked is cheaper. Static-only hosts cannot replace a server runtime.
  * Leaving a database whose plan also carries the auth layer brings that plan's price back.
+ * When a server size is asked for, a database that does not sell one is not a like-for-like swap.
  */
 function cheaperService(ds: Dataset, svc: Service, currentUsd: number, inp: StackInput): { id: string; monthlyUsd: number } | undefined {
   const carriedAuth = ds.services.find((a) => a.id === inp.auth_id && a.bundled_with_id === svc.id);
   const quote = (s: Service) => {
+    if (svc.category === 'database' && inp.db_memory_gb > 0 && !soldByMemory(s)) return undefined;
     const est = estimateLayer(ds, s, inp);
     const authExtra = carriedAuth
       ? estimateLayer(ds, carriedAuth, { ...inp, database_id: s.id }).monthly_usd - estimateLayer(ds, carriedAuth, inp).monthly_usd

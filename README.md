@@ -2,11 +2,11 @@
 
 Open-math full-stack cloud, LLM API, and startup credit ledger.
 Built with a hybrid **Rust (`engine` + `watcher`) + Astro (strict TypeScript + Vanilla CSS)** architecture.
-100% static output (`web/dist`) — **105 HTML pages**, zero database, zero paid APIs, zero monthly hosting fee.
+100% static output (`web/dist`) — **over 120 HTML pages**, zero database, zero paid APIs, zero monthly hosting fee.
 
 ## Structure
 
-- `data/services/*.json` — 21 individual infrastructure pricing rule files (1 service = 1 file, incl. Netlify & GitHub Pages).
+- `data/services/*.json` — 22 individual infrastructure pricing rule files (1 service = 1 file, incl. Netlify & GitHub Pages).
 - `data/credits/*.json` — 20 verified startup credit programs with headline vs. realistic solo/funded figures.
 - `data/models.json` — 18 curated Dec 2026 LLM API pricing definitions (incl. long-context cliffs, vendor-announced `scheduled_price` changes & cheaper-tier swap links).
 - `data/presets.json` — 3 one-click starter stacks.

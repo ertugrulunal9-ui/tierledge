@@ -30,7 +30,7 @@ const faqs = [
   },
   {
     q: 'Which of these services have no free tier?',
-    a: `${names(paidOnly)}. Amazon SES bills from the first email, and Hetzner Cloud from the first server.`,
+    a: `${names(paidOnly)}. Amazon SES bills from the first email, Hetzner Cloud from the first server and PlanetScale from the first database.`,
   },
   {
     q: 'Does a free tier stop or start billing when I pass the limit?',
@@ -81,7 +81,7 @@ const jsonLd = [
                   </td>
                   <td style="font-size:12.5px;min-width:240px;">{first.caveat}</td>
                   <td>{first.testing_only ? <span class="badge badge-warn">Testing only</span> : first.commercial_allowed ? <span class="badge badge-ok">Allowed</span> : <span class="badge badge-cliff">Not allowed</span>}</td>
-                  <td>{next ? <>{next.name}<div class="field-note mono">{planPrice(next.tier.base_usd)}/mo</div></> : <span class="field-note">No plan above this one</span>}</td>
+                  <td>{next ? <>{next.name}<div class="field-note mono">{next.price}</div></> : <span class="field-note">No plan above this one</span>}</td>
                   <td class="num">{s.last_verified}</td>
                 </tr>
               );

@@ -6,7 +6,7 @@
   "rss_url": "https://workos.com/changelog/rss.xml",
   "last_verified": "2026-12-24",
   "cheaper_alternative_id": null,
-  "field_note": "User management is free up to 1 million monthly active users. The bill comes from business customers: each SSO or directory sync connection is $125/mo, and a custom domain is $99/mo. Those extras are not in our totals.",
+  "field_note": "User management is free up to 1 million monthly active users. The bill comes from business customers: each SSO or directory sync connection is $125/mo for the first 15 and less at higher volume, and a custom domain is $99/mo. Those extras are not in our totals.",
   "tiers": [
     {
       "id": "payg",
@@ -27,7 +27,7 @@
       "mau_overage_after": 0,
       "mau_overage_usd": 0,
       "db_overage_per_gb_usd": 0,
-      "caveat": "Up to 1 million monthly active users with social login, passkeys, MFA and roles. SSO and directory sync cost $125/mo per connection. A custom domain is $99/mo."
+      "caveat": "Up to 1 million monthly active users with social login, passkeys, MFA and roles. SSO and directory sync cost $125/mo per connection for the first 15, less at higher volume. A custom domain is $99/mo."
     },
     {
       "id": "payg-2m",
@@ -48,14 +48,14 @@
       "mau_overage_after": 0,
       "mau_overage_usd": 0,
       "db_overage_per_gb_usd": 0,
-      "caveat": "$2,500/mo for each additional million monthly active users. For larger volumes, WorkOS asks you to get in touch."
+      "caveat": "$2,500/mo for each additional million monthly active users. WorkOS offers volume pricing on request."
     }
   ],
   "cliffs": [
     {
       "id": "workos-million",
       "severity": "warning",
-      "trigger": "paid_tier_jump",
+      "trigger": "free_user_limit",
       "headline": "The second million users costs $2,500/mo",
       "detail": "User management is free up to 1 million monthly active users. Each additional million is $2,500/mo."
     }

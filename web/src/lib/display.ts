@@ -67,14 +67,21 @@ export function seatPolicy(t: Tier): string {
 }
 
 /**
- * The first plan with a higher base price. A service sold inside another vendor's plans has no paid
- * plan of its own, so its next step is that vendor's.
+ * The plan you land on when you outgrow the first one: the first dearer plan that takes more users, or an
+ * add-on that starts free and then bills per user. A service sold inside another vendor's plans has no
+ * paid plan of its own, so its next step is that vendor's.
  */
-export function nextPlan(ds: Pick<Dataset, 'services'>, svc: Service): { name: string; tier: Tier } | undefined {
+export function nextPlan(ds: Pick<Dataset, 'services'>, svc: Service): { name: string; price: string; optional: boolean; tier: Tier } | undefined {
   const host = ds.services.find((s) => s.id === svc.bundled_with_id);
-  const seller = host ?? svc;
-  const tier = seller.tiers.find((t) => t.base_usd > seller.tiers[0].base_usd);
-  return tier && { name: host ? `${shortName(host.name)} ${tier.name}` : tier.name, tier };
+  const [first, ...rest] = (host ?? svc).tiers;
+  const dearer = rest.filter((t) => t.base_usd > first.base_usd);
+  const addOn = rest.find((t) => t.base_usd === first.base_usd && t.mau_overage_usd > 0 && first.mau_overage_usd === 0);
+  const tier = addOn ?? dearer.find((t) => first.max_mau > 0 && t.max_mau > first.max_mau) ?? dearer[0];
+  if (!tier) return undefined;
+  const price = addOn
+    ? `free up to ${tier.mau_overage_after.toLocaleString('en-US')} users, then $${tier.mau_overage_usd} each`
+    : `${planPrice(tier.base_usd)}/mo`;
+  return { name: host ? `${shortName(host.name)} ${tier.name}` : tier.name, price, optional: Boolean(addOn), tier };
 }
 
 /** Explains the extra plan in the price of a service that is not sold on its own. */
@@ -86,7 +93,7 @@ export function bundleNote(ds: Pick<Dataset, 'services'>, svc: Service): string 
 }
 
 /** Memory of the smallest always-on server, the size database prices are based on. */
-const DATABASE_MEMORY: Record<string, string> = { supabase: '1 GB', neon: '1 GB', 'mongodb-atlas': '2 GB' };
+const DATABASE_MEMORY: Record<string, string> = { supabase: '1 GB', neon: '1 GB', planetscale: '1 GB', 'mongodb-atlas': '2 GB' };
 
 /** Says which server size database prices assume, for the databases shown on the page. */
 export function databaseSizeNote(svcs: Service[]): string {
@@ -95,7 +102,8 @@ export function databaseSizeNote(svcs: Service[]): string {
   const sizes = listNames(sized.map((s) => `${DATABASE_MEMORY[s.id]} of memory on ${shortName(s.name)}`));
   const byRows = svcs.some((s) => s.id === 'turso') ? ' Turso bills rows read and written instead of server size.' : '';
   const sleeping = svcs.some((s) => s.id === 'neon') ? ' Neon below 10,000 users is priced as a database that sleeps when idle, with about 9 hours of use a day, as in its own example app.' : '';
-  return `Paid prices assume the smallest database server running around the clock: ${sizes}.${sleeping} A busy app needs a bigger one, which costs more: the simulator prices servers up to 32 GB.${byRows}`;
+  const small = svcs.some((s) => s.id === 'planetscale') ? ' PlanetScale below 10,000 users is priced on its 512 MB server.' : '';
+  return `Paid prices assume the smallest database server running around the clock: ${sizes}.${sleeping}${small} A busy app needs a bigger one, which costs more: the simulator prices servers up to 32 GB.${byRows}`;
 }
 
 export const isPeakPriced = (m: Pick<LlmModel, 'name'>) => m.name.endsWith('(Peak)');

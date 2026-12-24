@@ -1,7 +1,7 @@
 import rawBundle from '../data/bundle.json';
 import { evaluateCredits } from '../lib/credits';
 import { modelSlug, peakRateNote, shortName } from '../lib/display';
-import { applyScheduledPrices, estimateLlm, priceLabel, simulateStack } from '../lib/pricing';
+import { applyScheduledPrices, estimateLlm, priceLabel, simulateStack, soldByMemory } from '../lib/pricing';
 import { rankCategory } from '../lib/ranking';
 import { formatProfileSummary, loadCreditProfile } from '../lib/profileStore';
 import { reportIssueUrl } from '../lib/siteConfig';
@@ -66,7 +66,7 @@ function renderRanking(): void {
   </button>`;
   const groups = RANK_GROUPS.map((g) => {
     const rows = rankCategory(ds, g.category, state)
-      .map(({ svc, est }) => row(g.key, svc.id, shortName(svc.name), est.fits ? `${est.selected_tier}${svc.static_only ? ', static sites only' : ''}` : '', priceLabel(est), state[g.key] === svc.id, est.fits))
+      .map(({ svc, est }) => row(g.key, svc.id, shortName(svc.name), est.fits ? `${est.selected_tier}${svc.static_only ? ', static sites only' : ''}${g.category === 'database' && state.db_memory_gb > 0 && !soldByMemory(svc) ? ', bills rows, not server size' : ''}` : '', priceLabel(est), state[g.key] === svc.id, est.fits))
       .join('');
     return `<div class="rank-group"><h3>${g.title}</h3>${rows}</div>`;
   });
@@ -208,7 +208,7 @@ function render(): void {
     ? `<div class="field-note">No credit program covers these exact picks. See <a href="/credits/">all ${ds.credits.length} programs</a> for general cloud credits.</div>`
     : matches.map((m) => `<div style="display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--border);font-size:12.5px;flex-wrap:wrap;">
         <span><a href="/credits/${esc(m.id)}/"><strong>${esc(m.name)}</strong></a> <span class="badge ${m.eligibility === 'eligible' ? 'badge-ok' : 'badge-warn'}">${esc(m.status === 'open' ? m.eligibility : m.status)}</span></span>
-        <span class="mono">Realistic: $${m.realistic_value_usd.toLocaleString('en-US')} / Headline: $${m.headline_value_usd.toLocaleString('en-US')}</span>
+        <span class="mono">${m.headline_value_usd > 0 ? `Realistic: $${m.realistic_value_usd.toLocaleString('en-US')} / Headline: $${m.headline_value_usd.toLocaleString('en-US')}` : 'No amount published'}</span>
       </div>`).join(''));
 }
 

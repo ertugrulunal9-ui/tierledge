@@ -5,7 +5,7 @@
   "official_url": "https://neon.com/pricing",
   "rss_url": "https://neon.com/blog/rss.xml",
   "last_verified": "2026-12-24",
-  "cheaper_alternative_id": null,
+  "cheaper_alternative_id": "planetscale",
   "field_note": "Paid plans bill only what you use: $0.106 per CU-hour on Launch and $0.35 per GB of storage, with no monthly minimum. A database that can sleep costs less than one that is busy all day.",
   "tiers": [
     {

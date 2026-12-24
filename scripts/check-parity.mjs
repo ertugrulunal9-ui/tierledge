@@ -122,7 +122,7 @@ for (const [hosting_id, auth_id, mau, seats, commercial] of [['render', 'auth0',
 }
 
 // Database servers by memory: sold as an add-on, by the hour, as separate plans, and not at all.
-for (const [database_id, db_memory_gb, need_soc2] of [['supabase', 8, true], ['neon', 16, false], ['neon', 2, true], ['mongodb-atlas', 3, false], ['mongodb-atlas', 64, false], ['turso', 32, false]]) {
+for (const [database_id, db_memory_gb, need_soc2] of [['supabase', 8, true], ['neon', 16, false], ['neon', 2, true], ['mongodb-atlas', 3, false], ['mongodb-atlas', 64, false], ['turso', 32, false], ['planetscale', 0.5, false], ['planetscale', 16, true]]) {
   cases.push({
     label: `server:${database_id}-${db_memory_gb}gb`,
     inp: {

@@ -77,7 +77,7 @@ const faqs = [
   { q: `What is the cheapest alternative to ${name}?`, a: answer },
   {
     q: `What raises the bill on ${name}?`,
-    a: svc.cliffs.map((c) => `${c.headline}: ${c.detail}`).join(' '),
+    a: svc.cliffs.map((c) => `${c.headline}: ${c.detail}`).join(' ') || svc.field_note,
   },
   {
     q: `When is ${name} still the cheapest option?`,
@@ -137,6 +137,7 @@ const jsonLd = [
 
   <div class="panel">
     <h2>What raises the bill on {name}</h2>
+    {svc.cliffs.length === 0 && <p style="margin:0;">{svc.field_note}</p>}
     <div class="cliff-list">
       {svc.cliffs.map((c) => (<div class={`cliff-card ${c.severity}`}><strong>{c.headline}</strong><div class="field-note">{c.detail}</div></div>))}
     </div>

@@ -5,7 +5,7 @@
   "official_url": "https://supabase.com/pricing",
   "rss_url": "https://supabase.com/changelog/rss.xml",
   "last_verified": "2026-12-24",
-  "cheaper_alternative_id": "neon",
+  "cheaper_alternative_id": "planetscale",
   "field_note": "Free projects pause after 7 days of inactivity and lack daily backups. Production apps hit the $25 Pro floor fast; SOC2 forces Team at $599/mo.",
   "tiers": [
     {

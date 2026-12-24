@@ -35,7 +35,7 @@ fn base_input() -> StackInput {
 #[test]
 fn dataset_has_expected_counts() {
     let d = ds();
-    assert_eq!(d.services.len(), 21);
+    assert_eq!(d.services.len(), 22);
     assert_eq!(d.models.len(), 18);
     assert_eq!(d.credits.len(), 20);
     assert_eq!(d.presets.len(), 3);
@@ -68,10 +68,19 @@ fn auth0_is_sold_by_user_quota_and_the_free_auth_services_stay_free() {
     assert_eq!(auth("auth0", 25_000, 3), (true, 0.0));
     assert_eq!(auth("auth0", 8_000, 4), (true, 700.0));
     assert_eq!(auth("auth0", 25_001, 1), (true, 2100.0));
-    assert!(!auth("auth0", 30_001, 1).0);
+    assert_eq!(auth("auth0", 45_000, 1), (true, 3500.0));
+    assert!(!auth("auth0", 50_001, 1).0);
     assert_eq!(auth("workos", 1_000_000, 10), (true, 0.0));
     assert_eq!(auth("workos", 1_000_001, 10), (true, 2500.0));
     assert_eq!(auth("firebase-auth", 150_000, 10), (true, 0.0));
+
+    // The "past 25,000 users" warning is about users, not about a fourth admin.
+    let warned = |mau: u64, seats: u32| {
+        let mut inp = base_input();
+        (inp.mau, inp.seats) = (mau, seats);
+        estimate_service(service(&d, "auth0"), &inp).cliffs.iter().any(|c| c.headline.contains("25,000"))
+    };
+    assert_eq!((warned(300, 5), warned(25_000, 1), warned(26_000, 1)), (false, false, true));
 }
 
 #[test]
@@ -484,9 +493,10 @@ fn flyio_free_allowance_is_lost_once_passed_and_a_fourth_user_needs_team() {
 
 #[test]
 fn swap_falls_back_to_cheapest_in_category() {
-    let d = ds();
+    let mut d = ds();
     let mut inp = base_input();
-    inp.database_id = "neon".into(); // no curated alternative
+    inp.database_id = "neon".into();
+    d.services.iter_mut().find(|s| s.id == "neon").unwrap().cheaper_alternative_id = None;
     inp.db_gb = 2.0;
     let out = simulate_stack(&d, &inp, 0.0, 12).unwrap();
     let swap = out.cheaper_alternative.swaps.iter().find(|s| s.category == "database").unwrap();
@@ -656,8 +666,21 @@ fn a_bigger_database_server_costs_its_published_price() {
     assert_eq!(price("neon", 16.0, true).monthly_usd, 648.59);
     // Atlas sells the size as its own plan. A 3 GB server is not sold, so the next one up is priced.
     assert_eq!(price("mongodb-atlas", 3.0, false).monthly_usd, 146.0);
+    // PlanetScale sells one server by size. Its own example: 1 GB, 50 GB of disk and 150 GB of egress cost $18.
+    assert_eq!(price("planetscale", 8.0, true).monthly_usd, 50.0);
+    let mut example = base_input();
+    (example.db_gb, example.egress_gb, example.db_memory_gb) = (50.0, 150.0, 1.0);
+    assert_eq!(estimate_service(service(&d, "planetscale"), &example).monthly_usd, 18.0);
     // Turso bills rows and storage, so the server size changes nothing.
     assert_eq!(price("turso", 32.0, false).monthly_usd, price("turso", 0.0, false).monthly_usd);
+    // So Turso is not offered as a cheaper home for a server of a chosen size.
+    let mut sized = base_input();
+    (sized.database_id, sized.db_memory_gb) = ("supabase".into(), 32.0);
+    let swaps = simulate_stack(&d, &sized, 0.0, 12).unwrap().cheaper_alternative.swaps;
+    assert_eq!(swaps.iter().find(|s| s.category == "database").unwrap().to_id, "planetscale");
+    (sized.database_id, sized.db_memory_gb) = ("planetscale".into(), 32.0);
+    let swaps = simulate_stack(&d, &sized, 0.0, 12).unwrap().cheaper_alternative.swaps;
+    assert!(!swaps.iter().any(|s| s.category == "database"));
     // No free plan keeps a server of a chosen size running, and no plan sells one this big.
     assert!(!price("supabase", 1.0, false).selected_tier.contains("Free"));
     assert!(!price("mongodb-atlas", 64.0, false).fits);

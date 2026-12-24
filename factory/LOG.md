@@ -9,7 +9,13 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
 - Toplu iş (batch) fiyatları: hesaplayıcıda seçenek, model ve karşılaştırma sayfalarında satır. DeepSeek yayınlamıyor.
 - Veritabanı sunucu belleği seçimi (1-32 GB) ve karşılaştırma sayfalarında boyut tablosu.
 - `/bandwidth/`: aynı trafiğin yedi barındırıcıdaki aylık fiyatı.
-- Dört yeni hizmet: Render, Auth0, WorkOS AuthKit, Firebase Authentication. Yedi yeni karşılaştırma ve üç alternatif sayfası.
+- Beş yeni hizmet: Render, Auth0, WorkOS AuthKit, Firebase Authentication, PlanetScale Postgres. Dokuz yeni karşılaştırma ve dört alternatif sayfası.
+  PlanetScale 8 GB bellekli tek sunucuyu 50 dolara veriyor; aynı boyut Supabase'de 125, Neon'da 155 dolar.
+- Bağımsız denetim (sürüm ve fiyat) 1 Ocak sürümünden önce yapıldı, bulunanlar düzeltildi:
+  sunucu boyutu seçiliyken Turso artık tasarruf olarak önerilmiyor; "sonraki plan" ücretsiz kotayı aşınca gerçekten geçilen plan
+  (Auth0 için 35 değil 2.100 dolar); Auth0 40.000 ve 50.000 kullanıcı fiyatları auth0.com/pricing.md sayfasından eklendi;
+  WorkOS bağlantı ücreti "ilk 15 için 125 dolar" oldu; ana sayfadaki kredi seçenekleri kayıtlardan üretiliyor;
+  karşılaştırma ve bant genişliği tabloları telefonda yana kaydırmadan sığıyor.
   Auth0'ın kademe fiyatları satıcının kendi hesaplayıcısı tarayıcıda çalıştırılarak okundu.
 - Kayıtlara "yalnızca deneme" alanı: Render ücretsiz sunucuların üretimde kullanılmamasını istiyor, ticari projeye önerilmiyor.
 

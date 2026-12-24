@@ -36,7 +36,7 @@
           "testing_only": false,
           "db_memory_gb": 0.0,
           "db_sizes": [],
-          "caveat": "Up to 25,000 monthly active users and 3 dashboard admins. Includes 1 enterprise connection and 5 organizations. Community support."
+          "caveat": "Up to 25,000 monthly active users, 3 dashboard admins and 1 tenant. MFA and role management need a paid plan. Includes 1 enterprise connection and 5 organizations. In production you need your own email provider."
         },
         {
           "id": "essentials-500",
@@ -245,15 +245,67 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "caveat": "Up to 30,000 monthly active users on the B2C plan. Unlimited admins, 10 organizations, role management and standard support."
+        },
+        {
+          "id": "essentials-40000",
+          "name": "Essentials 40,000 MAU",
+          "base_usd": 2800.0,
+          "per_seat_usd": 0.0,
+          "included_seats": 100,
+          "commercial_allowed": true,
+          "soc2_included": true,
+          "max_mau": 40000,
+          "max_db_gb": 0.0,
+          "included_egress_gb": 0.0,
+          "overage_egress_per_gb_usd": 0.0,
+          "max_emails_per_month": 0,
+          "max_emails_per_day": 0,
+          "included_emails_per_month": 0,
+          "overage_email_per_1k_usd": 0.0,
+          "mau_overage_after": 0,
+          "mau_overage_usd": 0.0,
+          "db_overage_per_gb_usd": 0.0,
+          "usage_credit_usd": 0.0,
+          "usage_credit_is_cap": false,
+          "testing_only": false,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
+          "caveat": "Up to 40,000 monthly active users on the B2C plan. Unlimited admins, 10 organizations, role management and standard support."
+        },
+        {
+          "id": "essentials-50000",
+          "name": "Essentials 50,000 MAU",
+          "base_usd": 3500.0,
+          "per_seat_usd": 0.0,
+          "included_seats": 100,
+          "commercial_allowed": true,
+          "soc2_included": true,
+          "max_mau": 50000,
+          "max_db_gb": 0.0,
+          "included_egress_gb": 0.0,
+          "overage_egress_per_gb_usd": 0.0,
+          "max_emails_per_month": 0,
+          "max_emails_per_day": 0,
+          "included_emails_per_month": 0,
+          "overage_email_per_1k_usd": 0.0,
+          "mau_overage_after": 0,
+          "mau_overage_usd": 0.0,
+          "db_overage_per_gb_usd": 0.0,
+          "usage_credit_usd": 0.0,
+          "usage_credit_is_cap": false,
+          "testing_only": false,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
+          "caveat": "Up to 50,000 monthly active users on the B2C plan. Unlimited admins, 10 organizations, role management and standard support."
         }
       ],
       "cliffs": [
         {
           "id": "auth0-free-limit",
           "severity": "critical",
-          "trigger": "paid_tier_jump",
+          "trigger": "free_user_limit",
           "headline": "Past 25,000 users, Free jumps to $2,100/mo",
-          "detail": "Essentials is $35/mo for 500 users, $700/mo for 10,000 and $2,100/mo for 30,000. The pricing page shows no price above 30,000 users."
+          "detail": "Essentials for consumer apps is $35/mo for 500 users, $700/mo for 10,000, $2,100/mo for 30,000 and $3,500/mo for 50,000. Auth0 publishes no price above that. Business (B2B) apps pay more."
         },
         {
           "id": "auth0-admins",
@@ -650,11 +702,11 @@
           "testing_only": false,
           "db_memory_gb": 0.0,
           "db_sizes": [],
-          "caveat": "No charge per user for email, social and anonymous sign-in. SMS sign-in needs the Blaze plan and is billed per message. Password reset emails are limited to 150 a day on the free Spark plan."
+          "caveat": "No charge per user for email, social and anonymous sign-in. SMS sign-in needs the Blaze plan and is billed per message. The free Spark plan sends 150 password reset emails and 5 email sign-in links a day."
         },
         {
           "id": "identity-100k",
-          "name": "With Identity Platform, to 100K MAU",
+          "name": "Identity Platform upgrade, to 100K MAU",
           "base_usd": 0.0,
           "per_seat_usd": 0.0,
           "included_seats": 100,
@@ -680,7 +732,7 @@
         },
         {
           "id": "identity-1m",
-          "name": "With Identity Platform, to 1M MAU",
+          "name": "Identity Platform upgrade, to 1M MAU",
           "base_usd": 275.0,
           "per_seat_usd": 0.0,
           "included_seats": 100,
@@ -1229,7 +1281,7 @@
       "official_url": "https://neon.com/pricing",
       "rss_url": "https://neon.com/blog/rss.xml",
       "last_verified": "2026-12-24",
-      "cheaper_alternative_id": null,
+      "cheaper_alternative_id": "planetscale",
       "static_only": false,
       "bundled_with_id": null,
       "field_note": "Paid plans bill only what you use: $0.106 per CU-hour on Launch and $0.35 per GB of storage, with no monthly minimum. A database that can sleep costs less than one that is busy all day.",
@@ -1626,6 +1678,156 @@
           "trigger": "egress_overage",
           "headline": "Bandwidth burns 20 credits/GB (~$0.13-$0.20/GB)",
           "detail": "Netlify doubled bandwidth credit cost in April 2026; Pro's 3,000 credits cover at most 150 GB."
+        }
+      ]
+    },
+    {
+      "id": "planetscale",
+      "name": "PlanetScale (Postgres)",
+      "category": "database",
+      "official_url": "https://planetscale.com/pricing",
+      "rss_url": null,
+      "last_verified": "2026-12-24",
+      "cheaper_alternative_id": null,
+      "static_only": false,
+      "bundled_with_id": null,
+      "field_note": "You pay for a server size, not a plan. We price a single server without a standby, which PlanetScale offers for workloads that do not need high availability. A primary with two replicas costs about three times as much. Prices are for Arm servers in Northern Virginia.",
+      "tiers": [
+        {
+          "id": "ps-5",
+          "name": "Single node PS-5",
+          "base_usd": 5.0,
+          "per_seat_usd": 0.0,
+          "included_seats": 100,
+          "commercial_allowed": true,
+          "soc2_included": true,
+          "max_mau": 10000,
+          "max_db_gb": 10.0,
+          "included_egress_gb": 10.0,
+          "overage_egress_per_gb_usd": 0.06,
+          "max_emails_per_month": 0,
+          "max_emails_per_day": 0,
+          "included_emails_per_month": 0,
+          "overage_email_per_1k_usd": 0.0,
+          "mau_overage_after": 0,
+          "mau_overage_usd": 0.0,
+          "db_overage_per_gb_usd": 0.125,
+          "usage_credit_usd": 0.0,
+          "usage_credit_is_cap": false,
+          "testing_only": false,
+          "db_memory_gb": 0.5,
+          "db_sizes": [],
+          "caveat": "One server with 512 MB of memory, 10 GB of disk ($0.125/GB extra) and 10 GB of egress ($0.06/GB extra). PlanetScale describes it as for development and low-traffic production."
+        },
+        {
+          "id": "single",
+          "name": "Single node PS-10 and up",
+          "base_usd": 10.0,
+          "per_seat_usd": 0.0,
+          "included_seats": 100,
+          "commercial_allowed": true,
+          "soc2_included": true,
+          "max_mau": 10000000,
+          "max_db_gb": 10.0,
+          "included_egress_gb": 100.0,
+          "overage_egress_per_gb_usd": 0.06,
+          "max_emails_per_month": 0,
+          "max_emails_per_day": 0,
+          "included_emails_per_month": 0,
+          "overage_email_per_1k_usd": 0.0,
+          "mau_overage_after": 0,
+          "mau_overage_usd": 0.0,
+          "db_overage_per_gb_usd": 0.125,
+          "usage_credit_usd": 0.0,
+          "usage_credit_is_cap": false,
+          "testing_only": false,
+          "db_memory_gb": 1.0,
+          "db_sizes": [
+            {
+              "memory_gb": 2.0,
+              "extra_usd": 7.0
+            },
+            {
+              "memory_gb": 4.0,
+              "extra_usd": 18.0
+            },
+            {
+              "memory_gb": 8.0,
+              "extra_usd": 40.0
+            },
+            {
+              "memory_gb": 16.0,
+              "extra_usd": 86.0
+            },
+            {
+              "memory_gb": 32.0,
+              "extra_usd": 180.0
+            }
+          ],
+          "caveat": "One server without a standby: $10 for 1 GB of memory, $17 for 2 GB, $28 for 4 GB, $50 for 8 GB. 10 GB of disk ($0.125/GB extra) and 100 GB of egress ($0.06/GB extra)."
+        },
+        {
+          "id": "ha",
+          "name": "High availability PS-10 and up",
+          "base_usd": 30.0,
+          "per_seat_usd": 0.0,
+          "included_seats": 100,
+          "commercial_allowed": true,
+          "soc2_included": true,
+          "max_mau": 10000000,
+          "max_db_gb": 10.0,
+          "included_egress_gb": 100.0,
+          "overage_egress_per_gb_usd": 0.06,
+          "max_emails_per_month": 0,
+          "max_emails_per_day": 0,
+          "included_emails_per_month": 0,
+          "overage_email_per_1k_usd": 0.0,
+          "mau_overage_after": 0,
+          "mau_overage_usd": 0.0,
+          "db_overage_per_gb_usd": 0.375,
+          "usage_credit_usd": 0.0,
+          "usage_credit_is_cap": false,
+          "testing_only": false,
+          "db_memory_gb": 1.0,
+          "db_sizes": [
+            {
+              "memory_gb": 2.0,
+              "extra_usd": 20.0
+            },
+            {
+              "memory_gb": 4.0,
+              "extra_usd": 53.0
+            },
+            {
+              "memory_gb": 8.0,
+              "extra_usd": 118.0
+            },
+            {
+              "memory_gb": 16.0,
+              "extra_usd": 256.0
+            },
+            {
+              "memory_gb": 32.0,
+              "extra_usd": 540.0
+            }
+          ],
+          "caveat": "A primary and two replicas in three zones: $30 for 1 GB of memory each, $50 for 2 GB, $83 for 4 GB, $148 for 8 GB. Extra disk is billed on all three servers ($0.375/GB in total)."
+        }
+      ],
+      "cliffs": [
+        {
+          "id": "planetscale-floor",
+          "severity": "warning",
+          "trigger": "always_on_floor",
+          "headline": "No free plan: the smallest database is $5/mo",
+          "detail": "A single server with 512 MB of memory costs $5/mo and one with 1 GB costs $10/mo. Billing is prorated."
+        },
+        {
+          "id": "planetscale-egress",
+          "severity": "warning",
+          "trigger": "egress_overage",
+          "headline": "Egress is $0.06/GB past the included amount",
+          "detail": "The $5 size includes 10 GB of public traffic a month and larger sizes include 100 GB."
         }
       ]
     },
@@ -2666,7 +2868,7 @@
       "official_url": "https://supabase.com/pricing",
       "rss_url": "https://supabase.com/changelog/rss.xml",
       "last_verified": "2026-12-24",
-      "cheaper_alternative_id": "neon",
+      "cheaper_alternative_id": "planetscale",
       "static_only": false,
       "bundled_with_id": null,
       "field_note": "Free projects pause after 7 days of inactivity and lack daily backups. Production apps hit the $25 Pro floor fast; SOC2 forces Team at $599/mo.",
@@ -3157,7 +3359,7 @@
       "cheaper_alternative_id": null,
       "static_only": false,
       "bundled_with_id": null,
-      "field_note": "User management is free up to 1 million monthly active users. The bill comes from business customers: each SSO or directory sync connection is $125/mo, and a custom domain is $99/mo. Those extras are not in our totals.",
+      "field_note": "User management is free up to 1 million monthly active users. The bill comes from business customers: each SSO or directory sync connection is $125/mo for the first 15 and less at higher volume, and a custom domain is $99/mo. Those extras are not in our totals.",
       "tiers": [
         {
           "id": "payg",
@@ -3183,7 +3385,7 @@
           "testing_only": false,
           "db_memory_gb": 0.0,
           "db_sizes": [],
-          "caveat": "Up to 1 million monthly active users with social login, passkeys, MFA and roles. SSO and directory sync cost $125/mo per connection. A custom domain is $99/mo."
+          "caveat": "Up to 1 million monthly active users with social login, passkeys, MFA and roles. SSO and directory sync cost $125/mo per connection for the first 15, less at higher volume. A custom domain is $99/mo."
         },
         {
           "id": "payg-2m",
@@ -3209,14 +3411,14 @@
           "testing_only": false,
           "db_memory_gb": 0.0,
           "db_sizes": [],
-          "caveat": "$2,500/mo for each additional million monthly active users. For larger volumes, WorkOS asks you to get in touch."
+          "caveat": "$2,500/mo for each additional million monthly active users. WorkOS offers volume pricing on request."
         }
       ],
       "cliffs": [
         {
           "id": "workos-million",
           "severity": "warning",
-          "trigger": "paid_tier_jump",
+          "trigger": "free_user_limit",
           "headline": "The second million users costs $2,500/mo",
           "detail": "User management is free up to 1 million monthly active users. Each additional million is $2,500/mo."
         }
@@ -4250,7 +4452,7 @@
       "common_rejection_reasons": [],
       "official_url": "https://supabase.com/solutions/startups",
       "last_verified": "2026-12-24",
-      "field_note": "Directories list \"$10K Supabase credits\", but we found no Supabase page that confirms it. Supabase says it partners with more than 80 accelerators and investors, so ask yours. Without a deal, plan for Pro at $25/mo."
+      "field_note": "Directories list \"$10K Supabase credits\", but we found no Supabase page that confirms it. Its Y Combinator page says it partners with more than 80 accelerators and investors, so ask yours. Without a deal, plan for Pro at $25/mo."
     }
   ],
   "presets": [

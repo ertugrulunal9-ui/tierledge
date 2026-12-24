@@ -44,6 +44,8 @@ const answerSummary = credit.status === 'unconfirmed'
   ? `${credit.name} (${credit.provider}) is currently marked ${credit.status.toUpperCase()} as of ${credit.last_verified}. It advertises no direct credit amount, so count on $0 when you plan your budget.`
   : credit.student_or_oss_only
   ? `${credit.name} is only for verified students. The credits it lists add up to $${credit.realistic_solo_value_usd.toLocaleString('en-US')} as of ${credit.last_verified}, on top of free developer tools.`
+  : credit.realistic_solo_value_usd === credit.headline_value_usd
+  ? `${credit.name} (${credit.provider}) is currently marked ${credit.status.toUpperCase()} as of ${credit.last_verified}. It offers ${headline}, and we expect a solo founder who is accepted to get the full amount.${expiryText === null ? '' : ` Credits can expire after ${expiryText}.`}`
   : `${credit.name} (${credit.provider}) is currently marked ${credit.status.toUpperCase()} as of ${credit.last_verified}. Marketing materials advertise up to $${credit.headline_value_usd.toLocaleString('en-US')}, while TierLedge estimates realistic self-serve value at $${credit.realistic_solo_value_usd.toLocaleString('en-US')} for solo bootstrapped founders and $${credit.realistic_funded_value_usd.toLocaleString('en-US')} for partner/VC-backed startups.${expiryText === null ? '' : ` Credits can expire after ${expiryText}.`}`;
 
 const faqs = [
@@ -54,7 +56,7 @@ const faqs = [
         ? `We cannot say. ${credit.provider} publishes no rules for this program as of ${credit.last_verified}.`
         : `Not currently—this program is flagged as ${credit.status} as of ${credit.last_verified}.`
       : credit.funding_requirement === 'bootstrapped' && !credit.student_or_oss_only
-        ? `Yes${credit.company_requirement === 'not_stated' ? '. The vendor does not say whether you need a registered company' : `, provided you meet the company requirement (${companyLabel})`}. ${credit.headline_value_usd === 0 ? 'It grants no direct credits.' : `Expect roughly $${credit.realistic_solo_value_usd.toLocaleString('en-US')} realistically rather than the $${credit.headline_value_usd.toLocaleString('en-US')} headline.`}`
+        ? `Yes${credit.company_requirement === 'not_stated' ? '. The vendor does not say whether you need a registered company' : `, provided you meet the company requirement (${companyLabel})`}. ${credit.headline_value_usd === 0 ? 'It grants no direct credits.' : credit.realistic_solo_value_usd === credit.headline_value_usd ? `Expect the full ${headline} if you are accepted.` : `Expect roughly $${credit.realistic_solo_value_usd.toLocaleString('en-US')} realistically rather than the $${credit.headline_value_usd.toLocaleString('en-US')} headline.`}`
         : credit.student_or_oss_only
           ? 'Only if you are a student and can prove it.'
           : `Generally no. ${fundingLabel}.`,

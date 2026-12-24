@@ -53,6 +53,7 @@ const at8 = bySize.find((s) => s.g === 8);
 const sizeNotes = [
   sized.some((s) => s.id === 'neon') && 'Neon is priced as a server that stays at this size all month (730 hours). Its autoscaling can cost less.',
   sized.some((s) => s.id === 'supabase') && 'Supabase servers with up to 4 GB of memory share their processor.',
+  sized.some((s) => s.id === 'planetscale') && 'PlanetScale is priced as a single server without a standby. High availability costs about three times as much.',
   sized.some((s) => s.id === 'mongodb-atlas') && 'Dedicated Atlas clusters run on several servers with automatic failover.',
   ...[left, right].filter((s) => !soldByMemory(s)).map((s) => `${shortName(s.name)} bills rows and storage, not server memory, so its price stays the same.`),
 ].filter(Boolean);
@@ -124,7 +125,7 @@ const jsonLd = [
   <div class="panel">
     <h2>4-Scenario Cost Comparison</h2>
     <div class="table-scroll">
-      <table class="ledger">
+      <table class="ledger versus">
         <thead>
           <tr>
             <th>Scenario</th>
@@ -154,7 +155,7 @@ const jsonLd = [
     <h2>Which is cheaper as you grow</h2>
     <p class="field-note panel-note">A commercial product with 3 seats, its storage, traffic and email scaled in step with monthly active users.</p>
     <div class="table-scroll">
-      <table class="ledger">
+      <table class="ledger versus">
         <thead><tr><th>Monthly active users</th><th>Cheaper</th><th class="num">{leftName}</th><th class="num">{rightName}</th></tr></thead>
         <tbody>
           {ranges.map((r) => (
@@ -179,7 +180,7 @@ const jsonLd = [
       <h2>What a bigger database server costs</h2>
       <p class="field-note panel-note">The Growing Team workload with the server memory you need, running around the clock.</p>
       <div class="table-scroll">
-        <table class="ledger">
+        <table class="ledger versus">
           <thead><tr><th>Server memory</th><th class="num">{leftName}</th><th class="num">{rightName}</th></tr></thead>
           <tbody>
             {bySize.map((s) => (

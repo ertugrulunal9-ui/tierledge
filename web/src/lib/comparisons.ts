@@ -129,6 +129,20 @@ export const COMPARISONS: ComparisonDef[] = [
     angle: 'Compares Supabase Postgres ($25 Pro, $599 Team for SOC2) against MongoDB Atlas ($8 to $30 Flex, $56.94 dedicated M10).',
   },
   {
+    slug: 'supabase-vs-planetscale',
+    leftId: 'supabase',
+    rightId: 'planetscale',
+    category: 'database',
+    angle: 'Compares Supabase, where Postgres comes with auth, storage and a $25 plan fee, against PlanetScale Postgres, a database only, from $5/mo with no free plan.',
+  },
+  {
+    slug: 'neon-vs-planetscale',
+    leftId: 'neon',
+    rightId: 'planetscale',
+    category: 'database',
+    angle: 'Compares Neon, which bills Postgres by the hour and can sleep when idle, against PlanetScale Postgres, a server that is always on at a fixed monthly price.',
+  },
+  {
     slug: 'clerk-vs-better-auth',
     leftId: 'clerk',
     rightId: 'better-auth',
@@ -161,7 +175,7 @@ export const COMPARISONS: ComparisonDef[] = [
     leftId: 'clerk',
     rightId: 'workos',
     category: 'auth',
-    angle: 'Compares Clerk, which charges $0.02 per user above 50,000, against WorkOS AuthKit, which is free up to 1 million users and charges $125/mo per SSO connection.',
+    angle: 'Compares Clerk, which charges $0.02 per user above 50,000, against WorkOS AuthKit, which is free up to 1 million users and charges up to $125/mo per SSO connection.',
   },
   {
     slug: 'auth0-vs-firebase-auth',

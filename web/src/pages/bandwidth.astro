@@ -75,7 +75,7 @@ const hostName = (id: string) => shortName(ds.services.find((s) => s.id === id)!
     <h2>Monthly price by traffic</h2>
     <p class="field-note panel-note">Commercial project, one developer, 1,000 monthly users. Each price is the cheapest plan that covers the traffic, with its fee. 1 TB is 1,000 GB.</p>
     <div class="table-scroll">
-      <table class="ledger">
+      <table class="ledger versus">
         <thead><tr><th>Host</th>{VOLUMES.map((gb) => <th class="num">{volumeLabel(gb)}</th>)}</tr></thead>
         <tbody>
           {hosts.map((s) => (
@@ -109,7 +109,7 @@ const hostName = (id: string) => shortName(ds.services.find((s) => s.id === id)!
             const t = planOf(s.id, MAIN);
             return (
               <tr>
-                <td><strong>{shortName(s.name)}</strong><div class="field-note"><a href={buildStackUrl({ hosting_id: s.id, egress_gb: MAIN }, ds.presets[0])}>Price it in your stack</a></div></td>
+                <td><strong>{shortName(s.name)}</strong><div class="field-note"><a href={buildStackUrl({ hosting_id: s.id, egress_gb: MAIN, seats: 1, mau: 1000 }, ds.presets[0])}>Price it in your stack</a></div></td>
                 <td>{t.name}</td>
                 <td>{trafficRule(t)}</td>
                 <td style="font-size:12.5px;min-width:240px;">{t.caveat}</td>
