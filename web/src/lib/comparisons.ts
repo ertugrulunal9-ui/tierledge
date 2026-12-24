@@ -49,7 +49,7 @@ export const COMPARISONS: ComparisonDef[] = [
     leftId: 'vercel',
     rightId: 'hetzner',
     category: 'hosting',
-    angle: 'Contrasts managed Vercel Pro at $20 per deploying seat with a Hetzner VPS from $11.59/mo that you patch and back up yourself.',
+    angle: 'Contrasts managed Vercel Pro at $20 per deploying seat with a Hetzner VPS from $6.59/mo that you patch and back up yourself.',
   },
   {
     slug: 'railway-vs-flyio',
@@ -70,7 +70,7 @@ export const COMPARISONS: ComparisonDef[] = [
     leftId: 'flyio',
     rightId: 'hetzner',
     category: 'hosting',
-    angle: 'Compares always-on Fly.io machines (about $4.39/mo for 512 MB) against a self-managed Hetzner VPS from $11.59/mo with 20 TB of traffic.',
+    angle: 'Compares always-on Fly.io machines (about $4.39/mo for 512 MB) against a self-managed Hetzner VPS from $6.59/mo with 20 TB of traffic.',
   },
   {
     slug: 'netlify-vs-github-pages',

@@ -460,6 +460,7 @@ a.btn { text-decoration: none; }
   .filter-bar { grid-template-columns: 1fr; }
   /* Two-model tables fit a phone without scrolling sideways. */
   .ledger.versus { min-width: 0; }
-  .ledger.versus th, .ledger.versus td { padding: 8px 6px; }
+  .ledger.versus th, .ledger.versus td { padding: 8px 4px; }
   .ledger.versus th.num, .ledger.versus td.num { white-space: normal; }
+  .ledger.versus td.num { font-size: 12px; }
 }

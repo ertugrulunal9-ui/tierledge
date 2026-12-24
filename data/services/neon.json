@@ -69,7 +69,7 @@
       "mau_overage_after": 0,
       "mau_overage_usd": 0,
       "db_overage_per_gb_usd": 0.35,
-      "caveat": "A small database (1 GB of memory) that never sleeps: 190 CU-hours at $0.106/hour plus 1 GB of storage. A busy app needs more: Neon's own example with 250,000 users costs $577/mo."
+      "caveat": "A small database (1 GB of memory) that never sleeps: 190 CU-hours at $0.106/hour plus 1 GB of storage. A busy app needs more: in Neon's own example with 250,000 users, the database alone costs $493/mo."
     },
     {
       "id": "scale",
@@ -111,7 +111,7 @@
       "mau_overage_after": 0,
       "mau_overage_usd": 0,
       "db_overage_per_gb_usd": 0.35,
-      "caveat": "A small database (1 GB of memory) that never sleeps: 190 CU-hours at $0.222/hour plus 1 GB of storage. A busy app needs more: Neon's own example with 250,000 users costs $932/mo. Includes the SOC2 report and an uptime SLA."
+      "caveat": "A small database (1 GB of memory) that never sleeps: 190 CU-hours at $0.222/hour plus 1 GB of storage. A busy app needs more: in Neon's own example with 250,000 users, the database alone costs $841/mo. Includes the SOC2 report and an uptime SLA."
     }
   ],
   "cliffs": [

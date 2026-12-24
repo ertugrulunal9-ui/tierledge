@@ -1,3 +1,4 @@
+import { round2 } from './pricing';
 import type { Dataset, LlmModel, Service, Tier } from './types';
 
 /** UTC date of this build; static pages price scheduled changes as of this day. */
@@ -39,7 +40,8 @@ export function checkedSpan(dates: string[]): string {
 
 export function usd(n: number): string {
   if (n > 0 && n < 0.005) return 'under $0.01';
-  return `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  // Rounded the way the engines round, so a page and the calculator never differ by a cent.
+  return `$${round2(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
 /** Plan prices as vendors write them: $20, but $7.10. */
@@ -92,23 +94,33 @@ export function databaseSizeNote(svcs: Service[]): string {
   if (sized.length === 0) return '';
   const sizes = listNames(sized.map((s) => `${DATABASE_MEMORY[s.id]} of memory on ${shortName(s.name)}`));
   const byRows = svcs.some((s) => s.id === 'turso') ? ' Turso bills rows read and written instead of server size.' : '';
-  return `Paid prices assume the smallest always-on database server: ${sizes}. A busy app needs a bigger one, which costs more.${byRows}`;
+  const sleeping = svcs.some((s) => s.id === 'neon') ? ' Neon below 10,000 users is priced as a database that sleeps when idle, with about 9 hours of use a day, as in its own example app.' : '';
+  return `Paid prices assume the smallest database server running around the clock: ${sizes}.${sleeping} A busy app needs a bigger one, which costs more.${byRows}`;
 }
+
+export const isPeakPriced = (m: Pick<LlmModel, 'name'>) => m.name.endsWith('(Peak)');
 
 /** DeepSeek charges half outside peak hours; we price every hour at the peak rate. */
 export function peakRateNote(models: Pick<LlmModel, 'name'>[]): string {
-  const names = models.filter((m) => m.name.endsWith('(Peak)')).map((m) => shortName(m.name));
+  const names = models.filter(isPeakPriced).map((m) => shortName(m.name));
   return names.length === 0 ? '' : `${listNames(names)} ${names.length === 1 ? 'is' : 'are'} priced at peak rates all day. Off-peak requests cost half.`;
 }
 
+/** The dated sentence for a cache-write charge that the vendor has announced. */
+export function scheduledWriteNote(m: LlmModel): string {
+  const next = m.scheduled_cache_write;
+  return next ? `From ${next.effective_date}, ${shortName(m.name)} bills input it writes to the cache at ${rate(next.cache_write_per_1m_usd)} per 1M tokens instead of ${rate(m.input_per_1m_usd)} (default ${next.cache_write_ttl_minutes}-minute cache).` : '';
+}
+
 /** Vendors that bill cache writes above the input rate; our totals price them as normal input. */
-export function cacheWriteNote(models: Pick<LlmModel, 'provider' | 'input_per_1m_usd' | 'cache_write_per_1m_usd'>[]): string {
+export function cacheWriteNote(models: LlmModel[]): string {
   const writers = models.filter((m) => m.cache_write_per_1m_usd !== null);
   if (writers.length === 0) return '';
   const ratios = [...new Set(writers.map((m) => Math.round((m.cache_write_per_1m_usd! / m.input_per_1m_usd) * 100) / 100))];
   if (ratios.length > 1) throw new Error('Cache-write markups differ by model: name them one by one in this note');
   const providers = [...new Set(writers.map((m) => m.provider))];
-  return `With caching on, ${listNames(providers)} bill input they store in the cache at ${ratios[0]}x the input rate. Totals here count it at the normal rate, so a workload that keeps caching new input costs a little more.`;
+  const soon = models.map(scheduledWriteNote).filter(Boolean).map((s) => ` ${s}`).join('');
+  return `With caching on, ${listNames(providers)} bill input they store in the cache at ${ratios[0]}x the input rate.${soon} Totals here count it at the normal rate, so a workload that keeps caching new input costs a little more.`;
 }
 
 export type FreeTierKind = 'free' | 'metered' | 'none';

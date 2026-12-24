@@ -269,7 +269,22 @@ fn atlas_dedicated_bills_egress_from_the_first_gb_and_keeps_preview_out_of_soc2(
     assert_eq!(atlas(10.0, true), ("Dedicated M10".into(), 57.84, true)); // 10 GB x $0.09
     assert_eq!(atlas(50.0, false), ("Dedicated M10 Infinite (Preview)".into(), 80.14, true));
     assert_eq!(atlas(20.0, true), ("Dedicated M20".into(), 146.9, true));
-    assert!(!atlas(50.0, true).2);
+    assert_eq!(atlas(30.0, true), ("Dedicated M30".into(), 424.3, true)); // $0.58 x 730 + 10 GB x $0.09
+    assert_eq!(atlas(50.0, true), ("Dedicated M40".into(), 825.8, true)); // $1.13 x 730 + 10 GB x $0.09
+    assert!(!atlas(200.0, true).2);
+}
+
+#[test]
+fn hetzner_starts_at_the_smallest_server_that_can_be_ordered() {
+    let d = ds();
+    let hetzner = |mau: u64| {
+        let mut inp = base_input();
+        inp.mau = mau;
+        let est = estimate_service(service(&d, "hetzner"), &inp);
+        (est.selected_tier, est.monthly_usd)
+    };
+    assert_eq!(hetzner(10_000), ("CPX02 (1 vCPU / 1 GB)".into(), 6.59)); // $5.99 + $0.60 for IPv4
+    assert_eq!(hetzner(10_001), ("CPX12 (1 vCPU / 2 GB)".into(), 11.59));
 }
 
 #[test]

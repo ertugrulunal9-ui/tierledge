@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import rawBundle from '../../data/bundle.json';
-import { BUILD_DATE, modelSlug, monthYear, pageTitle, peakRateNote, rate, usd } from '../../lib/display';
+import { BUILD_DATE, modelSlug, monthYear, pageTitle, peakRateNote, rate, scheduledWriteNote, usd } from '../../lib/display';
 import { cacheWriteCeiling, describeUsage, priceRank, rankModels, tiedModels, WORKLOADS } from '../../lib/llm';
 import { llmPairs } from '../../lib/llmCompare';
 import { applyScheduledPrices, lastDayBefore, round2 } from '../../lib/pricing';
@@ -20,14 +20,19 @@ const ds = applyScheduledPrices(rawBundle as Dataset, BUILD_DATE);
 const next = m.scheduled_price;
 const threshold = m.long_context_threshold_tokens;
 
+// Any model's announced price change can move this one's rank, so ranks carry their dates too.
+const changeDates = ds.models.flatMap((x) => x.scheduled_price?.effective_date ?? []).sort();
+const rankDate = changeDates[0];
+
 const rows = WORKLOADS.map((w) => {
   const ranked = rankModels(ds.models, w);
   const own = ranked.find((r) => r.model.id === m.id)!;
-  const laterRanked = next && rankModels(applyScheduledPrices(ds, next.effective_date).models, w);
+  const laterRanked = rankDate && rankModels(applyScheduledPrices(ds, rankDate).models, w);
   const later = laterRanked && { cost: laterRanked.find((r) => r.model.id === m.id)!.cost, rank: priceRank(laterRanked, m.id) };
   return { w, cost: own.cost, rank: priceRank(ranked, m.id), cheapest: tiedModels(ranked, 'cheapest'), later };
 });
 // This page is built once, so a price that is about to change always carries its dates.
+if (next && next.effective_date !== rankDate) throw new Error('Two price changes on different dates: give each rank its own date');
 const lastDay = next && lastDayBefore(next.effective_date);
 const until = lastDay ? ` through ${lastDay}` : '';
 const otherChanges = ds.models.filter((x) => x.scheduled_price && x.id !== m.id);
@@ -50,7 +55,7 @@ const faqs = [
   { q: `How much does the ${m.name} API cost?`, a: headline + nextSentence },
   {
     q: `What does ${m.name} cost for a chatbot?`,
-    a: `${usd(chat.cost)}/mo${until} at ${describeUsage(chat.w)}. That ranks ${chat.rank} of ${ds.models.length} tracked models from cheapest to most expensive.${next && chat.later ? ` From ${next.effective_date} the same volume costs ${usd(chat.later.cost)}/mo and ranks ${chat.later.rank} of ${ds.models.length}.` : ''}`,
+    a: `${usd(chat.cost)}/mo${until} at ${describeUsage(chat.w)}. That ranks ${chat.rank} of ${ds.models.length} tracked models from cheapest to most expensive.${!next && chat.later && chat.later.rank !== chat.rank ? ` From ${rankDate}, when another model changes price, it ranks ${chat.later.rank} of ${ds.models.length}.` : ''}${next && chat.later ? ` From ${next.effective_date} the same volume costs ${usd(chat.later.cost)}/mo and ranks ${chat.later.rank} of ${ds.models.length}.` : ''}`,
   },
   {
     q: `Does ${m.name} charge more for long prompts?`,
@@ -115,6 +120,7 @@ const calc = (w: (typeof WORKLOADS)[number]) => `/llm/?req=${w.requestsPerDay}&i
         The totals below leave that out. For the {agent.label.toLowerCase()} it adds at most {usd(cacheWriteCeiling(m, agent))}/mo.
       </p>
     )}
+    {m.scheduled_cache_write && <p class="field-note" style="margin:10px 0 0;">{scheduledWriteNote(m)} The totals below leave that out.</p>}
   </div>
 
   <div class="panel">
@@ -136,7 +142,7 @@ const calc = (w: (typeof WORKLOADS)[number]) => `/llm/?req=${w.requestsPerDay}&i
               <td><a href={calc(r.w)}><strong>{r.w.label}</strong></a><div class="field-note">{describeUsage(r.w)}</div></td>
               <td class="num"><strong>{usd(r.cost)}</strong></td>
               {next && <td class="num">{r.later && usd(r.later.cost)}</td>}
-              <td class="num">{r.rank} of {ds.models.length}{next && r.later && r.later.rank !== r.rank && <div class="field-note">{r.later.rank} from {next.effective_date}</div>}</td>
+              <td class="num">{r.rank} of {ds.models.length}{r.later && r.later.rank !== r.rank && <div class="field-note">{r.later.rank} from {rankDate}</div>}</td>
               <td>{r.cheapest.map((c) => <div>{c.model.id === m.id ? 'This one' : <a href={`/llm/${modelSlug(c.model)}/`}>{c.model.name}</a>} <span class="mono">{usd(c.cost)}</span></div>)}</td>
             </tr>
           ))}
