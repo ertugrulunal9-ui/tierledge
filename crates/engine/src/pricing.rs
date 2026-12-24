@@ -11,6 +11,20 @@ pub fn peak_daily_emails(emails_per_month: u64) -> u64 {
     ((emails_per_month as f64 / 30.0) * 2.5).ceil() as u64
 }
 
+/// Traffic and users above what the tier includes, and what they cost before any usage credit.
+struct Metered {
+    egress_over: f64,
+    mau_over: u64,
+    egress_usd: f64,
+    mau_usd: f64,
+}
+
+fn metered_usage(t: &Tier, inp: &StackInput) -> Metered {
+    let egress_over = if t.included_egress_gb > 0.0 || t.overage_egress_per_gb_usd > 0.0 { (inp.egress_gb - t.included_egress_gb).max(0.0) } else { 0.0 };
+    let mau_over = if t.mau_overage_usd > 0.0 { inp.mau.saturating_sub(t.mau_overage_after) } else { 0 };
+    Metered { egress_over, mau_over, egress_usd: egress_over * t.overage_egress_per_gb_usd, mau_usd: mau_over as f64 * t.mau_overage_usd }
+}
+
 fn tier_fits(t: &Tier, inp: &StackInput, cat: &str, peak_day: u64) -> bool {
     if inp.commercial && !t.commercial_allowed {
         return false;
@@ -29,6 +43,12 @@ fn tier_fits(t: &Tier, inp: &StackInput, cat: &str, peak_day: u64) -> bool {
     }
     if matches!(cat, "hosting" | "database") && t.overage_egress_per_gb_usd == 0.0 && t.included_egress_gb > 0.0 && inp.egress_gb > t.included_egress_gb {
         return false;
+    }
+    if t.usage_credit_is_cap {
+        let m = metered_usage(t, inp);
+        if m.egress_usd + m.mau_usd > t.usage_credit_usd + 1e-9 {
+            return false;
+        }
     }
     if cat == "email" {
         if t.max_emails_per_month > 0 && inp.emails_per_month > t.max_emails_per_month {
@@ -57,23 +77,34 @@ fn price_tier(tier: &Tier, inp: &StackInput, cat: &str) -> TierCost {
         total += add;
         parts.push(format!("{} extra seats x ${:.2} = ${:.2}", seats_over, tier.per_seat_usd, add));
     }
-    let egress_over = if tier.included_egress_gb > 0.0 { (inp.egress_gb - tier.included_egress_gb).max(0.0) } else { 0.0 };
-    if egress_over > 0.0 && tier.overage_egress_per_gb_usd > 0.0 {
-        let add = egress_over * tier.overage_egress_per_gb_usd;
+    let Metered { mut egress_over, mut mau_over, egress_usd, mau_usd } = metered_usage(tier, inp);
+    let credited = tier.usage_credit_usd > 0.0;
+    if credited && egress_usd + mau_usd > 0.0 {
+        let add = (egress_usd + mau_usd - tier.usage_credit_usd).max(0.0);
         total += add;
-        parts.push(format!("{:.1} GB egress x ${:.3} = ${:.2}", egress_over, tier.overage_egress_per_gb_usd, add));
+        parts.push(format!(
+            "${:.2} above the ${:.2} usage credit ({:.1} GB egress x ${:.3} + {} MAU x ${:.5} = ${:.2})",
+            add, tier.usage_credit_usd, egress_over, tier.overage_egress_per_gb_usd, mau_over, tier.mau_overage_usd, egress_usd + mau_usd
+        ));
+        if add == 0.0 {
+            // Paid from the credit, so nothing here is an overage.
+            egress_over = 0.0;
+            mau_over = 0;
+        }
     }
-    let db_over = if cat == "database" && tier.max_db_gb > 0.0 { (inp.db_gb - tier.max_db_gb).max(0.0) } else { 0.0 };
+    if !credited && egress_usd > 0.0 {
+        total += egress_usd;
+        parts.push(format!("{:.1} GB egress x ${:.3} = ${:.2}", egress_over, tier.overage_egress_per_gb_usd, egress_usd));
+    }
+    let db_over = if cat == "database" { (inp.db_gb - tier.max_db_gb).max(0.0) } else { 0.0 };
     if db_over > 0.0 && tier.db_overage_per_gb_usd > 0.0 {
         let add = db_over * tier.db_overage_per_gb_usd;
         total += add;
         parts.push(format!("{:.1} GB DB x ${:.3} = ${:.2}", db_over, tier.db_overage_per_gb_usd, add));
     }
-    let mau_over = if tier.mau_overage_after > 0 { inp.mau.saturating_sub(tier.mau_overage_after) } else { 0 };
-    if mau_over > 0 && tier.mau_overage_usd > 0.0 {
-        let add = mau_over as f64 * tier.mau_overage_usd;
-        total += add;
-        parts.push(format!("{} extra MAU x ${:.5} = ${:.2}", mau_over, tier.mau_overage_usd, add));
+    if !credited && mau_usd > 0.0 {
+        total += mau_usd;
+        parts.push(format!("{} extra MAU x ${:.5} = ${:.2}", mau_over, tier.mau_overage_usd, mau_usd));
     }
     let emails_over = if cat == "email" { inp.emails_per_month.saturating_sub(tier.included_emails_per_month) } else { 0 };
     if emails_over > 0 && tier.overage_email_per_1k_usd > 0.0 {

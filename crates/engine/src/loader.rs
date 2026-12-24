@@ -63,6 +63,11 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
         }
     }
     for s in &ds.services {
+        for t in &s.tiers {
+            if t.usage_credit_is_cap && t.usage_credit_usd == 0.0 {
+                return Err(format!("tier {} of {} stops at a usage credit it does not have", t.id, s.id));
+            }
+        }
         if let Some(alt) = &s.cheaper_alternative_id {
             if !svc_ids.contains(alt.as_str()) {
                 return Err(format!("service {} references missing alt {}", s.id, alt));

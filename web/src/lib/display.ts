@@ -100,6 +100,25 @@ export function databaseSizeNote(svcs: Service[]): string {
 
 export const isPeakPriced = (m: Pick<LlmModel, 'name'>) => m.name.endsWith('(Peak)');
 
+/** Hosts priced per machine or by the memory in use, and hosts whose functions we do not price. */
+const COMPUTE_COUNTED = ['railway', 'flyio'];
+const COMPUTE_LEFT_OUT = ['vercel', 'netlify', 'cloudflare'];
+
+/** Says for which of the hosts shown the price covers running the code, and not only traffic and seats. */
+export function hostComputeNote(svcs: Service[]): string {
+  const names = (ids: string[]) => listNames(svcs.filter((s) => ids.includes(s.id)).map((s) => shortName(s.name)));
+  const [counted, leftOut] = [names(COMPUTE_COUNTED), names(COMPUTE_LEFT_OUT)];
+  return [
+    counted && `Prices for ${counted} include compute, counted as 0.5 GB of memory per 10,000 users.`,
+    leftOut && `Prices for ${leftOut} leave out function compute, which can raise the bill once the included amount is used up.`,
+  ].filter(Boolean).join(' ');
+}
+
+/** What a reader has to know about the prices of these services, one sentence group per subject. */
+export function pricingNotes(ds: Pick<Dataset, 'services'>, svcs: Service[]): string[] {
+  return [...svcs.map((s) => bundleNote(ds, s)), databaseSizeNote(svcs), hostComputeNote(svcs)].filter(Boolean);
+}
+
 /** DeepSeek charges half outside peak hours; we price every hour at the peak rate. */
 export function peakRateNote(models: Pick<LlmModel, 'name'>[]): string {
   const names = models.filter(isPeakPriced).map((m) => shortName(m.name));

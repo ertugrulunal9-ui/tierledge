@@ -91,6 +91,21 @@ for (const database_id of ['supabase', 'turso']) {
   }
 }
 
+// Plans whose fee pays for the first dollars of traffic and compute, below and above that credit.
+for (const [hosting_id, mau, seats, egress_gb] of [['railway', 10000, 1, 0], ['railway', 5000, 1, 51], ['railway', 40000, 4, 400], ['flyio', 300000, 4, 0], ['flyio', 300000, 4, 5000]]) {
+  cases.push({
+    label: `credit:${hosting_id}-${mau / 1000}k-${egress_gb}gb`,
+    inp: {
+      hosting_id, database_id: 'mongodb-atlas', auth_id: 'better-auth', email_id: 'resend',
+      llm_model_id: 'none', mau, seats, db_gb: 12, egress_gb,
+      emails_per_month: 500, ai_requests_per_day: 0, avg_input_tokens: 2000, avg_output_tokens: 500,
+      cache_hit_pct: 0, commercial: true, need_soc2: false,
+    },
+    credit: 0,
+    months: 12,
+  });
+}
+
 // Same stack on both sides of an announced price change, plus a cached long-context prompt.
 const llmCase = (label, llm_model_id, avg_input_tokens, date) => ({
   label, date, credit: 0, months: 12,

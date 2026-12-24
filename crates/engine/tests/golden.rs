@@ -397,8 +397,12 @@ fn railway_free_is_a_hard_stop_hobby_takes_three_people_and_pro_is_per_workspace
         (est.selected_tier, est.monthly_usd)
     };
     assert_eq!(railway(5_000, 50.0, 1), ("Free".into(), 0.0));
-    assert_eq!(railway(5_000, 51.0, 1), ("Hobby".into(), 5.0));
-    assert_eq!(railway(5_001, 50.0, 1), ("Hobby".into(), 5.0));
+    assert_eq!(railway(5_000, 51.0, 1), ("Hobby".into(), 5.05)); // $2.55 egress + $2.50 memory
+    assert_eq!(railway(10_000, 0.0, 1), ("Free".into(), 0.0)); // all $5 on memory
+    assert_eq!(railway(1_000, 90.0, 1), ("Free".into(), 0.0)); // $4.50 egress + $0.50 memory
+    // Traffic and memory draw on the same credit: $5 + $15 of usage is $20, not $5 + nothing.
+    assert_eq!(railway(20_000, 200.0, 1), ("Hobby".into(), 20.0));
+    assert_eq!(railway(40_000, 400.0, 4), ("Pro".into(), 40.0));
     assert_eq!(railway(5_000, 50.0, 3), ("Hobby".into(), 5.0));
     assert_eq!(railway(5_000, 50.0, 4), ("Pro".into(), 20.0));
     assert_eq!(railway(5_000, 50.0, 10), ("Pro".into(), 20.0));
@@ -439,6 +443,9 @@ fn flyio_free_allowance_is_lost_once_passed_and_a_fourth_user_needs_team() {
     assert_eq!(fly(10_000, 31.0, 1), ("Developer (Usage Est.)".into(), 5.01));
     assert_eq!(fly(100_000, 100.0, 3), ("Developer (Usage Est.)".into(), 45.9));
     assert_eq!(fly(10_000, 30.0, 4), ("Team".into(), 250.0));
+    // The $150 credit covers any mix: 300,000 users are $131.70 of machines, 5,000 GB is $100.
+    assert_eq!(fly(300_000, 0.0, 4), ("Team".into(), 250.0));
+    assert_eq!(fly(300_000, 5_000.0, 4), ("Team".into(), 331.7));
 }
 
 #[test]

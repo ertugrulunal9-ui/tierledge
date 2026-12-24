@@ -48,7 +48,7 @@
       "mau_overage_after": 0,
       "mau_overage_usd": 0,
       "db_overage_per_gb_usd": 0,
-      "caveat": "Includes 1 deploying seat, 1 TB of transfer and 1M CDN requests. Above 1 TB: $0.15/GB on demand, or $20/mo for the next Flat Rate CDN tier."
+      "caveat": "Includes 1 deploying seat, 1 TB of transfer and 1M CDN requests. Above 1 TB: $0.15/GB on demand, or $20/mo for the next Flat Rate CDN tier. The $20 of monthly usage credit, which also pays for functions, is not modeled."
     },
     {
       "id": "pro-cdn-50tb",

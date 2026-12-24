@@ -12,7 +12,7 @@ pub struct Tier {
     pub soc2_included: bool,
     pub max_mau: u64,
     pub max_db_gb: f64,
-    /// 0 means bandwidth is not metered. 0.01 marks a plan that bills from the first GB.
+    /// With a rate per GB, 0 means the plan bills from the first GB. Without one, 0 means bandwidth is not metered.
     pub included_egress_gb: f64,
     pub overage_egress_per_gb_usd: f64,
     pub max_emails_per_month: u64,
@@ -22,6 +22,12 @@ pub struct Tier {
     pub mau_overage_after: u64,
     pub mau_overage_usd: f64,
     pub db_overage_per_gb_usd: f64,
+    /// Dollars of traffic and compute the plan fee pays for. Both draw on the same credit.
+    #[serde(default)]
+    pub usage_credit_usd: f64,
+    /// Services stop when the credit runs out, so usage above it does not fit this plan.
+    #[serde(default)]
+    pub usage_credit_is_cap: bool,
     pub caveat: String,
 }
 

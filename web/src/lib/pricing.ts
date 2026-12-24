@@ -20,6 +20,13 @@ export function peakDailyEmails(emailsPerMonth: number): number {
   return Math.ceil((emailsPerMonth / 30) * 2.5);
 }
 
+/** Traffic and users above what the tier includes, and what they cost before any usage credit. */
+function meteredUsage(t: Tier, inp: StackInput) {
+  const egressOver = t.included_egress_gb > 0 || t.overage_egress_per_gb_usd > 0 ? Math.max(0, inp.egress_gb - t.included_egress_gb) : 0;
+  const mauOver = t.mau_overage_usd > 0 ? Math.max(0, inp.mau - t.mau_overage_after) : 0;
+  return { egressOver, mauOver, egressUsd: egressOver * t.overage_egress_per_gb_usd, mauUsd: mauOver * t.mau_overage_usd };
+}
+
 function tierFits(t: Tier, inp: StackInput, cat: string, peakDay: number): boolean {
   if (inp.commercial && !t.commercial_allowed) return false;
   if (inp.need_soc2 && !t.soc2_included) return false;
@@ -27,6 +34,10 @@ function tierFits(t: Tier, inp: StackInput, cat: string, peakDay: number): boole
   if (t.max_mau > 0 && inp.mau > t.max_mau) return false;
   if (cat === 'database' && t.max_db_gb > 0 && inp.db_gb > t.max_db_gb && t.db_overage_per_gb_usd === 0) return false;
   if ((cat === 'hosting' || cat === 'database') && t.overage_egress_per_gb_usd === 0 && t.included_egress_gb > 0 && inp.egress_gb > t.included_egress_gb) return false;
+  if (t.usage_credit_is_cap) {
+    const { egressUsd, mauUsd } = meteredUsage(t, inp);
+    if (egressUsd + mauUsd > t.usage_credit_usd + 1e-9) return false;
+  }
   if (cat === 'email') {
     if (t.max_emails_per_month > 0 && inp.emails_per_month > t.max_emails_per_month) return false;
     if (t.max_emails_per_day > 0 && peakDay > t.max_emails_per_day) return false;
@@ -56,23 +67,33 @@ function priceTier(tier: Tier, inp: StackInput, cat: string): TierCost {
     total += add;
     parts.push(`${seatsOver} extra seats x $${tier.per_seat_usd.toFixed(2)} = $${add.toFixed(2)}`);
   }
-  const egressOver = tier.included_egress_gb > 0 ? Math.max(0, inp.egress_gb - tier.included_egress_gb) : 0;
-  if (egressOver > 0 && tier.overage_egress_per_gb_usd > 0) {
-    const add = egressOver * tier.overage_egress_per_gb_usd;
+  let { egressOver, mauOver, egressUsd, mauUsd } = meteredUsage(tier, inp);
+  const credited = tier.usage_credit_usd > 0;
+  if (credited && egressUsd + mauUsd > 0) {
+    const add = Math.max(0, egressUsd + mauUsd - tier.usage_credit_usd);
     total += add;
-    parts.push(`${egressOver.toFixed(1)} GB egress x $${tier.overage_egress_per_gb_usd.toFixed(3)} = $${add.toFixed(2)}`);
+    parts.push(
+      `$${add.toFixed(2)} above the $${tier.usage_credit_usd.toFixed(2)} usage credit (${egressOver.toFixed(1)} GB egress x $${tier.overage_egress_per_gb_usd.toFixed(3)} + ${mauOver} MAU x $${tier.mau_overage_usd.toFixed(5)} = $${(egressUsd + mauUsd).toFixed(2)})`,
+    );
+    if (add === 0) {
+      // Paid from the credit, so nothing here is an overage.
+      egressOver = 0;
+      mauOver = 0;
+    }
   }
-  const dbOver = cat === 'database' && tier.max_db_gb > 0 ? Math.max(0, inp.db_gb - tier.max_db_gb) : 0;
+  if (!credited && egressUsd > 0) {
+    total += egressUsd;
+    parts.push(`${egressOver.toFixed(1)} GB egress x $${tier.overage_egress_per_gb_usd.toFixed(3)} = $${egressUsd.toFixed(2)}`);
+  }
+  const dbOver = cat === 'database' ? Math.max(0, inp.db_gb - tier.max_db_gb) : 0;
   if (dbOver > 0 && tier.db_overage_per_gb_usd > 0) {
     const add = dbOver * tier.db_overage_per_gb_usd;
     total += add;
     parts.push(`${dbOver.toFixed(1)} GB DB x $${tier.db_overage_per_gb_usd.toFixed(3)} = $${add.toFixed(2)}`);
   }
-  const mauOver = tier.mau_overage_after > 0 ? Math.max(0, inp.mau - tier.mau_overage_after) : 0;
-  if (mauOver > 0 && tier.mau_overage_usd > 0) {
-    const add = mauOver * tier.mau_overage_usd;
-    total += add;
-    parts.push(`${mauOver} extra MAU x $${tier.mau_overage_usd.toFixed(5)} = $${add.toFixed(2)}`);
+  if (!credited && mauUsd > 0) {
+    total += mauUsd;
+    parts.push(`${mauOver} extra MAU x $${tier.mau_overage_usd.toFixed(5)} = $${mauUsd.toFixed(2)}`);
   }
   const emailsOver = cat === 'email' ? Math.max(0, inp.emails_per_month - tier.included_emails_per_month) : 0;
   if (emailsOver > 0 && tier.overage_email_per_1k_usd > 0) {

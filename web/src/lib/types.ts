@@ -17,6 +17,10 @@ export interface Tier {
   mau_overage_after: number;
   mau_overage_usd: number;
   db_overage_per_gb_usd: number;
+  /** Dollars of traffic and compute the plan fee pays for. Both draw on the same credit. */
+  usage_credit_usd: number;
+  /** Services stop when the credit runs out, so usage above it does not fit this plan. */
+  usage_credit_is_cap: boolean;
   caveat: string;
 }
 

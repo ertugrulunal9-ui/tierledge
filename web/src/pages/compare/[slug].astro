@@ -3,7 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import rawBundle from '../../data/bundle.json';
 import { buildScenarioInputs, COMPARISONS, type ComparisonDef } from '../../lib/comparisons';
 import { ALTERNATIVE_PAGE_IDS } from '../../lib/alternatives';
-import { bundleNote, databaseSizeNote, latestOf, monthYear, pageTitle, shortName, usd } from '../../lib/display';
+import { latestOf, monthYear, pageTitle, pricingNotes, shortName, usd } from '../../lib/display';
 import { estimateLayer, priceLabel } from '../../lib/pricing';
 import { winnerRanges } from '../../lib/ranking';
 import { buildBreadcrumbSchema, buildFaqSchema, buildTechArticleSchema } from '../../lib/seo';
@@ -41,7 +41,7 @@ const latest = latestOf(left.last_verified, right.last_verified);
 const checked = left.last_verified === right.last_verified
   ? `Prices last checked on ${latest}.`
   : `${leftName} prices last checked on ${left.last_verified}, ${rightName} on ${right.last_verified}.`;
-const notes = [...[left, right].map((s) => bundleNote(ds, s)), databaseSizeNote([left, right])].filter(Boolean);
+const notes = pricingNotes(ds, [left, right]);
 const ranges = winnerRanges(ds, left, right);
 const mauRange = (from: number, to: number) => (from === to ? from.toLocaleString('en-US') : `${from.toLocaleString('en-US')} to ${to.toLocaleString('en-US')}`);
 const costSpan = (a: LayerEstimate, b: LayerEstimate) => (!a.fits && !b.fits ? 'No plan fits' : priceLabel(a) === priceLabel(b) ? priceLabel(a) : `${priceLabel(a)} to ${priceLabel(b)}`);
