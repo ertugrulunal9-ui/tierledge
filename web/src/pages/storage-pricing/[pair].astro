@@ -145,7 +145,7 @@ const related = all.filter((p) => p.slug !== pair.slug && [p.left, p.right].some
         <tbody>
           {rows.map((r) => (
             <tr>
-              <td style="min-width:120px;"><a href={calc(r.use)}><strong>{r.name}</strong></a><div class="field-note">{describeStorage(r.use)}</div></td>
+              <td><a href={calc(r.use)}><strong>{r.name}</strong></a></td>
               {services.map((s) => { const est = estimateStorage(s, r.use); return <td class:list={['num', { words: !est }]}>{est ? usd(est.monthly_usd) : 'Not a fit'}</td>; })}
               <CheaperCell {...cheapest(r.result)} />
             </tr>
@@ -153,7 +153,10 @@ const related = all.filter((p) => p.slug !== pair.slug && [p.left, p.right].some
         </tbody>
       </table>
     </div>
-    <p class="field-note" style="margin:10px 0 0;">The amounts are our examples.{throughCdn.length > 0 && " CloudFront is Amazon's own CDN; the last column takes the cheaper way to serve files from S3, and S3 alone for backups."} Follow a use to see every service at that size.</p>
+    <ul class="field-note" style="margin:10px 0;padding-left:18px;">
+      {rows.map((r) => <li>{r.name}: {describeStorage(r.use)}.</li>)}
+    </ul>
+    <p class="field-note" style="margin:0;">The amounts are our examples.{throughCdn.length > 0 && " CloudFront is Amazon's own CDN; the last column takes the cheaper way to serve files from S3, and S3 alone for backups."} Follow a use to see every service at that size.</p>
   </div>
 
   <div class="panel">
