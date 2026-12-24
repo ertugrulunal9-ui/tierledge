@@ -1,6 +1,7 @@
 use crate::schema::{
     AlternativeSummary, Dataset, ExpiryPoint, LayerEstimate, LlmModel, ScalingPoint, Service,
     SimulationOutput, StackInput, SwapPair, Tier, TriggeredCliff, REQUESTS_PER_USER, SsoEstimate, SsoPlan,
+    StorageEstimate, StoragePlan, StorageService, StorageStep, StorageUse,
 };
 
 pub fn round2(v: f64) -> f64 {
@@ -651,6 +652,69 @@ pub fn estimate_sso(svc: &Service, customers: u32, users_per_customer: u64) -> O
     let users = u64::from(customers) * users_per_customer;
     let mut best: Option<SsoEstimate> = None;
     for e in svc.sso.iter().flat_map(|x| &x.plans).filter_map(|p| price_sso_plan(p, customers, users)) {
+        if best.as_ref().is_none_or(|b| e.monthly_usd < b.monthly_usd) {
+            best = Some(e);
+        }
+    }
+    best
+}
+
+fn stepped_usd(gb: f64, steps: &[StorageStep]) -> f64 {
+    let mut total = 0.0;
+    let mut priced = 0.0;
+    for step in steps {
+        let end = if step.up_to_gb == 0 { gb } else { gb.min(step.up_to_gb as f64) };
+        if end > priced {
+            total += (end - priced) * step.usd_per_gb;
+            priced = end;
+        }
+    }
+    total
+}
+
+fn price_storage_plan(p: &StoragePlan, u: StorageUse) -> Option<StorageEstimate> {
+    if (p.max_egress_gb > 0 && u.egress_gb > p.max_egress_gb) || (p.max_reads > 0 && u.reads > p.max_reads) {
+        return None;
+    }
+    let over = |used: f64, included: u64| (used - included as f64).max(0.0);
+    let millions = |n: f64| if p.whole_units { (n / 1e6).ceil() } else { n / 1e6 };
+    let cached = |n: u64| n as f64 * f64::from(p.cached_pct) / 100.0;
+    let stored = over(u.stored_gb as f64, p.included_stored_gb);
+    let from_storage = over(u.egress_gb as f64 - cached(u.egress_gb), p.included_egress_gb);
+    let from_cdn = over(cached(u.egress_gb), p.included_cached_gb);
+    let writes = over(u.writes as f64, p.included_writes);
+    let reads = over(u.reads as f64 - cached(u.reads), p.included_reads);
+    if p.stops_at_included && stored + from_storage + from_cdn > 0.0 {
+        return None;
+    }
+    // Half a cent rounds up, as on the vendors' invoices, also when it has no exact binary form.
+    let cents = |v: f64| round2(v + 1e-9);
+    let usage = [
+        ("storage", cents(stepped_usd(stored, &p.stored_steps))),
+        ("traffic", cents(stepped_usd(from_storage, &p.egress_steps) + from_cdn * p.cached_usd_per_gb)),
+        ("requests", cents(
+            millions(writes) * p.write_usd_per_1m + millions(reads) * p.read_usd_per_1m
+                + millions(u.reads as f64) * p.cdn_request_usd_per_1m,
+        )),
+    ];
+    let used: f64 = usage.iter().map(|x| x.1).sum();
+    let credit = used.min(p.usage_credit_usd);
+    let mut parts: Vec<String> = Vec::new();
+    if p.base_usd > 0.0 {
+        parts.push(format!("${:.2} plan", p.base_usd));
+    }
+    parts.extend(usage.iter().filter(|x| x.1 > 0.0).map(|(name, usd)| format!("{name} ${usd:.2}")));
+    let mut formula = if parts.is_empty() { "within the free amounts".to_string() } else { parts.join(" + ") };
+    if credit > 0.0 {
+        formula.push_str(&format!(" - ${credit:.2} usage credit"));
+    }
+    Some(StorageEstimate { plan: p.name.clone(), monthly_usd: round2(p.base_usd + used - credit), formula })
+}
+
+/// The cheapest plan of this storage service for one month of use.
+pub fn estimate_storage(svc: &StorageService, usage: StorageUse) -> Option<StorageEstimate> {
+    let mut best: Option<StorageEstimate> = None;
+    for e in svc.plans.iter().filter_map(|p| price_storage_plan(p, usage)) {
         if best.as_ref().is_none_or(|b| e.monthly_usd < b.monthly_usd) {
             best = Some(e);
         }

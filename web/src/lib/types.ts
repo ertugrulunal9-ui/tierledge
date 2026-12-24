@@ -193,8 +193,72 @@ export interface ChangelogEntry {
   note: string;
 }
 
+/** Object storage, priced for one region and the standard storage class. `note` names both. */
+export interface StorageService {
+  id: string;
+  name: string;
+  vendor: string;
+  /** The tracked service of the same vendor, when there is one. */
+  service_id: string | null;
+  official_url: string;
+  last_verified: string;
+  note: string;
+  plans: StoragePlan[];
+}
+
+export interface StoragePlan {
+  name: string;
+  base_usd: number;
+  /** Pays for usage before you do. It does not reduce the base price. */
+  usage_credit_usd: number;
+  /** The plan has no overage: it does not fit once an included amount is used up. */
+  stops_at_included: boolean;
+  /** Most traffic and downloads the plan allows; 0 when it has no such limit. */
+  max_egress_gb: number;
+  max_reads: number;
+  included_stored_gb: number;
+  stored_steps: StorageStep[];
+  /** Share of downloads answered by the vendor's own CDN. 0 when no CDN is part of the product. */
+  cached_pct: number;
+  /** Traffic and downloads that reach the storage itself. */
+  included_egress_gb: number;
+  egress_steps: StorageStep[];
+  /** Traffic answered by the CDN. */
+  included_cached_gb: number;
+  cached_usd_per_gb: number;
+  included_writes: number;
+  write_usd_per_1m: number;
+  included_reads: number;
+  read_usd_per_1m: number;
+  /** Charged for every download, cached or not. */
+  cdn_request_usd_per_1m: number;
+  /** Usage is rounded up to a full GB and a full million requests. */
+  whole_units: boolean;
+}
+
+/** Price of each GB after the included ones, by its position. `up_to_gb` is 0 on the last step. */
+export interface StorageStep {
+  up_to_gb: number;
+  usd_per_gb: number;
+}
+
+/** One month of use. `writes` are uploads and other changes, `reads` are downloads. */
+export interface StorageUse {
+  stored_gb: number;
+  egress_gb: number;
+  writes: number;
+  reads: number;
+}
+
+export interface StorageEstimate {
+  plan: string;
+  monthly_usd: number;
+  formula: string;
+}
+
 export interface Dataset {
   services: Service[];
+  storage: StorageService[];
   models: LlmModel[];
   credits: CreditProgram[];
   presets: Preset[];

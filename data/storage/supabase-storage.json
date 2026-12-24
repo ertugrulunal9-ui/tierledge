@@ -1,0 +1,63 @@
+{
+  "id": "supabase-storage",
+  "name": "Supabase Storage",
+  "vendor": "Supabase",
+  "service_id": "supabase",
+  "official_url": "https://supabase.com/docs/guides/platform/manage-your-usage/storage-size",
+  "last_verified": "2026-12-24",
+  "note": "Part of a Supabase project, so the $25/mo also pays for a database and auth. Files served from its CDN cost $0.03/GB after 250 GB, all other traffic $0.09/GB after another 250 GB. The price page lists no fee for requests. Free projects pause after 7 days without activity.",
+  "plans": [
+    {
+      "name": "Free",
+      "base_usd": 0,
+      "usage_credit_usd": 0,
+      "stops_at_included": true,
+      "max_egress_gb": 0,
+      "max_reads": 0,
+      "included_stored_gb": 1,
+      "stored_steps": [],
+      "cached_pct": 70,
+      "included_egress_gb": 5,
+      "egress_steps": [],
+      "included_cached_gb": 5,
+      "cached_usd_per_gb": 0,
+      "included_writes": 0,
+      "write_usd_per_1m": 0,
+      "included_reads": 0,
+      "read_usd_per_1m": 0,
+      "cdn_request_usd_per_1m": 0,
+      "whole_units": false
+    },
+    {
+      "name": "Pro",
+      "base_usd": 25,
+      "usage_credit_usd": 0,
+      "stops_at_included": false,
+      "max_egress_gb": 0,
+      "max_reads": 0,
+      "included_stored_gb": 100,
+      "stored_steps": [
+        {
+          "up_to_gb": 0,
+          "usd_per_gb": 0.0213
+        }
+      ],
+      "cached_pct": 70,
+      "included_egress_gb": 250,
+      "egress_steps": [
+        {
+          "up_to_gb": 0,
+          "usd_per_gb": 0.09
+        }
+      ],
+      "included_cached_gb": 250,
+      "cached_usd_per_gb": 0.03,
+      "included_writes": 0,
+      "write_usd_per_1m": 0,
+      "included_reads": 0,
+      "read_usd_per_1m": 0,
+      "cdn_request_usd_per_1m": 0,
+      "whole_units": false
+    }
+  ]
+}

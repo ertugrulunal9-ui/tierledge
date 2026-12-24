@@ -1,5 +1,4 @@
 import type {
-  SsoEstimate, SsoPlan,
   Dataset,
   ExpiryPoint,
   LayerEstimate,
@@ -7,7 +6,14 @@ import type {
   ScalingPoint,
   Service,
   SimulationOutput,
+  SsoEstimate,
+  SsoPlan,
   StackInput,
+  StorageEstimate,
+  StoragePlan,
+  StorageService,
+  StorageStep,
+  StorageUse,
   SwapPair,
   Tier,
   TriggeredCliff,
@@ -609,6 +615,59 @@ export function estimateSso(svc: Service, customers: number, usersPerCustomer: n
   let best: SsoEstimate | undefined;
   for (const p of svc.sso?.plans ?? []) {
     const e = priceSsoPlan(p, customers, customers * usersPerCustomer);
+    if (e && (!best || e.monthly_usd < best.monthly_usd)) best = e;
+  }
+  return best;
+}
+
+function steppedUsd(gb: number, steps: StorageStep[]): number {
+  let total = 0;
+  let priced = 0;
+  for (const step of steps) {
+    const end = step.up_to_gb === 0 ? gb : Math.min(gb, step.up_to_gb);
+    if (end > priced) {
+      total += (end - priced) * step.usd_per_gb;
+      priced = end;
+    }
+  }
+  return total;
+}
+
+function priceStoragePlan(p: StoragePlan, u: StorageUse): StorageEstimate | undefined {
+  if ((p.max_egress_gb > 0 && u.egress_gb > p.max_egress_gb) || (p.max_reads > 0 && u.reads > p.max_reads)) return undefined;
+  const over = (used: number, included: number) => Math.max(0, used - included);
+  const millions = (n: number) => (p.whole_units ? Math.ceil(n / 1e6) : n / 1e6);
+  const cached = (n: number) => (n * p.cached_pct) / 100;
+  const stored = over(u.stored_gb, p.included_stored_gb);
+  const fromStorage = over(u.egress_gb - cached(u.egress_gb), p.included_egress_gb);
+  const fromCdn = over(cached(u.egress_gb), p.included_cached_gb);
+  const writes = over(u.writes, p.included_writes);
+  const reads = over(u.reads - cached(u.reads), p.included_reads);
+  if (p.stops_at_included && stored + fromStorage + fromCdn > 0) return undefined;
+  // Half a cent rounds up, as on the vendors' invoices, also when it has no exact binary form.
+  const cents = (v: number) => round2(v + 1e-9);
+  const usage: [string, number][] = [
+    ['storage', cents(steppedUsd(stored, p.stored_steps))],
+    ['traffic', cents(steppedUsd(fromStorage, p.egress_steps) + fromCdn * p.cached_usd_per_gb)],
+    ['requests', cents(
+      millions(writes) * p.write_usd_per_1m + millions(reads) * p.read_usd_per_1m
+        + millions(u.reads) * p.cdn_request_usd_per_1m,
+    )],
+  ];
+  const used = usage.reduce((sum, [, amount]) => sum + amount, 0);
+  const credit = Math.min(used, p.usage_credit_usd);
+  const parts = p.base_usd > 0 ? [`$${fixed(p.base_usd, 2)} plan`] : [];
+  parts.push(...usage.filter(([, amount]) => amount > 0).map(([name, amount]) => `${name} $${fixed(amount, 2)}`));
+  let formula = parts.length === 0 ? 'within the free amounts' : parts.join(' + ');
+  if (credit > 0) formula += ` - $${fixed(credit, 2)} usage credit`;
+  return { plan: p.name, monthly_usd: round2(p.base_usd + used - credit), formula };
+}
+
+/** The cheapest plan of this storage service for one month of use. */
+export function estimateStorage(svc: StorageService, usage: StorageUse): StorageEstimate | undefined {
+  let best: StorageEstimate | undefined;
+  for (const p of svc.plans) {
+    const e = priceStoragePlan(p, usage);
     if (e && (!best || e.monthly_usd < best.monthly_usd)) best = e;
   }
   return best;

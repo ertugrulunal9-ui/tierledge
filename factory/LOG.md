@@ -26,6 +26,9 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
 - `/sso-pricing/`: iş müşterileri kendi kimlik sağlayıcısıyla (SAML) giriş yapmak isteyince altı kimlik servisinin aylık faturası, kendi sayılarınla.
   20 kişilik 10 müşteri için Firebase 2,25, Supabase 27,25, Clerk 700, Auth0 850, WorkOS 1.250 dolar. Fiyatlar satıcıların kendi sayfalarından;
   hesap WorkOS'un, Clerk'in, Supabase'in ve Google'ın yayınladığı örneklerle aynı sonucu veriyor (testlerde).
+- `/storage-pricing/`: dosya saklama ve indirme faturası, altı serviste (Amazon S3, Cloudflare R2, DigitalOcean Spaces, Google Cloud Storage, Supabase, Vercel Blob).
+  100 GB saklayıp 500 GB indiren biri R2'de 1,67, Spaces'te 5, S3'te 39,20, Google'da 50,76 dolar ödüyor; farkı trafik yaratıyor. Kayıtlar `data/storage/` içinde.
+  Hesap Cloudflare'in, Google'ın, Supabase'in ve Vercel'in yayınladığı örnek faturalarla aynı sonucu veriyor (testlerde).
 - Hesaplayıcıda kullanıcı başına aylık istek sayısı ayarlanabiliyor (varsayılan 100). Vercel, Netlify ve Cloudflare fiyatı buna göre değişiyor, formülde kullanıcı yerine istek sayısı yazıyor.
 - Tasarruf önerileri yeniden yazıldı: ayda en az 1 dolar, veritabanı motoru değişiyorsa en az 5 dolar kazandırmayan değişiklik önerilmiyor.
   Ücret paylaşan hizmetler (Render ile Render Postgres, Supabase ile Supabase Auth) birlikte de deneniyor ve tek bir ortak tasarruf yazılıyor.

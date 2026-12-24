@@ -298,9 +298,81 @@ pub struct ChangelogEntry {
     pub note: String,
 }
 
+/// Object storage, priced for one region and the standard storage class. `note` names both.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct StorageService {
+    pub id: String,
+    pub name: String,
+    pub vendor: String,
+    /// The tracked service of the same vendor, when there is one.
+    pub service_id: Option<String>,
+    pub official_url: String,
+    pub last_verified: String,
+    pub note: String,
+    pub plans: Vec<StoragePlan>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct StoragePlan {
+    pub name: String,
+    pub base_usd: f64,
+    /// Pays for usage before you do. It does not reduce the base price.
+    pub usage_credit_usd: f64,
+    /// The plan has no overage: it does not fit once an included amount is used up.
+    pub stops_at_included: bool,
+    /// Most traffic and downloads the plan allows; 0 when it has no such limit.
+    pub max_egress_gb: u64,
+    pub max_reads: u64,
+    pub included_stored_gb: u64,
+    pub stored_steps: Vec<StorageStep>,
+    /// Share of downloads answered by the vendor's own CDN. 0 when no CDN is part of the product.
+    pub cached_pct: u32,
+    /// Traffic and downloads that reach the storage itself.
+    pub included_egress_gb: u64,
+    pub egress_steps: Vec<StorageStep>,
+    /// Traffic answered by the CDN.
+    pub included_cached_gb: u64,
+    pub cached_usd_per_gb: f64,
+    pub included_writes: u64,
+    pub write_usd_per_1m: f64,
+    pub included_reads: u64,
+    pub read_usd_per_1m: f64,
+    /// Charged for every download, cached or not.
+    pub cdn_request_usd_per_1m: f64,
+    /// Usage is rounded up to a full GB and a full million requests.
+    pub whole_units: bool,
+}
+
+/// Price of each GB after the included ones, by its position. `up_to_gb` is 0 on the last step.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct StorageStep {
+    pub up_to_gb: u64,
+    pub usd_per_gb: f64,
+}
+
+/// One month of use. `writes` are uploads and other changes, `reads` are downloads.
+#[derive(Debug, Clone, Copy)]
+pub struct StorageUse {
+    pub stored_gb: u64,
+    pub egress_gb: u64,
+    pub writes: u64,
+    pub reads: u64,
+}
+
+#[derive(Debug, Clone, Serialize, PartialEq)]
+pub struct StorageEstimate {
+    pub plan: String,
+    pub monthly_usd: f64,
+    pub formula: String,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Dataset {
     pub services: Vec<Service>,
+    pub storage: Vec<StorageService>,
     pub models: Vec<LlmModel>,
     pub credits: Vec<CreditProgram>,
     pub presets: Vec<Preset>,

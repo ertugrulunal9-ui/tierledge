@@ -2,17 +2,19 @@ use std::collections::HashSet;
 use std::fs;
 use std::path::Path;
 
-use crate::schema::{ChangelogEntry, CreditProgram, Dataset, LlmModel, Preset, Service};
+use crate::schema::{ChangelogEntry, CreditProgram, Dataset, LlmModel, Preset, Service, StorageService};
 
 pub fn load_dataset(data_dir: &Path) -> Result<Dataset, String> {
     let mut services: Vec<Service> = load_dir(&data_dir.join("services"))?;
     services.sort_by(|a, b| a.id.cmp(&b.id));
+    let mut storage: Vec<StorageService> = load_dir(&data_dir.join("storage"))?;
+    storage.sort_by(|a, b| a.id.cmp(&b.id));
     let mut credits: Vec<CreditProgram> = load_dir(&data_dir.join("credits"))?;
     credits.sort_by(|a, b| a.id.cmp(&b.id));
     let models: Vec<LlmModel> = load_file(&data_dir.join("models.json"))?;
     let presets: Vec<Preset> = load_file(&data_dir.join("presets.json"))?;
     let changelog: Vec<ChangelogEntry> = load_file(&data_dir.join("changelog.json"))?;
-    let ds = Dataset { services, models, credits, presets, changelog };
+    let ds = Dataset { services, storage, models, credits, presets, changelog };
     validate_dataset(&ds)?;
     Ok(ds)
 }
@@ -107,6 +109,34 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
         for t in &s.tiers {
             if t.workspace_fee_usd < 0.0 || t.workspace_fee_usd > t.base_usd || (t.workspace_fee_usd > 0.0 && host.is_none()) {
                 return Err(format!("tier {} of {} has a workspace fee that is not part of a shared base price", t.id, s.id));
+            }
+        }
+    }
+    let mut storage_ids = HashSet::new();
+    for s in &ds.storage {
+        validate_date(&s.last_verified, &s.id)?;
+        if !storage_ids.insert(s.id.as_str()) || svc_ids.contains(s.id.as_str()) {
+            return Err(format!("duplicate storage id {}", s.id));
+        }
+        if !s.official_url.starts_with("https://") {
+            return Err(format!("storage {} URL must use https://", s.id));
+        }
+        if s.service_id.as_ref().is_some_and(|id| !svc_ids.contains(id.as_str())) {
+            return Err(format!("storage {} belongs to a service that is not tracked", s.id));
+        }
+        // The page prices any size, so one plan must have no upper limit.
+        if !s.plans.iter().any(|p| !p.stops_at_included && p.max_egress_gb == 0 && p.max_reads == 0) {
+            return Err(format!("storage {} has no plan for every size", s.id));
+        }
+        for p in &s.plans {
+            for steps in [&p.stored_steps, &p.egress_steps] {
+                let rising = steps.windows(2).all(|w| w[1].up_to_gb == 0 || w[0].up_to_gb < w[1].up_to_gb);
+                if !rising || steps.iter().rev().skip(1).any(|x| x.up_to_gb == 0) || steps.last().is_some_and(|x| x.up_to_gb != 0) {
+                    return Err(format!("storage {} plan {} must price every GB, in rising steps", s.id, p.name));
+                }
+            }
+            if p.stored_steps.is_empty() != p.stops_at_included || p.cached_pct > 100 || p.base_usd < 0.0 || p.usage_credit_usd < 0.0 {
+                return Err(format!("storage {} plan {} has no storage price, or a value out of range", s.id, p.name));
             }
         }
     }

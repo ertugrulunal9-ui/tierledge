@@ -11,6 +11,7 @@ export async function GET(): Promise<Response> {
     license_note: 'Informational pricing snapshot verified from public vendor documentation. Confirm final rates directly with providers.',
     counts: {
       services: bundle.services.length,
+      storage: bundle.storage.length,
       models: bundle.models.length,
       credits: bundle.credits.length,
       presets: bundle.presets.length,

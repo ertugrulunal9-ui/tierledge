@@ -15,7 +15,7 @@ fs.mkdirSync(tmpDir, { recursive: true });
 fs.writeFileSync(path.join(tmpDir, 'pricing.ts'), tsPricing);
 fs.writeFileSync(path.join(tmpDir, 'credits.ts'), tsCredits);
 
-const { applyScheduledPrices, estimateSso, simulateStack } = await import(path.join(tmpDir, 'pricing.ts'));
+const { applyScheduledPrices, estimateSso, estimateStorage, simulateStack } = await import(path.join(tmpDir, 'pricing.ts'));
 const { evaluateCredits } = await import(path.join(tmpDir, 'credits.ts'));
 
 function runRust(args) {
@@ -276,6 +276,22 @@ for (const [customers, users] of [[1, 20], [1, 30000], [3, 100], [4, 250], [10, 
     }
   }
   if (failed === failedBefore) console.log(`PARITY OK: sso ${customers} customers x ${users} users`);
+}
+
+const GB = [0, 1, 5, 6, 7, 10, 11, 100, 101, 250, 358, 999, 1000, 1001, 10340, 10341, 50000, 51201, 153701, 1000000];
+const OPS = [0, 1, 5000, 5001, 50001, 336000, 1000000, 1000001, 2500000, 10000001, 50000001, 300000000];
+for (let i = 0; i < 40; i++) {
+  const use = { stored_gb: GB[i % GB.length], egress_gb: GB[(i * 7 + 3) % GB.length], writes: OPS[(i * 5) % OPS.length], reads: OPS[(i * 7 + 1) % OPS.length] };
+  const rust = runRust(['storage', '--data', 'data', '--stored', String(use.stored_gb), '--egress', String(use.egress_gb), '--writes', String(use.writes), '--reads', String(use.reads)]);
+  const failedBefore = failed;
+  for (const svc of bundle.storage) {
+    const [rv, tv] = [rust[svc.id], estimateStorage(svc, use) ?? null].map((e) => JSON.stringify(e));
+    if (rv !== tv) {
+      console.error(`MISMATCH storage ${svc.id} ${JSON.stringify(use)}: rust=${rv} ts=${tv}`);
+      failed++;
+    }
+  }
+  if (failed === failedBefore) console.log(`PARITY OK: storage ${Object.values(use).join(' / ')}`);
 }
 
 fs.rmSync(tmpDir, { recursive: true, force: true });

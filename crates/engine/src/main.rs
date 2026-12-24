@@ -6,8 +6,8 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use tierledge_engine::credits::evaluate_credits;
 use tierledge_engine::loader::load_dataset;
-use tierledge_engine::pricing::{apply_scheduled_prices, estimate_sso, simulate_stack};
-use tierledge_engine::schema::{CreditProfile, StackInput};
+use tierledge_engine::pricing::{apply_scheduled_prices, estimate_sso, estimate_storage, simulate_stack};
+use tierledge_engine::schema::{CreditProfile, StackInput, StorageUse};
 
 fn arg_val(args: &[String], flag: &str) -> Option<String> {
     args.windows(2).find(|w| w[0] == flag).map(|w| w[1].clone())
@@ -36,8 +36,9 @@ fn run() -> Result<(), String> {
         "validate" => {
             let ds = load_dataset(&data_dir)?;
             println!(
-                "OK: {} services, {} models, {} credits, {} presets, {} changelog entries",
+                "OK: {} services, {} storage services, {} models, {} credits, {} presets, {} changelog entries",
                 ds.services.len(),
+                ds.storage.len(),
                 ds.models.len(),
                 ds.credits.len(),
                 ds.presets.len(),
@@ -87,8 +88,15 @@ fn run() -> Result<(), String> {
                 .map(|s| (s.id.clone(), estimate_sso(s, customers, u64::from(users)))).collect();
             println!("{}", serde_json::to_string_pretty(&rows).map_err(|e| e.to_string())?);
         }
+        "storage" => {
+            let ds = load_dataset(&data_dir)?;
+            let number = |flag: &str| arg_val(&args, flag).and_then(|s| s.parse::<u64>().ok()).ok_or_else(|| format!("{} <number> required", flag));
+            let usage = StorageUse { stored_gb: number("--stored")?, egress_gb: number("--egress")?, writes: number("--writes")?, reads: number("--reads")? };
+            let rows: std::collections::BTreeMap<_, _> = ds.storage.iter().map(|s| (s.id.clone(), estimate_storage(s, usage))).collect();
+            println!("{}", serde_json::to_string_pretty(&rows).map_err(|e| e.to_string())?);
+        }
         _ => {
-            println!("Usage: tierledge-engine <validate|export|simulate|credits|sso> [--data data]");
+            println!("Usage: tierledge-engine <validate|export|simulate|credits|sso|storage> [--data data]");
         }
     }
     Ok(())

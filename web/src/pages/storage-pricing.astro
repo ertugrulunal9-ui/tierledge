@@ -1,0 +1,211 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import rawBundle from '../data/bundle.json';
+import { checkedSpan, latestOf, monthYear, pageTitle, usd } from '../lib/display';
+import { estimateStorage } from '../lib/pricing';
+import { buildBreadcrumbSchema, buildFaqSchema } from '../lib/seo';
+import { describeStorage, gbLabel, rankStorage, STORAGE_LIMITS, STORAGE_START } from '../lib/storage';
+import type { Dataset, StoragePlan, StorageService, StorageUse } from '../lib/types';
+
+const ds = rawBundle as Dataset;
+const services = ds.storage;
+const get = (id: string): StorageService => {
+  const svc = services.find((s) => s.id === id);
+  if (!svc) throw new Error(`Storage service ${id} is gone: rewrite the text of this page`);
+  return svc;
+};
+const cost = (id: string, usage: StorageUse): string => usd(estimateStorage(get(id), usage)!.monthly_usd);
+const start = rankStorage(ds, STORAGE_START);
+const [cheapest, dearest] = [start[0], start[start.length - 1]];
+const latest = latestOf(...services.map((s) => s.last_verified));
+
+const USES: { name: string; use: StorageUse }[] = [
+  { name: 'Small app', use: { stored_gb: 10, egress_gb: 50, writes: 20_000, reads: 200_000 } },
+  { name: 'Photo app', use: { stored_gb: 200, egress_gb: 1000, writes: 200_000, reads: 5_000_000 } },
+  { name: 'Media site', use: { stored_gb: 1000, egress_gb: 10_000, writes: 200_000, reads: 20_000_000 } },
+  { name: 'Backups', use: { stored_gb: 5000, egress_gb: 0, writes: 50_000, reads: 0 } },
+];
+const byUse = USES.map((u) => ({ ...u, ranked: rankStorage(ds, u.use) }));
+const [media, backups] = [USES[2].use, USES[3].use];
+/** Cents matter for the smallest bills only; whole dollars keep the table narrow on a phone. */
+const short = (n: number) => (n >= 10 || Number.isInteger(n) ? `$${Math.round(n).toLocaleString('en-US')}` : usd(n));
+
+/** The plan whose unit prices the table shows: the first one that charges for more use. */
+const paid = (s: StorageService): StoragePlan => s.plans.find((p) => !p.stops_at_included)!;
+const rate = (n: number) => `$${Number(n.toPrecision(4))}`;
+const amount = (n: number) => (n >= 1e6 ? `${n / 1e6}M` : n.toLocaleString('en-US'));
+function trafficPrice(p: StoragePlan): string {
+  if (p.egress_steps.length === 0) return 'Free';
+  const first = rate(p.egress_steps[0].usd_per_gb);
+  if (p.cached_pct === 0) return first;
+  return p.cached_usd_per_gb > 0 ? `${first}, or ${rate(p.cached_usd_per_gb)} from its CDN` : `${first} on a cache miss`;
+}
+const requestPrice = (usdPer1m: number) => (usdPer1m === 0 ? 'No fee' : `$${usdPer1m.toFixed(Number.isInteger(usdPer1m) ? 0 : 2)}`);
+function firstAmounts(p: StoragePlan): string {
+  const parts = [
+    p.included_stored_gb > 0 && `${amount(p.included_stored_gb)} GB stored`,
+    p.included_egress_gb > 0 && `${amount(p.included_egress_gb)} GB${p.included_cached_gb > 0 ? ` + ${amount(p.included_cached_gb)} GB cached` : ''} traffic`,
+    p.included_writes > 0 && `${amount(p.included_writes)} uploads`,
+    p.included_reads > 0 && `${amount(p.included_reads)} downloads`,
+    p.usage_credit_usd > 0 && `$${p.usage_credit_usd} of usage`,
+  ].filter(Boolean).join(', ');
+  return p.base_usd > 0 ? `${parts} for $${p.base_usd}/mo` : `${parts} free`;
+}
+
+const [s3, r2] = [paid(get('amazon-s3')), paid(get('cloudflare-r2'))];
+if (r2.egress_steps.length > 0 || r2.stored_steps[0].usd_per_gb >= s3.stored_steps[s3.stored_steps.length - 1].usd_per_gb) throw new Error('R2 is no longer cheaper than S3 at every size: rewrite the S3 vs R2 answers');
+if (r2.write_usd_per_1m >= s3.write_usd_per_1m || r2.read_usd_per_1m >= s3.read_usd_per_1m) throw new Error('R2 requests no longer cost less than on S3: rewrite the S3 vs R2 answers');
+const tb: StorageUse = { stored_gb: 0, egress_gb: 1000, writes: 0, reads: 0 };
+const gcs = paid(get('google-cloud-storage'));
+const spaces = paid(get('digitalocean-spaces'));
+if (spaces.included_egress_gb < tb.egress_gb) throw new Error('Spaces no longer includes 1 TB of traffic: rewrite the 1 TB answer');
+const supabaseFree = get('supabase-storage').plans.find((p) => p.stops_at_included)!;
+const miss = 100 - paid(get('vercel-blob')).cached_pct;
+
+const faqs = [
+  {
+    q: 'Is Cloudflare R2 cheaper than Amazon S3?',
+    a: `Yes, on every line of the bill, and most of all on traffic. R2 does not charge for downloads. S3 charges ${rate(s3.egress_steps[0].usd_per_gb)} for each GB that leaves AWS after the first ${s3.included_egress_gb} GB a month. With ${gbLabel(media.stored_gb)} stored and ${gbLabel(media.egress_gb)} downloaded, R2 costs ${cost('cloudflare-r2', media)} a month and S3 ${cost('amazon-s3', media)}. For backups nobody downloads the gap is small: ${gbLabel(backups.stored_gb)} costs ${cost('cloudflare-r2', backups)} on R2 and ${cost('amazon-s3', backups)} on S3.`,
+  },
+  {
+    q: 'When does S3 still make sense?',
+    a: 'When your servers run on AWS. Traffic between S3 and other AWS services in the same region is free, so the traffic line of this page does not apply to them. S3 also has colder storage classes for files you rarely read. They cost less to store and more to read, and are not priced on this page.',
+  },
+  {
+    q: 'How much does 1 TB of downloads cost?',
+    a: `Traffic alone, as a monthly bill: ${cost('amazon-s3', tb)} on Amazon S3 and ${cost('google-cloud-storage', tb)} on Google Cloud Storage. Cloudflare R2 charges nothing for it. On DigitalOcean Spaces the $${spaces.base_usd} fee covers it. On Vercel Blob it uses part of the $${paid(get('vercel-blob')).usage_credit_usd} credit that comes with a Pro seat, and on Supabase it brings the $${paid(get('supabase-storage')).base_usd} Pro plan to ${cost('supabase-storage', tb)}.`,
+  },
+  {
+    q: 'Is there free object storage?',
+    a: `Cloudflare R2 has the largest free amount here: ${r2.included_stored_gb} GB a month. Google Cloud Storage includes ${gcs.included_stored_gb} GB in three US regions, and Supabase Free ${supabaseFree.included_stored_gb} GB, but it pauses a project after 7 days without activity. Vercel Blob includes 1 GB on Hobby, for non-commercial use only. Amazon S3 has no free storage in its price list, only ${s3.included_egress_gb} GB of traffic.`,
+  },
+];
+const title = pageTitle(`S3 vs R2 and ${services.length - 2} More: Object Storage Pricing (${monthYear(latest)})`);
+const named = ['amazon-s3', 'cloudflare-r2', 'google-cloud-storage'].map((id) => get(id).name);
+const desc = `What it costs to store and serve files on ${named.join(', ')} and ${services.length - named.length} more services. Enter your storage, traffic and requests.`;
+const jsonLd = [
+  buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Object storage pricing', path: '/storage-pricing/' }]),
+  buildFaqSchema(faqs),
+];
+const inputs = [
+  { id: 'storage-stored', label: 'Stored (GB)', min: 1, max: STORAGE_LIMITS.stored_gb, value: STORAGE_START.stored_gb },
+  { id: 'storage-traffic', label: 'Downloaded a month (GB)', min: 0, max: STORAGE_LIMITS.egress_gb, value: STORAGE_START.egress_gb },
+  { id: 'storage-uploads', label: 'Uploads a month', min: 0, max: STORAGE_LIMITS.writes, value: STORAGE_START.writes },
+  { id: 'storage-downloads', label: 'Downloads a month', min: 0, max: STORAGE_LIMITS.reads, value: STORAGE_START.reads },
+];
+---
+<BaseLayout title={title} description={desc} active="none" canonicalPath="/storage-pricing/" jsonLd={jsonLd}>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / Object storage pricing</nav>
+  <h1>Object storage pricing: S3, R2 and {services.length - 2} more</h1>
+  <p class="subtitle">What it costs to keep files and serve them. Prices were last checked {checkedSpan(services.map((s) => s.last_verified))}.</p>
+
+  <div class="answer-box">
+    <strong>Direct answer:</strong> with {gbLabel(STORAGE_START.stored_gb)} stored and {gbLabel(STORAGE_START.egress_gb)} downloaded a month, you pay from {usd(cheapest.est.monthly_usd)} on {cheapest.svc.name} to {usd(dearest.est.monthly_usd)} on {dearest.svc.name}. Amazon S3 costs {cost('amazon-s3', STORAGE_START)}. Traffic makes the difference: storing a GB costs about the same everywhere.
+  </div>
+
+  <div class="panel stack-gap">
+    <h2>Your monthly cost, cheapest first</h2>
+    <div class="calc-controls">
+      {inputs.map((i) => (
+        <div class="control-group">
+          <label for={i.id}>{i.label}</label>
+          <input id={i.id} type="number" min={i.min} max={i.max} step="1" value={i.value} />
+        </div>
+      ))}
+    </div>
+    <p class="visually-hidden" role="status" id="storage-status"></p>
+    <p class="field-note" id="storage-usage" style="margin:10px 0;">{describeStorage(STORAGE_START)}.</p>
+    <div class="table-scroll">
+      <table class="ledger versus">
+        <thead><tr><th>Service</th><th class="num">Monthly</th></tr></thead>
+        <tbody id="storage-body">
+          {start.map(({ svc, est }) => (
+            <tr>
+              <td><strong>{svc.name}</strong><div class="field-note">{est.plan}: {est.formula}</div></td>
+              <td class="num"><strong>{usd(est.monthly_usd)}</strong></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="field-note" style="margin:10px 0;">Standard storage in a US region, with downloads going to the internet. Vercel and Supabase serve files through their own CDN; we count {miss}% of those downloads as cache misses, the share in Vercel's own example. A CDN you put in front of the others is not counted. GB and GiB are treated as the same.</p>
+    <button type="button" class="btn" id="storage-copy">Copy link to this estimate</button>
+  </div>
+
+  <div class="panel">
+    <h2>Four typical uses</h2>
+    <p class="field-note panel-note">Dollars a month, rounded from $10 up. Green marks the lowest price.</p>
+    <div class="table-scroll">
+      <table class="ledger versus">
+        <thead><tr><th>Service</th>{byUse.map((u) => <th class="num">{u.name}</th>)}</tr></thead>
+        <tbody>
+          {services.map((s) => (
+            <tr>
+              <td><strong>{s.name}</strong></td>
+              {byUse.map((u) => {
+                const est = u.ranked.find((r) => r.svc.id === s.id)!.est;
+                return <td class:list={['num', { cheapest: est.monthly_usd === u.ranked[0].est.monthly_usd }]}>{short(est.monthly_usd)}</td>;
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <ul class="field-note" style="margin:10px 0 0;padding-left:18px;">
+      {USES.map((u) => <li>{u.name}: {describeStorage(u.use)}.</li>)}
+    </ul>
+  </div>
+
+  <div class="panel">
+    <h2>Unit prices</h2>
+    <div class="table-scroll">
+      <table class="ledger">
+        <thead><tr><th>Service</th><th>Storage per GB</th><th>Traffic per GB</th><th>1M uploads</th><th>1M downloads</th><th>Included each month</th></tr></thead>
+        <tbody>
+          {services.map((s) => {
+            const p = paid(s);
+            return (
+              <tr>
+                <td><strong>{s.name}</strong></td>
+                <td>{rate(p.stored_steps[0].usd_per_gb)}</td>
+                <td>{trafficPrice(p)}</td>
+                <td>{requestPrice(p.write_usd_per_1m)}</td>
+                <td>{requestPrice(p.read_usd_per_1m)}</td>
+                <td style="min-width:200px;">{firstAmounts(p)}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+    <p class="field-note" style="margin:10px 0 0;">First step of each price list. Amazon and Google charge less per GB for very large volumes, and the calculator above uses those steps.</p>
+  </div>
+
+  <div class="panel">
+    <h2>How each service charges</h2>
+    <div class="faq-list">
+      {services.map((s) => (
+        <div class="faq-item">
+          <h3>{s.name}</h3>
+          <p>{s.note} <a href={s.official_url} target="_blank" rel="noopener noreferrer">Official prices</a></p>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Questions about storage costs</h2>
+    <div class="faq-list">
+      {faqs.map((f) => (<div class="faq-item"><h3>{f.q}</h3><p>{f.a}</p></div>))}
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Price the rest of the stack</h2>
+    <p style="margin:0;">The <a href="/">simulator</a> prices hosting, database, auth and email together. For the traffic of the site itself, see <a href="/bandwidth/">bandwidth pricing by host</a>.</p>
+  </div>
+
+  <script>
+    import '../scripts/storageCalculator';
+  </script>
+</BaseLayout>

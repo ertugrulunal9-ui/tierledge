@@ -27,7 +27,7 @@ fn arg_val(args: &[String], flag: &str) -> Option<String> {
 
 fn load_targets(data_dir: &PathBuf) -> Result<Vec<TargetEntry>, String> {
     let mut out: Vec<TargetEntry> = Vec::new();
-    for sub in ["services", "credits"] {
+    for sub in ["services", "storage", "credits"] {
         for e in fs::read_dir(data_dir.join(sub)).map_err(|e| e.to_string())? {
             let p = e.map_err(|e| e.to_string())?.path();
             if p.extension().and_then(|s| s.to_str()) == Some("json") {

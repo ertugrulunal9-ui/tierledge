@@ -84,6 +84,7 @@ pub fn check_freshness(data_dir: &Path, today: &str, max_age_days: i64) -> Resul
     let today_days = parse_date_days(today)?;
     let mut rows = Vec::new();
     scan_dir(&data_dir.join("services"), "service", today_days, max_age_days, &mut rows)?;
+    scan_dir(&data_dir.join("storage"), "storage", today_days, max_age_days, &mut rows)?;
     scan_dir(&data_dir.join("credits"), "credit", today_days, max_age_days, &mut rows)?;
     let models_raw = fs::read_to_string(data_dir.join("models.json")).map_err(|e| e.to_string())?;
     let models: Vec<Stamp> = serde_json::from_str(&models_raw).map_err(|e| e.to_string())?;

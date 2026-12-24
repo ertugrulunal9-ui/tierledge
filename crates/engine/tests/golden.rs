@@ -2,8 +2,8 @@ use std::path::Path;
 
 use tierledge_engine::credits::evaluate_credits;
 use tierledge_engine::loader::load_dataset;
-use tierledge_engine::pricing::{apply_scheduled_prices, estimate_layer, estimate_llm, estimate_service, peak_daily_emails, simulate_stack, estimate_sso};
-use tierledge_engine::schema::{CreditProfile, StackInput};
+use tierledge_engine::pricing::{apply_scheduled_prices, estimate_layer, estimate_llm, estimate_service, peak_daily_emails, simulate_stack, estimate_sso, estimate_storage, round2};
+use tierledge_engine::schema::{CreditProfile, StackInput, StorageService, StorageUse};
 
 fn ds() -> tierledge_engine::schema::Dataset {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data");
@@ -923,4 +923,64 @@ fn sso_prices_match_the_vendors_own_examples() {
     assert_eq!(price("auth0", 10, 700), Some(("B2B Professional 7,500 MAU".into(), 2_300.0)));
     assert_eq!((price("auth0", 31, 1), price("auth0", 30, 700)), (None, None));
     assert_eq!(usd("better-auth", 500, 500), 0.0);
+}
+
+#[test]
+fn storage_prices_match_the_vendors_own_examples() {
+    let d = ds();
+    let get = |id: &str| d.storage.iter().find(|s| s.id == id).unwrap().clone();
+    let on = |s: &StorageService, stored_gb: u64, egress_gb: u64, writes: u64, reads: u64| {
+        estimate_storage(s, StorageUse { stored_gb, egress_gb, writes, reads }).unwrap()
+    };
+    let usd = |id: &str, stored: u64, egress: u64, writes: u64, reads: u64| on(&get(id), stored, egress, writes, reads).monthly_usd;
+
+    // Cloudflare: 1,000 GB written once and read 1M times is $18.32. 10M reads a day of 10 GB cost $104.40.
+    assert_eq!(usd("cloudflare-r2", 1_000, 1_000_000, 1_000, 1_000_000), 18.32);
+    assert_eq!(usd("cloudflare-r2", 10, 1_000, 100_000, 300_000_000), 104.40);
+    // "1,000,001 operations are billed as 2 million": one request past the free 10M costs a full million.
+    assert_eq!(usd("cloudflare-r2", 10, 0, 0, 10_000_001), 0.36);
+
+    // Google: 50 GB, 10,000 class A, 50,000 class B and 1 GB of traffic cost $1.19 before the free amounts.
+    let mut gcs = get("google-cloud-storage");
+    let p = &mut gcs.plans[0];
+    (p.included_stored_gb, p.included_egress_gb, p.included_writes, p.included_reads) = (0, 0, 0, 0);
+    assert_eq!(on(&gcs, 50, 1, 10_000, 50_000).monthly_usd, 1.19);
+
+    // Supabase: 288 GB stored adds $4 to the $25 plan. 300 GB past the cache and 800 GB from it add $4.50 and $16.50.
+    assert_eq!(on(&get("supabase-storage"), 288, 0, 0, 0).formula, "$25.00 plan + storage $4.00");
+    let mut supabase = get("supabase-storage");
+    supabase.plans[1].cached_pct = 0;
+    assert_eq!(on(&supabase, 100, 300, 0, 0).formula, "$25.00 plan + traffic $4.50");
+    supabase.plans[1].cached_pct = 100;
+    assert_eq!(on(&supabase, 100, 800, 0, 0).formula, "$25.00 plan + traffic $16.50");
+
+    // Vercel: 50 GB, 336,000 advanced operations, 2.5M downloads with 70% cache hits and 350 GB cost $26.93
+    // with the CDN requests included. They are $2 per million today, so $5 comes on top.
+    let blob = on(&get("vercel-blob"), 50, 350, 336_000, 2_500_000);
+    assert_eq!(blob.plan, "Pro, on-demand CDN");
+    assert_eq!(blob.formula, "$20.00 plan + storage $1.15 + traffic $23.80 + requests $6.98 - $20.00 usage credit");
+    assert_eq!(blob.monthly_usd, round2(26.93 + 5.0));
+}
+
+#[test]
+fn storage_steps_and_limits() {
+    let d = ds();
+    let on = |id: &str, stored_gb: u64, egress_gb: u64, reads: u64| {
+        estimate_storage(d.storage.iter().find(|s| s.id == id).unwrap(), StorageUse { stored_gb, egress_gb, writes: 0, reads }).unwrap()
+    };
+    // S3: the first 100 GB of traffic are free, then 10 TB at $0.09 and the next at $0.085.
+    assert_eq!(on("amazon-s3", 0, 100, 0).monthly_usd, 0.0);
+    assert_eq!(on("amazon-s3", 0, 100 + 10_240 + 1_000, 0).monthly_usd, 921.60 + 85.0);
+    assert_eq!(on("amazon-s3", 51_200 + 1_000, 0, 0).monthly_usd, 1_177.60 + 22.0);
+    // Google: 10 TiB at $0.12, then $0.11.
+    assert_eq!(on("google-cloud-storage", 0, 100 + 10_240 + 1_000, 0).monthly_usd, 1_228.80 + 110.0);
+    // Spaces: the fee covers 250 GiB and 1 TiB.
+    assert_eq!(on("digitalocean-spaces", 250, 1_024, 5_000_000).monthly_usd, 5.0);
+    assert_eq!(on("digitalocean-spaces", 350, 1_124, 0).monthly_usd, 8.0);
+    // Supabase Free stops at 1 GB stored; at 70% cache hits its two 5 GB allowances cover 7 GB of traffic.
+    assert_eq!([on("supabase-storage", 1, 7, 0).monthly_usd, on("supabase-storage", 2, 7, 0).monthly_usd, on("supabase-storage", 1, 8, 0).monthly_usd], [0.0, 25.0, 25.0]);
+    // Vercel: the credit covers small use. Past 1M downloads the on-demand CDN is cheaper until a tier costs less.
+    assert_eq!((on("vercel-blob", 100, 1_000, 1_000_000).monthly_usd, on("vercel-blob", 1, 1, 1_100_000).plan.as_str()), (20.42, "Pro, on-demand CDN"));
+    assert_eq!(on("vercel-blob", 100, 10_000, 9_000_000).plan, "Pro + $20 CDN tier");
+    assert_eq!(on("vercel-blob", 0, 60_000, 0).plan, "Pro, on-demand CDN");
 }
