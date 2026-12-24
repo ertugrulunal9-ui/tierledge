@@ -27,7 +27,7 @@ const fundingLabel = credit.funding_requirement === 'not_stated'
   : credit.funding_requirement === 'bootstrapped'
   ? 'Bootstrapped / self-funded allowed'
   : credit.funding_requirement === 'accelerator_or_vc'
-    ? 'Accelerator or approved partner Org ID required'
+    ? 'An accelerator, VC or other partner is required'
     : 'Institutional VC funding required';
 
 const ruleLabel = (required: boolean | null) => (required === null ? 'Not stated by the vendor' : required ? 'Required' : 'Not required');
@@ -36,12 +36,15 @@ const coveredServices = credit.covers_service_ids
   .map((id) => ds.services.find((s) => s.id === id))
   .filter((s): s is NonNullable<typeof s> => Boolean(s));
 
+const expiryText = credit.expiry_months === null ? null : `${credit.expiry_months} month${credit.expiry_months === 1 ? '' : 's'}`;
 const headline = credit.headline_value_usd > 0 ? `$${credit.headline_value_usd.toLocaleString('en-US')}` : 'None published';
 const answerSummary = credit.status === 'unconfirmed'
   ? `We could not confirm this program on ${credit.last_verified}: ${credit.provider} has no public page with an amount, rules or an application form.`
   : credit.headline_value_usd === 0
   ? `${credit.name} (${credit.provider}) is currently marked ${credit.status.toUpperCase()} as of ${credit.last_verified}. It advertises no direct credit amount, so count on $0 when you plan your budget.`
-  : `${credit.name} (${credit.provider}) is currently marked ${credit.status.toUpperCase()} as of ${credit.last_verified}. Marketing materials advertise up to $${credit.headline_value_usd.toLocaleString('en-US')}, while TierLedge estimates realistic self-serve value at $${credit.realistic_solo_value_usd.toLocaleString('en-US')} for solo bootstrapped founders and $${credit.realistic_funded_value_usd.toLocaleString('en-US')} for partner/VC-backed startups${credit.expiry_months === null ? '' : ` over ${credit.expiry_months} months`}.`;
+  : credit.student_or_oss_only
+  ? `${credit.name} is only for verified students. The credits it lists add up to $${credit.realistic_solo_value_usd.toLocaleString('en-US')} as of ${credit.last_verified}, on top of free developer tools.`
+  : `${credit.name} (${credit.provider}) is currently marked ${credit.status.toUpperCase()} as of ${credit.last_verified}. Marketing materials advertise up to $${credit.headline_value_usd.toLocaleString('en-US')}, while TierLedge estimates realistic self-serve value at $${credit.realistic_solo_value_usd.toLocaleString('en-US')} for solo bootstrapped founders and $${credit.realistic_funded_value_usd.toLocaleString('en-US')} for partner/VC-backed startups.${expiryText === null ? '' : ` Credits can expire after ${expiryText}.`}`;
 
 const faqs = [
   {
@@ -52,13 +55,15 @@ const faqs = [
         : `Not currently—this program is flagged as ${credit.status} as of ${credit.last_verified}.`
       : credit.funding_requirement === 'bootstrapped' && !credit.student_or_oss_only
         ? `Yes${credit.company_requirement === 'not_stated' ? '. The vendor does not say whether you need a registered company' : `, provided you meet the company requirement (${companyLabel})`}. ${credit.headline_value_usd === 0 ? 'It grants no direct credits.' : `Expect roughly $${credit.realistic_solo_value_usd.toLocaleString('en-US')} realistically rather than the $${credit.headline_value_usd.toLocaleString('en-US')} headline.`}`
-        : `Generally no. ${fundingLabel}${credit.student_or_oss_only ? ' and student/OSS maintainer verification is required.' : '.'}`,
+        : credit.student_or_oss_only
+          ? 'Only if you are a student and can prove it.'
+          : `Generally no. ${fundingLabel}.`,
   },
   {
     q: `When do ${credit.name} credits expire?`,
     a: credit.expiry_months === null
       ? `${credit.provider} does not publish an expiry period for this program. Ask before you plan spending around it, because usage is billed in cash once credits run out.`
-      : `Approved credits can expire after ${credit.expiry_months} month${credit.expiry_months === 1 ? '' : 's'}. Plan infrastructure spend carefully before the expiration cliff converts usage into cash billing.`,
+      : `Approved credits can expire after ${expiryText}. Plan your spending before that date, because usage is billed in cash afterwards.`,
   },
   ...(credit.common_rejection_reasons.length > 0 ? [{
     q: `What are the most common rejection reasons for ${credit.name}?`,
@@ -97,7 +102,7 @@ const issueUrl = reportIssueUrl(`Outdated credit rule: ${credit.id}`, `Source: $
     <div class="kpi">
       <div class="kpi-label">Headline Advertised</div>
       <div class="kpi-value">{headline}</div>
-      <div class="kpi-sub">Marketing maximum</div>
+      <div class="kpi-sub">{credit.student_or_oss_only ? 'Sum of the listed credits' : 'Marketing maximum'}</div>
     </div>
     <div class="kpi">
       <div class="kpi-label">Realistic Solo Value</div>
@@ -107,7 +112,7 @@ const issueUrl = reportIssueUrl(`Outdated credit rule: ${credit.id}`, `Source: $
     <div class="kpi">
       <div class="kpi-label">Realistic Funded Value</div>
       <div class="kpi-value">${credit.realistic_funded_value_usd.toLocaleString('en-US')}</div>
-      <div class="kpi-sub">Partner/VC estimate{credit.expiry_months !== null && ` · ${credit.expiry_months}m expiry`}</div>
+      <div class="kpi-sub">Partner/VC estimate</div>
     </div>
   </div>
 
@@ -126,10 +131,10 @@ const issueUrl = reportIssueUrl(`Outdated credit rule: ${credit.id}`, `Source: $
           <tr><td><strong>Program Status</strong></td><td><span class={`badge ${badgeCls}`}>{credit.status}</span></td></tr>
           <tr><td><strong>Company Requirement</strong></td><td>{companyLabel}</td></tr>
           <tr><td><strong>Funding Requirement</strong></td><td>{fundingLabel}</td></tr>
-          <tr><td><strong>Student / OSS Only</strong></td><td>{credit.student_or_oss_only ? 'Yes' : 'No'}</td></tr>
+          <tr><td><strong>Students Only</strong></td><td>{credit.student_or_oss_only ? 'Yes' : 'No'}</td></tr>
           <tr><td><strong>Custom Domain Email</strong></td><td>{ruleLabel(credit.requires_custom_domain_email)}</td></tr>
           <tr><td><strong>Live Website</strong></td><td>{ruleLabel(credit.requires_live_website)}</td></tr>
-          <tr><td><strong>Expiry Window</strong></td><td class="mono">{credit.expiry_months === null ? 'Not stated by the vendor' : `${credit.expiry_months} months`}</td></tr>
+          <tr><td><strong>Expiry Window</strong></td><td class="mono">{expiryText ?? 'Not stated by the vendor'}</td></tr>
         </tbody>
       </table>
     </div>

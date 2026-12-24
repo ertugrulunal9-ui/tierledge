@@ -35,7 +35,7 @@ export function evaluateOneCredit(prog: CreditProgram, profile: CreditProfile): 
     reason = 'The provider has no public page for this program, so we cannot confirm it.';
   } else if (prog.student_or_oss_only && !profile.is_student_or_oss) {
     eligibility = 'ineligible';
-    reason = 'Requires student enrollment or qualifying open-source maintainer status.';
+    reason = 'Only for verified students.';
   } else if (userCompany < needCompany) {
     eligibility = 'ineligible';
     reason = 'Requires an incorporated/registered company entity to apply.';

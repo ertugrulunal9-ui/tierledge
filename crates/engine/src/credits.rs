@@ -47,7 +47,7 @@ pub fn evaluate_one(prog: &CreditProgram, profile: &CreditProfile) -> EvaluatedC
     } else if prog.student_or_oss_only && !profile.is_student_or_oss {
         (
             "ineligible",
-            "Requires student enrollment or qualifying open-source maintainer status.",
+            "Only for verified students.",
         )
     } else if user_company < need_company {
         (
