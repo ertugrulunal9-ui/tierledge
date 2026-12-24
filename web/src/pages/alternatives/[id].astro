@@ -131,7 +131,7 @@ const jsonLd = [
         </tbody>
       </table>
     </div>
-    <p class="field-note" style="margin:10px 0 0;">Green marks the lowest price in each scenario. Some usage limits are our estimates; see <a href="/methodology/">how we calculate</a>.</p>
+    <p class="field-note" style="margin:10px 0 0;">Green marks the lowest price in each scenario. Some usage limits are our estimates; see <a href="/methodology/">how we calculate</a>.{svc.category === 'hosting' && <> For traffic alone, see <a href="/bandwidth/">bandwidth pricing by host</a>.</>}</p>
     {pricingNotes(ds, [svc, ...others]).map((n) => <p class="field-note" style="margin:6px 0 0;">{n}</p>)}
   </div>
 

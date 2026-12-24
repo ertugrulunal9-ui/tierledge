@@ -48,6 +48,11 @@ const jsonLd = buildBreadcrumbSchema([
   </div>
 
   <div class="panel">
+    <h2>Worried about the traffic bill?</h2>
+    <a class="btn" href="/bandwidth/">Bandwidth pricing by host</a>
+  </div>
+
+  <div class="panel">
     <h2>Comparing LLM APIs?</h2>
     <div class="action-row" style="margin-bottom:0;">
       {llmPairs(ds.models).map((p) => <a class="btn" href={p.path}>{p.title}</a>)}

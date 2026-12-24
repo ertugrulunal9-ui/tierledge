@@ -1,0 +1,137 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import rawBundle from '../data/bundle.json';
+import { buildScenarioInputs, COMPARISONS } from '../lib/comparisons';
+import { checkedSpan, hostComputeNote, latestOf, listNames, monthYear, pageTitle, shortName, usd } from '../lib/display';
+import { priceLabel } from '../lib/pricing';
+import { rankCategory } from '../lib/ranking';
+import { buildBreadcrumbSchema, buildFaqSchema } from '../lib/seo';
+import type { Dataset, LayerEstimate, Tier } from '../lib/types';
+import { buildStackUrl } from '../lib/urlState';
+
+const ds = rawBundle as Dataset;
+const VOLUMES = [100, 500, 1000, 5000];
+const MAIN = 1000;
+const volumeLabel = (gb: number) => (gb < 1000 ? `${gb} GB` : `${gb / 1000} TB`);
+// One person, few users and no email, so traffic alone picks the plan.
+const byVolume = VOLUMES.map((gb) => ({
+  gb,
+  ranked: rankCategory(ds, 'hosting', { ...buildScenarioInputs()[1].input, mau: 1000, emails_per_month: 0, egress_gb: gb }),
+}));
+const rankedAt = (gb: number) => byVolume.find((v) => v.gb === gb)!.ranked;
+const estOf = (id: string, gb: number): LayerEstimate => rankedAt(gb).find((r) => r.svc.id === id)!.est;
+
+const fitting = rankedAt(MAIN).filter((r) => r.est.fits);
+const hosts = fitting.map((r) => r.svc);
+const leftOut = rankedAt(MAIN).filter((r) => !r.est.fits).map((r) => r.svc);
+if (leftOut.some((s) => s.tiers.some((t) => t.commercial_allowed))) throw new Error('A host is left out for another reason than its terms: rewrite the note under the table');
+const [cheapest, dearest] = [fitting[0], fitting[fitting.length - 1]];
+const dearestAtTop = rankedAt(5000).filter((r) => r.est.fits).slice(-1)[0];
+const latest = latestOf(...hosts.map((s) => s.last_verified));
+
+const planOf = (id: string, gb: number): Tier => hosts.find((s) => s.id === id)!.tiers.find((t) => t.name === estOf(id, gb).selected_tier)!;
+function trafficRule(t: Tier): string {
+  const included = `${t.included_egress_gb.toLocaleString('en-US')} GB included`;
+  if (t.overage_egress_per_gb_usd === 0) return t.included_egress_gb === 0 ? 'Traffic is not charged' : `${included}, no price per extra GB`;
+  const rate = `$${t.overage_egress_per_gb_usd}/GB`;
+  return t.included_egress_gb === 0 ? `${rate} from the first GB` : `${included}, then ${rate}`;
+}
+
+const faqs = [
+  {
+    q: `Which host is cheapest for ${volumeLabel(MAIN)} of traffic a month?`,
+    a: `For a commercial project with one developer: ${listNames(fitting.map((r) => `${shortName(r.svc.name)} ${priceLabel(r.est)}`))}. These are full monthly prices, plan fee included.`,
+  },
+  ...hosts.filter((s) => ['vercel', 'netlify'].includes(s.id)).map((s) => ({
+    q: `How much does bandwidth cost on ${shortName(s.name)}?`,
+    a: `${VOLUMES.map((gb) => `${volumeLabel(gb)} a month costs ${usd(estOf(s.id, gb).monthly_usd)} on ${estOf(s.id, gb).selected_tier}`).join('; ')}. The ${volumeLabel(MAIN)} price has ${trafficRule(planOf(s.id, MAIN))}.`,
+  })),
+  {
+    q: 'What happens when I pass the free traffic limit?',
+    a: 'It depends on the host. Netlify Free pauses your sites when its monthly credits run out, and Vercel can pause a Hobby team that goes over a limit. Fly.io keeps running and bills the whole month. Cloudflare does not charge for traffic, but its free plan limits requests per day.',
+  },
+];
+const title = pageTitle(`Bandwidth Pricing: 1 TB on ${hosts.length} Hosts (${monthYear(latest)})`);
+const desc = `What 100 GB, 500 GB, 1 TB and 5 TB of monthly traffic cost on ${listNames(hosts.map((s) => shortName(s.name)))}, plan fees included.`;
+const jsonLd = [
+  buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Bandwidth pricing', path: '/bandwidth/' }]),
+  buildFaqSchema(faqs),
+];
+const pairs = COMPARISONS.filter((c) => c.category === 'hosting');
+const hostName = (id: string) => shortName(ds.services.find((s) => s.id === id)!.name);
+---
+<BaseLayout title={title} description={desc} active="none" canonicalPath="/bandwidth/" jsonLd={jsonLd}>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / Bandwidth pricing</nav>
+  <h1>Bandwidth pricing by host</h1>
+  <p class="subtitle">
+    The same monthly traffic, priced on {hosts.length} hosts. Prices were last checked {checkedSpan(hosts.map((s) => s.last_verified))}.
+  </p>
+
+  <div class="answer-box">
+    <strong>Direct answer:</strong> {volumeLabel(MAIN)} of traffic a month costs from {priceLabel(cheapest.est)} on {shortName(cheapest.svc.name)} to {priceLabel(dearest.est)} on {shortName(dearest.svc.name)} for a commercial project with one developer. At {volumeLabel(5000)}, {shortName(dearestAtTop.svc.name)} reaches {priceLabel(dearestAtTop.est)}.
+  </div>
+
+  <div class="panel">
+    <h2>Monthly price by traffic</h2>
+    <p class="field-note panel-note">Commercial project, one developer, 1,000 monthly users. Each price is the cheapest plan that covers the traffic, with its fee. 1 TB is 1,000 GB.</p>
+    <div class="table-scroll">
+      <table class="ledger">
+        <thead><tr><th>Host</th>{VOLUMES.map((gb) => <th class="num">{volumeLabel(gb)}</th>)}</tr></thead>
+        <tbody>
+          {hosts.map((s) => (
+            <tr>
+              <td><a href={`/services/${s.id}/`}><strong>{shortName(s.name)}</strong></a></td>
+              {byVolume.map(({ gb, ranked }) => {
+                const est = estOf(s.id, gb);
+                return (
+                  <td class:list={['num', { cheapest: est.monthly_usd === ranked[0].est.monthly_usd }]}>
+                    {usd(est.monthly_usd)}
+                    <div class="field-note">{est.selected_tier}</div>
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="field-note" style="margin:10px 0 0;">Green marks the lowest price. Requests, builds and logs can be billed on top of traffic.{leftOut.length > 0 && ` ${listNames(leftOut.map((s) => shortName(s.name)))} is left out because its terms do not allow commercial projects.`}</p>
+    <p class="field-note" style="margin:6px 0 0;">{hostComputeNote(hosts)}</p>
+  </div>
+
+  <div class="panel">
+    <h2>How each host charges for traffic</h2>
+    <div class="table-scroll">
+      <table class="ledger">
+        <thead><tr><th>Host</th><th>Plan at {volumeLabel(MAIN)}</th><th>Traffic</th><th>What to know</th></tr></thead>
+        <tbody>
+          {hosts.map((s) => {
+            const t = planOf(s.id, MAIN);
+            return (
+              <tr>
+                <td><strong>{shortName(s.name)}</strong><div class="field-note"><a href={buildStackUrl({ hosting_id: s.id, egress_gb: MAIN }, ds.presets[0])}>Price it in your stack</a></div></td>
+                <td>{t.name}</td>
+                <td>{trafficRule(t)}</td>
+                <td style="font-size:12.5px;min-width:240px;">{t.caveat}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Compare two hosts</h2>
+    <div class="action-row" style="margin-bottom:0;">
+      {pairs.map((c) => <a class="btn" href={`/compare/${c.slug}/`}>{hostName(c.leftId)} vs {hostName(c.rightId)}</a>)}
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Questions about bandwidth costs</h2>
+    <div class="faq-list">
+      {faqs.map((f) => (<div class="faq-item"><h3>{f.q}</h3><p>{f.a}</p></div>))}
+    </div>
+  </div>
+</BaseLayout>

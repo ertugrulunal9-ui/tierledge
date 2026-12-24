@@ -170,6 +170,10 @@ const jsonLd = [
     </div>
   </div>
 
+  {cmp.category === 'hosting' && (
+    <p class="field-note" style="margin:0 0 16px;">For traffic alone, see <a href="/bandwidth/">what 100 GB to 5 TB a month costs on each host</a>.</p>
+  )}
+
   {bySize.length > 0 && (
     <div class="panel">
       <h2>What a bigger database server costs</h2>
