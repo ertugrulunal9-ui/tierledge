@@ -95,6 +95,9 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
         if writes_long != m.long_context_cache_write_per_1m_usd.is_some() {
             return Err(format!("model {} needs a long-context cache-write rate exactly when it has both a write rate and a threshold", m.id));
         }
+        if m.batch_discount_pct.is_some_and(|p| p <= 0.0 || p >= 100.0) {
+            return Err(format!("model {} has a batch discount outside 0 to 100 percent", m.id));
+        }
         if let Some(w) = &m.scheduled_cache_write {
             validate_date(&w.effective_date, &format!("{} scheduled_cache_write", m.id))?;
             if w.cache_write_per_1m_usd < m.input_per_1m_usd || m.cache_write_per_1m_usd.is_some() {

@@ -1,8 +1,8 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import rawBundle from '../../data/bundle.json';
-import { BUILD_DATE, modelSlug, monthYear, pageTitle, peakRateNote, rate, scheduledWriteNote, usd } from '../../lib/display';
-import { cacheWriteCeiling, describeUsage, priceRank, rankModels, tiedModels, WORKLOADS } from '../../lib/llm';
+import { BUILD_DATE, isPeakPriced, modelSlug, monthYear, pageTitle, peakRateNote, rate, scheduledWriteNote, usd } from '../../lib/display';
+import { batchPrices, cacheWriteCeiling, describeUsage, priceRank, rankModels, tiedModels, WORKLOADS } from '../../lib/llm';
 import { llmPairs } from '../../lib/llmCompare';
 import { applyScheduledPrices, lastDayBefore, round2 } from '../../lib/pricing';
 import { buildBreadcrumbSchema, buildFaqSchema, buildTechArticleSchema } from '../../lib/seo';
@@ -46,6 +46,14 @@ const longCached = m.long_context_cached_input_per_1m_usd ?? m.cached_input_per_
 const pairs = llmPairs(ds.models).filter((p) => p.left.id === m.id || p.right.id === m.id);
 const agent = WORKLOADS.find((w) => w.id === 'agent')!;
 
+const batchLater = next && batchPrices({ ...m, ...next } as LlmModel);
+const batch = batchPrices(m);
+const bulk = rows.find((r) => r.w.id === 'classify')!;
+const [bulkBatch] = rankModels([batch], bulk.w);
+const batchAnswer = m.batch_discount_pct === null
+  ? `${m.provider} publishes no batch price for ${m.name}.${isPeakPriced(m) ? ' Off-peak requests cost half.' : ''}`
+  : `Yes. Requests sent through the ${m.provider} batch API cost ${m.batch_discount_pct}% less: ${rate(batch.input_per_1m_usd)} in, ${rate(batch.output_per_1m_usd)} out and ${rate(batch.cached_input_per_1m_usd)} cached per 1M tokens${until}. Results can take up to 24 hours. Our ${bulk.w.label.toLowerCase()} example drops from ${usd(bulk.cost)} to ${usd(bulkBatch.cost)}/mo.`;
+
 const headline = `${m.name} costs ${rate(m.input_per_1m_usd)} per 1M input tokens and ${rate(m.output_per_1m_usd)} per 1M output tokens${until}. Cached input costs ${rate(m.cached_input_per_1m_usd)}.`;
 const nextSentence = next
   ? ` From ${next.effective_date} it costs ${rate(next.input_per_1m_usd)} in, ${rate(next.output_per_1m_usd)} out and ${rate(next.cached_input_per_1m_usd)} for cached input.`
@@ -56,6 +64,10 @@ const faqs = [
   {
     q: `What does ${m.name} cost for a chatbot?`,
     a: `${usd(chat.cost)}/mo${until} at ${describeUsage(chat.w)}. That ranks ${chat.rank} of ${ds.models.length} tracked models from cheapest to most expensive.${!next && chat.later && chat.later.rank !== chat.rank ? ` From ${rankDate}, when another model changes price, it ranks ${chat.later.rank} of ${ds.models.length}.` : ''}${next && chat.later ? ` From ${next.effective_date} the same volume costs ${usd(chat.later.cost)}/mo and ranks ${chat.later.rank} of ${ds.models.length}.` : ''}`,
+  },
+  {
+    q: `Does ${m.name} have a batch discount?`,
+    a: batchAnswer,
   },
   {
     q: `Does ${m.name} charge more for long prompts?`,
@@ -109,6 +121,24 @@ const calc = (w: (typeof WORKLOADS)[number]) => `/llm/?req=${w.requestsPerDay}&i
             <tr>
               <td><strong>Long context</strong><div class="field-note">above {threshold.toLocaleString('en-US')} input tokens</div></td>
               <td class="num">{rate(longIn)}</td><td class="num">{rate(longCached)}</td><td class="num">{rate(longOut)}</td>
+            </tr>
+          )}
+          {m.batch_discount_pct !== null && (
+            <tr>
+              <td><strong>Batch</strong><div class="field-note">{threshold ? `up to ${threshold.toLocaleString('en-US')} input tokens` : 'results within 24 hours'}{lastDay && `, through ${lastDay}`}</div></td>
+              <td class="num">{rate(batch.input_per_1m_usd)}</td><td class="num">{rate(batch.cached_input_per_1m_usd)}</td><td class="num">{rate(batch.output_per_1m_usd)}</td>
+            </tr>
+          )}
+          {batchLater && next && m.batch_discount_pct !== null && (
+            <tr>
+              <td><strong>Batch</strong><div class="field-note">from {next.effective_date}</div></td>
+              <td class="num">{rate(batchLater.input_per_1m_usd)}</td><td class="num">{rate(batchLater.cached_input_per_1m_usd)}</td><td class="num">{rate(batchLater.output_per_1m_usd)}</td>
+            </tr>
+          )}
+          {threshold && m.batch_discount_pct !== null && (
+            <tr>
+              <td><strong>Batch, long context</strong><div class="field-note">above {threshold.toLocaleString('en-US')} input tokens</div></td>
+              <td class="num">{rate(batch.long_context_input_per_1m_usd ?? batch.input_per_1m_usd)}</td><td class="num">{rate(batch.long_context_cached_input_per_1m_usd ?? batch.cached_input_per_1m_usd)}</td><td class="num">{rate(batch.long_context_output_per_1m_usd ?? batch.output_per_1m_usd)}</td>
             </tr>
           )}
         </tbody>

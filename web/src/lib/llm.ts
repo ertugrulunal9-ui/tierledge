@@ -1,3 +1,4 @@
+import { isPeakPriced } from './display';
 import { estimateLlm, llmCost } from './pricing';
 import type { LayerEstimate, LlmModel } from './types';
 
@@ -25,6 +26,28 @@ export function describeUsage(u: LlmUsage): string {
   const n = (v: number) => v.toLocaleString('en-US');
   return `${n(u.requestsPerDay)} request${u.requestsPerDay === 1 ? '' : 's'}/day, ${n(u.inputTokens)} token${u.inputTokens === 1 ? '' : 's'} in, ${n(u.outputTokens)} out, ${u.cachePct}% cached`;
 }
+
+/** The model with every token rate multiplied by `factor`. */
+function scaleRates(m: LlmModel, factor: number): LlmModel {
+  const x = <T extends number | null>(rate: T) => (rate === null ? null : rate * factor) as T;
+  return {
+    ...m,
+    input_per_1m_usd: x(m.input_per_1m_usd),
+    output_per_1m_usd: x(m.output_per_1m_usd),
+    cached_input_per_1m_usd: x(m.cached_input_per_1m_usd),
+    long_context_input_per_1m_usd: x(m.long_context_input_per_1m_usd),
+    long_context_output_per_1m_usd: x(m.long_context_output_per_1m_usd),
+    long_context_cached_input_per_1m_usd: x(m.long_context_cached_input_per_1m_usd),
+    cache_write_per_1m_usd: x(m.cache_write_per_1m_usd),
+    long_context_cache_write_per_1m_usd: x(m.long_context_cache_write_per_1m_usd),
+  };
+}
+
+/** The model at its batch prices, or unchanged when the vendor publishes none. */
+export const batchPrices = (m: LlmModel): LlmModel => (m.batch_discount_pct === null ? m : scaleRates(m, 1 - m.batch_discount_pct / 100));
+
+/** A model we price at peak rates, at the half price it charges off-peak. Other models are unchanged. */
+export const offPeakPrices = (m: LlmModel): LlmModel => (isPeakPriced(m) ? scaleRates(m, 0.5) : m);
 
 export interface RankedModel {
   model: LlmModel;

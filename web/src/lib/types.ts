@@ -74,6 +74,8 @@ export interface LlmModel {
   cache_write_ttl_minutes: number | null;
   /** A cache-write charge the vendor has announced. Shown with its date; it never enters a total. */
   scheduled_cache_write: { effective_date: string; cache_write_per_1m_usd: number; cache_write_ttl_minutes: number } | null;
+  /** Percent off every token rate through the vendor's batch API; null when it publishes no batch price. */
+  batch_discount_pct: number | null;
   /** Vendor-announced price change that takes over on its effective date. */
   scheduled_price: ScheduledPrice | null;
   official_url: string;

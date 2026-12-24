@@ -106,6 +106,9 @@ pub struct LlmModel {
     pub cache_write_ttl_minutes: Option<u64>,
     #[serde(default)]
     pub scheduled_cache_write: Option<ScheduledCacheWrite>,
+    /// Percent off every token rate through the vendor's batch API. `None` when it publishes no batch price.
+    #[serde(default)]
+    pub batch_discount_pct: Option<f64>,
     /// Vendor-announced price change that takes over on its effective date.
     #[serde(default)]
     pub scheduled_price: Option<ScheduledPrice>,

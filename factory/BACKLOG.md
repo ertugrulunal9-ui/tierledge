@@ -14,14 +14,13 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
 4. **Auth0, WorkOS AuthKit ve Firebase ekle.** "Clerk alternatives" sayfasını güçlendirir.
 5. **Veritabanı boyutu.** Bütün veritabanları en küçük sürekli açık sunucuyla fiyatlanıyor. Kullanıcıya bellek
    seçtir (1, 4, 8, 16 GB); Supabase, Neon ve Atlas'ın boyut fiyatları yayınlanmış durumda.
-6. **Batch fiyatları.** Rakip LLM tablolarında var. Şema, motor ve TypeScript tarafı birlikte değişir.
-7. **Mistral 5 Flash ve Nano.** Fiyatları yayınlandı ama ikisi de önizlemede. Önizleme bitince ekle.
-8. **Railway modeli.** Dahil olan kredi hem trafiğe hem işlem gücüne tam sayılıyor; ikisi birlikte yüksekse fatura düşük çıkıyor.
-9. Supabase Pro'da ek proje başına işlem ücreti (ayda 10 dolardan) metinde var, hesapta yok.
-10. Anthropic Startup Program: VC yatırımı gerçekten şart mı?
+6. **Mistral 5 Flash ve Nano.** Fiyatları yayınlandı ama ikisi de önizlemede. Önizleme bitince ekle.
+7. Supabase Pro'da ek proje başına işlem ücreti (ayda 10 dolardan) metinde var, hesapta yok.
+8. Anthropic Startup Program: VC yatırımı gerçekten şart mı?
 
 ## Sonra
 
+- Vercel, Netlify ve Cloudflare için fonksiyon işlem gücü: Railway ve Fly.io'da sayılıyor, bunlarda sayılmıyor (sayfalarda yazıyor).
 - PlanetScale; Coolify ile kendi sunucusunda barındırma seçeneği.
 - "Trafik faturası" sayfası: aynı GB her barındırıcıda kaça gelir.
 - Dataset için CSV indirme.

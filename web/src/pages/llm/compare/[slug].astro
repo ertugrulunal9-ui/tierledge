@@ -3,8 +3,8 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import CheaperCell from '../../../components/CheaperCell.astro';
 import rawBundle from '../../../data/bundle.json';
 import { BUILD_DATE, isPeakPriced, latestOf, listNames, modelSlug, monthYear, pageTitle, peakRateNote, rate, scheduledWriteNote, shortName, usd } from '../../../lib/display';
-import { cacheWriteCeiling, describeUsage, WORKLOADS } from '../../../lib/llm';
-import { cheaperSide, compareByLength, llmPairs, offPeakPrices, promptLengths, type LengthVerdict, type LlmPair, type Side } from '../../../lib/llmCompare';
+import { batchPrices, cacheWriteCeiling, describeUsage, offPeakPrices, WORKLOADS } from '../../../lib/llm';
+import { cheaperSide, compareByLength, llmPairs, promptLengths, type LengthVerdict, type LlmPair, type Side } from '../../../lib/llmCompare';
 import { applyScheduledPrices, lastDayBefore, llmCost, round2 } from '../../../lib/pricing';
 import { buildBreadcrumbSchema, buildFaqSchema, buildTechArticleSchema } from '../../../lib/seo';
 import type { Dataset, LlmModel } from '../../../lib/types';
@@ -62,7 +62,7 @@ function verdict(l: LlmModel, r: LlmModel): string {
   return `${winner} is cheaper at every mix of input and output tokens${scope}, with up to 90% of input cached: ${ratio(l, r)}.${beyond}`;
 }
 function rangeSentence({ above, upTo, verdict: v }: LengthVerdict): string {
-  const where = `With prompts ${upTo ? `${above ? `of ${tokens(above + 1)} to` : 'up to'} ${tokens(upTo)}` : `above ${tokens(above)}`} tokens,`;
+  const where = above === 0 && !upTo ? 'At any prompt length,' : `With prompts ${upTo ? `${above ? `of ${tokens(above + 1)} to` : 'up to'} ${tokens(upTo)}` : `above ${tokens(above)}`} tokens,`;
   if (v === 'same') return `${where} they cost the same.`;
   if (v === 'depends') return `${where} it depends on how much you cache and how long the answers are.`;
   return `${where} ${winnerOf(v.cheaper)} ${v.when === 'always' ? 'is cheaper' : 'costs the same or less'}.`;
@@ -72,9 +72,19 @@ function offPeakSentence(l: LlmModel, r: LlmModel): string {
   const names = both.filter(isPeakPriced).map(name);
   if (names.length === 0) return '';
   const lead = `Off-peak, ${listNames(names)} ${names.length === 1 ? 'costs' : 'cost'} half`;
-  const [off, peak] = [compareByLength(offPeakPrices(l), offPeakPrices(r)), compareByLength(l, r)];
-  if (JSON.stringify(off) === JSON.stringify(peak)) return `${lead}, which does not change who is cheaper.`;
-  return `${lead}, and the answer changes. ${off.map(rangeSentence).join(' ')}`;
+  return `${lead}${changeSentence(compareByLength(l, r), compareByLength(offPeakPrices(l), offPeakPrices(r)))}`;
+}
+function changeSentence(before: LengthVerdict[], after: LengthVerdict[]): string {
+  const winners = (v: LengthVerdict[]) => JSON.stringify(v.map((x) => [x.above, typeof x.verdict === 'string' ? x.verdict : x.verdict.cheaper]));
+  return winners(before) === winners(after) ? ', which does not change who is cheaper.' : `, and the answer changes. ${after.map(rangeSentence).join(' ')}`;
+}
+function batchSentence(l: LlmModel, r: LlmModel): string {
+  const [batched, rest] = [both.filter((m) => m.batch_discount_pct !== null), both.filter((m) => m.batch_discount_pct === null)];
+  const [bl, br] = [batchPrices(l), batchPrices(r)];
+  const pct = batched[0].batch_discount_pct;
+  const prices = [bl, br].filter((m) => m.batch_discount_pct !== null).map((m) => `${rate(m.input_per_1m_usd)} in and ${rate(m.output_per_1m_usd)} out`);
+  if (rest.length === 0) return `Both cost ${pct}% less through their batch APIs, where results can take up to 24 hours. Per 1M tokens, ${leftName} then costs ${prices[0]}, ${rightName} ${prices[1]}. The discount is the same, so the comparison does not change.`;
+  return `${name(batched[0])} costs ${pct}% less through its batch API, where results can take up to 24 hours: ${prices[0]} per 1M tokens. ${rest[0].provider} publishes no batch price. Against ${name(rest[0])}${isPeakPriced(rest[0]) ? ' at peak rates' : ''}: ${compareByLength(bl, br).map(rangeSentence).join(' ')}`;
 }
 const longSentence = both
   .filter((m) => m.long_context_threshold_tokens)
@@ -127,6 +137,10 @@ const faqs = [
     a: longSentence
       ? `${longSentence}${both.filter((m) => !m.long_context_threshold_tokens).map((m) => ` We have not recorded a separate long-context rate for ${name(m)}.`).join('')}`
       : `We have not recorded a separate long-context rate for either model.`,
+  },
+  {
+    q: `What do ${leftName} and ${rightName} cost with batch processing?`,
+    a: phases(batchSentence),
   },
   {
     q: `Does prompt caching change which one is cheaper?`,
@@ -212,6 +226,10 @@ const RATE_ROWS: { label: string; note?: string; value: (m: LlmModel) => number 
               ))}
             </tr>
           )}
+          <tr>
+            <td><strong>Batch</strong><div class="field-note">input / output, results within 24 hours</div></td>
+            {both.map((m) => { const b = batchPrices(m); return <td class="num">{m.batch_discount_pct === null ? 'None listed' : `${rate(b.input_per_1m_usd)} / ${rate(b.output_per_1m_usd)}`}</td>; })}
+          </tr>
           {changing?.scheduled_price && (
             <tr>
               <td><strong>From {changeDate}</strong><div class="field-note">input / cached / output</div></td>

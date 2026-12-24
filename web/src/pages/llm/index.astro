@@ -20,6 +20,11 @@ const winners = WORKLOADS.map((w) => {
 });
 
 const modelName = (r: RankedModel) => r.model.name;
+const discounts = [...new Set(ds.models.flatMap((m) => m.batch_discount_pct ?? []))];
+if (discounts.length !== 1) throw new Error('Batch discounts differ by model: rewrite the batch answer');
+const batchVendors = [...new Set(ds.models.filter((m) => m.batch_discount_pct !== null).map((m) => m.provider))].sort();
+const noBatch = [...new Set(ds.models.filter((m) => m.batch_discount_pct === null).map((m) => m.provider))].sort();
+const batchAnswer = `${listNames(batchVendors)} take ${discounts[0]}% off every token rate for requests sent through their batch APIs, where results can take up to 24 hours.${noBatch.length > 0 ? ` ${listNames(noBatch)} publishes no batch price.` : ''}`;
 
 const faqs = [
   {
@@ -29,6 +34,10 @@ const faqs = [
   {
     q: 'Which LLM API is cheapest?',
     a: winners.map(({ w, low }) => `${w.label} (${describeUsage(w)}): ${listNames(low.map(modelName))} at ${usd(low[0].cost)}/mo`).join('. ') + `. This ranks price only, not answer quality. ${peakRateNote(ds.models)}`,
+  },
+  {
+    q: 'How much does a batch API save?',
+    a: batchAnswer,
   },
   {
     q: 'Which models charge more for long prompts?',
@@ -73,6 +82,9 @@ const jsonLd = [
         <label for="llm-cache">Input served from cache (%)</label>
         <input id="llm-cache" type="number" min="0" max="90" step="1" value={start.cachePct} />
       </div>
+    </div>
+    <div class="check-row">
+      <label><input id="llm-batch" type="checkbox" /> Use batch prices (results can take up to 24 hours)</label>
     </div>
   </div>
 

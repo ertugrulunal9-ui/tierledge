@@ -1,6 +1,6 @@
 import rawBundle from '../data/bundle.json';
 import { listNames, modelSlug, rate, usd } from '../lib/display';
-import { describeUsage, rankModels, tiedModels, WORKLOADS, type LlmUsage, type RankedModel } from '../lib/llm';
+import { batchPrices, describeUsage, rankModels, tiedModels, WORKLOADS, type LlmUsage, type RankedModel } from '../lib/llm';
 import { applyScheduledPrices } from '../lib/pricing';
 import type { Dataset } from '../lib/types';
 
@@ -17,6 +17,7 @@ const FIELDS: { key: keyof LlmUsage; id: string; param: string }[] = [
 
 const COPY_LABEL = 'Copy link to this estimate';
 const usage: LlmUsage = { ...WORKLOADS[0] };
+const batchBox = el<HTMLInputElement>('llm-batch');
 let announceTimer: number | undefined;
 
 /** The value held to the input's own min and max, or undefined when it is not a number. */
@@ -28,14 +29,16 @@ function parse(input: HTMLInputElement, raw: string): number | undefined {
 
 function shareUrl(): string {
   const p = new URLSearchParams(FIELDS.map((f) => [f.param, String(usage[f.key])]));
+  if (batchBox.checked) p.set('batch', '1');
   return `${window.location.origin}/llm/?${p.toString()}`;
 }
 
 function render(): RankedModel[] {
-  el('llm-usage').textContent = `${describeUsage(usage)}. Price only: a cheaper model may need more retries or give weaker answers.`;
-  const ranked = rankModels(models, usage);
+  const batch = batchBox.checked;
+  el('llm-usage').textContent = `${describeUsage(usage)}${batch ? ', at batch prices where the vendor has them' : ''}. Price only: a cheaper model may need more retries or give weaker answers.`;
+  const ranked = rankModels(batch ? models.map(batchPrices) : models, usage);
   el('llm-body').innerHTML = ranked.map(({ model: m, est, cost, rates }) => `<tr>
-    <td><a href="/llm/${esc(modelSlug(m))}/"><strong>${esc(m.name)}</strong></a>${est.cliffs.length > 0 ? ' <span class="badge badge-cliff">Long-context rate</span>' : ''}<div class="field-note">${esc(m.provider)}</div></td>
+    <td><a href="/llm/${esc(modelSlug(m))}/"><strong>${esc(m.name)}</strong></a>${est.cliffs.length > 0 ? ' <span class="badge badge-cliff">Long-context rate</span>' : ''}${batch && m.batch_discount_pct === null ? ' <span class="badge badge-neutral">No batch price</span>' : ''}<div class="field-note">${esc(m.provider)}</div></td>
     <td class="num"><strong>${usd(cost)}</strong></td>
     <td class="num">${rate((cost / (usage.requestsPerDay * 30)) * 1000)}</td>
     <td class="num">${rate(rates.input)}</td>
@@ -86,6 +89,9 @@ for (const f of FIELDS) {
     if (changed) update();
   });
 }
+
+batchBox.checked = params.get('batch') === '1';
+batchBox.addEventListener('change', update);
 
 document.querySelectorAll<HTMLButtonElement>('[data-workload]').forEach((b) => {
   b.addEventListener('click', () => {
