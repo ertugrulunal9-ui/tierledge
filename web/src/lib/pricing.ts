@@ -36,7 +36,7 @@ function dbServerExtra(t: Tier, memoryGb: number): number | undefined {
 export const soldByMemory = (svc: Service): boolean => svc.tiers.some((t) => t.db_memory_gb > 0);
 
 function tierFits(t: Tier, inp: StackInput, cat: string, peakDay: number, sized: boolean): boolean {
-  if (inp.commercial && !t.commercial_allowed) return false;
+  if (inp.commercial && (!t.commercial_allowed || t.testing_only)) return false;
   if (inp.need_soc2 && !t.soc2_included) return false;
   if (inp.seats > t.included_seats && t.per_seat_usd === 0) return false;
   if (t.max_mau > 0 && inp.mau > t.max_mau) return false;

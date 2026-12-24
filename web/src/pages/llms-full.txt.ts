@@ -20,7 +20,7 @@ export async function GET(): Promise<Response> {
     lines.push(`- Field note: ${s.field_note}`);
     lines.push('- Tiers:');
     for (const t of s.tiers) {
-      lines.push(`  - **${t.name}**: base $${t.base_usd}/mo, per-seat $${t.per_seat_usd} (${t.included_seats} incl.), commercial=${t.commercial_allowed}, soc2=${t.soc2_included}. ${t.caveat}`);
+      lines.push(`  - **${t.name}**: base $${t.base_usd}/mo, per-seat $${t.per_seat_usd} (${t.included_seats} incl.), commercial=${t.commercial_allowed}, soc2=${t.soc2_included}${t.testing_only ? ', testing only' : ''}. ${t.caveat}`);
     }
     if (s.cliffs.length > 0) {
       lines.push('- Cliffs:');

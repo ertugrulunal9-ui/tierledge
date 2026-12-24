@@ -66,8 +66,8 @@ Bu rehber, TierLedge'i **sıfır ücretli servis, sıfır API, sıfır veritaban
 > - Paid startup perk directories advertise "$500K+ in credits!" even when bootstrapped solo founders can only claim a fraction directly for free.
 > - Dead or paused programs stay listed for months.
 >
-> What TierLedge includes right now (verified Dec 20, 2026):
-> - 17 infrastructure services (Vercel, Cloudflare, Netlify, GitHub Pages, Railway, Fly.io, Hetzner, Supabase, Neon, Turso, MongoDB Atlas, Clerk, Supabase Auth, Better Auth, Resend, Amazon SES, Postmark) + 12 LLM API models.
+> What TierLedge includes right now (verified Dec 24, 2026):
+> - 21 infrastructure services (Vercel, Cloudflare, Netlify, GitHub Pages, Railway, Render, Fly.io, Hetzner, Supabase, Neon, Turso, MongoDB Atlas, Clerk, Auth0, WorkOS, Firebase Authentication, Supabase Auth, Better Auth, Resend, Amazon SES, Postmark) + 18 LLM API models.
 > - Explicit "Show math" formulas and blunt field notes per tier (e.g., Clerk's $0.02/MRU cliff past 50K, Supabase's $25 -> $599 SOC2 jump, Netlify's 300-credit / ~15 GB hard pause on new Free accounts, Resend's 100/day cap).
 > - 20 credit programs split by marketing headline vs. realistic solo/funded value (DigitalOcean Hatch flagged paused, Anthropic cohort flagged waitlist). Right now a bootstrapped registered company sees ~$1.58M in headline numbers vs. ~$91K realistic direct self-serve value.
 > - Stack state encodes into the URL query string, zero cookies, zero accounts, zero backend.
@@ -76,7 +76,7 @@ Bu rehber, TierLedge'i **sıfır ücretli servis, sıfır API, sıfır veritaban
 
 ### Reddit Draft (`r/SaaS` / `r/webdev`)
 
-**Title:** `I audited 17 free-tier services and 20 startup credit programs—here are the sharpest hidden pricing cliffs (free static simulator)`
+**Title:** `I audited 21 developer services and 20 startup credit programs—here are the sharpest hidden pricing cliffs (free static simulator)`
 
 **Body:**
 > While pricing out early-stage SaaS stacks, I kept seeing two recurring traps: free tiers that quietly jump 10x–24x on one rule, and paid perk sites advertising "$1M+ in credits" where bootstrapped founders actually get rejected after paying the fee.

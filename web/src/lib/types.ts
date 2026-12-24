@@ -21,6 +21,8 @@ export interface Tier {
   usage_credit_usd: number;
   /** Services stop when the credit runs out, so usage above it does not fit this plan. */
   usage_credit_is_cap: boolean;
+  /** The vendor says not to run production apps on this plan, so commercial projects skip it. */
+  testing_only: boolean;
   /** Memory of the always-on database server the base price pays for. 0 when the plan has none. */
   db_memory_gb: number;
   /** Bigger database servers on the same plan, smallest first, with the monthly charge on top of the base price. */

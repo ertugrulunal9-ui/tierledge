@@ -15,7 +15,10 @@ const groups = [
 ].map((g) => ({ ...g, items: ds.services.filter((s) => s.category === g.id) }));
 
 const free = ds.services.filter((s) => freeTierKind(s) === 'free');
-const freeCommercial = free.filter((s) => s.tiers[0].commercial_allowed);
+const freeTesting = free.filter((s) => s.tiers[0].testing_only);
+const testingNote = freeTesting.length > 0 ? ` ${listNames(freeTesting.map((s) => shortName(s.name)))} says not to run production apps on its free plan.` : '';
+if (freeTesting.length > 1) throw new Error('Reword testingNote for more than one vendor');
+const freeCommercial = free.filter((s) => s.tiers[0].commercial_allowed && !s.tiers[0].testing_only);
 const freeNonCommercial = free.filter((s) => !s.tiers[0].commercial_allowed);
 const paidOnly = ds.services.filter((s) => freeTierKind(s) !== 'free');
 const names = (list: Service[]) => listNames(list.map((s) => shortName(s.name)));
@@ -23,7 +26,7 @@ const names = (list: Service[]) => listNames(list.map((s) => shortName(s.name)))
 const faqs = [
   {
     q: 'Which free tiers allow commercial projects?',
-    a: `${names(freeCommercial)}. The free plans of ${names(freeNonCommercial)} do not allow commercial use.`,
+    a: `${names(freeCommercial)}. The free plans of ${names(freeNonCommercial)} do not allow commercial use.${testingNote}`,
   },
   {
     q: 'Which of these services have no free tier?',
@@ -50,7 +53,7 @@ const jsonLd = [
 
   <div class="answer-box">
     {freeCommercial.length} of {ds.services.length} tracked services have a free plan that allows commercial use.
-    {names(freeNonCommercial)} are free for non-commercial projects only, and {names(paidOnly)} have no free plan.
+    {names(freeNonCommercial)} are free for non-commercial projects only, and {names(paidOnly)} have no free plan.{testingNote}
   </div>
 
   {groups.map((g) => (
@@ -77,7 +80,7 @@ const jsonLd = [
                     {s.bundled_with_id && <div class="field-note">Needs a {shortName(ds.services.find((x) => x.id === s.bundled_with_id)!.name)} project</div>}
                   </td>
                   <td style="font-size:12.5px;min-width:240px;">{first.caveat}</td>
-                  <td>{first.commercial_allowed ? <span class="badge badge-ok">Allowed</span> : <span class="badge badge-cliff">Not allowed</span>}</td>
+                  <td>{first.testing_only ? <span class="badge badge-warn">Testing only</span> : first.commercial_allowed ? <span class="badge badge-ok">Allowed</span> : <span class="badge badge-cliff">Not allowed</span>}</td>
                   <td>{next ? <>{next.name}<div class="field-note mono">{planPrice(next.tier.base_usd)}/mo</div></> : <span class="field-note">No plan above this one</span>}</td>
                   <td class="num">{s.last_verified}</td>
                 </tr>

@@ -28,6 +28,9 @@ pub struct Tier {
     /// Services stop when the credit runs out, so usage above it does not fit this plan.
     #[serde(default)]
     pub usage_credit_is_cap: bool,
+    /// The vendor says not to run production apps on this plan, so commercial projects skip it.
+    #[serde(default)]
+    pub testing_only: bool,
     /// Memory of the always-on database server the base price pays for. 0 when the plan has none.
     #[serde(default)]
     pub db_memory_gb: f64,

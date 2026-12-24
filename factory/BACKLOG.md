@@ -10,8 +10,9 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
    - 1 Şubat 2027'ye kadar: MongoDB Atlas artışı bitiyor; kayıtta yeni fiyatlar var, artış cümlesini kaldır.
 2. **Hetzner CX serisi.** 24 Aralık'ta satışta değildi, bu yüzden CPX fiyatlanıyor. Her vardiyada bak; geri gelirse
    CX23 ve CX33'ü geri ekle.
-3. **Render ekle.** Rakip sayfaların çoğunda var, bizde yok. Ardından `render-vs-railway` ve `render-vs-flyio`.
-4. **Auth0, WorkOS AuthKit ve Firebase ekle.** "Clerk alternatives" sayfasını güçlendirir.
+3. **Render Postgres ve PlanetScale ekle.** Render'ın veritabanı ayda 6 dolardan (256 MB) başlıyor, depolama GB başına 0,30 dolar.
+   Fiyat sayfaları okunabiliyor.
+4. **Auth0 30.000 kullanıcı üstü.** Fiyat sayfası bu sınırın üstünde tutar göstermiyor, hesap "uyan plan yok" diyor. Sayfa değişirse ekle.
 5. **Mistral 5 Flash ve Nano.** Fiyatları yayınlandı ama ikisi de önizlemede. Önizleme bitince ekle.
 6. Supabase Pro'da ek proje başına işlem ücreti (ayda 10 dolardan) metinde var, hesapta yok.
 7. **Scaleway kredi programı.** Sayfası otomatik okumayı reddediyor (403), kayıt 20 Aralık'tan kalma. Arama sonuçları
@@ -20,7 +21,8 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
 ## Sonra
 
 - Vercel, Netlify ve Cloudflare için fonksiyon işlem gücü: Railway ve Fly.io'da sayılıyor, bunlarda sayılmıyor (sayfalarda yazıyor).
-- PlanetScale; Coolify ile kendi sunucusunda barındırma seçeneği.
+- Coolify ile kendi sunucusunda barındırma seçeneği.
+- WorkOS ve Auth0 için kurumsal müşteri (SSO bağlantısı) sayısı: WorkOS bağlantı başına 125 dolar alıyor, hesapta yok.
 - Dataset için CSV indirme.
 - DeepSeek için yoğun olmayan saat payı: şu an bütün gün yoğun saat fiyatı kullanılıyor.
 - Sayfaya özel paylaşım görseli (derleme sırasında, ücretsiz).

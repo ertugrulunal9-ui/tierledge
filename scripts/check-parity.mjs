@@ -106,6 +106,21 @@ for (const [hosting_id, mau, seats, egress_gb] of [['railway', 10000, 1, 0], ['r
   });
 }
 
+// A free plan for testing only, an auth service with no public price for this size, and one that is free.
+for (const [hosting_id, auth_id, mau, seats, commercial] of [['render', 'auth0', 5000, 1, false], ['render', 'auth0', 5000, 4, true], ['render', 'auth0', 60000, 1, true], ['render', 'workos', 150000, 5, true], ['render', 'firebase-auth', 25000, 2, true]]) {
+  cases.push({
+    label: `new:${hosting_id}-${auth_id}-${mau / 1000}k-${seats}`,
+    inp: {
+      hosting_id, database_id: 'neon', auth_id, email_id: 'resend',
+      llm_model_id: 'none', mau, seats, db_gb: 2, egress_gb: 80,
+      emails_per_month: 500, ai_requests_per_day: 0, avg_input_tokens: 2000, avg_output_tokens: 500,
+      cache_hit_pct: 0, commercial, need_soc2: false,
+    },
+    credit: 0,
+    months: 12,
+  });
+}
+
 // Database servers by memory: sold as an add-on, by the hour, as separate plans, and not at all.
 for (const [database_id, db_memory_gb, need_soc2] of [['supabase', 8, true], ['neon', 16, false], ['neon', 2, true], ['mongodb-atlas', 3, false], ['mongodb-atlas', 64, false], ['turso', 32, false]]) {
   cases.push({

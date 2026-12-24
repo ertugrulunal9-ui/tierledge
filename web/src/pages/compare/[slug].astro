@@ -44,7 +44,7 @@ const checked = left.last_verified === right.last_verified
 const notes = pricingNotes(ds, [left, right]);
 const ranges = winnerRanges(ds, left, right);
 const mauRange = (from: number, to: number) => (from === to ? from.toLocaleString('en-US') : `${from.toLocaleString('en-US')} to ${to.toLocaleString('en-US')}`);
-const costSpan = (a: LayerEstimate, b: LayerEstimate) => (!a.fits && !b.fits ? 'No plan fits' : priceLabel(a) === priceLabel(b) ? priceLabel(a) : `${priceLabel(a)} to ${priceLabel(b)}`);
+const costSpan = (a: LayerEstimate, b: LayerEstimate) => (!a.fits && !b.fits ? 'No plan fits' : priceLabel(a) === priceLabel(b) ? priceLabel(a) : a.fits && !b.fits ? `${priceLabel(a)}, then no plan fits` : `${priceLabel(a)} to ${priceLabel(b)}`);
 const alternatives = [left, right].filter((x) => ALTERNATIVE_PAGE_IDS.includes(x.id));
 
 const sized = [left, right].filter(soldByMemory);

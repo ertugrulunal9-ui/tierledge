@@ -8,7 +8,10 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
 - Railway ve Fly.io'da plan ücreti artık trafik ve işlem gücünün ilk dolarlarını birlikte karşılıyor.
 - Toplu iş (batch) fiyatları: hesaplayıcıda seçenek, model ve karşılaştırma sayfalarında satır. DeepSeek yayınlamıyor.
 - Veritabanı sunucu belleği seçimi (1-32 GB) ve karşılaştırma sayfalarında boyut tablosu.
-- `/bandwidth/`: aynı trafiğin altı barındırıcıdaki aylık fiyatı.
+- `/bandwidth/`: aynı trafiğin yedi barındırıcıdaki aylık fiyatı.
+- Dört yeni hizmet: Render, Auth0, WorkOS AuthKit, Firebase Authentication. Yedi yeni karşılaştırma ve üç alternatif sayfası.
+  Auth0'ın kademe fiyatları satıcının kendi hesaplayıcısı tarayıcıda çalıştırılarak okundu.
+- Kayıtlara "yalnızca deneme" alanı: Render ücretsiz sunucuların üretimde kullanılmamasını istiyor, ticari projeye önerilmiyor.
 
 **Kredi programları denetimi:** 20 programın 19'u satıcının kendi sayfasında okundu, 19 kayıtta da düzeltme gerekti.
 - Neon'un üst sınırı 200.000 dolar (Databricks ile ortak) ve yatırımsız kurucuya 1.000 dolar veriyor; kayıt "yatırımcı şart" diyordu.

@@ -35,7 +35,7 @@ fn db_server_extra(t: &Tier, memory_gb: f64) -> Option<f64> {
 
 /// `sized`: the service sells database servers by memory. The others bill rows and storage, so no size rules them out.
 fn tier_fits(t: &Tier, inp: &StackInput, cat: &str, peak_day: u64, sized: bool) -> bool {
-    if inp.commercial && !t.commercial_allowed {
+    if inp.commercial && (!t.commercial_allowed || t.testing_only) {
         return false;
     }
     if inp.need_soc2 && !t.soc2_included {

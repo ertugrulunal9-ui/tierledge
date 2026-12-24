@@ -101,7 +101,7 @@ export function databaseSizeNote(svcs: Service[]): string {
 export const isPeakPriced = (m: Pick<LlmModel, 'name'>) => m.name.endsWith('(Peak)');
 
 /** Hosts priced per machine or by the memory in use, and hosts whose functions we do not price. */
-const COMPUTE_COUNTED = ['railway', 'flyio'];
+const COMPUTE_COUNTED = ['railway', 'flyio', 'render'];
 const COMPUTE_LEFT_OUT = ['vercel', 'netlify', 'cloudflare'];
 
 /** Says for which of the hosts shown the price covers running the code, and not only traffic and seats. */

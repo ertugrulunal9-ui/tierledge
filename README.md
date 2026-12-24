@@ -6,7 +6,7 @@ Built with a hybrid **Rust (`engine` + `watcher`) + Astro (strict TypeScript + V
 
 ## Structure
 
-- `data/services/*.json` — 17 individual infrastructure pricing rule files (1 service = 1 file, incl. Netlify & GitHub Pages).
+- `data/services/*.json` — 21 individual infrastructure pricing rule files (1 service = 1 file, incl. Netlify & GitHub Pages).
 - `data/credits/*.json` — 20 verified startup credit programs with headline vs. realistic solo/funded figures.
 - `data/models.json` — 18 curated Dec 2026 LLM API pricing definitions (incl. long-context cliffs, vendor-announced `scheduled_price` changes & cheaper-tier swap links).
 - `data/presets.json` — 3 one-click starter stacks.

@@ -35,10 +35,43 @@ fn base_input() -> StackInput {
 #[test]
 fn dataset_has_expected_counts() {
     let d = ds();
-    assert_eq!(d.services.len(), 17);
+    assert_eq!(d.services.len(), 21);
     assert_eq!(d.models.len(), 18);
     assert_eq!(d.credits.len(), 20);
     assert_eq!(d.presets.len(), 3);
+}
+
+#[test]
+fn render_free_is_for_testing_and_hobby_is_for_one_person() {
+    let d = ds();
+    let render = |commercial: bool, mau: u64, seats: u32, egress_gb: f64| {
+        let mut inp = base_input();
+        (inp.commercial, inp.mau, inp.seats, inp.egress_gb, inp.need_soc2) = (commercial, mau, seats, egress_gb, false);
+        let est = estimate_service(service(&d, "render"), &inp);
+        (est.selected_tier, est.monthly_usd)
+    };
+    assert_eq!(render(false, 5_000, 1, 5.0), ("Free Instance".into(), 0.0));
+    assert_eq!(render(true, 5_000, 1, 5.0), ("Hobby + Compute".into(), 7.0));
+    assert_eq!(render(true, 20_000, 1, 105.0), ("Hobby + Compute".into(), 29.0)); // 2 x $7 + 100 GB x $0.15
+    assert_eq!(render(true, 20_000, 2, 125.0), ("Pro + Compute".into(), 54.0)); // $25 + 2 x $7 + 100 GB x $0.15
+}
+
+#[test]
+fn auth0_is_sold_by_user_quota_and_the_free_auth_services_stay_free() {
+    let d = ds();
+    let auth = |id: &str, mau: u64, seats: u32| {
+        let mut inp = base_input();
+        (inp.mau, inp.seats, inp.need_soc2) = (mau, seats, false);
+        let est = estimate_service(service(&d, id), &inp);
+        (est.fits, est.monthly_usd)
+    };
+    assert_eq!(auth("auth0", 25_000, 3), (true, 0.0));
+    assert_eq!(auth("auth0", 8_000, 4), (true, 700.0));
+    assert_eq!(auth("auth0", 25_001, 1), (true, 2100.0));
+    assert!(!auth("auth0", 30_001, 1).0);
+    assert_eq!(auth("workos", 1_000_000, 10), (true, 0.0));
+    assert_eq!(auth("workos", 1_000_001, 10), (true, 2500.0));
+    assert_eq!(auth("firebase-auth", 150_000, 10), (true, 0.0));
 }
 
 #[test]

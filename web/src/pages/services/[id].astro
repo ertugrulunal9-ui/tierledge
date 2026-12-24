@@ -38,12 +38,14 @@ if (svc.category === 'auth') simPartial.auth_id = svc.id;
 if (svc.category === 'email') simPartial.email_id = svc.id;
 const simUrl = buildStackUrl(simPartial, basePreset);
 
-const answerSummary = `${name} starts with ${first.name} (${planPrice(first.base_usd)}/mo)${first.commercial_allowed ? ', which allows commercial projects' : ', which does NOT allow commercial projects'}. ${nextPaid ? `The next paid tier is ${nextPaid.name} at ${planPrice(nextPaid.tier.base_usd)}/mo${nextPaid.tier.per_seat_usd > 0 ? ` plus $${nextPaid.tier.per_seat_usd}/extra seat` : ''}.` : 'No fixed paid tier jump is required beyond usage or self-hosting.'} Verified against official pricing docs on ${svc.last_verified}.`;
+const answerSummary = `${name} starts with ${first.name} (${planPrice(first.base_usd)}/mo)${first.testing_only ? ', which is for testing and not for production' : first.commercial_allowed ? ', which allows commercial projects' : ', which does NOT allow commercial projects'}. ${nextPaid ? `The next paid tier is ${nextPaid.name} at ${planPrice(nextPaid.tier.base_usd)}/mo${nextPaid.tier.per_seat_usd > 0 ? ` plus $${nextPaid.tier.per_seat_usd}/extra seat` : ''}.` : 'No fixed paid tier jump is required beyond usage or self-hosting.'} Verified against official pricing docs on ${svc.last_verified}.`;
 
 const faqs = [
   {
     q: `Does ${name} allow commercial apps on its entry tier (${first.name})?`,
-    a: first.commercial_allowed
+    a: first.testing_only
+      ? `${name} does not forbid it, but says not to use this plan for production applications. A commercial app should start on ${nextPaid ? `${nextPaid.name} (${planPrice(nextPaid.tier.base_usd)}/mo)` : 'a paid tier'}.`
+      : first.commercial_allowed
       ? `Yes. ${first.name} (${planPrice(first.base_usd)}/mo) permits commercial usage within its stated quotas (${first.caveat}).`
       : `No. ${first.name} restricts usage to non-commercial projects. Commercial apps must upgrade to ${nextPaid ? `${nextPaid.name} (${planPrice(nextPaid.tier.base_usd)}/mo)` : 'a commercial tier'}.`,
   },
@@ -113,7 +115,7 @@ const issueUrl = reportIssueUrl(`Outdated price: ${svc.id}`, `Source: ${svc.offi
               <td><strong>{t.name}</strong></td>
               <td class="num mono">{usd(t.base_usd)}</td>
               <td class="num mono">{seatPolicy(t)}</td>
-              <td><span class={t.commercial_allowed ? 'badge badge-ok' : 'badge badge-cliff'}>{t.commercial_allowed ? 'Yes' : 'No'}</span></td>
+              <td><span class={t.commercial_allowed ? 'badge badge-ok' : 'badge badge-cliff'}>{t.commercial_allowed ? 'Yes' : 'No'}</span>{t.testing_only && <div class="field-note">Testing only</div>}</td>
               <td><span class={t.soc2_included ? 'badge badge-ok' : 'badge badge-neutral'}>{t.soc2_included ? 'Yes' : 'No'}</span></td>
               <td style="font-size:12px;min-width:240px;">{t.caveat}</td>
             </tr>
@@ -131,7 +133,7 @@ const issueUrl = reportIssueUrl(`Outdated price: ${svc.id}`, `Source: ${svc.offi
       <div class="cliff-list">
         {svc.cliffs.map((c) => (
           <div class={`cliff-card ${c.severity}`}>
-            <strong>{c.headline}</strong> <span class="badge badge-neutral">{c.trigger}</span>
+            <strong>{c.headline}</strong>
             <div class="field-note">{c.detail}</div>
           </div>
         ))}
