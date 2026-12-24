@@ -14,13 +14,14 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
 4. **Auth0, WorkOS AuthKit ve Firebase ekle.** "Clerk alternatives" sayfasını güçlendirir.
 5. **Mistral 5 Flash ve Nano.** Fiyatları yayınlandı ama ikisi de önizlemede. Önizleme bitince ekle.
 6. Supabase Pro'da ek proje başına işlem ücreti (ayda 10 dolardan) metinde var, hesapta yok.
-7. Anthropic Startup Program: VC yatırımı gerçekten şart mı?
+7. **Kalan 10 kredi programı.** OpenAI, ElevenLabs, DigitalOcean, NVIDIA, PostHog, Sentry, Scaleway, Notion, GitHub ve
+   OVHcloud satıcının sayfasında okunmadı. Arama sonuçları en az altısında hata olduğunu gösteriyor. Sayfa okunmadan
+   kayıt değişmez.
 
 ## Sonra
 
 - Vercel, Netlify ve Cloudflare için fonksiyon işlem gücü: Railway ve Fly.io'da sayılıyor, bunlarda sayılmıyor (sayfalarda yazıyor).
 - PlanetScale; Coolify ile kendi sunucusunda barındırma seçeneği.
-- "Trafik faturası" sayfası: aynı GB her barındırıcıda kaça gelir.
 - Dataset için CSV indirme.
 - DeepSeek için yoğun olmayan saat payı: şu an bütün gün yoğun saat fiyatı kullanılıyor.
 - Sayfaya özel paylaşım görseli (derleme sırasında, ücretsiz).

@@ -124,13 +124,13 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
     }
     for c in &ds.credits {
         validate_date(&c.last_verified, &c.id)?;
-        if !matches!(c.status.as_str(), "open" | "paused" | "waitlist") {
+        if !matches!(c.status.as_str(), "open" | "paused" | "waitlist" | "unconfirmed") {
             return Err(format!("invalid status '{}' on credit {}", c.status, c.id));
         }
-        if !matches!(c.company_requirement.as_str(), "none" | "any_registered" | "us_or_eu") {
+        if !matches!(c.company_requirement.as_str(), "none" | "any_registered" | "us_or_eu" | "not_stated") {
             return Err(format!("invalid company_requirement on {}", c.id));
         }
-        if !matches!(c.funding_requirement.as_str(), "bootstrapped" | "accelerator_or_vc" | "vc_funded") {
+        if !matches!(c.funding_requirement.as_str(), "bootstrapped" | "accelerator_or_vc" | "vc_funded" | "not_stated") {
             return Err(format!("invalid funding_requirement on {}", c.id));
         }
         for target in &c.covers_service_ids {

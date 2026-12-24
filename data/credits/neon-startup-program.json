@@ -4,24 +4,27 @@
   "provider": "Neon",
   "category": "infra",
   "status": "open",
-  "headline_value_usd": 100000,
-  "realistic_solo_value_usd": 0,
-  "realistic_funded_value_usd": 10000,
+  "headline_value_usd": 200000,
+  "realistic_solo_value_usd": 1000,
+  "realistic_funded_value_usd": 1000,
   "expiry_months": 12,
-  "company_requirement": "any_registered",
-  "funding_requirement": "accelerator_or_vc",
+  "company_requirement": "not_stated",
+  "funding_requirement": "bootstrapped",
   "student_or_oss_only": false,
-  "requires_custom_domain_email": true,
-  "requires_live_website": true,
-  "covers_service_ids": ["neon"],
+  "requires_custom_domain_email": null,
+  "requires_live_website": null,
+  "covers_service_ids": [
+    "neon"
+  ],
   "exclusions": [
-    "Large headline credits are partner/VC gated.",
-    "Expires 12 months after activation."
+    "The $200,000 is shared between Neon and Databricks. It needs a recognized accelerator, or VC backing with at least $1M raised.",
+    "The self-funded track is for startups with less than $1M in funding.",
+    "Credits are valid for 12 months from the date of acceptance."
   ],
   "common_rejection_reasons": [
-    "Applying directly without an accelerator, VC, or incubator affiliation."
+    "Not building an early-stage product or MVP."
   ],
   "official_url": "https://neon.com/startups",
-  "last_verified": "2026-12-20",
-  "field_note": "Headline up to $100K sounds great, but without partner backing plan for the Free tier or ~$16/mo Launch usage billing."
+  "last_verified": "2026-12-24",
+  "field_note": "Now part of the Databricks Startup Program. Self-funded founders can get up to $1,000 in Neon credits. What funded startups receive depends on stage and funding."
 }

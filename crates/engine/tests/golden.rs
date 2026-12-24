@@ -512,8 +512,12 @@ fn credits_filter_no_company_vs_bootstrapped_vs_vc() {
         category: "all".into(),
     };
     let r_none = evaluate_credits(&d, &none_prof);
-    assert_eq!(r_none.eligible_count, 0);
-    assert_eq!(r_none.realistic_total_usd, 0);
+    // Without a company, only programs that state no company rule are open, and the reason says so.
+    for item in &r_none.items {
+        let rule = &d.credits.iter().find(|c| c.id == item.id).unwrap().company_requirement;
+        assert_eq!(item.eligibility == "eligible", rule == "not_stated" && item.reason.contains("does not say"), "{}", item.id);
+    }
+    assert!(r_none.eligible_count > 0);
 
     let solo_prof = CreditProfile {
         company_status: "any_registered".into(),
@@ -524,6 +528,9 @@ fn credits_filter_no_company_vs_bootstrapped_vs_vc() {
     let r_solo = evaluate_credits(&d, &solo_prof);
     assert!(r_solo.eligible_count >= 9);
     assert!(r_solo.realistic_total_usd < r_solo.headline_total_usd);
+    // A program its provider does not publish never counts as open money.
+    let supabase = r_solo.items.iter().find(|i| i.id == "supabase-startups").unwrap();
+    assert_eq!((supabase.eligibility.as_str(), supabase.realistic_value_usd), ("conditional_or_paused", 0));
     // DigitalOcean Hatch must stay paused
     let hatch = r_solo.items.iter().find(|i| i.id == "digitalocean-hatch").unwrap();
     assert_eq!(hatch.eligibility, "conditional_or_paused");

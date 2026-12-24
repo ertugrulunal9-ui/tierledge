@@ -57,7 +57,7 @@ function render(): void {
         <span class="badge ${badgeCls}">${esc(badgeTxt)}</span>
       </div>
       <div class="credit-money">
-        <div><span class="field-note">Headline</span><div>${usd(item.headline_value_usd)}</div></div>
+        <div><span class="field-note">Headline</span><div>${item.headline_value_usd > 0 ? usd(item.headline_value_usd) : 'None published'}</div></div>
         <div><span class="field-note">Realistic for you</span><div><strong>${usd(item.realistic_value_usd)}</strong></div></div>
       </div>
       <p class="field-note" style="margin:6px 0;">${esc(full.field_note)}</p>
@@ -67,8 +67,8 @@ function render(): void {
         <div style="margin-top:8px;font-size:12px;">
           <strong>Exclusions:</strong>
           <ul style="margin:4px 0 8px;padding-left:18px;">${full.exclusions.map((e) => `<li>${esc(e)}</li>`).join('')}</ul>
-          <strong>Common rejection reasons:</strong>
-          <ul style="margin:4px 0 8px;padding-left:18px;">${full.common_rejection_reasons.map((e) => `<li>${esc(e)}</li>`).join('')}</ul>
+          ${full.common_rejection_reasons.length === 0 ? '' : `<strong>Common rejection reasons:</strong>
+          <ul style="margin:4px 0 8px;padding-left:18px;">${full.common_rejection_reasons.map((e) => `<li>${esc(e)}</li>`).join('')}</ul>`}
           <div style="display:flex;gap:12px;flex-wrap:wrap;">
             <a href="/credits/${esc(full.id)}/">Full eligibility sheet</a>
             <a href="${esc(full.official_url)}" target="_blank" rel="noopener noreferrer">Official application page</a>

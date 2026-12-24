@@ -14,7 +14,7 @@ const defaultPreset = ds.presets[0];
 const state: StackInput = readStackFromUrl({ ...defaultPreset }, ds);
 const openMath = new Set<string>();
 let creditOffsetUsd = 1000;
-let creditExpiryMonths = 24;
+let creditExpiryMonths = 12;
 let announceTimer: number | undefined;
 let drawn = false;
 

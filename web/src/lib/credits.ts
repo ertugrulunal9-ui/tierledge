@@ -1,14 +1,14 @@
 import type { CreditProfile, CreditProgram, CreditsReport, Dataset, EvaluatedCredit } from './types';
 
 function companyRank(req: string): number {
-  if (req === 'none') return 0;
+  if (req === 'none' || req === 'not_stated') return 0;
   if (req === 'any_registered') return 1;
   if (req === 'us_or_eu') return 2;
   return 3;
 }
 
 function fundingRank(req: string): number {
-  if (req === 'bootstrapped') return 0;
+  if (req === 'bootstrapped' || req === 'not_stated') return 0;
   if (req === 'accelerator_or_vc') return 1;
   if (req === 'vc_funded') return 2;
   return 3;
@@ -30,6 +30,9 @@ export function evaluateOneCredit(prog: CreditProgram, profile: CreditProfile): 
   } else if (prog.status === 'waitlist') {
     eligibility = 'conditional_or_paused';
     reason = 'Program cohort is currently waitlisted or capacity-limited.';
+  } else if (prog.status === 'unconfirmed') {
+    eligibility = 'conditional_or_paused';
+    reason = 'The provider has no public page for this program, so we cannot confirm it.';
   } else if (prog.student_or_oss_only && !profile.is_student_or_oss) {
     eligibility = 'ineligible';
     reason = 'Requires student enrollment or qualifying open-source maintainer status.';
@@ -39,6 +42,8 @@ export function evaluateOneCredit(prog: CreditProgram, profile: CreditProfile): 
   } else if (userFunding < needFunding) {
     eligibility = 'ineligible';
     reason = 'Requires accelerator, VC partner, or institutional funding referral.';
+  } else if (userCompany === 0 && prog.company_requirement === 'not_stated') {
+    reason = 'Matches your funding profile. The provider does not say whether you need a registered company.';
   }
 
   return {

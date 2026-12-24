@@ -4,25 +4,30 @@
   "provider": "Google Cloud",
   "category": "cloud",
   "status": "open",
-  "headline_value_usd": 200000,
+  "headline_value_usd": 350000,
   "realistic_solo_value_usd": 0,
   "realistic_funded_value_usd": 100000,
   "expiry_months": 24,
-  "company_requirement": "any_registered",
+  "company_requirement": "not_stated",
   "funding_requirement": "vc_funded",
   "student_or_oss_only": false,
   "requires_custom_domain_email": true,
   "requires_live_website": true,
-  "covers_service_ids": ["google/gemini-4-carbon", "google/gemini-4-neon"],
+  "covers_service_ids": [
+    "google/gemini-4-carbon",
+    "google/gemini-4-neon"
+  ],
   "exclusions": [
-    "Year 2 is NOT $100K upfront cash credit—it is a 20% usage discount capped at $100K.",
-    "Requires verified institutional funding (Seed to Series A)."
+    "Up to $200,000 over two years, or up to $350,000 for AI startups.",
+    "Year 2 is not cash up front: credits cover 20% of your usage, up to $100,000.",
+    "Requires verifiable Pre-Seed to Series A funding, and a company founded within the last five years."
   ],
   "common_rejection_reasons": [
-    "Bootstrapped / self-funded company without institutional equity investors.",
-    "Applying after Series B or with prior GCP startup credits."
+    "Self-funded company without venture funding.",
+    "Pre-Seed or Seed round more than 5 years ago, or Series A more than 12 months ago.",
+    "More than $5,000 in Google Cloud credits already received."
   ],
   "official_url": "https://cloud.google.com/startup",
-  "last_verified": "2026-12-20",
-  "field_note": "Common marketing trap: Year 1 can be up to $100K credits, Year 2 is only 20% off your bill—so you only capture the full headline if you spend $500K in Year 2."
+  "last_verified": "2026-12-24",
+  "field_note": "Year 1 covers usage up to $100K, or $250K for AI-first startups. Year 2 covers only 20% of your bill, so you reach the full amount only if you spend $500K that year."
 }

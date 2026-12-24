@@ -3,26 +3,25 @@
   "name": "Supabase for Startups",
   "provider": "Supabase",
   "category": "infra",
-  "status": "open",
-  "headline_value_usd": 10000,
+  "status": "unconfirmed",
+  "headline_value_usd": 0,
   "realistic_solo_value_usd": 0,
-  "realistic_funded_value_usd": 5000,
-  "expiry_months": 12,
-  "company_requirement": "any_registered",
-  "funding_requirement": "accelerator_or_vc",
+  "realistic_funded_value_usd": 0,
+  "expiry_months": null,
+  "company_requirement": "not_stated",
+  "funding_requirement": "not_stated",
   "student_or_oss_only": false,
-  "requires_custom_domain_email": true,
-  "requires_live_website": true,
-  "covers_service_ids": ["supabase", "supabase-auth"],
+  "requires_custom_domain_email": null,
+  "requires_live_website": null,
+  "covers_service_ids": [
+    "supabase",
+    "supabase-auth"
+  ],
   "exclusions": [
-    "Top credit tier ($10K) is redeemed through partner accelerators/investors.",
-    "Valid only on eligible new or qualifying organization billing."
+    "Supabase has no public page with an amount, rules or an application form for startup credits."
   ],
-  "common_rejection_reasons": [
-    "No partner referral code or accelerator affiliation.",
-    "Attempting to apply credits to an account already on Team/Enterprise."
-  ],
-  "official_url": "https://supabase.com/partners/integrations",
-  "last_verified": "2026-12-20",
-  "field_note": "Listed everywhere as '$10K Supabase credits' without noting partner gating. Solo founders without a partner code should budget $25/mo Pro."
+  "common_rejection_reasons": [],
+  "official_url": "https://supabase.com/solutions/startups",
+  "last_verified": "2026-12-24",
+  "field_note": "Directories list \"$10K Supabase credits\", but we found no Supabase page that confirms it. Supabase says it partners with more than 80 accelerators and investors, so ask yours. Without a deal, plan for Pro at $25/mo."
 }

@@ -2,6 +2,24 @@
 
 En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı rakamları sohbetteki raporda kalır.
 
+## Vardiya arası: 24 Aralık 2026, 1 Ocak sürümü hazırlığı (henüz yayınlanmadı)
+
+**Üretilen:**
+- Railway ve Fly.io'da plan ücreti artık trafik ve işlem gücünün ilk dolarlarını birlikte karşılıyor.
+- Toplu iş (batch) fiyatları: hesaplayıcıda seçenek, model ve karşılaştırma sayfalarında satır. DeepSeek yayınlamıyor.
+- Veritabanı sunucu belleği seçimi (1-32 GB) ve karşılaştırma sayfalarında boyut tablosu.
+- `/bandwidth/`: aynı trafiğin altı barındırıcıdaki aylık fiyatı.
+
+**Kredi programları denetimi:** 20 programın 10'u satıcının kendi sayfasında okundu, 10'unda da hata çıktı.
+- Neon'un üst sınırı 200.000 dolar (Databricks ile ortak) ve yatırımsız kurucuya 1.000 dolar veriyor; kayıt "yatırımcı şart" diyordu.
+- Anthropic'te 25.000 dolarlık tutar sayfada yok; kabuller kapalı, ortak yatırımcı yoluyla 100.000 dolara kadar.
+- Google Scale yapay zekâ girişimlerinde 350.000 dolara çıkıyor. MongoDB'nin 500 doları 6 ay geçerli, kodu 30 günde siliniyor.
+- AWS kredileri paketine göre 1-2 yıl geçerli. Cloudflare'in R2 sınırı kademeye göre değişiyor.
+- Supabase'in kredi programını anlatan bir sayfası yok; kayıt "unconfirmed" oldu ve tutarı silindi.
+- Kayıtlar artık "satıcı belirtmiyor" diyebiliyor. Eskiden bilinmeyen şartlar "gerekli" diye yazılıydı.
+
+**Ders:** Bir şartın satıcı sayfasında geçmemesi, şartın olduğu ya da olmadığı anlamına gelmez; kayıt bunu ayrıca söyler.
+
 ## Vardiya arası: 24 Aralık 2026, fiyat denetimi (aynı gün yayınlandı)
 
 17 hizmet ve bütün LLM modelleri satıcıların kendi sayfalarıyla karşılaştırıldı.

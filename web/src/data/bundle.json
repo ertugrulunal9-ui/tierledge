@@ -3025,8 +3025,8 @@
       "headline_value_usd": 5000,
       "realistic_solo_value_usd": 1000,
       "realistic_funded_value_usd": 1000,
-      "expiry_months": 24,
-      "company_requirement": "any_registered",
+      "expiry_months": 12,
+      "company_requirement": "not_stated",
       "funding_requirement": "bootstrapped",
       "student_or_oss_only": false,
       "requires_custom_domain_email": true,
@@ -3035,17 +3035,18 @@
         "aws-ses"
       ],
       "exclusions": [
-        "Does not cover AWS Marketplace third-party software purchases.",
-        "Lifetime credit cap applies; cannot re-claim Founders after Portfolio."
+        "Only for startups that are new to Activate credits, founded in the last 10 years and not yet at Series B.",
+        "AWS Marketplace purchases are not covered, except third-party AI models used through Amazon Bedrock.",
+        "AWS says credits usually expire within 1 to 2 years, depending on the package."
       ],
       "common_rejection_reasons": [
-        "Using a free Gmail/Outlook email instead of a custom domain email.",
-        "Submitting a placeholder landing page with no real product description.",
-        "Applying with an AWS account that previously received Activate credits."
+        "No business email on the startup's own domain.",
+        "No fully functioning company website.",
+        "An AWS account that already received Activate credits."
       ],
       "official_url": "https://aws.amazon.com/startups/credits/",
-      "last_verified": "2026-12-20",
-      "field_note": "Most self-funded founders receive $1,000 (selected cohorts can reach $5,000). Apply only when you are ready to spend it over 24 months."
+      "last_verified": "2026-12-24",
+      "field_note": "Self-funded founders start with $1,000. AWS lets selected participants qualify for up to $5,000. Apply when you are ready to use it."
     },
     {
       "id": "aws-activate-portfolio",
@@ -3056,8 +3057,8 @@
       "headline_value_usd": 200000,
       "realistic_solo_value_usd": 0,
       "realistic_funded_value_usd": 25000,
-      "expiry_months": 24,
-      "company_requirement": "any_registered",
+      "expiry_months": 12,
+      "company_requirement": "not_stated",
       "funding_requirement": "accelerator_or_vc",
       "student_or_oss_only": false,
       "requires_custom_domain_email": true,
@@ -3066,16 +3067,17 @@
         "aws-ses"
       ],
       "exclusions": [
-        "Requires an official Activate Provider Organization ID from a VC or accelerator.",
-        "Does not cover Marketplace licenses or domain registrations."
+        "Requires an Organization ID (Org ID) from an Activate Provider: an accelerator, angel investor or venture capital firm.",
+        "Marketplace licenses, except third-party AI models used through Amazon Bedrock, and domain registrations are not covered.",
+        "AWS says credits usually expire within 1 to 2 years, depending on the package."
       ],
       "common_rejection_reasons": [
-        "No affiliated investor or accelerator Org ID.",
-        "Company older than 10 years or past Series B."
+        "No Org ID from an Activate Provider.",
+        "Company older than 10 years, already at Series B, or with its latest round more than 12 months ago."
       ],
       "official_url": "https://aws.amazon.com/startups/credits/",
-      "last_verified": "2026-12-20",
-      "field_note": "Headline says up to $200K, but bootstrapped founders cannot apply. Paid perk directories often blur Founders ($1K) and Portfolio ($25K-$200K)."
+      "last_verified": "2026-12-24",
+      "field_note": "The headline is $200K, but the provider decides the package. AWS gives $25K for pre-seed and $100K for seed startups as examples. Self-funded founders go to the Founders package."
     },
     {
       "id": "cloudflare-for-startups",
@@ -3085,7 +3087,7 @@
       "status": "open",
       "headline_value_usd": 350000,
       "realistic_solo_value_usd": 10000,
-      "realistic_funded_value_usd": 25000,
+      "realistic_funded_value_usd": 10000,
       "expiry_months": 12,
       "company_requirement": "any_registered",
       "funding_requirement": "bootstrapped",
@@ -3096,16 +3098,19 @@
         "cloudflare"
       ],
       "exclusions": [
-        "Hard 12-month expiry with no rollovers.",
-        "R2 object storage usage capped at $10K regardless of credit tier."
+        "The $100K and $350K tiers need funding from a partner affiliated with Cloudflare.",
+        "R2 is covered up to $2,500 on the $10K tier, $5,000 on the $100K tier and $10,000 on the $350K tier.",
+        "Workers AI (since December 1, 2026), AI Gateway and domain registrations are not covered.",
+        "Credits last one year and cannot be extended."
       ],
       "common_rejection_reasons": [
-        "Website is parked, broken, or clearly not a software product.",
-        "Personal email domain or missing public business presence."
+        "An agency, consultancy, reseller, non-profit or student project.",
+        "No live website, no business email on your own domain, or no public social media profile.",
+        "Already accepted into the program before, or incorporated more than 10 years ago."
       ],
       "official_url": "https://www.cloudflare.com/startups/",
-      "last_verified": "2026-12-20",
-      "field_note": "Very high practical value because Cloudflare Workers/Pages already allow cheap baseline hosting. Bootstrapped tier usually lands at $5K-$10K for 1 year."
+      "last_verified": "2026-12-24",
+      "field_note": "Self-funded startups get $10,000 for a year. The page also asks for funding \"within the last 12 months\", which contradicts its own self-funded tier, so ask before you count on it."
     },
     {
       "id": "digitalocean-hatch",
@@ -3196,11 +3201,11 @@
       "provider": "Google Cloud",
       "category": "cloud",
       "status": "open",
-      "headline_value_usd": 200000,
+      "headline_value_usd": 350000,
       "realistic_solo_value_usd": 0,
       "realistic_funded_value_usd": 100000,
       "expiry_months": 24,
-      "company_requirement": "any_registered",
+      "company_requirement": "not_stated",
       "funding_requirement": "vc_funded",
       "student_or_oss_only": false,
       "requires_custom_domain_email": true,
@@ -3210,16 +3215,18 @@
         "google/gemini-4-neon"
       ],
       "exclusions": [
-        "Year 2 is NOT $100K upfront cash credit—it is a 20% usage discount capped at $100K.",
-        "Requires verified institutional funding (Seed to Series A)."
+        "Up to $200,000 over two years, or up to $350,000 for AI startups.",
+        "Year 2 is not cash up front: credits cover 20% of your usage, up to $100,000.",
+        "Requires verifiable Pre-Seed to Series A funding, and a company founded within the last five years."
       ],
       "common_rejection_reasons": [
-        "Bootstrapped / self-funded company without institutional equity investors.",
-        "Applying after Series B or with prior GCP startup credits."
+        "Self-funded company without venture funding.",
+        "Pre-Seed or Seed round more than 5 years ago, or Series A more than 12 months ago.",
+        "More than $5,000 in Google Cloud credits already received."
       ],
       "official_url": "https://cloud.google.com/startup",
-      "last_verified": "2026-12-20",
-      "field_note": "Common marketing trap: Year 1 can be up to $100K credits, Year 2 is only 20% off your bill—so you only capture the full headline if you spend $500K in Year 2."
+      "last_verified": "2026-12-24",
+      "field_note": "Year 1 covers usage up to $100K, or $250K for AI-first startups. Year 2 covers only 20% of your bill, so you reach the full amount only if you spend $500K that year."
     },
     {
       "id": "google-cloud-start",
@@ -3229,9 +3236,9 @@
       "status": "open",
       "headline_value_usd": 2000,
       "realistic_solo_value_usd": 2000,
-      "realistic_funded_value_usd": 2000,
+      "realistic_funded_value_usd": 0,
       "expiry_months": 12,
-      "company_requirement": "any_registered",
+      "company_requirement": "not_stated",
       "funding_requirement": "bootstrapped",
       "student_or_oss_only": false,
       "requires_custom_domain_email": true,
@@ -3241,47 +3248,47 @@
         "google/gemini-4-neon"
       ],
       "exclusions": [
-        "Only valid for Google Cloud billing accounts that have not already used startup credits.",
-        "12-month clock starts at approval."
+        "Only for technology startups founded within the last 24 months that plan to seek venture funding soon.",
+        "Not for companies that already received Google Cloud credits beyond the free trial.",
+        "Credits are valid for one year."
       ],
       "common_rejection_reasons": [
-        "Personal email address instead of company domain.",
-        "Billing account attached to an older GCP trial that already consumed promos."
+        "An email address that does not match the company website.",
+        "An empty or placeholder website."
       ],
       "official_url": "https://cloud.google.com/startup",
-      "last_verified": "2026-12-20",
-      "field_note": "Honest self-serve entry tier for pre-funded teams. Good runway for Cloud Run, Postgres, and Vertex AI experiments for year one."
+      "last_verified": "2026-12-24",
+      "field_note": "The entry tier for founders who have not raised money yet but plan to. If you already raised a round, Google points you to the Scale tier instead."
     },
     {
       "id": "microsoft-founders-hub",
-      "name": "Microsoft for Startups Founders Hub",
+      "name": "Microsoft for Startups (Founders Hub)",
       "provider": "Microsoft Azure",
       "category": "cloud",
       "status": "open",
       "headline_value_usd": 150000,
       "realistic_solo_value_usd": 5000,
-      "realistic_funded_value_usd": 25000,
-      "expiry_months": 12,
-      "company_requirement": "any_registered",
+      "realistic_funded_value_usd": 5000,
+      "expiry_months": null,
+      "company_requirement": "not_stated",
       "funding_requirement": "bootstrapped",
       "student_or_oss_only": false,
-      "requires_custom_domain_email": true,
-      "requires_live_website": true,
+      "requires_custom_domain_email": null,
+      "requires_live_website": null,
       "covers_service_ids": [
         "openai/gpt-6.2-sol",
         "openai/gpt-6-luna"
       ],
       "exclusions": [
-        "Higher tiers ($25K-$150K) require milestone progression and business verification.",
-        "Some third-party models on Azure AI Foundry do not deduct cleanly from Azure promo credits."
+        "Up to $5,000 unlocks through business verification.",
+        "The rest of the $150,000 unlocks over time, as your Azure usage grows."
       ],
       "common_rejection_reasons": [
-        "Agency/consultancy business model rather than software product.",
-        "Missing LinkedIn profile or vague product description."
+        "A business that does not build a software product."
       ],
       "official_url": "https://www.microsoft.com/en-us/startups",
-      "last_verified": "2026-12-20",
-      "field_note": "One of the strongest realistic programs for bootstrapped devs: verified basic tier gives ~$5K Azure + GitHub/M365 perks without a VC."
+      "last_verified": "2026-12-24",
+      "field_note": "A realistic program without investors: up to $5,000 after business verification. Larger amounts follow sustained Azure usage."
     },
     {
       "id": "mongodb-for-startups",
@@ -3291,9 +3298,9 @@
       "status": "open",
       "headline_value_usd": 15000,
       "realistic_solo_value_usd": 500,
-      "realistic_funded_value_usd": 5000,
-      "expiry_months": 12,
-      "company_requirement": "any_registered",
+      "realistic_funded_value_usd": 500,
+      "expiry_months": 6,
+      "company_requirement": "not_stated",
       "funding_requirement": "bootstrapped",
       "student_or_oss_only": false,
       "requires_custom_domain_email": true,
@@ -3302,16 +3309,19 @@
         "mongodb-atlas"
       ],
       "exclusions": [
-        "Strict one-time redemption per company/org.",
-        "Larger $5K-$15K AI/Atlas tracks typically require partner referrals."
+        "The amount depends on your stage and your investment partner, such as a VC or accelerator.",
+        "$500 of credits lasts 6 months. Larger amounts last 12 months.",
+        "The promo code expires 30 days after you receive it.",
+        "Only for startups up to 7 years old, at Series B or earlier."
       ],
       "common_rejection_reasons": [
-        "Already redeemed an Atlas credit code previously.",
-        "Applying before you actually need Atlas Flex/M10 clusters (wastes the 12-mo clock)."
+        "An agency or dev shop rather than a company with a single software product.",
+        "No active company website and LinkedIn profile.",
+        "Already accepted for the maximum credit offer."
       ],
       "official_url": "https://www.mongodb.com/solutions/startups",
-      "last_verified": "2026-12-20",
-      "field_note": "One-shot warning: do not redeem during side-project prototyping when M0 Free covers 512 MB. Save the code until production traffic hits."
+      "last_verified": "2026-12-24",
+      "field_note": "Apply shortly before launch: the code must be activated within 30 days, and the free M0 plan covers 512 MB until then. Earlier participants may get a top-up, case by case."
     },
     {
       "id": "neon-startup-program",
@@ -3319,28 +3329,29 @@
       "provider": "Neon",
       "category": "infra",
       "status": "open",
-      "headline_value_usd": 100000,
-      "realistic_solo_value_usd": 0,
-      "realistic_funded_value_usd": 10000,
+      "headline_value_usd": 200000,
+      "realistic_solo_value_usd": 1000,
+      "realistic_funded_value_usd": 1000,
       "expiry_months": 12,
-      "company_requirement": "any_registered",
-      "funding_requirement": "accelerator_or_vc",
+      "company_requirement": "not_stated",
+      "funding_requirement": "bootstrapped",
       "student_or_oss_only": false,
-      "requires_custom_domain_email": true,
-      "requires_live_website": true,
+      "requires_custom_domain_email": null,
+      "requires_live_website": null,
       "covers_service_ids": [
         "neon"
       ],
       "exclusions": [
-        "Large headline credits are partner/VC gated.",
-        "Expires 12 months after activation."
+        "The $200,000 is shared between Neon and Databricks. It needs a recognized accelerator, or VC backing with at least $1M raised.",
+        "The self-funded track is for startups with less than $1M in funding.",
+        "Credits are valid for 12 months from the date of acceptance."
       ],
       "common_rejection_reasons": [
-        "Applying directly without an accelerator, VC, or incubator affiliation."
+        "Not building an early-stage product or MVP."
       ],
       "official_url": "https://neon.com/startups",
-      "last_verified": "2026-12-20",
-      "field_note": "Headline up to $100K sounds great, but without partner backing plan for the Free tier or ~$16/mo Launch usage billing."
+      "last_verified": "2026-12-24",
+      "field_note": "Now part of the Databricks Startup Program. Self-funded founders can get up to $1,000 in Neon credits. What funded startups receive depends on stage and funding."
     },
     {
       "id": "notion-for-startups",
@@ -3546,31 +3557,27 @@
       "name": "Supabase for Startups",
       "provider": "Supabase",
       "category": "infra",
-      "status": "open",
-      "headline_value_usd": 10000,
+      "status": "unconfirmed",
+      "headline_value_usd": 0,
       "realistic_solo_value_usd": 0,
-      "realistic_funded_value_usd": 5000,
-      "expiry_months": 12,
-      "company_requirement": "any_registered",
-      "funding_requirement": "accelerator_or_vc",
+      "realistic_funded_value_usd": 0,
+      "expiry_months": null,
+      "company_requirement": "not_stated",
+      "funding_requirement": "not_stated",
       "student_or_oss_only": false,
-      "requires_custom_domain_email": true,
-      "requires_live_website": true,
+      "requires_custom_domain_email": null,
+      "requires_live_website": null,
       "covers_service_ids": [
         "supabase",
         "supabase-auth"
       ],
       "exclusions": [
-        "Top credit tier ($10K) is redeemed through partner accelerators/investors.",
-        "Valid only on eligible new or qualifying organization billing."
+        "Supabase has no public page with an amount, rules or an application form for startup credits."
       ],
-      "common_rejection_reasons": [
-        "No partner referral code or accelerator affiliation.",
-        "Attempting to apply credits to an account already on Team/Enterprise."
-      ],
-      "official_url": "https://supabase.com/partners/integrations",
-      "last_verified": "2026-12-20",
-      "field_note": "Listed everywhere as '$10K Supabase credits' without noting partner gating. Solo founders without a partner code should budget $25/mo Pro."
+      "common_rejection_reasons": [],
+      "official_url": "https://supabase.com/solutions/startups",
+      "last_verified": "2026-12-24",
+      "field_note": "Directories list \"$10K Supabase credits\", but we found no Supabase page that confirms it. Supabase says it partners with more than 80 accelerators and investors, so ask yours. Without a deal, plan for Pro at $25/mo."
     }
   ],
   "presets": [

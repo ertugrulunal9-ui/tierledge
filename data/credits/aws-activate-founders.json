@@ -7,23 +7,26 @@
   "headline_value_usd": 5000,
   "realistic_solo_value_usd": 1000,
   "realistic_funded_value_usd": 1000,
-  "expiry_months": 24,
-  "company_requirement": "any_registered",
+  "expiry_months": 12,
+  "company_requirement": "not_stated",
   "funding_requirement": "bootstrapped",
   "student_or_oss_only": false,
   "requires_custom_domain_email": true,
   "requires_live_website": true,
-  "covers_service_ids": ["aws-ses"],
+  "covers_service_ids": [
+    "aws-ses"
+  ],
   "exclusions": [
-    "Does not cover AWS Marketplace third-party software purchases.",
-    "Lifetime credit cap applies; cannot re-claim Founders after Portfolio."
+    "Only for startups that are new to Activate credits, founded in the last 10 years and not yet at Series B.",
+    "AWS Marketplace purchases are not covered, except third-party AI models used through Amazon Bedrock.",
+    "AWS says credits usually expire within 1 to 2 years, depending on the package."
   ],
   "common_rejection_reasons": [
-    "Using a free Gmail/Outlook email instead of a custom domain email.",
-    "Submitting a placeholder landing page with no real product description.",
-    "Applying with an AWS account that previously received Activate credits."
+    "No business email on the startup's own domain.",
+    "No fully functioning company website.",
+    "An AWS account that already received Activate credits."
   ],
   "official_url": "https://aws.amazon.com/startups/credits/",
-  "last_verified": "2026-12-20",
-  "field_note": "Most self-funded founders receive $1,000 (selected cohorts can reach $5,000). Apply only when you are ready to spend it over 24 months."
+  "last_verified": "2026-12-24",
+  "field_note": "Self-funded founders start with $1,000. AWS lets selected participants qualify for up to $5,000. Apply when you are ready to use it."
 }

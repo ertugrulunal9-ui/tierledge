@@ -15,12 +15,16 @@ interface Props { credit: CreditProgram; }
 const { credit } = Astro.props;
 const ds = rawBundle as Dataset;
 
-const companyLabel = credit.company_requirement === 'none'
+const companyLabel = credit.company_requirement === 'not_stated'
+  ? 'Not stated by the vendor'
+  : credit.company_requirement === 'none'
   ? 'No registered company required'
   : credit.company_requirement === 'us_or_eu'
     ? 'US or EU legal entity required'
     : 'Any registered company';
-const fundingLabel = credit.funding_requirement === 'bootstrapped'
+const fundingLabel = credit.funding_requirement === 'not_stated'
+  ? 'Not stated by the vendor'
+  : credit.funding_requirement === 'bootstrapped'
   ? 'Bootstrapped / self-funded allowed'
   : credit.funding_requirement === 'accelerator_or_vc'
     ? 'Accelerator or approved partner Org ID required'
@@ -32,27 +36,34 @@ const coveredServices = credit.covers_service_ids
   .map((id) => ds.services.find((s) => s.id === id))
   .filter((s): s is NonNullable<typeof s> => Boolean(s));
 
-const answerSummary = `${credit.name} (${credit.provider}) is currently marked ${credit.status.toUpperCase()} as of ${credit.last_verified}. Marketing materials advertise up to $${credit.headline_value_usd.toLocaleString('en-US')}, while TierLedge estimates realistic self-serve value at $${credit.realistic_solo_value_usd.toLocaleString('en-US')} for solo bootstrapped founders and $${credit.realistic_funded_value_usd.toLocaleString('en-US')} for partner/VC-backed startups${credit.expiry_months === null ? '' : ` over ${credit.expiry_months} months`}.`;
+const headline = credit.headline_value_usd > 0 ? `$${credit.headline_value_usd.toLocaleString('en-US')}` : 'None published';
+const answerSummary = credit.status === 'unconfirmed'
+  ? `We could not confirm this program on ${credit.last_verified}: ${credit.provider} has no public page with an amount, rules or an application form.`
+  : credit.headline_value_usd === 0
+  ? `${credit.name} (${credit.provider}) is currently marked ${credit.status.toUpperCase()} as of ${credit.last_verified}. It advertises no direct credit amount, so count on $0 when you plan your budget.`
+  : `${credit.name} (${credit.provider}) is currently marked ${credit.status.toUpperCase()} as of ${credit.last_verified}. Marketing materials advertise up to $${credit.headline_value_usd.toLocaleString('en-US')}, while TierLedge estimates realistic self-serve value at $${credit.realistic_solo_value_usd.toLocaleString('en-US')} for solo bootstrapped founders and $${credit.realistic_funded_value_usd.toLocaleString('en-US')} for partner/VC-backed startups${credit.expiry_months === null ? '' : ` over ${credit.expiry_months} months`}.`;
 
 const faqs = [
   {
     q: `Can a bootstrapped solo founder qualify for ${credit.name}?`,
     a: credit.status !== 'open'
-      ? `Not currently—this program is flagged as ${credit.status} as of ${credit.last_verified}.`
+      ? credit.status === 'unconfirmed'
+        ? `We cannot say. ${credit.provider} publishes no rules for this program as of ${credit.last_verified}.`
+        : `Not currently—this program is flagged as ${credit.status} as of ${credit.last_verified}.`
       : credit.funding_requirement === 'bootstrapped' && !credit.student_or_oss_only
-        ? `Yes, provided you meet the company requirement (${companyLabel}). Expect roughly $${credit.realistic_solo_value_usd.toLocaleString('en-US')} realistically rather than the $${credit.headline_value_usd.toLocaleString('en-US')} headline.`
+        ? `Yes${credit.company_requirement === 'not_stated' ? '. The vendor does not say whether you need a registered company' : `, provided you meet the company requirement (${companyLabel})`}. ${credit.headline_value_usd === 0 ? 'It grants no direct credits.' : `Expect roughly $${credit.realistic_solo_value_usd.toLocaleString('en-US')} realistically rather than the $${credit.headline_value_usd.toLocaleString('en-US')} headline.`}`
         : `Generally no. ${fundingLabel}${credit.student_or_oss_only ? ' and student/OSS maintainer verification is required.' : '.'}`,
   },
   {
     q: `When do ${credit.name} credits expire?`,
     a: credit.expiry_months === null
       ? `${credit.provider} does not publish an expiry period for this program. Ask before you plan spending around it, because usage is billed in cash once credits run out.`
-      : `Approved credits typically expire after ${credit.expiry_months} months. Plan infrastructure spend carefully before the expiration cliff converts usage into cash billing.`,
+      : `Approved credits can expire after ${credit.expiry_months} months. Plan infrastructure spend carefully before the expiration cliff converts usage into cash billing.`,
   },
-  {
+  ...(credit.common_rejection_reasons.length > 0 ? [{
     q: `What are the most common rejection reasons for ${credit.name}?`,
     a: credit.common_rejection_reasons.join(' '),
-  },
+  }] : []),
 ];
 
 const pagePath = `/credits/${credit.id}/`;
@@ -85,7 +96,7 @@ const issueUrl = reportIssueUrl(`Outdated credit rule: ${credit.id}`, `Source: $
   <div class="kpi-strip">
     <div class="kpi">
       <div class="kpi-label">Headline Advertised</div>
-      <div class="kpi-value">${credit.headline_value_usd.toLocaleString('en-US')}</div>
+      <div class="kpi-value">{headline}</div>
       <div class="kpi-sub">Marketing maximum</div>
     </div>
     <div class="kpi">
@@ -101,7 +112,7 @@ const issueUrl = reportIssueUrl(`Outdated credit rule: ${credit.id}`, `Source: $
   </div>
 
   <div class="action-row">
-    <a href={credit.official_url} target="_blank" rel="noopener noreferrer" class="btn btn-primary">Official Application Page</a>
+    <a href={credit.official_url} target="_blank" rel="noopener noreferrer" class="btn btn-primary">{credit.status === 'unconfirmed' ? `${credit.provider} startups page` : 'Official Application Page'}</a>
     <a href="/credits/" class="btn">Filter All {ds.credits.length} Programs</a>
     <a href={issueUrl} target="_blank" rel="noopener noreferrer" class="btn">Report Outdated Rule</a>
   </div>
@@ -131,12 +142,14 @@ const issueUrl = reportIssueUrl(`Outdated credit rule: ${credit.id}`, `Source: $
         {credit.exclusions.map((e) => <li style="margin-bottom:6px;">{e}</li>)}
       </ul>
     </div>
-    <div class="panel" style="margin:0;">
-      <h2>Common Rejection Reasons</h2>
-      <ul style="margin:0;padding-left:18px;font-size:13px;">
-        {credit.common_rejection_reasons.map((e) => <li style="margin-bottom:6px;">{e}</li>)}
-      </ul>
-    </div>
+    {credit.common_rejection_reasons.length > 0 && (
+      <div class="panel" style="margin:0;">
+        <h2>Common Rejection Reasons</h2>
+        <ul style="margin:0;padding-left:18px;font-size:13px;">
+          {credit.common_rejection_reasons.map((e) => <li style="margin-bottom:6px;">{e}</li>)}
+        </ul>
+      </div>
+    )}
   </div>
 
   {coveredServices.length > 0 && (

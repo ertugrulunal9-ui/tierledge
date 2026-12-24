@@ -7,22 +7,25 @@
   "headline_value_usd": 200000,
   "realistic_solo_value_usd": 0,
   "realistic_funded_value_usd": 25000,
-  "expiry_months": 24,
-  "company_requirement": "any_registered",
+  "expiry_months": 12,
+  "company_requirement": "not_stated",
   "funding_requirement": "accelerator_or_vc",
   "student_or_oss_only": false,
   "requires_custom_domain_email": true,
   "requires_live_website": true,
-  "covers_service_ids": ["aws-ses"],
+  "covers_service_ids": [
+    "aws-ses"
+  ],
   "exclusions": [
-    "Requires an official Activate Provider Organization ID from a VC or accelerator.",
-    "Does not cover Marketplace licenses or domain registrations."
+    "Requires an Organization ID (Org ID) from an Activate Provider: an accelerator, angel investor or venture capital firm.",
+    "Marketplace licenses, except third-party AI models used through Amazon Bedrock, and domain registrations are not covered.",
+    "AWS says credits usually expire within 1 to 2 years, depending on the package."
   ],
   "common_rejection_reasons": [
-    "No affiliated investor or accelerator Org ID.",
-    "Company older than 10 years or past Series B."
+    "No Org ID from an Activate Provider.",
+    "Company older than 10 years, already at Series B, or with its latest round more than 12 months ago."
   ],
   "official_url": "https://aws.amazon.com/startups/credits/",
-  "last_verified": "2026-12-20",
-  "field_note": "Headline says up to $200K, but bootstrapped founders cannot apply. Paid perk directories often blur Founders ($1K) and Portfolio ($25K-$200K)."
+  "last_verified": "2026-12-24",
+  "field_note": "The headline is $200K, but the provider decides the package. AWS gives $25K for pre-seed and $100K for seed startups as examples. Self-funded founders go to the Founders package."
 }
