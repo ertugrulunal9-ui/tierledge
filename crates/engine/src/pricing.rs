@@ -683,8 +683,9 @@ fn price_storage_plan(p: &StoragePlan, u: StorageUse) -> Option<StorageEstimate>
     let millions = |n: f64| if p.whole_units { (n / 1e6).ceil() } else { n / 1e6 };
     let cached = |n: u64| n as f64 * f64::from(p.cached_pct) / 100.0;
     let stored = over(u.stored_gb as f64, p.included_stored_gb);
-    let from_storage = over(u.egress_gb as f64 - cached(u.egress_gb), p.included_egress_gb + p.included_egress_x_stored * u.stored_gb);
-    let from_cdn = over(cached(u.egress_gb), p.included_cached_gb);
+    let cdn_gb = if p.cached_usd_per_gb.is_some() { cached(u.egress_gb) } else { 0.0 };
+    let from_storage = over(u.egress_gb as f64 - cdn_gb, p.included_egress_gb + p.included_egress_x_stored * u.stored_gb);
+    let from_cdn = over(cdn_gb, p.included_cached_gb);
     let writes = over(u.writes as f64, p.included_writes);
     let reads = over(u.reads as f64 - cached(u.reads), p.included_reads);
     if p.stops_at_included && stored + from_storage + from_cdn > 0.0 {
@@ -694,10 +695,10 @@ fn price_storage_plan(p: &StoragePlan, u: StorageUse) -> Option<StorageEstimate>
     let cents = |v: f64| round2(v + 1e-9);
     let usage = [
         ("storage", cents(stepped_usd(stored, &p.stored_steps))),
-        ("traffic", cents(stepped_usd(from_storage, &p.egress_steps) + from_cdn * p.cached_usd_per_gb)),
+        ("traffic", cents(stepped_usd(from_storage, &p.egress_steps) + from_cdn * p.cached_usd_per_gb.unwrap_or(0.0))),
         ("requests", cents(
             millions(writes) * p.write_usd_per_1m + millions(reads) * p.read_usd_per_1m
-                + millions(u.reads as f64) * p.cdn_request_usd_per_1m,
+                + millions(over(u.reads as f64, p.included_cdn_requests)) * p.cdn_request_usd_per_1m,
         )),
     ];
     let used: f64 = usage.iter().map(|x| x.1).sum();

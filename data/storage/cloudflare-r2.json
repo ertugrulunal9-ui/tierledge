@@ -5,7 +5,7 @@
   "service_id": "cloudflare",
   "official_url": "https://developers.cloudflare.com/r2/pricing/",
   "last_verified": "2026-12-24",
-  "note": "Standard storage. Traffic out is free. Each month 10 GB, 1M uploads and 10M downloads are free, then usage is rounded up to the next GB and the next million requests. Storage costs $0.0185/GB on subscriptions started from January 1, 2027. Older ones pay $0.015/GB until March 15, 2027.",
+  "note": "Standard storage. Traffic out is free. Each month 10 GB, 1M uploads and 10M downloads are free, then usage is rounded up to the next GB and the next million requests. Storage costs $0.0185/GB on subscriptions started from January 1, 2027. Older ones pay $0.015/GB until March 15, 2027. To serve files in production you need a domain on Cloudflare.",
   "plans": [
     {
       "name": "Pay as you go",
@@ -28,11 +28,12 @@
       "included_egress_x_stored": 0,
       "egress_steps": [],
       "included_cached_gb": 0,
-      "cached_usd_per_gb": 0,
+      "cached_usd_per_gb": null,
       "included_writes": 1000000,
       "write_usd_per_1m": 4.5,
       "included_reads": 10000000,
       "read_usd_per_1m": 0.36,
+      "included_cdn_requests": 0,
       "cdn_request_usd_per_1m": 0,
       "whole_units": true
     }

@@ -222,21 +222,22 @@ export interface StoragePlan {
   minimum_usd: number;
   included_stored_gb: number;
   stored_steps: StorageStep[];
-  /** Share of downloads answered by the vendor's own CDN. 0 when no CDN is part of the product. */
+  /** Share of downloads answered by the vendor's own CDN. 0 when there is none, or when it does not change the bill. */
   cached_pct: number;
   /** Traffic and downloads that reach the storage itself. */
   included_egress_gb: number;
   /** Free traffic that grows with the data: this many times the GB stored. */
   included_egress_x_stored: number;
   egress_steps: StorageStep[];
-  /** Traffic answered by the CDN. */
+  /** Traffic answered by the CDN. `cached_usd_per_gb` is null when it is billed together with the rest, by `egress_steps`. */
   included_cached_gb: number;
-  cached_usd_per_gb: number;
+  cached_usd_per_gb: number | null;
   included_writes: number;
   write_usd_per_1m: number;
   included_reads: number;
   read_usd_per_1m: number;
   /** Charged for every download, cached or not. */
+  included_cdn_requests: number;
   cdn_request_usd_per_1m: number;
   /** Usage is rounded up to a full GB and a full million requests. */
   whole_units: boolean;

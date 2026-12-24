@@ -990,8 +990,14 @@ fn storage_steps_and_limits() {
     assert_eq!(on("digitalocean-spaces", 350, 1_124, 0).monthly_usd, 8.0);
     // Supabase Free stops at 1 GB stored; at 70% cache hits its two 5 GB allowances cover 7 GB of traffic.
     assert_eq!([on("supabase-storage", 1, 7, 0).monthly_usd, on("supabase-storage", 2, 7, 0).monthly_usd, on("supabase-storage", 1, 8, 0).monthly_usd], [0.0, 25.0, 25.0]);
-    // Vercel: the credit covers small use. Past 1M downloads the on-demand CDN is cheaper until a tier costs less.
-    assert_eq!((on("vercel-blob", 100, 1_000, 1_000_000).monthly_usd, on("vercel-blob", 1, 1, 1_100_000).plan.as_str()), (20.42, "Pro, on-demand CDN"));
-    assert_eq!(on("vercel-blob", 100, 10_000, 9_000_000).plan, "Pro + $20 CDN tier");
-    assert_eq!(on("vercel-blob", 0, 60_000, 0).plan, "Pro, on-demand CDN");
+    // Vercel: the credit covers small use.
+    assert_eq!([on("vercel-blob", 10, 50, 200_000).monthly_usd, on("vercel-blob", 0, 1_000, 0).monthly_usd], [20.0, 68.0]);
+    // CloudFront: 1 TB and 10M requests are free, then $0.085/GB and $1 per million. S3 bills the 30% that miss the cache.
+    let s3_cdn = |stored, egress, reads| on("amazon-s3-cloudfront", stored, egress, reads);
+    assert_eq!(s3_cdn(100, 1_024, 10_000_000).formula, "storage $2.30 + requests $1.20");
+    assert_eq!(s3_cdn(0, 1_124, 0).monthly_usd, 8.50);
+    // Its flat plans take over once traffic costs more, and stop at their allowances.
+    assert_eq!((s3_cdn(100, 5_000, 1_000_000).plan, s3_cdn(100, 5_000, 1_000_000).monthly_usd), ("CloudFront Pro".into(), 15.0 + 1.15 + 0.12));
+    assert_eq!([s3_cdn(1_000, 10_000, 20_000_000).plan, s3_cdn(1_000, 10_000, 200_000_000).plan], ["CloudFront Business", "Pay as you go"]);
+    assert_eq!((s3_cdn(5, 100, 0).plan, s3_cdn(5, 100, 0).monthly_usd), ("CloudFront Free".into(), 0.0));
 }

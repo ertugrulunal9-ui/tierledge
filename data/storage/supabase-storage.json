@@ -5,7 +5,7 @@
   "service_id": "supabase",
   "official_url": "https://supabase.com/docs/guides/platform/manage-your-usage/storage-size",
   "last_verified": "2026-12-24",
-  "note": "Part of a Supabase project, so the $25/mo also pays for a database and auth. Files served from its CDN cost $0.03/GB after 250 GB, all other traffic $0.09/GB after another 250 GB. The price page lists no fee for requests. Free projects pause after 7 days without activity.",
+  "note": "Part of a Supabase project, so the $25/mo also pays for a database and auth. Files served from its CDN cost $0.03/GB after 250 GB, all other traffic $0.09/GB after another 250 GB that your database shares. A spend cap is on by default and stops usage at the included amounts until you turn it off. The price page lists no fee for requests. Free projects take files up to 50 MB and pause after 7 days without activity.",
   "plans": [
     {
       "name": "Free",
@@ -28,6 +28,7 @@
       "write_usd_per_1m": 0,
       "included_reads": 0,
       "read_usd_per_1m": 0,
+      "included_cdn_requests": 0,
       "cdn_request_usd_per_1m": 0,
       "whole_units": false
     },
@@ -62,6 +63,7 @@
       "write_usd_per_1m": 0,
       "included_reads": 0,
       "read_usd_per_1m": 0,
+      "included_cdn_requests": 0,
       "cdn_request_usd_per_1m": 0,
       "whole_units": false
     }

@@ -331,21 +331,24 @@ pub struct StoragePlan {
     pub minimum_usd: f64,
     pub included_stored_gb: u64,
     pub stored_steps: Vec<StorageStep>,
-    /// Share of downloads answered by the vendor's own CDN. 0 when no CDN is part of the product.
+    /// Share of downloads answered by the vendor's own CDN. 0 when there is none, or when it does
+    /// not change the bill.
     pub cached_pct: u32,
     /// Traffic and downloads that reach the storage itself.
     pub included_egress_gb: u64,
     /// Free traffic that grows with the data: this many times the GB stored.
     pub included_egress_x_stored: u64,
     pub egress_steps: Vec<StorageStep>,
-    /// Traffic answered by the CDN.
+    /// Traffic answered by the CDN. `cached_usd_per_gb` is null when it is billed together with the
+    /// rest, by `egress_steps`.
     pub included_cached_gb: u64,
-    pub cached_usd_per_gb: f64,
+    pub cached_usd_per_gb: Option<f64>,
     pub included_writes: u64,
     pub write_usd_per_1m: f64,
     pub included_reads: u64,
     pub read_usd_per_1m: f64,
     /// Charged for every download, cached or not.
+    pub included_cdn_requests: u64,
     pub cdn_request_usd_per_1m: f64,
     /// Usage is rounded up to a full GB and a full million requests.
     pub whole_units: bool,

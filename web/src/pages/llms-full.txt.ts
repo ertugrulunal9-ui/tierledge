@@ -35,7 +35,7 @@ export async function GET(): Promise<Response> {
   for (const s of bundle.storage) {
     const plans = s.plans.map((p) => {
       const steps = (list: { up_to_gb: number; usd_per_gb: number }[]) => list.map((x) => `$${x.usd_per_gb}/GB${x.up_to_gb > 0 ? ` to ${x.up_to_gb} GB` : ''}`).join(', then ') || 'no charge';
-      return `${p.name} $${p.base_usd}/mo (${p.included_stored_gb} GB and ${p.included_egress_gb} GB traffic included; storage ${steps(p.stored_steps)}; traffic ${steps(p.egress_steps)}; $${p.write_usd_per_1m} per 1M uploads, $${p.read_usd_per_1m} per 1M downloads${p.stops_at_included ? '; stops at the included amounts' : ''})`;
+      return `${p.name} $${p.base_usd}/mo (${p.included_stored_gb} GB and ${p.included_egress_gb} GB traffic included; storage ${steps(p.stored_steps)}; traffic ${steps(p.egress_steps)}; $${p.write_usd_per_1m} per 1M uploads, $${p.read_usd_per_1m} per 1M downloads${p.cdn_request_usd_per_1m > 0 ? `, $${p.cdn_request_usd_per_1m} per 1M CDN requests` : ''}${p.max_egress_gb > 0 ? `; allows ${p.max_egress_gb} GB and ${p.max_reads} downloads` : ''}${p.stops_at_included ? '; stops at the included amounts' : ''})`;
     });
     lines.push(`- **${s.name}** (\`${s.id}\`): ${plans.join(' | ')}. Verified ${s.last_verified} at ${s.official_url}. ${s.note}`);
   }

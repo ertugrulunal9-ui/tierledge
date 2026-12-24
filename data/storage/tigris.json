@@ -28,11 +28,12 @@
       "included_egress_x_stored": 0,
       "egress_steps": [],
       "included_cached_gb": 0,
-      "cached_usd_per_gb": 0,
+      "cached_usd_per_gb": null,
       "included_writes": 10000,
       "write_usd_per_1m": 5,
       "included_reads": 100000,
       "read_usd_per_1m": 0.5,
+      "included_cdn_requests": 0,
       "cdn_request_usd_per_1m": 0,
       "whole_units": false
     }

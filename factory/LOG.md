@@ -28,7 +28,8 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
   hesap WorkOS'un, Clerk'in, Supabase'in ve Google'ın yayınladığı örneklerle aynı sonucu veriyor (testlerde).
 - `/storage-pricing/`: dosya saklama ve indirme faturası, on bir serviste (Amazon S3, Backblaze B2, bunny.net, Cloudflare R2, DigitalOcean Spaces,
   Google Cloud Storage, Hetzner, Supabase, Tigris, Vercel Blob, Wasabi).
-  100 GB saklayıp 500 GB indiren biri R2'de 1,67, Backblaze'de 2,63, Spaces'te 5, S3'te 39,20, Google'da 50,76 dolar ödüyor; farkı trafik yaratıyor. Kayıtlar `data/storage/` içinde.
+  100 GB saklayıp 500 GB indiren biri R2'de 1,67, Backblaze'de 2,63, Spaces'te 5, S3'te 39,20, Google'da 50,76 dolar ödüyor; farkı trafik yaratıyor.
+  Amazon'un kendi CDN'i (CloudFront) öne konunca S3 faturası 2,92 dolara iniyor, bu yüzden ayrı satırda duruyor. Kayıtlar `data/storage/` içinde.
   İndirmesi olmayan 5 TB yedek için en ucuzu 34,68 dolarla Backblaze. Wasabi, sakladığından çok indirene uygun değil diye gösteriliyor, çünkü kendi kuralı öyle.
   Hesap Cloudflare'in, Google'ın, Supabase'in, Vercel'in, Wasabi'nin ve bunny.net'in yayınladığı örnek faturalarla aynı sonucu veriyor (testlerde).
 - Hesaplayıcıda kullanıcı başına aylık istek sayısı ayarlanabiliyor (varsayılan 100). Vercel, Netlify ve Cloudflare fiyatı buna göre değişiyor, formülde kullanıcı yerine istek sayısı yazıyor.

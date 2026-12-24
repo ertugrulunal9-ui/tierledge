@@ -5,7 +5,7 @@
   "service_id": null,
   "official_url": "https://aws.amazon.com/s3/pricing/",
   "last_verified": "2026-12-24",
-  "note": "S3 Standard in US East (N. Virginia). The first 100 GB of traffic out of AWS each month is free, shared by all your AWS services. Traffic to other AWS services in the same region is free too. The colder storage classes cost less to store and more to read.",
+  "note": "S3 Standard in US East (N. Virginia), with files served straight from the bucket. The first 100 GB of traffic out of AWS each month is free, shared by all your AWS services. Traffic to CloudFront and to other AWS services in the same region is free. The colder storage classes cost less to store and more to read.",
   "plans": [
     {
       "name": "Pay as you go",
@@ -53,11 +53,12 @@
         }
       ],
       "included_cached_gb": 0,
-      "cached_usd_per_gb": 0,
+      "cached_usd_per_gb": null,
       "included_writes": 0,
       "write_usd_per_1m": 5,
       "included_reads": 0,
       "read_usd_per_1m": 0.4,
+      "included_cdn_requests": 0,
       "cdn_request_usd_per_1m": 0,
       "whole_units": false
     }

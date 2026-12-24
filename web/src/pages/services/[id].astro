@@ -163,7 +163,7 @@ const issueUrl = reportIssueUrl(`Outdated price: ${svc.id}`, `Source: ${svc.offi
     </div>
     {bundled && <p class="field-note" style="margin:10px 0 0;">{bundled}</p>}
     {svc.sso && <p class="field-note" style="margin:10px 0 0;"><strong>SSO for business customers is not in these totals.</strong> {svc.sso.note} <a href="/sso-pricing/">Compare SSO prices</a>.</p>}
-    {ownStorage && <p class="field-note" style="margin:10px 0 0;"><strong>File storage is not in these totals.</strong> See what files cost on <a href="/storage-pricing/">{ownStorage.name} and {ds.storage.length - 1} other storage services</a>.</p>}
+    {ownStorage && <p class="field-note" style="margin:10px 0 0;"><strong>File storage is not in these totals.</strong> See what files cost on <a href="/storage-pricing/">{ownStorage.name} and {ds.storage.length - 2} other storage services</a>.</p>}
   </div>
 
   {(altSvc || relatedComparisons.length > 0 || coveringCredits.length > 0) && (

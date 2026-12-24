@@ -640,8 +640,9 @@ function priceStoragePlan(p: StoragePlan, u: StorageUse): StorageEstimate | unde
   const millions = (n: number) => (p.whole_units ? Math.ceil(n / 1e6) : n / 1e6);
   const cached = (n: number) => (n * p.cached_pct) / 100;
   const stored = over(u.stored_gb, p.included_stored_gb);
-  const fromStorage = over(u.egress_gb - cached(u.egress_gb), p.included_egress_gb + p.included_egress_x_stored * u.stored_gb);
-  const fromCdn = over(cached(u.egress_gb), p.included_cached_gb);
+  const cdnGb = p.cached_usd_per_gb === null ? 0 : cached(u.egress_gb);
+  const fromStorage = over(u.egress_gb - cdnGb, p.included_egress_gb + p.included_egress_x_stored * u.stored_gb);
+  const fromCdn = over(cdnGb, p.included_cached_gb);
   const writes = over(u.writes, p.included_writes);
   const reads = over(u.reads - cached(u.reads), p.included_reads);
   if (p.stops_at_included && stored + fromStorage + fromCdn > 0) return undefined;
@@ -649,10 +650,10 @@ function priceStoragePlan(p: StoragePlan, u: StorageUse): StorageEstimate | unde
   const cents = (v: number) => round2(v + 1e-9);
   const usage: [string, number][] = [
     ['storage', cents(steppedUsd(stored, p.stored_steps))],
-    ['traffic', cents(steppedUsd(fromStorage, p.egress_steps) + fromCdn * p.cached_usd_per_gb)],
+    ['traffic', cents(steppedUsd(fromStorage, p.egress_steps) + fromCdn * (p.cached_usd_per_gb ?? 0))],
     ['requests', cents(
       millions(writes) * p.write_usd_per_1m + millions(reads) * p.read_usd_per_1m
-        + millions(u.reads) * p.cdn_request_usd_per_1m,
+        + millions(over(u.reads, p.included_cdn_requests)) * p.cdn_request_usd_per_1m,
     )],
   ];
   const used = usage.reduce((sum, [, amount]) => sum + amount, 0);
