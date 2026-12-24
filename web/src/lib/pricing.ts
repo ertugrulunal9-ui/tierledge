@@ -27,12 +27,21 @@ function meteredUsage(t: Tier, inp: StackInput) {
   return { egressOver, mauOver, egressUsd: egressOver * t.overage_egress_per_gb_usd, mauUsd: mauOver * t.mau_overage_usd };
 }
 
-function tierFits(t: Tier, inp: StackInput, cat: string, peakDay: number): boolean {
+/** The monthly charge for a database server with the memory asked for, or undefined when the plan sells none that big. */
+function dbServerExtra(t: Tier, memoryGb: number): number | undefined {
+  return memoryGb <= t.db_memory_gb ? 0 : t.db_sizes.find((s) => s.memory_gb >= memoryGb)?.extra_usd;
+}
+
+/** Whether the service sells database servers by memory. The others bill rows and storage. */
+export const soldByMemory = (svc: Service): boolean => svc.tiers.some((t) => t.db_memory_gb > 0);
+
+function tierFits(t: Tier, inp: StackInput, cat: string, peakDay: number, sized: boolean): boolean {
   if (inp.commercial && !t.commercial_allowed) return false;
   if (inp.need_soc2 && !t.soc2_included) return false;
   if (inp.seats > t.included_seats && t.per_seat_usd === 0) return false;
   if (t.max_mau > 0 && inp.mau > t.max_mau) return false;
   if (cat === 'database' && t.max_db_gb > 0 && inp.db_gb > t.max_db_gb && t.db_overage_per_gb_usd === 0) return false;
+  if (sized && dbServerExtra(t, inp.db_memory_gb) === undefined) return false;
   if ((cat === 'hosting' || cat === 'database') && t.overage_egress_per_gb_usd === 0 && t.included_egress_gb > 0 && inp.egress_gb > t.included_egress_gb) return false;
   if (t.usage_credit_is_cap) {
     const { egressUsd, mauUsd } = meteredUsage(t, inp);
@@ -66,6 +75,11 @@ function priceTier(tier: Tier, inp: StackInput, cat: string): TierCost {
     const add = seatsOver * tier.per_seat_usd;
     total += add;
     parts.push(`${seatsOver} extra seats x $${tier.per_seat_usd.toFixed(2)} = $${add.toFixed(2)}`);
+  }
+  const serverExtra = dbServerExtra(tier, inp.db_memory_gb) ?? 0;
+  if (serverExtra > 0) {
+    total += serverExtra;
+    parts.push(`${inp.db_memory_gb} GB database server +$${serverExtra.toFixed(2)}`);
   }
   let { egressOver, mauOver, egressUsd, mauUsd } = meteredUsage(tier, inp);
   const credited = tier.usage_credit_usd > 0;
@@ -119,9 +133,10 @@ function unmetRequirements(svc: Service, inp: StackInput): string {
  */
 export function estimateService(svc: Service, inp: StackInput): LayerEstimate {
   const peakDay = peakDailyEmails(inp.emails_per_month);
+  const sized = soldByMemory(svc);
   let best: { tier: Tier; cost: TierCost } | undefined;
   for (const t of svc.tiers) {
-    if (!tierFits(t, inp, svc.category, peakDay)) continue;
+    if (!tierFits(t, inp, svc.category, peakDay, sized)) continue;
     const c = priceTier(t, inp, svc.category);
     if (!best || c.total < best.cost.total) best = { tier: t, cost: c };
   }
@@ -182,7 +197,7 @@ export function estimateLayer(ds: Pick<Dataset, 'services'>, svc: Service, inp: 
   const host = svc.bundled_with_id !== inp.database_id ? ds.services.find((s) => s.id === svc.bundled_with_id) : undefined;
   if (!host) return est;
   // The host's own user quota and SOC2 rules pick the plan. The app's data stays elsewhere.
-  const plan = estimateService(host, { ...inp, db_gb: 0, egress_gb: 0 });
+  const plan = estimateService(host, { ...inp, db_gb: 0, db_memory_gb: 0, egress_gb: 0 });
   if (plan.monthly_usd === 0) return est;
   const hostName = host.name.split(' (')[0];
   const planName = `${hostName} ${plan.selected_tier} plan`;

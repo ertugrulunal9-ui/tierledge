@@ -106,6 +106,21 @@ for (const [hosting_id, mau, seats, egress_gb] of [['railway', 10000, 1, 0], ['r
   });
 }
 
+// Database servers by memory: sold as an add-on, by the hour, as separate plans, and not at all.
+for (const [database_id, db_memory_gb, need_soc2] of [['supabase', 8, true], ['neon', 16, false], ['neon', 2, true], ['mongodb-atlas', 3, false], ['mongodb-atlas', 64, false], ['turso', 32, false]]) {
+  cases.push({
+    label: `server:${database_id}-${db_memory_gb}gb`,
+    inp: {
+      hosting_id: 'cloudflare', database_id, auth_id: 'supabase-auth', email_id: 'resend',
+      llm_model_id: 'none', mau: 20000, seats: 1, db_gb: 6, db_memory_gb, egress_gb: 100,
+      emails_per_month: 500, ai_requests_per_day: 0, avg_input_tokens: 2000, avg_output_tokens: 500,
+      cache_hit_pct: 0, commercial: true, need_soc2,
+    },
+    credit: 0,
+    months: 12,
+  });
+}
+
 // Same stack on both sides of an announced price change, plus a cached long-context prompt.
 const llmCase = (label, llm_model_id, avg_input_tokens, date) => ({
   label, date, credit: 0, months: 12,
@@ -129,7 +144,7 @@ for (const c of cases) {
   const failedBefore = failed;
   const date = c.date ?? new Date().toISOString().slice(0, 10);
   const rust = runRust(['simulate', '--data', 'data', '--date', date, '--input', JSON.stringify(c.inp), '--credit-usd', String(c.credit), '--credit-months', String(c.months)]);
-  const ts = simulateStack(applyScheduledPrices(bundle, date), c.inp, c.credit, c.months);
+  const ts = simulateStack(applyScheduledPrices(bundle, date), { db_memory_gb: 0, ...c.inp }, c.credit, c.months);
   const checks = [
     ['total_monthly_usd', rust.total_monthly_usd, ts.total_monthly_usd],
     ['total_annual_usd', rust.total_annual_usd, ts.total_annual_usd],

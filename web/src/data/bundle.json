@@ -33,6 +33,8 @@
           "db_overage_per_gb_usd": 0.0,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
           "caveat": "$0.16 per 1,000 emails, no monthly fee. The default for accounts new to SES since July 21, 2026. New accounts start in a sandbox until AWS reviews them."
         },
         {
@@ -56,6 +58,8 @@
           "db_overage_per_gb_usd": 0.0,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
           "caveat": "$0.10 per 1,000 emails plus $0.12/GB of attachments, no monthly fee. New accounts start on Essentials and can switch to it at any time."
         }
       ],
@@ -94,6 +98,8 @@
           "db_overage_per_gb_usd": 0.0,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
           "caveat": "$0/mo license fee; uses your existing app server and database."
         }
       ],
@@ -132,6 +138,8 @@
           "db_overage_per_gb_usd": 0.0,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
           "caveat": "50,000 monthly retained users per app and up to 3 dashboard seats. Clerk branding is shown."
         },
         {
@@ -155,6 +163,8 @@
           "db_overage_per_gb_usd": 0.0,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
           "caveat": "50,000 retained users included, then $0.02 each ($0.018 above 100K). Up to 3 dashboard seats."
         },
         {
@@ -178,6 +188,8 @@
           "db_overage_per_gb_usd": 0.0,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
           "caveat": "Same Pro plan at higher volume: $25 plus 50,000 MRU x $0.02 comes to $1,025, then $0.018 per MRU above 100,000."
         },
         {
@@ -201,6 +213,8 @@
           "db_overage_per_gb_usd": 0.0,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
           "caveat": "Adds the SOC2 report and 10 dashboard seats, then $20 per seat. Same user pricing as Pro. $250/mo when billed yearly."
         },
         {
@@ -224,6 +238,8 @@
           "db_overage_per_gb_usd": 0.0,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
           "caveat": "Same Business plan at higher volume: $300 plus 50,000 MRU x $0.02 comes to $1,300, then $0.018 per MRU above 100,000."
         }
       ],
@@ -284,6 +300,8 @@
           "db_overage_per_gb_usd": 0.0,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
           "caveat": "100K Worker requests a day (about 3M/mo) and 10 ms of CPU each. No bandwidth charge. The terms ban collecting card numbers on sites using free services."
         },
         {
@@ -307,6 +325,8 @@
           "db_overage_per_gb_usd": 0.0,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
           "caveat": "10M requests/mo included, then $0.30 per million (modeled at 100 requests per user). 30M CPU-ms included, then $0.02 per million. No bandwidth charge."
         }
       ],
@@ -353,6 +373,8 @@
           "db_overage_per_gb_usd": 0.0,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
           "caveat": "$5 of usage a month, card required. Modeled as one shared-cpu-2x 512 MB machine ($4.39) plus 30 GB of egress. 1 user, 3 machines."
         },
         {
@@ -376,6 +398,8 @@
           "db_overage_per_gb_usd": 0.0,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
           "caveat": "No plan fee. Modeled as one shared-cpu-2x 512 MB machine ($4.39/mo in Ashburn) per 10,000 users. Egress is $0.02/GB in North America and Europe, more elsewhere. Up to 3 users."
         },
         {
@@ -399,6 +423,8 @@
           "db_overage_per_gb_usd": 0.0,
           "usage_credit_usd": 150.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
           "caveat": "The fee pays for the first $150 of usage, counted as on Developer. Unlimited users and standard support."
         }
       ],
@@ -452,6 +478,8 @@
           "db_overage_per_gb_usd": 0.0,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
           "caveat": "Static files only, 1 GB site cap, 100 GB soft bandwidth, public repo only, non-commercial terms."
         }
       ],
@@ -498,6 +526,8 @@
           "db_overage_per_gb_usd": 0.0,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
           "caveat": "Helsinki price with IPv4, before VAT; Germany costs more. 20 TB of EU traffic included. You handle patching and backups."
         },
         {
@@ -521,6 +551,8 @@
           "db_overage_per_gb_usd": 0.0,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
           "caveat": "Helsinki price with IPv4, before VAT; Germany costs more. 20 TB of EU traffic included. You handle patching and backups."
         },
         {
@@ -544,6 +576,8 @@
           "db_overage_per_gb_usd": 0.0,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
           "caveat": "Helsinki price with IPv4, before VAT; Germany costs more. 20 TB of EU traffic included. You handle patching and backups."
         },
         {
@@ -567,6 +601,8 @@
           "db_overage_per_gb_usd": 0.0,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
           "caveat": "Helsinki price with IPv4, before VAT; Germany costs more. 20 TB of EU traffic included. You handle patching and backups."
         }
       ],
@@ -613,6 +649,8 @@
           "db_overage_per_gb_usd": 0.0,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
           "caveat": "512 MB storage, shared RAM, no backups. Transfer throttled above 10 GB per rolling 7 days (~43 GB/mo)."
         },
         {
@@ -636,6 +674,8 @@
           "db_overage_per_gb_usd": 0.0,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
           "caveat": "$8/mo up to 100 operations a second, rising in steps to a $30/mo cap. 5 GB storage limit, data transfer included. The rise with users is our estimate."
         },
         {
@@ -659,6 +699,8 @@
           "db_overage_per_gb_usd": 0.0,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 2.0,
+          "db_sizes": [],
           "caveat": "$0.08/hour with 2 GB of memory and 10 GB of storage. Traffic out to the internet starts at $0.09/GB; traffic inside the same AWS region costs $0.01/GB or less."
         },
         {
@@ -682,6 +724,8 @@
           "db_overage_per_gb_usd": 0.3,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 2.0,
+          "db_sizes": [],
           "caveat": "$0.088/hour plus $0.30 per GB stored. A public preview, so we do not count it as covered by SOC2."
         },
         {
@@ -705,6 +749,8 @@
           "db_overage_per_gb_usd": 0.0,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 4.0,
+          "db_sizes": [],
           "caveat": "$0.20/hour with 4 GB of memory and 20 GB of storage. A bigger disk costs extra, but MongoDB publishes no price per GB for it."
         },
         {
@@ -728,6 +774,8 @@
           "db_overage_per_gb_usd": 0.0,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 8.0,
+          "db_sizes": [],
           "caveat": "$0.58/hour with 8 GB of memory, 2 dedicated vCPUs and 40 GB of storage."
         },
         {
@@ -751,6 +799,8 @@
           "db_overage_per_gb_usd": 0.0,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 16.0,
+          "db_sizes": [],
           "caveat": "$1.13/hour with 16 GB of memory and 80 GB of storage."
         },
         {
@@ -774,6 +824,8 @@
           "db_overage_per_gb_usd": 0.0,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 32.0,
+          "db_sizes": [],
           "caveat": "$2.16/hour with 32 GB of memory and 160 GB of storage."
         }
       ],
@@ -820,6 +872,8 @@
           "db_overage_per_gb_usd": 0.0,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
           "caveat": "1 GB storage, 5 GB egress and 100 CU-hours a month per project, about 400 hours at the smallest size. Modeled up to 700 monthly users from Neon's own example app."
         },
         {
@@ -843,6 +897,8 @@
           "db_overage_per_gb_usd": 0.35,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
           "caveat": "No monthly minimum. 140 CU-hours at $0.106/hour plus 1 GB of storage at $0.35, rising to 190 CU-hours at 10,000 users, as in Neon's own example apps."
         },
         {
@@ -866,6 +922,29 @@
           "db_overage_per_gb_usd": 0.35,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 1.0,
+          "db_sizes": [
+            {
+              "memory_gb": 2.0,
+              "extra_usd": 18.55
+            },
+            {
+              "memory_gb": 4.0,
+              "extra_usd": 57.24
+            },
+            {
+              "memory_gb": 8.0,
+              "extra_usd": 134.62
+            },
+            {
+              "memory_gb": 16.0,
+              "extra_usd": 289.38
+            },
+            {
+              "memory_gb": 32.0,
+              "extra_usd": 598.9
+            }
+          ],
           "caveat": "A small database (1 GB of memory) that never sleeps: 190 CU-hours at $0.106/hour plus 1 GB of storage. A busy app needs more: in Neon's own example with 250,000 users, the database alone costs $493/mo."
         },
         {
@@ -889,6 +968,8 @@
           "db_overage_per_gb_usd": 0.35,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
           "caveat": "No monthly minimum. 140 CU-hours at $0.222/hour plus 1 GB of storage at $0.35, rising to 190 CU-hours at 10,000 users, as in Neon's own example apps. Includes the SOC2 report and an uptime SLA."
         },
         {
@@ -912,6 +993,29 @@
           "db_overage_per_gb_usd": 0.35,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 1.0,
+          "db_sizes": [
+            {
+              "memory_gb": 2.0,
+              "extra_usd": 38.85
+            },
+            {
+              "memory_gb": 4.0,
+              "extra_usd": 119.88
+            },
+            {
+              "memory_gb": 8.0,
+              "extra_usd": 281.94
+            },
+            {
+              "memory_gb": 16.0,
+              "extra_usd": 606.06
+            },
+            {
+              "memory_gb": 32.0,
+              "extra_usd": 1254.3
+            }
+          ],
           "caveat": "A small database (1 GB of memory) that never sleeps: 190 CU-hours at $0.222/hour plus 1 GB of storage. A busy app needs more: in Neon's own example with 250,000 users, the database alone costs $841/mo. Includes the SOC2 report and an uptime SLA."
         }
       ],
@@ -958,6 +1062,8 @@
           "db_overage_per_gb_usd": 0.0,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
           "caveat": "300 credits/mo hard limit (20 credits/GB = ~15 GB max, 15 credits/deploy). Sites pause at 0 credits."
         },
         {
@@ -981,6 +1087,8 @@
           "db_overage_per_gb_usd": 0.0,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
           "caveat": "1,000 credits/mo (~50 GB max), 1 member. Extra packs cost $5 per 500 credits (~$0.20/GB)."
         },
         {
@@ -1004,6 +1112,8 @@
           "db_overage_per_gb_usd": 0.0,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
           "caveat": "3,000 credits/mo (~150 GB max) and unlimited members. Extra packs cost $10 per 1,500 credits (~$0.133/GB)."
         },
         {
@@ -1027,6 +1137,8 @@
           "db_overage_per_gb_usd": 0.0,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
           "caveat": "5,000 credits/mo (~250 GB max) and unlimited members. Extra packs cost $10 per 1,500 credits (~$0.133/GB)."
         },
         {
@@ -1050,6 +1162,8 @@
           "db_overage_per_gb_usd": 0.0,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
           "caveat": "10,000 credits/mo (~500 GB max) and unlimited members. Extra packs cost $10 per 1,500 credits (~$0.133/GB)."
         },
         {
@@ -1073,6 +1187,8 @@
           "db_overage_per_gb_usd": 0.0,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
           "caveat": "15,000 credits/mo (~750 GB max) and unlimited members. Extra packs cost $10 per 1,500 credits (~$0.133/GB)."
         },
         {
@@ -1096,6 +1212,8 @@
           "db_overage_per_gb_usd": 0.0,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
           "caveat": "20,000 credits/mo (~1,000 GB max) and unlimited members. Extra packs cost $10 per 1,500 credits (~$0.133/GB)."
         }
       ],
@@ -1149,6 +1267,8 @@
           "db_overage_per_gb_usd": 0.0,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
           "caveat": "100 emails/mo with no overage, so it is for testing only. Up to 6 users."
         },
         {
@@ -1172,6 +1292,8 @@
           "db_overage_per_gb_usd": 0.0,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
           "caveat": "10,000 emails/mo included, then $1.80/1K. Up to 4 users."
         },
         {
@@ -1195,6 +1317,8 @@
           "db_overage_per_gb_usd": 0.0,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
           "caveat": "50,000 emails/mo included, then $1.80/1K. Up to 4 users."
         },
         {
@@ -1218,6 +1342,8 @@
           "db_overage_per_gb_usd": 0.0,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
           "caveat": "125,000 emails/mo included, then $1.80/1K. Up to 4 users."
         },
         {
@@ -1241,6 +1367,8 @@
           "db_overage_per_gb_usd": 0.0,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
           "caveat": "300,000 emails/mo included, then $1.70/1K. Up to 4 users."
         },
         {
@@ -1264,6 +1392,8 @@
           "db_overage_per_gb_usd": 0.0,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
           "caveat": "700,000 emails/mo included, then $1.70/1K. Up to 4 users."
         },
         {
@@ -1287,6 +1417,8 @@
           "db_overage_per_gb_usd": 0.0,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
           "caveat": "1,500,000 emails/mo included, then $1.70/1K. Up to 4 users."
         },
         {
@@ -1310,6 +1442,8 @@
           "db_overage_per_gb_usd": 0.0,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
           "caveat": "10,000 emails/mo included, then $1.30/1K. Up to 6 users."
         },
         {
@@ -1333,6 +1467,8 @@
           "db_overage_per_gb_usd": 0.0,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
           "caveat": "50,000 emails/mo included, then $1.30/1K. Up to 6 users."
         },
         {
@@ -1356,6 +1492,8 @@
           "db_overage_per_gb_usd": 0.0,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
           "caveat": "125,000 emails/mo included, then $1.30/1K. Up to 6 users."
         },
         {
@@ -1379,6 +1517,8 @@
           "db_overage_per_gb_usd": 0.0,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
           "caveat": "300,000 emails/mo included, then $1.25/1K. Up to 6 users."
         },
         {
@@ -1402,6 +1542,8 @@
           "db_overage_per_gb_usd": 0.0,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
           "caveat": "700,000 emails/mo included, then $1.25/1K. Up to 6 users."
         },
         {
@@ -1425,6 +1567,8 @@
           "db_overage_per_gb_usd": 0.0,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
           "caveat": "1,500,000 emails/mo included, then $1.20/1K. Up to 6 users."
         },
         {
@@ -1448,6 +1592,8 @@
           "db_overage_per_gb_usd": 0.0,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
           "caveat": "10,000 emails/mo included, then $1.20/1K. Unlimited users."
         },
         {
@@ -1471,6 +1617,8 @@
           "db_overage_per_gb_usd": 0.0,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
           "caveat": "50,000 emails/mo included, then $1.20/1K. Unlimited users."
         },
         {
@@ -1494,6 +1642,8 @@
           "db_overage_per_gb_usd": 0.0,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
           "caveat": "125,000 emails/mo included, then $1.20/1K. Unlimited users."
         },
         {
@@ -1517,6 +1667,8 @@
           "db_overage_per_gb_usd": 0.0,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
           "caveat": "300,000 emails/mo included, then $1.15/1K. Unlimited users."
         },
         {
@@ -1540,6 +1692,8 @@
           "db_overage_per_gb_usd": 0.0,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
           "caveat": "700,000 emails/mo included, then $1.15/1K. Unlimited users."
         },
         {
@@ -1563,6 +1717,8 @@
           "db_overage_per_gb_usd": 0.0,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
           "caveat": "1,500,000 emails/mo included, then $1.15/1K. Unlimited users."
         }
       ],
@@ -1609,6 +1765,8 @@
           "db_overage_per_gb_usd": 0.0,
           "usage_credit_usd": 5.0,
           "usage_credit_is_cap": true,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
           "caveat": "$5/mo usage credit; services stop when it runs out and sleep after 5 to 10 idle minutes. We count 0.5 GB of memory per 10,000 users ($10/GB) plus $0.05 per GB of egress. 1 project, no custom domain for containers."
         },
         {
@@ -1632,6 +1790,8 @@
           "db_overage_per_gb_usd": 0.0,
           "usage_credit_usd": 5.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
           "caveat": "The $5/mo fee pays for the first $5 of usage. We count 0.5 GB of memory per 10,000 users ($10/GB) plus $0.05 per GB of egress. Up to 3 members per project."
         },
         {
@@ -1655,6 +1815,8 @@
           "db_overage_per_gb_usd": 0.0,
           "usage_credit_usd": 20.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
           "caveat": "$20/mo per workspace with unlimited seats. The fee pays for the first $20 of usage, counted as on Hobby."
         }
       ],
@@ -1708,6 +1870,8 @@
           "db_overage_per_gb_usd": 0.0,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
           "caveat": "3,000 emails/mo max, hard 100 emails/day cap (3 domains)."
         },
         {
@@ -1731,6 +1895,8 @@
           "db_overage_per_gb_usd": 0.0,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
           "caveat": "50,000 emails/mo included, no daily limit. Extra emails cost $0.90/1K once an admin turns on pay-as-you-go, up to 5x the quota by default. Up to 10 domains."
         },
         {
@@ -1754,6 +1920,8 @@
           "db_overage_per_gb_usd": 0.0,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
           "caveat": "100,000 emails/mo included, no daily limit. Extra emails cost $0.90/1K once an admin turns on pay-as-you-go, up to 5x the quota by default. Up to 10 domains."
         },
         {
@@ -1777,6 +1945,8 @@
           "db_overage_per_gb_usd": 0.0,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
           "caveat": "100,000 emails/mo included, no daily limit. Extra emails cost $0.90/1K once an admin turns on pay-as-you-go, up to 5x the quota by default. Up to 1,000 domains."
         },
         {
@@ -1800,6 +1970,8 @@
           "db_overage_per_gb_usd": 0.0,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
           "caveat": "200,000 emails/mo included, no daily limit. Extra emails cost $0.80/1K once an admin turns on pay-as-you-go, up to 5x the quota by default."
         },
         {
@@ -1823,6 +1995,8 @@
           "db_overage_per_gb_usd": 0.0,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
           "caveat": "500,000 emails/mo included, no daily limit. Extra emails cost $0.70/1K once an admin turns on pay-as-you-go, up to 5x the quota by default."
         },
         {
@@ -1846,6 +2020,8 @@
           "db_overage_per_gb_usd": 0.0,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
           "caveat": "1,000,000 emails/mo included, no daily limit. Extra emails cost $0.65/1K once an admin turns on pay-as-you-go, up to 5x the quota by default."
         },
         {
@@ -1869,6 +2045,8 @@
           "db_overage_per_gb_usd": 0.0,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
           "caveat": "1,500,000 emails/mo included, no daily limit. Extra emails cost $0.52/1K once an admin turns on pay-as-you-go, up to 5x the quota by default."
         },
         {
@@ -1892,6 +2070,8 @@
           "db_overage_per_gb_usd": 0.0,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
           "caveat": "2,500,000 emails/mo included, no daily limit. Extra emails cost $0.46/1K once an admin turns on pay-as-you-go, up to 5x the quota by default."
         }
       ],
@@ -1945,6 +2125,8 @@
           "db_overage_per_gb_usd": 0.0,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 0.5,
+          "db_sizes": [],
           "caveat": "2 active projects, 500 MB DB, 5 GB egress, pauses after 7 days idle, no daily backups."
         },
         {
@@ -1968,6 +2150,29 @@
           "db_overage_per_gb_usd": 0.125,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 1.0,
+          "db_sizes": [
+            {
+              "memory_gb": 2.0,
+              "extra_usd": 5.0
+            },
+            {
+              "memory_gb": 4.0,
+              "extra_usd": 50.0
+            },
+            {
+              "memory_gb": 8.0,
+              "extra_usd": 100.0
+            },
+            {
+              "memory_gb": 16.0,
+              "extra_usd": 200.0
+            },
+            {
+              "memory_gb": 32.0,
+              "extra_usd": 400.0
+            }
+          ],
           "caveat": "Includes the smallest paid database server (Micro, 1 GB of memory); Small costs about $15, Medium $60 and Large $110 a month, less a $10 credit. 8 GB of disk ($0.125/GB extra), 250 GB of egress ($0.09/GB extra), 7 days of daily backups."
         },
         {
@@ -1991,6 +2196,29 @@
           "db_overage_per_gb_usd": 0.125,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 1.0,
+          "db_sizes": [
+            {
+              "memory_gb": 2.0,
+              "extra_usd": 5.0
+            },
+            {
+              "memory_gb": 4.0,
+              "extra_usd": 50.0
+            },
+            {
+              "memory_gb": 8.0,
+              "extra_usd": 100.0
+            },
+            {
+              "memory_gb": 16.0,
+              "extra_usd": 200.0
+            },
+            {
+              "memory_gb": 32.0,
+              "extra_usd": 400.0
+            }
+          ],
           "caveat": "SOC2, HIPAA add-on path, 14-day backups, read-only seats."
         }
       ],
@@ -2051,6 +2279,8 @@
           "db_overage_per_gb_usd": 0.0,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
           "caveat": "Free up to 50K MAU; project pauses after 7 days idle unless on DB Pro."
         },
         {
@@ -2074,6 +2304,8 @@
           "db_overage_per_gb_usd": 0.0,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
           "caveat": "Needs a paid Supabase plan: Pro ($25/mo), or Team ($599/mo) for SOC2. 100K MAU included, then $0.00325/MAU."
         }
       ],
@@ -2120,6 +2352,8 @@
           "db_overage_per_gb_usd": 0.0,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
           "caveat": "5 GB storage, 500M rows read and 10M rows written a month, 100 databases. Personal accounts only: teams start on Scaler."
         },
         {
@@ -2143,6 +2377,8 @@
           "db_overage_per_gb_usd": 0.75,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
           "caveat": "9 GB storage, then $0.75/GB; 2.5B rows read a month. $4.99/mo only when billed yearly. Personal accounts only."
         },
         {
@@ -2166,6 +2402,8 @@
           "db_overage_per_gb_usd": 0.5,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
           "caveat": "24 GB storage, then $0.50/GB; 100B rows read a month. The first plan with teams. $24.92/mo when billed yearly."
         },
         {
@@ -2189,6 +2427,8 @@
           "db_overage_per_gb_usd": 0.45,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
           "caveat": "50 GB storage, then $0.45/GB; 250B rows read a month. SOC2, HIPAA and SSO. $416.58/mo when billed yearly."
         }
       ],
@@ -2249,6 +2489,8 @@
           "db_overage_per_gb_usd": 0.0,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
           "caveat": "Non-commercial projects only; single seat. 100 GB Fast Data Transfer and 10 GB Fast Origin Transfer a month; a team over a limit can be paused."
         },
         {
@@ -2272,6 +2514,8 @@
           "db_overage_per_gb_usd": 0.0,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
           "caveat": "Includes 1 deploying seat, 1 TB of transfer and 1M CDN requests. Above 1 TB: $0.15/GB on demand, or $20/mo for the next Flat Rate CDN tier. The $20 of monthly usage credit, which also pays for functions, is not modeled."
         },
         {
@@ -2295,6 +2539,8 @@
           "db_overage_per_gb_usd": 0.0,
           "usage_credit_usd": 0.0,
           "usage_credit_is_cap": false,
+          "db_memory_gb": 0.0,
+          "db_sizes": [],
           "caveat": "Pro with the next Flat Rate CDN tier: $20/mo more for up to 50 TB and 10M CDN requests. For web apps, not bulk file hosting."
         }
       ],
@@ -3339,6 +3585,7 @@
       "mau": 10000,
       "seats": 2,
       "db_gb": 2.0,
+      "db_memory_gb": 0.0,
       "egress_gb": 60.0,
       "emails_per_month": 5000,
       "ai_requests_per_day": 1200,
@@ -3360,6 +3607,7 @@
       "mau": 60000,
       "seats": 2,
       "db_gb": 10.0,
+      "db_memory_gb": 0.0,
       "egress_gb": 300.0,
       "emails_per_month": 25000,
       "ai_requests_per_day": 0,
@@ -3381,6 +3629,7 @@
       "mau": 5000,
       "seats": 1,
       "db_gb": 1.0,
+      "db_memory_gb": 0.0,
       "egress_gb": 20.0,
       "emails_per_month": 4000,
       "ai_requests_per_day": 400,

@@ -20,6 +20,7 @@ fn base_input() -> StackInput {
         mau: 1_000,
         seats: 1,
         db_gb: 0.4,
+        db_memory_gb: 0.0,
         egress_gb: 10.0,
         emails_per_month: 500,
         ai_requests_per_day: 0,
@@ -592,4 +593,32 @@ fn llm_swap_suggests_cheaper_tier_and_avoids_long_context_cliff() {
     inp.avg_input_tokens = 2_000;
     let std_out = simulate_stack(&d, &inp, 0.0, 12).unwrap();
     assert!(!std_out.cheaper_alternative.swaps.iter().any(|s| s.category == "llm"));
+}
+
+#[test]
+fn a_bigger_database_server_costs_its_published_price() {
+    let d = ds();
+    let price = |id: &str, memory_gb: f64, need_soc2: bool| {
+        let svc = d.services.iter().find(|s| s.id == id).unwrap();
+        let mut inp = base_input();
+        inp.db_gb = 1.0;
+        inp.egress_gb = 0.0;
+        inp.db_memory_gb = memory_gb;
+        inp.need_soc2 = need_soc2;
+        estimate_service(svc, &inp)
+    };
+    // Supabase Pro: $25 plus the size's price, less the $10 compute credit.
+    assert_eq!(price("supabase", 1.0, false).monthly_usd, 25.0);
+    assert_eq!(price("supabase", 4.0, false).monthly_usd, 75.0);
+    assert_eq!(price("supabase", 8.0, true).monthly_usd, 699.0);
+    // Neon: memory / 4 compute units x 730 hours x the plan's rate, plus $0.35 of storage.
+    assert_eq!(price("neon", 8.0, false).monthly_usd, 155.11);
+    assert_eq!(price("neon", 16.0, true).monthly_usd, 648.59);
+    // Atlas sells the size as its own plan. A 3 GB server is not sold, so the next one up is priced.
+    assert_eq!(price("mongodb-atlas", 3.0, false).monthly_usd, 146.0);
+    // Turso bills rows and storage, so the server size changes nothing.
+    assert_eq!(price("turso", 32.0, false).monthly_usd, price("turso", 0.0, false).monthly_usd);
+    // No free plan keeps a server of a chosen size running, and no plan sells one this big.
+    assert!(!price("supabase", 1.0, false).selected_tier.contains("Free"));
+    assert!(!price("mongodb-atlas", 64.0, false).fits);
 }

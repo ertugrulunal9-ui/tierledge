@@ -21,6 +21,10 @@ export interface Tier {
   usage_credit_usd: number;
   /** Services stop when the credit runs out, so usage above it does not fit this plan. */
   usage_credit_is_cap: boolean;
+  /** Memory of the always-on database server the base price pays for. 0 when the plan has none. */
+  db_memory_gb: number;
+  /** Bigger database servers on the same plan, smallest first, with the monthly charge on top of the base price. */
+  db_sizes: { memory_gb: number; extra_usd: number }[];
   caveat: string;
 }
 
@@ -116,6 +120,8 @@ export interface StackInput {
   mau: number;
   seats: number;
   db_gb: number;
+  /** Memory the database server needs around the clock, in GB. 0 takes the smallest plan that fits. */
+  db_memory_gb: number;
   egress_gb: number;
   emails_per_month: number;
   ai_requests_per_day: number;

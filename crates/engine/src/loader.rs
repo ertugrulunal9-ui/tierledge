@@ -67,6 +67,13 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
             if t.usage_credit_is_cap && t.usage_credit_usd == 0.0 {
                 return Err(format!("tier {} of {} stops at a usage credit it does not have", t.id, s.id));
             }
+            let mut previous = (t.db_memory_gb, 0.0);
+            for size in &t.db_sizes {
+                if previous.0 == 0.0 || size.memory_gb <= previous.0 || size.extra_usd <= previous.1 {
+                    return Err(format!("tier {} of {} needs a base memory and database sizes in rising order", t.id, s.id));
+                }
+                previous = (size.memory_gb, size.extra_usd);
+            }
         }
         if let Some(alt) = &s.cheaper_alternative_id {
             if !svc_ids.contains(alt.as_str()) {

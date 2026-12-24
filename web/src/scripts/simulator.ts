@@ -37,6 +37,7 @@ function syncControls(): void {
   el<HTMLInputElement>('rng-mau').value = String(state.mau);
   el<HTMLInputElement>('num-seats').value = String(state.seats);
   el<HTMLInputElement>('num-db-gb').value = String(state.db_gb);
+  el<HTMLSelectElement>('sel-db-mem').value = String(state.db_memory_gb);
   el<HTMLInputElement>('num-egress').value = String(state.egress_gb);
   el<HTMLInputElement>('num-emails').value = String(state.emails_per_month);
   el<HTMLInputElement>('num-ai-req').value = String(state.ai_requests_per_day);
@@ -218,7 +219,7 @@ function bind(): void {
       if (!p) return;
       Object.assign(state, {
         hosting_id: p.hosting_id, database_id: p.database_id, auth_id: p.auth_id, email_id: p.email_id, llm_model_id: p.llm_model_id,
-        mau: p.mau, seats: p.seats, db_gb: p.db_gb, egress_gb: p.egress_gb, emails_per_month: p.emails_per_month,
+        mau: p.mau, seats: p.seats, db_gb: p.db_gb, db_memory_gb: p.db_memory_gb, egress_gb: p.egress_gb, emails_per_month: p.emails_per_month,
         ai_requests_per_day: p.ai_requests_per_day, avg_input_tokens: p.avg_input_tokens, avg_output_tokens: p.avg_output_tokens,
         cache_hit_pct: p.cache_hit_pct, commercial: p.commercial, need_soc2: p.need_soc2,
       });
@@ -257,6 +258,7 @@ function bind(): void {
   bindVal('rng-mau', (v) => (state.mau = Number(v)));
   bindNumber('num-seats', 'seats');
   bindNumber('num-db-gb', 'db_gb');
+  bindVal('sel-db-mem', (v) => (state.db_memory_gb = Number(v)));
   bindNumber('num-egress', 'egress_gb');
   bindNumber('num-emails', 'emails_per_month');
   bindNumber('num-ai-req', 'ai_requests_per_day');

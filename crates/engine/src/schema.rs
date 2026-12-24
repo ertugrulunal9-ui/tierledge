@@ -28,7 +28,21 @@ pub struct Tier {
     /// Services stop when the credit runs out, so usage above it does not fit this plan.
     #[serde(default)]
     pub usage_credit_is_cap: bool,
+    /// Memory of the always-on database server the base price pays for. 0 when the plan has none.
+    #[serde(default)]
+    pub db_memory_gb: f64,
+    /// Bigger database servers on the same plan, smallest first.
+    #[serde(default)]
+    pub db_sizes: Vec<DbSize>,
     pub caveat: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct DbSize {
+    pub memory_gb: f64,
+    /// Monthly charge on top of the plan's base price.
+    pub extra_usd: f64,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -154,6 +168,9 @@ pub struct StackInput {
     pub mau: u64,
     pub seats: u32,
     pub db_gb: f64,
+    /// Memory the database server needs around the clock, in GB. 0 takes the smallest plan that fits.
+    #[serde(default)]
+    pub db_memory_gb: f64,
     pub egress_gb: f64,
     pub emails_per_month: u64,
     pub ai_requests_per_day: u64,
@@ -178,6 +195,9 @@ pub struct Preset {
     pub mau: u64,
     pub seats: u32,
     pub db_gb: f64,
+    /// Memory the database server needs around the clock, in GB. 0 takes the smallest plan that fits.
+    #[serde(default)]
+    pub db_memory_gb: f64,
     pub egress_gb: f64,
     pub emails_per_month: u64,
     pub ai_requests_per_day: u64,

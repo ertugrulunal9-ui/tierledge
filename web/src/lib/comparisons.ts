@@ -166,6 +166,7 @@ export function buildScenarioInputs(): NamedScenario[] {
     mau: 1000,
     seats: 1,
     db_gb: 0.4,
+    db_memory_gb: 0,
     egress_gb: 10,
     emails_per_month: 500,
     ai_requests_per_day: 0,

@@ -12,11 +12,9 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
    CX23 ve CX33'ü geri ekle.
 3. **Render ekle.** Rakip sayfaların çoğunda var, bizde yok. Ardından `render-vs-railway` ve `render-vs-flyio`.
 4. **Auth0, WorkOS AuthKit ve Firebase ekle.** "Clerk alternatives" sayfasını güçlendirir.
-5. **Veritabanı boyutu.** Bütün veritabanları en küçük sürekli açık sunucuyla fiyatlanıyor. Kullanıcıya bellek
-   seçtir (1, 4, 8, 16 GB); Supabase, Neon ve Atlas'ın boyut fiyatları yayınlanmış durumda.
-6. **Mistral 5 Flash ve Nano.** Fiyatları yayınlandı ama ikisi de önizlemede. Önizleme bitince ekle.
-7. Supabase Pro'da ek proje başına işlem ücreti (ayda 10 dolardan) metinde var, hesapta yok.
-8. Anthropic Startup Program: VC yatırımı gerçekten şart mı?
+5. **Mistral 5 Flash ve Nano.** Fiyatları yayınlandı ama ikisi de önizlemede. Önizleme bitince ekle.
+6. Supabase Pro'da ek proje başına işlem ücreti (ayda 10 dolardan) metinde var, hesapta yok.
+7. Anthropic Startup Program: VC yatırımı gerçekten şart mı?
 
 ## Sonra
 

@@ -25,7 +25,16 @@ fn metered_usage(t: &Tier, inp: &StackInput) -> Metered {
     Metered { egress_over, mau_over, egress_usd: egress_over * t.overage_egress_per_gb_usd, mau_usd: mau_over as f64 * t.mau_overage_usd }
 }
 
-fn tier_fits(t: &Tier, inp: &StackInput, cat: &str, peak_day: u64) -> bool {
+/// The monthly charge for a database server with the memory asked for, or `None` when the plan sells none that big.
+fn db_server_extra(t: &Tier, memory_gb: f64) -> Option<f64> {
+    if memory_gb <= t.db_memory_gb {
+        return Some(0.0);
+    }
+    t.db_sizes.iter().find(|s| s.memory_gb >= memory_gb).map(|s| s.extra_usd)
+}
+
+/// `sized`: the service sells database servers by memory. The others bill rows and storage, so no size rules them out.
+fn tier_fits(t: &Tier, inp: &StackInput, cat: &str, peak_day: u64, sized: bool) -> bool {
     if inp.commercial && !t.commercial_allowed {
         return false;
     }
@@ -39,6 +48,9 @@ fn tier_fits(t: &Tier, inp: &StackInput, cat: &str, peak_day: u64) -> bool {
         return false;
     }
     if cat == "database" && t.max_db_gb > 0.0 && inp.db_gb > t.max_db_gb && t.db_overage_per_gb_usd == 0.0 {
+        return false;
+    }
+    if sized && db_server_extra(t, inp.db_memory_gb).is_none() {
         return false;
     }
     if matches!(cat, "hosting" | "database") && t.overage_egress_per_gb_usd == 0.0 && t.included_egress_gb > 0.0 && inp.egress_gb > t.included_egress_gb {
@@ -76,6 +88,10 @@ fn price_tier(tier: &Tier, inp: &StackInput, cat: &str) -> TierCost {
         let add = seats_over as f64 * tier.per_seat_usd;
         total += add;
         parts.push(format!("{} extra seats x ${:.2} = ${:.2}", seats_over, tier.per_seat_usd, add));
+    }
+    if let Some(add) = db_server_extra(tier, inp.db_memory_gb).filter(|add| *add > 0.0) {
+        total += add;
+        parts.push(format!("{} GB database server +${:.2}", inp.db_memory_gb, add));
     }
     let Metered { mut egress_over, mut mau_over, egress_usd, mau_usd } = metered_usage(tier, inp);
     let credited = tier.usage_credit_usd > 0.0;
@@ -134,8 +150,9 @@ fn unmet_requirements(svc: &Service, inp: &StackInput) -> String {
 /// top tier for reference and marks the estimate `fits: false`.
 pub fn estimate_service(svc: &Service, inp: &StackInput) -> LayerEstimate {
     let peak_day = peak_daily_emails(inp.emails_per_month);
+    let sized = svc.tiers.iter().any(|t| t.db_memory_gb > 0.0);
     let mut best: Option<(&Tier, TierCost)> = None;
-    for t in svc.tiers.iter().filter(|t| tier_fits(t, inp, &svc.category, peak_day)) {
+    for t in svc.tiers.iter().filter(|t| tier_fits(t, inp, &svc.category, peak_day, sized)) {
         let cost = price_tier(t, inp, &svc.category);
         if best.as_ref().is_none_or(|(_, b)| cost.total < b.total) {
             best = Some((t, cost));
@@ -200,7 +217,7 @@ pub fn estimate_layer(ds: &Dataset, svc: &Service, inp: &StackInput) -> LayerEst
         .and_then(|id| ds.services.iter().find(|s| s.id == *id));
     let Some(host) = host else { return est };
     // The host's own user quota and SOC2 rules pick the plan. The app's data stays elsewhere.
-    let plan = estimate_service(host, &StackInput { db_gb: 0.0, egress_gb: 0.0, ..inp.clone() });
+    let plan = estimate_service(host, &StackInput { db_gb: 0.0, db_memory_gb: 0.0, egress_gb: 0.0, ..inp.clone() });
     if plan.monthly_usd == 0.0 {
         return est;
     }

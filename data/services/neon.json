@@ -69,6 +69,29 @@
       "mau_overage_after": 0,
       "mau_overage_usd": 0,
       "db_overage_per_gb_usd": 0.35,
+      "db_memory_gb": 1,
+      "db_sizes": [
+        {
+          "memory_gb": 2,
+          "extra_usd": 18.55
+        },
+        {
+          "memory_gb": 4,
+          "extra_usd": 57.24
+        },
+        {
+          "memory_gb": 8,
+          "extra_usd": 134.62
+        },
+        {
+          "memory_gb": 16,
+          "extra_usd": 289.38
+        },
+        {
+          "memory_gb": 32,
+          "extra_usd": 598.9
+        }
+      ],
       "caveat": "A small database (1 GB of memory) that never sleeps: 190 CU-hours at $0.106/hour plus 1 GB of storage. A busy app needs more: in Neon's own example with 250,000 users, the database alone costs $493/mo."
     },
     {
@@ -111,6 +134,29 @@
       "mau_overage_after": 0,
       "mau_overage_usd": 0,
       "db_overage_per_gb_usd": 0.35,
+      "db_memory_gb": 1,
+      "db_sizes": [
+        {
+          "memory_gb": 2,
+          "extra_usd": 38.85
+        },
+        {
+          "memory_gb": 4,
+          "extra_usd": 119.88
+        },
+        {
+          "memory_gb": 8,
+          "extra_usd": 281.94
+        },
+        {
+          "memory_gb": 16,
+          "extra_usd": 606.06
+        },
+        {
+          "memory_gb": 32,
+          "extra_usd": 1254.3
+        }
+      ],
       "caveat": "A small database (1 GB of memory) that never sleeps: 190 CU-hours at $0.222/hour plus 1 GB of storage. A busy app needs more: in Neon's own example with 250,000 users, the database alone costs $841/mo. Includes the SOC2 report and an uptime SLA."
     }
   ],

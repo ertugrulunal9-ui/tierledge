@@ -95,7 +95,7 @@ export function databaseSizeNote(svcs: Service[]): string {
   const sizes = listNames(sized.map((s) => `${DATABASE_MEMORY[s.id]} of memory on ${shortName(s.name)}`));
   const byRows = svcs.some((s) => s.id === 'turso') ? ' Turso bills rows read and written instead of server size.' : '';
   const sleeping = svcs.some((s) => s.id === 'neon') ? ' Neon below 10,000 users is priced as a database that sleeps when idle, with about 9 hours of use a day, as in its own example app.' : '';
-  return `Paid prices assume the smallest database server running around the clock: ${sizes}.${sleeping} A busy app needs a bigger one, which costs more.${byRows}`;
+  return `Paid prices assume the smallest database server running around the clock: ${sizes}.${sleeping} A busy app needs a bigger one, which costs more: the simulator prices servers up to 32 GB.${byRows}`;
 }
 
 export const isPeakPriced = (m: Pick<LlmModel, 'name'>) => m.name.endsWith('(Peak)');

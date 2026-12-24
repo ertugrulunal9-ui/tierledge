@@ -17,6 +17,9 @@ export const LIMITS: Record<NumericField, { min: number; max: number; integer: b
   cache_hit_pct: { min: 0, max: 90, integer: true },
 };
 
+/** Database server sizes a user can ask for, in GB of memory. 0 means the smallest plan that fits. */
+export const DB_MEMORY_GB = [0, 1, 2, 4, 8, 16, 32];
+
 /** Parses raw text into the allowed range, or undefined when it is not a number. */
 export function parseField(field: NumericField, raw: string): number | undefined {
   const n = Number(raw);
@@ -54,6 +57,7 @@ export function readStackFromUrl(fallback: StackInput, ds?: Dataset): StackInput
     mau: readNum(p, 'mau', 'mau', fallback),
     seats: readNum(p, 'seats', 'seats', fallback),
     db_gb: readNum(p, 'db_gb', 'db_gb', fallback),
+    db_memory_gb: DB_MEMORY_GB.find((g) => String(g) === p.get('db_mem')) ?? fallback.db_memory_gb,
     egress_gb: readNum(p, 'egress_gb', 'egress_gb', fallback),
     emails_per_month: readNum(p, 'emails', 'emails_per_month', fallback),
     ai_requests_per_day: readNum(p, 'ai_req', 'ai_requests_per_day', fallback),
@@ -85,6 +89,7 @@ export function buildStackUrl(partial: Partial<StackInput>, basePreset: StackInp
     commercial: inp.commercial ? '1' : '0',
     soc2: inp.need_soc2 ? '1' : '0',
   });
+  if (inp.db_memory_gb > 0) p.set('db_mem', String(inp.db_memory_gb));
   return `/?${p.toString()}`;
 }
 

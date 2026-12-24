@@ -3,12 +3,12 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import rawBundle from '../../data/bundle.json';
 import { buildScenarioInputs, COMPARISONS, type ComparisonDef } from '../../lib/comparisons';
 import { ALTERNATIVE_PAGE_IDS } from '../../lib/alternatives';
-import { latestOf, monthYear, pageTitle, pricingNotes, shortName, usd } from '../../lib/display';
-import { estimateLayer, priceLabel } from '../../lib/pricing';
-import { winnerRanges } from '../../lib/ranking';
+import { latestOf, listNames, monthYear, pageTitle, pricingNotes, shortName, usd } from '../../lib/display';
+import { estimateLayer, priceLabel, soldByMemory } from '../../lib/pricing';
+import { serverSizeInput, winnerRanges } from '../../lib/ranking';
 import { buildBreadcrumbSchema, buildFaqSchema, buildTechArticleSchema } from '../../lib/seo';
 import type { Dataset, LayerEstimate } from '../../lib/types';
-import { buildStackUrl } from '../../lib/urlState';
+import { buildStackUrl, DB_MEMORY_GB } from '../../lib/urlState';
 
 export async function getStaticPaths() {
   return COMPARISONS.map((cmp) => ({ params: { slug: cmp.slug }, props: { cmp } }));
@@ -47,6 +47,16 @@ const mauRange = (from: number, to: number) => (from === to ? from.toLocaleStrin
 const costSpan = (a: LayerEstimate, b: LayerEstimate) => (!a.fits && !b.fits ? 'No plan fits' : priceLabel(a) === priceLabel(b) ? priceLabel(a) : `${priceLabel(a)} to ${priceLabel(b)}`);
 const alternatives = [left, right].filter((x) => ALTERNATIVE_PAGE_IDS.includes(x.id));
 
+const sized = [left, right].filter(soldByMemory);
+const bySize = sized.length === 0 ? [] : DB_MEMORY_GB.filter((g) => g > 0).map((g) => ({ g, l: estimateLayer(ds, left, serverSizeInput(g)), r: estimateLayer(ds, right, serverSizeInput(g)) }));
+const at8 = bySize.find((s) => s.g === 8);
+const sizeNotes = [
+  sized.some((s) => s.id === 'neon') && 'Neon is priced as a server that stays at this size all month (730 hours). Its autoscaling can cost less.',
+  sized.some((s) => s.id === 'supabase') && 'Supabase servers with up to 4 GB of memory share their processor.',
+  sized.some((s) => s.id === 'mongodb-atlas') && 'Dedicated Atlas clusters run on several servers with automatic failover.',
+  ...[left, right].filter((s) => !soldByMemory(s)).map((s) => `${shortName(s.name)} bills rows and storage, not server memory, so its price stays the same.`),
+].filter(Boolean);
+
 const answerSummary = onlyFitAtTeam
   ? `At Growing Team scale (3 seats, 25K MAU, commercial), ${shortName(onlyFitAtTeam.svc.name)} costs ${priceLabel(onlyFitAtTeam.est)}, while ${shortName(onlyFitAtTeam.other.name)} has no tracked plan that fits. ${cmp.angle}`
   : cheaperAtTeam
@@ -62,6 +72,10 @@ const faqs = [
     q: `What happens at 100K MAU with SOC2 compliance required?`,
     a: `${costSentence(leftName, scale.l)} while ${costSentence(rightName, scale.r)}. Check triggered cliffs below for non-linear jumps.`,
   },
+  ...(at8 ? [{
+    q: `How much does an 8 GB database cost on ${listNames(sized.map((s) => shortName(s.name)))}?`,
+    a: `For the Growing Team workload, ${listNames([{ s: left, est: at8.l }, { s: right, est: at8.r }].filter((x) => soldByMemory(x.s)).map((x) => costSentence(shortName(x.s.name), x.est)))}, with 8 GB of memory running around the clock.`,
+  }] : []),
   {
     q: `Where do these comparison numbers come from?`,
     a: `From TierLedge's price records, checked against each vendor's own pricing page: ${leftName} on ${left.last_verified} (${left.official_url}) and ${rightName} on ${right.last_verified} (${right.official_url}).`,
@@ -155,6 +169,28 @@ const jsonLd = [
       </table>
     </div>
   </div>
+
+  {bySize.length > 0 && (
+    <div class="panel">
+      <h2>What a bigger database server costs</h2>
+      <p class="field-note panel-note">The Growing Team workload with the server memory you need, running around the clock.</p>
+      <div class="table-scroll">
+        <table class="ledger">
+          <thead><tr><th>Server memory</th><th class="num">{leftName}</th><th class="num">{rightName}</th></tr></thead>
+          <tbody>
+            {bySize.map((s) => (
+              <tr>
+                <td class="mono">{s.g} GB</td>
+                <td class="num">{priceLabel(s.l)}{s.l.fits && <div class="field-note">{s.l.selected_tier}</div>}</td>
+                <td class="num">{priceLabel(s.r)}{s.r.fits && <div class="field-note">{s.r.selected_tier}</div>}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {sizeNotes.map((n) => <p class="field-note" style="margin:10px 0 0;">{n}</p>)}
+    </div>
+  )}
 
   <div class="compare-grid">
     <div class="panel" style="margin:0;">
