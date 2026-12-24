@@ -34,6 +34,9 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
   Hesap Cloudflare'in, Google'ın, Supabase'in, Vercel'in, Wasabi'nin ve bunny.net'in yayınladığı örnek faturalarla aynı sonucu veriyor (testlerde).
   Fiyat denetimi on bir kaydı satıcı sayfalarıyla karşılaştırdı: Wasabi terabaytı 1.024 GB sayıyor (düzeltildi), CloudFront'un ücretsiz 1 TB'ı ilk 10 TB'ın içinde (düzeltildi),
   Vercel'in sabit CDN paketleri dosya barındırmaya kapalı (kullandıkça öde fiyatına geçildi), Hetzner büyük kitleye doğrudan dosya sunmayı önermiyor (sayfada yazıyor).
+- Dokuz depolama karşılaştırması (`/storage-pricing/amazon-s3-vs-cloudflare-r2/` gibi): dört kullanım, on altı boyut, birim fiyatlar ve
+  indirme arttıkça hangisinin ne zaman ucuzladığı. Metinler kayıtlardan üretiliyor. S3 için doğrudan ve CloudFront üzerinden sunmanın ucuz olanı sayılıyor.
+  Örnek: 1 TB saklarken Backblaze ayda yaklaşık 4,2 TB indirmeye kadar R2'den ucuz.
 - `/free-tiers/` sayfasında ücretsiz dosya saklama tablosu, her sayfanın altında trafik, depolama ve SSO sayfalarına bağlantı var.
 - Hesaplayıcıda kullanıcı başına aylık istek sayısı ayarlanabiliyor (varsayılan 100). Vercel, Netlify ve Cloudflare fiyatı buna göre değişiyor, formülde kullanıcı yerine istek sayısı yazıyor.
 - Tasarruf önerileri yeniden yazıldı: ayda en az 1 dolar, veritabanı motoru değişiyorsa en az 5 dolar kazandırmayan değişiklik önerilmiyor.

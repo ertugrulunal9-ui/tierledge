@@ -4,8 +4,9 @@ import rawBundle from '../data/bundle.json';
 import { checkedSpan, latestOf, listNames, monthYear, pageTitle, usd } from '../lib/display';
 import { estimateStorage } from '../lib/pricing';
 import { buildBreadcrumbSchema, buildFaqSchema } from '../lib/seo';
-import { amount, describeStorage, gbLabel, includedAmounts, needsCdn, rankStorage, storageDetail, STORAGE_LIMITS, STORAGE_START } from '../lib/storage';
-import type { Dataset, StoragePlan, StorageService, StorageUse } from '../lib/types';
+import { storagePairs } from '../lib/storageCompare';
+import { amount, describeStorage, downloadPrice, firstAmounts, gbLabel, needsCdn, paidPlan as paid, perGb as rate, rankStorage, storageDetail, STORAGE_LIMITS, STORAGE_START, STORAGE_USES, trafficPrice, uploadPrice } from '../lib/storage';
+import type { Dataset, StorageService, StorageUse } from '../lib/types';
 
 const ds = rawBundle as Dataset;
 const services = ds.storage;
@@ -22,41 +23,14 @@ const s3Files = estimateStorage(get('amazon-s3'), { ...STORAGE_START, egress_gb:
 const s3Traffic = estimateStorage(get('amazon-s3'), STORAGE_START)!.monthly_usd - s3Files;
 const latest = latestOf(...services.map((s) => s.last_verified));
 
-const USES: { name: string; use: StorageUse }[] = [
-  { name: 'Small app', use: { stored_gb: 10, egress_gb: 50, writes: 20_000, reads: 200_000 } },
-  { name: 'Photo app', use: { stored_gb: 200, egress_gb: 1000, writes: 200_000, reads: 5_000_000 } },
-  { name: 'Media site', use: { stored_gb: 1000, egress_gb: 10_000, writes: 200_000, reads: 20_000_000 } },
-  { name: 'Backups', use: { stored_gb: 5000, egress_gb: 0, writes: 50_000, reads: 0 } },
-];
-const byUse = USES.map((u) => {
+const byUse = STORAGE_USES.map((u) => {
   const ranked = rankStorage(ds, u.use);
   return { ...u, ranked, lowest: ranked.find((r) => !needsCdn(r.svc, u.use))!.est!.monthly_usd };
 });
 const cdnAdvised = services.filter((s) => s.advises_cdn).map((s) => s.name);
-const [media, backups] = [USES[2].use, USES[3].use];
+const [media, backups] = [STORAGE_USES[2].use, STORAGE_USES[3].use];
 /** Cents matter for the smallest bills only; whole dollars keep the table narrow on a phone. */
 const short = (n: number) => (n >= 10 || Number.isInteger(n) ? `$${Math.round(n).toLocaleString('en-US')}` : usd(n));
-
-/** The plan whose unit prices the table shows: the first one that charges for more use. */
-const paid = (s: StorageService): StoragePlan => s.plans.find((p) => !p.stops_at_included)!;
-const rate = (n: number) => `$${Number(n.toPrecision(3))}`;
-function trafficPrice(p: StoragePlan): string {
-  if (p.egress_steps.length === 0) return p.max_egress_x_stored > 0 ? 'Free up to what you store' : 'Free';
-  const first = rate(p.egress_steps[0].usd_per_gb);
-  if (p.included_egress_x_stored > 0) return `Free up to ${p.included_egress_x_stored}x what you store, then ${first}`;
-  return p.cached_usd_per_gb === null ? first : `${rate(p.cached_usd_per_gb)} cached, ${first} on a cache miss`;
-}
-const perMillion = (n: number) => `$${n.toFixed(Number.isInteger(n) ? 0 : 2)}`;
-const uploadPrice = (p: StoragePlan) => (p.write_usd_per_1m === 0 ? 'No fee' : perMillion(p.write_usd_per_1m));
-function downloadPrice(p: StoragePlan): string {
-  if (p.cdn_request_usd_per_1m > 0) return `${perMillion(p.cdn_request_usd_per_1m)}, plus ${perMillion(p.read_usd_per_1m)} on a cache miss`;
-  return p.read_usd_per_1m === 0 ? 'No fee' : perMillion(p.read_usd_per_1m);
-}
-function firstAmounts(p: StoragePlan): string {
-  const parts = includedAmounts(p).concat(p.usage_credit_usd > 0 ? `$${p.usage_credit_usd} of usage` : []).join(', ');
-  if (parts === '') return `Nothing; you pay at least $${p.minimum_usd}`;
-  return p.base_usd > 0 ? `${parts} for $${p.base_usd}/mo` : `${parts} free`;
-}
 
 const [s3, r2] = [paid(get('amazon-s3')), paid(get('cloudflare-r2'))];
 if (r2.egress_steps.length > 0 || r2.stored_steps[0].usd_per_gb >= s3.stored_steps[s3.stored_steps.length - 1].usd_per_gb) throw new Error('R2 is no longer cheaper than S3 at every size: rewrite the S3 vs R2 answers');
@@ -176,7 +150,7 @@ const inputs = [
       </table>
     </div>
     <ul class="field-note" style="margin:10px 0 0;padding-left:18px;">
-      {USES.map((u) => <li>{u.name}: {describeStorage(u.use)}.</li>)}
+      {STORAGE_USES.map((u) => <li>{u.name}: {describeStorage(u.use)}.</li>)}
     </ul>
   </div>
 
@@ -221,6 +195,13 @@ const inputs = [
     <h2>Questions about storage costs</h2>
     <div class="faq-list">
       {faqs.map((f) => (<div class="faq-item"><h3>{f.q}</h3><p>{f.a}</p></div>))}
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Compare two services</h2>
+    <div class="link-grid">
+      {storagePairs(ds).map((p) => <a class="link-card" href={p.path}><strong>{p.title}</strong></a>)}
     </div>
   </div>
 

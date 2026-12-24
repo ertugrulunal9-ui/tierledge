@@ -3,6 +3,7 @@ import { COMPARISONS } from '../lib/comparisons';
 import { ALTERNATIVE_PAGE_IDS } from '../lib/alternatives';
 import { BUILD_DATE, checkedSpan, modelSlug, monthYear, rate, verifiedRange } from '../lib/display';
 import { llmPairs } from '../lib/llmCompare';
+import { storagePairs } from '../lib/storageCompare';
 import { applyScheduledPrices } from '../lib/pricing';
 import { SITE_NAME, SITE_URL } from '../lib/siteConfig';
 import type { Dataset } from '../lib/types';
@@ -58,6 +59,9 @@ export async function GET(): Promise<Response> {
     '',
     '## LLM Comparisons',
     ...llmPairs(models).map((p) => `- [${p.title}](${SITE_URL}${p.path})`),
+    '',
+    '## Storage Comparisons',
+    ...storagePairs(bundle).map((p) => `- [${p.title}](${SITE_URL}${p.path})`),
     '',
     '## Alternatives by Price',
     ...ALTERNATIVE_PAGE_IDS.map((id) => `- [${id} alternatives](${SITE_URL}/alternatives/${id}/)`),

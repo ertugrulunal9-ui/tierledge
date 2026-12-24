@@ -4,6 +4,7 @@ import rawBundle from '../../data/bundle.json';
 import { buildScenarioInputs, COMPARISONS } from '../../lib/comparisons';
 import { ALTERNATIVE_PAGE_IDS } from '../../lib/alternatives';
 import { shortName } from '../../lib/display';
+import { storagePairs } from '../../lib/storageCompare';
 import { llmPairs } from '../../lib/llmCompare';
 import { estimateLayer, priceLabel } from '../../lib/pricing';
 import { buildBreadcrumbSchema } from '../../lib/seo';
@@ -54,7 +55,10 @@ const jsonLd = buildBreadcrumbSchema([
 
   <div class="panel">
     <h2>Storing files?</h2>
-    <a class="btn" href="/storage-pricing/">Object storage pricing: S3 vs R2</a>
+    <div class="action-row" style="margin-bottom:0;">
+      <a class="btn" href="/storage-pricing/">All {ds.storage.length - 1} storage services</a>
+      {storagePairs(ds).map((p) => <a class="btn" href={p.path}>{p.title}</a>)}
+    </div>
   </div>
 
   <div class="panel">

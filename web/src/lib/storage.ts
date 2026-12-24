@@ -5,6 +5,15 @@ import type { Dataset, StorageEstimate, StoragePlan, StorageService, StorageUse 
 export const STORAGE_LIMITS: StorageUse = { stored_gb: 1_000_000, egress_gb: 1_000_000, writes: 1_000_000_000, reads: 1_000_000_000 };
 export const STORAGE_START: StorageUse = { stored_gb: 100, egress_gb: 500, writes: 100_000, reads: 1_000_000 };
 
+export interface NamedUse { name: string; use: StorageUse; }
+/** Four sizes the pages compare services at. */
+export const STORAGE_USES: NamedUse[] = [
+  { name: 'Small app', use: { stored_gb: 10, egress_gb: 50, writes: 20_000, reads: 200_000 } },
+  { name: 'Photo app', use: { stored_gb: 200, egress_gb: 1000, writes: 200_000, reads: 5_000_000 } },
+  { name: 'Media site', use: { stored_gb: 1000, egress_gb: 10_000, writes: 200_000, reads: 20_000_000 } },
+  { name: 'Backups', use: { stored_gb: 5000, egress_gb: 0, writes: 50_000, reads: 0 } },
+];
+
 export interface StorageRow {
   svc: StorageService;
   est: StorageEstimate | undefined;
@@ -33,6 +42,27 @@ export function includedAmounts(p: StoragePlan): string[] {
     p.included_writes > 0 && `${amount(p.included_writes)} uploads`,
     p.included_reads + p.included_cdn_requests > 0 && `${amount(p.included_reads + p.included_cdn_requests)} downloads`,
   ].filter((part) => part !== false);
+}
+
+/** The plan whose unit prices the table shows: the first one that charges for more use. */
+export const paidPlan = (s: StorageService): StoragePlan => s.plans.find((p) => !p.stops_at_included)!;
+export const perGb = (n: number) => `$${Number(n.toPrecision(3))}`;
+export function trafficPrice(p: StoragePlan): string {
+  if (p.egress_steps.length === 0) return p.max_egress_x_stored > 0 ? 'Free up to what you store' : 'Free';
+  const first = perGb(p.egress_steps[0].usd_per_gb);
+  if (p.included_egress_x_stored > 0) return `Free up to ${p.included_egress_x_stored}x what you store, then ${first}`;
+  return p.cached_usd_per_gb === null ? first : `${perGb(p.cached_usd_per_gb)} cached, ${first} on a cache miss`;
+}
+export const perMillion = (n: number) => `$${n.toFixed(Number.isInteger(n) ? 0 : 2)}`;
+export const uploadPrice = (p: StoragePlan) => (p.write_usd_per_1m === 0 ? 'No fee' : perMillion(p.write_usd_per_1m));
+export function downloadPrice(p: StoragePlan): string {
+  if (p.cdn_request_usd_per_1m > 0) return `${perMillion(p.cdn_request_usd_per_1m)}, plus ${perMillion(p.read_usd_per_1m)} on a cache miss`;
+  return p.read_usd_per_1m === 0 ? 'No fee' : perMillion(p.read_usd_per_1m);
+}
+export function firstAmounts(p: StoragePlan): string {
+  const parts = includedAmounts(p).concat(p.usage_credit_usd > 0 ? `$${p.usage_credit_usd} of usage` : []).join(', ');
+  if (parts === '') return `Nothing; you pay at least $${p.minimum_usd}`;
+  return p.base_usd > 0 ? `${parts} for $${p.base_usd}/mo` : `${parts} free`;
 }
 
 export interface FreeStorage {
