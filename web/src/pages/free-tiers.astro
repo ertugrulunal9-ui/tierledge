@@ -74,6 +74,7 @@ const jsonLd = [
                     {kind === 'metered' && <span class="badge badge-warn">Pay per use</span>}
                     {kind === 'none' && <span class="badge badge-cliff">From {planPrice(first.base_usd)}/mo</span>}
                     {kind === 'free' && <div class="field-note">{seatPolicy(first)}</div>}
+                    {s.bundled_with_id && <div class="field-note">Needs a {shortName(ds.services.find((x) => x.id === s.bundled_with_id)!.name)} project</div>}
                   </td>
                   <td style="font-size:12.5px;min-width:240px;">{first.caveat}</td>
                   <td>{first.commercial_allowed ? <span class="badge badge-ok">Allowed</span> : <span class="badge badge-cliff">Not allowed</span>}</td>

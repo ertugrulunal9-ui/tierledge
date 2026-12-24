@@ -6,7 +6,7 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
 
 **Teşhis:** Hesap motoru sağlamdı ama insanların aradığı sayfalar yoktu, telefonda her sayfa yana taşıyordu.
 
-**Üretilen (yayın onayı bekliyor):**
+**Üretilen (aynı gün yayınlandı):**
 - LLM fiyat hesaplayıcısı ve 15 model sayfası.
 - Ücretsiz planlar karşılaştırması.
 - 10 "alternatifler" sayfası, 12 yeni karşılaştırma ve kullanıcı sayısına göre hangisinin ucuz olduğu tablosu.
