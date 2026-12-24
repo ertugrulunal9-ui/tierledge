@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import rawBundle from '../data/bundle.json';
 import { freeTierKind, latestOf, listNames, monthYear, nextPlan, pageTitle, planPrice, seatPolicy, shortName } from '../lib/display';
 import { buildBreadcrumbSchema, buildFaqSchema } from '../lib/seo';
+import { freeStorage } from '../lib/storage';
 import type { Dataset, Service } from '../lib/types';
 
 const ds = rawBundle as Dataset;
@@ -93,6 +94,26 @@ const jsonLd = [
       </div>
     </div>
   ))}
+
+  <div class="panel" id="file-storage">
+    <h2>Free file storage</h2>
+    <p class="field-note panel-note">Free amounts each month. The <a href="/storage-pricing/">storage pricing page</a> has the rules of each service and what more use costs. Google gives its free amount in three US regions only.</p>
+    <div class="table-scroll">
+      <table class="ledger">
+        <thead><tr><th>Service</th><th>Free each month</th><th>Above that</th><th class="num">Checked</th></tr></thead>
+        <tbody>
+          {freeStorage(ds).map((f) => (
+            <tr>
+              <td><strong>{f.svc.name}</strong></td>
+              <td style="min-width:200px;">{f.amounts}</td>
+              <td style="min-width:110px;">{f.beyond}</td>
+              <td class="num">{f.svc.last_verified}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
 
   <div class="panel">
     <h2>See when your project outgrows them</h2>

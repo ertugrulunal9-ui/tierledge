@@ -32,6 +32,9 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
   Amazon'un kendi CDN'i (CloudFront) öne konunca S3 faturası 2,92 dolara iniyor, bu yüzden ayrı satırda duruyor. Kayıtlar `data/storage/` içinde.
   İndirmesi olmayan 5 TB yedek için en ucuzu 34,68 dolarla Backblaze. Wasabi, sakladığından çok indirene uygun değil diye gösteriliyor, çünkü kendi kuralı öyle.
   Hesap Cloudflare'in, Google'ın, Supabase'in, Vercel'in, Wasabi'nin ve bunny.net'in yayınladığı örnek faturalarla aynı sonucu veriyor (testlerde).
+  Fiyat denetimi on bir kaydı satıcı sayfalarıyla karşılaştırdı: Wasabi terabaytı 1.024 GB sayıyor (düzeltildi), CloudFront'un ücretsiz 1 TB'ı ilk 10 TB'ın içinde (düzeltildi),
+  Vercel'in sabit CDN paketleri dosya barındırmaya kapalı (kullandıkça öde fiyatına geçildi), Hetzner büyük kitleye doğrudan dosya sunmayı önermiyor (sayfada yazıyor).
+- `/free-tiers/` sayfasında ücretsiz dosya saklama tablosu, her sayfanın altında trafik, depolama ve SSO sayfalarına bağlantı var.
 - Hesaplayıcıda kullanıcı başına aylık istek sayısı ayarlanabiliyor (varsayılan 100). Vercel, Netlify ve Cloudflare fiyatı buna göre değişiyor, formülde kullanıcı yerine istek sayısı yazıyor.
 - Tasarruf önerileri yeniden yazıldı: ayda en az 1 dolar, veritabanı motoru değişiyorsa en az 5 dolar kazandırmayan değişiklik önerilmiyor.
   Ücret paylaşan hizmetler (Render ile Render Postgres, Supabase ile Supabase Auth) birlikte de deneniyor ve tek bir ortak tasarruf yazılıyor.

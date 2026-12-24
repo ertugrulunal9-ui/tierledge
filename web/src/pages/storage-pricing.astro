@@ -4,7 +4,7 @@ import rawBundle from '../data/bundle.json';
 import { checkedSpan, latestOf, listNames, monthYear, pageTitle, usd } from '../lib/display';
 import { estimateStorage } from '../lib/pricing';
 import { buildBreadcrumbSchema, buildFaqSchema } from '../lib/seo';
-import { describeStorage, gbLabel, needsCdn, rankStorage, storageDetail, STORAGE_LIMITS, STORAGE_START } from '../lib/storage';
+import { amount, describeStorage, gbLabel, includedAmounts, needsCdn, rankStorage, storageDetail, STORAGE_LIMITS, STORAGE_START } from '../lib/storage';
 import type { Dataset, StoragePlan, StorageService, StorageUse } from '../lib/types';
 
 const ds = rawBundle as Dataset;
@@ -40,7 +40,6 @@ const short = (n: number) => (n >= 10 || Number.isInteger(n) ? `$${Math.round(n)
 /** The plan whose unit prices the table shows: the first one that charges for more use. */
 const paid = (s: StorageService): StoragePlan => s.plans.find((p) => !p.stops_at_included)!;
 const rate = (n: number) => `$${Number(n.toPrecision(3))}`;
-const amount = (n: number) => (n >= 1e6 ? `${n / 1e6}M` : n.toLocaleString('en-US'));
 function trafficPrice(p: StoragePlan): string {
   if (p.egress_steps.length === 0) return p.max_egress_x_stored > 0 ? 'Free up to what you store' : 'Free';
   const first = rate(p.egress_steps[0].usd_per_gb);
@@ -54,13 +53,7 @@ function downloadPrice(p: StoragePlan): string {
   return p.read_usd_per_1m === 0 ? 'No fee' : perMillion(p.read_usd_per_1m);
 }
 function firstAmounts(p: StoragePlan): string {
-  const parts = [
-    p.included_stored_gb > 0 && `${amount(p.included_stored_gb)} GB stored`,
-    p.included_egress_gb > 0 && `${amount(p.included_egress_gb)} GB${p.included_cached_gb > 0 ? ` + ${amount(p.included_cached_gb)} GB cached` : ''} traffic`,
-    p.included_writes > 0 && `${amount(p.included_writes)} uploads`,
-    p.included_reads + p.included_cdn_requests > 0 && `${amount(p.included_reads + p.included_cdn_requests)} downloads`,
-    p.usage_credit_usd > 0 && `$${p.usage_credit_usd} of usage`,
-  ].filter(Boolean).join(', ');
+  const parts = includedAmounts(p).concat(p.usage_credit_usd > 0 ? `$${p.usage_credit_usd} of usage` : []).join(', ');
   if (parts === '') return `Nothing; you pay at least $${p.minimum_usd}`;
   return p.base_usd > 0 ? `${parts} for $${p.base_usd}/mo` : `${parts} free`;
 }
