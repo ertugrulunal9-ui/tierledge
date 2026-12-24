@@ -60,3 +60,14 @@ export function priceRank(ranked: RankedModel[], id: string): number {
   const own = ranked.find((r) => r.model.id === id)!;
   return 1 + ranked.filter((r) => r.cost < own.cost && !samePrice(r, own)).length;
 }
+
+/**
+ * The most this workload could cost on top of the estimate if every input token that is not a cache
+ * hit were written to the cache. Zero without caching or without a separate write rate.
+ */
+export function cacheWriteCeiling(model: LlmModel, u: LlmUsage): number {
+  if (u.cachePct === 0 || model.cache_write_per_1m_usd === null) return 0;
+  const { isLong, inRate, inM, cacheFrac } = llmCost(model, { ai_requests_per_day: u.requestsPerDay, avg_input_tokens: u.inputTokens, avg_output_tokens: u.outputTokens, cache_hit_pct: u.cachePct });
+  const writeRate = (isLong ? model.long_context_cache_write_per_1m_usd : null) ?? model.cache_write_per_1m_usd;
+  return inM * (1 - cacheFrac) * (writeRate - inRate);
+}

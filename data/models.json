@@ -10,8 +10,11 @@
     "long_context_input_per_1m_usd": 16.0,
     "long_context_output_per_1m_usd": 60.0,
     "long_context_cached_input_per_1m_usd": 0.8,
+    "cache_write_per_1m_usd": 10.0,
+    "long_context_cache_write_per_1m_usd": 20.0,
+    "cache_write_ttl_minutes": 30,
     "official_url": "https://developers.openai.com/api/docs/pricing",
-    "last_verified": "2026-12-23",
+    "last_verified": "2026-12-24",
     "cheaper_alternative_id": "openai/gpt-6.2-sol",
     "field_note": "Current flagship at the same $8/$40 as GPT-6.2 Astra. Prompts over 272K input tokens bill the whole request at $16/$60."
   },
@@ -26,8 +29,11 @@
     "long_context_input_per_1m_usd": 16.0,
     "long_context_output_per_1m_usd": 60.0,
     "long_context_cached_input_per_1m_usd": 0.8,
+    "cache_write_per_1m_usd": 10.0,
+    "long_context_cache_write_per_1m_usd": 20.0,
+    "cache_write_ttl_minutes": 30,
     "official_url": "https://developers.openai.com/api/docs/pricing",
-    "last_verified": "2026-12-23",
+    "last_verified": "2026-12-24",
     "cheaper_alternative_id": "openai/gpt-6.2-sol",
     "field_note": "Previous flagship at the same $8/$40 as GPT-6.3 Astra. Use only for hard reasoning steps; routing routine turns to GPT-6 Luna cuts token spend by ~80x."
   },
@@ -42,10 +48,32 @@
     "long_context_input_per_1m_usd": 4.0,
     "long_context_output_per_1m_usd": 15.0,
     "long_context_cached_input_per_1m_usd": 0.2,
+    "cache_write_per_1m_usd": 2.5,
+    "long_context_cache_write_per_1m_usd": 5.0,
+    "cache_write_ttl_minutes": 30,
     "official_url": "https://developers.openai.com/api/docs/pricing",
-    "last_verified": "2026-12-23",
+    "last_verified": "2026-12-24",
+    "cheaper_alternative_id": "openai/gpt-6.1-terra",
+    "field_note": "Default production balance for coding and agent loops. Cached input costs $0.10/1M, 95% less than fresh input."
+  },
+  {
+    "id": "openai/gpt-6.1-terra",
+    "provider": "OpenAI",
+    "name": "GPT-6.1 Terra",
+    "input_per_1m_usd": 1.0,
+    "output_per_1m_usd": 5.0,
+    "cached_input_per_1m_usd": 0.05,
+    "long_context_threshold_tokens": 272000,
+    "long_context_input_per_1m_usd": 2.0,
+    "long_context_output_per_1m_usd": 7.5,
+    "long_context_cached_input_per_1m_usd": 0.1,
+    "cache_write_per_1m_usd": 1.25,
+    "long_context_cache_write_per_1m_usd": 2.5,
+    "cache_write_ttl_minutes": 30,
+    "official_url": "https://developers.openai.com/api/docs/pricing",
+    "last_verified": "2026-12-24",
     "cheaper_alternative_id": "openai/gpt-6-luna",
-    "field_note": "Default production balance for coding/agent loops. 95% cache hit rate brings input down to $0.10/1M."
+    "field_note": "Half the price of GPT-6.2 Sol at $1/$5, and ten times GPT-6 Luna. Prompts over 272K input tokens bill the whole request at $2/$7.50."
   },
   {
     "id": "openai/gpt-6-luna",
@@ -58,8 +86,11 @@
     "long_context_input_per_1m_usd": 0.2,
     "long_context_output_per_1m_usd": 0.75,
     "long_context_cached_input_per_1m_usd": 0.02,
+    "cache_write_per_1m_usd": 0.125,
+    "long_context_cache_write_per_1m_usd": 0.25,
+    "cache_write_ttl_minutes": 30,
     "official_url": "https://developers.openai.com/api/docs/pricing",
-    "last_verified": "2026-12-23",
+    "last_verified": "2026-12-24",
     "cheaper_alternative_id": null,
     "field_note": "Lowest-cost OpenAI tier for classification, extraction, and high-volume chat turns."
   },
@@ -73,8 +104,10 @@
     "long_context_threshold_tokens": null,
     "long_context_input_per_1m_usd": null,
     "long_context_output_per_1m_usd": null,
+    "cache_write_per_1m_usd": 10.0,
+    "cache_write_ttl_minutes": 5,
     "official_url": "https://www.anthropic.com/pricing",
-    "last_verified": "2026-12-23",
+    "last_verified": "2026-12-24",
     "cheaper_alternative_id": "anthropic/claude-sonnet-5.6",
     "field_note": "Flagship Claude model ($8/$40). Cache reads drop to 0.025x ($0.20/1M); uncached agent retries hurt fast."
   },
@@ -88,8 +121,10 @@
     "long_context_threshold_tokens": null,
     "long_context_input_per_1m_usd": null,
     "long_context_output_per_1m_usd": null,
+    "cache_write_per_1m_usd": 5.0,
+    "cache_write_ttl_minutes": 5,
     "official_url": "https://www.anthropic.com/pricing",
-    "last_verified": "2026-12-23",
+    "last_verified": "2026-12-24",
     "cheaper_alternative_id": "anthropic/claude-sonnet-5.6",
     "field_note": "Between Fable and Sonnet at $4/$20. Cache reads are 0.05x input ($0.20/1M)."
   },
@@ -103,8 +138,10 @@
     "long_context_threshold_tokens": null,
     "long_context_input_per_1m_usd": null,
     "long_context_output_per_1m_usd": null,
+    "cache_write_per_1m_usd": 2.5,
+    "cache_write_ttl_minutes": 5,
     "official_url": "https://www.anthropic.com/pricing",
-    "last_verified": "2026-12-23",
+    "last_verified": "2026-12-24",
     "cheaper_alternative_id": "anthropic/claude-haiku-5.5",
     "field_note": "Current Sonnet at the same $2/$10 as Sonnet 5.5. Matches GPT-6.2 Sol headline rates."
   },
@@ -118,8 +155,10 @@
     "long_context_threshold_tokens": null,
     "long_context_input_per_1m_usd": null,
     "long_context_output_per_1m_usd": null,
+    "cache_write_per_1m_usd": 2.5,
+    "cache_write_ttl_minutes": 5,
     "official_url": "https://www.anthropic.com/pricing",
-    "last_verified": "2026-12-23",
+    "last_verified": "2026-12-24",
     "cheaper_alternative_id": "anthropic/claude-haiku-5.5",
     "field_note": "Previous Sonnet, still served at $2/$10. Same price as Sonnet 5.6."
   },
@@ -134,8 +173,11 @@
     "long_context_input_per_1m_usd": 0.5,
     "long_context_output_per_1m_usd": 2.5,
     "long_context_cached_input_per_1m_usd": 0.05,
+    "cache_write_per_1m_usd": 0.125,
+    "long_context_cache_write_per_1m_usd": 0.625,
+    "cache_write_ttl_minutes": 5,
     "official_url": "https://www.anthropic.com/pricing",
-    "last_verified": "2026-12-23",
+    "last_verified": "2026-12-24",
     "cheaper_alternative_id": "openai/gpt-6-luna",
     "field_note": "Hidden 5x cliff: prompts over 100K input tokens (cached tokens count) jump from $0.10/$0.50 to $0.50/$2.50 per 1M, and cache reads from $0.01 to $0.05."
   },
@@ -149,8 +191,13 @@
     "long_context_threshold_tokens": null,
     "long_context_input_per_1m_usd": null,
     "long_context_output_per_1m_usd": null,
-    "official_url": "https://ai.google.dev/pricing",
-    "last_verified": "2026-12-20",
+    "scheduled_cache_write": {
+      "effective_date": "2027-01-12",
+      "cache_write_per_1m_usd": 5.0,
+      "cache_write_ttl_minutes": 5
+    },
+    "official_url": "https://aistudio.google.com/docs/pricing",
+    "last_verified": "2026-12-24",
     "cheaper_alternative_id": "google/gemini-3.8-flash",
     "field_note": "Replaced deprecated Gemini 4 Argon on Dec 15, 2026. No free tier on Carbon."
   },
@@ -164,10 +211,15 @@
     "long_context_threshold_tokens": null,
     "long_context_input_per_1m_usd": null,
     "long_context_output_per_1m_usd": null,
-    "official_url": "https://ai.google.dev/pricing",
-    "last_verified": "2026-12-20",
+    "scheduled_cache_write": {
+      "effective_date": "2027-01-12",
+      "cache_write_per_1m_usd": 3.75,
+      "cache_write_ttl_minutes": 5
+    },
+    "official_url": "https://aistudio.google.com/docs/pricing",
+    "last_verified": "2026-12-24",
     "cheaper_alternative_id": "google/gemini-3.8-flash",
-    "field_note": "Mid-upper tier between Flash and Carbon ($3/$15 per 1M)."
+    "field_note": "Mid-upper tier between Flash and Carbon ($3/$15 per 1M). No free tier."
   },
   {
     "id": "google/gemini-3.8-flash",
@@ -185,10 +237,40 @@
       "output_per_1m_usd": 7.5,
       "cached_input_per_1m_usd": 0.15
     },
-    "official_url": "https://ai.google.dev/pricing",
-    "last_verified": "2026-12-23",
+    "official_url": "https://aistudio.google.com/docs/pricing",
+    "last_verified": "2026-12-24",
     "cheaper_alternative_id": "deepseek/deepseek-v4.1-flash",
     "field_note": "Introductory rates of $0.75/$3.75 end Dec 31, 2026. From Jan 1, 2027 all rates double to $1.50/$7.50, cached input to $0.15."
+  },
+  {
+    "id": "google/gemini-helium",
+    "provider": "Google",
+    "name": "Gemini Helium",
+    "input_per_1m_usd": 1.5,
+    "output_per_1m_usd": 7.5,
+    "cached_input_per_1m_usd": 0.075,
+    "long_context_threshold_tokens": null,
+    "long_context_input_per_1m_usd": null,
+    "long_context_output_per_1m_usd": null,
+    "official_url": "https://aistudio.google.com/docs/pricing",
+    "last_verified": "2026-12-24",
+    "cheaper_alternative_id": "google/gemini-3.5-flash-lite",
+    "field_note": "High-volume agent work with a 1M-token context. Free tier available. From Jan 1, 2027 Gemini 3.8 Flash costs the same per fresh token but twice as much per cached one."
+  },
+  {
+    "id": "google/gemini-3.5-flash-lite",
+    "provider": "Google",
+    "name": "Gemini 3.5 Flash-Lite",
+    "input_per_1m_usd": 0.3,
+    "output_per_1m_usd": 2.5,
+    "cached_input_per_1m_usd": 0.03,
+    "long_context_threshold_tokens": null,
+    "long_context_input_per_1m_usd": null,
+    "long_context_output_per_1m_usd": null,
+    "official_url": "https://aistudio.google.com/docs/pricing",
+    "last_verified": "2026-12-24",
+    "cheaper_alternative_id": "openai/gpt-6-luna",
+    "field_note": "Cost-efficient model for high-volume agent tasks, translation and simple data processing. Free tier available."
   },
   {
     "id": "deepseek/deepseek-v4.1-flash",
@@ -201,7 +283,7 @@
     "long_context_input_per_1m_usd": null,
     "long_context_output_per_1m_usd": null,
     "official_url": "https://api-docs.deepseek.com/quick_start/pricing",
-    "last_verified": "2026-12-20",
+    "last_verified": "2026-12-24",
     "cheaper_alternative_id": "openai/gpt-6-luna",
     "field_note": "Modeled at peak rates ($0.30/$1.20). Off-peak hours (weekends + outside peak UTC windows) are half price."
   },
@@ -216,7 +298,7 @@
     "long_context_input_per_1m_usd": null,
     "long_context_output_per_1m_usd": null,
     "official_url": "https://api-docs.deepseek.com/quick_start/pricing",
-    "last_verified": "2026-12-20",
+    "last_verified": "2026-12-24",
     "cheaper_alternative_id": "deepseek/deepseek-v4.1-flash",
     "field_note": "Peak rates modeled conservatively ($1.32/$3.96). Off-peak rates are 50% lower."
   },
@@ -230,9 +312,9 @@
     "long_context_threshold_tokens": null,
     "long_context_input_per_1m_usd": null,
     "long_context_output_per_1m_usd": null,
-    "official_url": "https://mistral.ai/technology/#pricing",
-    "last_verified": "2026-12-20",
+    "official_url": "https://docs.mistral.ai/inference/pricing",
+    "last_verified": "2026-12-24",
     "cheaper_alternative_id": "deepseek/deepseek-v4.1-flash",
-    "field_note": "Standard global rates; regional EU inference and priority lanes are priced separately."
+    "field_note": "Standard global rates. EU or other regional inference costs 10% more, and priority processing is priced separately."
   }
 ]

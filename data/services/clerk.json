@@ -4,16 +4,16 @@
   "category": "auth",
   "official_url": "https://clerk.com/pricing",
   "rss_url": "https://clerk.com/changelog/rss.xml",
-  "last_verified": "2026-12-20",
+  "last_verified": "2026-12-24",
   "cheaper_alternative_id": "better-auth",
-  "field_note": "Very generous up to 50K Monthly Retained Users (MRU), then every extra retained user bills $0.02/mo ($0.018 above 100K). At 100K users your auth bill hits $1,025/mo.",
+  "field_note": "Free up to 50,000 monthly retained users, then $0.02 each. At 100K users Pro costs $1,025/mo. The SOC2 report, or a fourth dashboard seat, needs Business at $300/mo.",
   "tiers": [
     {
       "id": "free",
       "name": "Free (Hobby)",
       "base_usd": 0,
       "per_seat_usd": 0,
-      "included_seats": 100,
+      "included_seats": 3,
       "commercial_allowed": true,
       "soc2_included": false,
       "max_mau": 50000,
@@ -27,14 +27,56 @@
       "mau_overage_after": 0,
       "mau_overage_usd": 0,
       "db_overage_per_gb_usd": 0,
-      "caveat": "50,000 MRU free per app; Clerk branding shown, no custom SSO/SOC2."
+      "caveat": "50,000 monthly retained users per app and up to 3 dashboard seats. Clerk branding is shown."
     },
     {
       "id": "pro",
       "name": "Pro",
       "base_usd": 25,
       "per_seat_usd": 0,
-      "included_seats": 100,
+      "included_seats": 3,
+      "commercial_allowed": true,
+      "soc2_included": false,
+      "max_mau": 10000000,
+      "max_db_gb": 0,
+      "included_egress_gb": 0,
+      "overage_egress_per_gb_usd": 0,
+      "max_emails_per_month": 0,
+      "max_emails_per_day": 0,
+      "included_emails_per_month": 0,
+      "overage_email_per_1k_usd": 0,
+      "mau_overage_after": 50000,
+      "mau_overage_usd": 0.02,
+      "db_overage_per_gb_usd": 0,
+      "caveat": "50,000 retained users included, then $0.02 each ($0.018 above 100K). Up to 3 dashboard seats."
+    },
+    {
+      "id": "pro-above-100k",
+      "name": "Pro (above 100K MRU)",
+      "base_usd": 1025,
+      "per_seat_usd": 0,
+      "included_seats": 3,
+      "commercial_allowed": true,
+      "soc2_included": false,
+      "max_mau": 10000000,
+      "max_db_gb": 0,
+      "included_egress_gb": 0,
+      "overage_egress_per_gb_usd": 0,
+      "max_emails_per_month": 0,
+      "max_emails_per_day": 0,
+      "included_emails_per_month": 0,
+      "overage_email_per_1k_usd": 0,
+      "mau_overage_after": 100000,
+      "mau_overage_usd": 0.018,
+      "db_overage_per_gb_usd": 0,
+      "caveat": "Same Pro plan at higher volume: $25 plus 50,000 MRU x $0.02 comes to $1,025, then $0.018 per MRU above 100,000."
+    },
+    {
+      "id": "business",
+      "name": "Business",
+      "base_usd": 300,
+      "per_seat_usd": 20,
+      "included_seats": 10,
       "commercial_allowed": true,
       "soc2_included": true,
       "max_mau": 10000000,
@@ -48,14 +90,14 @@
       "mau_overage_after": 50000,
       "mau_overage_usd": 0.02,
       "db_overage_per_gb_usd": 0,
-      "caveat": "$25/mo + $0.02/MRU above 50,000 MRU ($0.018 above 100K)."
+      "caveat": "Adds the SOC2 report and 10 dashboard seats, then $20 per seat. Same user pricing as Pro. $250/mo when billed yearly."
     },
     {
-      "id": "pro-above-100k",
-      "name": "Pro (above 100K MRU)",
-      "base_usd": 1025,
-      "per_seat_usd": 0,
-      "included_seats": 100,
+      "id": "business-above-100k",
+      "name": "Business (above 100K MRU)",
+      "base_usd": 1300,
+      "per_seat_usd": 20,
+      "included_seats": 10,
       "commercial_allowed": true,
       "soc2_included": true,
       "max_mau": 10000000,
@@ -69,7 +111,7 @@
       "mau_overage_after": 100000,
       "mau_overage_usd": 0.018,
       "db_overage_per_gb_usd": 0,
-      "caveat": "Same Pro plan at higher volume: $25 plus 50,000 MRU x $0.02 comes to $1,025, then $0.018 per MRU above 100,000."
+      "caveat": "Same Business plan at higher volume: $300 plus 50,000 MRU x $0.02 comes to $1,300, then $0.018 per MRU above 100,000."
     }
   ],
   "cliffs": [
@@ -82,10 +124,17 @@
     },
     {
       "id": "clerk-soc2",
-      "severity": "info",
+      "severity": "critical",
       "trigger": "soc2_required",
-      "headline": "Upgraded to Clerk Pro ($25/mo)",
-      "detail": "Pro removes branding and enables enterprise features/SOC2 baseline."
+      "headline": "SOC2 needs Clerk Business ($300/mo)",
+      "detail": "The SOC2 report is not part of Hobby or Pro. Business costs $300/mo, or $250/mo billed yearly."
+    },
+    {
+      "id": "clerk-seats",
+      "severity": "critical",
+      "trigger": "extra_seats",
+      "headline": "A fourth dashboard seat needs Clerk Business ($300/mo)",
+      "detail": "Hobby and Pro stop at 3 dashboard seats. If only three people need the Clerk dashboard, enter 3 seats to see the Pro price."
     }
   ]
 }

@@ -49,14 +49,14 @@ export const COMPARISONS: ComparisonDef[] = [
     leftId: 'vercel',
     rightId: 'hetzner',
     category: 'hosting',
-    angle: 'Contrasts managed Vercel Pro at $20 per deploying seat with a Hetzner VPS from $7.10/mo that you patch and back up yourself.',
+    angle: 'Contrasts managed Vercel Pro at $20 per deploying seat with a Hetzner VPS from $6.59/mo that you patch and back up yourself.',
   },
   {
     slug: 'railway-vs-flyio',
     leftId: 'railway',
     rightId: 'flyio',
     category: 'hosting',
-    angle: 'Compares Railway plans with included usage credit and $0.05/GB egress against Fly.io machines from about $7/mo and $0.02/GB egress.',
+    angle: 'Compares Railway plans with included usage credit and $0.05/GB egress against Fly.io, which includes $5 of usage on its free plan and charges $0.02/GB egress.',
   },
   {
     slug: 'railway-vs-hetzner',
@@ -70,7 +70,7 @@ export const COMPARISONS: ComparisonDef[] = [
     leftId: 'flyio',
     rightId: 'hetzner',
     category: 'hosting',
-    angle: 'Compares always-on Fly.io machines from about $7/mo against a self-managed Hetzner VPS from $7.10/mo with 20 TB of traffic.',
+    angle: 'Compares always-on Fly.io machines (about $4.39/mo for 512 MB) against a self-managed Hetzner VPS from $6.59/mo with 20 TB of traffic.',
   },
   {
     slug: 'netlify-vs-github-pages',
@@ -98,7 +98,7 @@ export const COMPARISONS: ComparisonDef[] = [
     leftId: 'neon',
     rightId: 'turso',
     category: 'database',
-    angle: 'Compares usage-billed Postgres on Neon (1 GB free) against libSQL on Turso (5 GB free, paid plans from $4.99/mo).',
+    angle: 'Compares usage-billed Postgres on Neon (1 GB free) against libSQL on Turso (5 GB free, paid plans from $5.99/mo).',
   },
   {
     slug: 'supabase-vs-mongodb-atlas',
@@ -133,7 +133,7 @@ export const COMPARISONS: ComparisonDef[] = [
     leftId: 'resend',
     rightId: 'aws-ses',
     category: 'email',
-    angle: 'Contrasts Resend 100 emails/day free cap against Amazon SES post-July-2026 pay-as-you-go Essentials ($0.16/1K).',
+    angle: 'Contrasts Resend 100 emails/day free cap against Amazon SES pay-as-you-go at $0.10 to $0.16 per 1,000 emails.',
   },
   {
     slug: 'resend-vs-postmark',
@@ -147,7 +147,7 @@ export const COMPARISONS: ComparisonDef[] = [
     leftId: 'postmark',
     rightId: 'aws-ses',
     category: 'email',
-    angle: 'Compares Postmark plans from $15/mo for 10K emails against Amazon SES at $0.16 per 1,000 with no monthly plan.',
+    angle: 'Compares Postmark plans from $15/mo for 10K emails against Amazon SES at $0.10 to $0.16 per 1,000 with no monthly plan.',
   },
 ];
 

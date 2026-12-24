@@ -12,6 +12,7 @@ pub struct Tier {
     pub soc2_included: bool,
     pub max_mau: u64,
     pub max_db_gb: f64,
+    /// 0 means bandwidth is not metered. 0.01 marks a plan that bills from the first GB.
     pub included_egress_gb: f64,
     pub overage_egress_per_gb_usd: f64,
     pub max_emails_per_month: u64,
@@ -64,6 +65,15 @@ pub struct ScheduledPrice {
     pub cached_input_per_1m_usd: f64,
 }
 
+/// A cache-write charge the vendor has announced. Shown with its date; it never enters a total.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct ScheduledCacheWrite {
+    pub effective_date: String,
+    pub cache_write_per_1m_usd: f64,
+    pub cache_write_ttl_minutes: u64,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]
 pub struct LlmModel {
@@ -79,6 +89,17 @@ pub struct LlmModel {
     /// Cached-input rate above the threshold; falls back to the standard cached rate.
     #[serde(default)]
     pub long_context_cached_input_per_1m_usd: Option<f64>,
+    /// Total rate for input written to the cache at the default lifetime. It replaces the input rate
+    /// for those tokens. `None` when the vendor publishes no separate write rate.
+    #[serde(default)]
+    pub cache_write_per_1m_usd: Option<f64>,
+    #[serde(default)]
+    pub long_context_cache_write_per_1m_usd: Option<f64>,
+    /// Default cache lifetime that the write rate pays for.
+    #[serde(default)]
+    pub cache_write_ttl_minutes: Option<u64>,
+    #[serde(default)]
+    pub scheduled_cache_write: Option<ScheduledCacheWrite>,
     /// Vendor-announced price change that takes over on its effective date.
     #[serde(default)]
     pub scheduled_price: Option<ScheduledPrice>,

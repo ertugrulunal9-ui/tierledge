@@ -2,6 +2,7 @@ import bundle from '../data/bundle.json';
 import { COMPARISONS } from '../lib/comparisons';
 import { ALTERNATIVE_PAGE_IDS } from '../lib/alternatives';
 import { BUILD_DATE, checkedSpan, modelSlug, monthYear, rate, verifiedRange } from '../lib/display';
+import { llmPairs } from '../lib/llmCompare';
 import { applyScheduledPrices } from '../lib/pricing';
 import { SITE_NAME, SITE_URL } from '../lib/siteConfig';
 import type { Dataset } from '../lib/types';
@@ -22,9 +23,11 @@ export async function GET(): Promise<Response> {
     '- **Netlify**: Legacy 100 GB free tier ended Sept 2025. New Free accounts cap at 300 credits/mo (~15 GB at 20 credits/GB, 15 credits/deploy) and pause all sites at 0. Pro is flat $20/mo with unlimited seats (3,000 credits, ~150 GB max).',
     '- **GitHub Pages**: Free public repos only (1 GB hard cap, 100 GB soft bandwidth); terms prohibit running an online commercial business.',
     '- **Supabase**: Free pauses after 7 days idle (500 MB DB, 5 GB egress). Pro starts at $25/mo. SOC2 requires Team at $599/mo (24x jump).',
-    '- **Clerk**: Free up to 50,000 MRU, then $25 + $0.02/extra MRU ($1,025/mo at 100K MRU), $0.018 above 100K. Self-hosted Better Auth is $0 license.',
+    '- **Clerk**: Free up to 50,000 MRU, then $25 + $0.02/extra MRU ($1,025/mo at 100K MRU), $0.018 above 100K. SOC2, or a fourth dashboard seat, requires Business at $300/mo. Self-hosted Better Auth is $0 license.',
     '- **Resend**: Free tier caps at 3,000 emails/mo and a hard 100 emails/day limit; launch spikes trigger $20/mo Pro.',
-    '- **Amazon SES**: New AWS accounts no longer receive a permanent free tier as of July 2026; Essentials defaults to $0.16/1K emails.',
+    '- **Turso**: Free covers one developer (5 GB, 500M rows read/mo). Teams require Scaler at $29/mo; SOC2 requires Pro at $499/mo.',
+    '- **Fly.io**: Free includes $5 of usage/mo for one user; past it the whole month is billed. Developer allows 3 users, then Team at $250/mo.',
+    '- **Amazon SES**: $0.10/1K emails a la carte. Accounts new to SES since July 21, 2026 start on Essentials at $0.16/1K and can switch.',
     '- **Claude Haiku 5.5**: Prompts exceeding 100K input tokens jump 5x ($0.10/$0.50 -> $0.50/$2.50 per 1M tokens).',
     '- **DigitalOcean Hatch**: Applications paused as of Dec 2026; Anthropic Startup Program is waitlisted.',
     '',
@@ -42,6 +45,9 @@ export async function GET(): Promise<Response> {
     '',
     '## LLM API Prices (USD per 1M tokens)',
     ...models.map((m) => `- [${m.name}](${SITE_URL}/llm/${modelSlug(m)}/): ${rate(m.input_per_1m_usd)} in, ${rate(m.cached_input_per_1m_usd)} cached, ${rate(m.output_per_1m_usd)} out${m.scheduled_price ? `; from ${m.scheduled_price.effective_date}: ${rate(m.scheduled_price.input_per_1m_usd)} in, ${rate(m.scheduled_price.output_per_1m_usd)} out` : ''}`),
+    '',
+    '## LLM Comparisons',
+    ...llmPairs(models).map((p) => `- [${p.title}](${SITE_URL}${p.path})`),
     '',
     '## Alternatives by Price',
     ...ALTERNATIVE_PAGE_IDS.map((id) => `- [${id} alternatives](${SITE_URL}/alternatives/${id}/)`),

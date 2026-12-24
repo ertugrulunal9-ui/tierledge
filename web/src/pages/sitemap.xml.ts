@@ -1,6 +1,7 @@
 import rawBundle from '../data/bundle.json';
 import { ALTERNATIVE_PAGE_IDS } from '../lib/alternatives';
 import { COMPARISONS } from '../lib/comparisons';
+import { llmPairs } from '../lib/llmCompare';
 import { latestOf, modelSlug, verifiedRange } from '../lib/display';
 import { canonicalUrl } from '../lib/siteConfig';
 import type { Dataset } from '../lib/types';
@@ -22,6 +23,7 @@ export async function GET(): Promise<Response> {
   const urls = [
     ...['/', '/llm/', '/free-tiers/', '/services/', '/compare/', '/credits/', '/methodology/'].map((path) => ({ path, lastmod: newest })),
     ...ds.models.map((m) => ({ path: `/llm/${modelSlug(m)}/`, lastmod: m.last_verified })),
+    ...llmPairs(ds.models).map((p) => ({ path: p.path, lastmod: latestOf(p.left.last_verified, p.right.last_verified) })),
     ...ds.services.map((s) => ({ path: `/services/${s.id}/`, lastmod: s.last_verified })),
     ...ALTERNATIVE_PAGE_IDS.map((id) => ({ path: `/alternatives/${id}/`, lastmod: latestOf(...inCategory(id)) })),
     ...COMPARISONS.map((c) => ({ path: `/compare/${c.slug}/`, lastmod: latestOf(date(c.leftId), date(c.rightId)) })),

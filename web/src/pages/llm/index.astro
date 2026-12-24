@@ -1,8 +1,9 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import rawBundle from '../../data/bundle.json';
-import { BUILD_DATE, checkedSpan, latestOf, listNames, modelSlug, monthYear, pageTitle, peakRateNote, rate, usd } from '../../lib/display';
+import { BUILD_DATE, cacheWriteNote, checkedSpan, latestOf, listNames, modelSlug, monthYear, pageTitle, peakRateNote, rate, usd } from '../../lib/display';
 import { describeUsage, rankModels, tiedModels, WORKLOADS, type RankedModel } from '../../lib/llm';
+import { llmPairs } from '../../lib/llmCompare';
 import { applyScheduledPrices, lastDayBefore } from '../../lib/pricing';
 import { buildBreadcrumbSchema, buildFaqSchema } from '../../lib/seo';
 import type { Dataset } from '../../lib/types';
@@ -108,6 +109,7 @@ const jsonLd = [
       </table>
     </div>
     <p class="field-note" style="margin:10px 0 0;">{peakRateNote(ds.models)}</p>
+    <p class="field-note" style="margin:10px 0 0;">{cacheWriteNote(ds.models)}</p>
     {changing.map((m) => m.scheduled_price && (
       <p class="field-note" style="margin:10px 0 0;">
         <strong>{m.name}</strong> costs {rate(m.input_per_1m_usd)} in / {rate(m.output_per_1m_usd)} out through {lastDayBefore(m.scheduled_price.effective_date)},
@@ -133,6 +135,13 @@ const jsonLd = [
           ))}
         </tbody>
       </table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Model against model</h2>
+    <div class="link-grid">
+      {llmPairs(ds.models).map((p) => <a class="link-card" href={p.path}><strong>{p.title}</strong></a>)}
     </div>
   </div>
 

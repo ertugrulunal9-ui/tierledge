@@ -3,7 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import rawBundle from '../../data/bundle.json';
 import { ALTERNATIVE_PAGE_IDS, DATABASE_ENGINE } from '../../lib/alternatives';
 import { buildScenarioInputs, COMPARISONS } from '../../lib/comparisons';
-import { bundleNote, checkedSpan, latestOf, listNames, monthYear, pageTitle, shortName, usd } from '../../lib/display';
+import { bundleNote, checkedSpan, databaseSizeNote, latestOf, listNames, monthYear, pageTitle, shortName, usd } from '../../lib/display';
 import { priceLabel } from '../../lib/pricing';
 import { rankCategory } from '../../lib/ranking';
 import { buildBreadcrumbSchema, buildFaqSchema } from '../../lib/seo';
@@ -132,7 +132,7 @@ const jsonLd = [
       </table>
     </div>
     <p class="field-note" style="margin:10px 0 0;">Green marks the lowest price in each scenario. Some usage limits are our estimates; see <a href="/methodology/">how we calculate</a>.</p>
-    {others.map((s) => bundleNote(ds, s)).filter(Boolean).map((n) => <p class="field-note" style="margin:6px 0 0;">{n}</p>)}
+    {[...others.map((s) => bundleNote(ds, s)), databaseSizeNote([svc, ...others])].filter(Boolean).map((n) => <p class="field-note" style="margin:6px 0 0;">{n}</p>)}
   </div>
 
   <div class="panel">

@@ -2,11 +2,11 @@
   "id": "better-auth",
   "name": "Better Auth (Self-Hosted OSS)",
   "category": "auth",
-  "official_url": "https://www.better-auth.com/",
+  "official_url": "https://better-auth.com/",
   "rss_url": null,
-  "last_verified": "2026-12-20",
+  "last_verified": "2026-12-24",
   "cheaper_alternative_id": null,
-  "field_note": "MIT open-source library running directly in your app and Postgres/SQLite DB. $0 auth bill forever; you trade setup time and security updates for zero per-user tax.",
+  "field_note": "MIT open-source library that runs in your app and your own database, so there is no per-user fee. You trade that for setup time and security updates. An optional hosted dashboard costs $20/mo.",
   "tiers": [
     {
       "id": "oss",

@@ -30,5 +30,6 @@ node scripts/check-parity.mjs
 cd web && npm run build && node ../scripts/check-site.mjs
 ```
 
-`check-site.mjs` fails on dead links, missing or duplicate titles, wrong canonicals, broken JSON-LD and pages
-missing from the sitemap. It does not judge layout: look at changed pages at 390 px and 1280 px.
+`check-site.mjs` fails on dead links, missing or duplicate titles, wrong canonicals, broken JSON-LD, pages
+missing from the sitemap, and dollar amounts in the comparison summaries and price cliffs of `llms.txt` that are not in
+the dataset. Prices typed elsewhere are not checked. It does not judge layout: look at changed pages at 390 px and 1280 px.

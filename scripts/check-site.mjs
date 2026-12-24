@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Release gate for the built site (web/dist). Run after `npm run build`.
 // Fails on anything a visitor or a search engine would trip over: dead internal links,
-// missing or duplicate titles, wrong canonicals, broken JSON-LD, pages missing from the sitemap.
+// missing or duplicate titles, wrong canonicals, broken JSON-LD, pages missing from the sitemap,
+// and prices quoted in text that no longer match the dataset.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -96,9 +97,29 @@ while (queue.length > 0) {
 }
 for (const p of indexable) if (!reached.has(p.url)) fail(p.url, 'no internal link leads here');
 
+// Prices typed into prose go stale when a record changes. Every dollar amount in the hand-written
+// lines of llms.txt (which repeats the comparison intros) must appear in the records it is about.
+const bundle = JSON.parse(readFileSync(join(dist, '..', 'src', 'data', 'bundle.json'), 'utf8'));
+const amounts = (s) => (s.match(/\$\d[\d,]*(?:\.\d+)?/g) ?? []).map((a) => Number(a.slice(1).replace(/,/g, '')));
+let quoted = 0;
+for (const line of readFileSync(join(dist, 'llms.txt'), 'utf8').split('\n')) {
+  const pair = line.match(/^- \[([a-z0-9-]+)-vs-([a-z0-9-]+)\]/);
+  const topic = line.match(/^- \*\*([^*]+)\*\*/);
+  if (!pair && !topic) continue;
+  const records = pair
+    ? bundle.services.filter((s) => s.id === pair[1] || s.id === pair[2])
+    : [...bundle.services, ...bundle.models, ...bundle.credits].filter((r) => r.name.startsWith(topic[1]));
+  if (records.length < (pair ? 2 : 1)) { fail('/llms.txt', `cannot match a record to: ${line.slice(0, 60)}`); continue; }
+  const known = new Set([0, ...(JSON.stringify(records).match(/\d[\d,]*(?:\.\d+)?/g) ?? []).map((n) => Number(n.replace(/,/g, '')))]);
+  for (const a of amounts(line)) {
+    quoted += 1;
+    if (!known.has(a)) fail('/llms.txt', `$${a} is not in the ${records.map((r) => r.id).join(' or ')} record: ${line.slice(0, 80)}`);
+  }
+}
+
 if (errors.length > 0) {
   console.error(errors.join('\n'));
   console.error(`\nSITE CHECK FAILED: ${errors.length} problem(s) on ${pages.length} pages.`);
   process.exit(1);
 }
-console.log(`SITE CHECK PASSED: ${pages.length} pages, ${links} internal links, ${listed.size} sitemap URLs.`);
+console.log(`SITE CHECK PASSED: ${pages.length} pages, ${links} internal links, ${listed.size} sitemap URLs, ${quoted} quoted prices.`);
