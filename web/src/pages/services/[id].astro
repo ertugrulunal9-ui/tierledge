@@ -2,7 +2,9 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import rawBundle from '../../data/bundle.json';
 import { buildScenarioInputs, COMPARISONS } from '../../lib/comparisons';
-import { estimateService, priceLabel } from '../../lib/pricing';
+import { ALTERNATIVE_PAGE_IDS } from '../../lib/alternatives';
+import { bundleNote, monthYear, nextPlan, pageTitle, planPrice, seatPolicy, shortName, usd } from '../../lib/display';
+import { estimateLayer, priceLabel } from '../../lib/pricing';
 import { buildBreadcrumbSchema, buildFaqSchema, buildTechArticleSchema } from '../../lib/seo';
 import { reportIssueUrl } from '../../lib/siteConfig';
 import type { Dataset, Service } from '../../lib/types';
@@ -16,11 +18,13 @@ export async function getStaticPaths() {
 interface Props { svc: Service; }
 const { svc } = Astro.props;
 const ds = rawBundle as Dataset;
+const name = shortName(svc.name);
 const first = svc.tiers[0];
-const nextPaid = svc.tiers.find((t) => t.base_usd > first.base_usd);
-const scenarios = buildScenarioInputs(svc.category).map((sc) => ({
+const nextPaid = nextPlan(ds, svc);
+const bundled = bundleNote(ds, svc);
+const scenarios = buildScenarioInputs().map((sc) => ({
   label: sc.label,
-  est: estimateService(svc, sc.input),
+  est: estimateLayer(ds, svc, sc.input),
 }));
 const altSvc = svc.cheaper_alternative_id ? ds.services.find((s) => s.id === svc.cheaper_alternative_id) : undefined;
 const relatedComparisons = COMPARISONS.filter((c) => c.leftId === svc.id || c.rightId === svc.id);
@@ -34,32 +38,32 @@ if (svc.category === 'auth') simPartial.auth_id = svc.id;
 if (svc.category === 'email') simPartial.email_id = svc.id;
 const simUrl = buildStackUrl(simPartial, basePreset);
 
-const answerSummary = `${svc.name} starts with ${first.name} ($${first.base_usd}/mo)${first.commercial_allowed ? ', which allows commercial projects' : ', which does NOT allow commercial projects'}. ${nextPaid ? `The next paid tier is ${nextPaid.name} at $${nextPaid.base_usd}/mo${nextPaid.per_seat_usd > 0 ? ` plus $${nextPaid.per_seat_usd}/extra seat` : ''}.` : 'No fixed paid tier jump is required beyond usage or self-hosting.'} Verified against official pricing docs on ${svc.last_verified}.`;
+const answerSummary = `${name} starts with ${first.name} (${planPrice(first.base_usd)}/mo)${first.commercial_allowed ? ', which allows commercial projects' : ', which does NOT allow commercial projects'}. ${nextPaid ? `The next paid tier is ${nextPaid.name} at ${planPrice(nextPaid.tier.base_usd)}/mo${nextPaid.tier.per_seat_usd > 0 ? ` plus $${nextPaid.tier.per_seat_usd}/extra seat` : ''}.` : 'No fixed paid tier jump is required beyond usage or self-hosting.'} Verified against official pricing docs on ${svc.last_verified}.`;
 
 const faqs = [
   {
-    q: `Does ${svc.name} allow commercial apps on its entry tier (${first.name})?`,
+    q: `Does ${name} allow commercial apps on its entry tier (${first.name})?`,
     a: first.commercial_allowed
-      ? `Yes. ${first.name} ($${first.base_usd}/mo) permits commercial usage within its stated quotas (${first.caveat}).`
-      : `No. ${first.name} restricts usage to non-commercial projects. Commercial apps must upgrade to ${nextPaid ? `${nextPaid.name} ($${nextPaid.base_usd}/mo)` : 'a commercial tier'}.`,
+      ? `Yes. ${first.name} (${planPrice(first.base_usd)}/mo) permits commercial usage within its stated quotas (${first.caveat}).`
+      : `No. ${first.name} restricts usage to non-commercial projects. Commercial apps must upgrade to ${nextPaid ? `${nextPaid.name} (${planPrice(nextPaid.tier.base_usd)}/mo)` : 'a commercial tier'}.`,
   },
   {
-    q: `What is the main pricing cliff on ${svc.name}?`,
+    q: `What is the main pricing cliff on ${name}?`,
     a: svc.cliffs.length > 0
       ? `${svc.cliffs[0].headline}: ${svc.cliffs[0].detail}`
-      : `No sharp tier cliff is currently flagged for ${svc.name}; costs scale predictably per published usage (${first.caveat}).`,
+      : `No sharp tier cliff is currently flagged for ${name}; costs scale predictably per published usage (${first.caveat}).`,
   },
   {
-    q: `Is there a cheaper alternative to ${svc.name} tracked on TierLedge?`,
+    q: `Is there a cheaper alternative to ${name} tracked on TierLedge?`,
     a: altSvc
       ? `Yes. TierLedge models ${altSvc.name} as a lower-cost alternative depending on your seat, traffic, and compliance requirements.`
-      : `${svc.name} is currently treated as a baseline cost option in the ${svc.category} category with no lower-cost swap configured.`,
+      : `${name} is currently treated as a baseline cost option in the ${svc.category} category with no lower-cost swap configured.`,
   },
 ];
 
 const pagePath = `/services/${svc.id}/`;
-const title = `${svc.name} Pricing Cliffs & Limits (Dec 2026) | TierLedge`;
-const desc = `${svc.name} tier limits, commercial rules, hidden pricing cliffs, and 4 pre-computed cost scenarios verified ${svc.last_verified}.`;
+const title = pageTitle(`${name} Pricing & Limits (${monthYear(svc.last_verified)})`);
+const desc = `${name} plans, limits and commercial-use rules, the triggers that raise the bill, and the monthly cost in 4 worked scenarios. Checked ${svc.last_verified}.`;
 const jsonLd = [
   buildTechArticleSchema({ title, description: desc, path: pagePath, dateModified: svc.last_verified, citationUrl: svc.official_url }),
   buildBreadcrumbSchema([
@@ -73,9 +77,9 @@ const issueUrl = reportIssueUrl(`Outdated price: ${svc.id}`, `Source: ${svc.offi
 ---
 <BaseLayout title={title} description={desc} active="services" canonicalPath={pagePath} ogType="article" jsonLd={jsonLd}>
   <nav class="breadcrumbs" aria-label="Breadcrumb">
-    <a href="/">Home</a> / <a href="/services/">Services</a> / {svc.name}
+    <a href="/">Home</a> / <a href="/services/">Services</a> / {name}
   </nav>
-  <h1>{svc.name} Pricing Cliffs &amp; Tier Limits</h1>
+  <h1>{name} Pricing and Plan Limits</h1>
   <p class="subtitle">Category: <span class="mono">{svc.category}</span> · Verified <span class="mono">{svc.last_verified}</span> · Zero affiliate weighting.</p>
 
   <div class="answer-box">
@@ -83,9 +87,9 @@ const issueUrl = reportIssueUrl(`Outdated price: ${svc.id}`, `Source: ${svc.offi
   </div>
 
   <div class="action-row">
-    <a href={simUrl} class="btn btn-primary" style="text-decoration:none;">Simulate {svc.name} in Calculator</a>
-    <a href={svc.official_url} target="_blank" rel="noopener noreferrer" class="btn" style="text-decoration:none;">Official Pricing Page</a>
-    <a href={issueUrl} target="_blank" rel="noopener noreferrer" class="btn" style="text-decoration:none;">Report Outdated Price</a>
+    <a href={simUrl} class="btn btn-primary">Simulate {name} in Calculator</a>
+    <a href={svc.official_url} target="_blank" rel="noopener noreferrer" class="btn">Official Pricing Page</a>
+    <a href={issueUrl} target="_blank" rel="noopener noreferrer" class="btn">Report Outdated Price</a>
   </div>
 
   <div class="panel">
@@ -107,8 +111,8 @@ const issueUrl = reportIssueUrl(`Outdated price: ${svc.id}`, `Source: ${svc.offi
           {svc.tiers.map((t) => (
             <tr>
               <td><strong>{t.name}</strong></td>
-              <td class="num mono">${t.base_usd.toFixed(2)}</td>
-              <td class="num mono">{t.per_seat_usd > 0 ? `$${t.per_seat_usd}/seat (${t.included_seats} incl.)` : `${t.included_seats} incl.`}</td>
+              <td class="num mono">{usd(t.base_usd)}</td>
+              <td class="num mono">{seatPolicy(t)}</td>
               <td><span class={t.commercial_allowed ? 'badge badge-ok' : 'badge badge-cliff'}>{t.commercial_allowed ? 'Yes' : 'No'}</span></td>
               <td><span class={t.soc2_included ? 'badge badge-ok' : 'badge badge-neutral'}>{t.soc2_included ? 'Yes' : 'No'}</span></td>
               <td style="font-size:12px;">{t.caveat}</td>
@@ -122,7 +126,7 @@ const issueUrl = reportIssueUrl(`Outdated price: ${svc.id}`, `Source: ${svc.offi
   <div class="panel">
     <h2>Documented Pricing Cliffs ({svc.cliffs.length})</h2>
     {svc.cliffs.length === 0 ? (
-      <p class="field-note" style="margin:0;">No sudden tier cliffs are currently flagged for {svc.name}. Monitor usage rates on the official page above.</p>
+      <p class="field-note" style="margin:0;">No sudden tier cliffs are currently flagged for {name}. Monitor usage rates on the official page above.</p>
     ) : (
       <div class="cliff-list">
         {svc.cliffs.map((c) => (
@@ -147,19 +151,26 @@ const issueUrl = reportIssueUrl(`Outdated price: ${svc.id}`, `Source: ${svc.offi
             <tr>
               <td><strong>{sc.label}</strong></td>
               <td>{sc.est.fits ? sc.est.selected_tier : '—'}</td>
-              <td class="num mono">{sc.est.fits ? `$${sc.est.monthly_usd.toFixed(2)}` : priceLabel(sc.est)}</td>
+              <td class="num mono">{sc.est.fits ? usd(sc.est.monthly_usd) : priceLabel(sc.est)}</td>
               <td class="mono" style="font-size:11.5px;">{sc.est.fits ? sc.est.formula : sc.est.cliffs[0].headline}</td>
             </tr>
           ))}
         </tbody>
       </table>
     </div>
+    {bundled && <p class="field-note" style="margin:10px 0 0;">{bundled}</p>}
   </div>
 
   {(altSvc || relatedComparisons.length > 0 || coveringCredits.length > 0) && (
     <div class="panel">
       <h2>Alternatives, Comparisons &amp; Startup Credits</h2>
       <div class="link-grid">
+        {ALTERNATIVE_PAGE_IDS.includes(svc.id) && (
+          <a class="link-card" href={`/alternatives/${svc.id}/`}>
+            <strong>All {name} alternatives by price</strong>
+            <div class="field-note">Every tracked option in this category on the same four workloads.</div>
+          </a>
+        )}
         {altSvc && (
           <a class="link-card" href={`/services/${altSvc.id}/`}>
             <strong>Lower-cost alternative: {altSvc.name}</strong>
@@ -168,7 +179,7 @@ const issueUrl = reportIssueUrl(`Outdated price: ${svc.id}`, `Source: ${svc.offi
         )}
         {relatedComparisons.map((cmp) => (
           <a class="link-card" href={`/compare/${cmp.slug}/`}>
-            <strong>Compare: {cmp.slug.replace(/-/g, ' ')}</strong>
+            <strong>{shortName(ds.services.find((s) => s.id === cmp.leftId)!.name)} vs {shortName(ds.services.find((s) => s.id === cmp.rightId)!.name)}</strong>
             <div class="field-note">{cmp.angle}</div>
           </a>
         ))}

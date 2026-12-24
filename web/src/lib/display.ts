@@ -1,0 +1,104 @@
+import type { Dataset, LlmModel, Service, Tier } from './types';
+
+/** UTC date of this build; static pages price scheduled changes as of this day. */
+export const BUILD_DATE = new Date().toISOString().slice(0, 10);
+
+/** "Supabase (Postgres)" reads as "Supabase" in headings and titles. */
+export function shortName(name: string): string {
+  return name.replace(/\s*\([^)]*\)$/, '');
+}
+
+/** Adds the brand only while the title still fits a search result (about 60 characters). */
+export function pageTitle(base: string): string {
+  const branded = `${base} | TierLedge`;
+  return branded.length <= 60 ? branded : base;
+}
+
+/** "2026-12-20" -> "Dec 2026". */
+export function monthYear(date: string): string {
+  return new Date(`${date}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+}
+
+export function latestOf(...dates: string[]): string {
+  return dates.reduce((a, b) => (b > a ? b : a));
+}
+
+/** Every record was checked on or after `oldest`; the most recent check was on `newest`. */
+export function verifiedRange(ds: Pick<Dataset, 'services' | 'models' | 'credits'>): { oldest: string; newest: string } {
+  const dates = [...ds.services, ...ds.models, ...ds.credits].map((r) => r.last_verified).sort();
+  return { oldest: dates[0], newest: dates[dates.length - 1] };
+}
+
+/** "on 2026-12-20", or "between 2026-12-20 and 2026-12-24" when the dates differ. */
+export function checkedSpan(dates: string[]): string {
+  const sorted = [...dates].sort();
+  const oldest = sorted[0];
+  const newest = sorted[sorted.length - 1];
+  return oldest === newest ? `on ${oldest}` : `between ${oldest} and ${newest}`;
+}
+
+export function usd(n: number): string {
+  if (n > 0 && n < 0.005) return 'under $0.01';
+  return `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
+/** Plan prices as vendors write them: $20, but $7.10. */
+export function planPrice(n: number): string {
+  return Number.isInteger(n) ? `$${n.toLocaleString('en-US')}` : usd(n);
+}
+
+/** "A", "A and B", "A, B, and C". */
+export function listNames(names: string[]): string {
+  return new Intl.ListFormat('en-US', { type: 'conjunction' }).format(names);
+}
+
+/** Token rates below a cent keep their significant digits: $0.006, not $0.01. */
+export function rate(n: number): string {
+  if (n > 0 && n < 0.00005) return 'under $0.0001';
+  return `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 })}`;
+}
+
+/** The dataset stores "no seat limit" as 100 or more included seats. */
+export function seatPolicy(t: Tier): string {
+  if (t.per_seat_usd > 0) return `$${t.per_seat_usd} per extra seat`;
+  return t.included_seats >= 100 ? 'No seat fee' : `${t.included_seats} seat${t.included_seats === 1 ? '' : 's'} max`;
+}
+
+/**
+ * The first plan with a higher base price. A service sold inside another vendor's plans has no paid
+ * plan of its own, so its next step is that vendor's.
+ */
+export function nextPlan(ds: Pick<Dataset, 'services'>, svc: Service): { name: string; tier: Tier } | undefined {
+  const host = ds.services.find((s) => s.id === svc.bundled_with_id);
+  const seller = host ?? svc;
+  const tier = seller.tiers.find((t) => t.base_usd > seller.tiers[0].base_usd);
+  return tier && { name: host ? `${shortName(host.name)} ${tier.name}` : tier.name, tier };
+}
+
+/** Explains the extra plan in the price of a service that is not sold on its own. */
+export function bundleNote(ds: Pick<Dataset, 'services'>, svc: Service): string {
+  const host = ds.services.find((s) => s.id === svc.bundled_with_id);
+  if (!host) return '';
+  const seller = shortName(host.name);
+  return `${shortName(svc.name)} is only sold as part of ${seller}, so its price here includes the ${seller} plan it needs. If ${seller} is already your database, you pay for that plan once.`;
+}
+
+/** DeepSeek charges half outside peak hours; we price every hour at the peak rate. */
+export function peakRateNote(models: Pick<LlmModel, 'name'>[]): string {
+  const names = models.filter((m) => m.name.endsWith('(Peak)')).map((m) => shortName(m.name));
+  return names.length === 0 ? '' : `${listNames(names)} ${names.length === 1 ? 'is' : 'are'} priced at peak rates all day. Off-peak requests cost half.`;
+}
+
+export type FreeTierKind = 'free' | 'metered' | 'none';
+
+/** A $0 base price is not a free tier when the first unit of usage is already billed. */
+export function freeTierKind(svc: Service): FreeTierKind {
+  const first = svc.tiers[0];
+  if (first.base_usd > 0) return 'none';
+  if (first.included_emails_per_month === 0 && first.overage_email_per_1k_usd > 0) return 'metered';
+  return 'free';
+}
+
+export function modelSlug(m: Pick<LlmModel, 'id'>): string {
+  return m.id.split('/')[1].replace(/\./g, '-');
+}

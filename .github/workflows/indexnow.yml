@@ -1,0 +1,23 @@
+name: Notify search engines
+
+on:
+  push:
+    branches: [main]
+    paths: ["web/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  indexnow:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      # Netlify needs a moment to publish this commit.
+      - run: sleep 120
+      - run: node scripts/indexnow.mjs

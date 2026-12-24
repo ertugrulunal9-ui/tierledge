@@ -1,0 +1,149 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import rawBundle from '../../data/bundle.json';
+import { BUILD_DATE, checkedSpan, latestOf, listNames, modelSlug, monthYear, pageTitle, peakRateNote, rate, usd } from '../../lib/display';
+import { describeUsage, rankModels, tiedModels, WORKLOADS, type RankedModel } from '../../lib/llm';
+import { applyScheduledPrices, lastDayBefore } from '../../lib/pricing';
+import { buildBreadcrumbSchema, buildFaqSchema } from '../../lib/seo';
+import type { Dataset } from '../../lib/types';
+
+const ds = applyScheduledPrices(rawBundle as Dataset, BUILD_DATE);
+const start = WORKLOADS[0];
+const ranked = rankModels(ds.models, start);
+const latest = latestOf(...ds.models.map((m) => m.last_verified));
+const changing = ds.models.filter((m) => m.scheduled_price);
+const withCliff = ds.models.filter((m) => m.long_context_threshold_tokens);
+const winners = WORKLOADS.map((w) => {
+  const r = rankModels(ds.models, w);
+  return { w, low: tiedModels(r, 'cheapest'), high: tiedModels(r, 'dearest') };
+});
+
+const modelName = (r: RankedModel) => r.model.name;
+
+const faqs = [
+  {
+    q: 'How do I calculate LLM API cost?',
+    a: 'Multiply requests per month by input tokens per request, and price the cached share at the cached rate and the rest at the input rate. Add output tokens times the output rate. All rates are per 1 million tokens. This page assumes 30 days per month.',
+  },
+  {
+    q: 'Which LLM API is cheapest?',
+    a: winners.map(({ w, low }) => `${w.label} (${describeUsage(w)}): ${listNames(low.map(modelName))} at ${usd(low[0].cost)}/mo`).join('. ') + `. This ranks price only, not answer quality. ${peakRateNote(ds.models)}`,
+  },
+  {
+    q: 'Which models charge more for long prompts?',
+    a: withCliff.map((m) => `${m.name} above ${(m.long_context_threshold_tokens ?? 0).toLocaleString('en-US')} input tokens`).join('; ') + '. The higher rate applies to the whole request in our model.',
+  },
+];
+const title = pageTitle(`LLM API Pricing Calculator: ${ds.models.length} Models (${monthYear(latest)})`);
+const desc = `Compare ${ds.models.length} LLM APIs on your own token volume. Monthly cost for GPT, Claude, Gemini, DeepSeek and Mistral, with caching and long-context rates.`;
+const jsonLd = [
+  buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'LLM prices', path: '/llm/' }]),
+  buildFaqSchema(faqs),
+];
+---
+<BaseLayout title={title} description={desc} active="llm" canonicalPath="/llm/" jsonLd={jsonLd}>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / LLM prices</nav>
+  <h1>LLM API pricing calculator</h1>
+  <p class="subtitle">
+    Enter your token volume to see what each of {ds.models.length} models would cost per month. Prices were last checked {checkedSpan(ds.models.map((m) => m.last_verified))}.
+  </p>
+
+  <div class="panel">
+    <div class="action-row" role="group" aria-label="Example workloads">
+      {WORKLOADS.map((w) => (
+        <button type="button" class:list={['preset-btn', { active: w.id === start.id }]} aria-pressed={w.id === start.id ? 'true' : 'false'} data-workload={w.id}>{w.label}</button>
+      ))}
+      <button type="button" class="btn" id="llm-copy">Copy link to this estimate</button>
+    </div>
+    <div class="calc-controls">
+      <div class="control-group">
+        <label for="llm-req">API calls per day</label>
+        <input id="llm-req" type="number" min="1" max="10000000" step="1" value={start.requestsPerDay} />
+      </div>
+      <div class="control-group">
+        <label for="llm-in">Input tokens per request</label>
+        <input id="llm-in" type="number" min="1" max="1000000" step="1" value={start.inputTokens} />
+      </div>
+      <div class="control-group">
+        <label for="llm-out">Output tokens per request</label>
+        <input id="llm-out" type="number" min="0" max="200000" step="1" value={start.outputTokens} />
+      </div>
+      <div class="control-group">
+        <label for="llm-cache">Input served from cache (%)</label>
+        <input id="llm-cache" type="number" min="0" max="90" step="1" value={start.cachePct} />
+      </div>
+    </div>
+  </div>
+
+  <p class="field-note" style="margin:8px 0 0;">Count every API call. One user action in an agent or a multi-step chain often makes several.</p>
+
+  <div class="panel stack-gap">
+    <h2>Monthly cost, cheapest first</h2>
+    <p class="visually-hidden" role="status" id="llm-status"></p>
+    <p class="field-note panel-note" id="llm-usage">{describeUsage(start)}. Price only: a cheaper model may need more retries or give weaker answers.</p>
+    <div class="table-scroll">
+      <table class="ledger">
+        <thead>
+          <tr>
+            <th>Model</th>
+            <th class="num">Monthly</th>
+            <th class="num">Per 1,000 requests</th>
+            <th class="num">Input / 1M</th>
+            <th class="num">Cached / 1M</th>
+            <th class="num">Output / 1M</th>
+          </tr>
+        </thead>
+        <tbody id="llm-body">
+          {ranked.map(({ model: m, cost, rates }) => (
+            <tr>
+              <td><a href={`/llm/${modelSlug(m)}/`}><strong>{m.name}</strong></a><div class="field-note">{m.provider}</div></td>
+              <td class="num"><strong>{usd(cost)}</strong></td>
+              <td class="num">{rate((cost / (start.requestsPerDay * 30)) * 1000)}</td>
+              <td class="num">{rate(rates.input)}</td>
+              <td class="num">{rate(rates.cached)}</td>
+              <td class="num">{rate(rates.output)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="field-note" style="margin:10px 0 0;">{peakRateNote(ds.models)}</p>
+    {changing.map((m) => m.scheduled_price && (
+      <p class="field-note" style="margin:10px 0 0;">
+        <strong>{m.name}</strong> costs {rate(m.input_per_1m_usd)} in / {rate(m.output_per_1m_usd)} out through {lastDayBefore(m.scheduled_price.effective_date)},
+        then {rate(m.scheduled_price.input_per_1m_usd)} in / {rate(m.scheduled_price.output_per_1m_usd)} out from {m.scheduled_price.effective_date}. The table uses the price in effect today.
+      </p>
+    ))}
+  </div>
+
+  <div class="panel">
+    <h2>Cheapest and most expensive by workload</h2>
+    <div class="table-scroll">
+      <table class="ledger">
+        <thead><tr><th>Workload</th><th>Cheapest</th><th class="num">Monthly</th><th>Most expensive</th><th class="num">Monthly</th></tr></thead>
+        <tbody>
+          {winners.map(({ w, low, high }) => (
+            <tr>
+              <td><strong>{w.label}</strong><div class="field-note">{describeUsage(w)}</div></td>
+              <td>{low.map((r) => <div><a href={`/llm/${modelSlug(r.model)}/`}>{r.model.name}</a></div>)}</td>
+              <td class="num">{usd(low[0].cost)}</td>
+              <td>{high.map((r) => <div><a href={`/llm/${modelSlug(r.model)}/`}>{r.model.name}</a></div>)}</td>
+              <td class="num">{usd(high[0].cost)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Questions about LLM API cost</h2>
+    <div class="faq-list">
+      {faqs.map((f) => (<div class="faq-item"><h3>{f.q}</h3><p>{f.a}</p></div>))}
+    </div>
+  </div>
+
+  <script>
+    import '../../scripts/llmCalculator';
+  </script>
+</BaseLayout>

@@ -1,0 +1,187 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import rawBundle from '../../data/bundle.json';
+import { BUILD_DATE, modelSlug, monthYear, pageTitle, peakRateNote, rate, usd } from '../../lib/display';
+import { describeUsage, priceRank, rankModels, tiedModels, WORKLOADS } from '../../lib/llm';
+import { applyScheduledPrices, lastDayBefore, round2 } from '../../lib/pricing';
+import { buildBreadcrumbSchema, buildFaqSchema, buildTechArticleSchema } from '../../lib/seo';
+import { reportIssueUrl } from '../../lib/siteConfig';
+import type { Dataset, LlmModel } from '../../lib/types';
+
+export async function getStaticPaths() {
+  const ds = applyScheduledPrices(rawBundle as Dataset, BUILD_DATE);
+  return ds.models.map((m) => ({ params: { slug: modelSlug(m) }, props: { m } }));
+}
+
+interface Props { m: LlmModel; }
+const { m } = Astro.props;
+const ds = applyScheduledPrices(rawBundle as Dataset, BUILD_DATE);
+const next = m.scheduled_price;
+const threshold = m.long_context_threshold_tokens;
+
+const rows = WORKLOADS.map((w) => {
+  const ranked = rankModels(ds.models, w);
+  const own = ranked.find((r) => r.model.id === m.id)!;
+  const laterRanked = next && rankModels(applyScheduledPrices(ds, next.effective_date).models, w);
+  const later = laterRanked && { cost: laterRanked.find((r) => r.model.id === m.id)!.cost, rank: priceRank(laterRanked, m.id) };
+  return { w, cost: own.cost, rank: priceRank(ranked, m.id), cheapest: tiedModels(ranked, 'cheapest'), later };
+});
+// This page is built once, so a price that is about to change always carries its dates.
+const lastDay = next && lastDayBefore(next.effective_date);
+const until = lastDay ? ` through ${lastDay}` : '';
+const otherChanges = ds.models.filter((x) => x.scheduled_price && x.id !== m.id);
+const chat = rows[0];
+const chatRanking = rankModels(ds.models, WORKLOADS[0]);
+const siblings = ds.models.filter((x) => x.provider === m.provider && x.id !== m.id);
+const longIn = m.long_context_input_per_1m_usd ?? m.input_per_1m_usd;
+const longOut = m.long_context_output_per_1m_usd ?? m.output_per_1m_usd;
+const longCached = m.long_context_cached_input_per_1m_usd ?? m.cached_input_per_1m_usd;
+
+const headline = `${m.name} costs ${rate(m.input_per_1m_usd)} per 1M input tokens and ${rate(m.output_per_1m_usd)} per 1M output tokens${until}. Cached input costs ${rate(m.cached_input_per_1m_usd)}.`;
+const nextSentence = next
+  ? ` From ${next.effective_date} it costs ${rate(next.input_per_1m_usd)} in, ${rate(next.output_per_1m_usd)} out and ${rate(next.cached_input_per_1m_usd)} for cached input.`
+  : '';
+
+const faqs = [
+  { q: `How much does the ${m.name} API cost?`, a: headline + nextSentence },
+  {
+    q: `What does ${m.name} cost for a chatbot?`,
+    a: `${usd(chat.cost)}/mo${until} at ${describeUsage(chat.w)}. That ranks ${chat.rank} of ${ds.models.length} tracked models from cheapest to most expensive.${next && chat.later ? ` From ${next.effective_date} the same volume costs ${usd(chat.later.cost)}/mo and ranks ${chat.later.rank} of ${ds.models.length}.` : ''}`,
+  },
+  {
+    q: `Does ${m.name} charge more for long prompts?`,
+    a: threshold
+      ? `Yes. Above ${threshold.toLocaleString('en-US')} input tokens the rates are ${rate(longIn)} in and ${rate(longOut)} out per 1M tokens.`
+      : `We have not recorded a separate long-context rate for ${m.name}. Input and output are billed at one rate each.`,
+  },
+];
+
+const path = `/llm/${modelSlug(m)}/`;
+const title = pageTitle(`${m.name} API Pricing (${monthYear(m.last_verified)})`);
+const desc = `${m.name} API: ${rate(m.input_per_1m_usd)} in, ${rate(m.output_per_1m_usd)} out, ${rate(m.cached_input_per_1m_usd)} cached per 1M tokens${until}. Monthly cost for 4 workloads, ranked against ${ds.models.length - 1} other models.`;
+const jsonLd = [
+  buildTechArticleSchema({ title, description: desc, path, dateModified: m.last_verified, citationUrl: m.official_url }),
+  buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'LLM prices', path: '/llm/' }, { name: m.name, path }]),
+  buildFaqSchema(faqs),
+];
+const calc = (w: (typeof WORKLOADS)[number]) => `/llm/?req=${w.requestsPerDay}&in=${w.inputTokens}&out=${w.outputTokens}&cache=${w.cachePct}`;
+---
+<BaseLayout title={title} description={desc} active="llm" canonicalPath={path} ogType="article" jsonLd={jsonLd}>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/llm/">LLM prices</a> / {m.name}</nav>
+  <h1>{m.name} API pricing</h1>
+  <p class="subtitle">{m.provider}. Last checked on {m.last_verified}.</p>
+
+  <div class="answer-box">{headline}{nextSentence}</div>
+
+  <div class="action-row">
+    <a class="btn btn-primary" href={calc(WORKLOADS[0])}>Calculate with my volume</a>
+    <a class="btn" href={m.official_url} target="_blank" rel="noopener noreferrer">Official pricing page</a>
+    <a class="btn" href={reportIssueUrl(`Outdated price: ${m.id}`, `Source: ${m.official_url}\nLast verified: ${m.last_verified}`)} target="_blank" rel="noopener noreferrer">Report an outdated price</a>
+  </div>
+
+  <div class="panel">
+    <h2>Rates per 1M tokens</h2>
+    <p class="field-note panel-note">{m.field_note}</p>
+    <div class="table-scroll">
+      <table class="ledger">
+        <thead><tr><th>When it applies</th><th class="num">Input</th><th class="num">Cached input</th><th class="num">Output</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>Standard</strong>{lastDay && <div class="field-note">through {lastDay}</div>}</td>
+            <td class="num">{rate(m.input_per_1m_usd)}</td><td class="num">{rate(m.cached_input_per_1m_usd)}</td><td class="num">{rate(m.output_per_1m_usd)}</td>
+          </tr>
+          {next && (
+            <tr>
+              <td><strong>Standard</strong><div class="field-note">from {next.effective_date}</div></td>
+              <td class="num">{rate(next.input_per_1m_usd)}</td><td class="num">{rate(next.cached_input_per_1m_usd)}</td><td class="num">{rate(next.output_per_1m_usd)}</td>
+            </tr>
+          )}
+          {threshold && (
+            <tr>
+              <td><strong>Long context</strong><div class="field-note">above {threshold.toLocaleString('en-US')} input tokens</div></td>
+              <td class="num">{rate(longIn)}</td><td class="num">{rate(longCached)}</td><td class="num">{rate(longOut)}</td>
+            </tr>
+          )}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>What {m.name} costs per month</h2>
+    <div class="table-scroll">
+      <table class="ledger">
+        <thead>
+          <tr>
+            <th>Workload</th>
+            <th class="num">{lastDay ? `Through ${lastDay}` : 'Monthly'}</th>
+            {next && <th class="num">From {next.effective_date}</th>}
+            <th class="num">Price rank</th>
+            <th>Cheapest tracked model</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr>
+              <td><a href={calc(r.w)}><strong>{r.w.label}</strong></a><div class="field-note">{describeUsage(r.w)}</div></td>
+              <td class="num"><strong>{usd(r.cost)}</strong></td>
+              {next && <td class="num">{r.later && usd(r.later.cost)}</td>}
+              <td class="num">{r.rank} of {ds.models.length}{next && r.later && r.later.rank !== r.rank && <div class="field-note">{r.later.rank} from {next.effective_date}</div>}</td>
+              <td>{r.cheapest.map((c) => <div>{c.model.id === m.id ? 'This one' : <a href={`/llm/${modelSlug(c.model)}/`}>{c.model.name}</a>} <span class="mono">{usd(c.cost)}</span></div>)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="field-note" style="margin:10px 0 0;">Workload volumes are our examples. The ranking compares price only, not answer quality.</p>
+  </div>
+
+  <div class="panel">
+    <h2>{m.name} against every tracked model</h2>
+    <p class="field-note panel-note">{WORKLOADS[0].label}: {describeUsage(WORKLOADS[0])}{next && `, at the prices in effect${until}`}.</p>
+    <div class="table-scroll">
+      <table class="ledger">
+        <thead><tr><th>Model</th><th class="num">Monthly</th><th class="num">Compared with {m.name}</th></tr></thead>
+        <tbody>
+          {chatRanking.map((r) => {
+            const diff = round2(round2(r.cost) - round2(chat.cost));
+            return (
+              <tr class:list={[{ 'is-subject': r.model.id === m.id }]}>
+                <td>{r.model.id === m.id ? <strong>{r.model.name}</strong> : <a href={`/llm/${modelSlug(r.model)}/`}>{r.model.name}</a>} <span class="field-note">{r.model.provider}</span></td>
+                <td class="num">{usd(r.cost)}</td>
+                <td class="num">{r.model.id === m.id ? '' : diff === 0 ? 'Same price' : diff < 0 ? `${usd(-diff)} less` : `${usd(diff)} more`}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+    {otherChanges.map((x) => x.scheduled_price && (
+      <p class="field-note" style="margin:10px 0 0;">
+        {x.name} is listed at its price through {lastDayBefore(x.scheduled_price.effective_date)}. From {x.scheduled_price.effective_date} it costs {rate(x.scheduled_price.input_per_1m_usd)} in / {rate(x.scheduled_price.output_per_1m_usd)} out.
+      </p>
+    ))}
+    <p class="field-note" style="margin:10px 0 0;">{peakRateNote(ds.models)}</p>
+  </div>
+
+  {siblings.length > 0 && (
+    <div class="panel">
+      <h2>Other {m.provider} models</h2>
+      <div class="link-grid">
+        {siblings.map((s) => (
+          <a class="link-card" href={`/llm/${modelSlug(s)}/`}>
+            <strong>{s.name}</strong>
+            <div class="field-note mono">{rate(s.input_per_1m_usd)} in / {rate(s.output_per_1m_usd)} out{s.scheduled_price && ` through ${lastDayBefore(s.scheduled_price.effective_date)}`}</div>
+          </a>
+        ))}
+      </div>
+    </div>
+  )}
+
+  <div class="panel">
+    <h2>Questions about {m.name} pricing</h2>
+    <div class="faq-list">
+      {faqs.map((f) => (<div class="faq-item"><h3>{f.q}</h3><p>{f.a}</p></div>))}
+    </div>
+  </div>
+</BaseLayout>

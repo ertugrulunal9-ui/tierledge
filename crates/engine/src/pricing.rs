@@ -160,6 +160,37 @@ pub fn estimate_service(svc: &Service, inp: &StackInput) -> LayerEstimate {
     }
 }
 
+/// Prices a service inside a stack. A service sold only as part of another vendor's plans (Supabase
+/// Auth) also needs one of those plans; it is added here unless the database layer already pays for it.
+pub fn estimate_layer(ds: &Dataset, svc: &Service, inp: &StackInput) -> LayerEstimate {
+    let mut est = estimate_service(svc, inp);
+    let host = svc.bundled_with_id.as_ref()
+        .filter(|id| **id != inp.database_id)
+        .and_then(|id| ds.services.iter().find(|s| s.id == *id));
+    let Some(host) = host else { return est };
+    // The host's own user quota and SOC2 rules pick the plan. The app's data stays elsewhere.
+    let plan = estimate_service(host, &StackInput { db_gb: 0.0, egress_gb: 0.0, ..inp.clone() });
+    if plan.monthly_usd == 0.0 {
+        return est;
+    }
+    let host_name = host.name.split(" (").next().unwrap_or(&host.name);
+    let plan_name = format!("{} {} plan", host_name, plan.selected_tier);
+    let total = round2(est.monthly_usd + plan.monthly_usd);
+    let own_parts = est.formula.split(" => ").next().unwrap_or_default().to_string();
+    est.formula = format!("{} ${:.2} + {} => ${:.2}/mo", plan_name, plan.monthly_usd, own_parts, total);
+    est.cliffs.insert(0, TriggeredCliff {
+        service_id: svc.id.clone(),
+        severity: "warning".into(),
+        headline: format!("{} needs the {} (${:.2}/mo)", svc.name, plan_name, plan.monthly_usd),
+        detail: format!("{} is only sold as part of {}. If {} is also your database, you pay for the plan once.", svc.name, host_name, host_name),
+        official_url: svc.official_url.clone(),
+    });
+    est.fits = est.fits && plan.fits;
+    est.selected_tier = plan_name;
+    est.monthly_usd = total;
+    est
+}
+
 /// Switches models to vendor-announced prices that are in effect on `today` (YYYY-MM-DD, UTC).
 pub fn apply_scheduled_prices(ds: &mut Dataset, today: &str) {
     for m in &mut ds.models {
@@ -210,10 +241,17 @@ pub fn estimate_llm(model: &LlmModel, inp: &StackInput) -> LayerEstimate {
 /// The curated alternative wins when it meets the requirements and costs less. Otherwise
 /// falls back to the cheapest service in the category that does, so "no swap" really
 /// means nothing tracked is cheaper. Static-only hosts cannot replace a server runtime.
+/// Leaving a database whose plan also carries the auth layer brings that plan's price back.
 fn cheaper_service(ds: &Dataset, svc: &Service, current_usd: f64, inp: &StackInput) -> Option<(String, f64)> {
+    let carried_auth = ds.services.iter().find(|a| a.id == inp.auth_id && a.bundled_with_id.as_ref() == Some(&svc.id));
     let quote = |s: &Service| {
-        let est = estimate_service(s, inp);
-        (est.fits && est.monthly_usd + 0.01 < current_usd).then_some((s.id.clone(), est.monthly_usd))
+        let est = estimate_layer(ds, s, inp);
+        let auth_extra = carried_auth.map_or(0.0, |a| {
+            let moved = StackInput { database_id: s.id.clone(), ..inp.clone() };
+            estimate_layer(ds, a, &moved).monthly_usd - estimate_layer(ds, a, inp).monthly_usd
+        });
+        let monthly_usd = round2(est.monthly_usd + auth_extra);
+        (est.fits && monthly_usd + 0.01 < current_usd).then_some((s.id.clone(), monthly_usd))
     };
     let curated = svc.cheaper_alternative_id.as_ref()
         .and_then(|id| ds.services.iter().find(|s| s.id == *id))
@@ -235,10 +273,10 @@ fn cheaper_service(ds: &Dataset, svc: &Service, current_usd: f64, inp: &StackInp
 pub fn simulate_stack(ds: &Dataset, inp: &StackInput, credit_offset_usd: f64, expiry_months: u32) -> Result<SimulationOutput, String> {
     let find_svc = |id: &str| ds.services.iter().find(|s| s.id == id).ok_or_else(|| format!("unknown service: {}", id));
     let mut layers = vec![
-        estimate_service(find_svc(&inp.hosting_id)?, inp),
-        estimate_service(find_svc(&inp.database_id)?, inp),
-        estimate_service(find_svc(&inp.auth_id)?, inp),
-        estimate_service(find_svc(&inp.email_id)?, inp),
+        estimate_layer(ds, find_svc(&inp.hosting_id)?, inp),
+        estimate_layer(ds, find_svc(&inp.database_id)?, inp),
+        estimate_layer(ds, find_svc(&inp.auth_id)?, inp),
+        estimate_layer(ds, find_svc(&inp.email_id)?, inp),
     ];
     if inp.llm_model_id != "none" && inp.ai_requests_per_day > 0 {
         let m = ds.models.iter().find(|x| x.id == inp.llm_model_id).ok_or_else(|| format!("unknown model: {}", inp.llm_model_id))?;
@@ -259,7 +297,7 @@ pub fn simulate_stack(ds: &Dataset, inp: &StackInput, credit_offset_usd: f64, ex
         };
         let mut s_total = 0.0;
         for id in [&inp.hosting_id, &inp.database_id, &inp.auth_id, &inp.email_id] {
-            if let Ok(s) = find_svc(id) { s_total += estimate_service(s, &scaled).monthly_usd; }
+            if let Ok(s) = find_svc(id) { s_total += estimate_layer(ds, s, &scaled).monthly_usd; }
         }
         if inp.llm_model_id != "none" && scaled.ai_requests_per_day > 0 {
             if let Some(m) = ds.models.iter().find(|x| x.id == inp.llm_model_id) { s_total += estimate_llm(m, &scaled).monthly_usd; }

@@ -1,0 +1,104 @@
+#!/usr/bin/env node
+// Release gate for the built site (web/dist). Run after `npm run build`.
+// Fails on anything a visitor or a search engine would trip over: dead internal links,
+// missing or duplicate titles, wrong canonicals, broken JSON-LD, pages missing from the sitemap.
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const dist = join(fileURLToPath(new URL('.', import.meta.url)), '..', 'web', 'dist');
+const origin = 'https://tierledge.com';
+const errors = [];
+const fail = (page, message) => errors.push(`${page}: ${message}`);
+
+if (!existsSync(dist)) {
+  console.error('web/dist is missing. Run `npm run build` in web/ first.');
+  process.exit(1);
+}
+
+function walk(dir) {
+  return readdirSync(dir).flatMap((name) => {
+    const path = join(dir, name);
+    return statSync(path).isDirectory() ? walk(path) : [path];
+  });
+}
+
+const decode = (s) => s.replace(/&#38;|&amp;/g, '&').replace(/&#39;|&apos;/g, "'").replace(/&quot;|&#34;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+const attr = (html, re) => { const m = html.match(re); return m ? decode(m[1]) : undefined; };
+
+const pages = walk(dist).filter((f) => f.endsWith('.html')).map((file) => {
+  const rel = relative(dist, file).split('\\').join('/');
+  const url = rel === 'index.html' ? '/' : `/${rel.replace(/index\.html$/, '')}`;
+  const html = readFileSync(file, 'utf8');
+  return {
+    url,
+    html,
+    title: attr(html, /<title>([\s\S]*?)<\/title>/),
+    description: attr(html, /<meta name="description" content="([^"]*)"/),
+    canonical: attr(html, /<link rel="canonical" href="([^"]*)"/),
+    noindex: /<meta name="robots" content="noindex/.test(html),
+    ids: new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1])),
+  };
+});
+const byUrl = new Map(pages.map((p) => [p.url, p]));
+const indexable = pages.filter((p) => !p.noindex);
+
+for (const p of indexable) {
+  if (!p.title) fail(p.url, 'no title');
+  else if (p.title.length > 65) fail(p.url, `title is ${p.title.length} characters (max 65): ${p.title}`);
+  if (!p.description) fail(p.url, 'no meta description');
+  else if (p.description.length < 70 || p.description.length > 170) fail(p.url, `description is ${p.description.length} characters (70 to 170)`);
+  if (p.canonical !== `${origin}${p.url}`) fail(p.url, `canonical is ${p.canonical}`);
+  const h1 = [...p.html.matchAll(/<h1[\s>]/g)].length;
+  if (h1 !== 1) fail(p.url, `${h1} h1 elements`);
+}
+for (const field of ['title', 'description']) {
+  const seen = new Map();
+  for (const p of indexable) {
+    if (seen.has(p[field])) fail(p.url, `same ${field} as ${seen.get(p[field])}`);
+    else seen.set(p[field], p.url);
+  }
+}
+
+let links = 0;
+for (const p of pages) {
+  for (const [, block] of p.html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+    try { JSON.parse(block); } catch (e) { fail(p.url, `invalid JSON-LD: ${e.message}`); }
+  }
+  // Text produced from missing data, outside scripts.
+  const text = p.html.replace(/<(script|style)[\s\S]*?<\/\1>/g, '');
+  for (const bad of ['undefined', 'NaN', '[object Object]', '$Infinity']) {
+    if (text.includes(bad)) fail(p.url, `page text contains "${bad}"`);
+  }
+  for (const [, raw] of p.html.matchAll(/<a\s[^>]*href="([^"]*)"/g)) {
+    const href = decode(raw);
+    if (!href.startsWith('/') && !href.startsWith('#')) continue;
+    links += 1;
+    const target = new URL(href, `${origin}${p.url}`);
+    const dest = byUrl.get(target.pathname);
+    if (!dest && !existsSync(join(dist, target.pathname))) fail(p.url, `dead link ${href}`);
+    else if (dest && target.hash && !dest.ids.has(decodeURIComponent(target.hash.slice(1)))) fail(p.url, `link to a missing section ${href}`);
+  }
+}
+
+const listed = new Set([...readFileSync(join(dist, 'sitemap.xml'), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => decode(m[1])));
+for (const p of indexable) if (!listed.has(`${origin}${p.url}`)) fail(p.url, 'not in sitemap.xml');
+for (const loc of listed) if (!byUrl.has(loc.slice(origin.length))) fail(loc, 'in sitemap.xml but not built');
+
+// Every indexable page must be reachable by following links from the home page.
+const reached = new Set(['/']);
+const queue = ['/'];
+while (queue.length > 0) {
+  for (const [, raw] of byUrl.get(queue.pop()).html.matchAll(/<a\s[^>]*href="(\/[^"]*)"/g)) {
+    const { pathname } = new URL(decode(raw), origin);
+    if (byUrl.has(pathname) && !reached.has(pathname)) { reached.add(pathname); queue.push(pathname); }
+  }
+}
+for (const p of indexable) if (!reached.has(p.url)) fail(p.url, 'no internal link leads here');
+
+if (errors.length > 0) {
+  console.error(errors.join('\n'));
+  console.error(`\nSITE CHECK FAILED: ${errors.length} problem(s) on ${pages.length} pages.`);
+  process.exit(1);
+}
+console.log(`SITE CHECK PASSED: ${pages.length} pages, ${links} internal links, ${listed.size} sitemap URLs.`);

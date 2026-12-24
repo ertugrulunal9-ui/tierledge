@@ -2,7 +2,9 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import rawBundle from '../../data/bundle.json';
 import { buildScenarioInputs, COMPARISONS } from '../../lib/comparisons';
-import { estimateService, priceLabel } from '../../lib/pricing';
+import { ALTERNATIVE_PAGE_IDS } from '../../lib/alternatives';
+import { shortName } from '../../lib/display';
+import { estimateLayer, priceLabel } from '../../lib/pricing';
 import { buildBreadcrumbSchema } from '../../lib/seo';
 import type { Dataset } from '../../lib/types';
 
@@ -10,10 +12,10 @@ const ds = rawBundle as Dataset;
 const cards = COMPARISONS.map((cmp) => {
   const left = ds.services.find((s) => s.id === cmp.leftId)!;
   const right = ds.services.find((s) => s.id === cmp.rightId)!;
-  const mid = buildScenarioInputs(cmp.category)[2]; // Growing Team (3 Seats, 25K MAU)
-  const lEst = estimateService(left, mid.input);
-  const rEst = estimateService(right, mid.input);
-  return { cmp, left, right, lEst, rEst, label: mid.label };
+  const mid = buildScenarioInputs()[2]; // Growing Team (3 Seats, 25K MAU)
+  const lEst = estimateLayer(ds, left, mid.input);
+  const rEst = estimateLayer(ds, right, mid.input);
+  return { cmp, left, right, lEst, rEst };
 });
 const jsonLd = buildBreadcrumbSchema([
   { name: 'Home', path: '/' },
@@ -21,8 +23,8 @@ const jsonLd = buildBreadcrumbSchema([
 ]);
 ---
 <BaseLayout
-  title="Developer Stack Cost Comparisons (Dec 2026) | TierLedge"
-  description="Side-by-side pricing cliff comparisons computed from official December 2026 tiers: Vercel vs Cloudflare, Netlify vs Cloudflare, Supabase vs Neon, Clerk vs Better Auth, and more."
+  title="Developer Tool Pricing Comparisons | TierLedge"
+  description={`${COMPARISONS.length} side-by-side price comparisons for hosting, databases, auth and email, including Vercel vs Cloudflare, Supabase vs Neon and Clerk vs Better Auth.`}
   active="compare"
   canonicalPath="/compare/"
   jsonLd={jsonLd}
@@ -30,20 +32,31 @@ const jsonLd = buildBreadcrumbSchema([
   <nav class="breadcrumbs" aria-label="Breadcrumb">
     <a href="/">Home</a> / Compare
   </nav>
-  <h1>Head-to-Head Pricing Cliff Comparisons</h1>
+  <h1>Developer tool pricing comparisons</h1>
   <p class="subtitle">
-    Every figure below is computed at build time from the exact same pricing rules used in the live simulator—zero editorial guesswork.
+    Every figure is computed from the same pricing rules as the live simulator, on the same workload for both sides.
   </p>
 
+  <div class="panel">
+    <h2>Looking to switch?</h2>
+    <div class="action-row" style="margin-bottom:0;">
+      {ALTERNATIVE_PAGE_IDS.map((id) => (
+        <a class="btn" href={`/alternatives/${id}/`}>{shortName(ds.services.find((s) => s.id === id)!.name)} alternatives</a>
+      ))}
+    </div>
+  </div>
+
+  <h2 class="stack-gap">Head to head</h2>
+  <p class="field-note panel-note">Prices on each card are for a commercial 3-seat team with 25K monthly users.</p>
   <div class="compare-grid">
-    {cards.map(({ cmp, left, right, lEst, rEst, label }) => (
+    {cards.map(({ cmp, left, right, lEst, rEst }) => (
       <a class="link-card" href={`/compare/${cmp.slug}/`}>
         <div class="mono" style="font-size:11px;color:var(--ink-muted);text-transform:uppercase;">{cmp.category}</div>
-        <strong style="font-size:16px;display:block;margin:2px 0 6px;">{left.name} vs {right.name}</strong>
+        <strong style="font-size:16px;display:block;margin:2px 0 6px;">{shortName(left.name)} vs {shortName(right.name)}</strong>
         <p class="field-note" style="margin:0 0 8px;">{cmp.angle}</p>
         <div class="credit-money" style="margin:0;">
-          <div><span class="field-note">{left.id} ({label})</span><div><strong>{priceLabel(lEst)}</strong></div></div>
-          <div><span class="field-note">{right.id} ({label})</span><div><strong>{priceLabel(rEst)}</strong></div></div>
+          <div><span class="field-note">{shortName(left.name)}</span><div><strong>{priceLabel(lEst)}</strong></div></div>
+          <div><span class="field-note">{shortName(right.name)}</span><div><strong>{priceLabel(rEst)}</strong></div></div>
         </div>
       </a>
     ))}

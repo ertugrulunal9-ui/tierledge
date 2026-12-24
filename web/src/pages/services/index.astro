@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import rawBundle from '../../data/bundle.json';
+import { latestOf, modelSlug, pageTitle, planPrice } from '../../lib/display';
 import { buildBreadcrumbSchema, buildDatasetSchema } from '../../lib/seo';
 import { lastDayBefore } from '../../lib/pricing';
 import type { Dataset } from '../../lib/types';
@@ -14,7 +15,7 @@ const categories = [
 ];
 const rateColumns = [['input_per_1m_usd', 2], ['cached_input_per_1m_usd', 3], ['output_per_1m_usd', 2]] as const;
 const totalRecords = ds.services.length + ds.models.length + ds.credits.length;
-const latest = ds.changelog[0]?.date ?? '2026-12-20';
+const latest = latestOf(...ds.services.map((s) => s.last_verified), ...ds.models.map((m) => m.last_verified));
 const jsonLd = [
   buildDatasetSchema(totalRecords, latest),
   buildBreadcrumbSchema([
@@ -24,8 +25,8 @@ const jsonLd = [
 ];
 ---
 <BaseLayout
-  title="Cloud, Database, Auth, Email & LLM Pricing Cliffs | TierLedge"
-  description={`Browse verified December 2026 pricing tiers, commercial restrictions, and hidden jump cliffs across ${ds.services.length} services and ${ds.models.length} LLM API models.`}
+  title={pageTitle(`Pricing for ${ds.services.length} Developer Services`)}
+  description={`Plans, commercial-use rules and price jumps for ${ds.services.length} hosting, database, auth and email services, plus rates for ${ds.models.length} LLM API models.`}
   active="services"
   canonicalPath="/services/"
   jsonLd={jsonLd}
@@ -69,8 +70,8 @@ const jsonLd = [
                       <a href={`/services/${s.id}/`}><strong>{s.name}</strong></a>
                       {!first.commercial_allowed && <span class="badge badge-cliff" style="margin-left:6px;">No commercial free</span>}
                     </td>
-                    <td>{first.name} (${first.base_usd}/mo)</td>
-                    <td class="num mono">{nextPaid ? `$${nextPaid.base_usd}/mo` : 'Usage / OSS'}</td>
+                    <td>{first.name} ({planPrice(first.base_usd)}/mo)</td>
+                    <td class="num mono">{nextPaid ? `${planPrice(nextPaid.base_usd)}/mo` : 'Usage / OSS'}</td>
                     <td style="font-size:12px;">{topCliff}</td>
                     <td class="num mono">{s.last_verified}</td>
                   </tr>
@@ -104,7 +105,7 @@ const jsonLd = [
           {ds.models.map((m) => (
             <tr>
               <td>
-                <a href={m.official_url} target="_blank" rel="noopener noreferrer"><strong>{m.provider} · {m.name}</strong></a>
+                <a href={`/llm/${modelSlug(m)}/`}><strong>{m.provider} · {m.name}</strong></a>
                 <div class="field-note">{m.field_note}</div>
               </td>
               {rateColumns.map(([rate, digits]) => (

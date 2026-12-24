@@ -26,21 +26,21 @@ const faqs = [
 const jsonLd = [buildWebAppSchema(), buildFaqSchema(faqs)];
 ---
 <BaseLayout
-  title="TierLedge — Full-Stack Pricing Cliff Simulator"
-  description="Calculate real monthly SaaS and AI bills, catch hidden free-tier pricing cliffs, and compare verified startup credits without paywalls."
+  title="SaaS Stack Cost Calculator: Hosting, DB, Auth, LLM | TierLedge"
+  description="Estimate the monthly cost of your app's hosting, database, auth, email and LLM API, see where free tiers run out, and compare every option. No account."
   active="simulator"
   canonicalPath="/"
   jsonLd={jsonLd}
 >
-  <h1>Full-Stack Cost &amp; Pricing Cliff Simulator</h1>
+  <h1>What will your stack cost per month?</h1>
   <p class="subtitle">
-    Model hosting, database, auth, email, and LLM API spend with explicit jump triggers and open arithmetic.
-    Every number below runs locally in your browser from our verified Rust-validated dataset.
+    Pick your services and usage to get the monthly bill, the point where each free tier runs out, and the price of every alternative.
+    The arithmetic is open and runs in your browser.
   </p>
 
   <div class="preset-row" aria-label="Starter presets">
     {bundle.presets.map((p, idx) => (
-      <button type="button" class={idx === 0 ? 'preset-btn active' : 'preset-btn'} data-preset={p.id}>
+      <button type="button" class={idx === 0 ? 'preset-btn active' : 'preset-btn'} aria-pressed={idx === 0 ? 'true' : 'false'} data-preset={p.id}>
         {p.name}
       </button>
     ))}
@@ -117,7 +117,7 @@ const jsonLd = [buildWebAppSchema(), buildFaqSchema(faqs)];
       </div>
     </aside>
 
-    <section aria-label="Cost breakdown and cliff alerts">
+    <section id="results" aria-label="Cost breakdown and price warnings">
       <div class="kpi-strip">
         <div class="kpi">
           <div class="kpi-label">Estimated Monthly Bill</div>
@@ -154,7 +154,13 @@ const jsonLd = [buildWebAppSchema(), buildFaqSchema(faqs)];
       <div id="alt-container"></div>
 
       <div class="panel" style="margin-top:16px;">
-        <h2>Active Pricing Cliff Warnings</h2>
+        <h2>Every option at your usage</h2>
+        <p class="field-note panel-note">The cheapest plan that fits, for each tracked service. Select one to put it in your stack.</p>
+        <div id="ranking"></div>
+      </div>
+
+      <div class="panel" style="margin-top:16px;">
+        <h2>Price warnings for this stack</h2>
         <div id="cliff-container"></div>
       </div>
 
@@ -204,6 +210,16 @@ const jsonLd = [buildWebAppSchema(), buildFaqSchema(faqs)];
       </div>
 
       <div class="panel" style="margin-top:16px;">
+        <h2>Look something up</h2>
+        <div class="link-grid">
+          <a class="link-card" href="/llm/"><strong>LLM API prices</strong><div class="field-note">{bundle.models.length} models on your own token volume.</div></a>
+          <a class="link-card" href="/free-tiers/"><strong>Free tiers compared</strong><div class="field-note">Limits, commercial use and the next plan's price.</div></a>
+          <a class="link-card" href="/compare/"><strong>Head-to-head comparisons</strong><div class="field-note">Vercel vs Cloudflare, Supabase vs Neon and more.</div></a>
+          <a class="link-card" href="/credits/"><strong>Startup credits</strong><div class="field-note">{bundle.credits.length} programs and who really qualifies.</div></a>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top:16px;">
         <h2>Frequently Asked Questions</h2>
         <div class="faq-list">
           {faqs.map((f) => (
@@ -215,6 +231,12 @@ const jsonLd = [buildWebAppSchema(), buildFaqSchema(faqs)];
         </div>
       </div>
     </section>
+  </div>
+
+  <p class="visually-hidden" role="status" id="sim-status"></p>
+  <div class="bill-bar">
+    <span><strong id="bill-bar-total">$0.00/mo</strong> · <span id="bill-bar-cliffs">0 price warnings</span></span>
+    <a href="#results">See breakdown</a>
   </div>
 
   <script>

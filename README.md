@@ -2,7 +2,7 @@
 
 Open-math full-stack cloud, LLM API, and startup credit ledger.
 Built with a hybrid **Rust (`engine` + `watcher`) + Astro (strict TypeScript + Vanilla CSS)** architecture.
-100% static output (`web/dist`) — **51 HTML pages**, zero database, zero paid APIs, zero monthly hosting fee.
+100% static output (`web/dist`) — **90 HTML pages**, zero database, zero paid APIs, zero monthly hosting fee.
 
 ## Structure
 
@@ -13,8 +13,11 @@ Built with a hybrid **Rust (`engine` + `watcher`) + Astro (strict TypeScript + V
 - `data/changelog.json` — Human verification log.
 - `crates/engine/` — Strict `#[serde(deny_unknown_fields)]` schema validator, pure pricing/cliff/swap engine, credit evaluator, CLI, and golden tests.
 - `crates/watcher/` — Polite HTML digest watcher (persisted via GitHub Actions cache), RSS/Atom policy keyword scanner, dynamic UTC freshness checker.
-- `web/` — Static Astro site with Vanilla CSS editorial datasheet styling, programmatic SEO/GEO datasheets (`/services/[id]/`, `/credits/[id]/`, `/compare/[slug]/`), Schema.org JSON-LD, 1200×630 `og-card.png`, Netlify Forms alerts, and machine-readable endpoints (`/sitemap.xml`, `/changelog.xml`, `/llms.txt`, `/llms-full.txt`, `/data/tierledge-dataset.json`).
+- `web/` — Static Astro site with Vanilla CSS editorial datasheet styling, LLM price calculator and model pages (`/llm/`), free-tier table (`/free-tiers/`), generated datasheets (`/services/[id]/`, `/credits/[id]/`, `/compare/[slug]/`, `/alternatives/[id]/`), Schema.org JSON-LD, 1200×630 `og-card.png`, Netlify Forms alerts, and machine-readable endpoints (`/sitemap.xml`, `/changelog.xml`, `/llms.txt`, `/llms-full.txt`, `/data/tierledge-dataset.json`).
 - `scripts/check-parity.mjs` — Asserts penny-for-penny parity between the Rust engine and browser TypeScript mirror.
+- `scripts/check-site.mjs` — Release gate for the built site: dead links, titles, canonicals, JSON-LD, sitemap coverage.
+- `scripts/indexnow.mjs` — Tells IndexNow search engines about changed pages after a release (free, no account).
+- `factory/` — Charter, work queue and log of the autonomous factory that maintains the site; its agents are in `.claude/`.
 - `netlify.toml` — Zero-cost Netlify static deployment & security headers config.
 - `docs/launch-playbook.md` — Practical `$0` deploy guide, SEO/GEO checklist, Netlify Free cap warning, 30-day validation targets, and launch drafts.
 
@@ -43,6 +46,9 @@ node scripts/check-parity.mjs
 
 # 5. Build static site (outputs web/dist)
 cd web && npm run build
+
+# 6. Check the built site before a release
+node scripts/check-site.mjs
 ```
 
 ## Zero-Cost Deployment

@@ -1,0 +1,103 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import rawBundle from '../data/bundle.json';
+import { freeTierKind, latestOf, listNames, monthYear, nextPlan, pageTitle, planPrice, seatPolicy, shortName } from '../lib/display';
+import { buildBreadcrumbSchema, buildFaqSchema } from '../lib/seo';
+import type { Dataset, Service } from '../lib/types';
+
+const ds = rawBundle as Dataset;
+const latest = latestOf(...ds.services.map((s) => s.last_verified));
+const groups = [
+  { id: 'hosting', title: 'Hosting' },
+  { id: 'database', title: 'Databases' },
+  { id: 'auth', title: 'Authentication' },
+  { id: 'email', title: 'Transactional email' },
+].map((g) => ({ ...g, items: ds.services.filter((s) => s.category === g.id) }));
+
+const free = ds.services.filter((s) => freeTierKind(s) === 'free');
+const freeCommercial = free.filter((s) => s.tiers[0].commercial_allowed);
+const freeNonCommercial = free.filter((s) => !s.tiers[0].commercial_allowed);
+const paidOnly = ds.services.filter((s) => freeTierKind(s) !== 'free');
+const names = (list: Service[]) => listNames(list.map((s) => shortName(s.name)));
+
+const faqs = [
+  {
+    q: 'Which free tiers allow commercial projects?',
+    a: `${names(freeCommercial)}. The free plans of ${names(freeNonCommercial)} do not allow commercial use.`,
+  },
+  {
+    q: 'Which of these services have no free tier?',
+    a: `${names(paidOnly)}. Amazon SES bills from the first email on new accounts, and the others bill for any always-on server.`,
+  },
+  {
+    q: 'Does a free tier stop or start billing when I pass the limit?',
+    a: 'It depends on the vendor. Netlify Free pauses your sites, Railway Free stops your services, and Resend Free caps sending at 100 emails a day. Read the limits column for each service before you launch.',
+  },
+];
+const title = pageTitle(`Developer Free Tiers Compared (${monthYear(latest)})`);
+const desc = `Free plan limits for ${ds.services.length} hosting, database, auth and email services: what is included, whether commercial use is allowed, and the next plan's price.`;
+const jsonLd = [
+  buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Free tiers', path: '/free-tiers/' }]),
+  buildFaqSchema(faqs),
+];
+---
+<BaseLayout title={title} description={desc} active="free-tiers" canonicalPath="/free-tiers/" jsonLd={jsonLd}>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / Free tiers</nav>
+  <h1>Developer free tiers compared</h1>
+  <p class="subtitle">
+    What each free plan includes, whether you may use it commercially, and what the next plan costs. Each row shows the date we checked it.
+  </p>
+
+  <div class="answer-box">
+    {freeCommercial.length} of {ds.services.length} tracked services have a free plan that allows commercial use.
+    {names(freeNonCommercial)} are free for non-commercial projects only, and {names(paidOnly)} have no free plan.
+  </div>
+
+  {groups.map((g) => (
+    <div class="panel" id={g.id}>
+      <h2>{g.title}</h2>
+      <div class="table-scroll">
+        <table class="ledger">
+          <thead>
+            <tr><th>Service</th><th>Free plan</th><th>Limits</th><th>Commercial use</th><th>Next plan</th><th class="num">Checked</th></tr>
+          </thead>
+          <tbody>
+            {g.items.map((s) => {
+              const first = s.tiers[0];
+              const kind = freeTierKind(s);
+              const next = nextPlan(ds, s);
+              return (
+                <tr>
+                  <td><a href={`/services/${s.id}/`}><strong>{shortName(s.name)}</strong></a></td>
+                  <td>
+                    {kind === 'free' && <span class="badge badge-ok">Free</span>}
+                    {kind === 'metered' && <span class="badge badge-warn">Pay per use</span>}
+                    {kind === 'none' && <span class="badge badge-cliff">From {planPrice(first.base_usd)}/mo</span>}
+                    {kind === 'free' && <div class="field-note">{seatPolicy(first)}</div>}
+                  </td>
+                  <td style="font-size:12.5px;min-width:240px;">{first.caveat}</td>
+                  <td>{first.commercial_allowed ? <span class="badge badge-ok">Allowed</span> : <span class="badge badge-cliff">Not allowed</span>}</td>
+                  <td>{next ? <>{next.name}<div class="field-note mono">{planPrice(next.tier.base_usd)}/mo</div></> : <span class="field-note">No plan above this one</span>}</td>
+                  <td class="num">{s.last_verified}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  ))}
+
+  <div class="panel">
+    <h2>See when your project outgrows them</h2>
+    <p class="field-note panel-note">Limits matter once you know your traffic. The simulator picks the cheapest plan that fits your users, storage, bandwidth and email volume, and shows the arithmetic.</p>
+    <a class="btn btn-primary" href="/">Open the simulator</a>
+  </div>
+
+  <div class="panel">
+    <h2>Questions about free tiers</h2>
+    <div class="faq-list">
+      {faqs.map((f) => (<div class="faq-item"><h3>{f.q}</h3><p>{f.a}</p></div>))}
+    </div>
+  </div>
+</BaseLayout>

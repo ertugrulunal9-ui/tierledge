@@ -1,33 +1,32 @@
-import bundle from '../data/bundle.json';
+import rawBundle from '../data/bundle.json';
+import { ALTERNATIVE_PAGE_IDS } from '../lib/alternatives';
 import { COMPARISONS } from '../lib/comparisons';
+import { latestOf, modelSlug, verifiedRange } from '../lib/display';
 import { canonicalUrl } from '../lib/siteConfig';
+import type { Dataset } from '../lib/types';
+
+const ds = rawBundle as Dataset;
+const { newest } = verifiedRange(ds);
 
 function escXml(s: string): string {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
 export async function GET(): Promise<Response> {
-  const latestDate = bundle.changelog[0]?.date ?? '2026-12-20';
-  const urls: { loc: string; lastmod: string }[] = [
-    { loc: canonicalUrl('/'), lastmod: latestDate },
-    { loc: canonicalUrl('/services/'), lastmod: latestDate },
-    { loc: canonicalUrl('/credits/'), lastmod: latestDate },
-    { loc: canonicalUrl('/compare/'), lastmod: latestDate },
-    { loc: canonicalUrl('/methodology/'), lastmod: latestDate },
-  ];
-
-  for (const s of bundle.services) {
-    urls.push({ loc: canonicalUrl(`/services/${s.id}/`), lastmod: s.last_verified });
-  }
-  for (const c of bundle.credits) {
-    urls.push({ loc: canonicalUrl(`/credits/${c.id}/`), lastmod: c.last_verified });
-  }
-  for (const cmp of COMPARISONS) {
-    const leftDate = bundle.services.find((s) => s.id === cmp.leftId)?.last_verified ?? latestDate;
-    const rightDate = bundle.services.find((s) => s.id === cmp.rightId)?.last_verified ?? latestDate;
-    const lastmod = leftDate >= rightDate ? leftDate : rightDate;
-    urls.push({ loc: canonicalUrl(`/compare/${cmp.slug}/`), lastmod });
-  }
+  const checked = new Map([...ds.services, ...ds.credits].map((r) => [r.id, r.last_verified]));
+  const date = (id: string) => checked.get(id) ?? newest;
+  const inCategory = (id: string) => {
+    const category = ds.services.find((s) => s.id === id)?.category;
+    return ds.services.filter((s) => s.category === category).map((s) => s.last_verified);
+  };
+  const urls = [
+    ...['/', '/llm/', '/free-tiers/', '/services/', '/compare/', '/credits/', '/methodology/'].map((path) => ({ path, lastmod: newest })),
+    ...ds.models.map((m) => ({ path: `/llm/${modelSlug(m)}/`, lastmod: m.last_verified })),
+    ...ds.services.map((s) => ({ path: `/services/${s.id}/`, lastmod: s.last_verified })),
+    ...ALTERNATIVE_PAGE_IDS.map((id) => ({ path: `/alternatives/${id}/`, lastmod: latestOf(...inCategory(id)) })),
+    ...COMPARISONS.map((c) => ({ path: `/compare/${c.slug}/`, lastmod: latestOf(date(c.leftId), date(c.rightId)) })),
+    ...ds.credits.map((c) => ({ path: `/credits/${c.id}/`, lastmod: c.last_verified })),
+  ].map((u) => ({ loc: canonicalUrl(u.path), lastmod: u.lastmod }));
 
   const body = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
