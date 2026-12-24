@@ -29,6 +29,7 @@ export async function GET(): Promise<Response> {
     '- **Turso**: Free covers one developer (5 GB, 500M rows read/mo). Teams require Scaler at $29/mo; SOC2 requires Pro at $499/mo.',
     '- **Fly.io**: Free includes $5 of usage/mo for one user; past it the whole month is billed. Developer allows 3 users, then Team at $250/mo.',
     '- **Render**: Free instances are for testing. Paid compute starts at $7/mo for 512 MB; a second team member needs Pro at $25/mo plus compute. Bandwidth past 5 GB (Hobby) or 25 GB (Pro) is $0.15/GB.',
+    '- **DigitalOcean Droplets**: No free tier. A server with 1 GB of memory costs $6/mo with 1,000 GB of traffic, 4 GB costs $24 and 8 GB costs $42; traffic past the allowance is $0.01/GB. You maintain the server.',
     '- **Auth0**: Free up to 25,000 MAU. Past that, Essentials is $2,100/mo for 30,000 MAU and $3,500/mo for 50,000; no public price above it. WorkOS AuthKit is free up to 1M MAU, and base Firebase Authentication has no fee per user.',
     '- **Amazon SES**: $0.10/1K emails a la carte. Accounts new to SES since July 21, 2026 start on Essentials at $0.16/1K and can switch.',
     '- **Claude Haiku 5.5**: Prompts exceeding 100K input tokens jump 5x ($0.10/$0.50 -> $0.50/$2.50 per 1M tokens).',

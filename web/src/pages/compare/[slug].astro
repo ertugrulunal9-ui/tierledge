@@ -3,7 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import rawBundle from '../../data/bundle.json';
 import { buildScenarioInputs, COMPARISONS, type ComparisonDef } from '../../lib/comparisons';
 import { ALTERNATIVE_PAGE_IDS } from '../../lib/alternatives';
-import { latestOf, listNames, monthYear, pageTitle, pricingNotes, shortName, usd } from '../../lib/display';
+import { BY_SERVER, latestOf, listNames, monthYear, pageTitle, pricingNotes, shortName, usd } from '../../lib/display';
 import { estimateLayer, priceLabel, soldByMemory } from '../../lib/pricing';
 import { serverSizeInput, winnerRanges } from '../../lib/ranking';
 import { buildBreadcrumbSchema, buildFaqSchema, buildTechArticleSchema } from '../../lib/seo';
@@ -57,6 +57,15 @@ const sizeNotes = [
   sized.some((s) => s.id === 'mongodb-atlas') && 'Dedicated Atlas clusters run on several servers with automatic failover.',
   ...[left, right].filter((s) => !soldByMemory(s)).map((s) => `${shortName(s.name)} bills rows and storage, not server memory, so its price stays the same.`),
 ].filter(Boolean);
+
+// Two hosts that sell whole servers are compared size by size. Tier names carry the size: "CPX22 (2 vCPU / 4 GB)".
+const serverSizes = (svc: typeof left) => new Map(svc.tiers.map((t) => {
+  const size = t.name.match(/\((\d+) vCPU \/ (\d+) GB\)/);
+  if (!size) throw new Error(`${svc.id}: no server size in "${t.name}"`);
+  return [Number(size[2]), { cpu: size[1], usd: t.base_usd, traffic: t.included_egress_gb }] as const;
+}));
+const servers = [left, right].every((s) => BY_SERVER.includes(s.id)) ? { l: serverSizes(left), r: serverSizes(right) } : undefined;
+const sharedSizes = servers ? [...servers.l.keys()].filter((gb) => servers.r.has(gb)) : [];
 
 const answerSummary = onlyFitAtTeam
   ? `At Growing Team scale (3 seats, 25K MAU, commercial), ${shortName(onlyFitAtTeam.svc.name)} costs ${priceLabel(onlyFitAtTeam.est)}, while ${shortName(onlyFitAtTeam.other.name)} has no tracked plan that fits. ${cmp.angle}`
@@ -172,7 +181,7 @@ const jsonLd = [
   </div>
 
   {cmp.category === 'hosting' && (
-    <p class="field-note" style="margin:0 0 16px;">For traffic alone, see <a href="/bandwidth/">what 100 GB to 5 TB a month costs on each host</a>.</p>
+    <p class="field-note" style="margin:10px 0 16px;">For traffic alone, see <a href="/bandwidth/">what 100 GB to 5 TB a month costs on each host</a>.</p>
   )}
 
   {bySize.length > 0 && (
@@ -194,6 +203,29 @@ const jsonLd = [
         </table>
       </div>
       {sizeNotes.map((n) => <p class="field-note" style="margin:10px 0 0;">{n}</p>)}
+    </div>
+  )}
+
+  {servers && (
+    <div class="panel">
+      <h2>Price by server size</h2>
+      <p class="field-note panel-note">The cheapest server with this much memory on each host. A month of running around the clock, before tax.</p>
+      <div class="table-scroll">
+        <table class="ledger versus">
+          <thead><tr><th>Memory</th><th class="num">{leftName}</th><th class="num">{rightName}</th></tr></thead>
+          <tbody>
+            {sharedSizes.map((gb) => (
+              <tr>
+                <td class="mono">{gb} GB</td>
+                {[servers.l.get(gb)!, servers.r.get(gb)!].map((s) => (
+                  <td class="num">{usd(s.usd)}<div class="field-note">{s.cpu} vCPU, {s.traffic.toLocaleString('en-US')} GB of traffic</div></td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="field-note" style="margin:10px 0 0;">Processors differ, so the same vCPU count does not mean the same speed.</p>
     </div>
   )}
 

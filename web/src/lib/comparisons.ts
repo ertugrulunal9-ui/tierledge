@@ -73,6 +73,27 @@ export const COMPARISONS: ComparisonDef[] = [
     angle: 'Compares always-on Fly.io machines (about $4.39/mo for 512 MB) against a self-managed Hetzner VPS from $6.59/mo with 20 TB of traffic.',
   },
   {
+    slug: 'hetzner-vs-digitalocean',
+    leftId: 'hetzner',
+    rightId: 'digitalocean',
+    category: 'hosting',
+    angle: 'Compares two servers you manage yourself: Hetzner from $6.59/mo with 20 TB of traffic against DigitalOcean from $6/mo with 1 TB and higher prices above 1 GB of memory.',
+  },
+  {
+    slug: 'vercel-vs-digitalocean',
+    leftId: 'vercel',
+    rightId: 'digitalocean',
+    category: 'hosting',
+    angle: 'Contrasts Vercel Pro at $20 per deploying seat, with builds and servers managed for you, against a DigitalOcean server from $6/mo that you patch and back up yourself.',
+  },
+  {
+    slug: 'railway-vs-digitalocean',
+    leftId: 'railway',
+    rightId: 'digitalocean',
+    category: 'hosting',
+    angle: 'Compares Railway, which bills the memory you use and $0.05/GB of egress, against a DigitalOcean server from $6/mo with 1 TB of traffic included.',
+  },
+  {
     slug: 'netlify-vs-github-pages',
     leftId: 'netlify',
     rightId: 'github-pages',

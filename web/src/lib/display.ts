@@ -111,14 +111,17 @@ export const isPeakPriced = (m: Pick<LlmModel, 'name'>) => m.name.endsWith('(Pea
 /** Hosts priced by the memory in use, and hosts that charge for each request to a function. */
 const BY_MEMORY = ['railway', 'flyio', 'render'];
 const BY_REQUEST = ['vercel', 'netlify', 'cloudflare'];
+/** Hosts that sell a whole server, which also has to hold the operating system. */
+export const BY_SERVER = ['hetzner', 'digitalocean'];
 
 /** Says how much server code the prices of the hosts shown include, in each vendor's own published proportions. */
 export function hostComputeNote(svcs: Service[]): string {
   const names = (ids: string[]) => listNames(svcs.filter((s) => ids.includes(s.id)).map((s) => shortName(s.name)));
   const has = (id: string) => svcs.some((s) => s.id === id);
-  const [byMemory, byRequest] = [names(BY_MEMORY), names(BY_REQUEST)];
+  const [byMemory, byRequest, byServer] = [names(BY_MEMORY), names(BY_REQUEST), names(BY_SERVER)];
   return [
     byMemory && `Prices for ${byMemory} include compute, counted as 0.5 GB of memory per 10,000 users.`,
+    byServer && `Prices for ${byServer} are for one server that you maintain, with 0.5 GB of memory for the system and 0.5 GB per 10,000 users.`,
     byRequest && `Prices for ${byRequest} count 100 requests to your code per user a month.`,
     has('vercel') && 'On Vercel a million requests use 4 CPU-hours and 360 GB-hours, the proportions of its Hobby allowance.',
     has('netlify') && 'On Netlify a million requests use 50 GB-hours, the proportions its price calculator starts with.',

@@ -3,7 +3,7 @@
  * on these pages; a page per service would mostly repeat the same category table.
  */
 export const ALTERNATIVE_PAGE_IDS = [
-  'vercel', 'netlify', 'railway', 'render', 'flyio', 'supabase', 'neon', 'planetscale', 'mongodb-atlas', 'clerk', 'auth0', 'firebase-auth', 'resend', 'postmark',
+  'vercel', 'netlify', 'railway', 'render', 'flyio', 'digitalocean', 'supabase', 'neon', 'planetscale', 'mongodb-atlas', 'clerk', 'auth0', 'firebase-auth', 'resend', 'postmark',
 ];
 
 /** Databases are only a drop-in swap for one another when the engine matches. */

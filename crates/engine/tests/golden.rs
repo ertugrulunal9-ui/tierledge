@@ -35,7 +35,7 @@ fn base_input() -> StackInput {
 #[test]
 fn dataset_has_expected_counts() {
     let d = ds();
-    assert_eq!(d.services.len(), 22);
+    assert_eq!(d.services.len(), 23);
     assert_eq!(d.models.len(), 18);
     assert_eq!(d.credits.len(), 20);
     assert_eq!(d.presets.len(), 3);
@@ -352,6 +352,24 @@ fn hetzner_starts_at_the_smallest_server_that_can_be_ordered() {
     };
     assert_eq!(hetzner(10_000), ("CPX02 (1 vCPU / 1 GB)".into(), 6.59)); // $5.99 + $0.60 for IPv4
     assert_eq!(hetzner(10_001), ("CPX12 (1 vCPU / 2 GB)".into(), 11.59));
+    // 0.5 GB for the system plus 0.5 GB per 10,000 users, the rate used for hosts that bill memory.
+    assert_eq!(hetzner(150_000).1, 36.09);
+    assert_eq!(hetzner(500_000), ("CPX62 (16 vCPU / 32 GB)".into(), 130.59));
+}
+
+#[test]
+fn digitalocean_picks_the_droplet_that_is_cheapest_with_its_traffic() {
+    let d = ds();
+    let droplet = |mau: u64, egress_gb: f64| {
+        let mut inp = base_input();
+        (inp.mau, inp.egress_gb, inp.need_soc2) = (mau, egress_gb, true);
+        let est = estimate_service(service(&d, "digitalocean"), &inp);
+        (est.selected_tier, est.monthly_usd, est.fits)
+    };
+    assert_eq!(droplet(10_000, 1000.0), ("Basic Droplet (1 vCPU / 1 GB)".into(), 6.0, true));
+    assert_eq!(droplet(10_000, 5000.0), ("Basic Droplet (2 vCPU / 4 GB)".into(), 34.0, true)); // $24 + 1,000 GB x $0.01
+    assert_eq!(droplet(100_000, 100.0).1, 42.0);
+    assert!(!droplet(700_000, 100.0).2);
 }
 
 #[test]

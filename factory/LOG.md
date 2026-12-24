@@ -15,6 +15,10 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
   bir istekteki işlem gücü satıcının kendi oranından geliyor (Vercel Hobby kotası, Netlify hesaplayıcısının açılış değerleri).
   Vercel Pro 1 milyon istek içeriyor: 3 kişilik, 25.000 kullanıcılı ekip 60 değil 80 dolar ödüyor. 1 TB üstü için yazdığımız
   GB başına 0,15 dolar yanlıştı; sabit CDN paketinde bir üst pakete geçiliyor, GB fiyatı yalnızca kullandıkça öde seçeneğinde var.
+- DigitalOcean Droplets eklendi (23 servis): 1 GB için 6 dolardan 32 GB için 168 dolara. Üç karşılaştırma ve bir alternatifler sayfası geldi;
+  Hetzner karşılaştırmasında sunucu boyuna göre fiyat tablosu var. Kendi sunucunu yönettiğin iki seçenek aynı kuralla ölçülüyor:
+  sisteme 0,5 GB, her 10.000 kullanıcıya 0,5 GB bellek. Hetzner'de 8 GB'lık sunucu 500.000 kullanıcıya yeterli sayılıyordu, artık 150.000;
+  üstüne 16, 24 ve 32 GB'lık sunucular eklendi.
 - Bağımsız denetim (sürüm ve fiyat) 1 Ocak sürümünden önce yapıldı, bulunanlar düzeltildi:
   sunucu boyutu seçiliyken Turso artık tasarruf olarak önerilmiyor; "sonraki plan" ücretsiz kotayı aşınca gerçekten geçilen plan
   (Auth0 için 35 değil 2.100 dolar); Auth0 40.000 ve 50.000 kullanıcı fiyatları auth0.com/pricing.md sayfasından eklendi;

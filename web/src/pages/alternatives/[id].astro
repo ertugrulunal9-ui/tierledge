@@ -88,7 +88,7 @@ const faqs = [
 ];
 const path = `/alternatives/${svc.id}/`;
 const title = pageTitle(`${name} Alternatives by Price (${monthYear(latest)})`);
-const desc = `${others.length} ${name} alternatives priced on the same four workloads: ${others.slice(0, 3).map((s) => shortName(s.name)).join(', ')}${others.length > 3 ? ' and more' : ''}. See what each costs and its main catch.`;
+const desc = `${others.length} ${name} alternatives priced on the same four workloads: ${others.slice(0, 3).map((s) => shortName(s.name)).join(', ')}${others.length > 3 ? ' and more' : ''}. What each costs and its main catch.`;
 const jsonLd = [
   buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Compare', path: '/compare/' }, { name: `${name} alternatives`, path }]),
   buildFaqSchema(faqs),
