@@ -21,6 +21,8 @@ export interface Tier {
   usage_credit_usd: number;
   /** Services stop when the credit runs out, so usage above it does not fit this plan. */
   usage_credit_is_cap: boolean;
+  /** Usage above the credit is bought in packs of this price. 0 when it is billed as used. */
+  usage_pack_usd: number;
   /** The vendor says not to run production apps on this plan, so commercial projects skip it. */
   testing_only: boolean;
   /** Memory of the always-on database server the base price pays for. 0 when the plan has none. */
@@ -55,6 +57,10 @@ export interface Service {
   bundled_with_id: string | null;
   /** Lives in the same workspace as this host: one workspace fee, and no traffic charge between the two. */
   shares_workspace_with_id: string | null;
+  /** The vendor bills requests, not users. User numbers in the tiers assume `REQUESTS_PER_USER` each. */
+  bills_requests: boolean;
+  /** Databases on the same engine can replace each other without rewriting queries. */
+  database_engine: string | null;
   field_note: string;
   tiers: Tier[];
   cliffs: CliffDef[];
@@ -131,6 +137,8 @@ export interface StackInput {
   db_gb: number;
   /** Memory the database server needs around the clock, in GB. 0 takes the smallest plan that fits. */
   db_memory_gb: number;
+  /** Requests to server code per user a month. Only hosts that bill requests use it. */
+  requests_per_user: number;
   egress_gb: number;
   emails_per_month: number;
   ai_requests_per_day: number;

@@ -8,7 +8,7 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
 - Railway ve Fly.io'da plan ücreti artık trafik ve işlem gücünün ilk dolarlarını birlikte karşılıyor.
 - Toplu iş (batch) fiyatları: hesaplayıcıda seçenek, model ve karşılaştırma sayfalarında satır. DeepSeek yayınlamıyor.
 - Veritabanı sunucu belleği seçimi (1-32 GB) ve karşılaştırma sayfalarında boyut tablosu.
-- `/bandwidth/`: aynı trafiğin yedi barındırıcıdaki aylık fiyatı.
+- `/bandwidth/`: aynı trafiğin sekiz barındırıcıdaki aylık fiyatı.
 - Beş yeni hizmet: Render, Auth0, WorkOS AuthKit, Firebase Authentication, PlanetScale Postgres. Dokuz yeni karşılaştırma ve dört alternatif sayfası.
   PlanetScale 8 GB bellekli tek sunucuyu 50 dolara veriyor; aynı boyut Supabase'de 125, Neon'da 155 dolar.
 - Vercel ve Netlify'da istek ve fonksiyon ücreti hesaba girdi. İkisi de Cloudflare gibi kullanıcı başına ayda 100 istekle sayılıyor;
@@ -23,12 +23,17 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
   25 dolarlık ekip ücreti ve aradaki trafik bir kez sayılıyor. Tasarruf önerileri artık sırayla hesaplanıyor: her öneri bir öncekinin
   bıraktığı yığın üzerinden fiyatlanıyor, "Apply cheaper swaps" sonrası toplam söz verilen toplamla aynı çıkıyor. Parite denetimi formül metnini de karşılaştırıyor.
 - Fiyatlar CSV olarak indirilebiliyor: `/data/llm-prices.csv` ve `/data/service-plans.csv`. Hesaptaki kendi tahminlerimiz (kullanıcı sınırları) bu dosyalarda yok.
+- Hesaplayıcıda kullanıcı başına aylık istek sayısı ayarlanabiliyor (varsayılan 100). Vercel, Netlify ve Cloudflare fiyatı buna göre değişiyor, formülde kullanıcı yerine istek sayısı yazıyor.
 - Bağımsız denetim (sürüm ve fiyat) 1 Ocak sürümünden önce yapıldı, bulunanlar düzeltildi:
   sunucu boyutu seçiliyken Turso artık tasarruf olarak önerilmiyor; "sonraki plan" ücretsiz kotayı aşınca gerçekten geçilen plan
   (Auth0 için 35 değil 2.100 dolar); Auth0 40.000 ve 50.000 kullanıcı fiyatları auth0.com/pricing.md sayfasından eklendi;
   WorkOS bağlantı ücreti "ilk 15 için 125 dolar" oldu; ana sayfadaki kredi seçenekleri kayıtlardan üretiliyor;
   karşılaştırma ve bant genişliği tabloları telefonda yana kaydırmadan sığıyor.
   Auth0'ın kademe fiyatları satıcının kendi hesaplayıcısı tarayıcıda çalıştırılarak okundu.
+- İkinci bağımsız denetim (Vercel, Netlify, DigitalOcean ve veritabanı değişiklikleri): dokuz kayıtta yanlış fiyat çıkmadı, hesapta ve metinde şunlar düzeltildi:
+  Netlify ek krediyi bölünmüş değil bütün paket olarak satıyor (3 kişilik ekip 38 değil 40, 1 TB 126,47 değil 133 dolar);
+  öneri önce aynı veritabanı motorunu seçiyor (PlanetScale kullanan birine MongoDB öneriliyordu); uyarılar plan değişikliğinin gerçek nedenini
+  söylüyor (istek mi trafik mi); Cloudflare'de istek başına 7 ms işlemci süresi hesaba girdi; PlanetScale'in 15 dolarlık yedekli planı eklendi.
 - Kayıtlara "yalnızca deneme" alanı: Render ücretsiz sunucuların üretimde kullanılmamasını istiyor, ticari projeye önerilmiyor.
 
 **Kredi programları denetimi:** 20 programın 19'u satıcının kendi sayfasında okundu, 19 kayıtta da düzeltme gerekti.

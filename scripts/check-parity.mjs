@@ -136,6 +136,36 @@ for (const [database_id, db_memory_gb, need_soc2] of [['supabase', 8, true], ['n
   });
 }
 
+// Hosts that bill requests, at more and fewer requests per user than the default 100.
+for (const [hosting_id, requests_per_user, mau] of [['vercel', 1000, 25000], ['vercel', 20, 25000], ['netlify', 350, 12300], ['netlify', 7, 3300], ['cloudflare', 1500, 40000], ['railway', 1000, 25000]]) {
+  cases.push({
+    label: `requests:${hosting_id}-${requests_per_user}`,
+    inp: {
+      hosting_id, database_id: 'neon', auth_id: 'better-auth', email_id: 'resend',
+      llm_model_id: 'none', mau, requests_per_user, seats: 2, db_gb: 2, egress_gb: 60,
+      emails_per_month: 500, ai_requests_per_day: 0, avg_input_tokens: 2000, avg_output_tokens: 500,
+      cache_hit_pct: 0, commercial: true, need_soc2: false,
+    },
+    credit: 0,
+    months: 12,
+  });
+}
+
+// Warnings that depend on what caused the bigger plan, and swaps that prefer the same database engine.
+for (const [hosting_id, database_id, mau, egress_gb] of [['vercel', 'neon', 5000, 1500], ['vercel', 'planetscale', 25000, 200], ['digitalocean', 'planetscale', 1000, 1700], ['digitalocean', 'turso', 60000, 1700], ['netlify', 'mongodb-atlas', 100000, 0], ['netlify', 'supabase', 1000, 301]]) {
+  cases.push({
+    label: `reason:${hosting_id}-${mau}-${egress_gb}`,
+    inp: {
+      hosting_id, database_id, auth_id: 'better-auth', email_id: 'resend',
+      llm_model_id: 'none', mau, seats: 1, db_gb: 2, egress_gb,
+      emails_per_month: 500, ai_requests_per_day: 0, avg_input_tokens: 2000, avg_output_tokens: 500,
+      cache_hit_pct: 0, commercial: true, need_soc2: false,
+    },
+    credit: 0,
+    months: 12,
+  });
+}
+
 // Render hosting and Render Postgres share one workspace; storage comes in steps of 5 GB.
 for (const [hosting_id, seats, mau, db_gb] of [['render', 1, 4000, 0.8], ['render', 3, 25000, 5], ['cloudflare', 3, 25000, 5.1], ['netlify', 1, 60000, 21]]) {
   cases.push({
@@ -174,7 +204,7 @@ for (const c of cases) {
   const failedBefore = failed;
   const date = c.date ?? new Date().toISOString().slice(0, 10);
   const rust = runRust(['simulate', '--data', 'data', '--date', date, '--input', JSON.stringify(c.inp), '--credit-usd', String(c.credit), '--credit-months', String(c.months)]);
-  const ts = simulateStack(applyScheduledPrices(bundle, date), { db_memory_gb: 0, ...c.inp }, c.credit, c.months);
+  const ts = simulateStack(applyScheduledPrices(bundle, date), { db_memory_gb: 0, requests_per_user: 100, ...c.inp }, c.credit, c.months);
   const checks = [
     ['total_monthly_usd', rust.total_monthly_usd, ts.total_monthly_usd],
     ['total_annual_usd', rust.total_annual_usd, ts.total_annual_usd],

@@ -6,6 +6,7 @@
   "rss_url": "https://vercel.com/changelog/rss.xml",
   "last_verified": "2026-12-24",
   "cheaper_alternative_id": "cloudflare",
+  "bills_requests": true,
   "field_note": "Hobby is free only for non-commercial personal work. The moment you charge users or add a second deploying dev, you jump to $20/seat/mo Pro.",
   "tiers": [
     {
@@ -49,7 +50,7 @@
       "mau_overage_usd": 0.0004928,
       "db_overage_per_gb_usd": 0,
       "usage_credit_usd": 20,
-      "caveat": "1 deploying seat, 1M CDN requests (about 10,000 users) and 1 TB of transfer a month. Past either, Vercel moves you to a bigger Flat Rate CDN tier unless you switch to on-demand. The $20 of monthly usage credit pays for functions."
+      "caveat": "1 deploying seat, 1M CDN requests (about 10,000 users) and 1 TB of transfer a month. Past either, Vercel moves you to a bigger Flat Rate CDN tier unless you switch to on-demand. The $20 of monthly usage credit goes to functions, builds and origin transfer (from $0.06/GB between the CDN and your functions). Only functions are counted here."
     },
     {
       "id": "pro-cdn-50tb",
@@ -71,7 +72,7 @@
       "mau_overage_usd": 0.0004928,
       "db_overage_per_gb_usd": 0,
       "usage_credit_usd": 20,
-      "caveat": "Pro with a bigger Flat Rate CDN tier: $20/mo more for up to 10M CDN requests (about 100,000 users) and 50 TB. For web apps, not bulk file hosting. The $20 usage credit pays for functions."
+      "caveat": "Pro with a bigger Flat Rate CDN tier: $20/mo more for up to 10M CDN requests (about 100,000 users) and 50 TB. For web apps, not bulk file hosting. The $20 usage credit goes to functions, builds and origin transfer; only functions are counted here."
     },
     {
       "id": "pro-cdn-50m",
@@ -93,7 +94,7 @@
       "mau_overage_usd": 0.0004928,
       "db_overage_per_gb_usd": 0,
       "usage_credit_usd": 20,
-      "caveat": "Pro with a bigger Flat Rate CDN tier: $100/mo more for up to 50M CDN requests (about 500,000 users) and 50 TB. For web apps, not bulk file hosting. The $20 usage credit pays for functions."
+      "caveat": "Pro with a bigger Flat Rate CDN tier: $100/mo more for up to 50M CDN requests (about 500,000 users) and 50 TB. For web apps, not bulk file hosting. The $20 usage credit goes to functions, builds and origin transfer; only functions are counted here."
     },
     {
       "id": "pro-cdn-150m",
@@ -115,7 +116,7 @@
       "mau_overage_usd": 0.0004928,
       "db_overage_per_gb_usd": 0,
       "usage_credit_usd": 20,
-      "caveat": "Pro with a bigger Flat Rate CDN tier: $300/mo more for up to 150M CDN requests (about 1,500,000 users) and 50 TB. For web apps, not bulk file hosting. The $20 usage credit pays for functions."
+      "caveat": "Pro with a bigger Flat Rate CDN tier: $300/mo more for up to 150M CDN requests (about 1,500,000 users) and 50 TB. For web apps, not bulk file hosting. The $20 usage credit goes to functions, builds and origin transfer; only functions are counted here."
     },
     {
       "id": "pro-on-demand",
@@ -137,7 +138,7 @@
       "mau_overage_usd": 0.0006928,
       "db_overage_per_gb_usd": 0,
       "usage_credit_usd": 20,
-      "caveat": "Pro with Flat Rate CDN turned off: $0.15/GB and $2 per million CDN requests from the first unit. The $20 of monthly usage credit pays for these and for functions first."
+      "caveat": "Pro with Flat Rate CDN turned off: $0.15/GB and $2 per million CDN requests from the first unit, the lowest US rates. The $20 of monthly usage credit pays for these and for functions first."
     }
   ],
   "cliffs": [
@@ -165,9 +166,16 @@
     {
       "id": "vercel-cdn-requests",
       "severity": "warning",
-      "trigger": "free_user_limit",
-      "headline": "Pro includes 1M CDN requests a month",
+      "trigger": "users_tier_jump",
+      "headline": "Hobby and Pro include 1M CDN requests a month",
       "detail": "That is about 10,000 users at 100 requests each. Past it, a bigger Flat Rate CDN tier adds $20, $100 or $300/mo, or on-demand costs $2 per million requests and $0.15/GB after the $20 credit."
+    },
+    {
+      "id": "vercel-cdn-traffic",
+      "severity": "warning",
+      "trigger": "traffic_tier_jump",
+      "headline": "Traffic calls for a bigger plan",
+      "detail": "Hobby includes 100 GB a month and Pro 1 TB. Past that, the next Flat Rate CDN tier adds $20/mo for up to 50 TB, or on-demand costs $0.15/GB after the $20 credit."
     }
   ]
 }

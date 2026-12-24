@@ -72,7 +72,17 @@ interface TierCost {
   mauOver: number;
 }
 
-function priceTier(tier: Tier, inp: StackInput, cat: string): TierCost {
+/** Requests per user a month that the user numbers of request-billed tiers assume. */
+export const REQUESTS_PER_USER = 100;
+
+/** The metered part of a formula: users, or requests where the vendor bills those. */
+function meteredUnits(over: number, usdPerUser: number, byRequest: boolean, label: string): string {
+  return byRequest
+    ? `${((over * REQUESTS_PER_USER) / 1_000_000).toFixed(2)}M requests x $${((usdPerUser * 1_000_000) / REQUESTS_PER_USER).toFixed(3)} per 1M`
+    : `${over} ${label} x $${(usdPerUser * 1000).toFixed(4)} per 1K`;
+}
+
+function priceTier(tier: Tier, inp: StackInput, cat: string, byRequest: boolean): TierCost {
   let total = tier.base_usd;
   const parts: string[] = [`${tier.name} $${tier.base_usd.toFixed(2)}`];
 
@@ -90,12 +100,18 @@ function priceTier(tier: Tier, inp: StackInput, cat: string): TierCost {
   let { egressOver, mauOver, egressUsd, mauUsd } = meteredUsage(tier, inp);
   const credited = tier.usage_credit_usd > 0;
   if (credited && egressUsd + mauUsd > 0) {
-    const add = Math.max(0, egressUsd + mauUsd - tier.usage_credit_usd);
+    let add = Math.max(0, egressUsd + mauUsd - tier.usage_credit_usd);
+    let packs = '';
+    if (tier.usage_pack_usd > 0) {
+      // A tenth of a cent of tolerance: credits convert to dollars with rounded rates.
+      add = Math.max(0, Math.ceil((add - 0.001) / tier.usage_pack_usd)) * tier.usage_pack_usd;
+      packs = `, in $${tier.usage_pack_usd.toFixed(0)} packs`;
+    }
     total += add;
     const metered: string[] = [];
     if (egressUsd > 0) metered.push(`${egressOver.toFixed(1)} GB egress x $${tier.overage_egress_per_gb_usd.toFixed(3)}`);
-    if (mauUsd > 0) metered.push(`${mauOver} MAU x $${(tier.mau_overage_usd * 1000).toFixed(4)} per 1K`);
-    parts.push(`$${add.toFixed(2)} above the $${tier.usage_credit_usd.toFixed(2)} usage credit (${metered.join(' + ')} = $${(egressUsd + mauUsd).toFixed(2)})`);
+    if (mauUsd > 0) metered.push(meteredUnits(mauOver, tier.mau_overage_usd, byRequest, 'MAU'));
+    parts.push(`$${add.toFixed(2)} above the $${tier.usage_credit_usd.toFixed(2)} usage credit${packs} (${metered.join(' + ')} = $${(egressUsd + mauUsd).toFixed(2)})`);
     if (add === 0) {
       // Paid from the credit, so nothing here is an overage.
       egressOver = 0;
@@ -114,7 +130,7 @@ function priceTier(tier: Tier, inp: StackInput, cat: string): TierCost {
   }
   if (!credited && mauUsd > 0) {
     total += mauUsd;
-    parts.push(`${mauOver} extra MAU x $${(tier.mau_overage_usd * 1000).toFixed(4)} per 1K = $${mauUsd.toFixed(2)}`);
+    parts.push(`${meteredUnits(mauOver, tier.mau_overage_usd, byRequest, 'extra MAU')} = $${mauUsd.toFixed(2)}`);
   }
   const emailsOver = cat === 'email' ? Math.max(0, inp.emails_per_month - tier.included_emails_per_month) : 0;
   if (emailsOver > 0 && tier.overage_email_per_1k_usd > 0) {
@@ -134,31 +150,54 @@ function unmetRequirements(svc: Service, inp: StackInput): string {
   return unmet.join(' and ');
 }
 
-/**
- * Prices the cheapest tier that meets every requirement. If none does, prices the
- * top tier for reference and marks the estimate `fits: false`.
- */
-export function estimateService(svc: Service, inp: StackInput): LayerEstimate {
+/** The cheapest tier that meets every requirement, with what it costs. */
+function bestTier(svc: Service, inp: StackInput): { tier: Tier; cost: TierCost } | undefined {
   const peakDay = peakDailyEmails(inp.emails_per_month);
   const sized = soldByMemory(svc);
   let best: { tier: Tier; cost: TierCost } | undefined;
   for (const t of svc.tiers) {
     if (!tierFits(t, inp, svc.category, peakDay, sized)) continue;
-    const c = priceTier(t, inp, svc.category);
+    const c = priceTier(t, inp, svc.category, svc.bills_requests);
     if (!best || c.total < best.cost.total) best = { tier: t, cost: c };
   }
+  return best;
+}
+
+/**
+ * Prices the cheapest tier that meets every requirement. If none does, prices the
+ * top tier for reference and marks the estimate `fits: false`.
+ */
+export function estimateService(svc: Service, stack: StackInput): LayerEstimate {
+  const byRequest = svc.bills_requests;
+  // Request-billed tiers count users at a fixed number of requests each, so scale the users instead.
+  const inp = byRequest ? { ...stack, mau: Math.round((stack.mau * stack.requests_per_user) / REQUESTS_PER_USER) } : stack;
+  const peakDay = peakDailyEmails(inp.emails_per_month);
+  const best = bestTier(svc, inp);
   const fits = best !== undefined;
   const tier = best?.tier ?? svc.tiers[svc.tiers.length - 1];
-  const { total, parts, egressOver, mauOver } = best?.cost ?? priceTier(tier, inp, svc.category);
+  const { total, parts, egressOver, mauOver } = best?.cost ?? priceTier(tier, inp, svc.category, byRequest);
 
   const first = svc.tiers[0];
+  // Whether the same stack without this usage would be on another plan that is not dearer.
+  const jumped = (without: StackInput): boolean => {
+    const other = fits ? bestTier(svc, without)?.tier : undefined;
+    return other !== undefined && other.id !== tier.id && other.base_usd <= tier.base_usd;
+  };
+  // Traffic is only the reason when it changes the plan without any users too.
+  const trafficAloneMoves = (): boolean => {
+    const id = (egress_gb: number) => bestTier(svc, { ...inp, mau: 0, egress_gb })?.tier.id;
+    return id(inp.egress_gb) !== id(0);
+  };
   const cliffs: TriggeredCliff[] = svc.cliffs
     .filter((c) => {
       switch (c.trigger) {
         case 'commercial_disallowed': return inp.commercial && !first.commercial_allowed;
         case 'extra_seats': return inp.seats > first.included_seats && tier.id !== first.id;
         case 'egress_overage': return egressOver > 0 && tier.overage_egress_per_gb_usd > 0;
+        case 'usage_overage': return egressOver > 0 || mauOver > 0;
         case 'free_user_limit': return first.max_mau > 0 && inp.mau > first.max_mau;
+        case 'users_tier_jump': return jumped({ ...inp, mau: 0 });
+        case 'traffic_tier_jump': return jumped({ ...inp, egress_gb: 0 }) && trafficAloneMoves();
         case 'paid_tier_jump': return fits && tier.id !== first.id && tier.base_usd > first.base_usd;
         case 'soc2_required': return inp.need_soc2 && !first.soc2_included;
         case 'always_on_floor': return tier.base_usd > 0;
@@ -322,7 +361,8 @@ function servicesUsd(ds: Dataset, inp: StackInput): number {
 /**
  * The curated alternative wins when it meets the requirements and makes the stack cheaper. Otherwise
  * falls back to the cheapest service in the category that does, so "no swap" really
- * means nothing tracked is cheaper. Static-only hosts cannot replace a server runtime.
+ * means nothing tracked is cheaper. A database on the same engine comes first, because moving to
+ * another one means rewriting queries. Static-only hosts cannot replace a server runtime.
  * When a server size is asked for, a database that does not sell one is not a like-for-like swap.
  */
 function cheaperService(ds: Dataset, svc: Service, inp: StackInput): { svc: Service; saved: number } | undefined {
@@ -337,10 +377,12 @@ function cheaperService(ds: Dataset, svc: Service, inp: StackInput): { svc: Serv
   const curated = curatedSvc && quote(curatedSvc);
   if (curated) return curated;
   let best: { svc: Service; saved: number } | undefined;
+  const sameEngine = (s: Service) => s.database_engine === svc.database_engine;
   for (const s of ds.services) {
     if (s.category !== svc.category || s.id === svc.id || s.static_only) continue;
     const q = quote(s);
-    if (q && (!best || q.saved > best.saved)) best = q;
+    if (!q) continue;
+    if (!best || (sameEngine(s) === sameEngine(best.svc) ? q.saved > best.saved : sameEngine(s))) best = q;
   }
   return best;
 }

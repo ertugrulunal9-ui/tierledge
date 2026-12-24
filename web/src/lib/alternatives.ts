@@ -5,13 +5,3 @@
 export const ALTERNATIVE_PAGE_IDS = [
   'vercel', 'netlify', 'railway', 'render', 'flyio', 'digitalocean', 'supabase', 'neon', 'planetscale', 'mongodb-atlas', 'clerk', 'auth0', 'firebase-auth', 'resend', 'postmark',
 ];
-
-/** Databases are only a drop-in swap for one another when the engine matches. */
-export const DATABASE_ENGINE: Record<string, string> = {
-  supabase: 'Postgres',
-  neon: 'Postgres',
-  planetscale: 'Postgres',
-  'render-postgres': 'Postgres',
-  turso: 'SQLite (libSQL)',
-  'mongodb-atlas': 'MongoDB',
-};

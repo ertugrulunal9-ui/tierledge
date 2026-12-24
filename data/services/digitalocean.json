@@ -90,7 +90,7 @@
       "mau_overage_after": 0,
       "mau_overage_usd": 0,
       "db_overage_per_gb_usd": 0,
-      "caveat": "Basic Droplet with a shared Premium AMD CPU, the cheapest with this much memory, before tax. You handle patching. Weekly backups add 20%."
+      "caveat": "Basic Droplet with a shared Premium AMD CPU, the lowest Droplet price for this much memory, before tax. You handle patching. Weekly backups add 20%."
     },
     {
       "id": "basic-16gb",
@@ -111,7 +111,7 @@
       "mau_overage_after": 0,
       "mau_overage_usd": 0,
       "db_overage_per_gb_usd": 0,
-      "caveat": "Basic Droplet with a shared Premium AMD CPU, the cheapest with this much memory, before tax. You handle patching. Weekly backups add 20%."
+      "caveat": "Basic Droplet with a shared Premium AMD CPU, the lowest Droplet price for this much memory, before tax. You handle patching. Weekly backups add 20%."
     },
     {
       "id": "basic-32gb",
@@ -132,16 +132,23 @@
       "mau_overage_after": 0,
       "mau_overage_usd": 0,
       "db_overage_per_gb_usd": 0,
-      "caveat": "Basic Droplet with a shared Premium AMD CPU, the cheapest with this much memory, before tax. You handle patching. Weekly backups add 20%."
+      "caveat": "Basic Droplet with a shared Premium AMD CPU, the lowest Droplet price for this much memory, before tax. You handle patching. Weekly backups add 20%."
     }
   ],
   "cliffs": [
     {
       "id": "digitalocean-resize",
       "severity": "info",
-      "trigger": "paid_tier_jump",
+      "trigger": "users_tier_jump",
       "headline": "Stepped up to a bigger Droplet",
       "detail": "One server needs 0.5 GB of memory for the system and, in our estimate, 0.5 GB per 10,000 users: 2 GB above 10K users, 4 GB ($24/mo) above 30K and 8 GB ($42/mo) above 70K."
+    },
+    {
+      "id": "digitalocean-traffic",
+      "severity": "info",
+      "trigger": "traffic_tier_jump",
+      "headline": "Traffic makes a bigger Droplet cheaper",
+      "detail": "Larger Droplets include more traffic, which can cost less than paying $0.01/GB on a smaller one."
     },
     {
       "id": "digitalocean-egress",

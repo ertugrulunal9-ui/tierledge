@@ -33,9 +33,10 @@ const planOf = (id: string, gb: number): Tier => hosts.find((s) => s.id === id)!
 function trafficRule(t: Tier): string {
   const included = `${t.included_egress_gb.toLocaleString('en-US')} GB included`;
   if (t.overage_egress_per_gb_usd === 0) return t.included_egress_gb === 0 ? 'Traffic is not charged' : `${included}, then a bigger plan`;
-  const rate = `$${Number(t.overage_egress_per_gb_usd.toFixed(3))}/GB`;
+  const rate = `$${Number(t.overage_egress_per_gb_usd.toPrecision(3))}/GB`;
+  const further = t.usage_pack_usd > 0 ? `$${t.usage_pack_usd} for each further ${Math.round(t.usage_pack_usd / t.overage_egress_per_gb_usd)} GB` : rate;
   // A usage credit is shared with compute, so this is the most traffic it can pay for.
-  if (t.usage_credit_usd > 0) return `The plan's usage credit covers up to ${Math.round(t.usage_credit_usd / t.overage_egress_per_gb_usd).toLocaleString('en-US')} GB, then ${rate}`;
+  if (t.usage_credit_usd > 0) return `The plan's usage credit covers up to ${Math.round(t.usage_credit_usd / t.overage_egress_per_gb_usd).toLocaleString('en-US')} GB, then ${further}`;
   return t.included_egress_gb === 0 ? `${rate} from the first GB` : `${included}, then ${rate}`;
 }
 
@@ -98,7 +99,7 @@ const hostName = (id: string) => shortName(ds.services.find((s) => s.id === id)!
         </tbody>
       </table>
     </div>
-    <p class="field-note" style="margin:10px 0 0;">Green marks the lowest price. Builds and logs can be billed on top.{leftOut.length > 0 && ` ${listNames(leftOut.map((s) => shortName(s.name)))} is left out because its terms do not allow commercial projects.`}</p>
+    <p class="field-note" style="margin:10px 0 0;">Green marks the lowest price. Builds, logs and Vercel's transfer between CDN and functions can be billed on top.{leftOut.length > 0 && ` ${listNames(leftOut.map((s) => shortName(s.name)))} is left out because its terms do not allow commercial projects.`}</p>
     <p class="field-note" style="margin:6px 0 0;">{hostComputeNote(hosts)}</p>
   </div>
 

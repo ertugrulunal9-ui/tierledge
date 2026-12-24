@@ -1,4 +1,4 @@
-import { round2 } from './pricing';
+import { REQUESTS_PER_USER, round2 } from './pricing';
 import type { Dataset, LlmModel, Service, Tier } from './types';
 
 /** UTC date of this build; static pages price scheduled changes as of this day. */
@@ -119,9 +119,8 @@ export function databaseSizeNote(svcs: Service[]): string {
 
 export const isPeakPriced = (m: Pick<LlmModel, 'name'>) => m.name.endsWith('(Peak)');
 
-/** Hosts priced by the memory in use, and hosts that charge for each request to a function. */
+/** Hosts priced by the memory in use. */
 const BY_MEMORY = ['railway', 'flyio', 'render'];
-const BY_REQUEST = ['vercel', 'netlify', 'cloudflare'];
 /** Hosts that sell a whole server, which also has to hold the operating system. */
 export const BY_SERVER = ['hetzner', 'digitalocean'];
 
@@ -129,14 +128,14 @@ export const BY_SERVER = ['hetzner', 'digitalocean'];
 export function hostComputeNote(svcs: Service[]): string {
   const names = (ids: string[]) => listNames(svcs.filter((s) => ids.includes(s.id)).map((s) => shortName(s.name)));
   const has = (id: string) => svcs.some((s) => s.id === id);
-  const [byMemory, byRequest, byServer] = [names(BY_MEMORY), names(BY_REQUEST), names(BY_SERVER)];
+  const [byMemory, byRequest, byServer] = [names(BY_MEMORY), names(svcs.filter((s) => s.bills_requests).map((s) => s.id)), names(BY_SERVER)];
   return [
     byMemory && `Prices for ${byMemory} include compute, counted as 0.5 GB of memory per 10,000 users.`,
     byServer && `Prices for ${byServer} are for one server that you maintain, with 0.5 GB of memory for the system and 0.5 GB per 10,000 users.`,
-    byRequest && `Prices for ${byRequest} count 100 requests to your code per user a month.`,
-    has('vercel') && 'On Vercel a million requests use 4 CPU-hours and 360 GB-hours, the proportions of its Hobby allowance.',
-    has('netlify') && 'On Netlify a million requests use 50 GB-hours, the proportions its price calculator starts with.',
-    has('cloudflare') && 'CPU time past the 30 million ms Cloudflare includes is left out. At 7 ms a request, as in its own examples, that is $0.80/mo at 100,000 users.',
+    byRequest && `Prices for ${byRequest} count ${REQUESTS_PER_USER} requests to your code per user a month, which you can change in the simulator.`,
+    has('vercel') && 'On Vercel a million requests use 4 CPU-hours and 360 GB-hours, the proportions of its Hobby allowance, and cost $4.93 at its lowest US rates.',
+    has('netlify') && 'On Netlify a million requests use 700 credits: 200 for the requests and 500 for 50 GB-hours of functions, the proportions its price calculator starts with. Extra credits are counted in whole packs.',
+    has('cloudflare') && 'On Cloudflare a request uses 7 ms of CPU time, as in its own examples; up to $0.80/mo of it is left out.',
   ].filter(Boolean).join(' ');
 }
 

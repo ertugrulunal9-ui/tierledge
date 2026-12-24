@@ -20,8 +20,9 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
 
 ## Sonra
 
-- Kullanıcı başına istek sayısı (şimdi 100) hesaplayıcıda ayarlanabilir olsun: Vercel, Netlify ve Cloudflare fiyatını doğrudan etkiliyor.
 - Vercel Fast Origin Transfer (GB başına 0,06 dolar) ve Netlify deploy kredisi hesapta yok.
+- Netlify'da artan paket kredisinin sonraki aya devredip devretmediği bilinmiyor (docs.netlify.com bu ortamdan açılmıyor); hesap devretmediğini varsayıyor.
+- 7 Ocak 2027'de Netlify Server genel kullanıma açılıyor (GB-saat başına 3 kredi). O gün sayfasında doğrula, gerekiyorsa kaydı güncelle.
 - Coolify ile kendi sunucusunda barındırma seçeneği.
 - WorkOS ve Auth0 için kurumsal müşteri (SSO bağlantısı) sayısı: WorkOS bağlantı başına 125 dolar alıyor, hesapta yok.
 - DeepSeek için yoğun olmayan saat payı: şu an bütün gün yoğun saat fiyatı kullanılıyor.

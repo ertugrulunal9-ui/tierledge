@@ -1,5 +1,12 @@
 use serde::{Deserialize, Serialize};
 
+/// Requests per user a month that the user numbers of request-billed tiers assume.
+pub const REQUESTS_PER_USER: u64 = 100;
+
+fn default_requests_per_user() -> u64 {
+    REQUESTS_PER_USER
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]
 pub struct Tier {
@@ -28,6 +35,9 @@ pub struct Tier {
     /// Services stop when the credit runs out, so usage above it does not fit this plan.
     #[serde(default)]
     pub usage_credit_is_cap: bool,
+    /// Usage above the credit is bought in packs of this price. 0 when it is billed as used.
+    #[serde(default)]
+    pub usage_pack_usd: f64,
     /// The vendor says not to run production apps on this plan, so commercial projects skip it.
     #[serde(default)]
     pub testing_only: bool,
@@ -83,6 +93,12 @@ pub struct Service {
     /// Lives in the same workspace as this host: one workspace fee, and no traffic charge between the two.
     #[serde(default)]
     pub shares_workspace_with_id: Option<String>,
+    /// The vendor bills requests, not users. User numbers in the tiers assume `REQUESTS_PER_USER` each.
+    #[serde(default)]
+    pub bills_requests: bool,
+    /// Databases on the same engine can replace each other without rewriting queries.
+    #[serde(default)]
+    pub database_engine: Option<String>,
     pub field_note: String,
     pub tiers: Vec<Tier>,
     pub cliffs: Vec<CliffDef>,
@@ -185,6 +201,9 @@ pub struct StackInput {
     /// Memory the database server needs around the clock, in GB. 0 takes the smallest plan that fits.
     #[serde(default)]
     pub db_memory_gb: f64,
+    /// Requests to server code per user a month. Only hosts that bill requests use it.
+    #[serde(default = "default_requests_per_user")]
+    pub requests_per_user: u64,
     pub egress_gb: f64,
     pub emails_per_month: u64,
     pub ai_requests_per_day: u64,
@@ -212,6 +231,9 @@ pub struct Preset {
     /// Memory the database server needs around the clock, in GB. 0 takes the smallest plan that fits.
     #[serde(default)]
     pub db_memory_gb: f64,
+    /// Requests to server code per user a month. Only hosts that bill requests use it.
+    #[serde(default = "default_requests_per_user")]
+    pub requests_per_user: u64,
     pub egress_gb: f64,
     pub emails_per_month: u64,
     pub ai_requests_per_day: u64,

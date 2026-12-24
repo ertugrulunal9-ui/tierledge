@@ -6,6 +6,7 @@
   "rss_url": null,
   "last_verified": "2026-12-24",
   "cheaper_alternative_id": null,
+  "database_engine": "SQLite (libSQL)",
   "field_note": "The free plan is generous for a solo developer: 5 GB and 500M rows read a month. Teams need Scaler at $29/mo, and the SOC2 report needs Pro at $499/mo.",
   "tiers": [
     {

@@ -6,6 +6,7 @@
   "rss_url": null,
   "last_verified": "2026-12-24",
   "cheaper_alternative_id": "neon",
+  "database_engine": "MongoDB",
   "field_note": "Flex is capped at $30/mo but stops at 5 GB. Dedicated clusters, needed for SOC2, start at $56.94/mo plus data transfer. MongoDB raises some Atlas prices between Jan 1 and Feb 1, 2027; these are the new ones.",
   "tiers": [
     {

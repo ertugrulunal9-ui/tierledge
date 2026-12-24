@@ -156,8 +156,8 @@ const jsonLd = [
               <td><strong>{r.label}</strong></td>
               <td class="mono">{priceLabel(r.l)} {r.l.fits && <div class="field-note">{r.l.selected_tier}</div>}</td>
               <td class="mono">{priceLabel(r.r)} {r.r.fits && <div class="field-note">{r.r.selected_tier}</div>}</td>
-              <td class="num mono">
-                {!(r.l.fits && r.r.fits) ? 'Not comparable' : r.diff === 0 ? 'Tie' : r.diff > 0 ? `${rightName} saves ${usd(r.diff)}` : `${leftName} saves ${usd(-r.diff)}`}
+              <td class="num words">
+                {!(r.l.fits && r.r.fits) ? 'Not comparable' : r.diff === 0 ? 'Tie' : <>{r.diff > 0 ? rightName : leftName} saves <span class="mono">{usd(Math.abs(r.diff))}</span></>}
               </td>
             </tr>
           ))}
@@ -216,7 +216,7 @@ const jsonLd = [
   {servers && (
     <div class="panel">
       <h2>Price by server size</h2>
-      <p class="field-note panel-note">The cheapest server with this much memory on each host. A month of running around the clock, before tax.</p>
+      <p class="field-note panel-note">The cheapest server you can order with this much memory on each host. A month of running around the clock, before tax.</p>
       <div class="table-scroll">
         <table class="ledger versus">
           <thead><tr><th>Memory</th><th class="num">{leftName}</th><th class="num">{rightName}</th></tr></thead>

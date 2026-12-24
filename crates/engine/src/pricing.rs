@@ -1,6 +1,6 @@
 use crate::schema::{
     AlternativeSummary, Dataset, ExpiryPoint, LayerEstimate, LlmModel, ScalingPoint, Service,
-    SimulationOutput, StackInput, SwapPair, Tier, TriggeredCliff,
+    SimulationOutput, StackInput, SwapPair, Tier, TriggeredCliff, REQUESTS_PER_USER,
 };
 
 pub fn round2(v: f64) -> f64 {
@@ -91,7 +91,17 @@ struct TierCost {
     mau_over: u64,
 }
 
-fn price_tier(tier: &Tier, inp: &StackInput, cat: &str) -> TierCost {
+/// The metered part of a formula: users, or requests where the vendor bills those.
+fn metered_units(over: u64, usd_per_user: f64, by_request: bool, label: &str) -> String {
+    if by_request {
+        let millions = (over * REQUESTS_PER_USER) as f64 / 1_000_000.0;
+        format!("{:.2}M requests x ${:.3} per 1M", millions, usd_per_user * 1_000_000.0 / REQUESTS_PER_USER as f64)
+    } else {
+        format!("{} {} x ${:.4} per 1K", over, label, usd_per_user * 1000.0)
+    }
+}
+
+fn price_tier(tier: &Tier, inp: &StackInput, cat: &str, by_request: bool) -> TierCost {
     let mut total = tier.base_usd;
     let mut parts = vec![format!("{} ${:.2}", tier.name, tier.base_usd)];
     let seats_over = inp.seats.saturating_sub(tier.included_seats);
@@ -107,18 +117,24 @@ fn price_tier(tier: &Tier, inp: &StackInput, cat: &str) -> TierCost {
     let Metered { mut egress_over, mut mau_over, egress_usd, mau_usd } = metered_usage(tier, inp);
     let credited = tier.usage_credit_usd > 0.0;
     if credited && egress_usd + mau_usd > 0.0 {
-        let add = (egress_usd + mau_usd - tier.usage_credit_usd).max(0.0);
+        let mut add = (egress_usd + mau_usd - tier.usage_credit_usd).max(0.0);
+        let mut packs = String::new();
+        if tier.usage_pack_usd > 0.0 {
+            // A tenth of a cent of tolerance: credits convert to dollars with rounded rates.
+            add = ((add - 0.001) / tier.usage_pack_usd).ceil().max(0.0) * tier.usage_pack_usd;
+            packs = format!(", in ${:.0} packs", tier.usage_pack_usd);
+        }
         total += add;
         let mut metered = Vec::new();
         if egress_usd > 0.0 {
             metered.push(format!("{:.1} GB egress x ${:.3}", egress_over, tier.overage_egress_per_gb_usd));
         }
         if mau_usd > 0.0 {
-            metered.push(format!("{} MAU x ${:.4} per 1K", mau_over, tier.mau_overage_usd * 1000.0));
+            metered.push(metered_units(mau_over, tier.mau_overage_usd, by_request, "MAU"));
         }
         parts.push(format!(
-            "${:.2} above the ${:.2} usage credit ({} = ${:.2})",
-            add, tier.usage_credit_usd, metered.join(" + "), egress_usd + mau_usd
+            "${:.2} above the ${:.2} usage credit{} ({} = ${:.2})",
+            add, tier.usage_credit_usd, packs, metered.join(" + "), egress_usd + mau_usd
         ));
         if add == 0.0 {
             // Paid from the credit, so nothing here is an overage.
@@ -138,7 +154,7 @@ fn price_tier(tier: &Tier, inp: &StackInput, cat: &str) -> TierCost {
     }
     if !credited && mau_usd > 0.0 {
         total += mau_usd;
-        parts.push(format!("{} extra MAU x ${:.4} per 1K = ${:.2}", mau_over, tier.mau_overage_usd * 1000.0, mau_usd));
+        parts.push(format!("{} = ${:.2}", metered_units(mau_over, tier.mau_overage_usd, by_request, "extra MAU"), mau_usd));
     }
     let emails_over = if cat == "email" { inp.emails_per_month.saturating_sub(tier.included_emails_per_month) } else { 0 };
     if emails_over > 0 && tier.overage_email_per_1k_usd > 0.0 {
@@ -169,30 +185,51 @@ fn unmet_requirements(svc: &Service, inp: &StackInput) -> String {
     unmet.join(" and ")
 }
 
-/// Prices the cheapest tier that meets every requirement. If none does, prices the
-/// top tier for reference and marks the estimate `fits: false`.
-pub fn estimate_service(svc: &Service, inp: &StackInput) -> LayerEstimate {
+/// The cheapest tier that meets every requirement, with what it costs.
+fn best_tier<'a>(svc: &'a Service, inp: &StackInput) -> Option<(&'a Tier, TierCost)> {
     let peak_day = peak_daily_emails(inp.emails_per_month);
     let sized = sold_by_memory(svc);
     let mut best: Option<(&Tier, TierCost)> = None;
     for t in svc.tiers.iter().filter(|t| tier_fits(t, inp, &svc.category, peak_day, sized)) {
-        let cost = price_tier(t, inp, &svc.category);
+        let cost = price_tier(t, inp, &svc.category, svc.bills_requests);
         if best.as_ref().is_none_or(|(_, b)| cost.total < b.total) {
             best = Some((t, cost));
         }
     }
+    best
+}
+
+/// Prices the cheapest tier that meets every requirement. If none does, prices the
+/// top tier for reference and marks the estimate `fits: false`.
+pub fn estimate_service(svc: &Service, inp: &StackInput) -> LayerEstimate {
+    let peak_day = peak_daily_emails(inp.emails_per_month);
+    let by_request = svc.bills_requests;
+    // Request-billed tiers count users at a fixed number of requests each, so scale the users instead.
+    let scaled = by_request.then(|| StackInput { mau: (inp.mau as f64 * inp.requests_per_user as f64 / REQUESTS_PER_USER as f64).round() as u64, ..inp.clone() });
+    let inp = scaled.as_ref().unwrap_or(inp);
+    let best = best_tier(svc, inp);
     let fits = best.is_some();
     let (tier, cost) = best.unwrap_or_else(|| {
         let top = svc.tiers.last().expect("validated non-empty tiers");
-        (top, price_tier(top, inp, &svc.category))
+        (top, price_tier(top, inp, &svc.category, by_request))
     });
     let TierCost { total, parts, egress_over, mau_over } = cost;
     let first = &svc.tiers[0];
+    // Whether the same stack without this usage would be on another plan that is not dearer.
+    let jumped = |without: StackInput| fits && best_tier(svc, &without).is_some_and(|(t, _)| t.id != tier.id && t.base_usd <= tier.base_usd);
+    // Traffic is only the reason when it changes the plan without any users too.
+    let traffic_alone_moves = || {
+        let id = |egress_gb: f64| best_tier(svc, &StackInput { mau: 0, egress_gb, ..inp.clone() }).map(|(t, _)| t.id.clone());
+        id(inp.egress_gb) != id(0.0)
+    };
     let mut cliffs: Vec<TriggeredCliff> = svc.cliffs.iter().filter(|c| match c.trigger.as_str() {
         "commercial_disallowed" => inp.commercial && !first.commercial_allowed,
         "extra_seats" => inp.seats > first.included_seats && tier.id != first.id,
         "egress_overage" => egress_over > 0.0 && tier.overage_egress_per_gb_usd > 0.0,
+        "usage_overage" => egress_over > 0.0 || mau_over > 0,
         "free_user_limit" => first.max_mau > 0 && inp.mau > first.max_mau,
+        "users_tier_jump" => jumped(StackInput { mau: 0, ..inp.clone() }),
+        "traffic_tier_jump" => jumped(StackInput { egress_gb: 0.0, ..inp.clone() }) && traffic_alone_moves(),
         "paid_tier_jump" => fits && tier.id != first.id && tier.base_usd > first.base_usd,
         "soc2_required" => inp.need_soc2 && !first.soc2_included,
         "always_on_floor" => tier.base_usd > 0.0,
@@ -349,7 +386,8 @@ fn services_usd(ds: &Dataset, inp: &StackInput) -> f64 {
 
 /// The curated alternative wins when it meets the requirements and makes the stack cheaper. Otherwise
 /// falls back to the cheapest service in the category that does, so "no swap" really
-/// means nothing tracked is cheaper. Static-only hosts cannot replace a server runtime.
+/// means nothing tracked is cheaper. A database on the same engine comes first, because moving to
+/// another one means rewriting queries. Static-only hosts cannot replace a server runtime.
 /// When a server size is asked for, a database that does not sell one is not a like-for-like swap.
 fn cheaper_service<'a>(ds: &'a Dataset, svc: &Service, inp: &StackInput) -> Option<(&'a Service, f64)> {
     let current_usd = services_usd(ds, inp);
@@ -366,9 +404,10 @@ fn cheaper_service<'a>(ds: &'a Dataset, svc: &Service, inp: &StackInput) -> Opti
         return Some((s, saved));
     }
     let mut best: Option<(&Service, f64)> = None;
+    let same_engine = |s: &Service| s.database_engine == svc.database_engine;
     for s in ds.services.iter().filter(|s| s.category == svc.category && s.id != svc.id && !s.static_only) {
         if let Some(saved) = saving(s) {
-            if best.is_none_or(|b| saved > b.1) {
+            if best.is_none_or(|b| (same_engine(s), saved) > (same_engine(b.0), b.1)) {
                 best = Some((s, saved));
             }
         }

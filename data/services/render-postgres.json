@@ -7,6 +7,7 @@
   "last_verified": "2026-12-24",
   "cheaper_alternative_id": "planetscale",
   "shares_workspace_with_id": "render",
+  "database_engine": "Postgres",
   "field_note": "You pay for a database server by size, plus storage. The free database is only for trying it out: it expires 30 days after you create it. If Render also hosts your app, both share one workspace fee and their traffic to each other is free.",
   "tiers": [
     {

@@ -76,7 +76,7 @@ Bu rehber, TierLedge'i **sıfır ücretli servis, sıfır API, sıfır veritaban
 
 ### Reddit Draft (`r/SaaS` / `r/webdev`)
 
-**Title:** `I audited 22 developer services and 20 startup credit programs—here are the sharpest hidden pricing cliffs (free static simulator)`
+**Title:** `I audited 24 developer services and 20 startup credit programs—here are the sharpest hidden pricing cliffs (free static simulator)`
 
 **Body:**
 > While pricing out early-stage SaaS stacks, I kept seeing two recurring traps: free tiers that quietly jump 10x–24x on one rule, and paid perk sites advertising "$1M+ in credits" where bootstrapped founders actually get rejected after paying the fee.

@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import rawBundle from '../../data/bundle.json';
-import { ALTERNATIVE_PAGE_IDS, DATABASE_ENGINE } from '../../lib/alternatives';
+import { ALTERNATIVE_PAGE_IDS } from '../../lib/alternatives';
 import { buildScenarioInputs, COMPARISONS } from '../../lib/comparisons';
 import { checkedSpan, latestOf, listNames, monthYear, pageTitle, pricingNotes, shortName, usd } from '../../lib/display';
 import { priceLabel } from '../../lib/pricing';
@@ -46,11 +46,11 @@ function verdict(r: (typeof rankings)[number], where: string): string {
     ? `${where}, ${names} ${one ? 'is the cheapest alternative' : 'are the cheapest alternatives'} at ${priceLabel(first.est)}, against ${priceLabel(own)} for ${name}.`
     : `${where}, ${name} is already cheaper at ${priceLabel(own)}. The closest ${one ? 'alternative is' : 'alternatives are'} ${names} at ${priceLabel(first.est)}.`;
 }
-const engine = DATABASE_ENGINE[svc.id];
+const engine = svc.database_engine;
 /** The cheapest option may need a rewrite, so also name the cheapest one on the same engine. */
 function sameEngineNote(): string {
   if (!engine) return '';
-  const [match] = candidates(team).filter((x) => DATABASE_ENGINE[x.svc.id] === engine);
+  const [match] = candidates(team).filter((x) => x.svc.database_engine === engine);
   return match
     ? `The cheapest other ${engine} option for that team is ${shortName(match.svc.name)} at ${priceLabel(match.est)}; the rest use a different database engine, so switching means migrating data and rewriting queries.`
     : `Every alternative here uses a different database engine, so switching means migrating data and rewriting queries.`;
@@ -114,7 +114,7 @@ const jsonLd = [
               <td>
                 <a href={`/services/${s.id}/`}><strong>{shortName(s.name)}</strong></a>
                 {s.static_only && <div class="field-note">Static sites only</div>}
-                {DATABASE_ENGINE[s.id] && <div class="field-note">{DATABASE_ENGINE[s.id]}</div>}
+                {s.database_engine && <div class="field-note">{s.database_engine}</div>}
               </td>
               {rankings.map((r) => {
                 const est = estIn(r, s.id);

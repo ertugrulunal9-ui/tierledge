@@ -1,3 +1,4 @@
+import { REQUESTS_PER_USER } from './pricing';
 import type { StackInput } from './types';
 
 export interface ComparisonDef {
@@ -28,7 +29,7 @@ export const COMPARISONS: ComparisonDef[] = [
     leftId: 'vercel',
     rightId: 'netlify',
     category: 'hosting',
-    angle: 'Contrasts Vercel $20/seat Pro with 1 TB of traffic and 1M requests against Netlify flat $20 Pro (unlimited seats, 150 GB max).',
+    angle: 'Contrasts Vercel $20/seat Pro with 1 TB of traffic and 1M requests against Netlify Pro from $20 flat, with unlimited seats and 3,000 credits (150 GB at most).',
   },
   {
     slug: 'github-pages-vs-cloudflare',
@@ -161,7 +162,7 @@ export const COMPARISONS: ComparisonDef[] = [
     leftId: 'neon',
     rightId: 'planetscale',
     category: 'database',
-    angle: 'Compares Neon, which bills Postgres by the hour and can sleep when idle, against PlanetScale Postgres, a server that is always on at a fixed monthly price.',
+    angle: 'Compares Neon, which bills Postgres by the hour and can sleep when idle, against PlanetScale Postgres, a server that is always on at a fixed monthly price plus egress.',
   },
   {
     slug: 'supabase-vs-render-postgres',
@@ -265,6 +266,7 @@ export function buildScenarioInputs(): NamedScenario[] {
     seats: 1,
     db_gb: 0.4,
     db_memory_gb: 0,
+    requests_per_user: REQUESTS_PER_USER,
     egress_gb: 10,
     emails_per_month: 500,
     ai_requests_per_day: 0,

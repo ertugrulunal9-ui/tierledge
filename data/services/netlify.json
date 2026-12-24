@@ -6,6 +6,7 @@
   "rss_url": "https://www.netlify.com/changelog/feed.xml",
   "last_verified": "2026-12-24",
   "cheaper_alternative_id": "cloudflare",
+  "bills_requests": true,
   "field_note": "Free stops at 300 credits (~15 GB) and pauses every site at 0. Paid plans pause too unless you turn auto recharge on. Pro is $20/mo with unlimited members, and the SOC2 report is only on Enterprise.",
   "tiers": [
     {
@@ -51,7 +52,8 @@
       "mau_overage_usd": 0.0007,
       "db_overage_per_gb_usd": 0,
       "usage_credit_usd": 10.0,
-      "caveat": "1,000 credits/mo (50 GB at most), 1 member. Extra packs cost $5 per 500 credits ($0.20/GB). About 7 credits per 100 users go to requests and functions."
+      "usage_pack_usd": 5,
+      "caveat": "1,000 credits/mo (50 GB at most), 1 member. Extra credits come in packs of 500 for $5 ($0.20/GB). About 7 credits per 100 users go to requests and functions."
     },
     {
       "id": "pro",
@@ -73,7 +75,8 @@
       "mau_overage_usd": 0.000466667,
       "db_overage_per_gb_usd": 0,
       "usage_credit_usd": 20.0,
-      "caveat": "3,000 credits/mo (150 GB at most) and unlimited members. Extra packs cost $10 per 1,500 credits (about $0.133/GB). About 7 credits per 100 users go to requests and functions."
+      "usage_pack_usd": 10,
+      "caveat": "3,000 credits/mo (150 GB at most) and unlimited members. Extra credits come in packs of 1,500 for $10 (about $0.133/GB). About 7 credits per 100 users go to requests and functions."
     },
     {
       "id": "pro-5k",
@@ -95,7 +98,8 @@
       "mau_overage_usd": 0.000466667,
       "db_overage_per_gb_usd": 0,
       "usage_credit_usd": 33.3333,
-      "caveat": "5,000 credits/mo (250 GB at most) and unlimited members. Extra packs cost $10 per 1,500 credits (about $0.133/GB). About 7 credits per 100 users go to requests and functions."
+      "usage_pack_usd": 10,
+      "caveat": "5,000 credits/mo (250 GB at most) and unlimited members. Extra credits come in packs of 1,500 for $10 (about $0.133/GB). About 7 credits per 100 users go to requests and functions."
     },
     {
       "id": "pro-10k",
@@ -117,7 +121,8 @@
       "mau_overage_usd": 0.000466667,
       "db_overage_per_gb_usd": 0,
       "usage_credit_usd": 66.6667,
-      "caveat": "10,000 credits/mo (500 GB at most) and unlimited members. Extra packs cost $10 per 1,500 credits (about $0.133/GB). About 7 credits per 100 users go to requests and functions."
+      "usage_pack_usd": 10,
+      "caveat": "10,000 credits/mo (500 GB at most) and unlimited members. Extra credits come in packs of 1,500 for $10 (about $0.133/GB). About 7 credits per 100 users go to requests and functions."
     },
     {
       "id": "pro-15k",
@@ -139,7 +144,8 @@
       "mau_overage_usd": 0.000466667,
       "db_overage_per_gb_usd": 0,
       "usage_credit_usd": 100.0,
-      "caveat": "15,000 credits/mo (750 GB at most) and unlimited members. Extra packs cost $10 per 1,500 credits (about $0.133/GB). About 7 credits per 100 users go to requests and functions."
+      "usage_pack_usd": 10,
+      "caveat": "15,000 credits/mo (750 GB at most) and unlimited members. Extra credits come in packs of 1,500 for $10 (about $0.133/GB). About 7 credits per 100 users go to requests and functions."
     },
     {
       "id": "pro-20k",
@@ -161,7 +167,8 @@
       "mau_overage_usd": 0.000466667,
       "db_overage_per_gb_usd": 0,
       "usage_credit_usd": 133.3333,
-      "caveat": "20,000 credits/mo (1,000 GB at most) and unlimited members. Extra packs cost $10 per 1,500 credits (about $0.133/GB). About 7 credits per 100 users go to requests and functions."
+      "usage_pack_usd": 10,
+      "caveat": "20,000 credits/mo (1,000 GB at most) and unlimited members. Extra credits come in packs of 1,500 for $10 (about $0.133/GB). About 7 credits per 100 users go to requests and functions."
     }
   ],
   "cliffs": [
@@ -175,9 +182,9 @@
     {
       "id": "netlify-egress",
       "severity": "warning",
-      "trigger": "egress_overage",
-      "headline": "Bandwidth burns 20 credits/GB (~$0.13-$0.20/GB)",
-      "detail": "Netlify doubled bandwidth credit cost in April 2026; Pro's 3,000 credits cover at most 150 GB."
+      "trigger": "usage_overage",
+      "headline": "Traffic, requests and functions use up the same credits",
+      "detail": "A GB of traffic takes 20 credits (about $0.13 to $0.20), 10,000 requests take 2 and a GB-hour of functions takes 10. Past the plan, credits are sold in whole packs. Netlify doubled the traffic rate in April 2026."
     }
   ]
 }

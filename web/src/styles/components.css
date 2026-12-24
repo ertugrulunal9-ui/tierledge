@@ -388,6 +388,7 @@ a.btn { text-decoration: none; }
 .ledger td.cheapest { color: var(--ok); font-weight: 600; }
 
 .ledger td.num .field-note { white-space: normal; }
+.ledger td.num.words { font-family: inherit; }
 
 .calc-controls {
   display: grid;

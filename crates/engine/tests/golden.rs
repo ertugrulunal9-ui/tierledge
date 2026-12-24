@@ -21,6 +21,7 @@ fn base_input() -> StackInput {
         seats: 1,
         db_gb: 0.4,
         db_memory_gb: 0.0,
+        requests_per_user: 100,
         egress_gb: 10.0,
         emails_per_month: 500,
         ai_requests_per_day: 0,
@@ -130,8 +131,11 @@ fn vercel_and_netlify_count_requests_and_functions() {
     // Netlify: 5,000 users take 350 credits, more than the 300 of Free.
     assert_eq!(price("netlify", 4_000, 1.0, 1), ("Free (300 Credits)".into(), 0.0));
     assert_eq!(price("netlify", 5_000, 0.0, 1), ("Personal (1K Credits)".into(), 9.0));
-    // 25,000 users and 200 GB are 5,750 credits: 5,000 in the plan and 750 at $10 per 1,500.
-    assert_eq!(price("netlify", 25_000, 200.0, 3), ("Pro (5K Credits)".into(), 38.0));
+    // 25,000 users and 200 GB are 5,750 credits: 3,000 in the plan and 2,750 over, so two $10 packs.
+    assert_eq!(price("netlify", 25_000, 200.0, 3), ("Pro (3K Credits)".into(), 40.0));
+    // 6,000 credits are exactly two packs over 3,000, and one GB more starts a third. The 5K plan and one pack is then cheaper.
+    assert_eq!(price("netlify", 0, 300.0, 3).1, 40.0);
+    assert_eq!(price("netlify", 0, 301.0, 3), ("Pro (5K Credits)".into(), 43.0));
 }
 
 #[test]
@@ -542,7 +546,8 @@ fn swap_falls_back_to_cheapest_in_category() {
     inp.db_gb = 2.0;
     let out = simulate_stack(&d, &inp, 0.0, 12).unwrap();
     let swap = out.cheaper_alternative.swaps.iter().find(|s| s.category == "database").unwrap();
-    assert_eq!((swap.to_id.as_str(), swap.savings_usd), ("turso", 15.54));
+    // Turso would save $15.54, but it is SQLite. PlanetScale is Postgres like Neon.
+    assert_eq!((swap.to_id.as_str(), swap.savings_usd), ("planetscale", 10.54));
 
     // A static host is cheaper than Workers Paid here but cannot run a server.
     inp.commercial = false;
@@ -567,9 +572,9 @@ fn picks_cheapest_fitting_tier_not_first() {
 
     inp.egress_gb = 200.0;
     let netlify = estimate_service(service(&d, "netlify"), &inp);
-    assert_eq!((netlify.selected_tier.as_str(), netlify.monthly_usd), ("Pro (3K Credits)", 27.13)); // 4,072 credits: 1,072 at $10 per 1,500
+    assert_eq!((netlify.selected_tier.as_str(), netlify.monthly_usd), ("Pro (3K Credits)", 30.0)); // 4,072 credits: 1,072 over, so one $10 pack
     inp.egress_gb = 500.0;
-    assert_eq!(estimate_service(service(&d, "netlify"), &inp).monthly_usd, 63.47); // 10,070 credits
+    assert_eq!(estimate_service(service(&d, "netlify"), &inp).monthly_usd, 70.0); // 10,070 credits: Pro 3K and five $10 packs
     inp.need_soc2 = true;
     assert!(!estimate_service(service(&d, "netlify"), &inp).fits);
 }
@@ -775,4 +780,59 @@ fn swaps_add_up_when_services_share_a_plan() {
         let after = simulate_stack(&d, &inp, 0.0, 12).unwrap().total_monthly_usd;
         assert!((after - before.cheaper_alternative.alt_monthly_usd).abs() < 0.02, "{hosting} + {database}: promised {}, got {after}", before.cheaper_alternative.alt_monthly_usd);
     }
+}
+
+#[test]
+fn requests_per_user_change_only_the_hosts_that_bill_requests() {
+    let d = ds();
+    let price = |id: &str, mau: u64, requests_per_user: u64| {
+        let mut inp = base_input();
+        (inp.commercial, inp.mau, inp.requests_per_user) = (true, mau, requests_per_user);
+        let est = estimate_service(service(&d, id), &inp);
+        assert!(est.fits);
+        (est.selected_tier, est.monthly_usd)
+    };
+    // 40,000 users with 1,000 requests each: 30M above the 10M that $5 includes, at $0.30 plus 7 ms x $0.02 each million.
+    assert_eq!(price("cloudflare", 40_000, 1_000), ("Workers Paid".into(), 18.2));
+    assert_eq!(price("cloudflare", 40_000, 50).1, 0.0); // 2M requests fit the free plan
+    // 25M requests with little traffic are cheapest on-demand: $20 + 25 x $6.928 + 10 GB x $0.15 - $20 credit.
+    // The $100 CDN tier would cost $120 + 25 x $4.928 - $20 = $223.20.
+    assert_eq!(price("vercel", 25_000, 1_000), ("Pro, on-demand CDN".into(), 174.7));
+    assert_eq!(price("railway", 25_000, 1_000), price("railway", 25_000, 100));
+}
+
+#[test]
+fn warnings_name_the_usage_that_caused_them() {
+    let d = ds();
+    let headlines = |id: &str, mau: u64, egress_gb: f64| {
+        let mut inp = base_input();
+        (inp.commercial, inp.mau, inp.egress_gb) = (true, mau, egress_gb);
+        let est = estimate_service(service(&d, id), &inp);
+        est.cliffs.into_iter().map(|c| c.headline).collect::<Vec<_>>()
+    };
+    let has = |list: &[String], text: &str| list.iter().any(|h| h.contains(text));
+
+    let traffic = headlines("vercel", 5_000, 1_500.0);
+    assert!(has(&traffic, "Traffic calls for a bigger plan") && !has(&traffic, "1M CDN requests"));
+    let users = headlines("vercel", 25_000, 200.0);
+    assert!(has(&users, "1M CDN requests") && !has(&users, "Traffic calls"));
+
+    let traffic = headlines("digitalocean", 1_000, 1_700.0);
+    assert!(has(&traffic, "Traffic makes") && !has(&traffic, "Stepped up"));
+    let users = headlines("digitalocean", 60_000, 10.0);
+    assert!(has(&users, "Stepped up") && !has(&users, "Traffic makes"));
+
+    // Requests alone can use up the credits.
+    assert!(has(&headlines("netlify", 100_000, 0.0), "same credits"));
+    assert!(!has(&headlines("netlify", 5_000, 0.0), "same credits"));
+}
+
+#[test]
+fn database_swaps_prefer_the_same_engine() {
+    let d = ds();
+    let mut inp = base_input();
+    (inp.database_id, inp.commercial, inp.mau, inp.egress_gb) = ("planetscale".into(), false, 1_000, 4.0);
+    let out = simulate_stack(&d, &inp, 0.0, 12).unwrap();
+    let swap = out.cheaper_alternative.swaps.iter().find(|s| s.category == "database").unwrap();
+    assert_eq!(service(&d, &swap.to_id).database_engine.as_deref(), Some("Postgres"));
 }

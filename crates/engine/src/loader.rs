@@ -63,6 +63,9 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
         }
     }
     for s in &ds.services {
+        if (s.category == "database") != s.database_engine.is_some() {
+            return Err(format!("service {} needs a database engine exactly when it is a database", s.id));
+        }
         for t in &s.tiers {
             if t.usage_credit_is_cap && t.usage_credit_usd == 0.0 {
                 return Err(format!("tier {} of {} stops at a usage credit it does not have", t.id, s.id));
