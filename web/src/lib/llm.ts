@@ -1,0 +1,62 @@
+import { estimateLlm, llmCost } from './pricing';
+import type { LayerEstimate, LlmModel } from './types';
+
+export interface LlmUsage {
+  requestsPerDay: number;
+  inputTokens: number;
+  outputTokens: number;
+  cachePct: number;
+}
+
+export interface LlmWorkload extends LlmUsage {
+  id: string;
+  label: string;
+}
+
+/** Example workloads. The volumes are our assumptions, not vendor figures. */
+export const WORKLOADS: LlmWorkload[] = [
+  { id: 'chatbot', label: 'Support chatbot', requestsPerDay: 1000, inputTokens: 1500, outputTokens: 300, cachePct: 50 },
+  { id: 'rag', label: 'Document Q&A (RAG)', requestsPerDay: 500, inputTokens: 8000, outputTokens: 500, cachePct: 30 },
+  { id: 'agent', label: 'Coding agent', requestsPerDay: 300, inputTokens: 60000, outputTokens: 2000, cachePct: 80 },
+  { id: 'classify', label: 'Bulk classification', requestsPerDay: 20000, inputTokens: 400, outputTokens: 20, cachePct: 0 },
+];
+
+export function describeUsage(u: LlmUsage): string {
+  const n = (v: number) => v.toLocaleString('en-US');
+  return `${n(u.requestsPerDay)} request${u.requestsPerDay === 1 ? '' : 's'}/day, ${n(u.inputTokens)} token${u.inputTokens === 1 ? '' : 's'} in, ${n(u.outputTokens)} out, ${u.cachePct}% cached`;
+}
+
+export interface RankedModel {
+  model: LlmModel;
+  est: LayerEstimate;
+  /** Monthly cost before rounding to cents; small workloads are ranked and divided by this. */
+  cost: number;
+  /** Rates per 1M tokens at this prompt length, so long-context rates where they apply. */
+  rates: { input: number; cached: number; output: number };
+}
+
+export function rankModels(models: LlmModel[], u: LlmUsage): RankedModel[] {
+  const volume = { ai_requests_per_day: u.requestsPerDay, avg_input_tokens: u.inputTokens, avg_output_tokens: u.outputTokens, cache_hit_pct: u.cachePct };
+  return models
+    .map((model) => {
+      const { cost, inRate, cachedRate, outRate } = llmCost(model, volume);
+      return { model, est: estimateLlm(model, volume), cost, rates: { input: inRate, cached: cachedRate, output: outRate } };
+    })
+    .sort((a, b) => (samePrice(a, b) ? a.model.name.localeCompare(b.model.name) : a.cost - b.cost));
+}
+
+function samePrice(a: RankedModel, b: RankedModel): boolean {
+  return Math.abs(a.cost - b.cost) < 1e-9;
+}
+
+/** All models that share the lowest (or highest) cost. Equal prices are reported together, never as one winner. */
+export function tiedModels(ranked: RankedModel[], end: 'cheapest' | 'dearest'): RankedModel[] {
+  const edge = end === 'cheapest' ? ranked[0] : ranked[ranked.length - 1];
+  return ranked.filter((r) => samePrice(r, edge));
+}
+
+/** 1 for the cheapest model; models at the same price share a rank. */
+export function priceRank(ranked: RankedModel[], id: string): number {
+  const own = ranked.find((r) => r.model.id === id)!;
+  return 1 + ranked.filter((r) => r.cost < own.cost && !samePrice(r, own)).length;
+}

@@ -38,6 +38,48 @@ export const COMPARISONS: ComparisonDef[] = [
     angle: 'Contrasts GitHub Pages non-commercial static limits (1 GB / 100 GB soft) against Cloudflare commercial static hosting.',
   },
   {
+    slug: 'vercel-vs-railway',
+    leftId: 'vercel',
+    rightId: 'railway',
+    category: 'hosting',
+    angle: 'Contrasts Vercel Pro at $20 per deploying seat with Railway Pro at $20 per workspace, where seats are unlimited but usage is metered.',
+  },
+  {
+    slug: 'vercel-vs-hetzner',
+    leftId: 'vercel',
+    rightId: 'hetzner',
+    category: 'hosting',
+    angle: 'Contrasts managed Vercel Pro at $20 per deploying seat with a Hetzner VPS from $7.10/mo that you patch and back up yourself.',
+  },
+  {
+    slug: 'railway-vs-flyio',
+    leftId: 'railway',
+    rightId: 'flyio',
+    category: 'hosting',
+    angle: 'Compares Railway plans with included usage credit and $0.05/GB egress against Fly.io machines from about $7/mo and $0.02/GB egress.',
+  },
+  {
+    slug: 'railway-vs-hetzner',
+    leftId: 'railway',
+    rightId: 'hetzner',
+    category: 'hosting',
+    angle: 'Compares Railway usage billing and $0.05/GB egress against a flat Hetzner VPS with 20 TB of traffic included.',
+  },
+  {
+    slug: 'flyio-vs-hetzner',
+    leftId: 'flyio',
+    rightId: 'hetzner',
+    category: 'hosting',
+    angle: 'Compares always-on Fly.io machines from about $7/mo against a self-managed Hetzner VPS from $7.10/mo with 20 TB of traffic.',
+  },
+  {
+    slug: 'netlify-vs-github-pages',
+    leftId: 'netlify',
+    rightId: 'github-pages',
+    category: 'hosting',
+    angle: 'Compares the Netlify Free 300-credit cap (about 15 GB) against GitHub Pages, which allows 100 GB but no commercial sites.',
+  },
+  {
     slug: 'supabase-vs-neon',
     leftId: 'supabase',
     rightId: 'neon',
@@ -52,11 +94,39 @@ export const COMPARISONS: ComparisonDef[] = [
     angle: 'Compares Postgres managed bundles on Supabase against read-heavy SQLite/libSQL quotas on Turso.',
   },
   {
+    slug: 'neon-vs-turso',
+    leftId: 'neon',
+    rightId: 'turso',
+    category: 'database',
+    angle: 'Compares usage-billed Postgres on Neon (1 GB free) against libSQL on Turso (5 GB free, paid plans from $4.99/mo).',
+  },
+  {
+    slug: 'supabase-vs-mongodb-atlas',
+    leftId: 'supabase',
+    rightId: 'mongodb-atlas',
+    category: 'database',
+    angle: 'Compares Supabase Postgres ($25 Pro, $599 Team for SOC2) against MongoDB Atlas ($8 to $30 Flex, $56.94 dedicated M10).',
+  },
+  {
     slug: 'clerk-vs-better-auth',
     leftId: 'clerk',
     rightId: 'better-auth',
     category: 'auth',
     angle: 'Contrasts Clerk 50K MRU tax ($1,025/mo at 100K) against self-hosted open-source Better Auth ($0 license).',
+  },
+  {
+    slug: 'clerk-vs-supabase-auth',
+    leftId: 'clerk',
+    rightId: 'supabase-auth',
+    category: 'auth',
+    angle: 'Compares Clerk at $0.02 per retained user above 50K against Supabase Auth at $0.00325 per user above 100K on the Pro database plan.',
+  },
+  {
+    slug: 'supabase-auth-vs-better-auth',
+    leftId: 'supabase-auth',
+    rightId: 'better-auth',
+    category: 'auth',
+    angle: 'Compares hosted Supabase Auth, bundled with its database plans, against the self-hosted MIT-licensed Better Auth library.',
   },
   {
     slug: 'resend-vs-aws-ses',
@@ -65,6 +135,20 @@ export const COMPARISONS: ComparisonDef[] = [
     category: 'email',
     angle: 'Contrasts Resend 100 emails/day free cap against Amazon SES post-July-2026 pay-as-you-go Essentials ($0.16/1K).',
   },
+  {
+    slug: 'resend-vs-postmark',
+    leftId: 'resend',
+    rightId: 'postmark',
+    category: 'email',
+    angle: 'Compares Resend (3,000 free emails/mo with a 100/day cap, then $20) against Postmark (100 test emails/mo, then $15).',
+  },
+  {
+    slug: 'postmark-vs-aws-ses',
+    leftId: 'postmark',
+    rightId: 'aws-ses',
+    category: 'email',
+    angle: 'Compares Postmark plans from $15/mo for 10K emails against Amazon SES at $0.16 per 1,000 with no monthly plan.',
+  },
 ];
 
 export interface NamedScenario {
@@ -72,7 +156,7 @@ export interface NamedScenario {
   input: StackInput;
 }
 
-export function buildScenarioInputs(category: string): NamedScenario[] {
+export function buildScenarioInputs(): NamedScenario[] {
   const base: StackInput = {
     hosting_id: 'cloudflare',
     database_id: 'turso',
@@ -91,11 +175,10 @@ export function buildScenarioInputs(category: string): NamedScenario[] {
     commercial: false,
     need_soc2: false,
   };
-  const emailLow = category === 'email' ? 500 : 500;
   return [
     {
       label: 'Hobby / Non-Commercial',
-      input: { ...base, mau: 1000, seats: 1, db_gb: 0.4, egress_gb: 4, emails_per_month: emailLow, commercial: false, need_soc2: false },
+      input: { ...base, mau: 1000, seats: 1, db_gb: 0.4, egress_gb: 4, emails_per_month: 500, commercial: false, need_soc2: false },
     },
     {
       label: 'Commercial Solo Launch',

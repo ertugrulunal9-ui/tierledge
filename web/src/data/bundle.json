@@ -9,6 +9,7 @@
       "last_verified": "2026-12-20",
       "cheaper_alternative_id": null,
       "static_only": false,
+      "bundled_with_id": null,
       "field_note": "New AWS accounts no longer get a permanent free tier as of July 2026; Essentials defaults to $0.16/1K emails ($0.10/1K a la carte). Still the cheapest at volume.",
       "tiers": [
         {
@@ -44,6 +45,7 @@
       "last_verified": "2026-12-20",
       "cheaper_alternative_id": null,
       "static_only": false,
+      "bundled_with_id": null,
       "field_note": "MIT open-source library running directly in your app and Postgres/SQLite DB. $0 auth bill forever; you trade setup time and security updates for zero per-user tax.",
       "tiers": [
         {
@@ -79,6 +81,7 @@
       "last_verified": "2026-12-20",
       "cheaper_alternative_id": "better-auth",
       "static_only": false,
+      "bundled_with_id": null,
       "field_note": "Very generous up to 50K Monthly Retained Users (MRU), then every extra retained user bills $0.02/mo ($0.018 above 100K). At 100K users your auth bill hits $1,025/mo.",
       "tiers": [
         {
@@ -122,6 +125,27 @@
           "mau_overage_usd": 0.02,
           "db_overage_per_gb_usd": 0.0,
           "caveat": "$25/mo + $0.02/MRU above 50,000 MRU ($0.018 above 100K)."
+        },
+        {
+          "id": "pro-above-100k",
+          "name": "Pro (above 100K MRU)",
+          "base_usd": 1025.0,
+          "per_seat_usd": 0.0,
+          "included_seats": 100,
+          "commercial_allowed": true,
+          "soc2_included": true,
+          "max_mau": 10000000,
+          "max_db_gb": 0.0,
+          "included_egress_gb": 0.0,
+          "overage_egress_per_gb_usd": 0.0,
+          "max_emails_per_month": 0,
+          "max_emails_per_day": 0,
+          "included_emails_per_month": 0,
+          "overage_email_per_1k_usd": 0.0,
+          "mau_overage_after": 100000,
+          "mau_overage_usd": 0.018,
+          "db_overage_per_gb_usd": 0.0,
+          "caveat": "Same Pro plan at higher volume: $25 plus 50,000 MRU x $0.02 comes to $1,025, then $0.018 per MRU above 100,000."
         }
       ],
       "cliffs": [
@@ -150,6 +174,7 @@
       "last_verified": "2026-12-20",
       "cheaper_alternative_id": null,
       "static_only": false,
+      "bundled_with_id": null,
       "field_note": "Commercial use is allowed on Free. Static assets on Pages have unlimited free bandwidth; Workers Paid ($5/mo) covers 10M requests/mo.",
       "tiers": [
         {
@@ -214,6 +239,7 @@
       "last_verified": "2026-12-20",
       "cheaper_alternative_id": "hetzner",
       "static_only": false,
+      "bundled_with_id": null,
       "field_note": "Permanent free tier was removed in 2024. Always-on minimal machines plus IPv4 run ~$7-$9/mo before bandwidth.",
       "tiers": [
         {
@@ -278,6 +304,7 @@
       "last_verified": "2026-12-20",
       "cheaper_alternative_id": "cloudflare",
       "static_only": true,
+      "bundled_with_id": null,
       "field_note": "Free static host for docs and open-source repos (1 GB site cap, 100 GB soft bandwidth). Caveat: public repos only on Free, no server functions, and GitHub terms prohibit running an online commercial business.",
       "tiers": [
         {
@@ -321,6 +348,7 @@
       "last_verified": "2026-12-20",
       "cheaper_alternative_id": null,
       "static_only": false,
+      "bundled_with_id": null,
       "field_note": "Prices rose sharply in June 2026, yet CX23 ($7.10 incl. IPv4) with 20 TB egress still beats PaaS bills by 3x-5x if you manage your own VPS.",
       "tiers": [
         {
@@ -385,6 +413,7 @@
       "last_verified": "2026-12-20",
       "cheaper_alternative_id": "neon",
       "static_only": false,
+      "bundled_with_id": null,
       "field_note": "Flex clusters cap at $30/mo, which softens mid-tier surprises, but dedicated M10 starts at $56.94/mo ($0.08/hr) for VPC/SOC2 features.",
       "tiers": [
         {
@@ -470,6 +499,7 @@
       "last_verified": "2026-12-23",
       "cheaper_alternative_id": null,
       "static_only": false,
+      "bundled_with_id": null,
       "field_note": "Usage-based billing ($0.106/CU-hr Launch, $0.35/GB-mo storage) with scale-to-zero makes low-traffic prod cheaper than flat $25 plans.",
       "tiers": [
         {
@@ -555,6 +585,7 @@
       "last_verified": "2026-12-20",
       "cheaper_alternative_id": "cloudflare",
       "static_only": false,
+      "bundled_with_id": null,
       "field_note": "Legacy 100 GB free tier ended Sept 2025. New Free accounts cap at 300 credits (~15 GB max) and pause all sites at 0. Pro is flat $20 with unlimited seats, but bandwidth burns 20 credits/GB (~$0.133/GB).",
       "tiers": [
         {
@@ -647,6 +678,7 @@
       "last_verified": "2026-12-20",
       "cheaper_alternative_id": "aws-ses",
       "static_only": false,
+      "bundled_with_id": null,
       "field_note": "Best transactional deliverability, zero tolerance for cold spam. Developer tier caps at 100 emails/mo total, so real apps start at $15/mo.",
       "tiers": [
         {
@@ -732,6 +764,7 @@
       "last_verified": "2026-12-23",
       "cheaper_alternative_id": "hetzner",
       "static_only": false,
+      "bundled_with_id": null,
       "field_note": "Free and the $5 Hobby plan both include $5 of usage, but Free stops your services when it runs out while Hobby bills the excess. Egress is $0.05/GB, which adds up on media-heavy apps.",
       "tiers": [
         {
@@ -824,6 +857,7 @@
       "last_verified": "2026-12-23",
       "cheaper_alternative_id": "aws-ses",
       "static_only": false,
+      "bundled_with_id": null,
       "field_note": "The hidden trap is the 100 emails/day hard cap on Free. One Product Hunt spike or signup wave hits the daily cap well below 3,000/mo and forces $20 Pro.",
       "tiers": [
         {
@@ -979,6 +1013,7 @@
       "last_verified": "2026-12-20",
       "cheaper_alternative_id": "neon",
       "static_only": false,
+      "bundled_with_id": null,
       "field_note": "Free projects pause after 7 days of inactivity and lack daily backups. Production apps hit the $25 Pro floor fast; SOC2 forces Team at $599/mo.",
       "tiers": [
         {
@@ -1000,7 +1035,7 @@
           "mau_overage_after": 0,
           "mau_overage_usd": 0.0,
           "db_overage_per_gb_usd": 0.0,
-          "caveat": "500 MB DB, 5 GB egress, pauses after 7 days idle, no daily backups."
+          "caveat": "2 active projects, 500 MB DB, 5 GB egress, pauses after 7 days idle, no daily backups."
         },
         {
           "id": "pro",
@@ -1021,7 +1056,7 @@
           "mau_overage_after": 0,
           "mau_overage_usd": 0.0,
           "db_overage_per_gb_usd": 0.125,
-          "caveat": "8 GB DB ($0.125/GB extra), 250 GB egress ($0.09/GB extra), 7-day daily backups."
+          "caveat": "Compute for one Micro project included, extra projects from $10/mo each. 8 GB DB ($0.125/GB extra), 250 GB egress ($0.09/GB extra), 7-day daily backups."
         },
         {
           "id": "team",
@@ -1078,7 +1113,8 @@
       "last_verified": "2026-12-20",
       "cheaper_alternative_id": "better-auth",
       "static_only": false,
-      "field_note": "Included with Supabase DB plans (50K MAU free, 100K on Pro). Only triggers extra MAU charges above 100K at $0.00325/MAU—6x cheaper than Clerk.",
+      "bundled_with_id": "supabase",
+      "field_note": "Included with Supabase DB plans (50K MAU free, 100K on Pro). Extra MAU are billed only above 100K, at $0.00325 each; Clerk charges $0.018 at that volume.",
       "tiers": [
         {
           "id": "free",
@@ -1103,7 +1139,7 @@
         },
         {
           "id": "pro-addon",
-          "name": "Pro Overage Tier",
+          "name": "Included with a paid plan",
           "base_usd": 0.0,
           "per_seat_usd": 0.0,
           "included_seats": 100,
@@ -1120,7 +1156,7 @@
           "mau_overage_after": 100000,
           "mau_overage_usd": 0.00325,
           "db_overage_per_gb_usd": 0.0,
-          "caveat": "Included in Supabase DB Pro up to 100K MAU; $0.00325/MAU thereafter."
+          "caveat": "Needs a paid Supabase plan: Pro ($25/mo), or Team ($599/mo) for SOC2. 100K MAU included, then $0.00325/MAU."
         }
       ],
       "cliffs": [
@@ -1129,7 +1165,7 @@
           "severity": "info",
           "trigger": "mau_overage",
           "headline": "Exceeded 100K MAU ($0.00325/MAU)",
-          "detail": "Note: assumes Supabase DB Pro ($25/mo) is billed in the Database layer."
+          "detail": "Paid Supabase plans include 100,000 monthly active users for Auth. Each extra one is billed."
         }
       ]
     },
@@ -1142,6 +1178,7 @@
       "last_verified": "2026-12-20",
       "cheaper_alternative_id": null,
       "static_only": false,
+      "bundled_with_id": null,
       "field_note": "Very generous free tier (5 GB, 500M row reads). Great fit for read-heavy SQLite/libSQL apps and multi-tenant DB-per-user setups.",
       "tiers": [
         {
@@ -1245,9 +1282,10 @@
       "category": "hosting",
       "official_url": "https://vercel.com/pricing",
       "rss_url": "https://vercel.com/changelog/rss.xml",
-      "last_verified": "2026-12-20",
+      "last_verified": "2026-12-24",
       "cheaper_alternative_id": "cloudflare",
       "static_only": false,
+      "bundled_with_id": null,
       "field_note": "Hobby is free only for non-commercial personal work. The moment you charge users or add a second deploying dev, you jump to $20/seat/mo Pro.",
       "tiers": [
         {
@@ -1269,7 +1307,7 @@
           "mau_overage_after": 0,
           "mau_overage_usd": 0.0,
           "db_overage_per_gb_usd": 0.0,
-          "caveat": "Non-commercial projects only; single seat."
+          "caveat": "Non-commercial projects only; single seat. 100 GB Fast Data Transfer and 10 GB Fast Origin Transfer a month; a team over a limit can be paused."
         },
         {
           "id": "pro",
@@ -1290,7 +1328,28 @@
           "mau_overage_after": 0,
           "mau_overage_usd": 0.0,
           "db_overage_per_gb_usd": 0.0,
-          "caveat": "Includes 1 deploying seat and 1 TB egress ($0.15/GB overage)."
+          "caveat": "Includes 1 deploying seat, 1 TB of transfer and 1M CDN requests. Above 1 TB: $0.15/GB on demand, or $20/mo for the next Flat Rate CDN tier."
+        },
+        {
+          "id": "pro-cdn-50tb",
+          "name": "Pro + $20 CDN tier",
+          "base_usd": 40.0,
+          "per_seat_usd": 20.0,
+          "included_seats": 1,
+          "commercial_allowed": true,
+          "soc2_included": true,
+          "max_mau": 10000000,
+          "max_db_gb": 0.0,
+          "included_egress_gb": 50000.0,
+          "overage_egress_per_gb_usd": 0.0,
+          "max_emails_per_month": 0,
+          "max_emails_per_day": 0,
+          "included_emails_per_month": 0,
+          "overage_email_per_1k_usd": 0.0,
+          "mau_overage_after": 0,
+          "mau_overage_usd": 0.0,
+          "db_overage_per_gb_usd": 0.0,
+          "caveat": "Pro with the next Flat Rate CDN tier: $20/mo more for up to 50 TB and 10M CDN requests. For web apps, not bulk file hosting."
         }
       ],
       "cliffs": [
@@ -1313,7 +1372,7 @@
           "severity": "warning",
           "trigger": "egress_overage",
           "headline": "Bandwidth overage at $0.15/GB",
-          "detail": "Exceeding 1 TB/mo egress bills $0.15 per extra GB."
+          "detail": "Above 1 TB/mo, each extra GB costs $0.15 on demand. Past about 133 GB over, the $20/mo Flat Rate CDN tier (50 TB, 10M requests) is cheaper."
         }
       ]
     }

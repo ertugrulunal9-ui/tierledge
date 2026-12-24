@@ -2,7 +2,10 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import rawBundle from '../../data/bundle.json';
 import { buildScenarioInputs, COMPARISONS, type ComparisonDef } from '../../lib/comparisons';
-import { estimateService, priceLabel } from '../../lib/pricing';
+import { ALTERNATIVE_PAGE_IDS } from '../../lib/alternatives';
+import { bundleNote, latestOf, monthYear, pageTitle, shortName, usd } from '../../lib/display';
+import { estimateLayer, priceLabel } from '../../lib/pricing';
+import { winnerRanges } from '../../lib/ranking';
 import { buildBreadcrumbSchema, buildFaqSchema, buildTechArticleSchema } from '../../lib/seo';
 import type { Dataset, LayerEstimate } from '../../lib/types';
 import { buildStackUrl } from '../../lib/urlState';
@@ -16,10 +19,12 @@ const { cmp } = Astro.props;
 const ds = rawBundle as Dataset;
 const left = ds.services.find((s) => s.id === cmp.leftId)!;
 const right = ds.services.find((s) => s.id === cmp.rightId)!;
+const leftName = shortName(left.name);
+const rightName = shortName(right.name);
 
-const rows = buildScenarioInputs(cmp.category).map((sc) => {
-  const l = estimateService(left, sc.input);
-  const r = estimateService(right, sc.input);
+const rows = buildScenarioInputs().map((sc) => {
+  const l = estimateLayer(ds, left, sc.input);
+  const r = estimateLayer(ds, right, sc.input);
   const diff = Math.round((l.monthly_usd - r.monthly_usd) * 100) / 100;
   return { label: sc.label, l, r, diff };
 });
@@ -32,26 +37,34 @@ const onlyFitAtTeam = team.l.fits === team.r.fits ? undefined : team.l.fits ? { 
 const costSentence = (name: string, est: LayerEstimate) => (est.fits
   ? `${name} costs ${priceLabel(est)} (${est.selected_tier})`
   : `${name} has no tracked plan that fits`);
-const latest = left.last_verified >= right.last_verified ? left.last_verified : right.last_verified;
+const latest = latestOf(left.last_verified, right.last_verified);
+const checked = left.last_verified === right.last_verified
+  ? `Prices last checked on ${latest}.`
+  : `${leftName} prices last checked on ${left.last_verified}, ${rightName} on ${right.last_verified}.`;
+const notes = [left, right].map((s) => bundleNote(ds, s)).filter(Boolean);
+const ranges = winnerRanges(ds, left, right);
+const mauRange = (from: number, to: number) => (from === to ? from.toLocaleString('en-US') : `${from.toLocaleString('en-US')} to ${to.toLocaleString('en-US')}`);
+const costSpan = (a: LayerEstimate, b: LayerEstimate) => (!a.fits && !b.fits ? 'No plan fits' : priceLabel(a) === priceLabel(b) ? priceLabel(a) : `${priceLabel(a)} to ${priceLabel(b)}`);
+const alternatives = [left, right].filter((x) => ALTERNATIVE_PAGE_IDS.includes(x.id));
 
 const answerSummary = onlyFitAtTeam
-  ? `At Growing Team scale (3 seats, 25K MAU, commercial), ${onlyFitAtTeam.svc.name} costs ${priceLabel(onlyFitAtTeam.est)}, while ${onlyFitAtTeam.other.name} has no tracked plan that fits. ${cmp.angle}`
+  ? `At Growing Team scale (3 seats, 25K MAU, commercial), ${shortName(onlyFitAtTeam.svc.name)} costs ${priceLabel(onlyFitAtTeam.est)}, while ${shortName(onlyFitAtTeam.other.name)} has no tracked plan that fits. ${cmp.angle}`
   : cheaperAtTeam
-    ? `At Growing Team scale (3 seats, 25K MAU, commercial), ${cheaperAtTeam.name} is cheaper at $${Math.min(team.l.monthly_usd, team.r.monthly_usd).toFixed(2)}/mo versus $${Math.max(team.l.monthly_usd, team.r.monthly_usd).toFixed(2)}/mo—saving $${Math.abs(team.diff).toFixed(2)}/mo ($${(Math.abs(team.diff) * 12).toFixed(0)}/yr). ${cmp.angle}`
-    : `At Growing Team scale (3 seats, 25K MAU), ${left.name} and ${right.name} tie at $${team.l.monthly_usd.toFixed(2)}/mo, though their cliff triggers differ significantly. ${cmp.angle}`;
+    ? `At Growing Team scale (3 seats, 25K MAU, commercial), ${shortName(cheaperAtTeam.name)} is cheaper at ${usd(Math.min(team.l.monthly_usd, team.r.monthly_usd))}/mo versus ${usd(Math.max(team.l.monthly_usd, team.r.monthly_usd))}/mo, a difference of ${usd(Math.abs(team.diff))}/mo or ${usd(Math.abs(team.diff) * 12)}/yr. ${cmp.angle}`
+    : `At Growing Team scale (3 seats, 25K MAU), ${leftName} and ${rightName} both cost ${usd(team.l.monthly_usd)}/mo. They differ in where the price jumps. ${cmp.angle}`;
 
 const faqs = [
   {
-    q: `Which is cheaper for a commercial solo launch: ${left.name} or ${right.name}?`,
-    a: `${costSentence(left.name, solo.l)} and ${costSentence(right.name, solo.r)} under our Commercial Solo Launch scenario (5K MAU, 1 seat, 30 GB egress, 1.5 GB DB, 2K emails/mo).`,
+    q: `Which is cheaper for a commercial solo launch: ${leftName} or ${rightName}?`,
+    a: `${costSentence(leftName, solo.l)} and ${costSentence(rightName, solo.r)} under our Commercial Solo Launch scenario (5K MAU, 1 seat, 30 GB egress, 1.5 GB DB, 2K emails/mo).`,
   },
   {
     q: `What happens at 100K MAU with SOC2 compliance required?`,
-    a: `${costSentence(left.name, scale.l)} while ${costSentence(right.name, scale.r)}. Check triggered cliffs below for non-linear jumps.`,
+    a: `${costSentence(leftName, scale.l)} while ${costSentence(rightName, scale.r)}. Check triggered cliffs below for non-linear jumps.`,
   },
   {
     q: `Where do these comparison numbers come from?`,
-    a: `All calculations come from TierLedge's Rust-validated JSON records checked on ${latest} against official vendor pricing pages (${left.official_url} and ${right.official_url}).`,
+    a: `From TierLedge's price records, checked against each vendor's own pricing page: ${leftName} on ${left.last_verified} (${left.official_url}) and ${rightName} on ${right.last_verified} (${right.official_url}).`,
   },
 ];
 
@@ -64,34 +77,34 @@ if (cmp.category === 'auth') { leftPartial.auth_id = left.id; rightPartial.auth_
 if (cmp.category === 'email') { leftPartial.email_id = left.id; rightPartial.email_id = right.id; }
 
 const pagePath = `/compare/${cmp.slug}/`;
-const title = `${left.name} vs ${right.name} Pricing Cliffs (Dec 2026) | TierLedge`;
-const desc = `${cmp.angle} Verified ${latest} across 4 usage scenarios.`;
+const title = pageTitle(`${leftName} vs ${rightName} Pricing (${monthYear(latest)})`);
+const desc = cmp.angle;
 const jsonLd = [
   buildTechArticleSchema({ title, description: desc, path: pagePath, dateModified: latest, citationUrl: left.official_url }),
   buildBreadcrumbSchema([
     { name: 'Home', path: '/' },
     { name: 'Compare', path: '/compare/' },
-    { name: `${left.name} vs ${right.name}`, path: pagePath },
+    { name: `${leftName} vs ${rightName}`, path: pagePath },
   ]),
   buildFaqSchema(faqs),
 ];
 ---
 <BaseLayout title={title} description={desc} active="compare" canonicalPath={pagePath} ogType="article" jsonLd={jsonLd}>
   <nav class="breadcrumbs" aria-label="Breadcrumb">
-    <a href="/">Home</a> / <a href="/compare/">Compare</a> / {left.name} vs {right.name}
+    <a href="/">Home</a> / <a href="/compare/">Compare</a> / {leftName} vs {rightName}
   </nav>
-  <h1>{left.name} vs {right.name}: Pricing &amp; Cliff Comparison</h1>
-  <p class="subtitle">Category: <span class="mono">{cmp.category}</span> · Verified <span class="mono">{latest}</span> · Open deterministic math.</p>
+  <h1>{leftName} vs {rightName}: Pricing Comparison</h1>
+  <p class="subtitle">{checked} Every figure uses the same rules as the simulator.</p>
 
   <div class="answer-box">
     <strong>Direct answer:</strong> {answerSummary}
   </div>
 
   <div class="action-row">
-    <a href={buildStackUrl(leftPartial, basePreset)} class="btn btn-primary" style="text-decoration:none;">Simulate {left.name}</a>
-    <a href={buildStackUrl(rightPartial, basePreset)} class="btn" style="text-decoration:none;">Simulate {right.name}</a>
-    <a href={`/services/${left.id}/`} class="btn" style="text-decoration:none;">{left.name} Datasheet</a>
-    <a href={`/services/${right.id}/`} class="btn" style="text-decoration:none;">{right.name} Datasheet</a>
+    <a href={buildStackUrl(leftPartial, basePreset)} class="btn btn-primary">Simulate {leftName}</a>
+    <a href={buildStackUrl(rightPartial, basePreset)} class="btn">Simulate {rightName}</a>
+    <a href={`/services/${left.id}/`} class="btn">{leftName} Datasheet</a>
+    <a href={`/services/${right.id}/`} class="btn">{rightName} Datasheet</a>
   </div>
 
   <div class="panel">
@@ -101,8 +114,8 @@ const jsonLd = [
         <thead>
           <tr>
             <th>Scenario</th>
-            <th>{left.name}</th>
-            <th>{right.name}</th>
+            <th>{leftName}</th>
+            <th>{rightName}</th>
             <th class="num">Difference</th>
           </tr>
         </thead>
@@ -113,8 +126,29 @@ const jsonLd = [
               <td class="mono">{priceLabel(r.l)} {r.l.fits && <div class="field-note">{r.l.selected_tier}</div>}</td>
               <td class="mono">{priceLabel(r.r)} {r.r.fits && <div class="field-note">{r.r.selected_tier}</div>}</td>
               <td class="num mono">
-                {!(r.l.fits && r.r.fits) ? 'Not comparable' : r.diff === 0 ? 'Tie' : r.diff > 0 ? `${right.id} saves $${r.diff.toFixed(2)}` : `${left.id} saves $${Math.abs(r.diff).toFixed(2)}`}
+                {!(r.l.fits && r.r.fits) ? 'Not comparable' : r.diff === 0 ? 'Tie' : r.diff > 0 ? `${rightName} saves ${usd(r.diff)}` : `${leftName} saves ${usd(-r.diff)}`}
               </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    {notes.map((n) => <p class="field-note" style="margin:10px 0 0;">{n}</p>)}
+  </div>
+
+  <div class="panel">
+    <h2>Which is cheaper as you grow</h2>
+    <p class="field-note panel-note">A commercial product with 3 seats, its storage, traffic and email scaled in step with monthly active users.</p>
+    <div class="table-scroll">
+      <table class="ledger">
+        <thead><tr><th>Monthly active users</th><th>Cheaper</th><th class="num">{leftName}</th><th class="num">{rightName}</th></tr></thead>
+        <tbody>
+          {ranges.map((r) => (
+            <tr>
+              <td class="mono">{mauRange(r.fromMau, r.toMau)}</td>
+              <td><strong>{r.winner === 'same price' ? 'Same price' : r.winner === 'neither fits' ? 'Neither fits' : shortName(r.winner.name)}</strong></td>
+              <td class="num">{costSpan(r.from.left, r.to.left)}</td>
+              <td class="num">{costSpan(r.from.right, r.to.right)}</td>
             </tr>
           ))}
         </tbody>
@@ -124,7 +158,7 @@ const jsonLd = [
 
   <div class="compare-grid">
     <div class="panel" style="margin:0;">
-      <h2>{left.name} Cliffs ({left.cliffs.length})</h2>
+      <h2>{leftName} Cliffs ({left.cliffs.length})</h2>
       <p class="field-note" style="margin:0 0 8px;">{left.field_note}</p>
       {left.cliffs.length === 0 ? (
         <div class="field-note">No sharp cliffs flagged.</div>
@@ -137,7 +171,7 @@ const jsonLd = [
       )}
     </div>
     <div class="panel" style="margin:0;">
-      <h2>{right.name} Cliffs ({right.cliffs.length})</h2>
+      <h2>{rightName} Cliffs ({right.cliffs.length})</h2>
       <p class="field-note" style="margin:0 0 8px;">{right.field_note}</p>
       {right.cliffs.length === 0 ? (
         <div class="field-note">No sharp cliffs flagged.</div>
@@ -162,4 +196,15 @@ const jsonLd = [
       ))}
     </div>
   </div>
+
+  {alternatives.length > 0 && (
+    <div class="panel">
+      <h2>More options</h2>
+      <div class="link-grid">
+        {alternatives.map((x) => (
+          <a class="link-card" href={`/alternatives/${x.id}/`}><strong>{shortName(x.name)} alternatives</strong><div class="field-note">Every tracked option priced on the same workloads.</div></a>
+        ))}
+      </div>
+    </div>
+  )}
 </BaseLayout>

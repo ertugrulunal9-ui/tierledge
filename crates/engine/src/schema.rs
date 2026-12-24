@@ -47,6 +47,9 @@ pub struct Service {
     /// Serves static files only, so it is never suggested in place of a server runtime.
     #[serde(default)]
     pub static_only: bool,
+    /// Sold only inside this other service's plans, so it needs one of them.
+    #[serde(default)]
+    pub bundled_with_id: Option<String>,
     pub field_note: String,
     pub tiers: Vec<Tier>,
     pub cliffs: Vec<CliffDef>,

@@ -2,7 +2,7 @@ use std::path::Path;
 
 use tierledge_engine::credits::evaluate_credits;
 use tierledge_engine::loader::load_dataset;
-use tierledge_engine::pricing::{apply_scheduled_prices, estimate_llm, estimate_service, peak_daily_emails, simulate_stack};
+use tierledge_engine::pricing::{apply_scheduled_prices, estimate_layer, estimate_llm, estimate_service, peak_daily_emails, simulate_stack};
 use tierledge_engine::schema::{CreditProfile, StackInput};
 
 fn ds() -> tierledge_engine::schema::Dataset {
@@ -57,6 +57,17 @@ fn vercel_commercial_and_seats_cliff() {
 }
 
 #[test]
+fn vercel_flat_rate_cdn_caps_the_bandwidth_bill() {
+    let d = ds();
+    let mut inp = base_input();
+    inp.egress_gb = 1_100.0;
+    assert_eq!(estimate_service(service(&d, "vercel"), &inp).monthly_usd, 35.0); // 100 GB x $0.15
+    inp.egress_gb = 5_000.0;
+    let est = estimate_service(service(&d, "vercel"), &inp);
+    assert_eq!((est.selected_tier.as_str(), est.monthly_usd), ("Pro + $20 CDN tier", 40.0));
+}
+
+#[test]
 fn supabase_soc2_cliff_hits_599() {
     let d = ds();
     let svc = d.services.iter().find(|s| s.id == "supabase").unwrap();
@@ -80,6 +91,49 @@ fn clerk_100k_mru_cliff_equals_1025() {
     let est = estimate_service(svc, &inp);
     assert_eq!(est.monthly_usd, 1025.0);
     assert!(est.cliffs.iter().any(|c| c.severity == "critical"));
+}
+
+#[test]
+fn clerk_rate_drops_above_100k_mru() {
+    let d = ds();
+    let mut inp = base_input();
+    inp.mau = 150_000;
+    // $25 + 50,000 x $0.02 + 50,000 x $0.018
+    assert_eq!(estimate_service(service(&d, "clerk"), &inp).monthly_usd, 1925.0);
+}
+
+#[test]
+fn supabase_auth_brings_the_supabase_plan_it_needs() {
+    let d = ds();
+    let auth = service(&d, "supabase-auth");
+    let mut inp = base_input();
+    inp.auth_id = "supabase-auth".into();
+    assert_eq!(estimate_layer(&d, auth, &inp).monthly_usd, 0.0);
+    inp.mau = 60_000;
+    assert_eq!(estimate_layer(&d, auth, &inp).monthly_usd, 25.0);
+    inp.mau = 150_000;
+    inp.need_soc2 = true;
+    let est = estimate_layer(&d, auth, &inp);
+    assert_eq!(est.monthly_usd, 761.5); // Team $599 + 50,000 x $0.00325
+    assert_eq!(est.selected_tier, "Supabase Team plan");
+
+    // With Supabase as the database, the database layer already pays for the plan.
+    inp.database_id = "supabase".into();
+    assert_eq!(estimate_layer(&d, auth, &inp).monthly_usd, 162.5);
+}
+
+#[test]
+fn leaving_supabase_db_is_no_saving_while_its_auth_needs_the_plan() {
+    let d = ds();
+    let mut inp = base_input();
+    inp.database_id = "supabase".into();
+    inp.auth_id = "supabase-auth".into();
+    inp.need_soc2 = true;
+    let swaps = simulate_stack(&d, &inp, 0.0, 12).unwrap().cheaper_alternative.swaps;
+    assert!(swaps.iter().all(|s| s.from_id != "supabase"));
+    inp.auth_id = "better-auth".into();
+    let swaps = simulate_stack(&d, &inp, 0.0, 12).unwrap().cheaper_alternative.swaps;
+    assert!(swaps.iter().any(|s| s.from_id == "supabase"));
 }
 
 #[test]

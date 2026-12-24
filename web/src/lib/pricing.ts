@@ -36,7 +36,7 @@ function tierFits(t: Tier, inp: StackInput, cat: string, peakDay: number): boole
 
 /** Price for display; a reference price for a plan that does not qualify is never shown as a quote. */
 export function priceLabel(est: LayerEstimate): string {
-  return est.fits ? `$${est.monthly_usd.toFixed(2)}/mo` : 'No plan fits';
+  return est.fits ? `$${est.monthly_usd.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}/mo` : 'No plan fits';
 }
 
 interface TierCost {
@@ -152,6 +152,36 @@ export function estimateService(svc: Service, inp: StackInput): LayerEstimate {
   };
 }
 
+/**
+ * Prices a service inside a stack. A service sold only as part of another vendor's plans (Supabase
+ * Auth) also needs one of those plans; it is added here unless the database layer already pays for it.
+ */
+export function estimateLayer(ds: Pick<Dataset, 'services'>, svc: Service, inp: StackInput): LayerEstimate {
+  const est = estimateService(svc, inp);
+  const host = svc.bundled_with_id !== inp.database_id ? ds.services.find((s) => s.id === svc.bundled_with_id) : undefined;
+  if (!host) return est;
+  // The host's own user quota and SOC2 rules pick the plan. The app's data stays elsewhere.
+  const plan = estimateService(host, { ...inp, db_gb: 0, egress_gb: 0 });
+  if (plan.monthly_usd === 0) return est;
+  const hostName = host.name.split(' (')[0];
+  const planName = `${hostName} ${plan.selected_tier} plan`;
+  const total = round2(est.monthly_usd + plan.monthly_usd);
+  return {
+    ...est,
+    fits: est.fits && plan.fits,
+    selected_tier: planName,
+    monthly_usd: total,
+    formula: `${planName} $${plan.monthly_usd.toFixed(2)} + ${est.formula.split(' => ')[0]} => $${total.toFixed(2)}/mo`,
+    cliffs: [{
+      service_id: svc.id,
+      severity: 'warning',
+      headline: `${svc.name} needs the ${planName} ($${plan.monthly_usd.toFixed(2)}/mo)`,
+      detail: `${svc.name} is only sold as part of ${hostName}. If ${hostName} is also your database, you pay for the plan once.`,
+      official_url: svc.official_url,
+    }, ...est.cliffs],
+  };
+}
+
 /** Last day (YYYY-MM-DD) the current price applies when a new one starts on `effectiveDate`. */
 export function lastDayBefore(effectiveDate: string): string {
   return new Date(Date.parse(effectiveDate) - 86_400_000).toISOString().slice(0, 10);
@@ -169,7 +199,10 @@ export function applyScheduledPrices(ds: Dataset, today: string): Dataset {
   };
 }
 
-export function estimateLlm(model: LlmModel, inp: StackInput): LayerEstimate {
+type LlmVolume = Pick<StackInput, 'ai_requests_per_day' | 'avg_input_tokens' | 'avg_output_tokens' | 'cache_hit_pct'>;
+
+/** The rates that apply at this volume and the monthly cost before rounding to cents. */
+export function llmCost(model: LlmModel, inp: LlmVolume) {
   const monthlyReqs = inp.ai_requests_per_day * 30;
   const isLong = model.long_context_threshold_tokens !== null && inp.avg_input_tokens > model.long_context_threshold_tokens;
   const inRate = isLong ? (model.long_context_input_per_1m_usd ?? model.input_per_1m_usd) : model.input_per_1m_usd;
@@ -179,6 +212,11 @@ export function estimateLlm(model: LlmModel, inp: StackInput): LayerEstimate {
   const inM = (monthlyReqs * inp.avg_input_tokens) / 1_000_000;
   const outM = (monthlyReqs * inp.avg_output_tokens) / 1_000_000;
   const cost = inM * (1 - cacheFrac) * inRate + inM * cacheFrac * cachedRate + outM * outRate;
+  return { isLong, inRate, outRate, cachedRate, cacheFrac, inM, outM, cost };
+}
+
+export function estimateLlm(model: LlmModel, inp: LlmVolume): LayerEstimate {
+  const { isLong, inRate, outRate, cachedRate, cacheFrac, inM, outM, cost } = llmCost(model, inp);
   const rounded = round2(cost);
   const cliffs: TriggeredCliff[] = isLong
     ? [{
@@ -209,11 +247,17 @@ export function estimateLlm(model: LlmModel, inp: StackInput): LayerEstimate {
  * The curated alternative wins when it meets the requirements and costs less. Otherwise
  * falls back to the cheapest service in the category that does, so "no swap" really
  * means nothing tracked is cheaper. Static-only hosts cannot replace a server runtime.
+ * Leaving a database whose plan also carries the auth layer brings that plan's price back.
  */
 function cheaperService(ds: Dataset, svc: Service, currentUsd: number, inp: StackInput): { id: string; monthlyUsd: number } | undefined {
+  const carriedAuth = ds.services.find((a) => a.id === inp.auth_id && a.bundled_with_id === svc.id);
   const quote = (s: Service) => {
-    const est = estimateService(s, inp);
-    return est.fits && est.monthly_usd + 0.01 < currentUsd ? { id: s.id, monthlyUsd: est.monthly_usd } : undefined;
+    const est = estimateLayer(ds, s, inp);
+    const authExtra = carriedAuth
+      ? estimateLayer(ds, carriedAuth, { ...inp, database_id: s.id }).monthly_usd - estimateLayer(ds, carriedAuth, inp).monthly_usd
+      : 0;
+    const monthlyUsd = round2(est.monthly_usd + authExtra);
+    return est.fits && monthlyUsd + 0.01 < currentUsd ? { id: s.id, monthlyUsd } : undefined;
   };
   const curatedSvc = ds.services.find((s) => s.id === svc.cheaper_alternative_id);
   const curated = curatedSvc && quote(curatedSvc);
@@ -233,7 +277,7 @@ export function simulateStack(ds: Dataset, inp: StackInput, creditOffsetUsd = 10
   for (const id of [inp.hosting_id, inp.database_id, inp.auth_id, inp.email_id]) {
     const svc = findSvc(id);
     if (!svc) throw new Error(`unknown service: ${id}`);
-    layers.push(estimateService(svc, inp));
+    layers.push(estimateLayer(ds, svc, inp));
   }
   if (inp.llm_model_id !== 'none' && inp.ai_requests_per_day > 0) {
     const m = ds.models.find((x) => x.id === inp.llm_model_id);
@@ -256,7 +300,7 @@ export function simulateStack(ds: Dataset, inp: StackInput, creditOffsetUsd = 10
     let sTotal = 0;
     for (const id of [inp.hosting_id, inp.database_id, inp.auth_id, inp.email_id]) {
       const s = findSvc(id);
-      if (s) sTotal += estimateService(s, scaled).monthly_usd;
+      if (s) sTotal += estimateLayer(ds, s, scaled).monthly_usd;
     }
     if (inp.llm_model_id !== 'none' && scaled.ai_requests_per_day > 0) {
       const m = ds.models.find((x) => x.id === inp.llm_model_id);

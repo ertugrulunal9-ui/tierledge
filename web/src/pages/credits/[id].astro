@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import rawBundle from '../../data/bundle.json';
+import { pageTitle } from '../../lib/display';
 import { buildBreadcrumbSchema, buildFaqSchema, buildTechArticleSchema } from '../../lib/seo';
 import { reportIssueUrl } from '../../lib/siteConfig';
 import type { CreditProgram, Dataset } from '../../lib/types';
@@ -51,7 +52,8 @@ const faqs = [
 ];
 
 const pagePath = `/credits/${credit.id}/`;
-const title = `${credit.name} Eligibility & Realistic Value (Dec 2026) | TierLedge`;
+const fullTitle = `${credit.name}: Who Qualifies & Real Value`;
+const title = pageTitle(fullTitle.length <= 60 ? fullTitle : `${credit.name}: Who Qualifies`);
 const desc = `Check ${credit.name} status (${credit.status}), real solo value ($${credit.realistic_solo_value_usd.toLocaleString('en-US')}), exclusions, and rejection reasons verified ${credit.last_verified}.`;
 const jsonLd = [
   buildTechArticleSchema({ title, description: desc, path: pagePath, dateModified: credit.last_verified, citationUrl: credit.official_url }),
@@ -95,9 +97,9 @@ const issueUrl = reportIssueUrl(`Outdated credit rule: ${credit.id}`, `Source: $
   </div>
 
   <div class="action-row">
-    <a href={credit.official_url} target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="text-decoration:none;">Official Application Page</a>
-    <a href="/credits/" class="btn" style="text-decoration:none;">Filter All {ds.credits.length} Programs</a>
-    <a href={issueUrl} target="_blank" rel="noopener noreferrer" class="btn" style="text-decoration:none;">Report Outdated Rule</a>
+    <a href={credit.official_url} target="_blank" rel="noopener noreferrer" class="btn btn-primary">Official Application Page</a>
+    <a href="/credits/" class="btn">Filter All {ds.credits.length} Programs</a>
+    <a href={issueUrl} target="_blank" rel="noopener noreferrer" class="btn">Report Outdated Rule</a>
   </div>
 
   <div class="panel">

@@ -1,0 +1,170 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import rawBundle from '../../data/bundle.json';
+import { ALTERNATIVE_PAGE_IDS, DATABASE_ENGINE } from '../../lib/alternatives';
+import { buildScenarioInputs, COMPARISONS } from '../../lib/comparisons';
+import { bundleNote, checkedSpan, latestOf, listNames, monthYear, pageTitle, shortName, usd } from '../../lib/display';
+import { priceLabel } from '../../lib/pricing';
+import { rankCategory } from '../../lib/ranking';
+import { buildBreadcrumbSchema, buildFaqSchema } from '../../lib/seo';
+import type { Dataset, Service } from '../../lib/types';
+import { buildStackUrl } from '../../lib/urlState';
+
+export async function getStaticPaths() {
+  const ds = rawBundle as Dataset;
+  return ALTERNATIVE_PAGE_IDS.map((id) => ({ params: { id }, props: { svc: ds.services.find((s) => s.id === id)! } }));
+}
+
+interface Props { svc: Service; }
+const { svc } = Astro.props;
+const ds = rawBundle as Dataset;
+const name = shortName(svc.name);
+const scenarios = buildScenarioInputs();
+const rankings = scenarios.map((sc) => ({ label: sc.label, ranked: rankCategory(ds, svc.category, sc.input) }));
+const solo = rankings[1];
+const team = rankings[2];
+const scale = rankings[3];
+const estIn = (r: (typeof rankings)[number], id: string) => r.ranked.find((x) => x.svc.id === id)!.est;
+const others = team.ranked.filter((r) => r.svc.id !== svc.id).map((r) => r.svc);
+const latest = latestOf(...team.ranked.map((r) => r.svc.last_verified));
+
+// Static-only hosts cannot run a server, so they never lead the answer for a host that can.
+const candidates = (r: (typeof rankings)[number]) => r.ranked.filter((x) => x.svc.id !== svc.id && x.est.fits && (!x.svc.static_only || svc.static_only));
+
+function verdict(r: (typeof rankings)[number], where: string): string {
+  const own = estIn(r, svc.id);
+  const [first, ...rest] = candidates(r);
+  if (!first) return `${where}, no tracked alternative has a plan that fits.`;
+  const tied = [first, ...rest.filter((x) => x.est.monthly_usd === first.est.monthly_usd)];
+  const names = listNames(tied.map((x) => shortName(x.svc.name)));
+  const one = tied.length === 1;
+  const costs = one ? 'costs' : 'each cost';
+  if (!own.fits) return `${where}, ${name} has no tracked plan that fits; ${names} ${costs} ${priceLabel(first.est)}.`;
+  const gap = own.monthly_usd - first.est.monthly_usd;
+  if (Math.abs(gap) < 0.005) return `${where}, ${name} costs ${priceLabel(own)}, and ${names} ${costs} the same.`;
+  return gap > 0
+    ? `${where}, ${names} ${one ? 'is the cheapest alternative' : 'are the cheapest alternatives'} at ${priceLabel(first.est)}, against ${priceLabel(own)} for ${name}.`
+    : `${where}, ${name} is already cheaper at ${priceLabel(own)}. The closest ${one ? 'alternative is' : 'alternatives are'} ${names} at ${priceLabel(first.est)}.`;
+}
+const engine = DATABASE_ENGINE[svc.id];
+/** The cheapest option may need a rewrite, so also name the cheapest one on the same engine. */
+function sameEngineNote(): string {
+  if (!engine) return '';
+  const [match] = candidates(team).filter((x) => DATABASE_ENGINE[x.svc.id] === engine);
+  return match
+    ? `The cheapest other ${engine} option for that team is ${shortName(match.svc.name)} at ${priceLabel(match.est)}; the rest use a different database engine, so switching means migrating data and rewriting queries.`
+    : `Every alternative here uses a different database engine, so switching means migrating data and rewriting queries.`;
+}
+const isCheapest = (r: (typeof rankings)[number]) => {
+  const own = estIn(r, svc.id);
+  return own.fits && r.ranked.every((x) => !x.est.fits || own.monthly_usd <= x.est.monthly_usd + 0.005);
+};
+const answer = [
+  verdict(solo, 'For a commercial solo launch (5K monthly users)'),
+  verdict(team, 'For a 3-person team with 25K monthly users'),
+  // Nothing beats it so far, so say where that changes.
+  isCheapest(solo) && isCheapest(team) ? verdict(scale, 'At 100K monthly users with SOC2') : '',
+  sameEngineNote(),
+].filter(Boolean).join(' ');
+
+const stays = rankings.filter(isCheapest);
+const comparisonFor = (id: string) => COMPARISONS.find((c) => (c.leftId === svc.id && c.rightId === id) || (c.leftId === id && c.rightId === svc.id));
+
+const FIELD = { hosting: 'hosting_id', database: 'database_id', auth: 'auth_id', email: 'email_id' } as const;
+const simUrl = (id: string) => buildStackUrl({ [FIELD[svc.category as keyof typeof FIELD]]: id }, ds.presets[0]);
+
+const faqs = [
+  { q: `What is the cheapest alternative to ${name}?`, a: answer },
+  {
+    q: `What raises the bill on ${name}?`,
+    a: svc.cliffs.map((c) => `${c.headline}: ${c.detail}`).join(' '),
+  },
+  {
+    q: `When is ${name} still the cheapest option?`,
+    a: stays.length > 0
+      ? `${name} is the cheapest or tied for cheapest in ${stays.length} of our ${rankings.length} scenarios: ${stays.map((r) => r.label).join('; ')}.`
+      : `In none of our ${rankings.length} scenarios on price alone. You may still prefer it for features or migration effort, which we do not price.`,
+  },
+];
+const path = `/alternatives/${svc.id}/`;
+const title = pageTitle(`${name} Alternatives by Price (${monthYear(latest)})`);
+const desc = `${others.length} ${name} alternatives priced on the same four workloads: ${others.slice(0, 3).map((s) => shortName(s.name)).join(', ')}${others.length > 3 ? ' and more' : ''}. See what each costs and its main catch.`;
+const jsonLd = [
+  buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Compare', path: '/compare/' }, { name: `${name} alternatives`, path }]),
+  buildFaqSchema(faqs),
+];
+---
+<BaseLayout title={title} description={desc} active="compare" canonicalPath={path} ogType="article" jsonLd={jsonLd}>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/compare/">Compare</a> / {name} alternatives</nav>
+  <h1>{name} alternatives, priced on the same workload</h1>
+  <p class="subtitle">{others.length} options in the same category. Every price was last checked {checkedSpan(team.ranked.map((r) => r.svc.last_verified))}.</p>
+
+  <div class="answer-box">{answer}</div>
+
+  <div class="panel">
+    <h2>Monthly cost in four scenarios</h2>
+    <div class="table-scroll">
+      <table class="ledger">
+        <thead>
+          <tr><th>Service</th>{scenarios.map((sc) => <th class="num">{sc.label}</th>)}</tr>
+        </thead>
+        <tbody>
+          {[svc, ...others].map((s) => (
+            <tr class:list={[{ 'is-subject': s.id === svc.id }]}>
+              <td>
+                <a href={`/services/${s.id}/`}><strong>{shortName(s.name)}</strong></a>
+                {s.static_only && <div class="field-note">Static sites only</div>}
+                {DATABASE_ENGINE[s.id] && <div class="field-note">{DATABASE_ENGINE[s.id]}</div>}
+              </td>
+              {rankings.map((r) => {
+                const est = estIn(r, s.id);
+                const low = r.ranked[0].est;
+                return (
+                  <td class:list={['num', { cheapest: est.fits && low.fits && est.monthly_usd === low.monthly_usd }]}>
+                    {est.fits ? usd(est.monthly_usd) : 'No plan fits'}
+                    {est.fits && <div class="field-note">{est.selected_tier}</div>}
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="field-note" style="margin:10px 0 0;">Green marks the lowest price in each scenario. Some usage limits are our estimates; see <a href="/methodology/">how we calculate</a>.</p>
+    {others.map((s) => bundleNote(ds, s)).filter(Boolean).map((n) => <p class="field-note" style="margin:6px 0 0;">{n}</p>)}
+  </div>
+
+  <div class="panel">
+    <h2>What raises the bill on {name}</h2>
+    <div class="cliff-list">
+      {svc.cliffs.map((c) => (<div class={`cliff-card ${c.severity}`}><strong>{c.headline}</strong><div class="field-note">{c.detail}</div></div>))}
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>What to know about each alternative</h2>
+    <div class="faq-list">
+      {others.map((s) => {
+        const cmp = comparisonFor(s.id);
+        return (
+          <div class="faq-item">
+            <h3>{shortName(s.name)}</h3>
+            <p>{s.field_note}</p>
+            <p style="margin-top:4px;">
+              <a href={simUrl(s.id)}>Price it in your stack</a>
+              {cmp && <> · <a href={`/compare/${cmp.slug}/`}>{name} vs {shortName(s.name)}</a></>}
+            </p>
+          </div>
+        );
+      })}
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Questions about switching from {name}</h2>
+    <div class="faq-list">
+      {faqs.map((f) => (<div class="faq-item"><h3>{f.q}</h3><p>{f.a}</p></div>))}
+    </div>
+  </div>
+</BaseLayout>

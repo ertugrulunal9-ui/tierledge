@@ -1,10 +1,12 @@
 import rawBundle from '../data/bundle.json';
 import { evaluateCredits } from '../lib/credits';
-import { applyScheduledPrices, simulateStack } from '../lib/pricing';
+import { modelSlug, peakRateNote, shortName } from '../lib/display';
+import { applyScheduledPrices, estimateLlm, priceLabel, simulateStack } from '../lib/pricing';
+import { rankCategory } from '../lib/ranking';
 import { formatProfileSummary, loadCreditProfile } from '../lib/profileStore';
 import { reportIssueUrl } from '../lib/siteConfig';
-import type { Dataset, StackInput } from '../lib/types';
-import { parseField, readStackFromUrl, writeStackToUrl, type NumericField } from '../lib/urlState';
+import type { Dataset, StackInput, SwapPair } from '../lib/types';
+import { buildStackUrl, parseField, readStackFromUrl, writeStackToUrl, type NumericField } from '../lib/urlState';
 import { renderExpirySvg, renderScalingSvg } from './chart';
 
 const ds = applyScheduledPrices(rawBundle as Dataset, new Date().toISOString().slice(0, 10));
@@ -13,6 +15,8 @@ const state: StackInput = readStackFromUrl({ ...defaultPreset }, ds);
 const openMath = new Set<string>();
 let creditOffsetUsd = 1000;
 let creditExpiryMonths = 24;
+let announceTimer: number | undefined;
+let drawn = false;
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const fmt = (n: number) => `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -45,6 +49,48 @@ function syncControls(): void {
   el('val-cache').textContent = `${state.cache_hit_pct}%`;
 }
 
+const RANK_GROUPS = [
+  { category: 'hosting', title: 'Hosting', key: 'hosting_id' },
+  { category: 'database', title: 'Database', key: 'database_id' },
+  { category: 'auth', title: 'Authentication', key: 'auth_id' },
+  { category: 'email', title: 'Email', key: 'email_id' },
+] as const;
+
+/** Every tracked option at the current usage, so users can see the whole field and not just one swap. */
+function renderRanking(): void {
+  const row = (key: string, id: string, name: string, plan: string, price: string, picked: boolean, fits: boolean) => `<button type="button" class="rank-row${fits ? '' : ' unfit'}" data-rank-key="${key}" data-rank-id="${esc(id)}" aria-pressed="${picked}">
+    <span><span class="rank-name">${esc(name)}</span> <span class="field-note">${esc(plan)}</span></span>
+    <span class="rank-price">${esc(price)}</span>
+    <span class="rank-pick">${picked ? 'In stack' : 'Use this'}</span>
+  </button>`;
+  const groups = RANK_GROUPS.map((g) => {
+    const rows = rankCategory(ds, g.category, state)
+      .map(({ svc, est }) => row(g.key, svc.id, shortName(svc.name), est.fits ? `${est.selected_tier}${svc.static_only ? ', static sites only' : ''}` : '', priceLabel(est), state[g.key] === svc.id, est.fits))
+      .join('');
+    return `<div class="rank-group"><h3>${g.title}</h3>${rows}</div>`;
+  });
+  if (state.llm_model_id !== 'none' && state.ai_requests_per_day > 0) {
+    const rows = ds.models
+      .map((m) => ({ m, est: estimateLlm(m, state) }))
+      .sort((a, b) => a.est.monthly_usd - b.est.monthly_usd)
+      .map(({ m, est }) => row('llm_model_id', m.id, m.name, m.provider, priceLabel(est), state.llm_model_id === m.id, true))
+      .join('');
+    groups.push(`<div class="rank-group"><h3>LLM API (price only, not answer quality)</h3>${rows}<p class="field-note">${esc(peakRateNote(ds.models))}</p></div>`);
+  }
+  const box = el('ranking');
+  const focused = document.activeElement instanceof HTMLElement ? document.activeElement.dataset.rankId : undefined;
+  box.innerHTML = groups.join('');
+  box.querySelectorAll<HTMLButtonElement>('[data-rank-id]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state[btn.dataset.rankKey as (typeof RANK_GROUPS)[number]['key'] | 'llm_model_id'] = btn.dataset.rankId ?? '';
+      syncControls();
+      render();
+    });
+  });
+  // Redrawing replaced the button that was just pressed; keep keyboard users where they were.
+  if (focused) box.querySelector<HTMLButtonElement>(`[data-rank-id="${CSS.escape(focused)}"]`)?.focus({ preventScroll: true });
+}
+
 function render(): void {
   writeStackToUrl(state);
   const res = simulateStack(ds, state, creditOffsetUsd, creditExpiryMonths);
@@ -56,6 +102,22 @@ function render(): void {
   el('kpi-savings').className = res.cheaper_alternative.monthly_savings_usd > 0 ? 'kpi-value ok' : 'kpi-value';
   el('kpi-alt-sub').textContent = `${fmt(res.cheaper_alternative.alt_monthly_usd)}/mo with cheaper swaps`;
 
+  el('bill-bar-total').textContent = `${fmt(res.total_monthly_usd)}/mo`;
+  el('bill-bar-cliffs').textContent = `${res.cliffs.length} price warning${res.cliffs.length === 1 ? '' : 's'}`;
+
+  // Screen readers get one short line once the user pauses, not every step of a slider.
+  window.clearTimeout(announceTimer);
+  if (drawn) announceTimer = window.setTimeout(() => {
+    el('sim-status').textContent = `Estimated bill ${el('bill-bar-total').textContent}, ${el('bill-bar-cliffs').textContent}.`;
+  }, 700);
+  drawn = true;
+  document.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach((btn) => {
+    const p = ds.presets.find((x) => x.id === btn.dataset.preset);
+    const active = !!p && buildStackUrl(p, p) === buildStackUrl(state, state);
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-pressed', String(active));
+  });
+
   const tbody = el('ledger-body');
   tbody.innerHTML = res.layers.map((l) => {
     const crit = l.cliffs.some((c) => c.severity === 'critical');
@@ -66,7 +128,7 @@ function render(): void {
         : '<span class="badge badge-ok">Clear</span>';
     const expanded = openMath.has(l.service_id);
     const sheetLink = l.category === 'llm'
-      ? '<a href="/services/#llm-models">LLM rate table</a>'
+      ? `<a href="/llm/${esc(modelSlug({ id: l.service_id }))}/">Model price page</a>`
       : `<a href="/services/${esc(l.service_id)}/">Full datasheet</a>`;
     const issueLink = reportIssueUrl(`Outdated price: ${l.service_id}`, `Source: ${l.official_url}\nLast verified: ${l.last_verified}`);
     return `<tr>
@@ -104,9 +166,15 @@ function render(): void {
   if (res.cheaper_alternative.swaps.length === 0) {
     altBox.innerHTML = unfitNote || '<div class="field-note" style="margin-top:10px;">No tracked alternative that meets these requirements costs less than your selected stack.</div>';
   } else {
-    const summary = res.cheaper_alternative.swaps.map((sw) => `${sw.from_id} -> ${sw.to_id} (-${fmt(sw.savings_usd)})`).join(' · ');
+    const nameOf = (id: string) => shortName(ds.services.find((x) => x.id === id)?.name ?? ds.models.find((x) => x.id === id)?.name ?? id);
+    const line = (sw: SwapPair) => `${nameOf(sw.from_id)} to ${nameOf(sw.to_id)} saves ${fmt(sw.savings_usd)}`;
+    const services = res.cheaper_alternative.swaps.filter((sw) => sw.category !== 'llm').map(line);
+    const model = res.cheaper_alternative.swaps.filter((sw) => sw.category === 'llm').map(line);
     altBox.innerHTML = `${unfitNote}<div class="alt-banner">
-      <div><strong>Save ${fmt(res.cheaper_alternative.monthly_savings_usd)}/mo (${fmt(res.cheaper_alternative.annual_savings_usd)}/yr)</strong><div class="field-note mono">${esc(summary)}</div><div class="field-note">Compares price only. Check migration effort (e.g. Postgres to SQLite) before switching.</div></div>
+      <div><strong>Save ${fmt(res.cheaper_alternative.monthly_savings_usd)}/mo (${fmt(res.cheaper_alternative.annual_savings_usd)}/yr)</strong>
+        ${services.length > 0 ? `<div class="field-note">${esc(services.join('. '))}. Check the migration effort before you switch.</div>` : ''}
+        ${model.length > 0 ? `<div class="field-note">${esc(model.join('. '))}. It is a cheaper model, so test its answers on your own prompts first.</div>` : ''}
+      </div>
       <button id="btn-apply-swaps" class="btn btn-primary" type="button">Apply cheaper swaps</button>
     </div>`;
     el('btn-apply-swaps').addEventListener('click', () => {
@@ -122,6 +190,8 @@ function render(): void {
     });
   }
 
+  renderRanking();
+
   el('chart-scaling').innerHTML = renderScalingSvg(res.scaling_curve);
   el('chart-expiry').innerHTML = renderExpirySvg(res.expiry_cliff_24m, creditExpiryMonths);
 
@@ -134,7 +204,7 @@ function render(): void {
     .map((c) => credReport.items.find((i) => i.id === c.id)!)
     .filter(Boolean);
   el('matching-credits').innerHTML = profileNote + (matches.length === 0
-    ? '<div class="field-note">No direct credit program covers these exact picks. Check <a href="/credits/">all 20 verified programs</a> for general cloud credits.</div>'
+    ? `<div class="field-note">No credit program covers these exact picks. See <a href="/credits/">all ${ds.credits.length} programs</a> for general cloud credits.</div>`
     : matches.map((m) => `<div style="display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--border);font-size:12.5px;flex-wrap:wrap;">
         <span><a href="/credits/${esc(m.id)}/"><strong>${esc(m.name)}</strong></a> <span class="badge ${m.eligibility === 'eligible' ? 'badge-ok' : 'badge-warn'}">${esc(m.status === 'open' ? m.eligibility : m.status)}</span></span>
         <span class="mono">Realistic: $${m.realistic_value_usd.toLocaleString('en-US')} / Headline: $${m.headline_value_usd.toLocaleString('en-US')}</span>
@@ -152,8 +222,6 @@ function bind(): void {
         ai_requests_per_day: p.ai_requests_per_day, avg_input_tokens: p.avg_input_tokens, avg_output_tokens: p.avg_output_tokens,
         cache_hit_pct: p.cache_hit_pct, commercial: p.commercial, need_soc2: p.need_soc2,
       });
-      document.querySelectorAll('.preset-btn').forEach((b) => b.classList.remove('active'));
-      btn.classList.add('active');
       syncControls();
       render();
     });
@@ -199,11 +267,16 @@ function bind(): void {
   el<HTMLInputElement>('chk-commercial').addEventListener('change', (e) => { state.commercial = (e.target as HTMLInputElement).checked; render(); });
   el<HTMLInputElement>('chk-soc2').addEventListener('change', (e) => { state.need_soc2 = (e.target as HTMLInputElement).checked; render(); });
 
-  el('btn-copy-url').addEventListener('click', () => {
+  el('btn-copy-url').addEventListener('click', async () => {
+    const btn = el('btn-copy-url');
     const url = writeStackToUrl(state);
-    navigator.clipboard?.writeText(url).catch(() => {});
-    el('btn-copy-url').textContent = 'Link copied';
-    setTimeout(() => { el('btn-copy-url').textContent = 'Copy shareable link'; }, 1600);
+    try {
+      await navigator.clipboard.writeText(url);
+      btn.textContent = 'Link copied';
+    } catch {
+      btn.textContent = 'Copy the link from the address bar';
+    }
+    setTimeout(() => { btn.textContent = 'Copy shareable link'; }, 2000);
   });
 
   el<HTMLFormElement>('waitlist-form').addEventListener('submit', async (e) => {

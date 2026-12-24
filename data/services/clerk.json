@@ -49,6 +49,27 @@
       "mau_overage_usd": 0.02,
       "db_overage_per_gb_usd": 0,
       "caveat": "$25/mo + $0.02/MRU above 50,000 MRU ($0.018 above 100K)."
+    },
+    {
+      "id": "pro-above-100k",
+      "name": "Pro (above 100K MRU)",
+      "base_usd": 1025,
+      "per_seat_usd": 0,
+      "included_seats": 100,
+      "commercial_allowed": true,
+      "soc2_included": true,
+      "max_mau": 10000000,
+      "max_db_gb": 0,
+      "included_egress_gb": 0,
+      "overage_egress_per_gb_usd": 0,
+      "max_emails_per_month": 0,
+      "max_emails_per_day": 0,
+      "included_emails_per_month": 0,
+      "overage_email_per_1k_usd": 0,
+      "mau_overage_after": 100000,
+      "mau_overage_usd": 0.018,
+      "db_overage_per_gb_usd": 0,
+      "caveat": "Same Pro plan at higher volume: $25 plus 50,000 MRU x $0.02 comes to $1,025, then $0.018 per MRU above 100,000."
     }
   ],
   "cliffs": [

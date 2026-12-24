@@ -68,6 +68,11 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
                 return Err(format!("service {} references missing alt {}", s.id, alt));
             }
         }
+        if let Some(host) = &s.bundled_with_id {
+            if !ds.services.iter().any(|h| h.id == *host && h.category == "database") {
+                return Err(format!("service {} must be bundled with a tracked database, not {}", s.id, host));
+            }
+        }
     }
     let mut model_ids = HashSet::new();
     for m in &ds.models {

@@ -1,0 +1,34 @@
+# TierLedge
+
+Free static site (tierledge.com) that prices developer stacks. Astro site in `web/`, dataset in `data/`,
+Rust validator and pricing engine in `crates/`. README.md lists the commands.
+
+The site is run as an autonomous factory. Goals, limits and roles: `factory/CHARTER.md`. Work queue:
+`factory/BACKLOG.md`. What each shift built: `factory/LOG.md`. A shift follows the `factory-shift` skill.
+
+## Rules that are easy to break
+
+- **Netlify Free has 300 credits a month, a production deploy costs 15, and at 0 the site is paused.**
+  Every merge to `main` that touches `web/` deploys. Batch work: at most 2 production releases a week.
+- Never invent or estimate a vendor price. A price, limit or date enters `data/` only from the vendor's own
+  page or announcement, and `last_verified` changes only on a record that was really checked.
+- `data/changelog.json` is presented as human-verified. Agents do not add entries to it.
+- Pricing math lives twice, in `crates/engine/src/pricing.rs` and `web/src/lib/pricing.ts`. Change both,
+  and keep `scripts/check-parity.mjs` passing. Pages and rankings call
+  `estimateLayer` or `estimateLlm`, never `estimateService` alone: it leaves out the host plan of a bundled service.
+- After editing `data/`, re-export `web/src/data/bundle.json` (README, step 2).
+- **This repository is public.** Traffic numbers, form submissions, subscriber details and owner to-dos go into the
+  shift report in the conversation, never into a file, commit message or pull request.
+- No paid services, trackers, cookies, sign-up walls or pay-to-rank.
+- Site copy is plain English. Write to the owner in Turkish.
+
+## Before a release
+
+```bash
+cargo test --workspace
+node scripts/check-parity.mjs
+cd web && npm run build && node ../scripts/check-site.mjs
+```
+
+`check-site.mjs` fails on dead links, missing or duplicate titles, wrong canonicals, broken JSON-LD and pages
+missing from the sitemap. It does not judge layout: look at changed pages at 390 px and 1280 px.

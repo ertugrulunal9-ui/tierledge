@@ -30,7 +30,7 @@ Bu rehber, TierLedge'i **sıfır ücretli servis, sıfır API, sıfır veritaban
 2. **GitHub repo adresi:** [siteConfig.ts](../web/src/lib/siteConfig.ts) içindeki `GITHUB_REPO` adresi **`ertugrulunal9-ui/tierledge`** olarak güncellendi (`Report outdated price/rule` linkleri buradan beslenir).
 3. **Netlify Forms (Ücretsiz bildirim toplama):** `index.astro` içindeki `price-alerts` formu Netlify'da otomatik algılanır (aylık 100 gönderim ücretsiz, backend yok). İstemeyen kullanıcılar doğrudan `/changelog.xml` RSS beslemesini kullanabilir.
 4. **Arama Motorları & Yapay Zeka (SEO + GEO) Kaydı:** Yayından sonra şu ücretsiz panellere `https://tierledge.com/sitemap.xml` gönder:
-   - **Google Search Console** (50 indekslenebilir sayfa: ana sayfa + 17 servis + 20 kredi + 8 karşılaştırma + dizinler)
+   - **Google Search Console** (89 indekslenebilir sayfa: ana sayfa, LLM fiyatları, ücretsiz planlar, servisler, alternatifler, karşılaştırmalar, krediler)
    - **Bing Webmaster Tools** (ChatGPT Search / Copilot dizinleri için önemli)
    - Yapay zeka yanıt motorları için otomatik üretilen uç noktaları doğrula: `/llms.txt`, `/llms-full.txt`, `/data/tierledge-dataset.json`, `/changelog.xml` ve `og-card.png`.
 
@@ -53,6 +53,8 @@ Bu rehber, TierLedge'i **sıfır ücretli servis, sıfır API, sıfır veritaban
 ## 3. İnsan Tonlu Lansman Taslakları (AI Slop Olmayan)
 
 ### Show HN Draft (`news.ycombinator.com`)
+
+> **Olduğu gibi yapıştırma.** Hacker News, yapay zekâyla yazılmış veya düzenlenmiş metni kabul etmiyor. Aşağıdaki metni yalnızca konu listesi olarak kullan, gönderiyi kendi cümlelerinle yaz. Rakamları göndermeden önce siteden kontrol et.
 
 **Title:** `Show HN: TierLedge – Full-stack pricing cliff simulator and no-paywall startup credit filter`
 

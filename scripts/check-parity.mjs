@@ -74,6 +74,23 @@ const cases = [
   },
 ];
 
+// Supabase Auth with and without Supabase as the database, across its user and SOC2 thresholds.
+for (const database_id of ['supabase', 'turso']) {
+  for (const [mau, need_soc2] of [[40000, false], [60000, false], [150000, true]]) {
+    cases.push({
+      label: `auth:supabase-auth-on-${database_id}-${mau / 1000}k${need_soc2 ? '-soc2' : ''}`,
+      inp: {
+        hosting_id: 'vercel', database_id, auth_id: 'supabase-auth', email_id: 'resend',
+        llm_model_id: 'none', mau, seats: 2, db_gb: 0.4, egress_gb: 4,
+        emails_per_month: 500, ai_requests_per_day: 0, avg_input_tokens: 2000, avg_output_tokens: 500,
+        cache_hit_pct: 0, commercial: true, need_soc2,
+      },
+      credit: 0,
+      months: 12,
+    });
+  }
+}
+
 // Same stack on both sides of an announced price change, plus a cached long-context prompt.
 const llmCase = (label, llm_model_id, avg_input_tokens, date) => ({
   label, date, credit: 0, months: 12,

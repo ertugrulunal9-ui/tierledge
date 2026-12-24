@@ -37,6 +37,8 @@ export interface Service {
   last_verified: string;
   cheaper_alternative_id: string | null;
   static_only: boolean;
+  /** Sold only inside this other service's plans, so it needs one of them. */
+  bundled_with_id: string | null;
   field_note: string;
   tiers: Tier[];
   cliffs: CliffDef[];

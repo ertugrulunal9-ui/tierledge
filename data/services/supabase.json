@@ -27,7 +27,7 @@
       "mau_overage_after": 0,
       "mau_overage_usd": 0,
       "db_overage_per_gb_usd": 0,
-      "caveat": "500 MB DB, 5 GB egress, pauses after 7 days idle, no daily backups."
+      "caveat": "2 active projects, 500 MB DB, 5 GB egress, pauses after 7 days idle, no daily backups."
     },
     {
       "id": "pro",
@@ -48,7 +48,7 @@
       "mau_overage_after": 0,
       "mau_overage_usd": 0,
       "db_overage_per_gb_usd": 0.125,
-      "caveat": "8 GB DB ($0.125/GB extra), 250 GB egress ($0.09/GB extra), 7-day daily backups."
+      "caveat": "Compute for one Micro project included, extra projects from $10/mo each. 8 GB DB ($0.125/GB extra), 250 GB egress ($0.09/GB extra), 7-day daily backups."
     },
     {
       "id": "team",
