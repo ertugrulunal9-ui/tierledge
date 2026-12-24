@@ -33,7 +33,7 @@
   "cliffs": [],
   "sso": {
     "source_url": "https://better-auth.com/docs/plugins/sso",
-    "note": "The SSO plugin runs in your own app, so there is no fee per customer or user. You set up each connection yourself; a setup page for customers is part of Better Auth Infrastructure, its hosted service.",
+    "note": "The SSO plugin runs in your own app, so there is no fee per customer or user. You set up each connection yourself. A setup page for your customers is part of its hosted service: $20/mo with 1 connection, then $50/mo for each one more.",
     "plans": [
       {
         "name": "Open source",

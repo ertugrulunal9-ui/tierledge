@@ -66,6 +66,9 @@ export function seatPolicy(t: Tier): string {
   return t.included_seats >= 100 ? 'No seat fee' : `${t.included_seats} seat${t.included_seats === 1 ? '' : 's'} max`;
 }
 
+/** Plans whose base price counts usage we estimated, such as one server for every 10,000 users. */
+export const isEstimatedPlan = (t: Pick<Tier, 'name'>): boolean => /Usage Est\.|\+ Compute/.test(t.name);
+
 /**
  * The plan you land on when you outgrow the first one: the first dearer plan that takes at least as many users, or an
  * add-on that starts free and then bills per user. A service sold inside another vendor's plans has no
@@ -76,7 +79,7 @@ export function nextPlan(ds: Pick<Dataset, 'services'>, svc: Service): { name: s
   const [first, ...rest] = (host ?? svc).tiers;
   const dearer = rest.filter((t) => t.base_usd > first.base_usd);
   const addOn = rest.find((t) => t.base_usd === first.base_usd && t.mau_overage_usd > 0 && first.mau_overage_usd === 0);
-  const tier = addOn ?? dearer.find((t) => first.max_mau > 0 && t.max_mau >= first.max_mau) ?? dearer[0];
+  const tier = addOn ?? dearer.find((t) => first.max_mau > 0 && (t.max_mau === 0 || t.max_mau >= first.max_mau)) ?? dearer[0];
   if (!tier) return undefined;
   const price = addOn
     ? `free up to ${tier.mau_overage_after.toLocaleString('en-US')} users, then $${tier.mau_overage_usd} each`
@@ -132,8 +135,8 @@ export function hostComputeNote(svcs: Service[]): string {
   return [
     byMemory && `Prices for ${byMemory} include compute, counted as 0.5 GB of memory per 10,000 users.`,
     byServer && `Prices for ${byServer} are for one server that you maintain, with 0.5 GB of memory for the system and 0.5 GB per 10,000 users.`,
-    byRequest && `Prices for ${byRequest} count ${REQUESTS_PER_USER} requests to your code per user a month, which you can change in the simulator.`,
-    has('vercel') && 'On Vercel a million requests use 4 CPU-hours and 360 GB-hours, the proportions of its Hobby allowance, and cost $4.93 at its lowest US rates.',
+    byRequest && `Prices for ${byRequest} count ${REQUESTS_PER_USER} requests per user a month, which you can change in the simulator.`,
+    has('vercel') && 'Vercel counts every file a page loads as a request, images and scripts included. A million requests there use 4 CPU-hours and 360 GB-hours, the proportions of its Hobby allowance, and cost $4.93 at its lowest US rates.',
     has('netlify') && 'On Netlify a million requests use 700 credits: 200 for the requests and 500 for 50 GB-hours of functions, the proportions its price calculator starts with. Extra credits are counted in whole packs.',
     has('cloudflare') && 'On Cloudflare a request uses 7 ms of CPU time, as in its own examples; up to $0.80/mo of it is left out.',
   ].filter(Boolean).join(' ');

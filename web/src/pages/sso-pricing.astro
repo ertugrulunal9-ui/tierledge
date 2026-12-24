@@ -21,8 +21,10 @@ const names = (list: Service[]) => listNames(list.map((s) => shortName(s.name)))
 const perCustomer = services.filter((s) => s.sso!.plans.some((p) => p.connection_steps.length > 0));
 const perUser = services.filter((s) => s.sso!.plans.some((p) => p.user_usd > 0 && p.connection_steps.length === 0));
 const free = services.filter((s) => s.sso!.plans.every((p) => p.base_usd === 0 && p.user_usd === 0 && p.connection_steps.length === 0));
+const planOfBase = (id: string) => get(id).sso!.plans[0].base_usd;
 const userRates = [...new Set(perUser.map((s) => s.sso!.plans[0].user_usd))];
 const freeUsers = [...new Set(perUser.map((s) => s.sso!.plans[0].included_users))];
+if (planOfBase('clerk') !== planOfBase('supabase-auth')) throw new Error('Clerk and Supabase no longer cost the same: rewrite the free SSO answer');
 if (userRates.length !== 1 || freeUsers.length !== 1) throw new Error('Per-user SSO prices differ: rewrite the text of this page');
 
 const priced = start.filter((r) => r.est);
@@ -31,7 +33,7 @@ const at = (id: string) => usd(start.find((r) => r.svc.id === id)!.est!.monthly_
 const firstStep = (id: string) => get(id).sso!.plans.flatMap((p) => p.connection_steps)[0];
 const planOf = (id: string, name: string) => get(id).sso!.plans.find((p) => p.name === name)!;
 const included = (id: string, name: string) => planOf(id, name).included_connections;
-const breakEven = Math.round(firstStep('workos').usd / userRates[0]);
+const breakEven = (id: string) => Math.round(firstStep(id).usd / userRates[0]).toLocaleString('en-US');
 
 const faqs = [
   {
@@ -40,15 +42,15 @@ const faqs = [
   },
   {
     q: 'Which is cheaper, a price per connection or per user?',
-    a: `Per user, for most products. One $${firstStep('workos').usd} connection costs as much as about ${breakEven.toLocaleString('en-US')} SSO users at $${userRates[0]} each. A price per connection only wins when your average customer brings more people than that.`,
+    a: `Per user, for most products. At $${userRates[0]} each, about ${breakEven('workos')} SSO users cost as much as one $${firstStep('workos').usd} connection on WorkOS, and ${breakEven('clerk')} as much as one $${firstStep('clerk').usd} connection on Clerk. Later connections cost less, so the balance point falls as you add customers.`,
   },
   {
     q: 'Is there free SAML SSO?',
-    a: `Auth0 Free includes ${included('auth0', 'Free')} enterprise connection. Clerk includes ${included('clerk', 'Pro')} in Pro, which is ${short(planOf('clerk', 'Pro').base_usd)} a month. ${names(perUser)} do not charge for the first ${freeUsers[0]} SSO users a month, but Supabase needs a paid plan for it. ${names(free)} has no limit, because you run it yourself.`,
+    a: `${names(free)} is free with no limit on connections, but you run it yourself. Auth0 Free includes ${included('auth0', 'Free')} enterprise connection, plus customers who use Okta. Firebase does not charge for the first ${freeUsers[0]} SSO users a month, but needs its pay-as-you-go plan for more than 2 a day. Clerk and Supabase need a paid plan, ${short(planOf('clerk', 'Pro').base_usd)} a month each: it includes ${included('clerk', 'Pro')} connection on Clerk and ${freeUsers[0]} SSO users on Supabase.`,
   },
   {
     q: 'Does SCIM or directory sync cost extra?',
-    a: 'On WorkOS a customer with both SSO and directory sync counts as two connections. Clerk bills directory sync like SSO from January 1, 2027, with 1 included. Auth0 includes inbound SCIM in every plan. The totals on this page are for SSO only.',
+    a: 'WorkOS prices directory sync separately, on the same steps as SSO, so a customer with both pays twice. Clerk does the same from January 1, 2027, with 1 connection included. Auth0 includes inbound SCIM in Free and in its business (B2B) plans, but not in the paid consumer plans. Better Auth has a free SCIM plugin. The totals on this page are for SSO only.',
   },
 ];
 const title = pageTitle(`SSO Pricing Compared: SAML Cost (${monthYear(latest)})`);
@@ -95,7 +97,7 @@ const jsonLd = [
         </tbody>
       </table>
     </div>
-    <p class="field-note" style="margin:10px 0;">Counts only the users who sign in through SSO. Your other users, directory sync and custom domains can add to the bill. These are month-to-month prices; Clerk and Auth0 charge less for yearly billing.</p>
+    <p class="field-note" style="margin:10px 0;">Counts only the users who sign in through SSO. Your other users, directory sync and custom domains can add to the bill. On Auth0 every active user counts toward the plan size, not only those who use SSO. These are month-to-month prices; Clerk and Auth0 charge less for yearly billing.</p>
     <button type="button" class="btn" id="sso-copy">Copy link to this estimate</button>
   </div>
 

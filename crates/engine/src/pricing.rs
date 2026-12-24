@@ -7,6 +7,12 @@ pub fn round2(v: f64) -> f64 {
     (v * 100.0).round() / 100.0
 }
 
+/// A number for a formula. Rounds halves up, as the web engine does; `{:.2}` alone rounds them to even.
+fn fixed(v: f64, digits: usize) -> String {
+    let p = 10f64.powi(digits as i32);
+    format!("{:.*}", digits, (v * p).round() / p)
+}
+
 pub fn peak_daily_emails(emails_per_month: u64) -> u64 {
     ((emails_per_month as f64 / 30.0) * 2.5).ceil() as u64
 }
@@ -95,9 +101,9 @@ struct TierCost {
 fn metered_units(over: u64, usd_per_user: f64, by_request: bool, label: &str) -> String {
     if by_request {
         let millions = (over * REQUESTS_PER_USER) as f64 / 1_000_000.0;
-        format!("{:.2}M requests x ${:.3} per 1M", millions, usd_per_user * 1_000_000.0 / REQUESTS_PER_USER as f64)
+        format!("{}M requests x ${} per 1M", fixed(millions, 2), fixed(usd_per_user * 1_000_000.0 / REQUESTS_PER_USER as f64, 3))
     } else {
-        format!("{} {} x ${:.4} per 1K", over, label, usd_per_user * 1000.0)
+        format!("{} {} x ${} per 1K", over, label, fixed(usd_per_user * 1000.0, 4))
     }
 }
 
@@ -108,11 +114,11 @@ fn price_tier(tier: &Tier, inp: &StackInput, cat: &str, by_request: bool) -> Tie
     if seats_over > 0 && tier.per_seat_usd > 0.0 {
         let add = seats_over as f64 * tier.per_seat_usd;
         total += add;
-        parts.push(format!("{} extra seats x ${:.2} = ${:.2}", seats_over, tier.per_seat_usd, add));
+        parts.push(format!("{} extra seats x ${:.2} = ${}", seats_over, tier.per_seat_usd, fixed(add, 2)));
     }
     if let Some(add) = db_server_extra(tier, inp.db_memory_gb).filter(|add| *add > 0.0) {
         total += add;
-        parts.push(format!("{} GB database server +${:.2}", inp.db_memory_gb, add));
+        parts.push(format!("{} GB database server +${}", inp.db_memory_gb, fixed(add, 2)));
     }
     let Metered { mut egress_over, mut mau_over, egress_usd, mau_usd } = metered_usage(tier, inp);
     let credited = tier.usage_credit_usd > 0.0;
@@ -127,14 +133,14 @@ fn price_tier(tier: &Tier, inp: &StackInput, cat: &str, by_request: bool) -> Tie
         total += add;
         let mut metered = Vec::new();
         if egress_usd > 0.0 {
-            metered.push(format!("{:.1} GB egress x ${:.3}", egress_over, tier.overage_egress_per_gb_usd));
+            metered.push(format!("{} GB egress x ${}", fixed(egress_over, 1), fixed(tier.overage_egress_per_gb_usd, 3)));
         }
         if mau_usd > 0.0 {
             metered.push(metered_units(mau_over, tier.mau_overage_usd, by_request, "MAU"));
         }
         parts.push(format!(
-            "${:.2} above the ${:.2} usage credit{} ({} = ${:.2})",
-            add, tier.usage_credit_usd, packs, metered.join(" + "), egress_usd + mau_usd
+            "${} above the ${:.2} usage credit{} ({} = ${})",
+            fixed(add, 2), tier.usage_credit_usd, packs, metered.join(" + "), fixed(egress_usd + mau_usd, 2)
         ));
         if add == 0.0 {
             // Paid from the credit, so nothing here is an overage.
@@ -144,23 +150,23 @@ fn price_tier(tier: &Tier, inp: &StackInput, cat: &str, by_request: bool) -> Tie
     }
     if !credited && egress_usd > 0.0 {
         total += egress_usd;
-        parts.push(format!("{:.1} GB egress x ${:.3} = ${:.2}", egress_over, tier.overage_egress_per_gb_usd, egress_usd));
+        parts.push(format!("{} GB egress x ${} = ${}", fixed(egress_over, 1), fixed(tier.overage_egress_per_gb_usd, 3), fixed(egress_usd, 2)));
     }
     let db_over = if cat == "database" { (billed_storage(tier, inp.db_gb) - tier.max_db_gb).max(0.0) } else { 0.0 };
     if db_over > 0.0 && tier.db_overage_per_gb_usd > 0.0 {
         let add = db_over * tier.db_overage_per_gb_usd;
         total += add;
-        parts.push(format!("{:.1} GB DB x ${:.3} = ${:.2}", db_over, tier.db_overage_per_gb_usd, add));
+        parts.push(format!("{} GB DB x ${} = ${}", fixed(db_over, 1), fixed(tier.db_overage_per_gb_usd, 3), fixed(add, 2)));
     }
     if !credited && mau_usd > 0.0 {
         total += mau_usd;
-        parts.push(format!("{} = ${:.2}", metered_units(mau_over, tier.mau_overage_usd, by_request, "extra MAU"), mau_usd));
+        parts.push(format!("{} = ${}", metered_units(mau_over, tier.mau_overage_usd, by_request, "extra MAU"), fixed(mau_usd, 2)));
     }
     let emails_over = if cat == "email" { inp.emails_per_month.saturating_sub(tier.included_emails_per_month) } else { 0 };
     if emails_over > 0 && tier.overage_email_per_1k_usd > 0.0 {
         let add = (emails_over as f64 / 1000.0) * tier.overage_email_per_1k_usd;
         total += add;
-        parts.push(format!("{:.1}K emails x ${:.2} = ${:.2}", emails_over as f64 / 1000.0, tier.overage_email_per_1k_usd, add));
+        parts.push(format!("{}K emails x ${} = ${}", fixed(emails_over as f64 / 1000.0, 1), fixed(tier.overage_email_per_1k_usd, 2), fixed(add, 2)));
     }
     TierCost { total, parts, egress_over, mau_over }
 }
@@ -199,6 +205,21 @@ fn best_tier<'a>(svc: &'a Service, inp: &StackInput) -> Option<(&'a Tier, TierCo
     best
 }
 
+/// Whether users and whether traffic put the stack on a bigger plan than it would need when idle.
+/// Traffic counts as a reason only if it changes the plan without any users too. When either one
+/// alone would have been enough, both are reasons.
+fn jump_causes(svc: &Service, inp: &StackInput, tier: &Tier) -> (bool, bool) {
+    let plan = |mau: u64, egress_gb: f64| best_tier(svc, &StackInput { mau, egress_gb, ..inp.clone() }).map(|(t, _)| t);
+    let Some(idle) = plan(0, 0.0).filter(|t| t.id != tier.id && t.base_usd <= tier.base_usd) else {
+        return (false, false);
+    };
+    let changes = |other: Option<&Tier>, from: &Tier| other.is_some_and(|t| t.id != from.id);
+    let (no_users, no_traffic) = (plan(0, inp.egress_gb), plan(inp.mau, 0.0));
+    let (users_needed, traffic_needed) = (changes(no_users, tier), changes(no_traffic, tier));
+    let either = !users_needed && !traffic_needed;
+    (users_needed || either, (traffic_needed && changes(no_users, idle)) || either)
+}
+
 /// Prices the cheapest tier that meets every requirement. If none does, prices the
 /// top tier for reference and marks the estimate `fits: false`.
 pub fn estimate_service(svc: &Service, inp: &StackInput) -> LayerEstimate {
@@ -215,21 +236,15 @@ pub fn estimate_service(svc: &Service, inp: &StackInput) -> LayerEstimate {
     });
     let TierCost { total, parts, egress_over, mau_over } = cost;
     let first = &svc.tiers[0];
-    // Whether the same stack without this usage would be on another plan that is not dearer.
-    let jumped = |without: StackInput| fits && best_tier(svc, &without).is_some_and(|(t, _)| t.id != tier.id && t.base_usd <= tier.base_usd);
-    // Traffic is only the reason when it changes the plan without any users too.
-    let traffic_alone_moves = || {
-        let id = |egress_gb: f64| best_tier(svc, &StackInput { mau: 0, egress_gb, ..inp.clone() }).map(|(t, _)| t.id.clone());
-        id(inp.egress_gb) != id(0.0)
-    };
+    let (users_moved, traffic_moved) = if fits { jump_causes(svc, inp, tier) } else { (false, false) };
     let mut cliffs: Vec<TriggeredCliff> = svc.cliffs.iter().filter(|c| match c.trigger.as_str() {
         "commercial_disallowed" => inp.commercial && !first.commercial_allowed,
         "extra_seats" => inp.seats > first.included_seats && tier.id != first.id,
         "egress_overage" => egress_over > 0.0 && tier.overage_egress_per_gb_usd > 0.0,
         "usage_overage" => egress_over > 0.0 || mau_over > 0,
         "free_user_limit" => first.max_mau > 0 && inp.mau > first.max_mau,
-        "users_tier_jump" => jumped(StackInput { mau: 0, ..inp.clone() }),
-        "traffic_tier_jump" => jumped(StackInput { egress_gb: 0.0, ..inp.clone() }) && traffic_alone_moves(),
+        "users_tier_jump" => users_moved,
+        "traffic_tier_jump" => traffic_moved,
         "paid_tier_jump" => fits && tier.id != first.id && tier.base_usd > first.base_usd,
         "soc2_required" => inp.need_soc2 && !first.soc2_included,
         "always_on_floor" => tier.base_usd > 0.0,
@@ -345,7 +360,7 @@ pub fn estimate_llm(model: &LlmModel, inp: &StackInput) -> LayerEstimate {
             service_id: model.id.clone(),
             severity: "critical".into(),
             headline: format!("{} long-context rate cliff triggered", model.name),
-            detail: format!("Avg input exceeds {} tokens; rates jumped to ${:.2}/${:.2} per 1M.", model.long_context_threshold_tokens.unwrap_or(0), in_rate, out_rate),
+            detail: format!("Avg input exceeds {} tokens; rates jumped to ${}/${} per 1M.", model.long_context_threshold_tokens.unwrap_or(0), fixed(in_rate, 2), fixed(out_rate, 2)),
             official_url: model.official_url.clone(),
         });
     }
@@ -356,7 +371,7 @@ pub fn estimate_llm(model: &LlmModel, inp: &StackInput) -> LayerEstimate {
         selected_tier: if is_long { "Long Context".into() } else { "Standard API".into() },
         fits: true,
         monthly_usd: round2(cost),
-        formula: format!("{:.2}M in ({:.0}% cached @ ${:.3}, uncached @ ${:.2}) + {:.2}M out @ ${:.2} => ${:.2}/mo", in_m, cache_frac * 100.0, cached_rate, in_rate, out_m, out_rate, round2(cost)),
+        formula: format!("{}M in ({}% cached @ ${}, uncached @ ${}) + {}M out @ ${} => ${:.2}/mo", fixed(in_m, 2), fixed(cache_frac * 100.0, 0), fixed(cached_rate, 3), fixed(in_rate, 2), fixed(out_m, 2), fixed(out_rate, 2), round2(cost)),
         caveat: "Modeled as 30 days x daily requests; retries not added.".into(),
         field_note: model.field_note.clone(),
         last_verified: model.last_verified.clone(),
@@ -384,35 +399,109 @@ fn services_usd(ds: &Dataset, inp: &StackInput) -> f64 {
     round2(ids.iter().filter_map(|id| ds.services.iter().find(|s| s.id == **id)).map(|s| estimate_layer(ds, s, inp).monthly_usd).sum())
 }
 
-/// The curated alternative wins when it meets the requirements and makes the stack cheaper. Otherwise
-/// falls back to the cheapest service in the category that does, so "no swap" really
-/// means nothing tracked is cheaper. A database on the same engine comes first, because moving to
-/// another one means rewriting queries. Static-only hosts cannot replace a server runtime.
-/// When a server size is asked for, a database that does not sell one is not a like-for-like swap.
+/// A swap that saves less than this a month is not worth a migration.
+const MIN_SWAP_SAVING_USD: f64 = 1.0;
+/// Moving to another database engine means rewriting queries, so it has to save more.
+const MIN_ENGINE_SWAP_SAVING_USD: f64 = 5.0;
+
+fn same_engine(from: &Service, to: &Service) -> bool {
+    from.database_engine == to.database_engine
+}
+
+fn min_saving(from: &Service, to: &Service) -> f64 {
+    if same_engine(from, to) { MIN_SWAP_SAVING_USD } else { MIN_ENGINE_SWAP_SAVING_USD }
+}
+
+/// Whether `to` can take over from `from` in the stack `moved`, whatever it costs. Static-only hosts
+/// cannot replace a server runtime. When a server size is asked for, a database that does not sell
+/// one is not a like-for-like swap.
+fn can_replace(ds: &Dataset, from: &Service, to: &Service, moved: &StackInput) -> bool {
+    to.category == from.category && to.id != from.id && !to.static_only
+        && (to.category != "database" || moved.db_memory_gb <= 0.0 || sold_by_memory(to))
+        && estimate_layer(ds, to, moved).fits
+}
+
+/// The replacement that saves the most and meets the requirements. A database on the same engine
+/// comes first, because moving to another one means rewriting queries.
 fn cheaper_service<'a>(ds: &'a Dataset, svc: &Service, inp: &StackInput) -> Option<(&'a Service, f64)> {
     let current_usd = services_usd(ds, inp);
     let saving = |s: &Service| {
-        if svc.category == "database" && inp.db_memory_gb > 0.0 && !sold_by_memory(s) {
-            return None;
-        }
         let moved = with_service(inp, s);
         let saved = round2(current_usd - services_usd(ds, &moved));
-        (estimate_layer(ds, s, &moved).fits && saved > 0.01).then_some(saved)
+        (saved >= min_saving(svc, s) && can_replace(ds, svc, s, &moved)).then_some(saved)
     };
-    let curated = svc.cheaper_alternative_id.as_ref().and_then(|id| ds.services.iter().find(|s| s.id == *id));
-    if let Some((s, saved)) = curated.and_then(|s| saving(s).map(|saved| (s, saved))) {
-        return Some((s, saved));
-    }
     let mut best: Option<(&Service, f64)> = None;
-    let same_engine = |s: &Service| s.database_engine == svc.database_engine;
-    for s in ds.services.iter().filter(|s| s.category == svc.category && s.id != svc.id && !s.static_only) {
+    for s in ds.services.iter().filter(|s| s.category == svc.category) {
         if let Some(saved) = saving(s) {
-            if best.is_none_or(|b| (same_engine(s), saved) > (same_engine(b.0), b.1)) {
+            if best.is_none_or(|b| (same_engine(svc, s), saved) > (same_engine(svc, b.0), b.1)) {
                 best = Some((s, saved));
             }
         }
     }
     best
+}
+
+/// Two services of the stack whose prices depend on each other: a host and its database in one
+/// workspace, or an auth service sold inside a database plan and whichever database is used.
+fn linked_pair<'a>(ds: &'a Dataset, inp: &StackInput) -> Option<(&'a Service, &'a Service)> {
+    let find = |id: &str| ds.services.iter().find(|s| s.id == id);
+    let (host, db, auth) = (find(&inp.hosting_id)?, find(&inp.database_id)?, find(&inp.auth_id)?);
+    if db.shares_workspace_with_id.as_deref() == Some(host.id.as_str()) {
+        return Some((host, db));
+    }
+    auth.bundled_with_id.as_ref().map(|_| (db, auth))
+}
+
+/// The swaps to suggest for a linked pair, with what each saves. Tries moving either service and moving
+/// both, because one by one can miss the cheapest result. Moving both has to beat moving one.
+/// The flag says that the savings depend on each other: the first entry then carries all of it.
+fn pair_swaps<'a>(ds: &'a Dataset, first: &'a Service, second: &'a Service, inp: &StackInput) -> (Vec<(&'a Service, &'a Service, f64)>, bool) {
+    let current_usd = services_usd(ds, inp);
+    let saved_by = |moved: &StackInput| round2(current_usd - services_usd(ds, moved));
+    // The best option so far with one move and with two: replacements, saving, and whether the engine stays.
+    let mut best: [Option<(&Service, &Service, f64, bool)>; 2] = [None, None];
+    for a in ds.services.iter().filter(|s| s.category == first.category) {
+        for b in ds.services.iter().filter(|s| s.category == second.category) {
+            let moves: Vec<_> = [(first, a), (second, b)].into_iter().filter(|(from, to)| from.id != to.id).collect();
+            if moves.is_empty() {
+                continue;
+            }
+            let moved = with_service(&with_service(inp, a), b);
+            let saved = saved_by(&moved);
+            let least = moves.iter().map(|(from, to)| min_saving(from, to)).fold(0.0, f64::max);
+            if saved < least || !moves.iter().all(|(from, to)| can_replace(ds, from, to, &moved)) {
+                continue;
+            }
+            let keeps = moves.iter().all(|(from, to)| same_engine(from, to));
+            let slot = &mut best[moves.len() - 1];
+            if slot.is_none_or(|x| (keeps, saved) > (x.3, x.2)) {
+                *slot = Some((a, b, saved, keeps));
+            }
+        }
+    }
+    let both_win = |one: &(&Service, &Service, f64, bool), two: &(&Service, &Service, f64, bool)| {
+        if one.3 == two.3 { two.2 >= round2(one.2 + MIN_SWAP_SAVING_USD) } else { two.3 }
+    };
+    let (mut a, mut b) = match best {
+        [Some(one), Some(two)] => if both_win(&one, &two) { (two.0, two.1) } else { (one.0, one.1) },
+        [one, two] => match one.or(two) {
+            Some(x) => (x.0, x.1),
+            None => return (Vec::new(), false),
+        },
+    };
+    // With one moved, the other may still have a swap of its own, such as to another database engine.
+    let moved = with_service(&with_service(inp, a), b);
+    if a.id == first.id {
+        a = cheaper_service(ds, first, &moved).map_or(a, |x| x.0);
+    } else if b.id == second.id {
+        b = cheaper_service(ds, second, &moved).map_or(b, |x| x.0);
+    }
+    let (alone_a, alone_b) = (saved_by(&with_service(inp, a)), saved_by(&with_service(inp, b)));
+    let total = saved_by(&with_service(&with_service(inp, a), b));
+    let joint = a.id != first.id && b.id != second.id && (alone_a + alone_b - total).abs() > 0.01;
+    let savings = if joint { [total, 0.0] } else { [alone_a, round2(total - alone_a)] };
+    let swaps = [(first, a, savings[0]), (second, b, savings[1])].into_iter().filter(|(from, to, _)| from.id != to.id).collect();
+    (swaps, joint)
 }
 
 pub fn simulate_stack(ds: &Dataset, inp: &StackInput, credit_offset_usd: f64, expiry_months: u32) -> Result<SimulationOutput, String> {
@@ -454,16 +543,17 @@ pub fn simulate_stack(ds: &Dataset, inp: &StackInput, credit_offset_usd: f64, ex
     let mut swaps = Vec::new();
     // Each swap is priced on the stack the earlier ones leave, so together they reach `alt_total`.
     let mut swapped = inp.clone();
+    let mut paired: Option<String> = None;
     for l in &layers {
         if l.category == "llm" {
             if let Some(m) = ds.models.iter().find(|x| x.id == l.service_id) {
                 if let Some(alt_id) = &m.cheaper_alternative_id {
                     if let Some(alt_m) = ds.models.iter().find(|x| x.id == *alt_id) {
                         let alt_est = estimate_llm(alt_m, inp);
-                        if alt_est.monthly_usd + 0.01 < l.monthly_usd {
-                            let save = round2(l.monthly_usd - alt_est.monthly_usd);
+                        let save = round2(l.monthly_usd - alt_est.monthly_usd);
+                        if save >= MIN_SWAP_SAVING_USD {
                             alt_total = round2(alt_total - save);
-                            swaps.push(SwapPair { category: "llm".into(), from_id: l.service_id.clone(), to_id: alt_m.id.clone(), savings_usd: save });
+                            swaps.push(SwapPair { category: "llm".into(), from_id: l.service_id.clone(), to_id: alt_m.id.clone(), savings_usd: save, joint: false });
                         }
                     }
                 }
@@ -471,14 +561,25 @@ pub fn simulate_stack(ds: &Dataset, inp: &StackInput, credit_offset_usd: f64, ex
             continue;
         }
         // Without a qualifying plan the price is a reference, not a baseline for savings.
-        if !l.fits {
+        if !l.fits || paired.as_ref() == Some(&l.service_id) {
+            continue;
+        }
+        let pair = linked_pair(ds, &swapped).filter(|(a, b)| a.id == l.service_id && layers.iter().any(|x| x.service_id == b.id && x.fits));
+        if let Some((first, second)) = pair {
+            let (found, joint) = pair_swaps(ds, first, second, &swapped);
+            for (from, to, save) in found {
+                alt_total = round2(alt_total - save);
+                swapped = with_service(&swapped, to);
+                swaps.push(SwapPair { category: from.category.clone(), from_id: from.id.clone(), to_id: to.id.clone(), savings_usd: save, joint });
+            }
+            paired = Some(second.id.clone());
             continue;
         }
         if let Ok(svc) = find_svc(&l.service_id) {
             if let Some((alt, save)) = cheaper_service(ds, svc, &swapped) {
                 alt_total = round2(alt_total - save);
                 swapped = with_service(&swapped, alt);
-                swaps.push(SwapPair { category: l.category.clone(), from_id: l.service_id.clone(), to_id: alt.id.clone(), savings_usd: save });
+                swaps.push(SwapPair { category: l.category.clone(), from_id: l.service_id.clone(), to_id: alt.id.clone(), savings_usd: save, joint: false });
             }
         }
     }

@@ -107,7 +107,14 @@
       "severity": "warning",
       "trigger": "extra_seats",
       "headline": "Hobby is for one person",
-      "detail": "A second team member needs Pro at $25/mo plus compute. So does the SOC 2 report. Pro has no fee per member."
+      "detail": "A second team member needs Pro at $25/mo plus compute. Pro has no fee per member."
+    },
+    {
+      "id": "render-soc2",
+      "severity": "warning",
+      "trigger": "soc2_required",
+      "headline": "The SOC 2 report needs the $25/mo Pro workspace",
+      "detail": "Render shares it with Pro customers under NDA. You pay the workspace fee once, however many services you run, plus compute."
     },
     {
       "id": "render-egress",

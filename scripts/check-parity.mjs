@@ -136,8 +136,30 @@ for (const [database_id, db_memory_gb, need_soc2] of [['supabase', 8, true], ['n
   });
 }
 
+// Services that share a fee, swaps that only pay together, and swaps too small or too costly to suggest.
+for (const [hosting_id, database_id, auth_id, mau, seats, egress_gb, need_soc2] of [
+  ['render', 'render-postgres', 'better-auth', 5000, 3, 60, false],
+  ['render', 'render-postgres', 'clerk', 25000, 1, 300, true],
+  ['cloudflare', 'supabase', 'supabase-auth', 60000, 3, 60, false],
+  ['cloudflare', 'supabase', 'supabase-auth', 10000, 3, 60, true],
+  ['netlify', 'planetscale', 'better-auth', 25000, 3, 200, false],
+  ['digitalocean', 'neon', 'better-auth', 12000, 1, 1700, false],
+]) {
+  cases.push({
+    label: `swap:${hosting_id}-${database_id}-${auth_id}-${mau / 1000}k${need_soc2 ? '-soc2' : ''}`,
+    inp: {
+      hosting_id, database_id, auth_id, email_id: 'aws-ses',
+      llm_model_id: 'none', mau, seats, db_gb: 2, db_memory_gb: 0, egress_gb,
+      emails_per_month: 4000, ai_requests_per_day: 0, avg_input_tokens: 2000, avg_output_tokens: 500,
+      cache_hit_pct: 0, commercial: true, need_soc2,
+    },
+    credit: 0,
+    months: 12,
+  });
+}
+
 // Hosts that bill requests, at more and fewer requests per user than the default 100.
-for (const [hosting_id, requests_per_user, mau] of [['vercel', 1000, 25000], ['vercel', 20, 25000], ['netlify', 350, 12300], ['netlify', 7, 3300], ['cloudflare', 1500, 40000], ['railway', 1000, 25000]]) {
+for (const [hosting_id, requests_per_user, mau] of [['vercel', 1000, 25000], ['vercel', 20, 25000], ['netlify', 350, 12300], ['netlify', 7, 3300], ['cloudflare', 1500, 40000], ['cloudflare', 5000, 250000], ['vercel', 1000, 55800], ['railway', 1000, 25000]]) {
   cases.push({
     label: `requests:${hosting_id}-${requests_per_user}`,
     inp: {
@@ -199,7 +221,7 @@ cases.push(
 
 let failed = 0;
 const layerKey = (o) => o.layers.map((l) => `${l.service_id}:${l.selected_tier}:${l.fits}:${l.monthly_usd}`).join('|');
-const swapKey = (o) => o.cheaper_alternative.swaps.map((s) => `${s.from_id}>${s.to_id}:${s.savings_usd}`).join('|');
+const swapKey = (o) => o.cheaper_alternative.swaps.map((s) => `${s.from_id}>${s.to_id}:${s.savings_usd}${s.joint ? ' joint' : ''}`).join('|');
 for (const c of cases) {
   const failedBefore = failed;
   const date = c.date ?? new Date().toISOString().slice(0, 10);

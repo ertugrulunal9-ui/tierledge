@@ -63,6 +63,8 @@ export interface Service {
   database_engine: string | null;
   /** What letting business customers sign in through their own identity provider costs. */
   sso: SsoPricing | null;
+  /** A free version that ends after a while, for services without a lasting free plan. */
+  free_trial: string | null;
   field_note: string;
   tiers: Tier[];
   cliffs: CliffDef[];
@@ -233,6 +235,8 @@ export interface SwapPair {
   from_id: string;
   to_id: string;
   savings_usd: number;
+  /** Two neighbouring joint swaps only save together. The first one carries the whole saving. */
+  joint: boolean;
 }
 
 export interface AlternativeSummary {

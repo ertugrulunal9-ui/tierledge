@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import rawBundle from '../data/bundle.json';
 import { cacheWriteNote, databaseSizeNote, hostComputeNote, modelSlug } from '../lib/display';
+import { MIN_ENGINE_SWAP_SAVING_USD, MIN_SWAP_SAVING_USD } from '../lib/pricing';
 import { buildBreadcrumbSchema, buildDatasetSchema } from '../lib/seo';
 import type { Dataset } from '../lib/types';
 
@@ -48,7 +49,7 @@ const jsonLd = [
       <li><strong>Scaling curve:</strong> scales DB storage, egress, monthly emails, and daily AI requests proportionally relative to your baseline MAU at 500, 2.5K, 10K, 50K, and 100K MAU.</li>
       <li><strong>24-month expiry cliff:</strong> deducts the selected startup credit from monthly spend until either the credit balance reaches $0 or the 12-month expiry window ends, then switches to billed cash.</li>
       <li><strong>Plan selection:</strong> prices the cheapest tier that meets your commercial, SOC2, seat, and usage requirements. If no tier does, the simulator says so and shows the top tier for reference only.</li>
-      <li><strong>Modeled user limits:</strong> some vendors bill compute, requests or reads, not users. For those we translate the plan's allowance into an approximate number of monthly active users, and the monthly prices of plans that bill usage or credits are estimates. Treat both as planning figures.</li>
+      <li><strong>Modeled user limits:</strong> some vendors bill compute, requests or reads, not users. For those we translate the plan's allowance into an approximate number of monthly active users, and the monthly prices of plans that bill usage or credits are estimates. Treat both as planning figures. The requests-per-user setting changes only hosts that bill requests; servers are sized by users.</li>
       <li><strong>Database size:</strong> {databaseSizeNote(bundle.services)} Neon bills compute by the hour, so its estimate uses the hours in Neon's own example apps. In the simulator you can ask for a server with 1 to 32 GB of memory; it then runs all month at that size.</li>
       <li><strong>Hosting compute:</strong> {hostComputeNote(bundle.services)} Where a plan fee pays for the first dollars of usage, traffic and compute draw on that same credit.</li>
       <li><strong>SSO:</strong> the <a href="/sso-pricing/">SSO page</a> counts one connection per business customer and prices each step of a vendor's list separately. Every person who signs in through SSO counts once a month. The simulator's totals leave SSO out.</li>
@@ -56,7 +57,7 @@ const jsonLd = [
       <li><strong>Off-peak rates:</strong> DeepSeek models are priced at peak rates all day. Off-peak requests cost half, so real bills can be lower.</li>
       <li><strong>Batch prices:</strong> the <a href="/llm/">LLM calculator</a> can switch to batch rates. Models whose vendor publishes none keep their standard rate and are marked.</li>
       <li><strong>Egress:</strong> one monthly egress figure is applied to both the hosting and the database layer, against each provider's own cap or overage rate. This is an upper bound if most traffic is served from a CDN. Render Postgres next to Render hosting is the exception: queries stay on Render's private network, so only the hosting layer counts the traffic.</li>
-      <li><strong>Cheaper-alternative swaps:</strong> tries each service's curated <code class="mono">cheaper_alternative_id</code> first, then the cheapest service in the same category. A swap is only offered if it meets the same requirements (when you ask for a database server size, only services that sell one), and no saving is claimed against a service with no plan that fits. Each swap is priced on the stack the earlier swaps leave, so plans that two services share are counted once. LLM choices use the curated alternative only.</li>
+      <li><strong>Cheaper-alternative swaps:</strong> suggests the service in the same category that saves the most. A database on the same engine comes before a cheaper one on another engine, because changing engines means rewriting queries. A swap has to save at least ${MIN_SWAP_SAVING_USD} a month, or ${MIN_ENGINE_SWAP_SAVING_USD} if it changes the database engine. It is only offered if it meets the same requirements (when you ask for a database server size, only services that sell one), and no saving is claimed against a service with no plan that fits. Each swap is priced on the stack the earlier swaps leave, so plans that two services share are counted once. When two services share a plan or a workspace fee, we also try replacing both together and show one combined saving. For an LLM we suggest only the cheaper model named in its record.</li>
     </ul>
   </div>
 
@@ -78,7 +79,7 @@ const jsonLd = [
       <li><a href="/llms-full.txt"><code class="mono">/llms-full.txt</code></a> — complete Markdown datasheet of all {rows.length} tracked records.</li>
       <li><a href="/data/tierledge-dataset.json"><code class="mono">/data/tierledge-dataset.json</code></a> — structured JSON dataset snapshot with schema version.</li>
       <li><a href="/data/llm-prices.csv"><code class="mono">/data/llm-prices.csv</code></a> — token prices of all {bundle.models.length} LLM models, one row per model.</li>
-      <li><a href="/data/service-plans.csv"><code class="mono">/data/service-plans.csv</code></a> — plans of all {bundle.services.length} cloud services, one row per plan.</li>
+      <li><a href="/data/service-plans.csv"><code class="mono">/data/service-plans.csv</code></a> — plans of all {bundle.services.length} cloud services, one row per plan. <code class="mono">price_is_estimate</code> marks prices that include usage we estimated.</li>
       <li><a href="/changelog.xml"><code class="mono">/changelog.xml</code></a> — RSS 2.0 feed of human-verified changes.</li>
     </ul>
   </div>

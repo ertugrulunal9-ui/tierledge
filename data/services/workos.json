@@ -62,7 +62,7 @@
   ],
   "sso": {
     "source_url": "https://workos.com/pricing",
-    "note": "Each customer is one connection, whatever its size. The price per connection falls in steps and there is no plan fee. Directory sync (SCIM) for the same customer is a second connection at the same price. Above 100 connections you talk to sales.",
+    "note": "Each customer is one connection, whatever its size. The price per connection falls in steps and there is no plan fee. Directory sync (SCIM) is priced separately on the same steps, starting again at $125. Above 100 connections you talk to sales.",
     "plans": [
       {
         "name": "Pay as you go",

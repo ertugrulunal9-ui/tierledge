@@ -21,6 +21,7 @@ if (freeTesting.length > 1) throw new Error('Reword testingNote for more than on
 const freeCommercial = free.filter((s) => s.tiers[0].commercial_allowed && !s.tiers[0].testing_only);
 const freeNonCommercial = free.filter((s) => !s.tiers[0].commercial_allowed);
 const paidOnly = ds.services.filter((s) => freeTierKind(s) !== 'free');
+const trials = paidOnly.filter((s) => s.free_trial);
 const names = (list: Service[]) => listNames(list.map((s) => shortName(s.name)));
 
 const faqs = [
@@ -29,7 +30,7 @@ const faqs = [
     a: `${names(freeCommercial)}. The free plans of ${names(freeNonCommercial)} do not allow commercial use.${testingNote}`,
   },
   {
-    q: 'Which of these services have no free tier?',
+    q: 'Which of these services have no lasting free tier?',
     a: `${names(paidOnly)}. Amazon SES bills from the first email, Hetzner Cloud and DigitalOcean Droplets from the first server and PlanetScale from the first database. Render has a free Postgres database, but it expires after 30 days.`,
   },
   {
@@ -53,7 +54,7 @@ const jsonLd = [
 
   <div class="answer-box">
     {freeCommercial.length} of {ds.services.length} tracked services have a free plan that allows commercial use.
-    {names(freeNonCommercial)} are free for non-commercial projects only, and {names(paidOnly)} have no free plan.{testingNote}
+    {names(freeNonCommercial)} are free for non-commercial projects only, and {names(paidOnly)} have no lasting free plan.{testingNote} {trials.map((s) => `${shortName(s.name)}: ${s.free_trial}`).join(' ')}
   </div>
 
   {groups.map((g) => (
@@ -77,6 +78,7 @@ const jsonLd = [
                     {kind === 'metered' && <span class="badge badge-warn">Pay per use</span>}
                     {kind === 'none' && <span class="badge badge-cliff">From {planPrice(first.base_usd)}/mo</span>}
                     {kind === 'free' && <div class="field-note">{seatPolicy(first)}</div>}
+                    {s.free_trial && <div class="field-note">{s.free_trial}</div>}
                     {s.bundled_with_id && <div class="field-note">Needs a {shortName(ds.services.find((x) => x.id === s.bundled_with_id)!.name)} project</div>}
                   </td>
                   <td style="font-size:12.5px;min-width:240px;">{first.caveat}</td>

@@ -1,8 +1,10 @@
 import rawBundle from '../../data/bundle.json';
 import { csvResponse } from '../../lib/csv';
+import { BUILD_DATE } from '../../lib/display';
+import { applyScheduledPrices } from '../../lib/pricing';
 import type { Dataset } from '../../lib/types';
 
-const bundle = rawBundle as unknown as Dataset;
+const bundle = applyScheduledPrices(rawBundle as unknown as Dataset, BUILD_DATE);
 
 export function GET(): Response {
   return csvResponse(bundle.models.map((m) => ({

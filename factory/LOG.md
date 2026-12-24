@@ -22,11 +22,17 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
 - Render Postgres eklendi (24 servis): 256 MB için 6 dolar, 1 GB için 19 dolar, depolama GB başına 0,30 dolar. Uygulama da Render'daysa
   25 dolarlık ekip ücreti ve aradaki trafik bir kez sayılıyor. Tasarruf önerileri artık sırayla hesaplanıyor: her öneri bir öncekinin
   bıraktığı yığın üzerinden fiyatlanıyor, "Apply cheaper swaps" sonrası toplam söz verilen toplamla aynı çıkıyor. Parite denetimi formül metnini de karşılaştırıyor.
-- Fiyatlar CSV olarak indirilebiliyor: `/data/llm-prices.csv` ve `/data/service-plans.csv`. Hesaptaki kendi tahminlerimiz (kullanıcı sınırları) bu dosyalarda yok.
+- Fiyatlar CSV olarak indirilebiliyor: `/data/llm-prices.csv` ve `/data/service-plans.csv`. Kendi kullanım tahminimizi içeren plan fiyatları `price_is_estimate` sütununda işaretli.
 - `/sso-pricing/`: iş müşterileri kendi kimlik sağlayıcısıyla (SAML) giriş yapmak isteyince altı kimlik servisinin aylık faturası, kendi sayılarınla.
   20 kişilik 10 müşteri için Firebase 2,25, Supabase 27,25, Clerk 700, Auth0 850, WorkOS 1.250 dolar. Fiyatlar satıcıların kendi sayfalarından;
   hesap WorkOS'un, Clerk'in, Supabase'in ve Google'ın yayınladığı örneklerle aynı sonucu veriyor (testlerde).
 - Hesaplayıcıda kullanıcı başına aylık istek sayısı ayarlanabiliyor (varsayılan 100). Vercel, Netlify ve Cloudflare fiyatı buna göre değişiyor, formülde kullanıcı yerine istek sayısı yazıyor.
+- Tasarruf önerileri yeniden yazıldı: ayda en az 1 dolar, veritabanı motoru değişiyorsa en az 5 dolar kazandırmayan değişiklik önerilmiyor.
+  Ücret paylaşan hizmetler (Render ile Render Postgres, Supabase ile Supabase Auth) birlikte de deneniyor ve tek bir ortak tasarruf yazılıyor.
+  Motor değişikliği gerekiyorsa sorguların yeniden yazılacağı söyleniyor. Elle seçilmiş alternatif artık öncelikli değil; en çok kazandıran öneriliyor.
+  4.000 rastgele yığında iki hesap motoru aynı sonucu verdi, söz verilen toplam hepsinde tuttu.
+- İkinci denetim: SSO rakamlarının hepsi satıcı sayfalarıyla aynı çıktı. "Auth0'da SCIM her planda var" cümlesi yanlıştı (ücretli tüketici planlarında yok),
+  Firebase'in ücretsiz planda günde 2 SSO kullanıcısı sınırı ve Supabase'in harcama sınırı nota eklendi.
 - Bağımsız denetim (sürüm ve fiyat) 1 Ocak sürümünden önce yapıldı, bulunanlar düzeltildi:
   sunucu boyutu seçiliyken Turso artık tasarruf olarak önerilmiyor; "sonraki plan" ücretsiz kotayı aşınca gerçekten geçilen plan
   (Auth0 için 35 değil 2.100 dolar); Auth0 40.000 ve 50.000 kullanıcı fiyatları auth0.com/pricing.md sayfasından eklendi;

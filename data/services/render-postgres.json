@@ -8,6 +8,7 @@
   "cheaper_alternative_id": "planetscale",
   "shares_workspace_with_id": "render",
   "database_engine": "Postgres",
+  "free_trial": "A free 256 MB database works for 30 days, then you move it to a paid one or lose it.",
   "field_note": "You pay for a database server by size, plus storage. The free database is only for trying it out: it expires 30 days after you create it. If Render also hosts your app, both share one workspace fee and their traffic to each other is free.",
   "tiers": [
     {
@@ -160,7 +161,14 @@
       "severity": "warning",
       "trigger": "extra_seats",
       "headline": "A second team member needs the $25/mo Pro workspace",
-      "detail": "The SOC 2 report needs it too. Pro has no fee per member, and Render hosting uses the same workspace."
+      "detail": "Pro has no fee per member, and Render hosting uses the same workspace."
+    },
+    {
+      "id": "render-postgres-soc2",
+      "severity": "warning",
+      "trigger": "soc2_required",
+      "headline": "The SOC 2 report needs the $25/mo Pro workspace",
+      "detail": "Render shares it with Pro customers under NDA. If Render also hosts your app, both use the same workspace and you pay the fee once."
     },
     {
       "id": "render-postgres-egress",

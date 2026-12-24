@@ -63,7 +63,7 @@
   ],
   "sso": {
     "source_url": "https://supabase.com/docs/guides/platform/manage-your-usage/monthly-active-users-sso",
-    "note": "Billed per person who signs in through SSO, not per customer. It needs a paid Supabase plan, from $25/mo. If Supabase is already your paid database, only the user charge is new.",
+    "note": "Billed per person who signs in through SSO, not per customer. It needs a paid Supabase plan, from $25/mo. Pro has a spend cap that is on by default: turn it off to go past 50 SSO users. If Supabase is already your paid database, only the user charge is new.",
     "plans": [
       {
         "name": "Supabase Pro",

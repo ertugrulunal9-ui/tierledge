@@ -44,9 +44,11 @@ const checked = left.last_verified === right.last_verified
 // A database that shares a workspace with its vendor's hosting costs less next to an app hosted there.
 const sharer = [left, right].find((s) => s.shares_workspace_with_id);
 const sharedTeam = sharer && estimateLayer(ds, sharer, { ...buildScenarioInputs()[2].input, hosting_id: sharer.shares_workspace_with_id! });
+const sharerHost = sharer && ds.services.find((s) => s.id === sharer.shares_workspace_with_id)!;
+const sharerRival = sharer && (sharer.id === left.id ? { svc: right, est: team.r } : { svc: left, est: team.l });
 const notes = [
   ...pricingNotes(ds, [left, right]),
-  ...(sharer && sharedTeam ? [`With the app on the same host, ${shortName(sharer.name)} for the Growing Team scenario costs ${priceLabel(sharedTeam)}.`] : []),
+  ...(sharer && sharerHost && sharerRival && sharedTeam ? [`If ${shortName(sharerHost.name)} also hosts the app, ${shortName(sharer.name)} costs ${priceLabel(sharedTeam)} in the Growing Team scenario${sharerRival.est.fits && sharedTeam.monthly_usd < sharerRival.est.monthly_usd ? `, less than ${shortName(sharerRival.svc.name)} at ${priceLabel(sharerRival.est)}` : ''}.`] : []),
 ];
 const ranges = winnerRanges(ds, left, right);
 const mauRange = (from: number, to: number) => (from === to ? from.toLocaleString('en-US') : `${from.toLocaleString('en-US')} to ${to.toLocaleString('en-US')}`);

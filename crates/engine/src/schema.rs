@@ -141,6 +141,9 @@ pub struct Service {
     /// What letting business customers sign in through their own identity provider costs.
     #[serde(default)]
     pub sso: Option<SsoPricing>,
+    /// A free version that ends after a while, for services without a lasting free plan.
+    #[serde(default)]
+    pub free_trial: Option<String>,
     pub field_note: String,
     pub tiers: Vec<Tier>,
     pub cliffs: Vec<CliffDef>,
@@ -342,6 +345,8 @@ pub struct SwapPair {
     pub from_id: String,
     pub to_id: String,
     pub savings_usd: f64,
+    /// Two neighbouring joint swaps only save together. The first one carries the whole saving.
+    pub joint: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

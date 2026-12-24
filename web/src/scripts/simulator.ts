@@ -1,12 +1,12 @@
 import rawBundle from '../data/bundle.json';
 import { evaluateCredits } from '../lib/credits';
 import { modelSlug, peakRateNote, shortName } from '../lib/display';
-import { applyScheduledPrices, estimateLlm, priceLabel, simulateStack, soldByMemory } from '../lib/pricing';
+import { applyScheduledPrices, estimateLlm, MIN_SWAP_SAVING_USD, priceLabel, simulateStack, soldByMemory } from '../lib/pricing';
 import { rankCategory } from '../lib/ranking';
 import { formatProfileSummary, loadCreditProfile } from '../lib/profileStore';
 import { reportIssueUrl } from '../lib/siteConfig';
 import type { Dataset, StackInput, SwapPair } from '../lib/types';
-import { buildStackUrl, parseField, readStackFromUrl, writeStackToUrl, type NumericField } from '../lib/urlState';
+import { buildStackUrl, LIMITS, parseField, readStackFromUrl, writeStackToUrl, type NumericField } from '../lib/urlState';
 import { renderExpirySvg, renderScalingSvg } from './chart';
 
 const ds = applyScheduledPrices(rawBundle as Dataset, new Date().toISOString().slice(0, 10));
@@ -166,11 +166,20 @@ function render(): void {
     ? `<div class="field-note" style="margin-top:10px;">${esc(unfit.join(', '))} cannot meet your requirements at any tracked plan, so this total is not a usable quote. Choose another service, or see the warnings below.</div>`
     : '';
   if (res.cheaper_alternative.swaps.length === 0) {
-    altBox.innerHTML = unfitNote || '<div class="field-note" style="margin-top:10px;">No tracked alternative that meets these requirements costs less than your selected stack.</div>';
+    altBox.innerHTML = unfitNote || `<div class="field-note" style="margin-top:10px;">We found no swap that meets these requirements and saves at least $${MIN_SWAP_SAVING_USD} a month.</div>`;
   } else {
     const nameOf = (id: string) => shortName(ds.services.find((x) => x.id === id)?.name ?? ds.models.find((x) => x.id === id)?.name ?? id);
-    const line = (sw: SwapPair) => `${nameOf(sw.from_id)} to ${nameOf(sw.to_id)} saves ${fmt(sw.savings_usd)}`;
-    const services = res.cheaper_alternative.swaps.filter((sw) => sw.category !== 'llm').map(line);
+    const engineOf = (id: string) => ds.services.find((x) => x.id === id)?.database_engine;
+    const move = (sw: SwapPair) => `${nameOf(sw.from_id)} to ${nameOf(sw.to_id)}`;
+    const line = (sw: SwapPair) => `${move(sw)} saves ${fmt(sw.savings_usd)}`;
+    const serviceSwaps = res.cheaper_alternative.swaps.filter((sw) => sw.category !== 'llm');
+    const joint = serviceSwaps.filter((sw) => sw.joint);
+    const rewrites = serviceSwaps.filter((sw) => sw.category === 'database' && engineOf(sw.from_id) !== engineOf(sw.to_id));
+    const services = [
+      ...(joint.length > 0 ? [`${joint.map(move).join(' and ')} together save ${fmt(joint[0].savings_usd)}; one alone saves less or nothing`] : []),
+      ...serviceSwaps.filter((sw) => !sw.joint).map(line),
+      ...rewrites.map((sw) => `${nameOf(sw.to_id)} runs on ${engineOf(sw.to_id)}, not ${engineOf(sw.from_id)}, so you would have to rewrite your queries`),
+    ];
     const model = res.cheaper_alternative.swaps.filter((sw) => sw.category === 'llm').map(line);
     altBox.innerHTML = `${unfitNote}<div class="alt-banner">
       <div><strong>Save ${fmt(res.cheaper_alternative.monthly_savings_usd)}/mo (${fmt(res.cheaper_alternative.annual_savings_usd)}/yr)</strong>
@@ -238,7 +247,8 @@ function bind(): void {
     const input = el<HTMLInputElement>(id);
     input.addEventListener('input', () => {
       const n = parseField(field, input.value);
-      if (n === undefined || n !== Number(input.value)) return;
+      // Half-typed numbers can be too small, so they wait. One above the maximum is priced at the maximum.
+      if (n === undefined || (n !== Number(input.value) && n !== LIMITS[field].max)) return;
       state[field] = n;
       render();
     });

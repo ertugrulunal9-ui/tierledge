@@ -139,7 +139,7 @@
   ],
   "sso": {
     "source_url": "https://clerk.com/pricing",
-    "note": "Pro is $25/mo with 1 SSO connection. Directory sync (SCIM) is a second connection at the same price, billed from January 1, 2027. Clerk Organizations with more than 20 members need a $100/mo add-on, which is not counted here.",
+    "note": "Pro is $25/mo with 1 SSO connection. Directory sync (SCIM) is counted separately at the same prices, with 1 included, and is billed from January 1, 2027. If you use Clerk Organizations, more than 20 members in one needs a flat $100/mo add-on, which is not counted here.",
     "plans": [
       {
         "name": "Pro",

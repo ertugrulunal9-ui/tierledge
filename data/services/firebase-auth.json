@@ -75,7 +75,7 @@
   "cliffs": [],
   "sso": {
     "source_url": "https://cloud.google.com/identity-platform/pricing",
-    "note": "Billed per person who signs in through SAML or OIDC, not per customer. It needs the Identity Platform upgrade, which has no fee of its own.",
+    "note": "Billed per person who signs in through SAML or OIDC, not per customer. It needs the Identity Platform upgrade on the pay-as-you-go Blaze plan; the free Spark plan stops at 2 SSO users a day. After the upgrade, your other users are billed past 50,000 a month.",
     "plans": [
       {
         "name": "Identity Platform upgrade",

@@ -38,7 +38,7 @@
       "included_seats": 100,
       "commercial_allowed": true,
       "soc2_included": true,
-      "max_mau": 10000000,
+      "max_mau": 0,
       "max_db_gb": 0,
       "included_egress_gb": 0,
       "overage_egress_per_gb_usd": 0,
@@ -58,7 +58,7 @@
       "severity": "info",
       "trigger": "paid_tier_jump",
       "headline": "Moved to Workers Paid ($5/mo)",
-      "detail": "Above 30K MAU (~100K Worker req/day), Workers Paid removes the daily cap for $5/mo."
+      "detail": "Workers Free stops at 100,000 Worker requests a day, about 3M a month. Workers Paid removes that cap for $5/mo."
     }
   ]
 }

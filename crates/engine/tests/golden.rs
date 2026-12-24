@@ -200,8 +200,10 @@ fn leaving_supabase_db_is_no_saving_while_its_auth_needs_the_plan() {
     inp.database_id = "supabase".into();
     inp.auth_id = "supabase-auth".into();
     inp.need_soc2 = true;
+    // Alone it saves nothing, so the database is only suggested together with the auth service.
     let swaps = simulate_stack(&d, &inp, 0.0, 12).unwrap().cheaper_alternative.swaps;
-    assert!(swaps.iter().all(|s| s.from_id != "supabase"));
+    let joint: Vec<_> = swaps.iter().filter(|s| s.joint).map(|s| s.from_id.as_str()).collect();
+    assert_eq!(joint, ["supabase", "supabase-auth"]);
     inp.auth_id = "better-auth".into();
     let swaps = simulate_stack(&d, &inp, 0.0, 12).unwrap().cheaper_alternative.swaps;
     assert!(swaps.iter().any(|s| s.from_id == "supabase"));
@@ -783,6 +785,51 @@ fn swaps_add_up_when_services_share_a_plan() {
 }
 
 #[test]
+fn services_that_share_a_fee_are_swapped_together() {
+    let d = ds();
+    let mut inp = base_input();
+    (inp.hosting_id, inp.database_id) = ("render".into(), "render-postgres".into());
+    (inp.mau, inp.seats, inp.db_gb, inp.egress_gb) = (5_000, 3, 2.0, 60.0);
+    let total = |inp: &StackInput| simulate_stack(&d, inp, 0.0, 12).unwrap().total_monthly_usd;
+    // $25 workspace + $7 server + 35 GB x $0.15, then a $6 database with 5 GB of disk.
+    assert_eq!(total(&inp), 44.8);
+    let alt = simulate_stack(&d, &inp, 0.0, 12).unwrap().cheaper_alternative;
+    let [host, db] = &alt.swaps[..] else { panic!("expected two swaps, got {:?}", alt.swaps) };
+    assert!(host.joint && db.joint && db.savings_usd == 0.0 && host.savings_usd == alt.monthly_savings_usd);
+    // Moving only the database leaves the workspace fee with the host, so it must not be shown as the saving of one swap.
+    let mut db_only = inp.clone();
+    db_only.database_id = db.to_id.clone();
+    assert!(44.8 - total(&db_only) < 1.0);
+
+    // Supabase and its auth service: neither move pays alone at 60,000 users, both together do.
+    let mut inp = base_input();
+    (inp.database_id, inp.auth_id, inp.mau, inp.db_gb) = ("supabase".into(), "supabase-auth".into(), 60_000, 8.0);
+    let alt = simulate_stack(&d, &inp, 0.0, 12).unwrap().cheaper_alternative;
+    assert!(alt.swaps.len() == 2 && alt.swaps.iter().all(|s| s.joint) && alt.monthly_savings_usd >= 1.0);
+}
+
+#[test]
+fn small_savings_are_not_worth_a_new_database_engine() {
+    let d = ds();
+    let mut inp = base_input();
+    (inp.hosting_id, inp.database_id, inp.mau, inp.seats, inp.db_gb, inp.egress_gb) = ("netlify".into(), "planetscale".into(), 25_000, 3, 2.0, 200.0);
+    let swaps = simulate_stack(&d, &inp, 0.0, 12).unwrap().cheaper_alternative.swaps;
+    assert!(swaps.iter().all(|s| s.category != "database"), "MongoDB saves cents here and needs a rewrite: {swaps:?}");
+}
+
+#[test]
+fn request_hosts_have_no_user_limit_of_ours() {
+    let d = ds();
+    let mut inp = base_input();
+    (inp.mau, inp.requests_per_user) = (250_000, 5_000);
+    for id in ["cloudflare", "vercel", "netlify"] {
+        assert!(estimate_service(service(&d, id), &inp).fits, "{id}");
+    }
+    // $5 + 1,240M requests x ($0.30 + 7 ms x $0.02) per million.
+    assert_eq!(estimate_service(service(&d, "cloudflare"), &inp).monthly_usd, 550.6);
+}
+
+#[test]
 fn requests_per_user_change_only_the_hosts_that_bill_requests() {
     let d = ds();
     let price = |id: &str, mau: u64, requests_per_user: u64| {
@@ -821,6 +868,10 @@ fn warnings_name_the_usage_that_caused_them() {
     assert!(has(&traffic, "Traffic makes") && !has(&traffic, "Stepped up"));
     let users = headlines("digitalocean", 60_000, 10.0);
     assert!(has(&users, "Stepped up") && !has(&users, "Traffic makes"));
+
+    // Either one would have been enough for the $12 Droplet, so both are named.
+    let both = headlines("digitalocean", 12_000, 1_700.0);
+    assert!(has(&both, "Stepped up") && has(&both, "Traffic makes"));
 
     // Requests alone can use up the credits.
     assert!(has(&headlines("netlify", 100_000, 0.0), "same credits"));

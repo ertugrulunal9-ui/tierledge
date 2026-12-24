@@ -126,7 +126,7 @@
       "included_seats": 1,
       "commercial_allowed": true,
       "soc2_included": true,
-      "max_mau": 10000000,
+      "max_mau": 0,
       "max_db_gb": 0,
       "included_egress_gb": 0,
       "overage_egress_per_gb_usd": 0.15,

@@ -258,7 +258,7 @@
   ],
   "sso": {
     "source_url": "https://auth0.com/pricing",
-    "note": "Free includes 1 enterprise connection. The plans for business (B2B) apps include 3 or 5 and charge $100/mo for each extra one, up to 30, and their base price rises with your users. SCIM is included. Customers who use Okta connect without that limit.",
+    "note": "Free includes 1 enterprise connection. The plans for business (B2B) apps include 3 or 5 and charge $100/mo for each extra one, up to 30, and their base price rises with all your active users. The paid consumer (B2C) plans have none. SCIM is included in Free and B2B. Customers who connect through Okta do not count toward these limits, on any plan.",
     "plans": [
       {
         "name": "Free",
