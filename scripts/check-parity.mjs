@@ -140,6 +140,7 @@ for (const [database_id, db_memory_gb, need_soc2] of [['supabase', 8, true], ['n
 for (const [hosting_id, database_id, auth_id, mau, seats, egress_gb, need_soc2] of [
   ['render', 'render-postgres', 'better-auth', 5000, 3, 60, false],
   ['render', 'render-postgres', 'clerk', 25000, 1, 300, true],
+  ['render', 'render-postgres', 'supabase-auth', 8000, 1, 20, true],
   ['cloudflare', 'supabase', 'supabase-auth', 60000, 3, 60, false],
   ['cloudflare', 'supabase', 'supabase-auth', 10000, 3, 60, true],
   ['netlify', 'planetscale', 'better-auth', 25000, 3, 200, false],

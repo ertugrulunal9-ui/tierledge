@@ -1,7 +1,7 @@
 import rawBundle from '../data/bundle.json';
 import { evaluateCredits } from '../lib/credits';
-import { modelSlug, peakRateNote, shortName } from '../lib/display';
-import { applyScheduledPrices, estimateLlm, MIN_SWAP_SAVING_USD, priceLabel, simulateStack, soldByMemory } from '../lib/pricing';
+import { listNames, modelSlug, peakRateNote, shortName } from '../lib/display';
+import { applyScheduledPrices, estimateLlm, MIN_ENGINE_SWAP_SAVING_USD, MIN_SWAP_SAVING_USD, priceLabel, simulateStack, soldByMemory } from '../lib/pricing';
 import { rankCategory } from '../lib/ranking';
 import { formatProfileSummary, loadCreditProfile } from '../lib/profileStore';
 import { reportIssueUrl } from '../lib/siteConfig';
@@ -21,6 +21,11 @@ let drawn = false;
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const fmt = (n: number) => `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const el = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+
+const SWAP_FIELDS: Record<string, 'hosting_id' | 'database_id' | 'auth_id' | 'email_id' | 'llm_model_id'> = {
+  hosting: 'hosting_id', database: 'database_id', auth: 'auth_id', email: 'email_id', llm: 'llm_model_id',
+};
+const withSwaps = (swaps: SwapPair[]): StackInput => ({ ...state, ...Object.fromEntries(swaps.map((sw) => [SWAP_FIELDS[sw.category], sw.to_id])) });
 
 function parseCreditOption(raw: string): void {
   const [usdRaw, moRaw] = raw.split(':');
@@ -166,7 +171,7 @@ function render(): void {
     ? `<div class="field-note" style="margin-top:10px;">${esc(unfit.join(', '))} cannot meet your requirements at any tracked plan, so this total is not a usable quote. Choose another service, or see the warnings below.</div>`
     : '';
   if (res.cheaper_alternative.swaps.length === 0) {
-    altBox.innerHTML = unfitNote || `<div class="field-note" style="margin-top:10px;">We found no swap that meets these requirements and saves at least $${MIN_SWAP_SAVING_USD} a month.</div>`;
+    altBox.innerHTML = unfitNote || `<div class="field-note" style="margin-top:10px;">We found no swap that meets these requirements and saves at least $${MIN_SWAP_SAVING_USD} a month, or $${MIN_ENGINE_SWAP_SAVING_USD} with a new database engine.</div>`;
   } else {
     const nameOf = (id: string) => shortName(ds.services.find((x) => x.id === id)?.name ?? ds.models.find((x) => x.id === id)?.name ?? id);
     const engineOf = (id: string) => ds.services.find((x) => x.id === id)?.database_engine;
@@ -175,10 +180,14 @@ function render(): void {
     const serviceSwaps = res.cheaper_alternative.swaps.filter((sw) => sw.category !== 'llm');
     const joint = serviceSwaps.filter((sw) => sw.joint);
     const rewrites = serviceSwaps.filter((sw) => sw.category === 'database' && engineOf(sw.from_id) !== engineOf(sw.to_id));
+    // A database on another engine can save more than the one suggested first.
+    const further = simulateStack(ds, withSwaps(res.cheaper_alternative.swaps), 0, 0).cheaper_alternative.swaps
+      .find((sw) => sw.category === 'database' && !sw.joint && engineOf(sw.from_id) !== engineOf(sw.to_id));
     const services = [
-      ...(joint.length > 0 ? [`${joint.map(move).join(' and ')} together save ${fmt(joint[0].savings_usd)}; one alone saves less or nothing`] : []),
+      ...(joint.length > 0 ? [`${listNames(joint.map(move))} together save ${fmt(joint[0].savings_usd)}. Changing only one saves less or can cost more`] : []),
       ...serviceSwaps.filter((sw) => !sw.joint).map(line),
       ...rewrites.map((sw) => `${nameOf(sw.to_id)} runs on ${engineOf(sw.to_id)}, not ${engineOf(sw.from_id)}, so you would have to rewrite your queries`),
+      ...(further ? [`After that, ${nameOf(further.to_id)} would save ${fmt(further.savings_usd)} more, but it runs on ${engineOf(further.to_id)}, so you would have to rewrite your queries`] : []),
     ];
     const model = res.cheaper_alternative.swaps.filter((sw) => sw.category === 'llm').map(line);
     altBox.innerHTML = `${unfitNote}<div class="alt-banner">
@@ -189,13 +198,7 @@ function render(): void {
       <button id="btn-apply-swaps" class="btn btn-primary" type="button">Apply cheaper swaps</button>
     </div>`;
     el('btn-apply-swaps').addEventListener('click', () => {
-      for (const sw of res.cheaper_alternative.swaps) {
-        if (sw.category === 'hosting') state.hosting_id = sw.to_id;
-        if (sw.category === 'database') state.database_id = sw.to_id;
-        if (sw.category === 'auth') state.auth_id = sw.to_id;
-        if (sw.category === 'email') state.email_id = sw.to_id;
-        if (sw.category === 'llm') state.llm_model_id = sw.to_id;
-      }
+      Object.assign(state, withSwaps(res.cheaper_alternative.swaps));
       syncControls();
       render();
     });

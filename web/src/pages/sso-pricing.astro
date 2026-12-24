@@ -42,7 +42,7 @@ const faqs = [
   },
   {
     q: 'Which is cheaper, a price per connection or per user?',
-    a: `Per user, for most products. At $${userRates[0]} each, about ${breakEven('workos')} SSO users cost as much as one $${firstStep('workos').usd} connection on WorkOS, and ${breakEven('clerk')} as much as one $${firstStep('clerk').usd} connection on Clerk. Later connections cost less, so the balance point falls as you add customers.`,
+    a: `Per user, for most products. At $${userRates[0]} each, about ${breakEven('workos')} SSO users cost as much as one $${firstStep('workos').usd} connection on WorkOS, and ${breakEven('clerk')} as much as one $${firstStep('clerk').usd} connection on Clerk. The price of one more connection falls on both as you add customers, and the balance point falls with it.`,
   },
   {
     q: 'Is there free SAML SSO?',
@@ -50,7 +50,7 @@ const faqs = [
   },
   {
     q: 'Does SCIM or directory sync cost extra?',
-    a: 'WorkOS prices directory sync separately, on the same steps as SSO, so a customer with both pays twice. Clerk does the same from January 1, 2027, with 1 connection included. Auth0 includes inbound SCIM in Free and in its business (B2B) plans, but not in the paid consumer plans. Better Auth has a free SCIM plugin. The totals on this page are for SSO only.',
+    a: 'WorkOS prices directory sync separately, on the same steps as SSO, so you pay twice for a customer that uses both. Clerk does the same from January 1, 2027, with 1 connection included. Auth0 includes inbound SCIM in Free and in its business (B2B) plans, but not in the paid consumer plans. Better Auth has a free SCIM plugin. The totals on this page are for SSO only.',
   },
 ];
 const title = pageTitle(`SSO Pricing Compared: SAML Cost (${monthYear(latest)})`);

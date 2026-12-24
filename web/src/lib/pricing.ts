@@ -97,7 +97,7 @@ function priceTier(tier: Tier, inp: StackInput, cat: string, byRequest: boolean)
   if (seatsOver > 0 && tier.per_seat_usd > 0) {
     const add = seatsOver * tier.per_seat_usd;
     total += add;
-    parts.push(`${seatsOver} extra seats x $${fixed(tier.per_seat_usd, 2)} = $${fixed(add, 2)}`);
+    parts.push(`${countOf(seatsOver, 'extra seat')} x $${fixed(tier.per_seat_usd, 2)} = $${fixed(add, 2)}`);
   }
   const serverExtra = dbServerExtra(tier, inp.db_memory_gb) ?? 0;
   if (serverExtra > 0) {
@@ -381,6 +381,9 @@ export const MIN_ENGINE_SWAP_SAVING_USD = 5;
 const sameEngine = (from: Service, to: Service): boolean => from.database_engine === to.database_engine;
 const minSaving = (from: Service, to: Service): number => (sameEngine(from, to) ? MIN_SWAP_SAVING_USD : MIN_ENGINE_SWAP_SAVING_USD);
 
+/** "1 connection", "2 connections". */
+const countOf = (n: number, one: string): string => `${n} ${one}${n === 1 ? '' : 's'}`;
+
 /**
  * Whether `to` can take over from `from` in the stack `moved`, whatever it costs. Static-only hosts
  * cannot replace a server runtime. When a server size is asked for, a database that does not sell
@@ -413,54 +416,62 @@ function cheaperService(ds: Dataset, svc: Service, inp: StackInput): { svc: Serv
 }
 
 /**
- * Two services of the stack whose prices depend on each other: a host and its database in one
- * workspace, or an auth service sold inside a database plan and whichever database is used.
+ * Services of the stack whose prices depend on each other: a host and its database in one workspace,
+ * and an auth service sold inside a database plan with whichever database is used.
  */
-function linkedPair(ds: Dataset, inp: StackInput): [Service, Service] | undefined {
+function linkedServices(ds: Dataset, inp: StackInput): Service[] {
   const [host, db, auth] = [inp.hosting_id, inp.database_id, inp.auth_id].map((id) => ds.services.find((s) => s.id === id));
-  if (!host || !db || !auth) return undefined;
-  if (db.shares_workspace_with_id === host.id) return [host, db];
-  return auth.bundled_with_id ? [db, auth] : undefined;
+  if (!host || !db || !auth) return [];
+  const withHost = db.shares_workspace_with_id === host.id;
+  const withAuth = Boolean(auth.bundled_with_id);
+  return [...(withHost ? [host] : []), ...(withHost || withAuth ? [db] : []), ...(withAuth ? [auth] : [])];
 }
 
 /**
- * The swaps to suggest for a linked pair, with what each saves. Tries moving either service and moving
- * both, because one by one can miss the cheapest result. Moving both has to beat moving one.
+ * The swaps to suggest for linked services, with what each saves. Tries every combination, because one
+ * by one can miss the cheapest result. Each extra move has to beat the best result with fewer.
  * `joint` says that the savings depend on each other: the first entry then carries all of it.
  */
-function pairSwaps(ds: Dataset, first: Service, second: Service, inp: StackInput): { swaps: { from: Service; to: Service; saved: number }[]; joint: boolean } {
+function groupSwaps(ds: Dataset, group: Service[], inp: StackInput): { swaps: { from: Service; to: Service; saved: number }[]; joint: boolean } {
   const currentUsd = servicesUsd(ds, inp);
-  const savedBy = (moved: StackInput) => round2(currentUsd - servicesUsd(ds, moved));
-  type Option = { a: Service; b: Service; saved: number; keeps: boolean };
-  // The best option so far with one move and with two.
-  const best: [Option | undefined, Option | undefined] = [undefined, undefined];
-  for (const a of ds.services.filter((s) => s.category === first.category)) {
-    for (const b of ds.services.filter((s) => s.category === second.category)) {
-      const moves = [{ from: first, to: a }, { from: second, to: b }].filter((m) => m.from.id !== m.to.id);
-      if (moves.length === 0) continue;
-      const moved = withService(withService(inp, a), b);
-      const saved = savedBy(moved);
-      const least = Math.max(...moves.map((m) => minSaving(m.from, m.to)));
-      if (saved < least || !moves.every((m) => canReplace(ds, m.from, m.to, moved))) continue;
-      const keeps = moves.every((m) => sameEngine(m.from, m.to));
-      const x = best[moves.length - 1];
-      if (!x || (keeps === x.keeps ? saved > x.saved : keeps)) best[moves.length - 1] = { a, b, saved, keeps };
-    }
+  const apply = (to: Service[]) => to.reduce(withService, inp);
+  const savedBy = (to: Service[]) => round2(currentUsd - servicesUsd(ds, apply(to)));
+  const movesOf = (to: Service[]) => group.map((from, i) => ({ from, to: to[i] })).filter((m) => m.from.id !== m.to.id);
+  let combos: Service[][] = [[]];
+  for (const from of group) combos = combos.flatMap((c) => ds.services.filter((s) => s.category === from.category).map((s) => [...c, s]));
+  // The best option by number of moves.
+  type Option = { to: Service[]; saved: number; keeps: boolean };
+  const best: (Option | undefined)[] = group.map(() => undefined);
+  for (const to of combos) {
+    const moves = movesOf(to);
+    if (moves.length === 0) continue;
+    const saved = savedBy(to);
+    const least = Math.max(...moves.map((m) => minSaving(m.from, m.to)));
+    if (saved < least || !moves.every((m) => canReplace(ds, m.from, m.to, apply(to)))) continue;
+    const keeps = moves.every((m) => sameEngine(m.from, m.to));
+    const x = best[moves.length - 1];
+    if (!x || (keeps === x.keeps ? saved > x.saved : keeps)) best[moves.length - 1] = { to, saved, keeps };
   }
-  const [one, two] = best;
-  const bothWin = one && two && (one.keeps === two.keeps ? two.saved >= round2(one.saved + MIN_SWAP_SAVING_USD) : two.keeps);
-  const pick = bothWin ? two : one ?? two;
+  const pick = best.reduce((fewer, more) => {
+    if (!fewer || !more) return fewer ?? more;
+    return (fewer.keeps === more.keeps ? more.saved >= round2(fewer.saved + MIN_SWAP_SAVING_USD) : more.keeps) ? more : fewer;
+  }, undefined);
   if (!pick) return { swaps: [], joint: false };
-  let { a, b } = pick;
-  // With one moved, the other may still have a swap of its own, such as to another database engine.
-  const moved = withService(withService(inp, a), b);
-  if (a.id === first.id) a = cheaperService(ds, first, moved)?.svc ?? a;
-  else if (b.id === second.id) b = cheaperService(ds, second, moved)?.svc ?? b;
-  const [aloneA, aloneB] = [savedBy(withService(inp, a)), savedBy(withService(inp, b))];
-  const total = savedBy(withService(withService(inp, a), b));
-  const joint = a.id !== first.id && b.id !== second.id && Math.abs(aloneA + aloneB - total) > 0.01;
-  const savings = joint ? [total, 0] : [aloneA, round2(total - aloneA)];
-  const swaps = [{ from: first, to: a, saved: savings[0] }, { from: second, to: b, saved: savings[1] }].filter((m) => m.from.id !== m.to.id);
+  const to = [...pick.to];
+  // What did not move may still have a swap of its own, such as to another database engine.
+  group.forEach((from, i) => {
+    if (to[i].id === from.id) to[i] = cheaperService(ds, from, apply(to))?.svc ?? to[i];
+  });
+  const moves = movesOf(to);
+  const alone = moves.map((m) => savedBy([m.to]));
+  const total = savedBy(to);
+  const joint = moves.length > 1 && Math.abs(alone.reduce((a, b) => a + b, 0) - total) > 0.01;
+  let left = total;
+  const swaps = moves.map((m, i) => {
+    const saved = i === moves.length - 1 || (joint && i === 0) ? left : joint ? 0 : alone[i];
+    left = round2(left - saved);
+    return { ...m, saved };
+  });
   return { swaps, joint };
 }
 
@@ -506,7 +517,7 @@ export function simulateStack(ds: Dataset, inp: StackInput, creditOffsetUsd = 10
   const swaps: SwapPair[] = [];
   // Each swap is priced on the stack the earlier ones leave, so together they reach `altTotal`.
   let swapped = inp;
-  let paired: string | undefined;
+  let grouped: string[] = [];
   for (const l of layers) {
     if (l.category === 'llm') {
       const m = ds.models.find((x) => x.id === l.service_id);
@@ -524,17 +535,19 @@ export function simulateStack(ds: Dataset, inp: StackInput, creditOffsetUsd = 10
       continue;
     }
     // Without a qualifying plan the price is a reference, not a baseline for savings.
-    if (!l.fits || l.service_id === paired) continue;
-    const pair = linkedPair(ds, swapped);
-    if (pair && pair[0].id === l.service_id && layers.some((x) => x.service_id === pair[1].id && x.fits)) {
-      const found = pairSwaps(ds, pair[0], pair[1], swapped);
-      for (const { from, to, saved } of found.swaps) {
-        altTotal = round2(altTotal - saved);
-        swapped = withService(swapped, to);
-        swaps.push({ category: from.category, from_id: from.id, to_id: to.id, savings_usd: saved, joint: found.joint });
+    if (!l.fits || grouped.includes(l.service_id)) continue;
+    if (grouped.length === 0) {
+      const group = linkedServices(ds, swapped).filter((s) => layers.some((x) => x.service_id === s.id && x.fits));
+      if (group.length > 1 && group[0].id === l.service_id) {
+        const found = groupSwaps(ds, group, swapped);
+        for (const { from, to, saved } of found.swaps) {
+          altTotal = round2(altTotal - saved);
+          swapped = withService(swapped, to);
+          swaps.push({ category: from.category, from_id: from.id, to_id: to.id, savings_usd: saved, joint: found.joint });
+        }
+        grouped = group.map((s) => s.id);
+        continue;
       }
-      paired = pair[1].id;
-      continue;
     }
     const svc = findSvc(l.service_id);
     const alt = svc && cheaperService(ds, svc, swapped);
@@ -576,14 +589,14 @@ function priceSsoPlan(p: SsoPlan, customers: number, users: number): SsoEstimate
     const count = Math.max(0, Math.min(customers, step.up_to) - priced);
     if (count > 0) {
       total += count * step.usd;
-      parts.push(`${count} connections x $${fixed(step.usd, 2)}`);
+      parts.push(`${countOf(count, 'connection')} x $${fixed(step.usd, 2)}`);
     }
     priced = Math.max(priced, step.up_to);
   }
   const usersOver = Math.max(0, users - p.included_users);
   if (usersOver > 0 && p.user_usd > 0) {
     total += usersOver * p.user_usd;
-    parts.push(`${usersOver} users x $${fixed(p.user_usd, 3)}`);
+    parts.push(`${countOf(usersOver, 'user')} x $${fixed(p.user_usd, 3)}`);
   }
   return { plan: p.name, monthly_usd: round2(total), formula: parts.join(' + ') };
 }

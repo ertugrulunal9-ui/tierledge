@@ -114,7 +114,7 @@ fn price_tier(tier: &Tier, inp: &StackInput, cat: &str, by_request: bool) -> Tie
     if seats_over > 0 && tier.per_seat_usd > 0.0 {
         let add = seats_over as f64 * tier.per_seat_usd;
         total += add;
-        parts.push(format!("{} extra seats x ${:.2} = ${}", seats_over, tier.per_seat_usd, fixed(add, 2)));
+        parts.push(format!("{} x ${:.2} = ${}", count_of(seats_over, "extra seat"), tier.per_seat_usd, fixed(add, 2)));
     }
     if let Some(add) = db_server_extra(tier, inp.db_memory_gb).filter(|add| *add > 0.0) {
         total += add;
@@ -412,6 +412,12 @@ fn min_saving(from: &Service, to: &Service) -> f64 {
     if same_engine(from, to) { MIN_SWAP_SAVING_USD } else { MIN_ENGINE_SWAP_SAVING_USD }
 }
 
+/// "1 connection", "2 connections".
+fn count_of(n: impl std::fmt::Display, one: &str) -> String {
+    let n = n.to_string();
+    if n == "1" { format!("1 {one}") } else { format!("{n} {one}s") }
+}
+
 /// Whether `to` can take over from `from` in the stack `moved`, whatever it costs. Static-only hosts
 /// cannot replace a server runtime. When a server size is asked for, a database that does not sell
 /// one is not a like-for-like swap.
@@ -441,66 +447,70 @@ fn cheaper_service<'a>(ds: &'a Dataset, svc: &Service, inp: &StackInput) -> Opti
     best
 }
 
-/// Two services of the stack whose prices depend on each other: a host and its database in one
-/// workspace, or an auth service sold inside a database plan and whichever database is used.
-fn linked_pair<'a>(ds: &'a Dataset, inp: &StackInput) -> Option<(&'a Service, &'a Service)> {
+/// Services of the stack whose prices depend on each other: a host and its database in one workspace,
+/// and an auth service sold inside a database plan with whichever database is used.
+fn linked_services<'a>(ds: &'a Dataset, inp: &StackInput) -> Vec<&'a Service> {
     let find = |id: &str| ds.services.iter().find(|s| s.id == id);
-    let (host, db, auth) = (find(&inp.hosting_id)?, find(&inp.database_id)?, find(&inp.auth_id)?);
-    if db.shares_workspace_with_id.as_deref() == Some(host.id.as_str()) {
-        return Some((host, db));
-    }
-    auth.bundled_with_id.as_ref().map(|_| (db, auth))
+    let (Some(host), Some(db), Some(auth)) = (find(&inp.hosting_id), find(&inp.database_id), find(&inp.auth_id)) else {
+        return Vec::new();
+    };
+    let with_host = db.shares_workspace_with_id.as_deref() == Some(host.id.as_str());
+    let with_auth = auth.bundled_with_id.is_some();
+    [(host, with_host), (db, with_host || with_auth), (auth, with_auth)].into_iter().filter(|x| x.1).map(|x| x.0).collect()
 }
 
-/// The swaps to suggest for a linked pair, with what each saves. Tries moving either service and moving
-/// both, because one by one can miss the cheapest result. Moving both has to beat moving one.
+/// The swaps to suggest for linked services, with what each saves. Tries every combination, because one
+/// by one can miss the cheapest result. Each extra move has to beat the best result with fewer.
 /// The flag says that the savings depend on each other: the first entry then carries all of it.
-fn pair_swaps<'a>(ds: &'a Dataset, first: &'a Service, second: &'a Service, inp: &StackInput) -> (Vec<(&'a Service, &'a Service, f64)>, bool) {
+fn group_swaps<'a>(ds: &'a Dataset, group: &[&'a Service], inp: &StackInput) -> (Vec<(&'a Service, &'a Service, f64)>, bool) {
     let current_usd = services_usd(ds, inp);
-    let saved_by = |moved: &StackInput| round2(current_usd - services_usd(ds, moved));
-    // The best option so far with one move and with two: replacements, saving, and whether the engine stays.
-    let mut best: [Option<(&Service, &Service, f64, bool)>; 2] = [None, None];
-    for a in ds.services.iter().filter(|s| s.category == first.category) {
-        for b in ds.services.iter().filter(|s| s.category == second.category) {
-            let moves: Vec<_> = [(first, a), (second, b)].into_iter().filter(|(from, to)| from.id != to.id).collect();
-            if moves.is_empty() {
-                continue;
-            }
-            let moved = with_service(&with_service(inp, a), b);
-            let saved = saved_by(&moved);
-            let least = moves.iter().map(|(from, to)| min_saving(from, to)).fold(0.0, f64::max);
-            if saved < least || !moves.iter().all(|(from, to)| can_replace(ds, from, to, &moved)) {
-                continue;
-            }
-            let keeps = moves.iter().all(|(from, to)| same_engine(from, to));
-            let slot = &mut best[moves.len() - 1];
-            if slot.is_none_or(|x| (keeps, saved) > (x.3, x.2)) {
-                *slot = Some((a, b, saved, keeps));
-            }
+    let apply = |to: &[&Service]| to.iter().fold(inp.clone(), |stack, s| with_service(&stack, s));
+    let saved_by = |to: &[&Service]| round2(current_usd - services_usd(ds, &apply(to)));
+    let mut combos: Vec<Vec<&Service>> = vec![Vec::new()];
+    for from in group {
+        combos = combos.iter().flat_map(|c| ds.services.iter().filter(|s| s.category == from.category).map(|s| [c.as_slice(), &[s]].concat())).collect();
+    }
+    // The best option by number of moves: replacements, saving, and whether the database engine stays.
+    let mut best: Vec<Option<(Vec<&Service>, f64, bool)>> = vec![None; group.len()];
+    for to in combos {
+        let moves: Vec<_> = group.iter().zip(&to).filter(|(from, to)| from.id != to.id).collect();
+        if moves.is_empty() {
+            continue;
+        }
+        let saved = saved_by(&to);
+        let least = moves.iter().map(|(from, to)| min_saving(from, to)).fold(0.0, f64::max);
+        if saved < least || !moves.iter().all(|(from, s)| can_replace(ds, from, s, &apply(&to))) {
+            continue;
+        }
+        let keeps = moves.iter().all(|(from, to)| same_engine(from, to));
+        let slot = &mut best[moves.len() - 1];
+        if slot.as_ref().is_none_or(|x| (keeps, saved) > (x.2, x.1)) {
+            *slot = Some((to, saved, keeps));
         }
     }
-    let both_win = |one: &(&Service, &Service, f64, bool), two: &(&Service, &Service, f64, bool)| {
-        if one.3 == two.3 { two.2 >= round2(one.2 + MIN_SWAP_SAVING_USD) } else { two.3 }
+    let pick = best.into_iter().flatten().reduce(|fewer, more| {
+        let wins = if fewer.2 == more.2 { more.1 >= round2(fewer.1 + MIN_SWAP_SAVING_USD) } else { more.2 };
+        if wins { more } else { fewer }
+    });
+    let Some((mut to, ..)) = pick else {
+        return (Vec::new(), false);
     };
-    let (mut a, mut b) = match best {
-        [Some(one), Some(two)] => if both_win(&one, &two) { (two.0, two.1) } else { (one.0, one.1) },
-        [one, two] => match one.or(two) {
-            Some(x) => (x.0, x.1),
-            None => return (Vec::new(), false),
-        },
-    };
-    // With one moved, the other may still have a swap of its own, such as to another database engine.
-    let moved = with_service(&with_service(inp, a), b);
-    if a.id == first.id {
-        a = cheaper_service(ds, first, &moved).map_or(a, |x| x.0);
-    } else if b.id == second.id {
-        b = cheaper_service(ds, second, &moved).map_or(b, |x| x.0);
+    // What did not move may still have a swap of its own, such as to another database engine.
+    for i in 0..group.len() {
+        if to[i].id == group[i].id {
+            to[i] = cheaper_service(ds, group[i], &apply(&to)).map_or(to[i], |x| x.0);
+        }
     }
-    let (alone_a, alone_b) = (saved_by(&with_service(inp, a)), saved_by(&with_service(inp, b)));
-    let total = saved_by(&with_service(&with_service(inp, a), b));
-    let joint = a.id != first.id && b.id != second.id && (alone_a + alone_b - total).abs() > 0.01;
-    let savings = if joint { [total, 0.0] } else { [alone_a, round2(total - alone_a)] };
-    let swaps = [(first, a, savings[0]), (second, b, savings[1])].into_iter().filter(|(from, to, _)| from.id != to.id).collect();
+    let moves: Vec<(&Service, &Service)> = group.iter().copied().zip(to.iter().copied()).filter(|(from, to)| from.id != to.id).collect();
+    let alone: Vec<f64> = moves.iter().map(|(_, to)| saved_by(&[to])).collect();
+    let total = saved_by(&to);
+    let joint = moves.len() > 1 && (alone.iter().sum::<f64>() - total).abs() > 0.01;
+    let mut left = total;
+    let swaps = moves.iter().enumerate().map(|(i, (from, to))| {
+        let saved = if i + 1 == moves.len() || (joint && i == 0) { left } else if joint { 0.0 } else { alone[i] };
+        left = round2(left - saved);
+        (*from, *to, saved)
+    }).collect();
     (swaps, joint)
 }
 
@@ -543,7 +553,7 @@ pub fn simulate_stack(ds: &Dataset, inp: &StackInput, credit_offset_usd: f64, ex
     let mut swaps = Vec::new();
     // Each swap is priced on the stack the earlier ones leave, so together they reach `alt_total`.
     let mut swapped = inp.clone();
-    let mut paired: Option<String> = None;
+    let mut grouped: Vec<String> = Vec::new();
     for l in &layers {
         if l.category == "llm" {
             if let Some(m) = ds.models.iter().find(|x| x.id == l.service_id) {
@@ -561,19 +571,22 @@ pub fn simulate_stack(ds: &Dataset, inp: &StackInput, credit_offset_usd: f64, ex
             continue;
         }
         // Without a qualifying plan the price is a reference, not a baseline for savings.
-        if !l.fits || paired.as_ref() == Some(&l.service_id) {
+        if !l.fits || grouped.contains(&l.service_id) {
             continue;
         }
-        let pair = linked_pair(ds, &swapped).filter(|(a, b)| a.id == l.service_id && layers.iter().any(|x| x.service_id == b.id && x.fits));
-        if let Some((first, second)) = pair {
-            let (found, joint) = pair_swaps(ds, first, second, &swapped);
-            for (from, to, save) in found {
-                alt_total = round2(alt_total - save);
-                swapped = with_service(&swapped, to);
-                swaps.push(SwapPair { category: from.category.clone(), from_id: from.id.clone(), to_id: to.id.clone(), savings_usd: save, joint });
+        if grouped.is_empty() {
+            let fits = |s: &&Service| layers.iter().any(|x| x.service_id == s.id && x.fits);
+            let group: Vec<&Service> = linked_services(ds, &swapped).into_iter().filter(fits).collect();
+            if group.len() > 1 && group[0].id == l.service_id {
+                let (found, joint) = group_swaps(ds, &group, &swapped);
+                for (from, to, save) in found {
+                    alt_total = round2(alt_total - save);
+                    swapped = with_service(&swapped, to);
+                    swaps.push(SwapPair { category: from.category.clone(), from_id: from.id.clone(), to_id: to.id.clone(), savings_usd: save, joint });
+                }
+                grouped = group.iter().map(|s| s.id.clone()).collect();
+                continue;
             }
-            paired = Some(second.id.clone());
-            continue;
         }
         if let Ok(svc) = find_svc(&l.service_id) {
             if let Some((alt, save)) = cheaper_service(ds, svc, &swapped) {
@@ -620,14 +633,14 @@ fn price_sso_plan(p: &SsoPlan, customers: u32, users: u64) -> Option<SsoEstimate
         let count = customers.min(step.up_to).saturating_sub(priced);
         if count > 0 {
             total += f64::from(count) * step.usd;
-            parts.push(format!("{} connections x ${:.2}", count, step.usd));
+            parts.push(format!("{} x ${:.2}", count_of(count, "connection"), step.usd));
         }
         priced = priced.max(step.up_to);
     }
     let users_over = users.saturating_sub(p.included_users);
     if users_over > 0 && p.user_usd > 0.0 {
         total += users_over as f64 * p.user_usd;
-        parts.push(format!("{} users x ${:.3}", users_over, p.user_usd));
+        parts.push(format!("{} x ${:.3}", count_of(users_over, "user"), p.user_usd));
     }
     Some(SsoEstimate { plan: p.name.clone(), monthly_usd: round2(total), formula: parts.join(" + ") })
 }

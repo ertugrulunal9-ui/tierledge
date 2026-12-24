@@ -52,10 +52,11 @@ for (const f of FIELDS) {
     window.history.replaceState({}, '', shareUrl());
     render();
   };
-  // While typing, only accept values already in range; clamp and tidy the box on blur.
+  // The box itself is tidied on blur, not while typing.
   input.addEventListener('input', () => {
     const n = parse(input, input.value);
-    if (n !== undefined && n === Number(input.value)) apply(n);
+    // Half-typed numbers can be too small, so they wait. One above the maximum is priced at the maximum.
+    if (n !== undefined && (n === Number(input.value) || n === Number(input.max))) apply(n);
   });
   input.addEventListener('change', () => {
     apply(parse(input, input.value) ?? state[f.key]);

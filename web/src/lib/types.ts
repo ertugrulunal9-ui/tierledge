@@ -235,7 +235,7 @@ export interface SwapPair {
   from_id: string;
   to_id: string;
   savings_usd: number;
-  /** Two neighbouring joint swaps only save together. The first one carries the whole saving. */
+  /** The savings of joint swaps depend on each other. The first one carries the whole saving. */
   joint: boolean;
 }
 

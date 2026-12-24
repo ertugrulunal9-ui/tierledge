@@ -76,7 +76,8 @@ for (const f of FIELDS) {
   // While typing, only accept values already in range; clamp and tidy the box on blur.
   input.addEventListener('input', () => {
     const n = parse(input, input.value);
-    if (n === undefined || n !== Number(input.value)) return;
+    // Half-typed numbers can be too small, so they wait. One above the maximum is priced at the maximum.
+    if (n === undefined || (n !== Number(input.value) && n !== Number(input.max))) return;
     usage[f.key] = n;
     update();
   });

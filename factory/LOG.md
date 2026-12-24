@@ -29,10 +29,12 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
 - Hesaplayıcıda kullanıcı başına aylık istek sayısı ayarlanabiliyor (varsayılan 100). Vercel, Netlify ve Cloudflare fiyatı buna göre değişiyor, formülde kullanıcı yerine istek sayısı yazıyor.
 - Tasarruf önerileri yeniden yazıldı: ayda en az 1 dolar, veritabanı motoru değişiyorsa en az 5 dolar kazandırmayan değişiklik önerilmiyor.
   Ücret paylaşan hizmetler (Render ile Render Postgres, Supabase ile Supabase Auth) birlikte de deneniyor ve tek bir ortak tasarruf yazılıyor.
-  Motor değişikliği gerekiyorsa sorguların yeniden yazılacağı söyleniyor. Elle seçilmiş alternatif artık öncelikli değil; en çok kazandıran öneriliyor.
+  Motor değişikliği gerekiyorsa sorguların yeniden yazılacağı söyleniyor; başka bir motora geçmek daha çok kazandırıyorsa o da ayrıca yazıyor. Elle seçilmiş alternatif artık öncelikli değil; en çok kazandıran öneriliyor.
   4.000 rastgele yığında iki hesap motoru aynı sonucu verdi, söz verilen toplam hepsinde tuttu.
 - İkinci denetim: SSO rakamlarının hepsi satıcı sayfalarıyla aynı çıktı. "Auth0'da SCIM her planda var" cümlesi yanlıştı (ücretli tüketici planlarında yok),
   Firebase'in ücretsiz planda günde 2 SSO kullanıcısı sınırı ve Supabase'in harcama sınırı nota eklendi.
+- Üçüncü denetim (SSO sayfası ve öneriler): SSO fiyatları bağımsız hesapla aynı çıktı. Öneri kutusundaki iki yanlış cümle düzeltildi, ücret paylaşan
+  üç hizmet birden deneniyor, kutuya üst sınırdan büyük sayı yazılınca sonuç hemen güncelleniyor.
 - Bağımsız denetim (sürüm ve fiyat) 1 Ocak sürümünden önce yapıldı, bulunanlar düzeltildi:
   sunucu boyutu seçiliyken Turso artık tasarruf olarak önerilmiyor; "sonraki plan" ücretsiz kotayı aşınca gerçekten geçilen plan
   (Auth0 için 35 değil 2.100 dolar); Auth0 40.000 ve 50.000 kullanıcı fiyatları auth0.com/pricing.md sayfasından eklendi;

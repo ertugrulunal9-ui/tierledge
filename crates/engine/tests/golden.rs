@@ -809,6 +809,23 @@ fn services_that_share_a_fee_are_swapped_together() {
 }
 
 #[test]
+fn three_linked_services_reach_the_best_result_at_once() {
+    let d = ds();
+    let mut inp = base_input();
+    (inp.hosting_id, inp.database_id, inp.auth_id, inp.need_soc2) = ("render".into(), "render-postgres".into(), "supabase-auth".into(), true);
+    (inp.mau, inp.db_gb, inp.egress_gb, inp.emails_per_month) = (8_000, 2.0, 20.0, 4_000);
+    let alt = simulate_stack(&d, &inp, 0.0, 12).unwrap().cheaper_alternative;
+    // Supabase Team ($599) is only there for its auth service, so leaving it has to be part of the answer.
+    assert!(alt.monthly_savings_usd > 599.0, "{alt:?}");
+    for s in &alt.swaps {
+        match s.category.as_str() { "hosting" => inp.hosting_id = s.to_id.clone(), "database" => inp.database_id = s.to_id.clone(), _ => inp.auth_id = s.to_id.clone() }
+    }
+    let after = simulate_stack(&d, &inp, 0.0, 12).unwrap();
+    assert_eq!(after.total_monthly_usd, alt.alt_monthly_usd);
+    assert!(after.cheaper_alternative.swaps.is_empty(), "{:?}", after.cheaper_alternative.swaps);
+}
+
+#[test]
 fn small_savings_are_not_worth_a_new_database_engine() {
     let d = ds();
     let mut inp = base_input();

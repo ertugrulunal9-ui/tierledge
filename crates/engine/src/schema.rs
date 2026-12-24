@@ -345,7 +345,7 @@ pub struct SwapPair {
     pub from_id: String,
     pub to_id: String,
     pub savings_usd: f64,
-    /// Two neighbouring joint swaps only save together. The first one carries the whole saving.
+    /// The savings of joint swaps depend on each other. The first one carries the whole saving.
     pub joint: bool,
 }
 
