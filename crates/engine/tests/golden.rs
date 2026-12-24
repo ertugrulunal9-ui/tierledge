@@ -103,11 +103,35 @@ fn vercel_commercial_and_seats_cliff() {
 fn vercel_flat_rate_cdn_caps_the_bandwidth_bill() {
     let d = ds();
     let mut inp = base_input();
-    inp.egress_gb = 1_100.0;
-    assert_eq!(estimate_service(service(&d, "vercel"), &inp).monthly_usd, 35.0); // 100 GB x $0.15
-    inp.egress_gb = 5_000.0;
-    let est = estimate_service(service(&d, "vercel"), &inp);
-    assert_eq!((est.selected_tier.as_str(), est.monthly_usd), ("Pro + $20 CDN tier", 40.0));
+    // Past 1 TB Vercel moves the team to the next tier; on-demand would be 1,100 GB x $0.15 less the $20 credit.
+    for egress_gb in [1_100.0, 5_000.0] {
+        inp.egress_gb = egress_gb;
+        let est = estimate_service(service(&d, "vercel"), &inp);
+        assert_eq!((est.selected_tier.as_str(), est.monthly_usd), ("Pro + $20 CDN tier", 40.0));
+    }
+}
+
+#[test]
+fn vercel_and_netlify_count_requests_and_functions() {
+    let d = ds();
+    let price = |id: &str, mau: u64, egress_gb: f64, seats: u32| {
+        let mut inp = base_input();
+        (inp.mau, inp.egress_gb, inp.seats) = (mau, egress_gb, seats);
+        let est = estimate_service(service(&d, id), &inp);
+        (est.selected_tier, est.monthly_usd)
+    };
+    // Vercel: 1M requests are included, about 10,000 users. Just past them on-demand still fits in the $20 credit.
+    assert_eq!(price("vercel", 10_000, 500.0, 1), ("Pro".into(), 20.0));
+    assert_eq!(price("vercel", 12_000, 50.0, 1), ("Pro, on-demand CDN".into(), 20.0));
+    // 25,000 users: $5 of requests + $12.32 of functions + 200 GB x $0.15 is $27.32 past the credit, so the $20 tier wins.
+    assert_eq!(price("vercel", 25_000, 200.0, 3), ("Pro + $20 CDN tier".into(), 80.0));
+    // 100,000 users: $49.28 of functions less the $20 credit.
+    assert_eq!(price("vercel", 100_000, 1_200.0, 5), ("Pro + $20 CDN tier".into(), 149.28));
+    // Netlify: 5,000 users take 350 credits, more than the 300 of Free.
+    assert_eq!(price("netlify", 4_000, 1.0, 1), ("Free (300 Credits)".into(), 0.0));
+    assert_eq!(price("netlify", 5_000, 0.0, 1), ("Personal (1K Credits)".into(), 9.0));
+    // 25,000 users and 200 GB are 5,750 credits: 5,000 in the plan and 750 at $10 per 1,500.
+    assert_eq!(price("netlify", 25_000, 200.0, 3), ("Pro (5K Credits)".into(), 38.0));
 }
 
 #[test]
@@ -525,9 +549,9 @@ fn picks_cheapest_fitting_tier_not_first() {
 
     inp.egress_gb = 200.0;
     let netlify = estimate_service(service(&d, "netlify"), &inp);
-    assert_eq!((netlify.selected_tier.as_str(), netlify.monthly_usd), ("Pro (3K Credits)", 26.65));
+    assert_eq!((netlify.selected_tier.as_str(), netlify.monthly_usd), ("Pro (3K Credits)", 27.13)); // 4,072 credits: 1,072 at $10 per 1,500
     inp.egress_gb = 500.0;
-    assert_eq!(estimate_service(service(&d, "netlify"), &inp).monthly_usd, 63.0);
+    assert_eq!(estimate_service(service(&d, "netlify"), &inp).monthly_usd, 63.47); // 10,070 credits
     inp.need_soc2 = true;
     assert!(!estimate_service(service(&d, "netlify"), &inp).fits);
 }

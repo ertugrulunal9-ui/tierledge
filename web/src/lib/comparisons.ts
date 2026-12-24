@@ -28,7 +28,7 @@ export const COMPARISONS: ComparisonDef[] = [
     leftId: 'vercel',
     rightId: 'netlify',
     category: 'hosting',
-    angle: 'Contrasts Vercel $20/seat Pro with 1 TB egress against Netlify flat $20 Pro (unlimited seats, 150 GB max).',
+    angle: 'Contrasts Vercel $20/seat Pro with 1 TB of traffic and 1M requests against Netlify flat $20 Pro (unlimited seats, 150 GB max).',
   },
   {
     slug: 'github-pages-vs-cloudflare',
@@ -98,7 +98,7 @@ export const COMPARISONS: ComparisonDef[] = [
     leftId: 'vercel',
     rightId: 'render',
     category: 'hosting',
-    angle: 'Contrasts Vercel Pro at $20 per deploying seat with 1 TB of traffic against Render Pro at $25 per workspace with 25 GB of traffic.',
+    angle: 'Contrasts Vercel Pro at $20 per deploying seat with 1 TB of traffic and 1M requests against Render Pro at $25 per workspace with 25 GB of traffic.',
   },
   {
     slug: 'supabase-vs-neon',

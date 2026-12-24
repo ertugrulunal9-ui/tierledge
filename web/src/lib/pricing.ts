@@ -86,9 +86,10 @@ function priceTier(tier: Tier, inp: StackInput, cat: string): TierCost {
   if (credited && egressUsd + mauUsd > 0) {
     const add = Math.max(0, egressUsd + mauUsd - tier.usage_credit_usd);
     total += add;
-    parts.push(
-      `$${add.toFixed(2)} above the $${tier.usage_credit_usd.toFixed(2)} usage credit (${egressOver.toFixed(1)} GB egress x $${tier.overage_egress_per_gb_usd.toFixed(3)} + ${mauOver} MAU x $${tier.mau_overage_usd.toFixed(5)} = $${(egressUsd + mauUsd).toFixed(2)})`,
-    );
+    const metered: string[] = [];
+    if (egressUsd > 0) metered.push(`${egressOver.toFixed(1)} GB egress x $${tier.overage_egress_per_gb_usd.toFixed(3)}`);
+    if (mauUsd > 0) metered.push(`${mauOver} MAU x $${(tier.mau_overage_usd * 1000).toFixed(4)} per 1K`);
+    parts.push(`$${add.toFixed(2)} above the $${tier.usage_credit_usd.toFixed(2)} usage credit (${metered.join(' + ')} = $${(egressUsd + mauUsd).toFixed(2)})`);
     if (add === 0) {
       // Paid from the credit, so nothing here is an overage.
       egressOver = 0;
@@ -107,7 +108,7 @@ function priceTier(tier: Tier, inp: StackInput, cat: string): TierCost {
   }
   if (!credited && mauUsd > 0) {
     total += mauUsd;
-    parts.push(`${mauOver} extra MAU x $${tier.mau_overage_usd.toFixed(5)} = $${mauUsd.toFixed(2)}`);
+    parts.push(`${mauOver} extra MAU x $${(tier.mau_overage_usd * 1000).toFixed(4)} per 1K = $${mauUsd.toFixed(2)}`);
   }
   const emailsOver = cat === 'email' ? Math.max(0, inp.emails_per_month - tier.included_emails_per_month) : 0;
   if (emailsOver > 0 && tier.overage_email_per_1k_usd > 0) {

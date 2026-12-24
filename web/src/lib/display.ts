@@ -67,7 +67,7 @@ export function seatPolicy(t: Tier): string {
 }
 
 /**
- * The plan you land on when you outgrow the first one: the first dearer plan that takes more users, or an
+ * The plan you land on when you outgrow the first one: the first dearer plan that takes at least as many users, or an
  * add-on that starts free and then bills per user. A service sold inside another vendor's plans has no
  * paid plan of its own, so its next step is that vendor's.
  */
@@ -76,7 +76,7 @@ export function nextPlan(ds: Pick<Dataset, 'services'>, svc: Service): { name: s
   const [first, ...rest] = (host ?? svc).tiers;
   const dearer = rest.filter((t) => t.base_usd > first.base_usd);
   const addOn = rest.find((t) => t.base_usd === first.base_usd && t.mau_overage_usd > 0 && first.mau_overage_usd === 0);
-  const tier = addOn ?? dearer.find((t) => first.max_mau > 0 && t.max_mau > first.max_mau) ?? dearer[0];
+  const tier = addOn ?? dearer.find((t) => first.max_mau > 0 && t.max_mau >= first.max_mau) ?? dearer[0];
   if (!tier) return undefined;
   const price = addOn
     ? `free up to ${tier.mau_overage_after.toLocaleString('en-US')} users, then $${tier.mau_overage_usd} each`
@@ -108,17 +108,21 @@ export function databaseSizeNote(svcs: Service[]): string {
 
 export const isPeakPriced = (m: Pick<LlmModel, 'name'>) => m.name.endsWith('(Peak)');
 
-/** Hosts priced per machine or by the memory in use, and hosts whose functions we do not price. */
-const COMPUTE_COUNTED = ['railway', 'flyio', 'render'];
-const COMPUTE_LEFT_OUT = ['vercel', 'netlify', 'cloudflare'];
+/** Hosts priced by the memory in use, and hosts that charge for each request to a function. */
+const BY_MEMORY = ['railway', 'flyio', 'render'];
+const BY_REQUEST = ['vercel', 'netlify', 'cloudflare'];
 
-/** Says for which of the hosts shown the price covers running the code, and not only traffic and seats. */
+/** Says how much server code the prices of the hosts shown include, in each vendor's own published proportions. */
 export function hostComputeNote(svcs: Service[]): string {
   const names = (ids: string[]) => listNames(svcs.filter((s) => ids.includes(s.id)).map((s) => shortName(s.name)));
-  const [counted, leftOut] = [names(COMPUTE_COUNTED), names(COMPUTE_LEFT_OUT)];
+  const has = (id: string) => svcs.some((s) => s.id === id);
+  const [byMemory, byRequest] = [names(BY_MEMORY), names(BY_REQUEST)];
   return [
-    counted && `Prices for ${counted} include compute, counted as 0.5 GB of memory per 10,000 users.`,
-    leftOut && `Prices for ${leftOut} leave out function compute, which can raise the bill once the included amount is used up.`,
+    byMemory && `Prices for ${byMemory} include compute, counted as 0.5 GB of memory per 10,000 users.`,
+    byRequest && `Prices for ${byRequest} count 100 requests to your code per user a month.`,
+    has('vercel') && 'On Vercel a million requests use 4 CPU-hours and 360 GB-hours, the proportions of its Hobby allowance.',
+    has('netlify') && 'On Netlify a million requests use 50 GB-hours, the proportions its price calculator starts with.',
+    has('cloudflare') && 'CPU time past the 30 million ms Cloudflare includes is left out. At 7 ms a request, as in its own examples, that is $0.80/mo at 100,000 users.',
   ].filter(Boolean).join(' ');
 }
 

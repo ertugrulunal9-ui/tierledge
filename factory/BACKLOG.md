@@ -22,7 +22,8 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
 
 ## Sonra
 
-- Vercel, Netlify ve Cloudflare için fonksiyon işlem gücü: Railway ve Fly.io'da sayılıyor, bunlarda sayılmıyor (sayfalarda yazıyor).
+- Kullanıcı başına istek sayısı (şimdi 100) hesaplayıcıda ayarlanabilir olsun: Vercel, Netlify ve Cloudflare fiyatını doğrudan etkiliyor.
+- Vercel Fast Origin Transfer (GB başına 0,06 dolar) ve Netlify deploy kredisi hesapta yok.
 - Coolify ile kendi sunucusunda barındırma seçeneği.
 - WorkOS ve Auth0 için kurumsal müşteri (SSO bağlantısı) sayısı: WorkOS bağlantı başına 125 dolar alıyor, hesapta yok.
 - Dataset için CSV indirme.

@@ -98,9 +98,16 @@ fn price_tier(tier: &Tier, inp: &StackInput, cat: &str) -> TierCost {
     if credited && egress_usd + mau_usd > 0.0 {
         let add = (egress_usd + mau_usd - tier.usage_credit_usd).max(0.0);
         total += add;
+        let mut metered = Vec::new();
+        if egress_usd > 0.0 {
+            metered.push(format!("{:.1} GB egress x ${:.3}", egress_over, tier.overage_egress_per_gb_usd));
+        }
+        if mau_usd > 0.0 {
+            metered.push(format!("{} MAU x ${:.4} per 1K", mau_over, tier.mau_overage_usd * 1000.0));
+        }
         parts.push(format!(
-            "${:.2} above the ${:.2} usage credit ({:.1} GB egress x ${:.3} + {} MAU x ${:.5} = ${:.2})",
-            add, tier.usage_credit_usd, egress_over, tier.overage_egress_per_gb_usd, mau_over, tier.mau_overage_usd, egress_usd + mau_usd
+            "${:.2} above the ${:.2} usage credit ({} = ${:.2})",
+            add, tier.usage_credit_usd, metered.join(" + "), egress_usd + mau_usd
         ));
         if add == 0.0 {
             // Paid from the credit, so nothing here is an overage.
@@ -120,7 +127,7 @@ fn price_tier(tier: &Tier, inp: &StackInput, cat: &str) -> TierCost {
     }
     if !credited && mau_usd > 0.0 {
         total += mau_usd;
-        parts.push(format!("{} extra MAU x ${:.5} = ${:.2}", mau_over, tier.mau_overage_usd, mau_usd));
+        parts.push(format!("{} extra MAU x ${:.4} per 1K = ${:.2}", mau_over, tier.mau_overage_usd * 1000.0, mau_usd));
     }
     let emails_over = if cat == "email" { inp.emails_per_month.saturating_sub(tier.included_emails_per_month) } else { 0 };
     if emails_over > 0 && tier.overage_email_per_1k_usd > 0.0 {

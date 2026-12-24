@@ -11,6 +11,10 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
 - `/bandwidth/`: aynı trafiğin yedi barındırıcıdaki aylık fiyatı.
 - Beş yeni hizmet: Render, Auth0, WorkOS AuthKit, Firebase Authentication, PlanetScale Postgres. Dokuz yeni karşılaştırma ve dört alternatif sayfası.
   PlanetScale 8 GB bellekli tek sunucuyu 50 dolara veriyor; aynı boyut Supabase'de 125, Neon'da 155 dolar.
+- Vercel ve Netlify'da istek ve fonksiyon ücreti hesaba girdi. İkisi de Cloudflare gibi kullanıcı başına ayda 100 istekle sayılıyor;
+  bir istekteki işlem gücü satıcının kendi oranından geliyor (Vercel Hobby kotası, Netlify hesaplayıcısının açılış değerleri).
+  Vercel Pro 1 milyon istek içeriyor: 3 kişilik, 25.000 kullanıcılı ekip 60 değil 80 dolar ödüyor. 1 TB üstü için yazdığımız
+  GB başına 0,15 dolar yanlıştı; sabit CDN paketinde bir üst pakete geçiliyor, GB fiyatı yalnızca kullandıkça öde seçeneğinde var.
 - Bağımsız denetim (sürüm ve fiyat) 1 Ocak sürümünden önce yapıldı, bulunanlar düzeltildi:
   sunucu boyutu seçiliyken Turso artık tasarruf olarak önerilmiyor; "sonraki plan" ücretsiz kotayı aşınca gerçekten geçilen plan
   (Auth0 için 35 değil 2.100 dolar); Auth0 40.000 ve 50.000 kullanıcı fiyatları auth0.com/pricing.md sayfasından eklendi;
