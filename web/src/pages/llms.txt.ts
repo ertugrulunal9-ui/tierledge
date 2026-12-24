@@ -18,7 +18,7 @@ export async function GET(): Promise<Response> {
     `TierLedge tracks ${bundle.services.length} cloud/infra services, ${bundle.models.length} LLM API models, and ${bundle.credits.length} startup credit programs (${totalRecords} records total) in a Rust-validated JSON dataset.`,
     '',
     `## Key Pricing Cliffs (${monthYear(newest)})`,
-    '- **Vercel**: Hobby ($0) prohibits commercial projects; commercial apps require Pro at $20/deploying seat/mo (1 TB egress, $0.15/GB overage).',
+    '- **Vercel**: Hobby ($0) prohibits commercial projects; commercial apps require Pro at $20/deploying seat/mo (1 TB egress, then $0.15/GB or $20/mo for the 50 TB Flat Rate CDN tier).',
     '- **Netlify**: Legacy 100 GB free tier ended Sept 2025. New Free accounts cap at 300 credits/mo (~15 GB at 20 credits/GB, 15 credits/deploy) and pause all sites at 0. Pro is flat $20/mo with unlimited seats (3,000 credits, ~150 GB max).',
     '- **GitHub Pages**: Free public repos only (1 GB hard cap, 100 GB soft bandwidth); terms prohibit running an online commercial business.',
     '- **Supabase**: Free pauses after 7 days idle (500 MB DB, 5 GB egress). Pro starts at $25/mo. SOC2 requires Team at $599/mo (24x jump).',

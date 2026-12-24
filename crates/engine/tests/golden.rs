@@ -57,6 +57,17 @@ fn vercel_commercial_and_seats_cliff() {
 }
 
 #[test]
+fn vercel_flat_rate_cdn_caps_the_bandwidth_bill() {
+    let d = ds();
+    let mut inp = base_input();
+    inp.egress_gb = 1_100.0;
+    assert_eq!(estimate_service(service(&d, "vercel"), &inp).monthly_usd, 35.0); // 100 GB x $0.15
+    inp.egress_gb = 5_000.0;
+    let est = estimate_service(service(&d, "vercel"), &inp);
+    assert_eq!((est.selected_tier.as_str(), est.monthly_usd), ("Pro + $20 CDN tier", 40.0));
+}
+
+#[test]
 fn supabase_soc2_cliff_hits_599() {
     let d = ds();
     let svc = d.services.iter().find(|s| s.id == "supabase").unwrap();

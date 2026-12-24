@@ -13,6 +13,7 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
 - Simülatörde her seçeneğin fiyatı, telefonda sabit fatura çubuğu.
 - Mobil taşma, bitişik üst boşluk, elle yazılmış tarih ve kaymış panel düzeltmeleri.
 - Supabase Auth artık gerektirdiği Supabase planıyla fiyatlanıyor; Clerk'te 100 bin üstü indirimli oran eklendi.
+- Vercel kaydı satıcının kendi sayfalarıyla baştan doğrulandı; ayda 20 dolarlık 50 TB trafik kademesi eklendi.
 - Yayın kapısı (`scripts/check-site.mjs`) ve sürümden sonra IndexNow bildirimi.
 
 **Denetimden çıkan ders:** Bir hizmet başka bir planın içinde satılıyorsa fiyatı tek başına gösterilmez

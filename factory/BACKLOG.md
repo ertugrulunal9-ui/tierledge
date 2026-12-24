@@ -5,6 +5,7 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
 ## Sıradaki
 
 1. **Dataset kontrolü (araştırmada çıkan şüpheler).** Satıcı kaynağıyla doğrula, yanlışsa düzelt:
+   - Kalan 16 hizmetin fiyat sayfasını doğrudan oku. Vercel'de yapınca kayıtta olmayan bir trafik kademesi çıktı.
    - Anthropic Startup Program: VC yatırımı gerçekten şart mı?
    - Supabase Pro'da ek proje başına işlem ücreti (ayda 10 dolardan) metinde var, hesapta yok.
 2. **Gemini 3.8 Flash, 1 Ocak 2027.** Artış gerçekleşti mi? Olduysa yeni fiyatı ana fiyat yap,
