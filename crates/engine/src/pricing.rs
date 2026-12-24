@@ -1,6 +1,6 @@
 use crate::schema::{
     AlternativeSummary, Dataset, ExpiryPoint, LayerEstimate, LlmModel, ScalingPoint, Service,
-    SimulationOutput, StackInput, SwapPair, Tier, TriggeredCliff, REQUESTS_PER_USER,
+    SimulationOutput, StackInput, SwapPair, Tier, TriggeredCliff, REQUESTS_PER_USER, SsoEstimate, SsoPlan,
 };
 
 pub fn round2(v: f64) -> f64 {
@@ -506,4 +506,40 @@ pub fn simulate_stack(ds: &Dataset, inp: &StackInput, credit_offset_usd: f64, ex
         },
         expiry_cliff_24m,
     })
+}
+
+fn price_sso_plan(p: &SsoPlan, customers: u32, users: u64) -> Option<SsoEstimate> {
+    if (p.max_users > 0 && users > p.max_users) || (p.max_connections > 0 && customers > p.max_connections) {
+        return None;
+    }
+    let mut total = p.base_usd;
+    let mut parts = vec![format!("{} ${:.2}", p.name, p.base_usd)];
+    let mut priced = p.included_connections;
+    for step in &p.connection_steps {
+        let count = customers.min(step.up_to).saturating_sub(priced);
+        if count > 0 {
+            total += f64::from(count) * step.usd;
+            parts.push(format!("{} connections x ${:.2}", count, step.usd));
+        }
+        priced = priced.max(step.up_to);
+    }
+    let users_over = users.saturating_sub(p.included_users);
+    if users_over > 0 && p.user_usd > 0.0 {
+        total += users_over as f64 * p.user_usd;
+        parts.push(format!("{} users x ${:.3}", users_over, p.user_usd));
+    }
+    Some(SsoEstimate { plan: p.name.clone(), monthly_usd: round2(total), formula: parts.join(" + ") })
+}
+
+/// The cheapest published plan for this many business customers, each with its own identity
+/// provider and this many users. `None` when the vendor publishes no price for it.
+pub fn estimate_sso(svc: &Service, customers: u32, users_per_customer: u64) -> Option<SsoEstimate> {
+    let users = u64::from(customers) * users_per_customer;
+    let mut best: Option<SsoEstimate> = None;
+    for e in svc.sso.iter().flat_map(|x| &x.plans).filter_map(|p| price_sso_plan(p, customers, users)) {
+        if best.as_ref().is_none_or(|b| e.monthly_usd < b.monthly_usd) {
+            best = Some(e);
+        }
+    }
+    best
 }

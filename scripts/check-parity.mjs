@@ -15,7 +15,7 @@ fs.mkdirSync(tmpDir, { recursive: true });
 fs.writeFileSync(path.join(tmpDir, 'pricing.ts'), tsPricing);
 fs.writeFileSync(path.join(tmpDir, 'credits.ts'), tsCredits);
 
-const { applyScheduledPrices, simulateStack } = await import(path.join(tmpDir, 'pricing.ts'));
+const { applyScheduledPrices, estimateSso, simulateStack } = await import(path.join(tmpDir, 'pricing.ts'));
 const { evaluateCredits } = await import(path.join(tmpDir, 'credits.ts'));
 
 function runRust(args) {
@@ -240,6 +240,19 @@ for (const prof of profiles) {
     failed++;
   }
   console.log(`PARITY OK: credits ${prof.company_status}/${prof.funding_stage}/${prof.category} (eligible=${rust.eligible_count}, realistic=$${rust.realistic_total_usd})`);
+}
+
+for (const [customers, users] of [[1, 20], [1, 30000], [3, 100], [4, 250], [10, 20], [16, 1], [30, 10], [31, 10], [40, 300], [50, 20], [100, 7], [100, 1000], [101, 3]]) {
+  const rust = runRust(['sso', '--data', 'data', '--customers', String(customers), '--users', String(users)]);
+  const failedBefore = failed;
+  for (const svc of bundle.services.filter((s) => s.sso)) {
+    const [rv, tv] = [rust[svc.id], estimateSso(svc, customers, users) ?? null].map((e) => JSON.stringify(e));
+    if (rv !== tv) {
+      console.error(`MISMATCH sso ${svc.id} ${customers}x${users}: rust=${rv} ts=${tv}`);
+      failed++;
+    }
+  }
+  if (failed === failedBefore) console.log(`PARITY OK: sso ${customers} customers x ${users} users`);
 }
 
 fs.rmSync(tmpDir, { recursive: true, force: true });

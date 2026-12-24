@@ -161,6 +161,7 @@ const issueUrl = reportIssueUrl(`Outdated price: ${svc.id}`, `Source: ${svc.offi
       </table>
     </div>
     {bundled && <p class="field-note" style="margin:10px 0 0;">{bundled}</p>}
+    {svc.sso && <p class="field-note" style="margin:10px 0 0;"><strong>SSO for business customers is not in these totals.</strong> {svc.sso.note} <a href="/sso-pricing/">Compare SSO prices</a>.</p>}
   </div>
 
   {(altSvc || relatedComparisons.length > 0 || coveringCredits.length > 0) && (

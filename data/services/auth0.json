@@ -255,5 +255,216 @@
       "headline": "Free allows 3 dashboard admins",
       "detail": "A fourth admin needs a paid plan, and that plan is priced by your number of users."
     }
-  ]
+  ],
+  "sso": {
+    "source_url": "https://auth0.com/pricing",
+    "note": "Free includes 1 enterprise connection. The plans for business (B2B) apps include 3 or 5 and charge $100/mo for each extra one, up to 30, and their base price rises with your users. SCIM is included. Customers who use Okta connect without that limit.",
+    "plans": [
+      {
+        "name": "Free",
+        "base_usd": 0,
+        "max_users": 25000,
+        "max_connections": 1,
+        "included_connections": 1,
+        "connection_steps": [],
+        "included_users": 0,
+        "user_usd": 0
+      },
+      {
+        "name": "B2B Essentials 500 MAU",
+        "base_usd": 150,
+        "max_users": 500,
+        "max_connections": 30,
+        "included_connections": 3,
+        "connection_steps": [
+          {
+            "up_to": 30,
+            "usd": 100
+          }
+        ],
+        "included_users": 0,
+        "user_usd": 0
+      },
+      {
+        "name": "B2B Essentials 1,000 MAU",
+        "base_usd": 300,
+        "max_users": 1000,
+        "max_connections": 30,
+        "included_connections": 3,
+        "connection_steps": [
+          {
+            "up_to": 30,
+            "usd": 100
+          }
+        ],
+        "included_users": 0,
+        "user_usd": 0
+      },
+      {
+        "name": "B2B Essentials 2,500 MAU",
+        "base_usd": 700,
+        "max_users": 2500,
+        "max_connections": 30,
+        "included_connections": 3,
+        "connection_steps": [
+          {
+            "up_to": 30,
+            "usd": 100
+          }
+        ],
+        "included_users": 0,
+        "user_usd": 0
+      },
+      {
+        "name": "B2B Essentials 5,000 MAU",
+        "base_usd": 1300,
+        "max_users": 5000,
+        "max_connections": 30,
+        "included_connections": 3,
+        "connection_steps": [
+          {
+            "up_to": 30,
+            "usd": 100
+          }
+        ],
+        "included_users": 0,
+        "user_usd": 0
+      },
+      {
+        "name": "B2B Essentials 7,500 MAU",
+        "base_usd": 1725,
+        "max_users": 7500,
+        "max_connections": 30,
+        "included_connections": 3,
+        "connection_steps": [
+          {
+            "up_to": 30,
+            "usd": 100
+          }
+        ],
+        "included_users": 0,
+        "user_usd": 0
+      },
+      {
+        "name": "B2B Essentials 10,000 MAU",
+        "base_usd": 2100,
+        "max_users": 10000,
+        "max_connections": 30,
+        "included_connections": 3,
+        "connection_steps": [
+          {
+            "up_to": 30,
+            "usd": 100
+          }
+        ],
+        "included_users": 0,
+        "user_usd": 0
+      },
+      {
+        "name": "B2B Essentials 20,000 MAU",
+        "base_usd": 3800,
+        "max_users": 20000,
+        "max_connections": 30,
+        "included_connections": 3,
+        "connection_steps": [
+          {
+            "up_to": 30,
+            "usd": 100
+          }
+        ],
+        "included_users": 0,
+        "user_usd": 0
+      },
+      {
+        "name": "B2B Professional 500 MAU",
+        "base_usd": 800,
+        "max_users": 500,
+        "max_connections": 30,
+        "included_connections": 5,
+        "connection_steps": [
+          {
+            "up_to": 30,
+            "usd": 100
+          }
+        ],
+        "included_users": 0,
+        "user_usd": 0
+      },
+      {
+        "name": "B2B Professional 1,000 MAU",
+        "base_usd": 800,
+        "max_users": 1000,
+        "max_connections": 30,
+        "included_connections": 5,
+        "connection_steps": [
+          {
+            "up_to": 30,
+            "usd": 100
+          }
+        ],
+        "included_users": 0,
+        "user_usd": 0
+      },
+      {
+        "name": "B2B Professional 2,500 MAU",
+        "base_usd": 1200,
+        "max_users": 2500,
+        "max_connections": 30,
+        "included_connections": 5,
+        "connection_steps": [
+          {
+            "up_to": 30,
+            "usd": 100
+          }
+        ],
+        "included_users": 0,
+        "user_usd": 0
+      },
+      {
+        "name": "B2B Professional 5,000 MAU",
+        "base_usd": 1500,
+        "max_users": 5000,
+        "max_connections": 30,
+        "included_connections": 5,
+        "connection_steps": [
+          {
+            "up_to": 30,
+            "usd": 100
+          }
+        ],
+        "included_users": 0,
+        "user_usd": 0
+      },
+      {
+        "name": "B2B Professional 7,500 MAU",
+        "base_usd": 1800,
+        "max_users": 7500,
+        "max_connections": 30,
+        "included_connections": 5,
+        "connection_steps": [
+          {
+            "up_to": 30,
+            "usd": 100
+          }
+        ],
+        "included_users": 0,
+        "user_usd": 0
+      },
+      {
+        "name": "B2B Professional 10,000 MAU",
+        "base_usd": 2400,
+        "max_users": 10000,
+        "max_connections": 30,
+        "included_connections": 5,
+        "connection_steps": [
+          {
+            "up_to": 30,
+            "usd": 100
+          }
+        ],
+        "included_users": 0,
+        "user_usd": 0
+      }
+    ]
+  }
 }

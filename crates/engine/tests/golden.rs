@@ -2,7 +2,7 @@ use std::path::Path;
 
 use tierledge_engine::credits::evaluate_credits;
 use tierledge_engine::loader::load_dataset;
-use tierledge_engine::pricing::{apply_scheduled_prices, estimate_layer, estimate_llm, estimate_service, peak_daily_emails, simulate_stack};
+use tierledge_engine::pricing::{apply_scheduled_prices, estimate_layer, estimate_llm, estimate_service, peak_daily_emails, simulate_stack, estimate_sso};
 use tierledge_engine::schema::{CreditProfile, StackInput};
 
 fn ds() -> tierledge_engine::schema::Dataset {
@@ -835,4 +835,24 @@ fn database_swaps_prefer_the_same_engine() {
     let out = simulate_stack(&d, &inp, 0.0, 12).unwrap();
     let swap = out.cheaper_alternative.swaps.iter().find(|s| s.category == "database").unwrap();
     assert_eq!(service(&d, &swap.to_id).database_engine.as_deref(), Some("Postgres"));
+}
+
+#[test]
+fn sso_prices_match_the_vendors_own_examples() {
+    let d = ds();
+    let price = |id: &str, customers: u32, users: u64| estimate_sso(service(&d, id), customers, users).map(|e| (e.plan, e.monthly_usd));
+    let usd = |id: &str, customers: u32, users: u64| price(id, customers, users).unwrap().1;
+    // workos.com/blog/estimate-sso-scim-costs: 5, 25 and 100 connections with 500 users each.
+    assert_eq!([usd("workos", 5, 500), usd("workos", 25, 500), usd("workos", 100, 500)], [625.0, 2_875.0, 8_225.0]);
+    assert_eq!(price("workos", 101, 1), None);
+    // Clerk's article on SSO cost: $25 + 2 x $75, $25 + 14 x $75 + 35 x $60 and $25 + 14 x $75 + 85 x $60.
+    assert_eq!([usd("clerk", 3, 20), usd("clerk", 50, 20), usd("clerk", 100, 20)], [175.0, 3_175.0, 6_175.0]);
+    // Supabase's billing example: 60 SSO users on Pro add $0.15. Google's: 10,000 SAML and OIDC users cost $149.25.
+    assert_eq!([usd("supabase-auth", 3, 20), usd("firebase-auth", 10, 1_000)], [25.15, 149.25]);
+    // Auth0: one connection is free. B2B Essentials includes 3 and Professional 5, then $100 each, up to 30.
+    assert_eq!(price("auth0", 1, 500), Some(("Free".into(), 0.0)));
+    assert_eq!(price("auth0", 10, 20), Some(("B2B Essentials 500 MAU".into(), 850.0)));
+    assert_eq!(price("auth0", 10, 700), Some(("B2B Professional 7,500 MAU".into(), 2_300.0)));
+    assert_eq!((price("auth0", 31, 1), price("auth0", 30, 700)), (None, None));
+    assert_eq!(usd("better-auth", 500, 500), 0.0);
 }

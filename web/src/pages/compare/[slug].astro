@@ -190,6 +190,9 @@ const jsonLd = [
   {cmp.category === 'hosting' && (
     <p class="field-note" style="margin:10px 0 16px;">For traffic alone, see <a href="/bandwidth/">what 100 GB to 5 TB a month costs on each host</a>.</p>
   )}
+  {cmp.category === 'auth' && (
+    <p class="field-note" style="margin:10px 0 16px;">These totals leave out SSO for business customers. See <a href="/sso-pricing/">what SAML costs per customer</a>.</p>
+  )}
 
   {bySize.length > 0 && (
     <div class="panel">

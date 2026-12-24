@@ -72,5 +72,21 @@
       "caveat": "The first 100,000 monthly active users cost $275. Each one above that is $0.0046, up to 1 million. SAML and OIDC users cost $0.015 each past the first 50."
     }
   ],
-  "cliffs": []
+  "cliffs": [],
+  "sso": {
+    "source_url": "https://cloud.google.com/identity-platform/pricing",
+    "note": "Billed per person who signs in through SAML or OIDC, not per customer. It needs the Identity Platform upgrade, which has no fee of its own.",
+    "plans": [
+      {
+        "name": "Identity Platform upgrade",
+        "base_usd": 0,
+        "max_users": 0,
+        "max_connections": 0,
+        "included_connections": 0,
+        "connection_steps": [],
+        "included_users": 50,
+        "user_usd": 0.015
+      }
+    ]
+  }
 }

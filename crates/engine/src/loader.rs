@@ -63,6 +63,16 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
         }
     }
     for s in &ds.services {
+        if (s.category == "auth") != s.sso.is_some() {
+            return Err(format!("service {} needs SSO prices exactly when it is an auth service", s.id));
+        }
+        for p in s.sso.iter().flat_map(|x| &x.plans) {
+            let last = p.connection_steps.last().map_or(p.included_connections, |x| x.up_to);
+            let rising = p.connection_steps.windows(2).all(|w| w[0].up_to < w[1].up_to);
+            if !rising || last != p.max_connections || p.base_usd < 0.0 || p.user_usd < 0.0 {
+                return Err(format!("service {} SSO plan {} must price every connection up to its limit", s.id, p.name));
+            }
+        }
         if (s.category == "database") != s.database_engine.is_some() {
             return Err(format!("service {} needs a database engine exactly when it is a database", s.id));
         }

@@ -13,6 +13,217 @@
       "shares_workspace_with_id": null,
       "bills_requests": false,
       "database_engine": null,
+      "sso": {
+        "source_url": "https://auth0.com/pricing",
+        "note": "Free includes 1 enterprise connection. The plans for business (B2B) apps include 3 or 5 and charge $100/mo for each extra one, up to 30, and their base price rises with your users. SCIM is included. Customers who use Okta connect without that limit.",
+        "plans": [
+          {
+            "name": "Free",
+            "base_usd": 0.0,
+            "max_users": 25000,
+            "max_connections": 1,
+            "included_connections": 1,
+            "connection_steps": [],
+            "included_users": 0,
+            "user_usd": 0.0
+          },
+          {
+            "name": "B2B Essentials 500 MAU",
+            "base_usd": 150.0,
+            "max_users": 500,
+            "max_connections": 30,
+            "included_connections": 3,
+            "connection_steps": [
+              {
+                "up_to": 30,
+                "usd": 100.0
+              }
+            ],
+            "included_users": 0,
+            "user_usd": 0.0
+          },
+          {
+            "name": "B2B Essentials 1,000 MAU",
+            "base_usd": 300.0,
+            "max_users": 1000,
+            "max_connections": 30,
+            "included_connections": 3,
+            "connection_steps": [
+              {
+                "up_to": 30,
+                "usd": 100.0
+              }
+            ],
+            "included_users": 0,
+            "user_usd": 0.0
+          },
+          {
+            "name": "B2B Essentials 2,500 MAU",
+            "base_usd": 700.0,
+            "max_users": 2500,
+            "max_connections": 30,
+            "included_connections": 3,
+            "connection_steps": [
+              {
+                "up_to": 30,
+                "usd": 100.0
+              }
+            ],
+            "included_users": 0,
+            "user_usd": 0.0
+          },
+          {
+            "name": "B2B Essentials 5,000 MAU",
+            "base_usd": 1300.0,
+            "max_users": 5000,
+            "max_connections": 30,
+            "included_connections": 3,
+            "connection_steps": [
+              {
+                "up_to": 30,
+                "usd": 100.0
+              }
+            ],
+            "included_users": 0,
+            "user_usd": 0.0
+          },
+          {
+            "name": "B2B Essentials 7,500 MAU",
+            "base_usd": 1725.0,
+            "max_users": 7500,
+            "max_connections": 30,
+            "included_connections": 3,
+            "connection_steps": [
+              {
+                "up_to": 30,
+                "usd": 100.0
+              }
+            ],
+            "included_users": 0,
+            "user_usd": 0.0
+          },
+          {
+            "name": "B2B Essentials 10,000 MAU",
+            "base_usd": 2100.0,
+            "max_users": 10000,
+            "max_connections": 30,
+            "included_connections": 3,
+            "connection_steps": [
+              {
+                "up_to": 30,
+                "usd": 100.0
+              }
+            ],
+            "included_users": 0,
+            "user_usd": 0.0
+          },
+          {
+            "name": "B2B Essentials 20,000 MAU",
+            "base_usd": 3800.0,
+            "max_users": 20000,
+            "max_connections": 30,
+            "included_connections": 3,
+            "connection_steps": [
+              {
+                "up_to": 30,
+                "usd": 100.0
+              }
+            ],
+            "included_users": 0,
+            "user_usd": 0.0
+          },
+          {
+            "name": "B2B Professional 500 MAU",
+            "base_usd": 800.0,
+            "max_users": 500,
+            "max_connections": 30,
+            "included_connections": 5,
+            "connection_steps": [
+              {
+                "up_to": 30,
+                "usd": 100.0
+              }
+            ],
+            "included_users": 0,
+            "user_usd": 0.0
+          },
+          {
+            "name": "B2B Professional 1,000 MAU",
+            "base_usd": 800.0,
+            "max_users": 1000,
+            "max_connections": 30,
+            "included_connections": 5,
+            "connection_steps": [
+              {
+                "up_to": 30,
+                "usd": 100.0
+              }
+            ],
+            "included_users": 0,
+            "user_usd": 0.0
+          },
+          {
+            "name": "B2B Professional 2,500 MAU",
+            "base_usd": 1200.0,
+            "max_users": 2500,
+            "max_connections": 30,
+            "included_connections": 5,
+            "connection_steps": [
+              {
+                "up_to": 30,
+                "usd": 100.0
+              }
+            ],
+            "included_users": 0,
+            "user_usd": 0.0
+          },
+          {
+            "name": "B2B Professional 5,000 MAU",
+            "base_usd": 1500.0,
+            "max_users": 5000,
+            "max_connections": 30,
+            "included_connections": 5,
+            "connection_steps": [
+              {
+                "up_to": 30,
+                "usd": 100.0
+              }
+            ],
+            "included_users": 0,
+            "user_usd": 0.0
+          },
+          {
+            "name": "B2B Professional 7,500 MAU",
+            "base_usd": 1800.0,
+            "max_users": 7500,
+            "max_connections": 30,
+            "included_connections": 5,
+            "connection_steps": [
+              {
+                "up_to": 30,
+                "usd": 100.0
+              }
+            ],
+            "included_users": 0,
+            "user_usd": 0.0
+          },
+          {
+            "name": "B2B Professional 10,000 MAU",
+            "base_usd": 2400.0,
+            "max_users": 10000,
+            "max_connections": 30,
+            "included_connections": 5,
+            "connection_steps": [
+              {
+                "up_to": 30,
+                "usd": 100.0
+              }
+            ],
+            "included_users": 0,
+            "user_usd": 0.0
+          }
+        ]
+      },
       "field_note": "Free covers 25,000 monthly active users, but paid plans are sold by user quota from the first user. These are the monthly prices for consumer (B2C) apps. Essentials for business (B2B) apps starts at $150/mo for 500 users.",
       "tiers": [
         {
@@ -365,6 +576,7 @@
       "shares_workspace_with_id": null,
       "bills_requests": false,
       "database_engine": null,
+      "sso": null,
       "field_note": "The cheapest option at volume: $0.10 per 1,000 emails a la carte. Accounts new to SES start on Essentials at $0.16 per 1,000 and have to switch themselves.",
       "tiers": [
         {
@@ -441,6 +653,22 @@
       "shares_workspace_with_id": null,
       "bills_requests": false,
       "database_engine": null,
+      "sso": {
+        "source_url": "https://better-auth.com/docs/plugins/sso",
+        "note": "The SSO plugin runs in your own app, so there is no fee per customer or user. You set up each connection yourself; a setup page for customers is part of Better Auth Infrastructure, its hosted service.",
+        "plans": [
+          {
+            "name": "Open source",
+            "base_usd": 0.0,
+            "max_users": 0,
+            "max_connections": 0,
+            "included_connections": 0,
+            "connection_steps": [],
+            "included_users": 0,
+            "user_usd": 0.0
+          }
+        ]
+      },
       "field_note": "MIT open-source library that runs in your app and your own database, so there is no per-user fee. You trade that for setup time and security updates. An optional hosted dashboard costs $20/mo.",
       "tiers": [
         {
@@ -488,6 +716,35 @@
       "shares_workspace_with_id": null,
       "bills_requests": false,
       "database_engine": null,
+      "sso": {
+        "source_url": "https://clerk.com/pricing",
+        "note": "Pro is $25/mo with 1 SSO connection. Directory sync (SCIM) is a second connection at the same price, billed from January 1, 2027. Clerk Organizations with more than 20 members need a $100/mo add-on, which is not counted here.",
+        "plans": [
+          {
+            "name": "Pro",
+            "base_usd": 25.0,
+            "max_users": 100000,
+            "max_connections": 250,
+            "included_connections": 1,
+            "connection_steps": [
+              {
+                "up_to": 15,
+                "usd": 75.0
+              },
+              {
+                "up_to": 100,
+                "usd": 60.0
+              },
+              {
+                "up_to": 250,
+                "usd": 48.0
+              }
+            ],
+            "included_users": 50000,
+            "user_usd": 0.02
+          }
+        ]
+      },
       "field_note": "Free up to 50,000 monthly retained users, then $0.02 each. At 100K users Pro costs $1,025/mo. The SOC2 report, or a fourth dashboard seat, needs Business at $300/mo.",
       "tiers": [
         {
@@ -673,6 +930,7 @@
       "shares_workspace_with_id": null,
       "bills_requests": true,
       "database_engine": null,
+      "sso": null,
       "field_note": "Free for commercial sites, with no bandwidth charge, but the terms ban collecting card numbers on sites using free services. Workers Paid ($5/mo) covers 10M requests a month.",
       "tiers": [
         {
@@ -757,6 +1015,7 @@
       "shares_workspace_with_id": null,
       "bills_requests": false,
       "database_engine": null,
+      "sso": null,
       "field_note": "A Droplet is a server you run yourself. The $4 size has 512 MB, too little for the system and an app in our estimate, so prices here start at $6. If you do not want to manage a server, App Platform starts at $5/mo for a 512 MB container.",
       "tiers": [
         {
@@ -971,6 +1230,22 @@
       "shares_workspace_with_id": null,
       "bills_requests": false,
       "database_engine": null,
+      "sso": {
+        "source_url": "https://cloud.google.com/identity-platform/pricing",
+        "note": "Billed per person who signs in through SAML or OIDC, not per customer. It needs the Identity Platform upgrade, which has no fee of its own.",
+        "plans": [
+          {
+            "name": "Identity Platform upgrade",
+            "base_usd": 0.0,
+            "max_users": 0,
+            "max_connections": 0,
+            "included_connections": 0,
+            "connection_steps": [],
+            "included_users": 50,
+            "user_usd": 0.015
+          }
+        ]
+      },
       "field_note": "The base product has no fee per user on either Firebase plan. Only SMS messages cost money. MFA, SAML and audit logs need the optional Identity Platform upgrade, which bills users past 50,000.",
       "tiers": [
         {
@@ -1076,6 +1351,7 @@
       "shares_workspace_with_id": null,
       "bills_requests": false,
       "database_engine": null,
+      "sso": null,
       "field_note": "The free plan is back since November 2026: $5 of usage a month for one user. Go past it and you pay for the whole month, not just the excess. A fourth user means the $250 Team plan.",
       "tiers": [
         {
@@ -1196,6 +1472,7 @@
       "shares_workspace_with_id": null,
       "bills_requests": false,
       "database_engine": null,
+      "sso": null,
       "field_note": "Free static host for docs and open-source repos (1 GB site cap, 100 GB soft bandwidth). Caveat: public repos only on Free, no server functions, and GitHub terms prohibit running an online commercial business.",
       "tiers": [
         {
@@ -1251,6 +1528,7 @@
       "shares_workspace_with_id": null,
       "bills_requests": false,
       "database_engine": null,
+      "sso": null,
       "field_note": "CX23 ($7.09/mo for 4 GB) and CX33 ($10.59/mo for 8 GB) are the better deal but were marked not available on Dec 24, 2026, so we price the CPX line you can order. It still includes 20 TB of traffic if you run your own server.",
       "tiers": [
         {
@@ -1480,6 +1758,7 @@
       "shares_workspace_with_id": null,
       "bills_requests": false,
       "database_engine": "MongoDB",
+      "sso": null,
       "field_note": "Flex is capped at $30/mo but stops at 5 GB. Dedicated clusters, needed for SOC2, start at $56.94/mo plus data transfer. MongoDB raises some Atlas prices between Jan 1 and Feb 1, 2027; these are the new ones.",
       "tiers": [
         {
@@ -1738,6 +2017,7 @@
       "shares_workspace_with_id": null,
       "bills_requests": false,
       "database_engine": "Postgres",
+      "sso": null,
       "field_note": "Paid plans bill only what you use: $0.106 per CU-hour on Launch and $0.35 per GB of storage, with no monthly minimum. A database that can sleep costs less than one that is busy all day.",
       "tiers": [
         {
@@ -1951,6 +2231,7 @@
       "shares_workspace_with_id": null,
       "bills_requests": true,
       "database_engine": null,
+      "sso": null,
       "field_note": "Free stops at 300 credits (~15 GB) and pauses every site at 0. Paid plans pause too unless you turn auto recharge on. Pro is $20/mo with unlimited members, and the SOC2 report is only on Enterprise.",
       "tiers": [
         {
@@ -2187,6 +2468,7 @@
       "shares_workspace_with_id": null,
       "bills_requests": false,
       "database_engine": "Postgres",
+      "sso": null,
       "field_note": "You pay for a server size, not a plan. We price a single server without a standby, which PlanetScale offers for workloads that do not need high availability. A primary with two replicas costs about three times as much. Prices are for Arm servers in Northern Virginia.",
       "tiers": [
         {
@@ -2378,6 +2660,7 @@
       "shares_workspace_with_id": null,
       "bills_requests": false,
       "database_engine": null,
+      "sso": null,
       "field_note": "Built for transactional email. The free plan stops at 100 emails/mo, so real apps start at $15/mo. Basic allows 4 users and Pro 6; Platform is unlimited and costs 20% more than Basic.",
       "tiers": [
         {
@@ -2955,6 +3238,7 @@
       "shares_workspace_with_id": null,
       "bills_requests": false,
       "database_engine": null,
+      "sso": null,
       "field_note": "Free and the $5 Hobby plan both include $5 of usage, but Free stops your services when it runs out while Hobby bills the excess. Service egress is $0.05/GB; static websites have free bandwidth.",
       "tiers": [
         {
@@ -3075,6 +3359,7 @@
       "shares_workspace_with_id": null,
       "bills_requests": false,
       "database_engine": null,
+      "sso": null,
       "field_note": "You pay a workspace plan plus compute for each service. Render says not to use free instances for production, so commercial projects are priced on the $7 instance. Static sites are free, but their traffic counts toward the bandwidth limit.",
       "tiers": [
         {
@@ -3231,6 +3516,7 @@
       "shares_workspace_with_id": "render",
       "bills_requests": false,
       "database_engine": "Postgres",
+      "sso": null,
       "field_note": "You pay for a database server by size, plus storage. The free database is only for trying it out: it expires 30 days after you create it. If Render also hosts your app, both share one workspace fee and their traffic to each other is free.",
       "tiers": [
         {
@@ -3429,6 +3715,7 @@
       "shares_workspace_with_id": null,
       "bills_requests": false,
       "database_engine": null,
+      "sso": null,
       "field_note": "The hidden trap is the 100 emails/day hard cap on Free. One Product Hunt spike or signup wave hits the daily cap well below 3,000/mo and forces $20 Pro.",
       "tiers": [
         {
@@ -3723,6 +4010,7 @@
       "shares_workspace_with_id": null,
       "bills_requests": false,
       "database_engine": "Postgres",
+      "sso": null,
       "field_note": "Free projects pause after 7 days of inactivity and lack daily backups. Production apps hit the $25 Pro floor fast; SOC2 forces Team at $599/mo.",
       "tiers": [
         {
@@ -3892,6 +4180,22 @@
       "shares_workspace_with_id": null,
       "bills_requests": false,
       "database_engine": null,
+      "sso": {
+        "source_url": "https://supabase.com/docs/guides/platform/manage-your-usage/monthly-active-users-sso",
+        "note": "Billed per person who signs in through SSO, not per customer. It needs a paid Supabase plan, from $25/mo. If Supabase is already your paid database, only the user charge is new.",
+        "plans": [
+          {
+            "name": "Supabase Pro",
+            "base_usd": 25.0,
+            "max_users": 100000,
+            "max_connections": 0,
+            "included_connections": 0,
+            "connection_steps": [],
+            "included_users": 50,
+            "user_usd": 0.015
+          }
+        ]
+      },
       "field_note": "Included with Supabase DB plans (50K MAU free, 100K on Pro). Extra MAU are billed only above 100K, at $0.00325 each; Clerk charges $0.018 at that volume.",
       "tiers": [
         {
@@ -3976,6 +4280,7 @@
       "shares_workspace_with_id": null,
       "bills_requests": false,
       "database_engine": "SQLite (libSQL)",
+      "sso": null,
       "field_note": "The free plan is generous for a solo developer: 5 GB and 500M rows read a month. Teams need Scaler at $29/mo, and the SOC2 report needs Pro at $499/mo.",
       "tiers": [
         {
@@ -4132,6 +4437,7 @@
       "shares_workspace_with_id": null,
       "bills_requests": true,
       "database_engine": null,
+      "sso": null,
       "field_note": "Hobby is free only for non-commercial personal work. The moment you charge users or add a second deploying dev, you jump to $20/seat/mo Pro.",
       "tiers": [
         {
@@ -4360,6 +4666,39 @@
       "shares_workspace_with_id": null,
       "bills_requests": false,
       "database_engine": null,
+      "sso": {
+        "source_url": "https://workos.com/pricing",
+        "note": "Each customer is one connection, whatever its size. The price per connection falls in steps and there is no plan fee. Directory sync (SCIM) for the same customer is a second connection at the same price. Above 100 connections you talk to sales.",
+        "plans": [
+          {
+            "name": "Pay as you go",
+            "base_usd": 0.0,
+            "max_users": 1000000,
+            "max_connections": 100,
+            "included_connections": 0,
+            "connection_steps": [
+              {
+                "up_to": 15,
+                "usd": 125.0
+              },
+              {
+                "up_to": 30,
+                "usd": 100.0
+              },
+              {
+                "up_to": 50,
+                "usd": 80.0
+              },
+              {
+                "up_to": 100,
+                "usd": 65.0
+              }
+            ],
+            "included_users": 0,
+            "user_usd": 0.0
+          }
+        ]
+      },
       "field_note": "User management is free up to 1 million monthly active users. The bill comes from business customers: each SSO or directory sync connection is $125/mo for the first 15 and less at higher volume, and a custom domain is $99/mo. Those extras are not in our totals.",
       "tiers": [
         {

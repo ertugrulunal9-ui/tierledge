@@ -1,5 +1,44 @@
 use serde::{Deserialize, Serialize};
 
+/// Prices for SAML or OIDC sign-in by business customers. One customer is one connection.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct SsoPricing {
+    pub source_url: String,
+    pub note: String,
+    pub plans: Vec<SsoPlan>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct SsoPlan {
+    pub name: String,
+    pub base_usd: f64,
+    /// 0 when the vendor sets no limit.
+    pub max_users: u64,
+    /// 0 when the vendor sets no limit.
+    pub max_connections: u32,
+    pub included_connections: u32,
+    /// Monthly price of each connection after the included ones, by its position.
+    pub connection_steps: Vec<ConnectionStep>,
+    pub included_users: u64,
+    pub user_usd: f64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct ConnectionStep {
+    pub up_to: u32,
+    pub usd: f64,
+}
+
+#[derive(Debug, Clone, Serialize, PartialEq)]
+pub struct SsoEstimate {
+    pub plan: String,
+    pub monthly_usd: f64,
+    pub formula: String,
+}
+
 /// Requests per user a month that the user numbers of request-billed tiers assume.
 pub const REQUESTS_PER_USER: u64 = 100;
 
@@ -99,6 +138,9 @@ pub struct Service {
     /// Databases on the same engine can replace each other without rewriting queries.
     #[serde(default)]
     pub database_engine: Option<String>,
+    /// What letting business customers sign in through their own identity provider costs.
+    #[serde(default)]
+    pub sso: Option<SsoPricing>,
     pub field_note: String,
     pub tiers: Vec<Tier>,
     pub cliffs: Vec<CliffDef>,

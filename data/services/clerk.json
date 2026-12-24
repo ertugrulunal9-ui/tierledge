@@ -136,5 +136,34 @@
       "headline": "A fourth dashboard seat needs Clerk Business ($300/mo)",
       "detail": "Hobby and Pro stop at 3 dashboard seats. If only three people need the Clerk dashboard, enter 3 seats to see the Pro price."
     }
-  ]
+  ],
+  "sso": {
+    "source_url": "https://clerk.com/pricing",
+    "note": "Pro is $25/mo with 1 SSO connection. Directory sync (SCIM) is a second connection at the same price, billed from January 1, 2027. Clerk Organizations with more than 20 members need a $100/mo add-on, which is not counted here.",
+    "plans": [
+      {
+        "name": "Pro",
+        "base_usd": 25,
+        "max_users": 100000,
+        "max_connections": 250,
+        "included_connections": 1,
+        "connection_steps": [
+          {
+            "up_to": 15,
+            "usd": 75
+          },
+          {
+            "up_to": 100,
+            "usd": 60
+          },
+          {
+            "up_to": 250,
+            "usd": 48
+          }
+        ],
+        "included_users": 50000,
+        "user_usd": 0.02
+      }
+    ]
+  }
 }

@@ -40,6 +40,7 @@ export async function GET(): Promise<Response> {
     `- [Live Cost & Cliff Simulator](${SITE_URL}/): Interactive browser calculator mirroring Rust core engine.`,
     `- [LLM API Price Calculator](${SITE_URL}/llm/): Monthly cost of ${models.length} models at any token volume.`,
     `- [Bandwidth Pricing](${SITE_URL}/bandwidth/): Monthly cost of 100 GB, 500 GB, 1 TB and 5 TB of traffic on each host.`,
+    `- [SSO Pricing](${SITE_URL}/sso-pricing/): Monthly cost of SAML sign-in for business customers on ${bundle.services.filter((s) => s.sso).length} auth services.`,
     `- [Free Tiers Compared](${SITE_URL}/free-tiers/): Limits, commercial-use rules and next plan for ${bundle.services.length} services.`,
     `- [Services & LLM Rate Directory](${SITE_URL}/services/): All ${bundle.services.length} services and ${bundle.models.length} LLM models.`,
     `- [Startup Credit Eligibility Engine](${SITE_URL}/credits/): Filter ${bundle.credits.length} programs by company and funding status.`,

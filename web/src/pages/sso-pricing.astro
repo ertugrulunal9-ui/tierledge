@@ -1,0 +1,151 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import rawBundle from '../data/bundle.json';
+import { checkedSpan, latestOf, listNames, monthYear, pageTitle, shortName, usd } from '../lib/display';
+import { buildBreadcrumbSchema, buildFaqSchema } from '../lib/seo';
+import { describeSso, rankSso, SSO_LIMITS, SSO_START } from '../lib/sso';
+import type { Dataset, Service } from '../lib/types';
+
+const ds = rawBundle as Dataset;
+const start = rankSso(ds, SSO_START.customers, SSO_START.users);
+const services = start.map((r) => r.svc);
+const latest = latestOf(...services.map((s) => s.last_verified));
+const SIZES = [1, 10, 30, SSO_LIMITS.customers];
+const bySize = new Map(SIZES.map((n) => [n, rankSso(ds, n, SSO_START.users)]));
+const estAt = (n: number, id: string) => bySize.get(n)!.find((r) => r.svc.id === id)!.est;
+/** Cents matter for the smallest bills only; whole dollars keep the table narrow on a phone. */
+const short = (n: number) => (n >= 10 || Number.isInteger(n) ? `$${Math.round(n).toLocaleString('en-US')}` : usd(n));
+
+const get = (id: string): Service => services.find((s) => s.id === id)!;
+const names = (list: Service[]) => listNames(list.map((s) => shortName(s.name)));
+const perCustomer = services.filter((s) => s.sso!.plans.some((p) => p.connection_steps.length > 0));
+const perUser = services.filter((s) => s.sso!.plans.some((p) => p.user_usd > 0 && p.connection_steps.length === 0));
+const free = services.filter((s) => s.sso!.plans.every((p) => p.base_usd === 0 && p.user_usd === 0 && p.connection_steps.length === 0));
+const userRates = [...new Set(perUser.map((s) => s.sso!.plans[0].user_usd))];
+const freeUsers = [...new Set(perUser.map((s) => s.sso!.plans[0].included_users))];
+if (userRates.length !== 1 || freeUsers.length !== 1) throw new Error('Per-user SSO prices differ: rewrite the text of this page');
+
+const priced = start.filter((r) => r.est);
+const [cheapest, dearest] = [priced[0], priced[priced.length - 1]];
+const at = (id: string) => usd(start.find((r) => r.svc.id === id)!.est!.monthly_usd);
+const firstStep = (id: string) => get(id).sso!.plans.flatMap((p) => p.connection_steps)[0];
+const planOf = (id: string, name: string) => get(id).sso!.plans.find((p) => p.name === name)!;
+const included = (id: string, name: string) => planOf(id, name).included_connections;
+const breakEven = Math.round(firstStep('workos').usd / userRates[0]);
+
+const faqs = [
+  {
+    q: 'How much does SAML SSO cost per customer?',
+    a: `${names(perCustomer)} charge for each customer you connect: the first paid connections cost ${listNames(perCustomer.map((s) => `$${firstStep(s.id).usd} a month on ${shortName(s.name)}`))}. ${names(perUser)} charge $${userRates[0]} for each person who signs in through SSO past the first ${freeUsers[0]} a month. ${names(free)} is open source and charges for neither.`,
+  },
+  {
+    q: 'Which is cheaper, a price per connection or per user?',
+    a: `Per user, for most products. One $${firstStep('workos').usd} connection costs as much as about ${breakEven.toLocaleString('en-US')} SSO users at $${userRates[0]} each. A price per connection only wins when your average customer brings more people than that.`,
+  },
+  {
+    q: 'Is there free SAML SSO?',
+    a: `Auth0 Free includes ${included('auth0', 'Free')} enterprise connection. Clerk includes ${included('clerk', 'Pro')} in Pro, which is ${short(planOf('clerk', 'Pro').base_usd)} a month. ${names(perUser)} do not charge for the first ${freeUsers[0]} SSO users a month, but Supabase needs a paid plan for it. ${names(free)} has no limit, because you run it yourself.`,
+  },
+  {
+    q: 'Does SCIM or directory sync cost extra?',
+    a: 'On WorkOS a customer with both SSO and directory sync counts as two connections. Clerk bills directory sync like SSO from January 1, 2027, with 1 included. Auth0 includes inbound SCIM in every plan. The totals on this page are for SSO only.',
+  },
+];
+const title = pageTitle(`SSO Pricing Compared: SAML Cost (${monthYear(latest)})`);
+const desc = `What SAML SSO costs per business customer on ${listNames(services.map((s) => shortName(s.name).replace(' Authentication', '').replace(' AuthKit', '')))}. Enter your own numbers.`;
+const jsonLd = [
+  buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'SSO pricing', path: '/sso-pricing/' }]),
+  buildFaqSchema(faqs),
+];
+---
+<BaseLayout title={title} description={desc} active="none" canonicalPath="/sso-pricing/" jsonLd={jsonLd}>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / SSO pricing</nav>
+  <h1>SSO pricing: what SAML costs per customer</h1>
+  <p class="subtitle">Business customers often ask to sign in through their own identity provider. Prices were last checked {checkedSpan(services.map((s) => s.last_verified))}.</p>
+
+  <div class="answer-box">
+    <strong>Direct answer:</strong> for {describeSso(SSO_START.customers, SSO_START.users)}, SSO costs from {usd(cheapest.est!.monthly_usd)} a month on {shortName(cheapest.svc.name)} to {usd(dearest.est!.monthly_usd)} on {shortName(dearest.svc.name)}. {names(perUser)}, which charge per user, cost {listNames(perUser.map((s) => at(s.id)))}.
+  </div>
+
+  <div class="panel stack-gap">
+    <h2>Your monthly cost, cheapest first</h2>
+    <div class="calc-controls">
+      <div class="control-group">
+        <label for="sso-customers">Customers with SSO</label>
+        <input id="sso-customers" type="number" min="1" max={SSO_LIMITS.customers} step="1" value={SSO_START.customers} />
+      </div>
+      <div class="control-group">
+        <label for="sso-users">SSO users per customer</label>
+        <input id="sso-users" type="number" min="1" max={SSO_LIMITS.users} step="1" value={SSO_START.users} />
+      </div>
+    </div>
+    <p class="visually-hidden" role="status" id="sso-status"></p>
+    <p class="field-note" id="sso-usage" style="margin:10px 0;">{describeSso(SSO_START.customers, SSO_START.users)}.</p>
+    <div class="table-scroll">
+      <table class="ledger versus">
+        <thead><tr><th>Service</th><th class="num">Monthly</th><th class="num">Per customer</th></tr></thead>
+        <tbody id="sso-body">
+          {start.map(({ svc, est }) => (
+            <tr>
+              <td><a href={`/services/${svc.id}/`}><strong>{shortName(svc.name)}</strong></a><div class="field-note">{est ? est.formula : 'No published price at this size'}</div></td>
+              <td class="num">{est ? <strong>{usd(est.monthly_usd)}</strong> : 'Ask sales'}</td>
+              <td class="num">{est ? usd(est.monthly_usd / SSO_START.customers) : ''}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="field-note" style="margin:10px 0;">Counts only the users who sign in through SSO. Your other users, directory sync and custom domains can add to the bill. These are month-to-month prices; Clerk and Auth0 charge less for yearly billing.</p>
+    <button type="button" class="btn" id="sso-copy">Copy link to this estimate</button>
+  </div>
+
+  <div class="panel">
+    <h2>The bill as you sign more customers</h2>
+    <p class="field-note panel-note">Dollars a month with {SSO_START.users} SSO users per customer, rounded from $10 up.</p>
+    <div class="table-scroll">
+      <table class="ledger versus">
+        <thead><tr><th>Customers</th>{SIZES.map((n) => <th class="num">{n}</th>)}</tr></thead>
+        <tbody>
+          {services.map((s) => (
+            <tr>
+              <td><strong>{shortName(s.name)}</strong></td>
+              {SIZES.map((n) => {
+                const est = estAt(n, s.id);
+                return <td class:list={['num', { cheapest: est && est.monthly_usd === bySize.get(n)![0].est!.monthly_usd }]}>{est ? short(est.monthly_usd) : 'Ask sales'}</td>;
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="field-note" style="margin:10px 0 0;">Green marks the lowest price.</p>
+  </div>
+
+  <div class="panel">
+    <h2>How each service charges for SSO</h2>
+    <div class="faq-list">
+      {services.map((s) => (
+        <div class="faq-item">
+          <h3>{shortName(s.name)}</h3>
+          <p>{s.sso!.note} <a href={s.sso!.source_url} target="_blank" rel="noopener noreferrer">Official prices</a></p>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Questions about SSO pricing</h2>
+    <div class="faq-list">
+      {faqs.map((f) => (<div class="faq-item"><h3>{f.q}</h3><p>{f.a}</p></div>))}
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Compare the whole auth bill</h2>
+    <p style="margin:0;">SSO is one line of it. The <a href="/">simulator</a> prices monthly users, seats and SOC2 next to your hosting and database, and <a href="/compare/">the comparisons</a> put two auth services side by side.</p>
+  </div>
+
+  <script>
+    import '../scripts/ssoCalculator';
+  </script>
+</BaseLayout>

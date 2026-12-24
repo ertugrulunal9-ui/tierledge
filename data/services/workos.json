@@ -59,5 +59,38 @@
       "headline": "The second million users costs $2,500/mo",
       "detail": "User management is free up to 1 million monthly active users. Each additional million is $2,500/mo."
     }
-  ]
+  ],
+  "sso": {
+    "source_url": "https://workos.com/pricing",
+    "note": "Each customer is one connection, whatever its size. The price per connection falls in steps and there is no plan fee. Directory sync (SCIM) for the same customer is a second connection at the same price. Above 100 connections you talk to sales.",
+    "plans": [
+      {
+        "name": "Pay as you go",
+        "base_usd": 0,
+        "max_users": 1000000,
+        "max_connections": 100,
+        "included_connections": 0,
+        "connection_steps": [
+          {
+            "up_to": 15,
+            "usd": 125
+          },
+          {
+            "up_to": 30,
+            "usd": 100
+          },
+          {
+            "up_to": 50,
+            "usd": 80
+          },
+          {
+            "up_to": 100,
+            "usd": 65
+          }
+        ],
+        "included_users": 0,
+        "user_usd": 0
+      }
+    ]
+  }
 }

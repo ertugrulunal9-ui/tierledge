@@ -30,5 +30,21 @@
       "caveat": "$0/mo license fee; uses your existing app server and database."
     }
   ],
-  "cliffs": []
+  "cliffs": [],
+  "sso": {
+    "source_url": "https://better-auth.com/docs/plugins/sso",
+    "note": "The SSO plugin runs in your own app, so there is no fee per customer or user. You set up each connection yourself; a setup page for customers is part of Better Auth Infrastructure, its hosted service.",
+    "plans": [
+      {
+        "name": "Open source",
+        "base_usd": 0,
+        "max_users": 0,
+        "max_connections": 0,
+        "included_connections": 0,
+        "connection_steps": [],
+        "included_users": 0,
+        "user_usd": 0
+      }
+    ]
+  }
 }

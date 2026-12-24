@@ -61,6 +61,8 @@ export interface Service {
   bills_requests: boolean;
   /** Databases on the same engine can replace each other without rewriting queries. */
   database_engine: string | null;
+  /** What letting business customers sign in through their own identity provider costs. */
+  sso: SsoPricing | null;
   field_note: string;
   tiers: Tier[];
   cliffs: CliffDef[];
@@ -124,6 +126,33 @@ export interface CreditProgram {
   official_url: string;
   last_verified: string;
   field_note: string;
+}
+
+/** Prices for SAML or OIDC sign-in by business customers. One customer is one connection. */
+export interface SsoPricing {
+  source_url: string;
+  note: string;
+  plans: SsoPlan[];
+}
+
+export interface SsoPlan {
+  name: string;
+  base_usd: number;
+  /** 0 when the vendor sets no limit. */
+  max_users: number;
+  /** 0 when the vendor sets no limit. */
+  max_connections: number;
+  included_connections: number;
+  /** Monthly price of each connection after the included ones, by its position. */
+  connection_steps: { up_to: number; usd: number }[];
+  included_users: number;
+  user_usd: number;
+}
+
+export interface SsoEstimate {
+  plan: string;
+  monthly_usd: number;
+  formula: string;
 }
 
 export interface StackInput {

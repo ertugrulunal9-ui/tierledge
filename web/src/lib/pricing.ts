@@ -1,4 +1,5 @@
 import type {
+  SsoEstimate, SsoPlan,
   Dataset,
   ExpiryPoint,
   LayerEstimate,
@@ -476,4 +477,38 @@ export function simulateStack(ds: Dataset, inp: StackInput, creditOffsetUsd = 10
     },
     expiry_cliff_24m: expiryCliff24m,
   };
+}
+
+function priceSsoPlan(p: SsoPlan, customers: number, users: number): SsoEstimate | undefined {
+  if ((p.max_users > 0 && users > p.max_users) || (p.max_connections > 0 && customers > p.max_connections)) return undefined;
+  let total = p.base_usd;
+  const parts = [`${p.name} $${p.base_usd.toFixed(2)}`];
+  let priced = p.included_connections;
+  for (const step of p.connection_steps) {
+    const count = Math.max(0, Math.min(customers, step.up_to) - priced);
+    if (count > 0) {
+      total += count * step.usd;
+      parts.push(`${count} connections x $${step.usd.toFixed(2)}`);
+    }
+    priced = Math.max(priced, step.up_to);
+  }
+  const usersOver = Math.max(0, users - p.included_users);
+  if (usersOver > 0 && p.user_usd > 0) {
+    total += usersOver * p.user_usd;
+    parts.push(`${usersOver} users x $${p.user_usd.toFixed(3)}`);
+  }
+  return { plan: p.name, monthly_usd: round2(total), formula: parts.join(' + ') };
+}
+
+/**
+ * The cheapest published plan for this many business customers, each with its own identity
+ * provider and this many users. `undefined` when the vendor publishes no price for it.
+ */
+export function estimateSso(svc: Service, customers: number, usersPerCustomer: number): SsoEstimate | undefined {
+  let best: SsoEstimate | undefined;
+  for (const p of svc.sso?.plans ?? []) {
+    const e = priceSsoPlan(p, customers, customers * usersPerCustomer);
+    if (e && (!best || e.monthly_usd < best.monthly_usd)) best = e;
+  }
+  return best;
 }

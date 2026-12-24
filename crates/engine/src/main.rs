@@ -6,7 +6,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use tierledge_engine::credits::evaluate_credits;
 use tierledge_engine::loader::load_dataset;
-use tierledge_engine::pricing::{apply_scheduled_prices, simulate_stack};
+use tierledge_engine::pricing::{apply_scheduled_prices, estimate_sso, simulate_stack};
 use tierledge_engine::schema::{CreditProfile, StackInput};
 
 fn arg_val(args: &[String], flag: &str) -> Option<String> {
@@ -79,8 +79,16 @@ fn run() -> Result<(), String> {
             let report = evaluate_credits(&ds, &profile);
             println!("{}", serde_json::to_string_pretty(&report).map_err(|e| e.to_string())?);
         }
+        "sso" => {
+            let ds = load_dataset(&data_dir)?;
+            let number = |flag: &str| arg_val(&args, flag).and_then(|s| s.parse::<u32>().ok()).ok_or_else(|| format!("{} <number> required", flag));
+            let (customers, users) = (number("--customers")?, number("--users")?);
+            let rows: std::collections::BTreeMap<_, _> = ds.services.iter().filter(|s| s.sso.is_some())
+                .map(|s| (s.id.clone(), estimate_sso(s, customers, u64::from(users)))).collect();
+            println!("{}", serde_json::to_string_pretty(&rows).map_err(|e| e.to_string())?);
+        }
         _ => {
-            println!("Usage: tierledge-engine <validate|export|simulate|credits> [--data data]");
+            println!("Usage: tierledge-engine <validate|export|simulate|credits|sso> [--data data]");
         }
     }
     Ok(())

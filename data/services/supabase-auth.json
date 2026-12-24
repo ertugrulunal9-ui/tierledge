@@ -60,5 +60,21 @@
       "headline": "Exceeded 100K MAU ($0.00325/MAU)",
       "detail": "Paid Supabase plans include 100,000 monthly active users for Auth. Each extra one is billed."
     }
-  ]
+  ],
+  "sso": {
+    "source_url": "https://supabase.com/docs/guides/platform/manage-your-usage/monthly-active-users-sso",
+    "note": "Billed per person who signs in through SSO, not per customer. It needs a paid Supabase plan, from $25/mo. If Supabase is already your paid database, only the user charge is new.",
+    "plans": [
+      {
+        "name": "Supabase Pro",
+        "base_usd": 25,
+        "max_users": 100000,
+        "max_connections": 0,
+        "included_connections": 0,
+        "connection_steps": [],
+        "included_users": 50,
+        "user_usd": 0.015
+      }
+    ]
+  }
 }
