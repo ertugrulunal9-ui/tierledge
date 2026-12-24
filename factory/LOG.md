@@ -2,7 +2,7 @@
 
 En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı rakamları sohbetteki raporda kalır.
 
-## Vardiya arası: 24 Aralık 2026, fiyat denetimi (yayın bekliyor)
+## Vardiya arası: 24 Aralık 2026, fiyat denetimi (aynı gün yayınlandı)
 
 17 hizmet ve bütün LLM modelleri satıcıların kendi sayfalarıyla karşılaştırıldı.
 
