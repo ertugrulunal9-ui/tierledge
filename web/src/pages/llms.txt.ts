@@ -47,6 +47,8 @@ export async function GET(): Promise<Response> {
     `- [Methodology & Freshness Log](${SITE_URL}/methodology/): Open formulas, watcher architecture, and verification table.`,
     `- [Full Markdown Datasheet](${SITE_URL}/llms-full.txt): Complete pricing tiers, cliffs, models, and credit rules.`,
     `- [JSON Dataset Snapshot](${SITE_URL}/data/tierledge-dataset.json): Structured dataset with schema version and record counts.`,
+    `- [LLM Prices CSV](${SITE_URL}/data/llm-prices.csv): Token prices, one row per model.`,
+    `- [Service Plans CSV](${SITE_URL}/data/service-plans.csv): Plans of the tracked cloud services, one row per plan.`,
     `- [RSS Changelog](${SITE_URL}/changelog.xml): Human-verified updates feed.`,
     '',
     '## LLM API Prices (USD per 1M tokens)',

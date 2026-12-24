@@ -22,6 +22,7 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
 - Render Postgres eklendi (24 servis): 256 MB için 6 dolar, 1 GB için 19 dolar, depolama GB başına 0,30 dolar. Uygulama da Render'daysa
   25 dolarlık ekip ücreti ve aradaki trafik bir kez sayılıyor. Tasarruf önerileri artık sırayla hesaplanıyor: her öneri bir öncekinin
   bıraktığı yığın üzerinden fiyatlanıyor, "Apply cheaper swaps" sonrası toplam söz verilen toplamla aynı çıkıyor. Parite denetimi formül metnini de karşılaştırıyor.
+- Fiyatlar CSV olarak indirilebiliyor: `/data/llm-prices.csv` ve `/data/service-plans.csv`. Hesaptaki kendi tahminlerimiz (kullanıcı sınırları) bu dosyalarda yok.
 - Bağımsız denetim (sürüm ve fiyat) 1 Ocak sürümünden önce yapıldı, bulunanlar düzeltildi:
   sunucu boyutu seçiliyken Turso artık tasarruf olarak önerilmiyor; "sonraki plan" ücretsiz kotayı aşınca gerçekten geçilen plan
   (Auth0 için 35 değil 2.100 dolar); Auth0 40.000 ve 50.000 kullanıcı fiyatları auth0.com/pricing.md sayfasından eklendi;

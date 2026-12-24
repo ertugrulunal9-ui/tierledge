@@ -24,6 +24,5 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
 - Vercel Fast Origin Transfer (GB başına 0,06 dolar) ve Netlify deploy kredisi hesapta yok.
 - Coolify ile kendi sunucusunda barındırma seçeneği.
 - WorkOS ve Auth0 için kurumsal müşteri (SSO bağlantısı) sayısı: WorkOS bağlantı başına 125 dolar alıyor, hesapta yok.
-- Dataset için CSV indirme.
 - DeepSeek için yoğun olmayan saat payı: şu an bütün gün yoğun saat fiyatı kullanılıyor.
 - Sayfaya özel paylaşım görseli (derleme sırasında, ücretsiz).

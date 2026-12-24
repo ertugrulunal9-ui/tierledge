@@ -42,6 +42,7 @@ const jsonLd = [
   <div class="answer-box">
     <strong>Quick summary ({latest}):</strong> TierLedge tracks <strong>{ds.services.length} developer infrastructure services</strong> across hosting, databases, auth, and transactional email, plus <strong>{ds.models.length} LLM API models</strong> with prompt-caching and long-context cliff tracking.
   </div>
+  <p class="field-note" style="margin:0 0 16px;">For a spreadsheet: <a href="/data/service-plans.csv" download>all service plans (CSV)</a> and <a href="/data/llm-prices.csv" download>LLM token prices (CSV)</a>.</p>
 
   {categories.map((cat) => {
     const items = ds.services.filter((s) => s.category === cat.key);

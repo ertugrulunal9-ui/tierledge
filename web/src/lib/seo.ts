@@ -48,6 +48,11 @@ export function buildDatasetSchema(totalRecords: number, lastVerified: string): 
         encodingFormat: 'application/json',
         contentUrl: `${SITE_URL}/data/tierledge-dataset.json`,
       },
+      ...['llm-prices', 'service-plans'].map((file) => ({
+        '@type': 'DataDownload',
+        encodingFormat: 'text/csv',
+        contentUrl: `${SITE_URL}/data/${file}.csv`,
+      })),
       {
         '@type': 'DataDownload',
         encodingFormat: 'text/plain',
