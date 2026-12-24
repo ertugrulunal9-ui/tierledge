@@ -14,9 +14,8 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
 4. **Auth0, WorkOS AuthKit ve Firebase ekle.** "Clerk alternatives" sayfasını güçlendirir.
 5. **Mistral 5 Flash ve Nano.** Fiyatları yayınlandı ama ikisi de önizlemede. Önizleme bitince ekle.
 6. Supabase Pro'da ek proje başına işlem ücreti (ayda 10 dolardan) metinde var, hesapta yok.
-7. **Kalan 10 kredi programı.** OpenAI, ElevenLabs, DigitalOcean, NVIDIA, PostHog, Sentry, Scaleway, Notion, GitHub ve
-   OVHcloud satıcının sayfasında okunmadı. Arama sonuçları en az altısında hata olduğunu gösteriyor. Sayfa okunmadan
-   kayıt değişmez.
+7. **Scaleway kredi programı.** Sayfası otomatik okumayı reddediyor (403), kayıt 20 Aralık'tan kalma. Arama sonuçları
+   Founders için 1.000 avro, Early için 9.000 avro ve Growth için 36.000 avroya kadar gösteriyor. Sayfa bir tarayıcıda okunmadan kayıt değişmez.
 
 ## Sonra
 

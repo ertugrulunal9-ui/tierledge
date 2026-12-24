@@ -10,12 +10,17 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
 - Veritabanı sunucu belleği seçimi (1-32 GB) ve karşılaştırma sayfalarında boyut tablosu.
 - `/bandwidth/`: aynı trafiğin altı barındırıcıdaki aylık fiyatı.
 
-**Kredi programları denetimi:** 20 programın 10'u satıcının kendi sayfasında okundu, 10'unda da hata çıktı.
+**Kredi programları denetimi:** 20 programın 19'u satıcının kendi sayfasında okundu, 19 kayıtta da düzeltme gerekti.
 - Neon'un üst sınırı 200.000 dolar (Databricks ile ortak) ve yatırımsız kurucuya 1.000 dolar veriyor; kayıt "yatırımcı şart" diyordu.
 - Anthropic'te 25.000 dolarlık tutar sayfada yok; kabuller kapalı, ortak yatırımcı yoluyla 100.000 dolara kadar.
 - Google Scale yapay zekâ girişimlerinde 350.000 dolara çıkıyor. MongoDB'nin 500 doları 6 ay geçerli, kodu 30 günde siliniyor.
 - AWS kredileri paketine göre 1-2 yıl geçerli. Cloudflare'in R2 sınırı kademeye göre değişiyor.
 - Supabase'in kredi programını anlatan bir sayfası yok; kayıt "unconfirmed" oldu ve tutarı silindi.
+- OpenAI ve DigitalOcean sayfalarında tutar yok; 2.500 ve 100.000 dolarlık başlıklar silindi.
+- Sentry'nin 5.000 doları yatırımsız kurucuya da açık (kayıt 500 diyordu). PostHog kredisi yapay zekâ araçlarını kapsamıyor.
+- Notion 10 kişiden küçük ekibe yalnızca 1 ay veriyor; 600 dolarlık değer kişi başı 20 dolara indi.
+- GitHub kaydı artık yalnızca öğrenci paketi; değeri paketteki dört kredinin toplamı (487 dolar).
+- Scaleway sayfası otomatik okumayı reddediyor (403), kaydı değişmedi.
 - Kayıtlar artık "satıcı belirtmiyor" diyebiliyor. Eskiden bilinmeyen şartlar "gerekli" diye yazılıydı.
 
 **Ders:** Bir şartın satıcı sayfasında geçmemesi, şartın olduğu ya da olmadığı anlamına gelmez; kayıt bunu ayrıca söyler.

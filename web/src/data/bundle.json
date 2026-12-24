@@ -3114,30 +3114,34 @@
     },
     {
       "id": "digitalocean-hatch",
-      "name": "DigitalOcean Hatch",
+      "name": "DigitalOcean Startups (formerly Hatch)",
       "provider": "DigitalOcean",
       "category": "cloud",
       "status": "paused",
-      "headline_value_usd": 100000,
+      "headline_value_usd": 0,
       "realistic_solo_value_usd": 0,
       "realistic_funded_value_usd": 0,
       "expiry_months": 12,
-      "company_requirement": "any_registered",
-      "funding_requirement": "bootstrapped",
+      "company_requirement": "not_stated",
+      "funding_requirement": "accelerator_or_vc",
       "student_or_oss_only": false,
       "requires_custom_domain_email": true,
       "requires_live_website": true,
       "covers_service_ids": [],
       "exclusions": [
-        "New applications are currently paused pending a relaunched program expected in early 2027.",
-        "Historically core credits excluded GPU Droplets and expired strictly at 12 months."
+        "Applications are paused. DigitalOcean plans to launch an updated program in early 2027.",
+        "Credits are awarded through approved partners, and the amount varies.",
+        "GPU Droplets, serverless inference and third-party AI models are not covered.",
+        "Use is generally limited to $10,000 of credits a month."
       ],
       "common_rejection_reasons": [
-        "Applications paused as of December 2026 check."
+        "Applications are paused.",
+        "More than $10 million raised, or DigitalOcean credits already used before.",
+        "A service business, such as a consultancy, web development shop or marketing agency."
       ],
       "official_url": "https://www.digitalocean.com/startups",
-      "last_verified": "2026-12-20",
-      "field_note": "Flagged PAUSED on 2026-12-20. Many directories still advertise Hatch credits as active—we keep it visible with a paused status so you do not waste time."
+      "last_verified": "2026-12-24",
+      "field_note": "Many directories still list Hatch as open with up to $100,000. DigitalOcean's page gives no amount and says applications are paused."
     },
     {
       "id": "elevenlabs-grants",
@@ -3146,37 +3150,40 @@
       "category": "ai",
       "status": "open",
       "headline_value_usd": 5500,
-      "realistic_solo_value_usd": 4000,
+      "realistic_solo_value_usd": 5500,
       "realistic_funded_value_usd": 5500,
       "expiry_months": 12,
-      "company_requirement": "any_registered",
+      "company_requirement": "not_stated",
       "funding_requirement": "bootstrapped",
       "student_or_oss_only": false,
       "requires_custom_domain_email": true,
-      "requires_live_website": true,
+      "requires_live_website": null,
       "covers_service_ids": [],
       "exclusions": [
-        "Credit covers 33M characters over 12 months (non-cash API usage).",
-        "Restricted to early-stage companies under 25 employees."
+        "33 million characters over 12 months. ElevenLabs values this at more than $5,500. It is usage, not cash.",
+        "Only for companies with fewer than 25 employees. Existing enterprise customers cannot apply.",
+        "One application per company."
       ],
       "common_rejection_reasons": [
-        "No clear voice/audio use case or live demo.",
-        "Non-business email or existing paid enterprise plan."
+        "An agency, consulting firm or SMB.",
+        "A one-off project, or a product without a business model.",
+        "A product for people aged 18 or under.",
+        "No valid business email."
       ],
       "official_url": "https://elevenlabs.io/startup-grants",
-      "last_verified": "2026-12-20",
-      "field_note": "One of the few direct AI API grants open to bootstrapped builders without a VC referral—requires a working product description."
+      "last_verified": "2026-12-24",
+      "field_note": "Open to founders without investors. The plan turns into the Free plan after 12 months, or once 10,000 credits are left."
     },
     {
       "id": "github-student-and-startups",
-      "name": "GitHub Student Developer Pack / Startups",
+      "name": "GitHub Student Developer Pack",
       "provider": "GitHub",
       "category": "tools",
       "status": "open",
-      "headline_value_usd": 5000,
-      "realistic_solo_value_usd": 500,
-      "realistic_funded_value_usd": 5000,
-      "expiry_months": 12,
+      "headline_value_usd": 487,
+      "realistic_solo_value_usd": 487,
+      "realistic_funded_value_usd": 487,
+      "expiry_months": null,
       "company_requirement": "none",
       "funding_requirement": "bootstrapped",
       "student_or_oss_only": true,
@@ -3184,16 +3191,16 @@
       "requires_live_website": false,
       "covers_service_ids": [],
       "exclusions": [
-        "Student Pack requires verified school enrollment (no company needed).",
-        "GitHub for Startups (20 Enterprise seats) requires an approved investor/partner."
+        "For verified students only.",
+        "We add up four credits that the pack lists: $100 for Azure, $13 a month for 24 months at Heroku, $50 for MongoDB Atlas and $25 for Stripe.",
+        "The Azure credit is for students aged 18 or older. Each partner sets its own end date."
       ],
       "common_rejection_reasons": [
-        "Missing valid academic ID/email for Student Pack.",
-        "Applying to GitHub for Startups without an official partner organization."
+        "No document that proves your current student status."
       ],
       "official_url": "https://education.github.com/pack",
-      "last_verified": "2026-12-20",
-      "field_note": "If you are a student or OSS maintainer, this is the cleanest zero-company path to free domains, dev tooling, and cloud starter credits."
+      "last_verified": "2026-12-24",
+      "field_note": "The free developer tools in the pack come on top of the $487. GitHub for Startups is a separate program that this record does not cover."
     },
     {
       "id": "google-cloud-scale",
@@ -3360,25 +3367,28 @@
       "category": "tools",
       "status": "open",
       "headline_value_usd": 12000,
-      "realistic_solo_value_usd": 600,
-      "realistic_funded_value_usd": 6000,
-      "expiry_months": 6,
-      "company_requirement": "any_registered",
+      "realistic_solo_value_usd": 20,
+      "realistic_funded_value_usd": 120,
+      "expiry_months": 1,
+      "company_requirement": "not_stated",
       "funding_requirement": "bootstrapped",
       "student_or_oss_only": false,
       "requires_custom_domain_email": true,
       "requires_live_website": true,
       "covers_service_ids": [],
       "exclusions": [
-        "One-time redemption per company across ALL partner channels.",
-        "Self-serve tier offers up to 3 months free; 6 months requires a partner code."
+        "Teams with fewer than 10 employees get 1 month of the Business plan.",
+        "Startups without a partner get up to 3 months. Startups that come through a partner get 6 months.",
+        "Only for new, non-paying Notion customers with fewer than 100 employees."
       ],
       "common_rejection_reasons": [
-        "Workspace previously used a Notion promo or paid Business plan."
+        "A personal email address.",
+        "Already on a paid plan, or an earlier Notion promotion used.",
+        "A single applicant, an agency or a service business usually gets the 1-month trial instead."
       ],
-      "official_url": "https://www.notion.so/startups",
-      "last_verified": "2026-12-20",
-      "field_note": "Directories quote '$12K value' assuming a large team seat count. For a 1-2 person team, 3 months Business is really ~$150-$600 of savings."
+      "official_url": "https://www.notion.com/startups",
+      "last_verified": "2026-12-24",
+      "field_note": "The $12,000 headline is for 100 employees over 6 months. We count one member at $20 a month: 1 month for a small team, 6 months through a partner. Multiply by your team size."
     },
     {
       "id": "nvidia-inception",
@@ -3389,24 +3399,25 @@
       "headline_value_usd": 0,
       "realistic_solo_value_usd": 0,
       "realistic_funded_value_usd": 0,
-      "expiry_months": 12,
+      "expiry_months": null,
       "company_requirement": "any_registered",
       "funding_requirement": "bootstrapped",
       "student_or_oss_only": false,
-      "requires_custom_domain_email": true,
+      "requires_custom_domain_email": null,
       "requires_live_website": true,
       "covers_service_ids": [],
       "exclusions": [
-        "Grants $0 direct cash itself; instead unlocks partner cloud credit invitations and DLI training.",
-        "Requires an incorporated company building an AI/ML product."
+        "NVIDIA mentions free cloud credits from itself and from partners, but publishes no amount.",
+        "The company must be incorporated, less than 10 years old and actively run by at least one founder."
       ],
       "common_rejection_reasons": [
-        "No registered company or no AI component in the product.",
-        "Consultancies and agencies are rejected."
+        "Not incorporated yet, or no working website.",
+        "No clear use case for NVIDIA technology.",
+        "A consulting or outsourced development firm, cloud provider, reseller, cryptocurrency company or public company."
       ],
       "official_url": "https://www.nvidia.com/en-us/startups/",
-      "last_verified": "2026-12-20",
-      "field_note": "Listed honestly at $0 direct credits—its real value is unlocking partner cloud credit paths and hardware discounts once your company is live."
+      "last_verified": "2026-12-24",
+      "field_note": "Free to join at any funding stage. The benefits are training, hardware discounts and partner offers, so do not plan a budget around it."
     },
     {
       "id": "openai-startup-credits",
@@ -3414,15 +3425,15 @@
       "provider": "OpenAI",
       "category": "ai",
       "status": "open",
-      "headline_value_usd": 2500,
+      "headline_value_usd": 0,
       "realistic_solo_value_usd": 0,
-      "realistic_funded_value_usd": 2500,
-      "expiry_months": 12,
-      "company_requirement": "any_registered",
+      "realistic_funded_value_usd": 0,
+      "expiry_months": null,
+      "company_requirement": "not_stated",
       "funding_requirement": "accelerator_or_vc",
       "student_or_oss_only": false,
       "requires_custom_domain_email": true,
-      "requires_live_website": true,
+      "requires_live_website": null,
       "covers_service_ids": [
         "openai/gpt-6.3-astra",
         "openai/gpt-6.2-astra",
@@ -3430,16 +3441,16 @@
         "openai/gpt-6-luna"
       ],
       "exclusions": [
-        "Credits are routed primarily through partner VCs, accelerators, and programs like Microsoft Founders Hub / Brex.",
-        "Valid only for OpenAI API usage; non-transferable."
+        "Credits come only through a VC in OpenAI's partner network. You need a unique referral code from that VC.",
+        "OpenAI publishes no amount and no expiry date."
       ],
       "common_rejection_reasons": [
-        "Cold application with no partner VC or accelerator referral.",
-        "Existing spent OpenAI API credit tier."
+        "No referral code from a partner VC.",
+        "No valid business email."
       ],
       "official_url": "https://openai.com/startups/",
-      "last_verified": "2026-12-20",
-      "field_note": "If you are bootstrapped, do not pay a perks site hoping for $2,500 OpenAI credits—apply to Microsoft Founders Hub directly instead."
+      "last_verified": "2026-12-24",
+      "field_note": "Directories list \"$2,500 OpenAI credits\", but OpenAI's own page gives no amount. If a VC backs you, ask them whether they are in the network. If not, budget for the full API price."
     },
     {
       "id": "ovhcloud-startup",
@@ -3449,25 +3460,28 @@
       "status": "open",
       "headline_value_usd": 100000,
       "realistic_solo_value_usd": 10000,
-      "realistic_funded_value_usd": 20000,
+      "realistic_funded_value_usd": 10000,
       "expiry_months": 12,
-      "company_requirement": "any_registered",
+      "company_requirement": "not_stated",
       "funding_requirement": "bootstrapped",
       "student_or_oss_only": false,
-      "requires_custom_domain_email": true,
-      "requires_live_website": true,
+      "requires_custom_domain_email": null,
+      "requires_live_website": null,
       "covers_service_ids": [],
       "exclusions": [
-        "Top $100K tier is reserved for scale-ups and AI/partner-backed startups.",
-        "Requires new or early-stage OVHcloud Public Cloud project."
+        "Amounts are in euros: €10,000 at the Start level and up to €100,000 at the Scale level.",
+        "The Start level is for pre-seed and seed startups. The Scale level is for startups at Series A or beyond.",
+        "Unused credits are lost after 12 months."
       ],
       "common_rejection_reasons": [
-        "Reseller/hosting agency business model.",
-        "No working product site or pitch summary."
+        "No proof of concept or minimum viable product that can run on OVHcloud.",
+        "A reseller, consultancy or digital services company.",
+        "Already took part in an OVHcloud startup program.",
+        "Cryptocurrency mining, non-profit or non-professional projects."
       ],
       "official_url": "https://startup.ovhcloud.com/",
-      "last_verified": "2026-12-20",
-      "field_note": "Entry Start tier gives around EUR 10K (~$10K) valid for 12 months. Underrated for EU/global founders who don't have a US LLC."
+      "last_verified": "2026-12-24",
+      "field_note": "OVHcloud answers within 7 days. A launched product, a working website, an incubator behind you or an earlier funding round raise your chances. Apply when you are ready to deploy."
     },
     {
       "id": "posthog-for-startups",
@@ -3479,23 +3493,25 @@
       "realistic_solo_value_usd": 50000,
       "realistic_funded_value_usd": 50000,
       "expiry_months": 12,
-      "company_requirement": "any_registered",
+      "company_requirement": "not_stated",
       "funding_requirement": "bootstrapped",
       "student_or_oss_only": false,
       "requires_custom_domain_email": true,
-      "requires_live_website": true,
+      "requires_live_website": null,
       "covers_service_ids": [],
       "exclusions": [
-        "Valid for 12 months; must be under 2 years old and under $5M raised.",
-        "Credits cover analytics/session replay/flags, not cash."
+        "Only for companies less than 2 years old that raised less than $5 million.",
+        "Since September 14, 2026, credits do not cover AI tools such as PostHog AI, PostHog Desktop, the Slack app, Replay Vision and Inbox.",
+        "Credits last 12 months and are issued once per founder and once per organization."
       ],
       "common_rejection_reasons": [
-        "Company older than 2 years or already a paying PostHog customer.",
-        "Missing live domain matching applicant email."
+        "A personal email address, such as Gmail or Outlook.",
+        "A founder who already received PostHog credits for another startup.",
+        "A new product or company that belongs to an established group."
       ],
       "official_url": "https://posthog.com/startups",
-      "last_verified": "2026-12-20",
-      "field_note": "Unusually transparent terms (published right in PostHog's public handbook). Hard cliff at month 12: prune event ingestion before expiry."
+      "last_verified": "2026-12-24",
+      "field_note": "PostHog publishes its rules in its public handbook. You must be on a paid plan before you apply, so add a card and set billing limits before month 12."
     },
     {
       "id": "scaleway-startup",
@@ -3532,25 +3548,28 @@
       "category": "tools",
       "status": "open",
       "headline_value_usd": 5000,
-      "realistic_solo_value_usd": 500,
+      "realistic_solo_value_usd": 5000,
       "realistic_funded_value_usd": 5000,
       "expiry_months": 12,
-      "company_requirement": "any_registered",
+      "company_requirement": "not_stated",
       "funding_requirement": "bootstrapped",
       "student_or_oss_only": false,
-      "requires_custom_domain_email": true,
-      "requires_live_website": true,
+      "requires_custom_domain_email": null,
+      "requires_live_website": null,
       "covers_service_ids": [],
       "exclusions": [
-        "New Sentry organizations only; credits expire after 12 months.",
-        "Higher $5K tier generally requires partner/funding verification."
+        "Only for startups founded in the last 2 years that raised less than $5 million.",
+        "You must be new to paying for Sentry.",
+        "Credits expire 12 months after they are added, even if you have not upgraded yet."
       ],
       "common_rejection_reasons": [
-        "Existing paid Sentry org trying to switch onto promo credits."
+        "Already a paying Sentry customer.",
+        "Founded more than 2 years ago, or $5 million or more raised.",
+        "No Sentry organization created before applying."
       ],
       "official_url": "https://sentry.io/for/startups/",
-      "last_verified": "2026-12-20",
-      "field_note": "Good year-one error monitoring buffer for new orgs; self-serve solo builders typically qualify near the $500 entry tier."
+      "last_verified": "2026-12-24",
+      "field_note": "No investor needed. You must upgrade to Team or Business and add a card to use the credits. Sentry charges that card when they run out, so set a reminder."
     },
     {
       "id": "supabase-startups",

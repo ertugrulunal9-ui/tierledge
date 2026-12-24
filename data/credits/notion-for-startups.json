@@ -5,23 +5,26 @@
   "category": "tools",
   "status": "open",
   "headline_value_usd": 12000,
-  "realistic_solo_value_usd": 600,
-  "realistic_funded_value_usd": 6000,
-  "expiry_months": 6,
-  "company_requirement": "any_registered",
+  "realistic_solo_value_usd": 20,
+  "realistic_funded_value_usd": 120,
+  "expiry_months": 1,
+  "company_requirement": "not_stated",
   "funding_requirement": "bootstrapped",
   "student_or_oss_only": false,
   "requires_custom_domain_email": true,
   "requires_live_website": true,
   "covers_service_ids": [],
   "exclusions": [
-    "One-time redemption per company across ALL partner channels.",
-    "Self-serve tier offers up to 3 months free; 6 months requires a partner code."
+    "Teams with fewer than 10 employees get 1 month of the Business plan.",
+    "Startups without a partner get up to 3 months. Startups that come through a partner get 6 months.",
+    "Only for new, non-paying Notion customers with fewer than 100 employees."
   ],
   "common_rejection_reasons": [
-    "Workspace previously used a Notion promo or paid Business plan."
+    "A personal email address.",
+    "Already on a paid plan, or an earlier Notion promotion used.",
+    "A single applicant, an agency or a service business usually gets the 1-month trial instead."
   ],
-  "official_url": "https://www.notion.so/startups",
-  "last_verified": "2026-12-20",
-  "field_note": "Directories quote '$12K value' assuming a large team seat count. For a 1-2 person team, 3 months Business is really ~$150-$600 of savings."
+  "official_url": "https://www.notion.com/startups",
+  "last_verified": "2026-12-24",
+  "field_note": "The $12,000 headline is for 100 employees over 6 months. We count one member at $20 a month: 1 month for a small team, 6 months through a partner. Multiply by your team size."
 }

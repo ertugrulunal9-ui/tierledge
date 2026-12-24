@@ -58,7 +58,7 @@ const faqs = [
     q: `When do ${credit.name} credits expire?`,
     a: credit.expiry_months === null
       ? `${credit.provider} does not publish an expiry period for this program. Ask before you plan spending around it, because usage is billed in cash once credits run out.`
-      : `Approved credits can expire after ${credit.expiry_months} months. Plan infrastructure spend carefully before the expiration cliff converts usage into cash billing.`,
+      : `Approved credits can expire after ${credit.expiry_months} month${credit.expiry_months === 1 ? '' : 's'}. Plan infrastructure spend carefully before the expiration cliff converts usage into cash billing.`,
   },
   ...(credit.common_rejection_reasons.length > 0 ? [{
     q: `What are the most common rejection reasons for ${credit.name}?`,

@@ -29,7 +29,7 @@ export async function GET(): Promise<Response> {
     '- **Fly.io**: Free includes $5 of usage/mo for one user; past it the whole month is billed. Developer allows 3 users, then Team at $250/mo.',
     '- **Amazon SES**: $0.10/1K emails a la carte. Accounts new to SES since July 21, 2026 start on Essentials at $0.16/1K and can switch.',
     '- **Claude Haiku 5.5**: Prompts exceeding 100K input tokens jump 5x ($0.10/$0.50 -> $0.50/$2.50 per 1M tokens).',
-    '- **DigitalOcean Hatch**: Applications paused as of Dec 2026; Anthropic Startup Program is waitlisted.',
+    '- **DigitalOcean Startups (formerly Hatch)**: Applications paused as of Dec 2026; Anthropic Startup Program is waitlisted.',
     '',
     '## Primary Pages & Machine-Readable Endpoints',
     `- [Live Cost & Cliff Simulator](${SITE_URL}/): Interactive browser calculator mirroring Rust core engine.`,

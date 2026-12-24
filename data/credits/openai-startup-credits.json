@@ -4,25 +4,30 @@
   "provider": "OpenAI",
   "category": "ai",
   "status": "open",
-  "headline_value_usd": 2500,
+  "headline_value_usd": 0,
   "realistic_solo_value_usd": 0,
-  "realistic_funded_value_usd": 2500,
-  "expiry_months": 12,
-  "company_requirement": "any_registered",
+  "realistic_funded_value_usd": 0,
+  "expiry_months": null,
+  "company_requirement": "not_stated",
   "funding_requirement": "accelerator_or_vc",
   "student_or_oss_only": false,
   "requires_custom_domain_email": true,
-  "requires_live_website": true,
-  "covers_service_ids": ["openai/gpt-6.3-astra", "openai/gpt-6.2-astra", "openai/gpt-6.2-sol", "openai/gpt-6-luna"],
+  "requires_live_website": null,
+  "covers_service_ids": [
+    "openai/gpt-6.3-astra",
+    "openai/gpt-6.2-astra",
+    "openai/gpt-6.2-sol",
+    "openai/gpt-6-luna"
+  ],
   "exclusions": [
-    "Credits are routed primarily through partner VCs, accelerators, and programs like Microsoft Founders Hub / Brex.",
-    "Valid only for OpenAI API usage; non-transferable."
+    "Credits come only through a VC in OpenAI's partner network. You need a unique referral code from that VC.",
+    "OpenAI publishes no amount and no expiry date."
   ],
   "common_rejection_reasons": [
-    "Cold application with no partner VC or accelerator referral.",
-    "Existing spent OpenAI API credit tier."
+    "No referral code from a partner VC.",
+    "No valid business email."
   ],
   "official_url": "https://openai.com/startups/",
-  "last_verified": "2026-12-20",
-  "field_note": "If you are bootstrapped, do not pay a perks site hoping for $2,500 OpenAI credits—apply to Microsoft Founders Hub directly instead."
+  "last_verified": "2026-12-24",
+  "field_note": "Directories list \"$2,500 OpenAI credits\", but OpenAI's own page gives no amount. If a VC backs you, ask them whether they are in the network. If not, budget for the full API price."
 }
