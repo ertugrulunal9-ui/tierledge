@@ -959,6 +959,9 @@ fn storage_prices_match_the_vendors_own_examples() {
     assert_eq!(estimate_storage(&get("wasabi"), StorageUse { stored_gb: 100, egress_gb: 101, writes: 0, reads: 0 }), None);
     // bunny.net's CDN calculator: 250 GB cost $1.25 on the Volume tier. Its bills start at $1.
     assert_eq!([usd("bunny-storage", 0, 250, 0, 0), usd("bunny-storage", 20, 10, 0, 0)], [1.25, 1.0]);
+    // It publishes no price above 50 TB stored.
+    let stored = |stored_gb| estimate_storage(&get("bunny-storage"), StorageUse { stored_gb, egress_gb: 0, writes: 0, reads: 0 });
+    assert_eq!((stored(50_000).unwrap().monthly_usd, stored(50_001)), (500.0, None));
     // Backblaze: 1 TB stored gives 3 TB of free downloads, then $0.01/GB.
     assert_eq!([usd("backblaze-b2", 1_010, 3_030, 5, 5), usd("backblaze-b2", 1_010, 3_130, 5, 5)], [6.95, 7.95]);
     // Hetzner: 2 TB for a month of 730 hours is $7.99 + 730 x $0.0123.

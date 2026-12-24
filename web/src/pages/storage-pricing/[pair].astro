@@ -19,28 +19,50 @@ const { pair } = Astro.props;
 const { left, right, path, title: heading } = pair;
 const services = [...left.options, ...right.options];
 const throughCdn = [left, right].filter((s) => s.options.length > 1);
-const sideName = (who: 'left' | 'right') => pair[who].name;
 /** Tables have little room on a phone. */
 const label = (s: StorageService) => s.name.replace('Amazon S3 +', 'S3 +');
 
 const rows = STORAGE_USES.map((u) => ({ ...u, result: cheaperStorage(pair, u.use) }));
 const cheapest = ({ who, left: l, right: r }: ReturnType<typeof cheaperStorage>) => {
   if (who === 'same') return { who: 'Same price' };
-  const [winner, loser] = who === 'left' ? [l!, r] : [r!, l];
-  return { who: label(winner.svc), by: loser ? `by ${usd(loser.est.monthly_usd - winner.est.monthly_usd)}` : `${sideName(who === 'left' ? 'right' : 'left')} is not a fit` };
+  if (who === 'unfit') return { who: label((l ?? r)!.svc), by: `${(l ? right : left).name} is not a fit` };
+  const [winner, loser] = who === 'left' ? [l!, r!] : [r!, l!];
+  return { who: label(winner.svc), by: `by ${usd(loser.est.monthly_usd - winner.est.monthly_usd)}` };
 };
 
 // The answer: who wins which use, then the numbers of the heaviest traffic and of the backups.
+/** "Amazon S3 with CloudFront": a win that needs the CDN says so. */
+const inWords = (svcName: string) => svcName.replace(' + ', ' with ');
 const inText = (name: string) => (name === 'Backups' ? 'backups' : `a ${name.toLowerCase()}`);
 const usesOf = (who: Winner) => rows.filter((r) => r.result.who === who).map((r) => inText(r.name));
 if (rows.length !== 4) throw new Error('The text of this page counts four uses');
-const same = usesOf('same');
-const alsoSame = same.length > 0 ? ` Both cost the same for ${listNames(same)}.` : '';
+const wins = (['left', 'right'] as const).map((who) => ({
+  side: pair[who],
+  options: pair[who].options
+    .map((o) => ({ name: o.name, uses: rows.filter((r) => r.result.who === who && r.result[who]!.svc.id === o.id).map((r) => inText(r.name)) }))
+    .filter((o) => o.uses.length > 0),
+}));
 function verdict(): string {
-  const [l, r] = [usesOf('left'), usesOf('right')];
-  if (l.length > 0 && r.length > 0) return `Neither is always cheaper. ${left.name} costs less for ${listNames(l)}, ${right.name} for ${listNames(r)}.${alsoSame}`;
-  const [winner, uses] = l.length > 0 ? [left.name, l] : [right.name, r];
-  return `${winner} is cheaper in ${uses.length === 4 ? 'all four' : `${uses.length} of the four`} uses we priced.${alsoSame}`;
+  const same = usesOf('same');
+  const alsoSame = same.length > 0 ? ` Both cost the same for ${listNames(same)}.` : '';
+  const unfit = usesOf('unfit');
+  const winners = wins.filter((w) => w.options.length > 0);
+  const won = winners.flatMap((w) => w.options);
+  if (winners.length === 1 && unfit.length + same.length === 0) {
+    if (won.length === 1) return `${inWords(won[0].name)} is cheaper in all four uses we priced.`;
+    const [plain, cdn] = won;
+    return `${winners[0].side.name} is cheaper in all four uses we priced: with ${cdn.name.split(' + ')[1]} for ${listNames(cdn.uses)}, and on its own for ${listNames(plain.uses)}.`;
+  }
+  const lead = winners.length > 1 ? 'Neither is always cheaper. ' : '';
+  const list = won.map((o, i) => `${inWords(o.name)} ${i === 0 ? 'costs less ' : ''}for ${listNames(o.uses)}`).join(', ');
+  const policy = unfit.length > 0 ? ` In ${listNames(unfit)} people download more than you store, which does not fit ${limited()}'s policy.` : '';
+  return `${lead}${list}.${alsoSame}${policy}`;
+}
+/** The side whose policy ties downloads to the data stored. */
+function limited(): string {
+  const side = [left, right].find((s) => paidPlan(s.options[0]).max_egress_x_stored > 0);
+  if (!side) throw new Error(`${heading}: a use does not fit, but no side has a traffic policy`);
+  return side.name;
 }
 const on = (p: Priced) => `${usd(p.est.monthly_usd)} on ${p.svc.name}`;
 /** What S3 costs without its CDN, when that is not the cheaper way. */
@@ -53,7 +75,7 @@ function numbers({ use }: NamedUse): string {
   const { left: l, right: r } = cheaperStorage(pair, use);
   const what = use.egress_gb > 0 ? `Storing ${gbLabel(use.stored_gb)} with ${gbLabel(use.egress_gb)} of downloads a month costs` : `Keeping ${gbLabel(use.stored_gb)} of backups costs`;
   const fits = [l, r].flatMap((p) => p ?? []);
-  const unfit = l && r ? '' : `; ${(l ? right : left).name}'s policy does not allow that much traffic`;
+  const unfit = l && r ? '' : ` and does not fit ${limited()}'s policy`;
   return `${what} ${fits.map(on).join(' and ')}${unfit}.${direct(left, l, use)}${direct(right, r, use)}`;
 }
 const [media, backups] = [STORAGE_USES[2], STORAGE_USES[3]];
@@ -63,19 +85,24 @@ const answer = `${verdict()} ${numbers(media)} ${numbers(backups)}`;
 const STORED = 1000;
 const about = (gb: number) => gbLabel(Number(gb.toPrecision(2)));
 const ranges = rangesByTraffic(pair, STORED).filter((r, i, list) => !(r.who === 'same' && r.upTo !== null && r.upTo - (list[i - 1]?.upTo ?? 0) < 100));
-const rangeName = (who: Winner) => (who === 'same' ? 'neither' : sideName(who));
+const viaCdn = (who: Winner) => ranges.some((r) => r.who === who && r.throughCdn);
+const rangeName = (who: Winner) => {
+  if (who !== 'left' && who !== 'right') throw new Error(`${heading}: a range of traffic has no cheaper side: write a sentence for it`);
+  return inWords(viaCdn(who) ? pair[who].options[1].name : pair[who].name);
+};
 function turningPoints(): string {
   const setting = `With ${gbLabel(STORED)} stored in 1 MB files,`;
   if (ranges.length === 1) return `No. ${setting} ${rangeName(ranges[0].who)} costs less at any traffic up to ${gbLabel(TRAFFIC_SCAN_GB)} a month.`;
   const [first, ...rest] = ranges;
-  const lead = `Yes. ${setting} ${rangeName(first.who)} is cheaper up to about ${about(first.upTo!)} of downloads a month`;
+  const lead = `${setting} ${rangeName(first.who)} is cheaper up to about ${about(first.upTo!)} of downloads a month`;
+  if (rest.length === 1 && rest[0].who === 'unfit') return `Only because of ${limited()}'s policy. ${lead}. Beyond that people download more than you store, which does not fit the policy.`;
   if (ranges.length > 3) {
     if (throughCdn.length === 0) throw new Error(`${heading} trades places without CloudFront plans: explain why`);
     const other = ranges.flatMap((r, i) => (r.who === first.who ? [] : `from ${about(ranges[i - 1].upTo!)} ${r.upTo === null ? 'up' : `to ${about(r.upTo)}`}`));
-    return `${lead}. Above that the two trade places, because CloudFront's flat plans have fixed allowances: ${rangeName(rest[0].who)} costs less ${listNames(other)}, ${rangeName(first.who)} at the other sizes we checked, up to ${gbLabel(TRAFFIC_SCAN_GB)}.`;
+    return `Yes. ${lead}. Above that the two trade places, because CloudFront's flat plans have fixed allowances: ${rangeName(rest[0].who)} costs less ${listNames(other)}, ${rangeName(first.who)} at the other sizes we checked, up to ${gbLabel(TRAFFIC_SCAN_GB)}.`;
   }
   const later = rest.map((r) => `${rangeName(r.who)} ${r.upTo === null ? 'above that' : `from there to ${about(r.upTo)}`}`);
-  return `${lead}, and ${listNames(later)}.`;
+  return `Yes. ${lead}, and ${listNames(later)}.`;
 }
 
 const first = (n: number, what: string) => (n > 0 ? ` after the first ${amount(n)} ${what}` : '');
@@ -114,7 +141,7 @@ const PRICE_ROWS: { label: string; value: (p: StoragePlan) => string }[] = [
   { label: 'Included each month', value: firstAmounts },
 ];
 
-const title = pageTitle(`${heading}: Storage Pricing (${monthYear(pair.last_verified)})`);
+const title = pageTitle(`${heading} Pricing (${monthYear(pair.last_verified)})`);
 const desc = `${heading}: monthly cost for ${STORAGE_USES.length} typical uses and 16 sizes, with storage, traffic and request prices from the vendors' own pages.`;
 const jsonLd = [
   buildTechArticleSchema({ title, description: desc, path, dateModified: pair.last_verified, citationUrl: left.options[0].official_url }),
@@ -127,7 +154,7 @@ const related = all.filter((p) => p.slug !== pair.slug && [p.left, p.right].some
 ---
 <BaseLayout title={title} description={desc} active="none" canonicalPath={path} ogType="article" jsonLd={jsonLd}>
   <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/storage-pricing/">Object storage pricing</a> / {heading}</nav>
-  <h1>{heading}: storage pricing</h1>
+  <h1>{heading} pricing</h1>
   <p class="subtitle">Prices last checked on {pair.last_verified}. Standard storage in a US region, with downloads going to the internet.</p>
 
   <div class="answer-box">{answer}</div>
@@ -146,7 +173,12 @@ const related = all.filter((p) => p.slug !== pair.slug && [p.left, p.right].some
           {rows.map((r) => (
             <tr>
               <td><a href={calc(r.use)}><strong>{r.name}</strong></a></td>
-              {services.map((s) => { const est = estimateStorage(s, r.use); return <td class:list={['num', { words: !est }]}>{est ? usd(est.monthly_usd) : 'Not a fit'}</td>; })}
+              {services.map((s) => {
+                // A CDN has no part in files nobody downloads.
+                if (r.use.egress_gb === 0 && throughCdn.some((t) => t.options.indexOf(s) > 0)) return <td class="num">–</td>;
+                const est = estimateStorage(s, r.use);
+                return <td class:list={['num', { words: !est }]}>{est ? usd(est.monthly_usd) : 'Not a fit'}</td>;
+              })}
               <CheaperCell {...cheapest(r.result)} />
             </tr>
           ))}
@@ -156,7 +188,7 @@ const related = all.filter((p) => p.slug !== pair.slug && [p.left, p.right].some
     <ul class="field-note" style="margin:10px 0;padding-left:18px;">
       {rows.map((r) => <li>{r.name}: {describeStorage(r.use)}.</li>)}
     </ul>
-    <p class="field-note" style="margin:0;">The amounts are our examples.{throughCdn.length > 0 && " CloudFront is Amazon's own CDN; the last column takes the cheaper way to serve files from S3, and S3 alone for backups."} Follow a use to see every service at that size.</p>
+    <p class="field-note" style="margin:0;">The amounts are our examples.{throughCdn.length > 0 && " CloudFront is Amazon's own CDN; the last column takes the cheaper way to serve files from S3. Backups need no CDN."} Follow a use to see every service at that size.</p>
   </div>
 
   <div class="panel">
@@ -180,7 +212,7 @@ const related = all.filter((p) => p.slug !== pair.slug && [p.left, p.right].some
   <div class="panel">
     <h2>Unit prices</h2>
     <div class="table-scroll">
-      <table class="ledger">
+      <table class="ledger versus">
         <thead><tr><th>Price</th>{services.map((s) => <th>{label(s)}</th>)}</tr></thead>
         <tbody>
           {PRICE_ROWS.map((row) => (

@@ -37,6 +37,8 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
 - Dokuz depolama karşılaştırması (`/storage-pricing/amazon-s3-vs-cloudflare-r2/` gibi): dört kullanım, on altı boyut, birim fiyatlar ve
   indirme arttıkça hangisinin ne zaman ucuzladığı. Metinler kayıtlardan üretiliyor. S3 için doğrudan ve CloudFront üzerinden sunmanın ucuz olanı sayılıyor.
   Örnek: 1 TB saklarken Backblaze ayda yaklaşık 4,2 TB indirmeye kadar R2'den ucuz.
+  Bağımsız denetimde rakamlar doğru, bazı üretilen cümleler yanlış çıktı ve düzeltildi: S3 yalnızca CloudFront ile kazanıyorsa bunu yazıyor,
+  Wasabi'nin kuralına uymayan kullanımlar fiyat karşılaştırması sayılmıyor, bunny.net 50 TB üstünde fiyatlanmıyor (satış ekibine yönlendiriyor).
 - `/free-tiers/` sayfasında ücretsiz dosya saklama tablosu, her sayfanın altında trafik, depolama ve SSO sayfalarına bağlantı var.
 - Hesaplayıcıda kullanıcı başına aylık istek sayısı ayarlanabiliyor (varsayılan 100). Vercel, Netlify ve Cloudflare fiyatı buna göre değişiyor, formülde kullanıcı yerine istek sayısı yazıyor.
 - Tasarruf önerileri yeniden yazıldı: ayda en az 1 dolar, veritabanı motoru değişiyorsa en az 5 dolar kazandırmayan değişiklik önerilmiyor.

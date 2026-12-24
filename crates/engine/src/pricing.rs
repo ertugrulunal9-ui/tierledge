@@ -673,7 +673,8 @@ fn stepped_usd(gb: f64, steps: &[StorageStep]) -> f64 {
 }
 
 fn price_storage_plan(p: &StoragePlan, u: StorageUse) -> Option<StorageEstimate> {
-    if (p.max_egress_gb > 0 && u.egress_gb > p.max_egress_gb) || (p.max_reads > 0 && u.reads > p.max_reads) {
+    let beyond = |used: u64, most: u64| most > 0 && used > most;
+    if beyond(u.stored_gb, p.max_stored_gb) || beyond(u.egress_gb, p.max_egress_gb) || beyond(u.reads, p.max_reads) {
         return None;
     }
     if p.max_egress_x_stored > 0 && u.egress_gb > p.max_egress_x_stored * u.stored_gb {
@@ -721,7 +722,7 @@ fn price_storage_plan(p: &StoragePlan, u: StorageUse) -> Option<StorageEstimate>
 }
 
 /// The cheapest plan of this storage service for one month of use. `None` when the vendor's own
-/// policy does not allow this much traffic for what is stored.
+/// policy does not allow this much traffic for what is stored, or it publishes no price for this size.
 pub fn estimate_storage(svc: &StorageService, usage: StorageUse) -> Option<StorageEstimate> {
     let mut best: Option<StorageEstimate> = None;
     for e in svc.plans.iter().filter_map(|p| price_storage_plan(p, usage)) {

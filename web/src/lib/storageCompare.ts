@@ -63,29 +63,41 @@ export function bestOption(side: StorageSide, use: StorageUse): Priced | undefin
     .reduce<Priced | undefined>((best, o) => (best && best.est.monthly_usd <= o.est.monthly_usd ? best : o), undefined);
 }
 
-export type Winner = 'left' | 'right' | 'same';
+/** `unfit`: one side's policy does not expect this use, so there is no price to compare. */
+export type Winner = 'left' | 'right' | 'same' | 'unfit';
 
 export function cheaperStorage(pair: StoragePair, use: StorageUse): { who: Winner; left?: Priced; right?: Priced } {
   const [left, right] = [bestOption(pair.left, use), bestOption(pair.right, use)];
-  const diff = (left?.est.monthly_usd ?? Infinity) - (right?.est.monthly_usd ?? Infinity);
+  if (!left || !right) return { who: 'unfit', left, right };
+  const diff = left.est.monthly_usd - right.est.monthly_usd;
   return { who: diff === 0 ? 'same' : diff < 0 ? 'left' : 'right', left, right };
 }
 
 /** Files of 1 MB, a tenth of them uploaded in the month: what the size table and the turning points assume. */
 export const megabyteFiles = (stored_gb: number, egress_gb: number): StorageUse => ({ stored_gb, egress_gb, writes: stored_gb * 100, reads: egress_gb * 1000 });
 
-export interface TrafficRange { who: Winner; upTo: number | null; }
+export interface TrafficRange {
+  who: Winner;
+  upTo: number | null;
+  /** The cheaper side needs its CDN somewhere in this range. */
+  throughCdn: boolean;
+}
 export const TRAFFIC_SCAN_GB = 100_000;
 
 /** Who is cheaper as monthly downloads grow from nothing to 100 TB, with the turning points in GB. */
 export function rangesByTraffic(pair: StoragePair, stored_gb: number): TrafficRange[] {
   const ranges: TrafficRange[] = [];
   for (let gb = 0; gb <= TRAFFIC_SCAN_GB; gb += gb < 10_000 ? 10 : 100) {
-    const { who } = cheaperStorage(pair, megabyteFiles(stored_gb, gb));
+    const result = cheaperStorage(pair, megabyteFiles(stored_gb, gb));
+    const { who } = result;
+    const throughCdn = (who === 'left' || who === 'right') && result[who]!.svc.id !== pair[who].options[0].id;
     const last = ranges[ranges.length - 1];
-    if (last?.who === who) continue;
+    if (last?.who === who) {
+      last.throughCdn ||= throughCdn;
+      continue;
+    }
     if (last) last.upTo = gb;
-    ranges.push({ who, upTo: null });
+    ranges.push({ who, upTo: null, throughCdn });
   }
   return ranges;
 }

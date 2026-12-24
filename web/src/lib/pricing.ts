@@ -634,7 +634,8 @@ function steppedUsd(gb: number, steps: StorageStep[]): number {
 }
 
 function priceStoragePlan(p: StoragePlan, u: StorageUse): StorageEstimate | undefined {
-  if ((p.max_egress_gb > 0 && u.egress_gb > p.max_egress_gb) || (p.max_reads > 0 && u.reads > p.max_reads)) return undefined;
+  const beyond = (used: number, most: number) => most > 0 && used > most;
+  if (beyond(u.stored_gb, p.max_stored_gb) || beyond(u.egress_gb, p.max_egress_gb) || beyond(u.reads, p.max_reads)) return undefined;
   if (p.max_egress_x_stored > 0 && u.egress_gb > p.max_egress_x_stored * u.stored_gb) return undefined;
   const over = (used: number, included: number) => Math.max(0, used - included);
   const millions = (n: number) => (p.whole_units ? Math.ceil(n / 1e6) : n / 1e6);
@@ -672,7 +673,7 @@ function priceStoragePlan(p: StoragePlan, u: StorageUse): StorageEstimate | unde
 
 /**
  * The cheapest plan of this storage service for one month of use. `undefined` when the vendor's own
- * policy does not allow this much traffic for what is stored.
+ * policy does not allow this much traffic for what is stored, or it publishes no price for this size.
  */
 export function estimateStorage(svc: StorageService, usage: StorageUse): StorageEstimate | undefined {
   let best: StorageEstimate | undefined;

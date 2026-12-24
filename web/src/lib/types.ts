@@ -215,6 +215,8 @@ export interface StoragePlan {
   usage_credit_usd: number;
   /** The plan has no overage: it does not fit once an included amount is used up. */
   stops_at_included: boolean;
+  /** Most data the published price covers; above it the vendor asks you to contact sales. 0 when there is no such limit. */
+  max_stored_gb: number;
   /** Most traffic and downloads the plan allows; 0 when it has no such limit. */
   max_egress_gb: number;
   max_reads: number;

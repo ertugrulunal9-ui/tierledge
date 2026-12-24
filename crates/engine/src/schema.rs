@@ -324,6 +324,8 @@ pub struct StoragePlan {
     pub usage_credit_usd: f64,
     /// The plan has no overage: it does not fit once an included amount is used up.
     pub stops_at_included: bool,
+    /// Most data the published price covers; above it the vendor asks you to contact sales. 0 when there is no such limit.
+    pub max_stored_gb: u64,
     /// Most traffic and downloads the plan allows; 0 when it has no such limit.
     pub max_egress_gb: u64,
     pub max_reads: u64,
