@@ -30,7 +30,8 @@
     "license_keys": "Yes",
     "files": "Yes",
     "paypal": "Paused",
-    "affiliates": "Through other tools"
+    "affiliates": "Through other tools",
+    "saved_cards": "Most"
   },
   "moves": "Moves saved cards with their subscriptions through an encrypted card export. A tool moves products, customers and license keys, but customers have to activate their keys again.",
   "note": "License keys, file delivery and a storefront are in the price. Each refund costs $1. Its price page lists PayPal at 3% extra, but its FAQ says PayPal is paused.",

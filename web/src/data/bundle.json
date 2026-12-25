@@ -6151,7 +6151,8 @@
         "license_keys": "Yes",
         "files": "Yes",
         "paypal": "No",
-        "affiliates": "Built in, +2%"
+        "affiliates": "Built in, +2%",
+        "saved_cards": "Not yet"
       },
       "moves": "Moves products, customers and license keys. Saved cards do not move yet; Creem says that is in development.",
       "note": "The lowest rate without a monthly fee among the merchants of record here, and no surcharge listed for foreign cards or subscriptions. In return each payout costs at least $7.",
@@ -6194,7 +6195,8 @@
         "license_keys": "Yes",
         "files": "Yes",
         "paypal": "Paused",
-        "affiliates": "Through other tools"
+        "affiliates": "Through other tools",
+        "saved_cards": "Most"
       },
       "moves": "Moves saved cards with their subscriptions through an encrypted card export. A tool moves products, customers and license keys, but customers have to activate their keys again.",
       "note": "License keys, file delivery and a storefront are in the price. Each refund costs $1. Its price page lists PayPal at 3% extra, but its FAQ says PayPal is paused.",
@@ -6236,7 +6238,8 @@
         "license_keys": "Yes",
         "files": "Yes",
         "paypal": "Yes, +1.5%",
-        "affiliates": "Built in, +3%"
+        "affiliates": "Built in, +3%",
+        "saved_cards": ""
       },
       "moves": null,
       "note": "Closed to new stores since November 16, 2026. It stops processing payments, renewals included, on March 31, 2027.",
@@ -6278,7 +6281,8 @@
         "license_keys": "Through other tools",
         "files": "Through other tools",
         "paypal": "Yes",
-        "affiliates": "Through other tools"
+        "affiliates": "Through other tools",
+        "saved_cards": "Most"
       },
       "moves": "Moves card subscriptions after Lemon Squeezy exports the payment tokens, which can take 2 to 4 weeks.",
       "note": "One rate for every card, country and subscription, with PayPal included. Its terms allow a fee of up to $20 for each dispute. It offers custom pricing for many sales at a low price.",
@@ -6338,7 +6342,8 @@
         "license_keys": "Yes",
         "files": "Yes",
         "paypal": "No",
-        "affiliates": "Through other tools"
+        "affiliates": "Through other tools",
+        "saved_cards": "Most"
       },
       "moves": "Moves customers, card subscriptions, license keys and files. Most customers do not enter their card again.",
       "note": "Four plans: a higher monthly fee buys a lower rate. We show the plan that is cheapest for your numbers. Organizations created before May 27, 2026 can keep an older rate of 4% + $0.40, plus 0.5% on subscriptions.",
@@ -6381,7 +6386,8 @@
       "note": "Not a merchant of record: you stay the seller, owe the sales tax and VAT, and answer disputes. Stripe Tax Basic calculates and collects the tax for 0.5%, charged only on sales in places where you are registered. We count it on every sale. Filing is your job, or part of Tax Complete from $90 a month with a one-year contract.",
       "sources": [
         "https://stripe.com/pricing",
-        "https://stripe.com/payments/pricing"
+        "https://stripe.com/payments/pricing",
+        "https://stripe.com/tax/pricing"
       ]
     },
     {
@@ -6420,7 +6426,8 @@
         "license_keys": "Through other tools",
         "files": "Through other tools",
         "paypal": "No",
-        "affiliates": "Through other tools"
+        "affiliates": "Through other tools",
+        "saved_cards": "Most"
       },
       "moves": "Lemon Squeezy's own tool moves products, customers and most card subscriptions.",
       "note": "The 3.5% comes on top of Stripe's normal card fee. Subscriptions also use Stripe Billing at 0.7%. Open to businesses in the US, Canada, 31 European countries, Australia, Hong Kong, Japan and Singapore that sell digital products.",

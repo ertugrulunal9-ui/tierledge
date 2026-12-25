@@ -30,7 +30,8 @@
     "license_keys": "Through other tools",
     "files": "Through other tools",
     "paypal": "Yes",
-    "affiliates": "Through other tools"
+    "affiliates": "Through other tools",
+    "saved_cards": "Most"
   },
   "moves": "Moves card subscriptions after Lemon Squeezy exports the payment tokens, which can take 2 to 4 weeks.",
   "note": "One rate for every card, country and subscription, with PayPal included. Its terms allow a fee of up to $20 for each dispute. It offers custom pricing for many sales at a low price.",

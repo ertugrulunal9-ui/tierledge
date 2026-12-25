@@ -3,7 +3,7 @@ import NeedsScript from '../components/NeedsScript.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import rawBundle from '../data/bundle.json';
 import { checkedSpan, latestOf, listNames, monthYear, pageTitle, usd } from '../lib/display';
-import { describeSales, formulaText, lemonSqueezy, PAYMENT_LIMITS, PAYMENT_START, paymentCells, rankPayments, rateLabel, shareOf } from '../lib/payments';
+import { describeSales, formulaText, lemonSqueezy, PAYMENT_LIMITS, PAYMENT_START, paymentCells, rankPayments, rateLabel, shareOf, takesCards } from '../lib/payments';
 import { estimatePayments } from '../lib/pricing';
 import { buildBreadcrumbSchema, buildFaqSchema } from '../lib/seo';
 import type { Dataset } from '../lib/types';
@@ -21,6 +21,7 @@ const alone = svc('stripe');
 const offer = stripe.moving_offer!;
 const checked = ds.payments.map((s) => s.last_verified);
 const [cheapest] = sellers;
+const withCards = sellers.find((r) => takesCards(r.svc))!;
 const stripeNow = estimatePayments(stripe, PAYMENT_START);
 const stripeLater = estimatePayments(stripe, { ...PAYMENT_START, moving: 0 });
 
@@ -48,7 +49,7 @@ const faqs = [
   },
   {
     q: 'Can I move my subscribers without asking for their cards again?',
-    a: 'Mostly, if they pay by card. Stripe, Paddle, Polar and Dodo Payments describe a way to take over saved cards. Creem says saved cards do not move yet. PayPal subscriptions cannot move to any provider, so those customers have to subscribe again. Subscribers with a card issued in India may have to as well.',
+    a: 'Mostly, if they pay by card. Stripe, Paddle, Polar and Dodo Payments describe a way to take over saved cards. Creem says saved cards do not move yet. PayPal subscriptions cannot move to any provider, so those customers have to subscribe again. Subscribers with a card issued in India may have to approve or enter their card again.',
   },
   {
     q: 'Which alternatives deliver license keys and files?',
@@ -72,7 +73,7 @@ const jsonLd = [
   <p class="subtitle">Lemon Squeezy stops processing payments on March 31, 2027. These are the fees of the other merchants of record, last checked {checkedSpan(checked)}.</p>
 
   <div class="answer-box">
-    <strong>Direct answer:</strong> Lemon Squeezy takes {usd(own.monthly_usd)} a month from {PAYMENT_START.sales} subscriptions of ${PAYMENT_START.price_usd}, {PAYMENT_START.international_pct}% of them paid with foreign cards. The cheapest other merchant of record is {cheapest.svc.name} at {usd(cheapest.est.monthly_usd)}. Stripe Managed Payments costs stores that move {usd(stripeNow.monthly_usd)} through December 1, 2027, then {usd(stripeLater.monthly_usd)}.
+    <strong>Direct answer:</strong> Lemon Squeezy takes {usd(own.monthly_usd)} a month from {PAYMENT_START.sales} subscriptions of ${PAYMENT_START.price_usd}, {PAYMENT_START.international_pct}% of them paid with foreign cards. The cheapest other merchant of record is {cheapest.svc.name} at {usd(cheapest.est.monthly_usd)}{withCards !== cheapest && <>, but your subscribers have to enter their card again there. The cheapest that takes over saved cards is {withCards.svc.name} at {usd(withCards.est.monthly_usd)}</>}. Stripe Managed Payments costs stores that move {usd(stripeNow.monthly_usd)} through December 1, 2027, then {usd(stripeLater.monthly_usd)}.
   </div>
 
   <div class="panel stack-gap" id="calculator">
@@ -125,7 +126,7 @@ const jsonLd = [
         </tbody>
       </table>
     </div>
-    <p class="field-note" style="margin:10px 0;">The price is what the customer pays, sales tax included, because the vendors take their percentage from that. Fees are for a seller in the US who takes card payments and gets one payout a month to a US bank. A balance under the vendor's minimum waits until it is reached. We count payout fees on the whole amount, so sales tax in your price can change them by a few dollars. Disputes, refunds, currency conversion and optional add-ons are not in the totals. Stripe with Tax Basic is listed last because it leaves the filing to you.</p>
+    <p class="field-note" style="margin:10px 0;">The price is what the customer pays, sales tax included, because the vendors take their percentage from that. Fees are for a seller in the US who takes card payments and gets one payout a month to a US bank. A balance under the vendor's minimum waits until it is reached. We count payout fees on the whole amount, so a percentage fee comes out slightly too high when your price includes sales tax. Disputes, refunds, currency conversion and optional add-ons are not in the totals. Stripe with Tax Basic is listed last because it leaves the filing to you.</p>
     <button type="button" class="btn" id="pay-copy">Copy link to this estimate</button>
   </div>
 
@@ -177,7 +178,7 @@ const jsonLd = [
     <h2>What else you lose or keep</h2>
     <div class="table-scroll">
       <table class="ledger stack">
-        <thead><tr><th>Service</th><th>License keys</th><th>File delivery</th><th>PayPal</th><th>Affiliates</th></tr></thead>
+        <thead><tr><th>Service</th><th>License keys</th><th>File delivery</th><th>PayPal</th><th>Affiliates</th><th>Saved cards move over</th></tr></thead>
         <tbody>
           {services.map((s) => (
             <tr>
@@ -186,6 +187,7 @@ const jsonLd = [
               <td data-label="File delivery">{s.features!.files}</td>
               <td data-label="PayPal">{s.features!.paypal}</td>
               <td data-label="Affiliates">{s.features!.affiliates}</td>
+              <td data-label="Saved cards move over">{s.features!.saved_cards || '-'}</td>
             </tr>
           ))}
         </tbody>

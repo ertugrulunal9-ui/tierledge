@@ -488,6 +488,8 @@ pub struct PaymentFeatures {
     pub files: String,
     pub paypal: String,
     pub affiliates: String,
+    /// Whether subscribers from Lemon Squeezy keep paying with their saved card. Empty for Lemon Squeezy.
+    pub saved_cards: String,
 }
 
 /// A service that takes card payments for digital products, at its US prices.

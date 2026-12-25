@@ -48,7 +48,8 @@
     "license_keys": "Yes",
     "files": "Yes",
     "paypal": "No",
-    "affiliates": "Through other tools"
+    "affiliates": "Through other tools",
+    "saved_cards": "Most"
   },
   "moves": "Moves customers, card subscriptions, license keys and files. Most customers do not enter their card again.",
   "note": "Four plans: a higher monthly fee buys a lower rate. We show the plan that is cheapest for your numbers. Organizations created before May 27, 2026 can keep an older rate of 4% + $0.40, plus 0.5% on subscriptions.",

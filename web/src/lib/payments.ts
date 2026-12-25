@@ -32,11 +32,15 @@ export const describeSales = (use: PaymentUse): string =>
 /** The formula with thousands separators. */
 export const formulaText = (est: PaymentEstimate): string => est.formula.replace(/\$(\d+\.\d\d)/g, (_, n: string) => usd(Number(n)));
 
+/** Whether subscribers of a store that moves can keep paying with the card they saved. */
+export const takesCards = (s: PaymentService): boolean => s.features?.saved_cards !== 'Not yet';
+
 /** What the browser and the server print in each row. */
 export function paymentCells(row: PaymentRow, use: PaymentUse, reference: number): { detail: string; price: string; share: string; difference: string } {
   const plan = row.svc.plans.length > 1 ? `${row.est.plan} plan: ` : '';
   const offer = use.moving > 0 ? row.svc.moving_offer : null;
   const notes = [
+    use.moving > 0 && use.subscription_pct > 0 && !takesCards(row.svc) && 'Saved cards do not move yet, so subscribers have to enter their card again.',
     offer?.detail,
     offer && (offer.pct_off > 0 ? `After that ${usd(estimatePayments(row.svc, { ...use, moving: 0 }).monthly_usd)}.` : 'The total does not count that.'),
     !row.svc.merchant_of_record && 'Filing the sales tax is not included.',

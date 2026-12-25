@@ -233,7 +233,14 @@ export interface PaymentService {
   moving_offer: { pct_off: number; until: string | null; detail: string } | null;
   /** What one dispute costs. */
   dispute: string;
-  features: { license_keys: string; files: string; paypal: string; affiliates: string } | null;
+  features: {
+    license_keys: string;
+    files: string;
+    paypal: string;
+    affiliates: string;
+    /** Whether subscribers from Lemon Squeezy keep paying with their saved card. Empty for Lemon Squeezy. */
+    saved_cards: string;
+  } | null;
   /** What can move over from a Lemon Squeezy store. */
   moves: string | null;
   note: string;

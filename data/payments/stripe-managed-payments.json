@@ -34,7 +34,8 @@
     "license_keys": "Through other tools",
     "files": "Through other tools",
     "paypal": "No",
-    "affiliates": "Through other tools"
+    "affiliates": "Through other tools",
+    "saved_cards": "Most"
   },
   "moves": "Lemon Squeezy's own tool moves products, customers and most card subscriptions.",
   "note": "The 3.5% comes on top of Stripe's normal card fee. Subscriptions also use Stripe Billing at 0.7%. Open to businesses in the US, Canada, 31 European countries, Australia, Hong Kong, Japan and Singapore that sell digital products.",

@@ -31,6 +31,7 @@
   "note": "Not a merchant of record: you stay the seller, owe the sales tax and VAT, and answer disputes. Stripe Tax Basic calculates and collects the tax for 0.5%, charged only on sales in places where you are registered. We count it on every sale. Filing is your job, or part of Tax Complete from $90 a month with a one-year contract.",
   "sources": [
     "https://stripe.com/pricing",
-    "https://stripe.com/payments/pricing"
+    "https://stripe.com/payments/pricing",
+    "https://stripe.com/tax/pricing"
   ]
 }

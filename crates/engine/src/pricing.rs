@@ -691,10 +691,15 @@ pub fn estimate_payments(svc: &PaymentService, u: PaymentUse) -> PaymentEstimate
         let small = if balance < svc.payout.small_below_usd { svc.payout.small_usd } else { 0.0 };
         let one = (svc.payout.fixed_usd + balance * svc.payout.pct / 100.0).max(svc.payout.min_usd) + small;
         let payout = if sent > 0.0 { round2(one / months) } else { 0.0 };
-        let payout_label = if months > 1.0 { format!("payout every {} months", months) } else { "payout".to_string() };
+        let payout_label = match months {
+            m if m > 12.0 => "payout less than once a year".to_string(),
+            m if m > 1.0 => format!("payout every {} months", m),
+            _ => "payout".to_string(),
+        };
         let mut parts = vec![format!("{}% ${:.2}", pct, rate), format!("{} x ${:.2}", u.sales, p.fixed_usd)];
         for (usd, what) in [(abroad, "foreign cards"), (subscriptions, "subscriptions"), (p.monthly_usd, "plan"), (payout, payout_label.as_str())] {
-            if usd > 0.0 {
+            // A wait is worth knowing even when the payout is free.
+            if usd > 0.0 || what.starts_with("payout ") {
                 parts.push(format!("{} ${:.2}", what, usd));
             }
         }

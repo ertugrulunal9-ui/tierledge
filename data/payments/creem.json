@@ -34,7 +34,8 @@
     "license_keys": "Yes",
     "files": "Yes",
     "paypal": "No",
-    "affiliates": "Built in, +2%"
+    "affiliates": "Built in, +2%",
+    "saved_cards": "Not yet"
   },
   "moves": "Moves products, customers and license keys. Saved cards do not move yet; Creem says that is in development.",
   "note": "The lowest rate without a monthly fee among the merchants of record here, and no surcharge listed for foreign cards or subscriptions. In return each payout costs at least $7.",

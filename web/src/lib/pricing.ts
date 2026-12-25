@@ -699,11 +699,12 @@ export function estimatePayments(svc: PaymentService, use: PaymentUse): PaymentE
     const small = balance < svc.payout.small_below_usd ? svc.payout.small_usd : 0;
     const one = Math.max(svc.payout.fixed_usd + (balance * svc.payout.pct) / 100, svc.payout.min_usd) + small;
     const payout = sent > 0 ? round2(one / months) : 0;
-    const extras: [number, string][] = [[abroad, 'foreign cards'], [subscriptions, 'subscriptions'], [p.monthly_usd, 'plan'], [payout, months > 1 ? `payout every ${months} months` : 'payout']];
+    const extras: [number, string][] = [[abroad, 'foreign cards'], [subscriptions, 'subscriptions'], [p.monthly_usd, 'plan'], [payout, months > 12 ? 'payout less than once a year' : months > 1 ? `payout every ${months} months` : 'payout']];
     const formula = [
       `${pct}% $${rate.toFixed(2)}`,
       `${use.sales} x $${p.fixed_usd.toFixed(2)}`,
-      ...extras.filter(([usd]) => usd > 0).map(([usd, what]) => `${what} $${usd.toFixed(2)}`),
+      // A wait is worth knowing even when the payout is free.
+      ...extras.filter(([usd, what]) => usd > 0 || what.startsWith('payout ')).map(([usd, what]) => `${what} $${usd.toFixed(2)}`),
     ].join(' + ');
     const monthly_usd = round2(fees + payout);
     if (!best || monthly_usd < best.monthly_usd) best = { plan: p.name, fees_usd: fees, payout_usd: payout, monthly_usd, formula };
