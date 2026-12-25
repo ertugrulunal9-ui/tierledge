@@ -4,7 +4,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import rawBundle from '../../data/bundle.json';
 import { buildScenarioInputs, COMPARISONS } from '../../lib/comparisons';
 import { ALTERNATIVE_PAGE_IDS } from '../../lib/alternatives';
-import { monthYear, nextPlan, pageTitle, planPrice, seatPolicy, shortName, usd } from '../../lib/display';
+import { datedTitle, nextPlan, planPrice, seatPolicy, shortName, usd } from '../../lib/display';
 import { estimateLayer, priceLabel } from '../../lib/pricing';
 import { buildBreadcrumbSchema, buildFaqSchema, buildTechArticleSchema } from '../../lib/seo';
 import { growth, growthFaq } from '../../lib/serviceCalculator';
@@ -66,8 +66,7 @@ const faqs = [
 
 const CATEGORY: Record<string, string> = { hosting: 'host', database: 'database', auth: 'auth service', email: 'email service' };
 const pagePath = `/services/${svc.id}/`;
-const dated = `${name} Pricing Calculator & Limits (${monthYear(svc.last_verified)})`;
-const title = pageTitle(dated.length <= 60 ? dated : `${name} Pricing Calculator & Limits`);
+const title = datedTitle(`${name} Pricing Calculator & Limits`, svc.last_verified);
 const desc = `Enter your usage to see the monthly ${name} bill, next to every other ${CATEGORY[svc.category]} we track. Plans, limits and what raises the price. Checked ${svc.last_verified}.`;
 const jsonLd = [
   buildTechArticleSchema({ title, description: desc, path: pagePath, dateModified: svc.last_verified, citationUrl: svc.official_url }),
@@ -103,7 +102,7 @@ const issueUrl = reportIssueUrl(`Outdated price: ${svc.id}`, `Source: ${svc.offi
     <h2>Tier Breakdown &amp; Hard Limits</h2>
     <p class="field-note" style="margin:0 0 10px;"><strong>Field note:</strong> {svc.field_note}</p>
     <div class="table-scroll">
-      <table class="ledger">
+      <table class="ledger stack">
         <thead>
           <tr>
             <th>Tier</th>
@@ -118,11 +117,11 @@ const issueUrl = reportIssueUrl(`Outdated price: ${svc.id}`, `Source: ${svc.offi
           {svc.tiers.map((t) => (
             <tr>
               <td><strong>{t.name}</strong></td>
-              <td class="num mono">{usd(t.base_usd)}</td>
-              <td class="num mono">{seatPolicy(t)}</td>
-              <td><span class={t.commercial_allowed ? 'badge badge-ok' : 'badge badge-cliff'}>{t.commercial_allowed ? 'Yes' : 'No'}</span>{t.testing_only && <div class="field-note">Testing only</div>}</td>
-              <td><span class={t.soc2_included ? 'badge badge-ok' : 'badge badge-neutral'}>{t.soc2_included ? 'Yes' : 'No'}</span></td>
-              <td style="font-size:12px;min-width:240px;">{t.caveat}</td>
+              <td class="num mono" data-label="Base / mo">{usd(t.base_usd)}</td>
+              <td class="num mono" data-label="Seat Policy">{seatPolicy(t)}</td>
+              <td data-label="Commercial"><span class={t.commercial_allowed ? 'badge badge-ok' : 'badge badge-cliff'}>{t.commercial_allowed ? 'Yes' : 'No'}</span>{t.testing_only && <div class="field-note">Testing only</div>}</td>
+              <td data-label="SOC2"><span class={t.soc2_included ? 'badge badge-ok' : 'badge badge-neutral'}>{t.soc2_included ? 'Yes' : 'No'}</span></td>
+              <td class="full wide-text" data-label="Limits &amp; Caveat">{t.caveat}</td>
             </tr>
           ))}
         </tbody>
@@ -149,7 +148,7 @@ const issueUrl = reportIssueUrl(`Outdated price: ${svc.id}`, `Source: ${svc.offi
   <div class="panel">
     <h2>Pre-Computed Cost Scenarios</h2>
     <div class="table-scroll">
-      <table class="ledger">
+      <table class="ledger stack">
         <thead>
           <tr><th>Scenario</th><th>Selected Tier</th><th class="num">Monthly USD</th><th>Formula</th></tr>
         </thead>
@@ -157,9 +156,9 @@ const issueUrl = reportIssueUrl(`Outdated price: ${svc.id}`, `Source: ${svc.offi
           {scenarios.map((sc) => (
             <tr>
               <td><strong>{sc.label}</strong></td>
-              <td>{sc.est.fits ? sc.est.selected_tier : '—'}</td>
-              <td class="num mono">{sc.est.fits ? usd(sc.est.monthly_usd) : priceLabel(sc.est)}</td>
-              <td class="mono" style="font-size:11.5px;">{sc.est.fits ? sc.est.formula : sc.est.cliffs[0].headline}</td>
+              <td data-label="Selected Tier">{sc.est.fits ? sc.est.selected_tier : '—'}</td>
+              <td class="num mono" data-label="Monthly USD">{sc.est.fits ? usd(sc.est.monthly_usd) : priceLabel(sc.est)}</td>
+              <td class="mono full" style="font-size:11.5px;" data-label="Formula">{sc.est.fits ? sc.est.formula : sc.est.cliffs[0].headline}</td>
             </tr>
           ))}
         </tbody>

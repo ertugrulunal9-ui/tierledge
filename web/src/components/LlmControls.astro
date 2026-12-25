@@ -1,0 +1,21 @@
+---
+import { LLM_BOXES, LLM_START, WORKLOADS } from '../lib/llm';
+---
+<div class="action-row" role="group" aria-label="Example workloads">
+  {WORKLOADS.map((w, i) => (
+    <button type="button" class:list={['preset-btn', { active: i === 0 }]} aria-pressed={i === 0 ? 'true' : 'false'} data-workload={w.id}>{w.label}</button>
+  ))}
+</div>
+<div class="calc-controls">
+  {LLM_BOXES.map((f) => (
+    <div class="control-group">
+      <label for={f.id}>{f.label}</label>
+      <input id={f.id} type="number" min={f.min} max={f.max} step="1" value={LLM_START[f.key]} />
+    </div>
+  ))}
+</div>
+<div class="check-row">
+  <label><input id="llm-batch" type="checkbox" /> Use batch prices (results can take up to 24 hours)</label>
+</div>
+<p class="field-note" style="margin:8px 0 0;">Count every API call. One user action in an agent or a multi-step chain often makes several.</p>
+<p class="visually-hidden" role="status" id="llm-status"></p>

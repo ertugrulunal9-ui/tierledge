@@ -108,7 +108,7 @@ const jsonLd = [
   <div class="panel">
     <h2>Monthly cost in four scenarios</h2>
     <div class="table-scroll">
-      <table class="ledger">
+      <table class="ledger stack">
         <thead>
           <tr><th>Service</th>{scenarios.map((sc) => <th class="num">{sc.label}</th>)}</tr>
         </thead>
@@ -120,11 +120,11 @@ const jsonLd = [
                 {s.static_only && <div class="field-note">Static sites only</div>}
                 {s.database_engine && <div class="field-note">{s.database_engine}</div>}
               </td>
-              {rankings.map((r) => {
+              {rankings.map((r, i) => {
                 const est = estIn(r, s.id);
                 const low = r.ranked[0].est;
                 return (
-                  <td class:list={['num', { cheapest: est.fits && low.fits && est.monthly_usd === low.monthly_usd }]}>
+                  <td class:list={['num', { cheapest: est.fits && low.fits && est.monthly_usd === low.monthly_usd }]} data-label={scenarios[i].label}>
                     {est.fits ? usd(est.monthly_usd) : 'No plan fits'}
                     {est.fits && <div class="field-note">{est.selected_tier}</div>}
                   </td>

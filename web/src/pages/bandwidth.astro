@@ -106,7 +106,7 @@ const hostName = (id: string) => shortName(ds.services.find((s) => s.id === id)!
   <div class="panel">
     <h2>How each host charges for traffic</h2>
     <div class="table-scroll">
-      <table class="ledger">
+      <table class="ledger stack">
         <thead><tr><th>Host</th><th>Plan at {volumeLabel(MAIN)}</th><th>Traffic</th><th>What to know</th></tr></thead>
         <tbody>
           {hosts.map((s) => {
@@ -114,9 +114,9 @@ const hostName = (id: string) => shortName(ds.services.find((s) => s.id === id)!
             return (
               <tr>
                 <td><strong>{shortName(s.name)}</strong><div class="field-note"><a href={buildStackUrl({ hosting_id: s.id, egress_gb: MAIN, seats: 1, mau: 1000 }, ds.presets[0])}>Price it in your stack</a></div></td>
-                <td>{t.name}</td>
-                <td>{trafficRule(t)}</td>
-                <td style="font-size:12.5px;min-width:240px;">{t.caveat}</td>
+                <td data-label={`Plan at ${volumeLabel(MAIN)}`}>{t.name}</td>
+                <td data-label="Traffic">{trafficRule(t)}</td>
+                <td class="full wide-text" data-label="What to know">{t.caveat}</td>
               </tr>
             );
           })}

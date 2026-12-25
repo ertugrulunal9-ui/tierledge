@@ -2,7 +2,7 @@ import rawBundle from '../data/bundle.json';
 import { shortName } from '../lib/display';
 import { calcFields, calcStackUrl, calcStart, calculate } from '../lib/serviceCalculator';
 import type { Dataset } from '../lib/types';
-import { announce, bindNumberInputs, esc, numbersQuery } from './numberInputs';
+import { announce, bindNumberInputs, carryNumbers, esc } from './numberInputs';
 
 const ds = rawBundle as Dataset;
 const svc = ds.services.find((s) => s.id === document.getElementById('calculator')!.dataset.service)!;
@@ -25,12 +25,5 @@ function render(): void {
   announce('calc-status', `${shortName(svc.name)}: ${res.price}, ${res.plan}.`);
 }
 
-// The links stay plain for search engines and take the numbers along when someone follows them.
-for (const type of ['pointerdown', 'click', 'contextmenu']) {
-  body.addEventListener(type, (e) => {
-    const link = (e.target as Element).closest('a');
-    if (link) link.search = numbersQuery(state, fields);
-  });
-}
-
+carryNumbers(body, state, fields);
 bindNumberInputs(state, fields, `/services/${svc.id}/`, 'calc-copy', render);

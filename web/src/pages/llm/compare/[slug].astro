@@ -172,7 +172,7 @@ const RATE_ROWS: { label: string; note?: string; value: (m: LlmModel) => number 
   <div class="answer-box">{answer}</div>
 
   <div class="action-row">
-    <a class="btn btn-primary" href={calc(WORKLOADS[0])}>Calculate with my volume</a>
+    <a class="btn btn-primary" href={`/llm/${modelSlug(both[0])}/#calculator`}>Price both with my volume</a>
     {both.map((m) => <a class="btn" href={`/llm/${modelSlug(m)}/`}>{name(m)} rates</a>)}
   </div>
 

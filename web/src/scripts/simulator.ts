@@ -140,10 +140,10 @@ function render(): void {
     const issueLink = reportIssueUrl(`Outdated price: ${l.service_id}`, `Source: ${l.official_url}\nLast verified: ${l.last_verified}`);
     return `<tr>
       <td><strong>${esc(l.service_name)}</strong><div class="field-note">${esc(l.category)} · verified ${esc(l.last_verified)}</div></td>
-      <td>${l.fits ? esc(l.selected_tier) : `No plan fits<div class="field-note">Showing ${esc(l.selected_tier)} for reference</div>`}</td>
-      <td class="num">${fmt(l.monthly_usd)}</td>
-      <td>${badge}</td>
-      <td class="num"><button class="math-btn" data-toggle-math="${esc(l.service_id)}">${expanded ? 'Hide math' : 'Show math'}</button></td>
+      <td data-label="Active Tier">${l.fits ? esc(l.selected_tier) : `No plan fits<div class="field-note">Showing ${esc(l.selected_tier)} for reference</div>`}</td>
+      <td class="num" data-label="Monthly">${fmt(l.monthly_usd)}</td>
+      <td data-label="Status">${badge}</td>
+      <td class="num" data-label="Formula"><button class="math-btn" data-toggle-math="${esc(l.service_id)}">${expanded ? 'Hide math' : 'Show math'}</button></td>
     </tr>${expanded ? `<tr class="math-row"><td colspan="5">
       <div class="formula-line">${esc(l.formula)}</div>
       <div class="field-note"><strong>Field note:</strong> ${esc(l.field_note)} · ${sheetLink} · <a href="${esc(l.official_url)}" target="_blank" rel="noopener noreferrer">Official pricing</a> · <a href="${esc(issueLink)}" target="_blank" rel="noopener noreferrer">Report stale price</a></div>
@@ -159,7 +159,7 @@ function render(): void {
   });
 
   el('cliff-container').innerHTML = res.cliffs.length === 0
-    ? '<div class="field-note">No pricing cliffs triggered at this usage profile. Drag MAU or toggle Commercial/SOC2 to test jump points.</div>'
+    ? '<div class="field-note">No price warnings at this usage. Add users or tick Need SOC2 to see where prices jump.</div>'
     : `<div class="cliff-list">${res.cliffs.map((c) => `<div class="cliff-card ${esc(c.severity)}">
         <strong>${esc(c.headline)}</strong> <span class="mono">(${esc(c.service_id)})</span>
         <div class="field-note">${esc(c.detail)} <a href="${esc(c.official_url)}" target="_blank" rel="noopener noreferrer">Source</a></div>

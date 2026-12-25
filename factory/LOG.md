@@ -45,6 +45,9 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
   Bağımsız denetimde fiyatlar doğru çıktı; düzeltilenler: hizmetten hizmete geçince girilen istek sayısı ve sunucu belleği kayboluyordu,
   planın dışarıda bıraktığı masraflar (Firebase'de SMS, Railway'de uyuyan servis) fiyatın yanında yazmıyordu, GitHub Pages cevabı sınırın trafikten geldiğini söylemiyordu,
   yarım sentler bazen aşağı yuvarlanıyordu.
+- 18 model sayfasının her birinde de hesaplayıcı var: günlük çağrı ve token sayısı yazılınca o modelin aylık faturası, 1.000 istek başına fiyatı ve
+  öteki 17 modelle farkı çıkıyor. Modelden modele geçince girilen sayılar korunuyor. `/llm/` ile aynı kodu kullanıyor.
+- Telefonda sağa taşan tablolar (yaklaşık 65 sayfa) kart görünümüne geçti; her hücre sütun adını kendi taşıyor. Etiketsiz hücre kalırsa `check-site.mjs` yayını durduruyor.
 - `/free-tiers/` sayfasında ücretsiz dosya saklama tablosu, her sayfanın altında trafik, depolama ve SSO sayfalarına bağlantı var.
 - Hesaplayıcıda kullanıcı başına aylık istek sayısı ayarlanabiliyor (varsayılan 100). Vercel, Netlify ve Cloudflare fiyatı buna göre değişiyor, formülde kullanıcı yerine istek sayısı yazıyor.
 - Tasarruf önerileri yeniden yazıldı: ayda en az 1 dolar, veritabanı motoru değişiyorsa en az 5 dolar kazandırmayan değişiklik önerilmiyor.

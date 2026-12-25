@@ -108,16 +108,16 @@ const jsonLd = [
   <div class="panel">
     <h2>5. Data Freshness Table ({rows.length} Tracked Records)</h2>
     <div class="table-scroll">
-      <table class="ledger">
-        <thead><tr><th>Type</th><th>ID</th><th>Name</th><th>Last Verified</th><th>Source</th></tr></thead>
+      <table class="ledger stack">
+        <thead><tr><th>Name</th><th>Type</th><th>ID</th><th>Last Verified</th><th>Source</th></tr></thead>
         <tbody>
           {rows.map((r) => (
             <tr>
-              <td class="mono">{r.kind}</td>
-              <td class="mono"><a href={r.detailUrl}>{r.id}</a></td>
               <td>{r.name}</td>
-              <td class="mono">{r.verified}</td>
-              <td><a href={r.url} target="_blank" rel="noopener noreferrer">Official page</a></td>
+              <td class="mono" data-label="Type">{r.kind}</td>
+              <td class="mono" data-label="ID"><a href={r.detailUrl}>{r.id}</a></td>
+              <td class="mono" data-label="Last Verified">{r.verified}</td>
+              <td data-label="Source"><a href={r.url} target="_blank" rel="noopener noreferrer">Official page</a></td>
             </tr>
           ))}
         </tbody>

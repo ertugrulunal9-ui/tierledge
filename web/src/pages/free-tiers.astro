@@ -62,7 +62,7 @@ const jsonLd = [
     <div class="panel" id={g.id}>
       <h2>{g.title}</h2>
       <div class="table-scroll">
-        <table class="ledger">
+        <table class="ledger stack">
           <thead>
             <tr><th>Service</th><th>Free plan</th><th>Limits</th><th>Commercial use</th><th>Next plan</th><th class="num">Checked</th></tr>
           </thead>
@@ -74,7 +74,7 @@ const jsonLd = [
               return (
                 <tr>
                   <td><a href={`/services/${s.id}/`}><strong>{shortName(s.name)}</strong></a></td>
-                  <td>
+                  <td data-label="Free plan">
                     {kind === 'free' && <span class="badge badge-ok">Free</span>}
                     {kind === 'metered' && <span class="badge badge-warn">Pay per use</span>}
                     {kind === 'none' && <span class="badge badge-cliff">From {planPrice(first.base_usd)}/mo</span>}
@@ -82,10 +82,10 @@ const jsonLd = [
                     {s.free_trial && <div class="field-note">{s.free_trial}</div>}
                     {s.bundled_with_id && <div class="field-note">Needs a {shortName(ds.services.find((x) => x.id === s.bundled_with_id)!.name)} project</div>}
                   </td>
-                  <td style="font-size:12.5px;min-width:240px;">{first.caveat}</td>
-                  <td>{first.testing_only ? <span class="badge badge-warn">Testing only</span> : first.commercial_allowed ? <span class="badge badge-ok">Allowed</span> : <span class="badge badge-cliff">Not allowed</span>}</td>
-                  <td>{next ? <>{next.name}<div class="field-note mono">{next.price}</div></> : <span class="field-note">No plan above this one</span>}</td>
-                  <td class="num">{s.last_verified}</td>
+                  <td class="full wide-text" data-label="Limits">{first.caveat}</td>
+                  <td data-label="Commercial use">{first.testing_only ? <span class="badge badge-warn">Testing only</span> : first.commercial_allowed ? <span class="badge badge-ok">Allowed</span> : <span class="badge badge-cliff">Not allowed</span>}</td>
+                  <td data-label="Next plan">{next ? <>{next.name}<div class="field-note mono">{next.price}</div></> : <span class="field-note">No plan above this one</span>}</td>
+                  <td class="num" data-label="Checked">{s.last_verified}</td>
                 </tr>
               );
             })}
@@ -99,15 +99,15 @@ const jsonLd = [
     <h2>Free file storage</h2>
     <p class="field-note panel-note">Free amounts each month. The <a href="/storage-pricing/">storage pricing page</a> has the rules of each service and what more use costs. Google gives its free amount in three US regions only. S3 bills requests even on CloudFront's free plan. Vercel's Hobby plan also holds 1 GB of files, for non-commercial projects.</p>
     <div class="table-scroll">
-      <table class="ledger">
+      <table class="ledger stack">
         <thead><tr><th>Service</th><th>Free each month</th><th>Above that</th><th class="num">Checked</th></tr></thead>
         <tbody>
           {freeStorage(ds).map((f) => (
             <tr>
               <td><strong>{f.svc.name}</strong></td>
-              <td style="min-width:200px;">{f.amounts}</td>
-              <td style="min-width:110px;">{f.beyond}</td>
-              <td class="num">{f.svc.last_verified}</td>
+              <td class="full" data-label="Free each month">{f.amounts}</td>
+              <td data-label="Above that">{f.beyond}</td>
+              <td class="num" data-label="Checked">{f.svc.last_verified}</td>
             </tr>
           ))}
         </tbody>

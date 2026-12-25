@@ -1,5 +1,5 @@
-import { isPeakPriced } from './display';
-import { estimateLlm, llmCost } from './pricing';
+import { isPeakPriced, modelSlug, rate, usd } from './display';
+import { estimateLlm, llmCost, round2 } from './pricing';
 import type { LayerEstimate, LlmModel } from './types';
 
 export interface LlmUsage {
@@ -21,6 +21,19 @@ export const WORKLOADS: LlmWorkload[] = [
   { id: 'agent', label: 'Coding agent', requestsPerDay: 300, inputTokens: 60000, outputTokens: 2000, cachePct: 80 },
   { id: 'classify', label: 'Bulk classification', requestsPerDay: 20000, inputTokens: 400, outputTokens: 20, cachePct: 0 },
 ];
+
+/** What the calculators hold: the usage, and 1 for batch prices or 0 for standard ones. */
+export type LlmState = LlmUsage & { batch: number };
+export const LLM_START: LlmState = { requestsPerDay: WORKLOADS[0].requestsPerDay, inputTokens: WORKLOADS[0].inputTokens, outputTokens: WORKLOADS[0].outputTokens, cachePct: WORKLOADS[0].cachePct, batch: 0 };
+
+/** The number boxes, with their names in the page address. */
+export const LLM_BOXES: { key: keyof LlmUsage; id: string; param: string; label: string; min: number; max: number }[] = [
+  { key: 'requestsPerDay', id: 'llm-req', param: 'req', label: 'API calls per day', min: 1, max: 10_000_000 },
+  { key: 'inputTokens', id: 'llm-in', param: 'in', label: 'Input tokens per request', min: 1, max: 1_000_000 },
+  { key: 'outputTokens', id: 'llm-out', param: 'out', label: 'Output tokens per request', min: 0, max: 200_000 },
+  { key: 'cachePct', id: 'llm-cache', param: 'cache', label: 'Input served from cache (%)', min: 0, max: 90 },
+];
+export const LLM_FIELDS: { key: keyof LlmState; id: string; param: string }[] = [...LLM_BOXES, { key: 'batch', id: 'llm-batch', param: 'batch' }];
 
 export function describeUsage(u: LlmUsage): string {
   const n = (v: number) => v.toLocaleString('en-US');
@@ -93,4 +106,45 @@ export function cacheWriteCeiling(model: LlmModel, u: LlmUsage): number {
   const { isLong, inRate, inM, cacheFrac } = llmCost(model, { ai_requests_per_day: u.requestsPerDay, avg_input_tokens: u.inputTokens, avg_output_tokens: u.outputTokens, cache_hit_pct: u.cachePct });
   const writeRate = (isLong ? model.long_context_cache_write_per_1m_usd : null) ?? model.cache_write_per_1m_usd;
   return inM * (1 - cacheFrac) * (writeRate - inRate);
+}
+
+export interface ModelBill {
+  price: string;
+  perThousand: string;
+  formula: string;
+  /** What changes this price or is left out of it. */
+  notes: string[];
+  /** Every model at this usage, cheapest first. */
+  rows: { slug: string; name: string; provider: string; price: string; difference: string; own: boolean }[];
+}
+
+/** One model's bill for this usage, with every other model next to it. */
+export function modelBill(models: LlmModel[], id: string, s: LlmState): ModelBill {
+  const batch = s.batch === 1;
+  const ranked = rankModels(batch ? models.map(batchPrices) : models, s);
+  const { model: m, est, cost } = ranked.find((r) => r.model.id === id)!;
+  const writes = cacheWriteCeiling(m, s);
+  const difference = (other: number) => {
+    const diff = round2(round2(other) - round2(cost));
+    return diff === 0 ? 'Same price' : diff < 0 ? `${usd(-diff)} less` : `${usd(diff)} more`;
+  };
+  return {
+    price: `${usd(cost)}/mo`,
+    perThousand: `${rate((cost / (s.requestsPerDay * 30)) * 1000)} per 1,000 requests`,
+    formula: est.formula,
+    notes: [
+      est.cliffs.length > 0 && `Prompts above ${(m.long_context_threshold_tokens ?? 0).toLocaleString('en-US')} tokens are billed at the long-context rate.`,
+      writes > 0 && `Writing the rest of the input to the cache can add up to ${usd(writes)}/mo.`,
+      batch && m.batch_discount_pct === null && `${m.provider} publishes no batch price for this model, so this is the standard price.`,
+      isPeakPriced(m) && 'This is the peak rate. Off-peak requests cost half.',
+    ].filter((n) => n !== false),
+    rows: ranked.map((r) => ({
+      slug: modelSlug(r.model),
+      name: r.model.name,
+      provider: `${r.model.provider}${batch && r.model.batch_discount_pct === null ? ', no batch price' : ''}`,
+      price: usd(r.cost),
+      difference: r.model.id === id ? '' : difference(r.cost),
+      own: r.model.id === id,
+    })),
+  };
 }

@@ -15,6 +15,12 @@ export function pageTitle(base: string): string {
   return branded.length <= 60 ? branded : base;
 }
 
+/** A title with the month of the last price check, while it still fits a search result. */
+export function datedTitle(base: string, date: string): string {
+  const dated = `${base} (${monthYear(date)})`;
+  return pageTitle(dated.length <= 60 ? dated : base);
+}
+
 /** "2026-12-20" -> "Dec 2026". */
 export function monthYear(date: string): string {
   return new Date(`${date}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });

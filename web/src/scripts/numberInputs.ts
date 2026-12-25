@@ -30,10 +30,30 @@ function parse(input: Control, raw: string): number | undefined {
 export const numbersQuery = <K extends string>(state: Record<K, number>, fields: NumberField<K>[]): string =>
   new URLSearchParams(fields.map((f) => [f.param, String(state[f.key])])).toString();
 
-/** Reads the address once, then calls `render` after every change. */
-export function bindNumberInputs<K extends string>(state: Record<K, number>, fields: NumberField<K>[], path: string, copyId: string, render: () => void): void {
+/**
+ * Makes links inside `box` take the numbers along when someone follows them. In the page they stay plain,
+ * so search engines see one address for each page.
+ */
+export function carryNumbers<K extends string>(box: HTMLElement, state: Record<K, number>, fields: NumberField<K>[]): void {
+  for (const type of ['pointerdown', 'click', 'contextmenu']) {
+    box.addEventListener(type, (e) => {
+      const link = (e.target as Element).closest('a');
+      if (link) link.search = numbersQuery(state, fields);
+    });
+  }
+}
+
+/**
+ * Reads the address once, then calls `render` after every change. Returns a function to call when the
+ * state was changed elsewhere, such as by an example button.
+ */
+export function bindNumberInputs<K extends string>(state: Record<K, number>, fields: NumberField<K>[], path: string, copyId: string, render: () => void): () => void {
   const shareUrl = () => `${window.location.origin}${path}?${numbersQuery(state, fields)}`;
   const params = new URLSearchParams(window.location.search);
+  const changed = () => {
+    window.history.replaceState({}, '', shareUrl());
+    render();
+  };
   for (const f of fields) {
     const input = document.getElementById(f.id) as Control;
     state[f.key] = parse(input, params.get(f.param) ?? '') ?? state[f.key];
@@ -41,8 +61,7 @@ export function bindNumberInputs<K extends string>(state: Record<K, number>, fie
     const apply = (n: number) => {
       if (n === state[f.key]) return;
       state[f.key] = n;
-      window.history.replaceState({}, '', shareUrl());
-      render();
+      changed();
     };
     // The box itself is tidied on blur, not while typing.
     input.addEventListener('input', () => {
@@ -69,6 +88,10 @@ export function bindNumberInputs<K extends string>(state: Record<K, number>, fie
   });
 
   if (fields.some((f) => params.has(f.param))) render();
+  return () => {
+    for (const f of fields) write(document.getElementById(f.id) as Control, state[f.key]);
+    changed();
+  };
 }
 
 let announceTimer: number | undefined;

@@ -1,10 +1,11 @@
 ---
+import ModelCalculator from '../../components/ModelCalculator.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import rawBundle from '../../data/bundle.json';
-import { BUILD_DATE, isPeakPriced, modelSlug, monthYear, pageTitle, peakRateNote, rate, scheduledWriteNote, usd } from '../../lib/display';
+import { BUILD_DATE, datedTitle, isPeakPriced, modelSlug, peakRateNote, rate, scheduledWriteNote, usd } from '../../lib/display';
 import { batchPrices, cacheWriteCeiling, describeUsage, priceRank, rankModels, tiedModels, WORKLOADS } from '../../lib/llm';
 import { llmPairs } from '../../lib/llmCompare';
-import { applyScheduledPrices, lastDayBefore, round2 } from '../../lib/pricing';
+import { applyScheduledPrices, lastDayBefore } from '../../lib/pricing';
 import { buildBreadcrumbSchema, buildFaqSchema, buildTechArticleSchema } from '../../lib/seo';
 import { reportIssueUrl } from '../../lib/siteConfig';
 import type { Dataset, LlmModel } from '../../lib/types';
@@ -35,9 +36,7 @@ const rows = WORKLOADS.map((w) => {
 if (next && next.effective_date !== rankDate) throw new Error('Two price changes on different dates: give each rank its own date');
 const lastDay = next && lastDayBefore(next.effective_date);
 const until = lastDay ? ` through ${lastDay}` : '';
-const otherChanges = ds.models.filter((x) => x.scheduled_price && x.id !== m.id);
 const chat = rows[0];
-const chatRanking = rankModels(ds.models, WORKLOADS[0]);
 const siblings = ds.models.filter((x) => x.provider === m.provider && x.id !== m.id);
 const longIn = m.long_context_input_per_1m_usd ?? m.input_per_1m_usd;
 const longOut = m.long_context_output_per_1m_usd ?? m.output_per_1m_usd;
@@ -78,24 +77,23 @@ const faqs = [
 ];
 
 const path = `/llm/${modelSlug(m)}/`;
-const title = pageTitle(`${m.name} API Pricing (${monthYear(m.last_verified)})`);
-const desc = `${m.name} API: ${rate(m.input_per_1m_usd)} in, ${rate(m.output_per_1m_usd)} out, ${rate(m.cached_input_per_1m_usd)} cached per 1M tokens${until}. Monthly cost for 4 workloads, ranked against ${ds.models.length - 1} other models.`;
+const title = datedTitle(`${m.name} API Pricing Calculator`, m.last_verified);
+const desc = `${m.name} API: ${rate(m.input_per_1m_usd)} in, ${rate(m.output_per_1m_usd)} out, ${rate(m.cached_input_per_1m_usd)} cached per 1M tokens${until}. Enter your usage to see the monthly bill next to ${ds.models.length - 1} other models.`;
 const jsonLd = [
   buildTechArticleSchema({ title, description: desc, path, dateModified: m.last_verified, citationUrl: m.official_url }),
   buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'LLM prices', path: '/llm/' }, { name: m.name, path }]),
   buildFaqSchema(faqs),
 ];
-const calc = (w: (typeof WORKLOADS)[number]) => `/llm/?req=${w.requestsPerDay}&in=${w.inputTokens}&out=${w.outputTokens}&cache=${w.cachePct}`;
 ---
 <BaseLayout title={title} description={desc} active="llm" canonicalPath={path} ogType="article" jsonLd={jsonLd}>
   <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/llm/">LLM prices</a> / {m.name}</nav>
-  <h1>{m.name} API pricing</h1>
+  <h1>{m.name} API pricing calculator</h1>
   <p class="subtitle">{m.provider}. Last checked on {m.last_verified}.</p>
 
   <div class="answer-box">{headline}{nextSentence}</div>
 
   <div class="action-row">
-    <a class="btn btn-primary" href={calc(WORKLOADS[0])}>Calculate with my volume</a>
+    <a class="btn btn-primary" href="#calculator">Calculate with my volume</a>
     <a class="btn" href={m.official_url} target="_blank" rel="noopener noreferrer">Official pricing page</a>
     <a class="btn" href={reportIssueUrl(`Outdated price: ${m.id}`, `Source: ${m.official_url}\nLast verified: ${m.last_verified}`)} target="_blank" rel="noopener noreferrer">Report an outdated price</a>
   </div>
@@ -104,7 +102,7 @@ const calc = (w: (typeof WORKLOADS)[number]) => `/llm/?req=${w.requestsPerDay}&i
     <h2>Rates per 1M tokens</h2>
     <p class="field-note panel-note">{m.field_note}</p>
     <div class="table-scroll">
-      <table class="ledger">
+      <table class="ledger versus">
         <thead><tr><th>When it applies</th><th class="num">Input</th><th class="num">Cached input</th><th class="num">Output</th></tr></thead>
         <tbody>
           <tr>
@@ -153,10 +151,21 @@ const calc = (w: (typeof WORKLOADS)[number]) => `/llm/?req=${w.requestsPerDay}&i
     {m.scheduled_cache_write && <p class="field-note" style="margin:10px 0 0;">{scheduledWriteNote(m)} The totals below leave that out.</p>}
   </div>
 
+  <ModelCalculator models={ds.models} m={m}>
+    {ds.models.map((x) => x.scheduled_price && (
+      <p class="field-note" style="margin:10px 0 0;">
+        <strong>{x.name}</strong> costs {rate(x.input_per_1m_usd)} in / {rate(x.output_per_1m_usd)} out through {lastDayBefore(x.scheduled_price.effective_date)},
+        then {rate(x.scheduled_price.input_per_1m_usd)} in / {rate(x.scheduled_price.output_per_1m_usd)} out from {x.scheduled_price.effective_date}. The calculator uses the price in effect today.
+      </p>
+    ))}
+    <p class="field-note" style="margin:10px 0 0;">{peakRateNote(ds.models)}</p>
+    <p class="field-note" style="margin:10px 0 0;">Price only: a cheaper model may need more retries or give weaker answers.</p>
+  </ModelCalculator>
+
   <div class="panel">
     <h2>What {m.name} costs per month</h2>
     <div class="table-scroll">
-      <table class="ledger">
+      <table class="ledger stack">
         <thead>
           <tr>
             <th>Workload</th>
@@ -169,45 +178,17 @@ const calc = (w: (typeof WORKLOADS)[number]) => `/llm/?req=${w.requestsPerDay}&i
         <tbody>
           {rows.map((r) => (
             <tr>
-              <td><a href={calc(r.w)}><strong>{r.w.label}</strong></a><div class="field-note">{describeUsage(r.w)}</div></td>
-              <td class="num"><strong>{usd(r.cost)}</strong></td>
-              {next && <td class="num">{r.later && usd(r.later.cost)}</td>}
-              <td class="num">{r.rank} of {ds.models.length}{r.later && r.later.rank !== r.rank && <div class="field-note">{r.later.rank} from {rankDate}</div>}</td>
-              <td>{r.cheapest.map((c) => <div>{c.model.id === m.id ? 'This one' : <a href={`/llm/${modelSlug(c.model)}/`}>{c.model.name}</a>} <span class="mono">{usd(c.cost)}</span></div>)}</td>
+              <td><strong>{r.w.label}</strong><div class="field-note">{describeUsage(r.w)}</div></td>
+              <td class="num" data-label={lastDay ? `Through ${lastDay}` : 'Monthly'}><strong>{usd(r.cost)}</strong></td>
+              {next && <td class="num" data-label={`From ${next.effective_date}`}>{r.later && usd(r.later.cost)}</td>}
+              <td class="num" data-label="Price rank">{r.rank} of {ds.models.length}{r.later && r.later.rank !== r.rank && <div class="field-note">{r.later.rank} from {rankDate}</div>}</td>
+              <td data-label="Cheapest tracked model">{r.cheapest.map((c) => <div>{c.model.id === m.id ? 'This one' : <a href={`/llm/${modelSlug(c.model)}/`}>{c.model.name}</a>} <span class="mono">{usd(c.cost)}</span></div>)}</td>
             </tr>
           ))}
         </tbody>
       </table>
     </div>
     <p class="field-note" style="margin:10px 0 0;">Workload volumes are our examples. The ranking compares price only, not answer quality.</p>
-  </div>
-
-  <div class="panel">
-    <h2>{m.name} against every tracked model</h2>
-    <p class="field-note panel-note">{WORKLOADS[0].label}: {describeUsage(WORKLOADS[0])}{next && `, at the prices in effect${until}`}.</p>
-    <div class="table-scroll">
-      <table class="ledger">
-        <thead><tr><th>Model</th><th class="num">Monthly</th><th class="num">Compared with {m.name}</th></tr></thead>
-        <tbody>
-          {chatRanking.map((r) => {
-            const diff = round2(round2(r.cost) - round2(chat.cost));
-            return (
-              <tr class:list={[{ 'is-subject': r.model.id === m.id }]}>
-                <td>{r.model.id === m.id ? <strong>{r.model.name}</strong> : <a href={`/llm/${modelSlug(r.model)}/`}>{r.model.name}</a>} <span class="field-note">{r.model.provider}</span></td>
-                <td class="num">{usd(r.cost)}</td>
-                <td class="num">{r.model.id === m.id ? '' : diff === 0 ? 'Same price' : diff < 0 ? `${usd(-diff)} less` : `${usd(diff)} more`}</td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
-    {otherChanges.map((x) => x.scheduled_price && (
-      <p class="field-note" style="margin:10px 0 0;">
-        {x.name} is listed at its price through {lastDayBefore(x.scheduled_price.effective_date)}. From {x.scheduled_price.effective_date} it costs {rate(x.scheduled_price.input_per_1m_usd)} in / {rate(x.scheduled_price.output_per_1m_usd)} out.
-      </p>
-    ))}
-    <p class="field-note" style="margin:10px 0 0;">{peakRateNote(ds.models)}</p>
   </div>
 
   {pairs.length > 0 && (

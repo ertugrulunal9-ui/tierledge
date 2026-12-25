@@ -157,7 +157,7 @@ const inputs = [
   <div class="panel">
     <h2>Unit prices</h2>
     <div class="table-scroll">
-      <table class="ledger">
+      <table class="ledger stack">
         <thead><tr><th>Service</th><th>Storage per GB</th><th>Traffic per GB</th><th>1M uploads</th><th>1M downloads</th><th>Included each month</th></tr></thead>
         <tbody>
           {services.map((s) => {
@@ -165,11 +165,11 @@ const inputs = [
             return (
               <tr>
                 <td><strong>{s.name}</strong></td>
-                <td>{rate(p.stored_steps[0].usd_per_gb)}</td>
-                <td>{trafficPrice(p)}</td>
-                <td>{uploadPrice(p)}</td>
-                <td style="min-width:110px;">{downloadPrice(p)}</td>
-                <td style="min-width:200px;">{firstAmounts(p)}</td>
+                <td data-label="Storage per GB">{rate(p.stored_steps[0].usd_per_gb)}</td>
+                <td data-label="Traffic per GB">{trafficPrice(p)}</td>
+                <td data-label="1M uploads">{uploadPrice(p)}</td>
+                <td data-label="1M downloads">{downloadPrice(p)}</td>
+                <td class="full wide-text" data-label="Included each month">{firstAmounts(p)}</td>
               </tr>
             );
           })}

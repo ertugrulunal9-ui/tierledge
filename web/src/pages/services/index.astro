@@ -13,7 +13,7 @@ const categories = [
   { key: 'auth', label: 'Authentication' },
   { key: 'email', label: 'Transactional Email' },
 ];
-const rateColumns = [['input_per_1m_usd', 2], ['cached_input_per_1m_usd', 3], ['output_per_1m_usd', 2]] as const;
+const rateColumns = [['input_per_1m_usd', 2, 'Input / 1M'], ['cached_input_per_1m_usd', 3, 'Cached / 1M'], ['output_per_1m_usd', 2, 'Output / 1M']] as const;
 const totalRecords = ds.services.length + ds.models.length + ds.credits.length;
 const latest = latestOf(...ds.services.map((s) => s.last_verified), ...ds.models.map((m) => m.last_verified));
 const jsonLd = [
@@ -50,7 +50,7 @@ const jsonLd = [
       <div class="panel">
         <h2>{cat.label} ({items.length})</h2>
         <div class="table-scroll">
-          <table class="ledger">
+          <table class="ledger stack">
             <thead>
               <tr>
                 <th>Service</th>
@@ -71,10 +71,10 @@ const jsonLd = [
                       <a href={`/services/${s.id}/`}><strong>{s.name}</strong></a>
                       {!first.commercial_allowed && <span class="badge badge-cliff" style="margin-left:6px;">No commercial free</span>}
                     </td>
-                    <td>{first.name} ({planPrice(first.base_usd)}/mo)</td>
-                    <td class="num mono">{nextPaid ? `${planPrice(nextPaid.base_usd)}/mo` : 'Usage / OSS'}</td>
-                    <td style="font-size:12px;">{topCliff}</td>
-                    <td class="num mono">{s.last_verified}</td>
+                    <td data-label="Entry Tier">{first.name} ({planPrice(first.base_usd)}/mo)</td>
+                    <td class="num mono" data-label="Next Paid Base">{nextPaid ? `${planPrice(nextPaid.base_usd)}/mo` : 'Usage / OSS'}</td>
+                    <td style="font-size:12px;" data-label="Primary Cliff">{topCliff}</td>
+                    <td class="num mono" data-label="Verified">{s.last_verified}</td>
                   </tr>
                 );
               })}
@@ -91,7 +91,7 @@ const jsonLd = [
       Rates listed per 1M tokens (USD). Long-context thresholds trigger automatic critical cliff warnings in the live simulator.
     </p>
     <div class="table-scroll">
-      <table class="ledger">
+      <table class="ledger stack three">
         <thead>
           <tr>
             <th>Provider &amp; Model</th>
@@ -109,8 +109,8 @@ const jsonLd = [
                 <a href={`/llm/${modelSlug(m)}/`}><strong>{m.provider} · {m.name}</strong></a>
                 <div class="field-note">{m.field_note}</div>
               </td>
-              {rateColumns.map(([rate, digits]) => (
-                <td class="num mono">
+              {rateColumns.map(([rate, digits, label]) => (
+                <td class="num mono" data-label={label}>
                   ${m[rate].toFixed(digits)}
                   {m.scheduled_price && (
                     <>
@@ -121,13 +121,13 @@ const jsonLd = [
                   )}
                 </td>
               ))}
-              <td style="font-size:12px;">
+              <td style="font-size:12px;" data-label="Cliff / Cheaper Swap">
                 {m.long_context_threshold_tokens
                   ? <span class="badge badge-cliff">&gt;{m.long_context_threshold_tokens / 1000}K cliff</span>
                   : <span class="badge badge-ok">Flat rate</span>}
                 {m.cheaper_alternative_id && <div class="field-note mono">alt: {m.cheaper_alternative_id.split('/')[1]}</div>}
               </td>
-              <td class="num mono">{m.last_verified}</td>
+              <td class="num mono" data-label="Verified">{m.last_verified}</td>
             </tr>
           ))}
         </tbody>

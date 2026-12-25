@@ -1,4 +1,5 @@
 ---
+import LlmControls from '../../components/LlmControls.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import rawBundle from '../../data/bundle.json';
 import { BUILD_DATE, cacheWriteNote, checkedSpan, latestOf, listNames, modelSlug, monthYear, pageTitle, peakRateNote, rate, usd } from '../../lib/display';
@@ -59,43 +60,14 @@ const jsonLd = [
   </p>
 
   <div class="panel">
-    <div class="action-row" role="group" aria-label="Example workloads">
-      {WORKLOADS.map((w) => (
-        <button type="button" class:list={['preset-btn', { active: w.id === start.id }]} aria-pressed={w.id === start.id ? 'true' : 'false'} data-workload={w.id}>{w.label}</button>
-      ))}
-      <button type="button" class="btn" id="llm-copy">Copy link to this estimate</button>
-    </div>
-    <div class="calc-controls">
-      <div class="control-group">
-        <label for="llm-req">API calls per day</label>
-        <input id="llm-req" type="number" min="1" max="10000000" step="1" value={start.requestsPerDay} />
-      </div>
-      <div class="control-group">
-        <label for="llm-in">Input tokens per request</label>
-        <input id="llm-in" type="number" min="1" max="1000000" step="1" value={start.inputTokens} />
-      </div>
-      <div class="control-group">
-        <label for="llm-out">Output tokens per request</label>
-        <input id="llm-out" type="number" min="0" max="200000" step="1" value={start.outputTokens} />
-      </div>
-      <div class="control-group">
-        <label for="llm-cache">Input served from cache (%)</label>
-        <input id="llm-cache" type="number" min="0" max="90" step="1" value={start.cachePct} />
-      </div>
-    </div>
-    <div class="check-row">
-      <label><input id="llm-batch" type="checkbox" /> Use batch prices (results can take up to 24 hours)</label>
-    </div>
+    <LlmControls />
   </div>
 
-  <p class="field-note" style="margin:8px 0 0;">Count every API call. One user action in an agent or a multi-step chain often makes several.</p>
-
-  <div class="panel stack-gap">
+  <div class="panel">
     <h2>Monthly cost, cheapest first</h2>
-    <p class="visually-hidden" role="status" id="llm-status"></p>
     <p class="field-note panel-note" id="llm-usage">{describeUsage(start)}. Price only: a cheaper model may need more retries or give weaker answers.</p>
     <div class="table-scroll">
-      <table class="ledger">
+      <table class="ledger stack three">
         <thead>
           <tr>
             <th>Model</th>
@@ -109,12 +81,12 @@ const jsonLd = [
         <tbody id="llm-body">
           {ranked.map(({ model: m, cost, rates }) => (
             <tr>
-              <td><a href={`/llm/${modelSlug(m)}/`}><strong>{m.name}</strong></a><div class="field-note">{m.provider}</div></td>
-              <td class="num"><strong>{usd(cost)}</strong></td>
-              <td class="num">{rate((cost / (start.requestsPerDay * 30)) * 1000)}</td>
-              <td class="num">{rate(rates.input)}</td>
-              <td class="num">{rate(rates.cached)}</td>
-              <td class="num">{rate(rates.output)}</td>
+              <td><a href={`/llm/${modelSlug(m)}/#calculator`}><strong>{m.name}</strong></a><div class="field-note">{m.provider}</div></td>
+              <td class="num" data-label="Monthly"><strong>{usd(cost)}</strong></td>
+              <td class="num" data-label="Per 1,000 requests">{rate((cost / (start.requestsPerDay * 30)) * 1000)}</td>
+              <td class="num" data-label="Input / 1M">{rate(rates.input)}</td>
+              <td class="num" data-label="Cached / 1M">{rate(rates.cached)}</td>
+              <td class="num" data-label="Output / 1M">{rate(rates.output)}</td>
             </tr>
           ))}
         </tbody>
@@ -129,21 +101,24 @@ const jsonLd = [
       </p>
     ))}
     <p class="field-note" style="margin:10px 0 0;">For a spreadsheet: <a href="/data/llm-prices.csv" download>token prices of all {ds.models.length} models (CSV)</a>.</p>
+    <div class="action-row" style="margin:10px 0 0;">
+      <button type="button" class="btn" id="llm-copy">Copy link to this estimate</button>
+    </div>
   </div>
 
   <div class="panel">
     <h2>Cheapest and most expensive by workload</h2>
     <div class="table-scroll">
-      <table class="ledger">
+      <table class="ledger stack">
         <thead><tr><th>Workload</th><th>Cheapest</th><th class="num">Monthly</th><th>Most expensive</th><th class="num">Monthly</th></tr></thead>
         <tbody>
           {winners.map(({ w, low, high }) => (
             <tr>
               <td><strong>{w.label}</strong><div class="field-note">{describeUsage(w)}</div></td>
-              <td>{low.map((r) => <div><a href={`/llm/${modelSlug(r.model)}/`}>{r.model.name}</a></div>)}</td>
-              <td class="num">{usd(low[0].cost)}</td>
-              <td>{high.map((r) => <div><a href={`/llm/${modelSlug(r.model)}/`}>{r.model.name}</a></div>)}</td>
-              <td class="num">{usd(high[0].cost)}</td>
+              <td data-label="Cheapest">{low.map((r) => <div><a href={`/llm/${modelSlug(r.model)}/`}>{r.model.name}</a></div>)}</td>
+              <td class="num" data-label="Monthly">{usd(low[0].cost)}</td>
+              <td data-label="Most expensive">{high.map((r) => <div><a href={`/llm/${modelSlug(r.model)}/`}>{r.model.name}</a></div>)}</td>
+              <td class="num" data-label="Monthly">{usd(high[0].cost)}</td>
             </tr>
           ))}
         </tbody>

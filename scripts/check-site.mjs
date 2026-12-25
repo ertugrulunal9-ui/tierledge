@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Release gate for the built site (web/dist). Run after `npm run build`.
 // Fails on anything a visitor or a search engine would trip over: dead internal links,
-// missing or duplicate titles, wrong canonicals, broken JSON-LD, pages missing from the sitemap,
+// missing or duplicate titles, wrong canonicals, broken JSON-LD, pages missing from the sitemap, unlabelled table cells,
 // and prices quoted in text that no longer match the dataset.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -52,6 +52,18 @@ for (const p of indexable) {
   if (p.canonical !== `${origin}${p.url}`) fail(p.url, `canonical is ${p.canonical}`);
   const h1 = [...p.html.matchAll(/<h1[\s>]/g)].length;
   if (h1 !== 1) fail(p.url, `${h1} h1 elements`);
+}
+
+// On a phone a `stack` table hides its header row, so every cell has to carry its own column name.
+const text = (html) => decode(html.replace(/<[^>]+>/g, '')).trim();
+for (const p of pages) {
+  for (const [, table] of p.html.matchAll(/<table class="[^"]*\bstack\b[^"]*"[^>]*>([\s\S]*?)<\/table>/g)) {
+    const columns = [...table.matchAll(/<th[^>]*>([\s\S]*?)<\/th>/g)].map((m) => text(m[1]));
+    for (const [, row] of table.slice(table.indexOf('</thead>')).matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/g)) {
+      const labels = [...row.matchAll(/<td([^>]*)>/g)].map((m) => attr(m[1], /data-label="([^"]*)"/));
+      if (labels.length !== columns.length || labels.some((l, i) => i > 0 && l !== columns[i])) fail(p.url, `table cells labelled ${labels.join(' | ')}, columns are ${columns.join(' | ')}`);
+    }
+  }
 }
 for (const field of ['title', 'description']) {
   const seen = new Map();
