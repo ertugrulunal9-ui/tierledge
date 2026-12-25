@@ -14,11 +14,15 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
   Opus 5.6, Opus 4.6'dan dört örneğin üçünde ucuz değil, pahalı çıkıyor.
 - Yayın denetimi üç yeni hatayı yakalıyor: kod çalışmadan boş kalan bölüm, yer tutucu rakam, sayfasında olmayan tutarı gösteren paylaşım görseli.
 
+- `/heroku-migration/`: ziyaretçi dyno sayısını ve Heroku Postgres planını giriyor, aynı bellek ve veritabanının Fly.io, Railway, Render, DigitalOcean ve Hetzner'de ne tuttuğunu görüyor.
+  Yanında Heroku ve Heroku Postgres kayıtları (26 servis), iki alternatif sayfası ve beş karşılaştırma. Alternatif sayfaları artık sürekli çalışan sunucular arasındaki en ucuzu da söylüyor.
+
 **Fiyatlar:** Yedi kayıt satıcı sayfasında doğrulandı, değişen fiyat yok. Hetzner uyarısı yanlış alarmdı: kayıt başka sayfaya geçince iki farklı sayfa karşılaştırılmıştı.
 İzleyici artık adres değişince baştan başlıyor, yer değiştiren satırı değişiklik saymıyor ve beş LLM fiyat sayfasına da bakıyor.
 Aynı tutar bir sayfada birkaç kez geçse bile değişen fiyatı görüyor; ilk hâli bunu kaçırıyordu, gözden geçirme yakaladı.
 
 **Öğrenilen:**
+- İş listesindeki Heroku notu eskimişti: şirket 4 Aralık'ta duyurusunu güncelledi, yeni müşteri almaya ve ürünü geliştirmeye devam ettiğini yazıyor. Bir işe başlarken gerekçesi de kaynağından yeniden okunmalı.
 - Aynı satıcının iki modeli bile aynı metni farklı sayıda token sayabiliyor. Eski ve yeni model karşılaştırılırken önce satıcının token notu okunmalı.
 - LLM satıcılarında ön ödeme de bir sınırdır: bakiye bitince istekler durur, otomatik yükleme açıksa durmaz. Harcama sınırı yazılırken ikisi birlikte sorulmalı.
 - Bir satıcının belgesi "sınır" derken çoğu zaman yalnızca bazı ürünleri kastediyor. Kayda cümleyi değil, neyi kapsamadığını da yazmak gerekiyor.

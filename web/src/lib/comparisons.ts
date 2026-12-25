@@ -123,6 +123,34 @@ export const COMPARISONS: ComparisonDef[] = [
     angle: 'Contrasts Vercel Pro at $20 per deploying seat with 1 TB of traffic and 1M requests against Render Pro at $25 per workspace with 25 GB of traffic.',
   },
   {
+    slug: 'heroku-vs-render',
+    leftId: 'heroku',
+    rightId: 'render',
+    category: 'hosting',
+    angle: 'Compares the same 512 MB container: $7/mo for one on both, then $25/mo each on Heroku and $7/mo each on Render, which adds a $25/mo fee for teams.',
+  },
+  {
+    slug: 'heroku-vs-railway',
+    leftId: 'heroku',
+    rightId: 'railway',
+    category: 'hosting',
+    angle: 'Compares Heroku dynos at a fixed price from $5/mo against Railway, which bills the memory you use and $0.05/GB of traffic.',
+  },
+  {
+    slug: 'heroku-vs-flyio',
+    leftId: 'heroku',
+    rightId: 'flyio',
+    category: 'hosting',
+    angle: 'Compares Heroku dynos (512 MB from $7/mo, no price per GB of traffic) against Fly.io machines (512 MB for $4.39/mo, traffic at $0.02/GB).',
+  },
+  {
+    slug: 'vercel-vs-heroku',
+    leftId: 'vercel',
+    rightId: 'heroku',
+    category: 'hosting',
+    angle: 'Contrasts Vercel Pro at $20 per deploying seat, billed by request, with Heroku dynos from $7/mo that run around the clock and are free of seat fees up to 25 members.',
+  },
+  {
     slug: 'supabase-vs-neon',
     leftId: 'supabase',
     rightId: 'neon',
@@ -170,6 +198,13 @@ export const COMPARISONS: ComparisonDef[] = [
     rightId: 'render-postgres',
     category: 'database',
     angle: 'Compares Supabase, where a $25 plan includes a 1 GB server, auth and storage, against Render Postgres, a database only, from $6/mo plus $0.30/GB of storage.',
+  },
+  {
+    slug: 'heroku-postgres-vs-neon',
+    leftId: 'heroku-postgres',
+    rightId: 'neon',
+    category: 'database',
+    angle: 'Compares Heroku Postgres at a fixed price ($5/mo shared, $50/mo for your own 4 GB server) against Neon, which bills compute hours and can sleep when idle.',
   },
   {
     slug: 'neon-vs-render-postgres',

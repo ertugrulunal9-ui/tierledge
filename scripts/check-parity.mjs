@@ -145,6 +145,8 @@ for (const [hosting_id, database_id, auth_id, mau, seats, egress_gb, need_soc2] 
   ['cloudflare', 'supabase', 'supabase-auth', 10000, 3, 60, true],
   ['netlify', 'planetscale', 'better-auth', 25000, 3, 200, false],
   ['digitalocean', 'neon', 'better-auth', 12000, 1, 1700, false],
+  ['heroku', 'heroku-postgres', 'better-auth', 25000, 3, 200, false],
+  ['heroku', 'heroku-postgres', 'clerk', 300000, 5, 2500, true],
 ]) {
   cases.push({
     label: `swap:${hosting_id}-${database_id}-${auth_id}-${mau / 1000}k${need_soc2 ? '-soc2' : ''}`,

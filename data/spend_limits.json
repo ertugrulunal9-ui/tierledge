@@ -204,6 +204,30 @@
     "last_verified": "2026-12-25"
   },
   {
+    "id": "heroku",
+    "name": "Heroku",
+    "group": "hosting",
+    "covers": [
+      "heroku"
+    ],
+    "control": "free",
+    "on_by_default": null,
+    "summary": "A dyno never costs more than its monthly price, and Heroku's docs name no charge for traffic. The bill grows only when more dynos run: added by you, by autoscaling on Performance dynos, in review apps or in one-off jobs. We found no spending limit.",
+    "free_plan": "There is none. Eco apps sleep for the rest of the month when the 1,000 hours of the $5 plan are used up.",
+    "still_billed": "Every dyno you add, add-ons, and storage above 100 GB on Postgres Advanced.",
+    "delay": null,
+    "resume": null,
+    "setup": null,
+    "promise": null,
+    "sources": [
+      "https://devcenter.heroku.com/articles/usage-and-billing",
+      "https://devcenter.heroku.com/articles/limits",
+      "https://devcenter.heroku.com/articles/eco-dyno-hours",
+      "https://devcenter.heroku.com/articles/postgres-advanced-usage-billing"
+    ],
+    "last_verified": "2026-12-25"
+  },
+  {
     "id": "supabase",
     "name": "Supabase",
     "group": "database",

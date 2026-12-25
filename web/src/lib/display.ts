@@ -114,7 +114,7 @@ export function workspaceNote(ds: Pick<Dataset, 'services'>, svc: Service): stri
 }
 
 /** Memory of the smallest always-on server, the size database prices are based on. */
-const DATABASE_MEMORY: Record<string, string> = { supabase: '1 GB', neon: '1 GB', planetscale: '1 GB', 'render-postgres': '1 GB', 'mongodb-atlas': '2 GB' };
+const DATABASE_MEMORY: Record<string, string> = { supabase: '1 GB', neon: '1 GB', planetscale: '1 GB', 'render-postgres': '1 GB', 'mongodb-atlas': '2 GB', 'heroku-postgres': '4 GB' };
 
 /** Says which server size database prices assume, for the databases shown on the page. */
 export function databaseSizeNote(svcs: Service[]): string {
@@ -126,6 +126,7 @@ export function databaseSizeNote(svcs: Service[]): string {
   const small = [
     svcs.some((s) => s.id === 'planetscale') && ' PlanetScale up to 10,000 users is priced on its 512 MB server.',
     svcs.some((s) => s.id === 'render-postgres') && ' Render Postgres up to 5,000 users is priced on its 256 MB server.',
+    svcs.some((s) => s.id === 'heroku-postgres') && ' Heroku Postgres up to 10,000 users is priced on an Essential plan, which shares its memory with other databases.',
   ].filter(Boolean).join('');
   return `Paid prices assume the smallest database server running around the clock: ${sizes}.${sleeping}${small} A busy app needs a bigger one, which costs more: the calculators price servers up to 32 GB.${byRows}`;
 }
@@ -133,7 +134,7 @@ export function databaseSizeNote(svcs: Service[]): string {
 export const isPeakPriced = (m: Pick<LlmModel, 'name'>) => m.name.endsWith('(Peak)');
 
 /** Hosts priced by the memory in use. */
-const BY_MEMORY = ['railway', 'flyio', 'render'];
+const BY_MEMORY = ['railway', 'flyio', 'render', 'heroku'];
 /** Hosts that sell a whole server, which also has to hold the operating system. */
 export const BY_SERVER = ['hetzner', 'digitalocean'];
 

@@ -55,6 +55,15 @@ function sameEngineNote(): string {
     ? `The cheapest other ${engine} option for that team is ${shortName(match.svc.name)} at ${priceLabel(match.est)}; the rest use a different database engine, so switching means migrating data and rewriting queries.`
     : `Every alternative here uses a different database engine, so switching means migrating data and rewriting queries.`;
 }
+/** Some hosts run code per request only, so for a host that keeps a server running also name the cheapest that does. */
+function sameKindNote(): string {
+  if (svc.category !== 'hosting' || svc.bills_requests || svc.static_only) return '';
+  const perRequest = candidates(team).filter((x) => x.svc.bills_requests).map((x) => shortName(x.svc.name));
+  const [match] = candidates(team).filter((x) => !x.svc.bills_requests);
+  return match && perRequest.length > 0
+    ? `${listNames(perRequest)} run code per request, so an app with a server or workers that never stop may need changes there. Among hosts that keep them running, ${shortName(match.svc.name)} is the cheapest for that team at ${priceLabel(match.est)}.`
+    : '';
+}
 const isCheapest = (r: (typeof rankings)[number]) => {
   const own = estIn(r, svc.id);
   return own.fits && r.ranked.every((x) => !x.est.fits || own.monthly_usd <= x.est.monthly_usd + 0.005);
@@ -65,6 +74,7 @@ const answer = [
   // Nothing beats it so far, so say where that changes.
   isCheapest(solo) && isCheapest(team) ? verdict(scale, 'At 100K monthly users with SOC2') : '',
   sameEngineNote(),
+  sameKindNote(),
 ].filter(Boolean).join(' ');
 
 const stays = rankings.filter(isCheapest);
@@ -103,6 +113,7 @@ const jsonLd = [
 
   <div class="action-row">
     <a href={`/services/${svc.id}/#calculator`} class="btn btn-primary">Price them with my numbers</a>
+    {svc.id.startsWith('heroku') && <a href="/heroku-migration/" class="btn">Price my dynos elsewhere</a>}
   </div>
 
   <div class="panel">

@@ -32,7 +32,7 @@ const faqs = [
   },
   {
     q: 'Which of these services have no lasting free tier?',
-    a: `${names(paidOnly)}. Amazon SES bills from the first email, Hetzner Cloud and DigitalOcean Droplets from the first server and PlanetScale from the first database. Render has a free Postgres database, but it expires after 30 days.`,
+    a: `${names(paidOnly)}. Amazon SES bills from the first email, Hetzner Cloud and DigitalOcean Droplets from the first server and PlanetScale from the first database. Heroku ended its free plans on November 28, 2022, and its cheapest plan is Eco at ${planPrice(ds.services.find((s) => s.id === 'heroku')!.tiers[0].base_usd)} a month. Render has a free Postgres database, but it expires after 30 days.`,
   },
   {
     q: 'Does a free tier stop or start billing when I pass the limit?',

@@ -95,6 +95,7 @@ const issueUrl = reportIssueUrl(`Outdated price: ${svc.id}`, `Source: ${svc.offi
 
   <div class="action-row">
     <a href="#calculator" class="btn btn-primary">Calculate with my numbers</a>
+    {svc.id.startsWith('heroku') && <a href="/heroku-migration/" class="btn">Price my dynos elsewhere</a>}
     <a href={svc.official_url} target="_blank" rel="noopener noreferrer" class="btn">Official Pricing Page</a>
     <a href={issueUrl} target="_blank" rel="noopener noreferrer" class="btn">Report Outdated Price</a>
   </div>

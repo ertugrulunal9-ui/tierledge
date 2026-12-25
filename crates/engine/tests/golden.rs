@@ -36,7 +36,7 @@ fn base_input() -> StackInput {
 #[test]
 fn dataset_has_expected_counts() {
     let d = ds();
-    assert_eq!(d.services.len(), 24);
+    assert_eq!(d.services.len(), 26);
     assert_eq!(d.models.len(), 18);
     assert_eq!(d.credits.len(), 20);
     assert_eq!(d.presets.len(), 3);
@@ -422,6 +422,29 @@ fn hetzner_starts_at_the_smallest_server_that_can_be_ordered() {
     // 0.5 GB for the system plus 0.5 GB per 10,000 users, the rate used for hosts that bill memory.
     assert_eq!(hetzner(150_000).1, 36.09);
     assert_eq!(hetzner(500_000), ("CPX62 (16 vCPU / 32 GB)".into(), 130.59));
+}
+
+#[test]
+fn heroku_steps_up_at_the_second_dyno_and_at_the_own_database_server() {
+    let d = ds();
+    let pick = |id: &str, mau: u64, seats: u32, egress_gb: f64, db_gb: f64, db_memory_gb: f64| {
+        let mut inp = base_input();
+        (inp.mau, inp.seats, inp.egress_gb, inp.db_gb, inp.db_memory_gb, inp.need_soc2) = (mau, seats, egress_gb, db_gb, db_memory_gb, true);
+        let est = estimate_service(service(&d, id), &inp);
+        (est.selected_tier, est.monthly_usd, est.fits)
+    };
+    let dynos = |mau, seats, egress_gb| pick("heroku", mau, seats, egress_gb, 1.0, 0.0);
+    assert_eq!(dynos(10_000, 1, 100.0), ("Eco".into(), 5.0, true));
+    assert_eq!(dynos(10_000, 2, 2000.0), ("Basic".into(), 7.0, true)); // teams cannot use Eco
+    assert_eq!(dynos(20_000, 2, 100.0), ("Standard-1X (Usage Est.)".into(), 50.0, true)); // 2 x $25
+    assert_eq!(dynos(250_000, 2, 100.0), ("Performance-L-RAM (30 GB)".into(), 500.0, true)); // 25 x $25 would be $625
+    assert!(!dynos(10_000, 2, 2001.0).2); // no published price above the 2 TB soft limit
+    let postgres = |mau, db_gb, memory| pick("heroku-postgres", mau, 2, 0.0, db_gb, memory);
+    assert_eq!(postgres(10_000, 1.0, 0.0), ("Essential-0".into(), 5.0, true));
+    assert_eq!(postgres(10_000, 20.0, 0.0), ("Essential-2".into(), 20.0, true));
+    assert_eq!(postgres(10_001, 20.0, 0.0), ("Standard-0".into(), 50.0, true));
+    assert_eq!(postgres(10_000, 90.0, 0.0), ("Advanced, no standby".into(), 150.0, true)); // Standard-2 is $200
+    assert_eq!(postgres(10_000, 120.0, 16.0), ("Advanced, no standby".into(), 506.0, true)); // $500 + 20 GB x $0.30
 }
 
 #[test]

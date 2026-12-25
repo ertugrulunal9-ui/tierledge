@@ -3,6 +3,7 @@ import { ALTERNATIVE_PAGE_IDS } from './alternatives';
 import { buildScenarioInputs, COMPARISONS } from './comparisons';
 import { evaluateCredits } from './credits';
 import { BUILD_DATE, freeTierKind, isPeakPriced, latestOf, modelSlug, monthYear, rate, shortName, usd } from './display';
+import { describeApp, HEROKU_START, priceMove } from './heroku';
 import { describeUsage, onSuccessor, rankModels, WORKLOADS } from './llm';
 import { LLM_BRANDS } from './llmBrands';
 import { llmPairs } from './llmCompare';
@@ -186,6 +187,16 @@ cards.set('/sso-pricing/', {
   note: sentence(`${describeSso(SSO_START.customers, SSO_START.users)}.`, ofMany(sso.map((r) => r.est!.monthly_usd), 'services')),
   checked: month(...sso.map((r) => r.svc.last_verified)),
   rows: spread(sso).map((r) => ({ label: shortName(r.svc.name), values: [`${usd(r.est!.monthly_usd)}/mo`] })),
+});
+
+const move = priceMove(ds, HEROKU_START);
+cards.set('/heroku-migration/', {
+  section: 'Heroku migration',
+  title: 'Your Heroku app elsewhere',
+  note: describeApp(ds, HEROKU_START),
+  checked: month(...ds.services.filter((s) => s.id.startsWith('heroku')).map((s) => s.last_verified), ...move.moves.map((m) => m.host.last_verified)),
+  rows: [{ label: 'Heroku', total: move.heroku.total }, ...move.moves.filter((m) => m.fits).slice(0, 4).map((m) => ({ label: `${shortName(m.host.name)} + ${shortName(m.database!.svc.name)}`, total: m.total }))]
+    .map((r) => ({ label: r.label, values: [`${usd(r.total)}/mo`] })),
 });
 
 // Lists.
