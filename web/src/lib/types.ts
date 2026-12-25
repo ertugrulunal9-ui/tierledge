@@ -77,6 +77,34 @@ export interface ScheduledPrice {
   cached_input_per_1m_usd: number;
 }
 
+/** The end of a model in its vendor's own API. Cloud platforms that resell it can have other dates. */
+export interface Shutdown {
+  date: string;
+  /** The vendor gives the earliest possible date, not a fixed one. */
+  earliest: boolean;
+  /** The model names that stop working. */
+  api_names: string[];
+  source_url: string;
+  /** What the recommended model does differently that changes the bill. */
+  switching_note: string;
+}
+
+/** A closing model whose price we do not track, such as speech and image models. */
+export interface ClosingModel {
+  id: string;
+  provider: string;
+  /** What it is for, such as "Text to speech". */
+  kind: string;
+  api_names: string[];
+  date: string;
+  earliest: boolean;
+  /** What the vendor recommends instead; empty when it names nothing. */
+  replacement: string;
+  note: string;
+  source_url: string;
+  last_verified: string;
+}
+
 export interface LlmModel {
   id: string;
   provider: string;
@@ -100,6 +128,8 @@ export interface LlmModel {
   batch_discount_pct: number | null;
   /** The batch API bills no cache writes, whatever the standard API charges for them. */
   batch_cache_writes_free: boolean;
+  /** The batch API lists no cached rate, so cached input costs as much there as other input. */
+  batch_no_cache_discount: boolean;
   /** The hours these rates apply to, for vendors that charge half at all other times. */
   peak_hours: string | null;
   /** Vendor-announced price change that takes over on its effective date. */
@@ -110,6 +140,8 @@ export interface LlmModel {
   successor_recommended: boolean;
   /** How many percent more tokens that model counts for the same text, where the vendor says so. */
   successor_extra_tokens_pct: number | null;
+  /** Older models only: when the vendor stops serving it. */
+  shutdown: Shutdown | null;
   official_url: string;
   last_verified: string;
   cheaper_alternative_id: string | null;
@@ -542,6 +574,7 @@ export interface Dataset {
   models: LlmModel[];
   /** Models that a newer one replaced and that the vendor still serves. Rankings and the simulator leave them out. */
   older_models: LlmModel[];
+  closing_models: ClosingModel[];
   spend_limits: SpendLimit[];
   project_rules: ProjectRule[];
   copilot: CopilotRules;

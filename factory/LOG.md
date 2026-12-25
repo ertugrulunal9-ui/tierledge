@@ -17,6 +17,9 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
   Ders: "uyan en ucuz plan" sorusunda önce planların karıştırılıp karıştırılamadığına bak ve artış sütununu kaba kuvvet hesabıyla karşılaştır.
 - İkinci gözden geçirme kayıt fiyatlarının hepsini doğru buldu, bir yan proje fiyatını ve altı cümleyi düzelttirdi: Render'da para kazanan bir uygulama varken öbürleri ücretsiz kalabiliyor;
   Supabase Pro'da harcama sınırı açık gelir ve o durumda aşım faturalanmaz. Ders: "2027'den önce değil" gibi, yayın gününde eskiyecek ifade yazma; "henüz değil" ve kontrol tarihi yeter.
+- `/llm/shutdown-dates/`: GPT-4o, GPT-4o mini, GPT-4.1 ve GPT-4.1 mini 14 Ocak 2027'de kapanıyor. Sayfa kapanan 9 modelin tarihini, önerilen modeli ve faturanın ne olacağını hesaplıyor; konuşma ve görüntü modelleri ayrı tabloda.
+  Asıl bulgu: önerilen GPT-6 Luna token başına ucuz ama yanıttan önce düşünüyor ve bunu çıktı olarak faturalıyor. Örnek sohbet robotunda istek başına 232 düşünme tokenından sonra GPT-4o mini'den pahalı.
+  Sekiz model kendi sayfasını aldı (31 eski model). Tarihler `older_models.json` içindeki `shutdown` alanında, fiyatı izlenmeyenler `closing_models.json` dosyasında.
 - Cloudflare Email Service eklendi (27 servis) ve iki karşılaştırma sayfası: 1.000 e-posta 0,35 dolar, 5 dolarlık Workers Paid planının içinde. Uygulama zaten o plandaysa hesap planı bir kez sayıyor.
   Gönderim beta ve Cloudflare'in SOC 2 kapsam listesinde adı yok; ikisi de kayıtta yazıyor.
 - Duyuru izleyicisi yalnızca son 45 günün fiyat, plan ve kapanma haberlerini bildiriyor. Eskiden "limit" gibi tek kelimelere bakıp yıllar öncesinin yazılarını döküyordu; gerçek haberler arada kayboluyordu.

@@ -1,0 +1,229 @@
+[
+  {
+    "id": "mistral-codestral",
+    "provider": "Mistral",
+    "kind": "Code completion",
+    "api_names": [
+      "codestral-2508",
+      "codestral-latest"
+    ],
+    "date": "2026-12-31",
+    "replacement": "",
+    "note": "Mistral names no replacement.",
+    "source_url": "https://docs.mistral.ai/getting-started/models/models_overview/",
+    "last_verified": "2026-12-25"
+  },
+  {
+    "id": "openai-tts",
+    "provider": "OpenAI",
+    "kind": "Text to speech",
+    "api_names": [
+      "tts-1",
+      "tts-1-hd",
+      "gpt-4o-mini-tts"
+    ],
+    "date": "2027-01-06",
+    "replacement": "gpt-realtime-2.1-mini",
+    "note": "The replacement works only through the Realtime API and may not say your text word for word.",
+    "source_url": "https://developers.openai.com/api/docs/deprecations",
+    "last_verified": "2026-12-25"
+  },
+  {
+    "id": "openai-realtime",
+    "provider": "OpenAI",
+    "kind": "Live voice",
+    "api_names": [
+      "gpt-realtime",
+      "gpt-4o-realtime"
+    ],
+    "date": "2027-01-20",
+    "replacement": "gpt-realtime-2.1",
+    "note": "",
+    "source_url": "https://developers.openai.com/api/docs/deprecations",
+    "last_verified": "2026-12-25"
+  },
+  {
+    "id": "openai-realtime-mini",
+    "provider": "OpenAI",
+    "kind": "Live voice",
+    "api_names": [
+      "gpt-realtime-mini",
+      "gpt-4o-mini-realtime"
+    ],
+    "date": "2027-01-20",
+    "replacement": "gpt-realtime-2.1-mini",
+    "note": "",
+    "source_url": "https://developers.openai.com/api/docs/deprecations",
+    "last_verified": "2026-12-25"
+  },
+  {
+    "id": "openai-audio",
+    "provider": "OpenAI",
+    "kind": "Audio in chat",
+    "api_names": [
+      "gpt-audio",
+      "gpt-audio-mini",
+      "gpt-4o-audio",
+      "gpt-4o-mini-audio"
+    ],
+    "date": "2027-01-20",
+    "replacement": "gpt-audio-1.5",
+    "note": "",
+    "source_url": "https://developers.openai.com/api/docs/deprecations",
+    "last_verified": "2026-12-25"
+  },
+  {
+    "id": "google-tts",
+    "provider": "Google",
+    "kind": "Text to speech",
+    "api_names": [
+      "gemini-3.1-flash-tts-preview",
+      "gemini-2.5-flash-preview-tts",
+      "gemini-2.5-pro-preview-tts"
+    ],
+    "date": "2027-01-30",
+    "replacement": "gemini-3.8-flash-tts or gemini-3.8-flash-lite-tts",
+    "note": "",
+    "source_url": "https://ai.google.dev/gemini-api/docs/deprecations",
+    "last_verified": "2026-12-25",
+    "earliest": true
+  },
+  {
+    "id": "openai-cyber",
+    "provider": "OpenAI",
+    "kind": "Security preview",
+    "api_names": [
+      "gpt-5.5-cyber-preview"
+    ],
+    "date": "2027-02-01",
+    "replacement": "",
+    "note": "OpenAI points to the most capable cyber model open to you.",
+    "source_url": "https://developers.openai.com/api/docs/deprecations",
+    "last_verified": "2026-12-25"
+  },
+  {
+    "id": "openai-image",
+    "provider": "OpenAI",
+    "kind": "Images",
+    "api_names": [
+      "gpt-image-2"
+    ],
+    "date": "2027-02-10",
+    "replacement": "gpt-image-2.6-sunburst or gpt-image-2.6-flare",
+    "note": "",
+    "source_url": "https://developers.openai.com/api/docs/deprecations",
+    "last_verified": "2026-12-25"
+  },
+  {
+    "id": "openai-transcribe",
+    "provider": "OpenAI",
+    "kind": "Speech to text",
+    "api_names": [
+      "whisper-1",
+      "gpt-4o-transcribe",
+      "gpt-4o-mini-transcribe",
+      "gpt-4o-transcribe-diarize"
+    ],
+    "date": "2027-02-26",
+    "replacement": "gpt-live-transcribe or gpt-transcribe",
+    "note": "The version gpt-4o-mini-transcribe-2025-03-20 already closes on January 20, and the endpoint /v1/audio/translations on February 26.",
+    "source_url": "https://developers.openai.com/api/docs/deprecations",
+    "last_verified": "2026-12-25"
+  },
+  {
+    "id": "google-image",
+    "provider": "Google",
+    "kind": "Images",
+    "api_names": [
+      "gemini-2.5-flash-image"
+    ],
+    "date": "2027-03-15",
+    "replacement": "gemini-3.1-flash-lite-image",
+    "note": "",
+    "source_url": "https://ai.google.dev/gemini-api/docs/deprecations",
+    "last_verified": "2026-12-25",
+    "earliest": true
+  },
+  {
+    "id": "google-native-audio",
+    "provider": "Google",
+    "kind": "Live voice",
+    "api_names": [
+      "gemini-2.5-flash-native-audio-preview-12-2025"
+    ],
+    "date": "2027-03-31",
+    "replacement": "gemini-live-1",
+    "note": "",
+    "source_url": "https://ai.google.dev/gemini-api/docs/deprecations",
+    "last_verified": "2026-12-25",
+    "earliest": true
+  },
+  {
+    "id": "mistral-large-3",
+    "provider": "Mistral",
+    "kind": "Text",
+    "api_names": [
+      "mistral-large-2512"
+    ],
+    "date": "2027-04-30",
+    "replacement": "Mistral Large 4",
+    "note": "Mistral no longer lists its price. Mistral Large 4 thinks before every answer, at high effort unless you set another.",
+    "source_url": "https://docs.mistral.ai/getting-started/models/models_overview/",
+    "last_verified": "2026-12-25"
+  },
+  {
+    "id": "mistral-medium-3-5",
+    "provider": "Mistral",
+    "kind": "Text",
+    "api_names": [
+      "mistral-medium-3-5",
+      "mistral-medium-latest"
+    ],
+    "date": "2027-04-30",
+    "replacement": "Mistral Large 4",
+    "note": "Mistral no longer lists its price.",
+    "source_url": "https://docs.mistral.ai/getting-started/models/models_overview/",
+    "last_verified": "2026-12-25"
+  },
+  {
+    "id": "mistral-voxtral",
+    "provider": "Mistral",
+    "kind": "Speech",
+    "api_names": [
+      "voxtral-mini-2602",
+      "voxtral-mini-transcribe-realtime-2602",
+      "voxtral-mini-tts-2603"
+    ],
+    "date": "2027-04-30",
+    "replacement": "Voxtral Mini Transcribe 3, its Realtime version, and Voxtral Mini TTS 3",
+    "note": "",
+    "source_url": "https://docs.mistral.ai/getting-started/models/models_overview/",
+    "last_verified": "2026-12-25"
+  },
+  {
+    "id": "openai-realtime-2",
+    "provider": "OpenAI",
+    "kind": "Live voice",
+    "api_names": [
+      "gpt-realtime-2"
+    ],
+    "date": "2027-06-01",
+    "replacement": "gpt-realtime-2.1",
+    "note": "",
+    "source_url": "https://developers.openai.com/api/docs/deprecations",
+    "last_verified": "2026-12-25"
+  },
+  {
+    "id": "openai-live-1",
+    "provider": "OpenAI",
+    "kind": "Live voice",
+    "api_names": [
+      "gpt-live-1"
+    ],
+    "date": "2027-06-01",
+    "replacement": "gpt-live-1.1",
+    "note": "",
+    "source_url": "https://developers.openai.com/api/docs/deprecations",
+    "last_verified": "2026-12-25"
+  }
+]

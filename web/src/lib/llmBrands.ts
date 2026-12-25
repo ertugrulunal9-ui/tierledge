@@ -1,4 +1,4 @@
-import { esc, listNames, modelSlug, rate, usd } from './display';
+import { esc, listNames, modelSlug, rate, shutdownDay, usd } from './display';
 import { batchPrices, describeUsage, longPromptNote, offPeakPrices, onSuccessor, priceGap, rankModels, tiedModels, type LlmState, type RankedModel } from './llm';
 import type { LlmModel } from './types';
 
@@ -90,7 +90,7 @@ export function brandBill(models: LlmModel[], olderModels: LlmModel[], brand: Ll
     const newer = ranked.find((x) => x.model.id === r.model.successor_id)!;
     const [{ cost, est }] = rankModels([newer.model], onSuccessor(r.model, s));
     const extra = r.model.successor_extra_tokens_pct;
-    return row(r, '', `${usd(cost)}<div class="field-note">${esc(newer.model.name)}${extra ? `, ${extra}% more tokens` : ''}${est.cliffs.length > 0 ? ', long-context rate' : ''}</div><div class="field-note">${priceGap(r.cost, cost) || 'same price'}</div>`);
+    return row(r, r.model.shutdown ? `Shutdown date: ${shutdownDay(r.model.shutdown)}. ` : '', `${usd(cost)}<div class="field-note">${esc(newer.model.name)}${extra ? `, ${extra}% more tokens` : ''}${est.cliffs.length > 0 ? ', long-context rate' : ''}</div><div class="field-note">${priceGap(r.cost, cost) || 'same price'}</div>`);
   });
   const low = tiedModels(own, 'cheapest');
   return {

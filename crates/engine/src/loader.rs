@@ -2,7 +2,7 @@ use std::collections::HashSet;
 use std::fs;
 use std::path::Path;
 
-use crate::schema::{ChangelogEntry, CopilotRules, CreditProgram, Dataset, LlmModel, LogRule, PaymentService, Preset, ProjectBilling, ProjectRule, Service, SpendControl, SpendLimit, StorageService};
+use crate::schema::{ChangelogEntry, ClosingModel, CopilotRules, CreditProgram, Dataset, LlmModel, LogRule, PaymentService, Preset, ProjectBilling, ProjectRule, Service, SpendControl, SpendLimit, StorageService};
 
 pub fn load_dataset(data_dir: &Path) -> Result<Dataset, String> {
     let mut services: Vec<Service> = load_dir(&data_dir.join("services"))?;
@@ -15,13 +15,14 @@ pub fn load_dataset(data_dir: &Path) -> Result<Dataset, String> {
     credits.sort_by(|a, b| a.id.cmp(&b.id));
     let models: Vec<LlmModel> = load_file(&data_dir.join("models.json"))?;
     let older_models: Vec<LlmModel> = load_file(&data_dir.join("older_models.json"))?;
+    let closing_models: Vec<ClosingModel> = load_file(&data_dir.join("closing_models.json"))?;
     let spend_limits: Vec<SpendLimit> = load_file(&data_dir.join("spend_limits.json"))?;
     let project_rules: Vec<ProjectRule> = load_file(&data_dir.join("project_rules.json"))?;
     let copilot: CopilotRules = load_file(&data_dir.join("copilot.json"))?;
     let log_costs: Vec<LogRule> = load_file(&data_dir.join("log_costs.json"))?;
     let presets: Vec<Preset> = load_file(&data_dir.join("presets.json"))?;
     let changelog: Vec<ChangelogEntry> = load_file(&data_dir.join("changelog.json"))?;
-    let ds = Dataset { services, storage, payments, models, older_models, spend_limits, project_rules, copilot, log_costs, credits, presets, changelog };
+    let ds = Dataset { services, storage, payments, models, older_models, closing_models, spend_limits, project_rules, copilot, log_costs, credits, presets, changelog };
     validate_dataset(&ds)?;
     Ok(ds)
 }
@@ -301,13 +302,36 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
             validate_date(&p.effective_date, &format!("{} scheduled_price", m.id))?;
         }
     }
-    if let Some(m) = ds.models.iter().find(|m| m.successor_id.is_some() || m.successor_extra_tokens_pct.is_some()) {
+    if let Some(m) = ds.models.iter().find(|m| m.successor_id.is_some() || m.successor_extra_tokens_pct.is_some() || m.shutdown.is_some()) {
         return Err(format!("model {} has a successor, so it belongs in older_models.json", m.id));
     }
     for m in &ds.older_models {
         let next = ds.models.iter().find(|x| Some(&x.id) == m.successor_id.as_ref());
         if next.is_none_or(|x| x.provider != m.provider) {
             return Err(format!("older model {} needs a successor_id among the current models of its vendor", m.id));
+        }
+        if let Some(s) = &m.shutdown {
+            validate_date(&s.date, &format!("{} shutdown", m.id))?;
+            if s.api_names.is_empty() || !s.source_url.starts_with("https://") || !m.successor_recommended {
+                return Err(format!("the shutdown of {} needs its API names, a source and the replacement its vendor recommends", m.id));
+            }
+        }
+    }
+    let mut closing = HashSet::new();
+    for c in &ds.closing_models {
+        validate_date(&c.last_verified, &c.id)?;
+        validate_date(&c.date, &c.id)?;
+        if !closing.insert(c.id.as_str()) {
+            return Err(format!("duplicate closing model id {}", c.id));
+        }
+        if c.api_names.is_empty() || !c.source_url.starts_with("https://") || (c.replacement.is_empty() && c.note.is_empty()) {
+            return Err(format!("closing model {} needs its API names, a source and a replacement or a note", c.id));
+        }
+    }
+    let mut names = HashSet::new();
+    for n in ds.closing_models.iter().flat_map(|c| &c.api_names).chain(ds.older_models.iter().filter_map(|m| m.shutdown.as_ref()).flat_map(|s| &s.api_names)) {
+        if !names.insert(n.as_str()) {
+            return Err(format!("the closing model name {} is listed twice", n));
         }
     }
     for m in ds.models.iter().chain(&ds.older_models) {

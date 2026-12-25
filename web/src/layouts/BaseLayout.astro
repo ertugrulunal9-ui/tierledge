@@ -109,6 +109,7 @@ const schemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
         </div>
         <nav class="footer-links" aria-label="Footer">
           {LLM_BRANDS.map((b) => <a href={b.path}>{b.name} API pricing</a>)}
+          <a href="/llm/shutdown-dates/">LLM shutdown dates</a>
           <a href="/bandwidth/">Bandwidth pricing</a>
           <a href="/storage-pricing/">Storage pricing</a>
           <a href="/sso-pricing/">SSO pricing</a>

@@ -3,7 +3,7 @@ use std::path::Path;
 use tierledge_engine::credits::evaluate_credits;
 use tierledge_engine::loader::{load_dataset, validate_dataset};
 use tierledge_engine::pricing::{apply_scheduled_prices, estimate_layer, estimate_llm, estimate_payments, estimate_service, estimate_sso, estimate_storage, peak_daily_emails, round2, simulate_stack};
-use tierledge_engine::schema::{CreditProfile, PaymentUse, ScheduledCacheWrite, ScheduledPrice, StackInput, StorageService, StorageUse};
+use tierledge_engine::schema::{CreditProfile, Dataset, PaymentUse, ScheduledCacheWrite, ScheduledPrice, StackInput, StorageService, StorageUse};
 
 fn ds() -> tierledge_engine::schema::Dataset {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data");
@@ -276,6 +276,25 @@ fn older_models_change_price_on_their_date_too() {
     };
     assert_ne!(input_rate("2029-12-31"), 1.23);
     assert_eq!(input_rate("2030-01-01"), 1.23);
+}
+
+#[test]
+fn a_shutdown_needs_its_facts() {
+    let closing = ds().older_models.iter().filter(|m| m.shutdown.is_some()).count();
+    assert_eq!(closing, 9);
+    let first = ds().older_models.iter().position(|m| m.shutdown.is_some()).unwrap();
+    let broken = |change: &dyn Fn(&mut Dataset)| {
+        let mut d = ds();
+        change(&mut d);
+        validate_dataset(&d).is_err()
+    };
+    assert!(!broken(&|_| ()));
+    assert!(broken(&|d| d.models[0].shutdown = d.older_models[first].shutdown.clone()), "a current model is not closing");
+    assert!(broken(&|d| d.older_models[first].shutdown.as_mut().unwrap().api_names.clear()));
+    assert!(broken(&|d| d.older_models[first].successor_recommended = false));
+    assert!(broken(&|d| d.closing_models[0].api_names.push("gpt-4o".into())), "one name cannot close twice");
+    assert!(broken(&|d| { d.closing_models[0].replacement.clear(); d.closing_models[0].note.clear(); }));
+    assert!(broken(&|d| d.closing_models[0].date = "January 14".into()));
 }
 
 #[test]

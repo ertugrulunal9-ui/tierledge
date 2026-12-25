@@ -1,7 +1,7 @@
 import bundle from '../data/bundle.json';
 import { COMPARISONS } from '../lib/comparisons';
 import { ALTERNATIVE_PAGE_IDS } from '../lib/alternatives';
-import { BUILD_DATE, checkedSpan, modelSlug, monthYear, pricedExtras, rate, verifiedRange } from '../lib/display';
+import { BUILD_DATE, checkedSpan, modelSlug, monthYear, pricedExtras, rate, shutdownDay, verifiedRange } from '../lib/display';
 import { LLM_BRANDS } from '../lib/llmBrands';
 import { llmPairs } from '../lib/llmCompare';
 import { storagePairs } from '../lib/storageCompare';
@@ -42,6 +42,7 @@ export async function GET(): Promise<Response> {
     `- [Live Cost & Cliff Simulator](${SITE_URL}/): Interactive browser calculator mirroring Rust core engine.`,
     `- [LLM API Price Calculator](${SITE_URL}/llm/): Monthly cost of ${models.length} models at any token volume.`,
     ...LLM_BRANDS.map((b) => `- [${b.name} API Pricing Calculator](${SITE_URL}${b.path}): Monthly cost of ${models.filter((m) => m.provider === b.provider).length} ${b.name} models, with ${pricedExtras(models.filter((m) => m.provider === b.provider))}.`),
+    `- [LLM Shutdown Dates](${SITE_URL}/llm/shutdown-dates/): When ${older_models.filter((m) => m.shutdown).map((m) => m.name).join(', ')} and speech and image models close, and what the replacement costs with thinking tokens.`,
     `- [Bandwidth Pricing](${SITE_URL}/bandwidth/): Monthly cost of 100 GB, 500 GB, 1 TB and 5 TB of traffic on each host.`,
     `- [Object Storage Pricing](${SITE_URL}/storage-pricing/): Monthly cost of stored files, traffic and requests on ${bundle.storage.map((s) => s.name).join(', ')}.`,
     `- [SSO Pricing](${SITE_URL}/sso-pricing/): Monthly cost of SAML sign-in for business customers on ${bundle.services.filter((s) => s.sso).length} auth services.`,
@@ -66,8 +67,8 @@ export async function GET(): Promise<Response> {
     '## LLM API Prices (USD per 1M tokens)',
     ...models.map((m) => `- [${m.name}](${SITE_URL}/llm/${modelSlug(m)}/): ${rate(m.input_per_1m_usd)} in, ${rate(m.cached_input_per_1m_usd)} cached, ${rate(m.output_per_1m_usd)} out${m.scheduled_price ? `; from ${m.scheduled_price.effective_date}: ${rate(m.scheduled_price.input_per_1m_usd)} in, ${rate(m.scheduled_price.output_per_1m_usd)} out` : ''}`),
     '',
-    '## Older LLM Models Still Served (USD per 1M tokens)',
-    ...older_models.map((m) => `- [${m.name}](${SITE_URL}/llm/${modelSlug(m)}/): ${rate(m.input_per_1m_usd)} in, ${rate(m.cached_input_per_1m_usd)} cached, ${rate(m.output_per_1m_usd)} out${m.scheduled_price ? `; from ${m.scheduled_price.effective_date}: ${rate(m.scheduled_price.input_per_1m_usd)} in, ${rate(m.scheduled_price.output_per_1m_usd)} out` : ''}. Newer: ${models.find((x) => x.id === m.successor_id)!.name}`),
+    '## Older LLM Models (USD per 1M tokens)',
+    ...older_models.map((m) => `- [${m.name}](${SITE_URL}/llm/${modelSlug(m)}/): ${rate(m.input_per_1m_usd)} in, ${rate(m.cached_input_per_1m_usd)} cached, ${rate(m.output_per_1m_usd)} out${m.scheduled_price ? `; from ${m.scheduled_price.effective_date}: ${rate(m.scheduled_price.input_per_1m_usd)} in, ${rate(m.scheduled_price.output_per_1m_usd)} out` : ''}. Newer: ${models.find((x) => x.id === m.successor_id)!.name}${m.shutdown ? `. Shutdown date: ${shutdownDay(m.shutdown)}` : ''}`),
     '',
     '## LLM Comparisons',
     ...llmPairs(models).map((p) => `- [${p.title}](${SITE_URL}${p.path})`),

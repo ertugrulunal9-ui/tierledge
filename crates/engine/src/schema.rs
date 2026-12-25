@@ -199,6 +199,9 @@ pub struct LlmModel {
     /// The batch API bills no cache writes, whatever the standard API charges for them.
     #[serde(default)]
     pub batch_cache_writes_free: bool,
+    /// The batch API lists no cached rate, so cached input costs as much there as other input.
+    #[serde(default)]
+    pub batch_no_cache_discount: bool,
     /// The hours these rates apply to, for vendors that charge half at all other times.
     #[serde(default)]
     pub peak_hours: Option<String>,
@@ -214,10 +217,47 @@ pub struct LlmModel {
     /// How many percent more tokens that model counts for the same text, where the vendor says so.
     #[serde(default)]
     pub successor_extra_tokens_pct: Option<u32>,
+    /// Older models only: when the vendor stops serving it.
+    #[serde(default)]
+    pub shutdown: Option<Shutdown>,
     pub official_url: String,
     pub last_verified: String,
     pub cheaper_alternative_id: Option<String>,
     pub field_note: String,
+}
+
+/// The end of a model in its vendor's own API. Cloud platforms that resell it can have other dates.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct Shutdown {
+    pub date: String,
+    /// The vendor gives the earliest possible date, not a fixed one.
+    #[serde(default)]
+    pub earliest: bool,
+    /// The model names that stop working.
+    pub api_names: Vec<String>,
+    pub source_url: String,
+    /// What the recommended model does differently that changes the bill.
+    pub switching_note: String,
+}
+
+/// A closing model whose price we do not track, such as speech and image models.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct ClosingModel {
+    pub id: String,
+    pub provider: String,
+    /// What it is for, such as "Text to speech".
+    pub kind: String,
+    pub api_names: Vec<String>,
+    pub date: String,
+    #[serde(default)]
+    pub earliest: bool,
+    /// What the vendor recommends instead; empty when it names nothing.
+    pub replacement: String,
+    pub note: String,
+    pub source_url: String,
+    pub last_verified: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -791,6 +831,7 @@ pub struct Dataset {
     pub models: Vec<LlmModel>,
     /// Models that a newer one replaced and that the vendor still serves. Rankings and the simulator leave them out.
     pub older_models: Vec<LlmModel>,
+    pub closing_models: Vec<ClosingModel>,
     pub spend_limits: Vec<SpendLimit>,
     pub project_rules: Vec<ProjectRule>,
     pub copilot: CopilotRules,

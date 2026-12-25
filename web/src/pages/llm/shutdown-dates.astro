@@ -1,0 +1,198 @@
+---
+import NeedsScript from '../../components/NeedsScript.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import rawBundle from '../../data/bundle.json';
+import { BUILD_DATE, checkedSpan, latestOf, listNames, longDate, modelSlug, monthYear, pageTitle, rate, shutdownDay, usd } from '../../lib/display';
+import { describeUsage, rankModels, WORKLOADS } from '../../lib/llm';
+import { applyScheduledPrices } from '../../lib/pricing';
+import { buildBreadcrumbSchema, buildFaqSchema } from '../../lib/seo';
+import { billOn, closingLlms, evenAt, MOVE_FIELDS, moveBill, moveStart, rateMove, type ClosingLlm } from '../../lib/shutdowns';
+import type { Dataset } from '../../lib/types';
+
+const ds = applyScheduledPrices(rawBundle as unknown as Dataset, BUILD_DATE);
+const closing = closingLlms(ds);
+const start = moveStart(closing);
+const [chat] = WORKLOADS;
+const old = closing[start.model];
+const bill = moveBill(ds, old, start);
+const newerOf = (m: ClosingLlm) => ds.models.find((x) => x.id === m.successor_id)!;
+/** Starts with a capital, for a table cell. */
+const dayCell = (s: Parameters<typeof shutdownDay>[0]) => shutdownDay(s).replace(/^n/, 'N');
+const count = (n: number) => n.toLocaleString('en-US');
+const checked = [...closing.map((m) => m.last_verified), ...ds.closing_models.map((m) => m.last_verified)];
+
+// The text below speaks about these models by name, so the data has to agree with it.
+const luna = newerOf(old);
+const four = closing.filter((m) => m.shutdown.date === '2027-01-14');
+if (luna.id !== 'openai/gpt-6-luna' || four.length !== 4 || four.some((m) => newerOf(m).id !== luna.id)) throw new Error('The shutdown page says GPT-6 Luna replaces the four models that close on January 14, 2027');
+if (four.some((m) => m.input_per_1m_usd <= luna.input_per_1m_usd || m.output_per_1m_usd <= luna.output_per_1m_usd || m.cached_input_per_1m_usd <= luna.cached_input_per_1m_usd)) throw new Error('The shutdown page says GPT-6 Luna costs less per token than each of the four');
+const fourNames = listNames(four.map((m) => m.name));
+
+const rows = closing.map((m) => ({ m, newer: newerOf(m), even: evenAt(newerOf(m), m, chat), now: rankModels([m], chat)[0].cost, next: billOn(newerOf(m), m, chat, 0).cost }));
+const dearer = rows.filter((r) => r.even === undefined);
+const mini = rows.find((r) => r.m.id === old.id)!;
+const sources = [...new Map([...closing.map((m) => [m.provider, m.shutdown.source_url] as const), ...ds.closing_models.map((m) => [m.provider, m.source_url] as const)])];
+
+const faqs = [
+  {
+    q: 'When do GPT-4o and GPT-4.1 shut down in the API?',
+    a: `OpenAI's shutdown date for ${fourNames} is ${longDate(four[0].shutdown.date)}. It covers the plain names and the dated versions, such as gpt-4o-2024-08-06. Models in ChatGPT follow their own dates.`,
+  },
+  {
+    q: 'Is GPT-6 Luna cheaper than GPT-4o mini?',
+    a: `Per token, yes: ${rate(luna.input_per_1m_usd)} in and ${rate(luna.output_per_1m_usd)} out per 1M tokens, against ${rate(old.input_per_1m_usd)} and ${rate(old.output_per_1m_usd)}. But GPT-6 Luna thinks by default and GPT-4o mini never did. In our support chatbot example (${describeUsage(chat)}) both cost the same at about ${count(mini.even!)} thinking tokens a request. Above that, GPT-6 Luna costs more.`,
+  },
+  {
+    q: 'How do I stop GPT-6 Luna from thinking?',
+    a: 'Set reasoning.effort to "none" in the Responses API, or reasoning_effort to "none" in Chat Completions. If you leave it out, GPT-6 Luna thinks at medium effort. The API answer says how many tokens it spent, in reasoning_tokens under the usage.',
+  },
+  {
+    q: 'What happens to requests after the shutdown date?',
+    a: 'OpenAI says a model that is shut down no longer accepts requests, and Anthropic answers them with a 404 error. Google sometimes sends them on instead: since December 1, 2026 calls to gemini-2.5-pro go to Gemini 3.8 Flash and calls to gemini-2.5-flash go to Gemini 3.5 Flash-Lite. Your code keeps working then, but on another model.',
+  },
+  {
+    q: 'Do fine-tuned models close too?',
+    a: 'Yes. OpenAI closes a fine-tuned model together with the model it is based on. You cannot train a new one there yourself: OpenAI closed its self-serve fine-tuning API on December 15, 2026.',
+  },
+  {
+    q: 'Are the dates the same on Azure, Amazon Bedrock and Google Cloud?',
+    a: 'Not always. The dates here are for each vendor\'s own API. Anthropic says that Amazon Bedrock and the models Google runs on Google Cloud follow their own schedules. Check the list of the platform you use.',
+  },
+];
+const title = pageTitle(`LLM Shutdown Dates and Replacement Costs (${monthYear(latestOf(...checked))})`);
+const desc = `OpenAI's shutdown date for GPT-4o, GPT-4o mini and GPT-4.1 is ${longDate(four[0].shutdown.date)}. See every closing model, its replacement and what your bill becomes.`;
+const jsonLd = [
+  buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'LLM prices', path: '/llm/' }, { name: 'Shutdown dates', path: '/llm/shutdown-dates/' }]),
+  buildFaqSchema(faqs),
+];
+---
+<BaseLayout title={title} description={desc} active="llm" canonicalPath="/llm/shutdown-dates/" jsonLd={jsonLd}>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/llm/">LLM prices</a> / Shutdown dates</nav>
+  <h1>LLM shutdown dates, and what the replacement costs</h1>
+  <p class="subtitle">Dates from the vendors' own lists, checked {checkedSpan(checked)}. They apply to each vendor's own API.</p>
+
+  <div class="answer-box">
+    <strong>Direct answer:</strong> OpenAI's shutdown date for {fourNames} is {longDate(four[0].shutdown.date)}. It recommends GPT-6 Luna for all four, and Luna costs less per token than each of them. The catch is thinking: Luna thinks before it answers unless you switch that off, and OpenAI bills it as output. In our support chatbot example Luna costs more than GPT-4o mini once it thinks for more than about {count(mini.even!)} tokens a request.
+  </div>
+
+  <div class="panel">
+    <h2>Closing models and their replacements</h2>
+    <div class="table-scroll">
+      <table class="ledger stack">
+        <thead><tr><th>Model</th><th>Shutdown date</th><th>Recommended instead</th><th class="num">Input / 1M</th><th class="num">Output / 1M</th><th class="num">Example bill</th><th class="num">Costs less up to</th></tr></thead>
+        <tbody>
+          {rows.map(({ m, newer, even, now, next }) => (
+            <tr>
+              <td><a href={`/llm/${modelSlug(m)}/`}><strong>{m.name}</strong></a><div class="field-note">{m.shutdown.api_names.join(', ')}</div></td>
+              <td data-label="Shutdown date">{dayCell(m.shutdown)}</td>
+              <td data-label="Recommended instead"><a href={`/llm/${modelSlug(newer)}/`}>{newer.name}</a></td>
+              <td class="num" data-label="Input / 1M">{rateMove(m.input_per_1m_usd, newer.input_per_1m_usd)}</td>
+              <td class="num" data-label="Output / 1M">{rateMove(m.output_per_1m_usd, newer.output_per_1m_usd)}</td>
+              <td class="num" data-label="Example bill">{usd(now)} to {usd(next)}</td>
+              <td class="num" data-label="Costs less up to">{even === undefined ? 'Costs more' : `${count(even)} tokens`}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="field-note" style="margin:10px 0 0;">The example bill is our support chatbot for a month, without extra thinking: {describeUsage(chat)}. "Costs less up to" is the number of extra thinking tokens per request at which the replacement costs as much as the old model there. {dearer.length > 0 && `${listNames(dearer.map((r) => r.newer.name))} cost${dearer.length === 1 ? 's' : ''} more from the start.`}</p>
+  </div>
+
+  <div class="panel" id="calculator">
+    <h2>What the switch does to your bill</h2>
+    <div class="action-row" role="group" aria-label="Example workloads">
+      {WORKLOADS.map((w, i) => (
+        <button type="button" class:list={['preset-btn', { active: i === 0 }]} aria-pressed={i === 0 ? 'true' : 'false'} data-workload={w.id}>{w.label}</button>
+      ))}
+    </div>
+    <NeedsScript />
+    <div class="calc-controls">
+      <div class="control-group">
+        <label for="mv-model">The model you use</label>
+        <select id="mv-model">
+          {closing.map((m, i) => <option value={i} data-name={modelSlug(m)} selected={i === start.model}>{m.name}</option>)}
+        </select>
+      </div>
+      {MOVE_FIELDS.map((f) => (
+        <div class="control-group">
+          <label for={f.id}>{f.label}</label>
+          <input id={f.id} type="number" min={f.min} max={f.max} step="1" value={start[f.key]} />
+        </div>
+      ))}
+    </div>
+    <p class="field-note" style="margin:8px 0 0;">Output tokens are what the old model writes, with its own thinking if it has any. Extra thinking tokens are what the new model adds. Run a few of your own requests on it to find that number: it depends on the task.</p>
+    <p class="visually-hidden" role="status" id="mv-status"></p>
+    <div class="calc-result">
+      <strong id="mv-headline">{bill.headline}</strong>
+      <p id="mv-even" style="margin:6px 0 0;">{bill.even}</p>
+      <p class="field-note" id="mv-switch" style="margin:6px 0 0;">Shutdown date: {shutdownDay(old.shutdown)}. {old.shutdown.switching_note}</p>
+      <ul class="field-note" id="mv-notes">{bill.notes.map((n) => <li>{n}</li>)}</ul>
+    </div>
+    <h3>If <span data-newer>{luna.name}</span> thinks more</h3>
+    <table class="ledger versus">
+      <thead><tr><th>Extra thinking tokens per request</th><th class="num" data-newer>{luna.name}</th><th class="num">Against <span data-old>{old.name}</span></th></tr></thead>
+      <tbody id="mv-thinking-rows">
+        {bill.thinking.map((r) => (
+          <tr class:list={[{ 'is-subject': r.own }]}><td><strong>{r.tokens}</strong></td><td class="num">{r.price}</td><td class="num">{r.gap}</td></tr>
+        ))}
+      </tbody>
+    </table>
+    <h3>Or another model</h3>
+    <p class="field-note panel-note">The cheapest current models for the same usage, each with the extra thinking tokens you entered.</p>
+    <table class="ledger versus">
+      <thead><tr><th>Model</th><th class="num">Monthly</th><th class="num">Against <span data-old>{old.name}</span></th></tr></thead>
+      <tbody id="mv-others">
+        {bill.others.map((r) => (
+          <tr class:list={[{ 'is-subject': r.recommended }]}>
+            <td><a href={`/llm/${r.slug}/`}><strong>{r.name}</strong></a><div class="field-note">{r.provider}{r.recommended && ', recommended instead'}</div></td>
+            <td class="num">{r.price}</td><td class="num">{r.gap}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <p class="field-note" style="margin:10px 0;">Price only: another model may answer differently, need more retries or count the same text as a different number of tokens. DeepSeek is priced at peak rates; off-peak requests cost half.</p>
+    <button type="button" class="btn" id="mv-copy">Copy link to this estimate</button>
+  </div>
+
+  <div class="panel">
+    <h2>Before you switch</h2>
+    <ul style="margin:0;padding-left:20px;">
+      <li>Search your code and settings for every name in the table, dated versions too. Libraries and no-code tools can have one as their default.</li>
+      <li>On GPT-6 Luna, choose the reasoning effort yourself. With <code class="mono">none</code> you pay for the answer only, as before.</li>
+      <li>Set a limit on output tokens that leaves room for thinking. OpenAI warns that a request can use up the limit before the answer starts, and you pay for it anyway.</li>
+      <li>Check your <a href="/spending-limits/">spending limit</a> before you send all your traffic to the new model.</li>
+    </ul>
+  </div>
+
+  <div class="panel">
+    <h2>Speech, image and other closing models</h2>
+    <p class="field-note panel-note">We do not track prices for these. "Not before" means the vendor gives the earliest possible date.</p>
+    <div class="table-scroll">
+      <table class="ledger stack">
+        <thead><tr><th>Model names</th><th>Used for</th><th>Shutdown date</th><th>Recommended instead</th></tr></thead>
+        <tbody>
+          {ds.closing_models.map((c) => (
+            <tr>
+              <td class="mono">{c.api_names.join(', ')}</td>
+              <td data-label="Used for">{c.kind}<div class="field-note">{c.provider}</div></td>
+              <td data-label="Shutdown date">{dayCell(c)}</td>
+              <td class="full" data-label="Recommended instead">{c.replacement || c.note}{c.replacement && c.note && <div class="field-note">{c.note}</div>}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="field-note" style="margin:10px 0 0;">Sources: {sources.map(([provider, url], i) => <>{i > 0 && ', '}<a href={url} target="_blank" rel="noopener noreferrer">{provider}</a></>)}. Vendors add models to these lists all the time.</p>
+  </div>
+
+  <div class="panel">
+    <h2>Questions about closing models</h2>
+    <div class="faq-list">
+      {faqs.map((f) => (<div class="faq-item"><h3>{f.q}</h3><p>{f.a}</p></div>))}
+    </div>
+  </div>
+
+  <script>
+    import '../../scripts/moveCalculator';
+  </script>
+</BaseLayout>

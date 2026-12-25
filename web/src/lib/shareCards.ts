@@ -2,7 +2,7 @@ import bundle from '../data/bundle.json';
 import { ALTERNATIVE_PAGE_IDS } from './alternatives';
 import { buildScenarioInputs, COMPARISONS } from './comparisons';
 import { evaluateCredits } from './credits';
-import { BUILD_DATE, freeTierKind, isPeakPriced, latestOf, modelSlug, monthYear, rate, shortName, usd } from './display';
+import { BUILD_DATE, freeTierKind, isPeakPriced, latestOf, longDate, modelSlug, monthYear, rate, shortName, usd } from './display';
 import { describeApp, HEROKU_START, priceMove } from './heroku';
 import { describeSales, PAYMENT_START, rankPayments } from './payments';
 import { count as creditCount, COPILOT_TASKS, copilotStart, modelRows } from './copilot';
@@ -16,6 +16,7 @@ import { DEFAULT_PROFILE } from './profileStore';
 import { rankCategory } from './ranking';
 import { growth } from './serviceCalculator';
 import { canonicalUrl } from './siteConfig';
+import { billOn, closingLlms, evenAt } from './shutdowns';
 import { describeSso, rankSso, SSO_START } from './sso';
 import { describeStorage, rankStorage, STORAGE_START, STORAGE_USES } from './storage';
 import { cheaperStorage, storagePairs } from './storageCompare';
@@ -93,6 +94,17 @@ for (const m of [...ds.models, ...ds.older_models]) {
     rows: WORKLOADS.map((w) => ({ label: newer ? w.label : `${w.label}, per month`, values: [bill(m, w), ...(newer ? [bill(newer, onSuccessor(m, w))] : [])] })),
   });
 }
+const [goneFirst] = closingLlms(ds);
+const goneMini = closingLlms(ds).find((m) => m.id === 'openai/gpt-4o-mini')!;
+const goneNewer = ds.models.find((m) => m.id === goneMini.successor_id)!;
+cards.set('/llm/shutdown-dates/', {
+  section: 'LLM shutdown dates',
+  title: 'GPT-4o closes. What does the replacement cost?',
+  note: `Shutdown date: ${longDate(goneFirst.shutdown.date)}. Support chatbot, per month. Above ${count(evenAt(goneNewer, goneMini, chat)!)} thinking tokens a request ${goneNewer.name} costs more than ${goneMini.name}.`,
+  checked: month(goneMini.last_verified),
+  columns: ['Before', goneNewer.name],
+  rows: closingLlms(ds).filter((m) => m.shutdown.date === goneFirst.shutdown.date).map((m) => ({ label: m.name, values: [bill(m, chat), usd(billOn(goneNewer, m, chat, 0).cost)] })),
+});
 for (const brand of LLM_BRANDS) {
   const ranked = rankModels(ds.models.filter((m) => m.provider === brand.provider), chat);
   const shown = spread(ranked);

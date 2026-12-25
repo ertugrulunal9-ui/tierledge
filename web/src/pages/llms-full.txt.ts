@@ -1,4 +1,5 @@
 import bundle from '../data/bundle.json';
+import { shutdownDay } from '../lib/display';
 import { lastDayBefore } from '../lib/pricing';
 import { DATA_LICENSE, SITE_NAME, SITE_URL } from '../lib/siteConfig';
 import { growth, growthFaq } from '../lib/serviceCalculator';
@@ -59,10 +60,14 @@ export async function GET(): Promise<Response> {
     const next = m.scheduled_price
       ? ` through ${lastDayBefore(m.scheduled_price.effective_date)} | from ${m.scheduled_price.effective_date}: $${m.scheduled_price.input_per_1m_usd} in / $${m.scheduled_price.output_per_1m_usd} out / $${m.scheduled_price.cached_input_per_1m_usd} cached`
       : '';
-    const older = m.successor_id ? ` | older model, newer: \`${m.successor_id}\`${m.successor_extra_tokens_pct ? `, which counts about ${m.successor_extra_tokens_pct}% more tokens for the same text` : ''}` : '';
+    const older = m.successor_id ? ` | older model, newer: \`${m.successor_id}\`${m.successor_extra_tokens_pct ? `, which counts about ${m.successor_extra_tokens_pct}% more tokens for the same text` : ''}${m.shutdown ? ` | shutdown date: ${shutdownDay(m.shutdown)} (${m.shutdown.api_names.join(', ')})` : ''}` : '';
     const alt = m.cheaper_alternative_id ? ` | cheaper alt: \`${m.cheaper_alternative_id}\`` : '';
     lines.push(`- **${m.provider} ${m.name}** (\`${m.id}\`): $${m.input_per_1m_usd} in / $${m.output_per_1m_usd} out / $${m.cached_input_per_1m_usd} cached per 1M${next}${lc}${older}${alt}. Verified ${m.last_verified}. ${m.field_note}`);
   }
+  lines.push('');
+
+  lines.push(`## Other Closing LLM Models (${bundle.closing_models.length} entries)`, '');
+  for (const c of bundle.closing_models) lines.push(`- **${c.api_names.join(', ')}** (${c.provider}, ${c.kind.toLowerCase()}): ${shutdownDay(c)}. Instead: ${c.replacement || 'nothing named'}.${c.note ? ` ${c.note}` : ''} Checked ${c.last_verified} at ${c.source_url}`);
   lines.push('');
 
   lines.push(`## Cost of Several Projects (${bundle.project_rules.length} services)`, '', 'Does the vendor charge for the account or for every project?', '');

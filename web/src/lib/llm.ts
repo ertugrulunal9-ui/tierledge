@@ -62,7 +62,8 @@ function scaleRates(m: LlmModel, factor: number): LlmModel {
 /** The model at its batch prices, or unchanged when the vendor publishes none. */
 export function batchPrices(m: LlmModel): LlmModel {
   if (m.batch_discount_pct === null) return m;
-  const batch = scaleRates(m, 1 - m.batch_discount_pct / 100);
+  const half = scaleRates(m, 1 - m.batch_discount_pct / 100);
+  const batch = m.batch_no_cache_discount ? { ...half, cached_input_per_1m_usd: half.input_per_1m_usd } : half;
   return m.batch_cache_writes_free ? { ...batch, cache_write_per_1m_usd: null, long_context_cache_write_per_1m_usd: null } : batch;
 }
 

@@ -13,6 +13,8 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
    - 15 Mart 2027: Cloudflare R2'nin eski abonelikleri de GB başına 0,0185 dolara geçiyor. `cloudflare-r2` notundaki "Older ones pay" cümlesini ve `web/src/lib/shareCards.ts` içindeki `r2Price` notunu kaldır.
    - 31 Mart 2027: Lemon Squeezy kapanıyor. O günden sonra `/payment-fees/` metinlerini geçmiş zamana çevir. 1 Aralık 2027'de Stripe'ın geçiş indirimi bitiyor.
    - 20 Ocak 2027: Vercel, Flat Rate CDN'deki ekiplerde de ISR yazmalarını Observability Plus olayı olarak faturalıyor. `/log-pricing/` içindeki "free until January 19, 2027" ayracını kaldır.
+   - 14 Ocak, 22 Ocak ve 1 Nisan 2027: `/llm/shutdown-dates/` tarihlerini kaynak sayfalarda yeniden oku (`older_models.json` `shutdown`, `closing_models.json`). Metinler tarihten sonra da doğru kalacak biçimde yazıldı. Kapanan modelin fiyatı satıcının sayfasından silinirse kaydı olduğu gibi bırak, `last_verified` değişmez.
+   - 5 ve 17 Şubat 2027: Anthropic, Claude Opus 4.6 ve Sonnet 4.6 için en erken bu günleri veriyor. Kesin tarih duyurulduysa `shutdown` ekle.
    - 14 Ocak 2027: Copilot kod incelemesinde varsayılan Balanced yerine Adaptive oluyor. GitHub'ın belgesinde doğrula, `/github-copilot-credits/` cümlesini şimdiki zamana çevir.
    - 17 Mayıs 2027: Copilot'ta MAI Code 2 ve MAI Code 2 Flash iki katına çıkıyor (`data/copilot.json`).
    - 2027 başı (günü belli değil): Supabase kayıtları faturalamaya başlıyor. `data/log_costs.json` içindeki `not_yet` alanını kaldır, `/log-pricing/` cevabını ve Supabase kaydının notunu şimdiki zamana çevir.
@@ -40,6 +42,10 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
 - SSO müşteri sayısı ana hesaplayıcıda da seçilebilsin; şimdilik yalnızca `/sso-pricing/` sayfasında. O sayfaya AWS Cognito gibi yeni kimlik servisleri eklenebilir.
 - DeepSeek için yoğun olmayan saat payı: şu an bütün gün yoğun saat fiyatı kullanılıyor.
 - Kodlama aboneliği mi API mi: Copilot artık kredisini token fiyatıyla yayınlıyor ve sayfası var (`/github-copilot-credits/`). Claude Code ve Codex kotalarını token olarak yazmıyor, onlar için başa baş noktası verilemez.
+- GitHub Actions dakikaları (Aralık araştırmasının ikinci sorusu): ücretsiz kullanım artık dakika değil dolar olarak veriliyor, her iş tam dakikaya yuvarlanıyor. Hesaplayıcı: iş sayısı, süre, makine girer; faturalanan dakika ve tutar çıkar.
+- Konuşmayı yazıya dökme fiyatları: whisper-1 26 Şubat 2027'de kapanıyor, satıcılar dakika, saat ve token olarak ayrı ayrı fiyat veriyor. Saat başına tek tablo.
+- Yapay zekâ ajanları için geçici sunucu (sandbox) fiyatları: Vercel, Cloudflare, Render, Railway, Fly.io. Bekleme süresi çok olan işte yalnızca çalışan işlemciyi faturalayan ucuz.
+- Doğrulanacak ipuçları: Tigris'i Dropbox aldı, Better Auth Vercel'e katılıyor (kayıtların notlarına), MongoDB Atlas ocakta ücretsiz geliştirici desteği ekliyor.
 - Vercel Cron Jobs yerini Schedules'a bırakıyor (beta; 30 Haziran 2027'den sonra kendiliğinden geçiş): Hobby ayda 5.000 çalıştırma, Pro milyonda 5 dolardan başlıyor. Zamanlanmış iş fiyatları sayfası olabilir.
 - Vercel Token Pass (18 Aralık'ta değişti): 5 dolara ayda 100, 20 dolara 200 dolarlık açık model kullanımı. Copilot sayfasına benzer bir hesap olabilir.
 - Cloudflare Email Service beta'dan çıkınca kaydın notunu, SOC 2 listesine girince `soc2_included` alanını güncelle.

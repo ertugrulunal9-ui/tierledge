@@ -25,6 +25,8 @@ export function GET(): Response {
     next_cached_input_per_1m_usd: m.scheduled_price?.cached_input_per_1m_usd,
     next_output_per_1m_usd: m.scheduled_price?.output_per_1m_usd,
     newer_model: m.successor_id,
+    shutdown_date: m.shutdown?.date,
+    shutdown_date_is_earliest: m.shutdown ? m.shutdown.earliest : null,
     last_verified: m.last_verified,
     source_url: m.official_url,
   })));

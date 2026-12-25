@@ -1,5 +1,5 @@
 import { REQUESTS_PER_USER, round2 } from './pricing';
-import type { Dataset, LlmModel, Service, Tier } from './types';
+import type { Dataset, LlmModel, Service, Shutdown, Tier } from './types';
 
 /** UTC date of this build; static pages price scheduled changes as of this day. */
 export const BUILD_DATE = new Date().toISOString().slice(0, 10);
@@ -25,6 +25,14 @@ export function datedTitle(base: string, date: string): string {
 export function monthYear(date: string): string {
   return new Date(`${date}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
 }
+
+/** "2027-01-14" -> "January 14, 2027". */
+export function longDate(date: string): string {
+  return new Date(`${date}T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+}
+
+/** The day a model closes, or the first day it may close. */
+export const shutdownDay = (s: Pick<Shutdown, 'date' | 'earliest'>): string => `${s.earliest ? 'not before ' : ''}${longDate(s.date)}`;
 
 export function latestOf(...dates: string[]): string {
   return dates.reduce((a, b) => (b > a ? b : a));
