@@ -7,7 +7,7 @@
   "last_verified": "2026-12-24",
   "cheaper_alternative_id": "planetscale",
   "database_engine": "Postgres",
-  "field_note": "Free projects pause after 7 days of inactivity and lack daily backups. Production apps hit the $25 Pro floor fast; SOC2 forces Team at $599/mo. Logs above 20 GB a month will cost $0.50 per GB on Pro and Team; on Dec 25, 2026 Supabase did not bill them yet.",
+  "field_note": "Free projects pause after 7 days of inactivity and lack daily backups. Production apps hit the $25 Pro floor fast; SOC2 forces Team at $599/mo. Supabase has announced a price of $0.50 per GB for logs above 20 GB a month on Pro and Team, but does not bill them yet.",
   "tiers": [
     {
       "id": "free",

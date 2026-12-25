@@ -20,10 +20,26 @@ fn a_moved_record_or_reordered_lines_are_not_a_price_change() {
     let seen = |url: &str, signals: &[&str]| Snapshot { url: url.into(), signals: signals.iter().map(|s| s.to_string()).collect() };
     let before = seen("https://x.test/cost-optimized", &["CX23 $7.09", "CX33 $10.59"]);
     assert_eq!(compare(Some(&before), &seen("https://x.test/regular", &["CPX02 $6.59"])), Comparison::Baseline);
-    assert_eq!(compare(Some(&before), &seen("https://x.test/cost-optimized", &["CX33 $10.59", "CX23 $7.09", "CX23 $7.09"])), Comparison::Same);
+    assert_eq!(compare(Some(&before), &seen("https://x.test/cost-optimized", &["CX33 $10.59", "CX23 $7.09"])), Comparison::Same);
     assert_eq!(compare(None, &before), Comparison::Baseline);
     let old_format: Snapshot = serde_json::from_str(r#"{"sha256": "x", "signals": ["CX23 $7.09"]}"#).unwrap();
     assert_eq!(compare(Some(&old_format), &before), Comparison::Baseline);
+}
+
+#[test]
+fn a_changed_price_shows_even_when_its_bare_line_is_repeated() {
+    let page = |prices: &[&str]| {
+        let html: String = prices.iter().map(|p| format!("<div>{p}</div>")).collect();
+        Snapshot { url: "https://x.test/pricing".into(), signals: extract_price_signals(&html_to_lines(&html)) }
+    };
+    // Two models at $2 in, $10 out. One of them doubles, to figures that are already on the page.
+    let before = page(&["$2 / MTok", "$10 / MTok", "$2 / MTok", "$10 / MTok", "$4 / MTok", "$20 / MTok"]);
+    let after = page(&["$2 / MTok", "$10 / MTok", "$4 / MTok", "$20 / MTok", "$4 / MTok", "$20 / MTok"]);
+    let lines = |l: &[&str]| l.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+    assert_eq!(compare(Some(&before), &after), Comparison::Changed { removed: lines(&["$2 / MTok", "$10 / MTok"]), added: lines(&["$4 / MTok", "$20 / MTok"]) });
+    // A change far down a long page counts too.
+    let long = |last: &str| page(&(0..900).map(|i| format!("Row {i} $1")).chain([last.to_string()]).collect::<Vec<_>>().iter().map(String::as_str).collect::<Vec<_>>());
+    assert_eq!(compare(Some(&long("Last $5")), &long("Last $6")), Comparison::Changed { removed: lines(&["Last $5"]), added: lines(&["Last $6"]) });
 }
 
 #[test]

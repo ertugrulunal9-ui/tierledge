@@ -57,7 +57,7 @@ export async function GET(): Promise<Response> {
   }
   lines.push('');
 
-  lines.push(`## Spending Limits (${bundle.spend_limits.length} vendors)`, '', 'Can the vendor stop your live service at a budget?', '');
+  lines.push(`## Spending Limits (${bundle.spend_limits.length} services)`, '', 'Can it stop at your budget?', '');
   for (const l of (bundle as Dataset).spend_limits) {
     const facts = [switchedOn(l), l.still_billed && `Still billed: ${l.still_billed}`, l.delay && `Delay: ${l.delay}`, l.free_plan && `Free plan: ${l.free_plan}`, l.setup && `Where to set it: ${l.setup}`, l.promise && `Attacks and refunds: ${l.promise}`];
     lines.push(`- **${l.name}** (${CONTROL[l.control].label}): ${[l.summary, ...facts].filter(Boolean).map((s) => `${String(s).replace(/\.$/, '')}.`).join(' ')} Checked ${l.last_verified} at ${l.sources[0]}`);

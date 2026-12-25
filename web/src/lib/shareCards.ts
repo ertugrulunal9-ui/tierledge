@@ -204,7 +204,7 @@ cards.set('/free-tiers/', {
 cards.set('/spending-limits/', {
   section: 'Spending limits',
   title: 'Who stops at your budget?',
-  note: `What ${ds.spend_limits.length} vendors do when your usage explodes.`,
+  note: `What ${ds.spend_limits.length} services do when your usage explodes.`,
   checked: month(...ds.spend_limits.map((l) => l.last_verified)),
   rows: ([['Stop at a limit or an empty balance', ['stops', 'prepaid']], ['No usage charges', ['free']], ['Stop only part of it', ['partly']], ['Fixed price, extra traffic', ['traffic']], ['No limit that stops', ['alerts', 'none']]] as const)
     .map(([label, kinds]) => ({ label, values: [String(ds.spend_limits.filter((l) => (kinds as readonly string[]).includes(l.control)).length)] }))
@@ -276,7 +276,7 @@ export function shareImage(pathname: string): { url: string; alt: string } {
   const card = cards.get(path)!;
   const rows = card.rows.map((r) => `${r.label}: ${r.values.join(' and ')}`);
   const order = card.columns ? ` ${card.columns.join(', then ')}.` : '';
-  return { url: canonicalUrl(`/og/${imageName(path)}.png`), alt: `${card.title}. ${card.note}${order} ${rows.join('. ')}. Prices checked ${card.checked}.` };
+  return { url: canonicalUrl(`/og/${imageName(path)}.png`), alt: `${card.title.replace(/([^?])$/, '$1.')} ${card.note}${order} ${rows.join('. ')}. Prices checked ${card.checked}.` };
 }
 
 export const imageName = (path: string): string => path.replace(/^\/|\/$/g, '') || 'home';

@@ -148,11 +148,12 @@ export const extraTokensNote = (older: LlmModel, newer: LlmModel): string =>
 
 /** Says what the newer model costs for the same work. */
 function newerNote(older: LlmModel, newer: LlmModel, cost: number, s: LlmState): string {
-  const onNewer = rankModels([newer], onSuccessor(older, s))[0].cost;
+  const { cost: onNewer, est } = rankModels([newer], onSuccessor(older, s))[0];
   const gap = priceGap(cost, onNewer);
   const extra = extraTokensNote(older, newer);
+  const crossed = est.cliffs.length > 0 && s.inputTokens <= newer.long_context_threshold_tokens! ? ` That takes your prompt past ${newer.long_context_threshold_tokens!.toLocaleString('en-US')} tokens, where ${newer.name} charges its long-context rate.` : '';
   const price = gap ? `${usd(onNewer)}/mo ${extra ? 'for the same text' : 'at this usage'}, ${gap}` : `the same ${extra ? 'for the same text' : 'at this usage'}`;
-  return `The newer ${newer.name} costs ${price}.${extra && ` ${extra}. The list below gives every model the same number of tokens.`}`;
+  return `The newer ${newer.name} costs ${price}.${extra && ` ${extra}.${crossed} The list below gives every model the same number of tokens.`}`;
 }
 
 /** One model's bill for this usage, with every other model next to it. An older model is put among the current ones. */

@@ -88,9 +88,9 @@ export function brandBill(models: LlmModel[], olderModels: LlmModel[], brand: Ll
   const others = vendors.flatMap((v) => tiedModels(ranked.filter((r) => r.model.provider === v), 'cheapest'));
   const older = rank(olderModels.filter((m) => m.provider === brand.provider)).map((r) => {
     const newer = ranked.find((x) => x.model.id === r.model.successor_id)!;
-    const [{ cost }] = rankModels([newer.model], onSuccessor(r.model, s));
+    const [{ cost, est }] = rankModels([newer.model], onSuccessor(r.model, s));
     const extra = r.model.successor_extra_tokens_pct;
-    return row(r, '', `${usd(cost)}<div class="field-note">${esc(newer.model.name)}${extra ? `, ${extra}% more tokens` : ''}</div><div class="field-note">${priceGap(r.cost, cost) || 'same price'}</div>`);
+    return row(r, '', `${usd(cost)}<div class="field-note">${esc(newer.model.name)}${extra ? `, ${extra}% more tokens` : ''}${est.cliffs.length > 0 ? ', long-context rate' : ''}</div><div class="field-note">${priceGap(r.cost, cost) || 'same price'}</div>`);
   });
   const low = tiedModels(own, 'cheapest');
   return {

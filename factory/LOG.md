@@ -5,7 +5,7 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
 ## Vardiya: 25 Aralık 2026 (henüz yayınlanmadı, 1 Ocak sürümüne girecek)
 
 **Üretilen:**
-- `/spending-limits/`: "kullanımım patlarsa bu satıcı bütçemde durur mu, faturayı mı gönderir?" 31 satıcının cevabı kendi belgelerinden:
+- `/spending-limits/`: "kullanımım patlarsa bu satıcı bütçemde durur mu, faturayı mı gönderir?" 26 şirketin 31 hizmeti için cevap, kendi belgelerinden:
   neyin durduğu, neyin faturalanmaya devam ettiği, gecikme, nereden ayarlandığı. 12'si canlı hizmeti bir sınırda ya da bakiye bitince durduruyor.
   Kayıtlar `data/spend_limits.json` içinde; servis ve LLM satıcı sayfalarında da aynı cevap kısa hâliyle duruyor.
 - Ana sayfa ve `/credits/` rakamlarını tarayıcıda kod çalışmadan da gösteriyor. Önceden arama motorları ve yapay zeka tarayıcıları orada 0 dolar ve boş liste okuyordu.
@@ -16,9 +16,11 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
 
 **Fiyatlar:** Yedi kayıt satıcı sayfasında doğrulandı, değişen fiyat yok. Hetzner uyarısı yanlış alarmdı: kayıt başka sayfaya geçince iki farklı sayfa karşılaştırılmıştı.
 İzleyici artık adres değişince baştan başlıyor, yer değiştiren satırı değişiklik saymıyor ve beş LLM fiyat sayfasına da bakıyor.
+Aynı tutar bir sayfada birkaç kez geçse bile değişen fiyatı görüyor; ilk hâli bunu kaçırıyordu, gözden geçirme yakaladı.
 
 **Öğrenilen:**
 - Aynı satıcının iki modeli bile aynı metni farklı sayıda token sayabiliyor. Eski ve yeni model karşılaştırılırken önce satıcının token notu okunmalı.
+- LLM satıcılarında ön ödeme de bir sınırdır: bakiye bitince istekler durur, otomatik yükleme açıksa durmaz. Harcama sınırı yazılırken ikisi birlikte sorulmalı.
 - Bir satıcının belgesi "sınır" derken çoğu zaman yalnızca bazı ürünleri kastediyor. Kayda cümleyi değil, neyi kapsamadığını da yazmak gerekiyor.
 
 ## Vardiya arası: 24 Aralık 2026, 1 Ocak sürümü hazırlığı (henüz yayınlanmadı)

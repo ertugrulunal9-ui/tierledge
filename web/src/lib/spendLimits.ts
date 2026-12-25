@@ -13,7 +13,7 @@ export const CONTROL: Record<SpendControl, { label: string; badge: string; meani
   stops: { label: 'Yes', badge: 'badge-ok', meaning: 'Your live service stops at an amount you set, or at the quota of your plan.' },
   prepaid: { label: 'Yes, prepaid', badge: 'badge-ok', meaning: 'You pay first, and requests fail when the balance is used up.' },
   free: { label: 'No usage charges', badge: 'badge-ok', meaning: 'The vendor names no charge for more use.' },
-  partly: { label: 'Partly', badge: 'badge-warn', meaning: 'Only some products or plans have a limit.' },
+  partly: { label: 'Partly', badge: 'badge-warn', meaning: 'Only some products or plans stop.' },
   traffic: { label: 'Only traffic can grow', badge: 'badge-warn', meaning: 'The price is fixed, but nothing stops extra traffic.' },
   alerts: { label: 'No, emails only', badge: 'badge-cliff', meaning: 'The vendor writes to you, and usage goes on.' },
   none: { label: 'No', badge: 'badge-cliff', meaning: 'We found neither a limit nor an alert in the docs.' },

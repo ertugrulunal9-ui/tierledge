@@ -68,7 +68,7 @@ const jsonLd = [
     <h2>2. Automated Policy &amp; Price Watcher (Zero Unauthorized Scraping)</h2>
     <p class="field-note" style="margin:0;">
       A scheduled GitHub Action runs our Rust CLI (<code class="mono">tierledge-watcher</code>) to check official vendor RSS changelogs
-      and normalized SHA-256 price-line digests persisted across daily runs. It never auto-copies vendor text onto the site—changes open an issue for review, and no record is updated until the vendor's own terms have been checked.
+      and to compare the price lines of official pages with those of the run before. It never auto-copies vendor text onto the site—changes open an issue for review, and no record is updated until the vendor's own terms have been checked.
     </p>
   </div>
 

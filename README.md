@@ -15,7 +15,7 @@ Built with a hybrid **Rust (`engine` + `watcher`) + Astro (strict TypeScript + V
 - `data/presets.json` — 3 one-click starter stacks.
 - `data/changelog.json` — Human verification log.
 - `crates/engine/` — Strict `#[serde(deny_unknown_fields)]` schema validator, pure pricing/cliff/swap engine, credit evaluator, CLI, and golden tests.
-- `crates/watcher/` — Polite HTML digest watcher (persisted via GitHub Actions cache), RSS/Atom policy keyword scanner, dynamic UTC freshness checker.
+- `crates/watcher/` — Polite price-line watcher (persisted via GitHub Actions cache), RSS/Atom policy keyword scanner, dynamic UTC freshness checker.
 - `web/` — Static Astro site with Vanilla CSS editorial datasheet styling, LLM price calculator and model pages (`/llm/`), free-tier table (`/free-tiers/`), traffic costs by host (`/bandwidth/`), spending limits (`/spending-limits/`), generated datasheets (`/services/[id]/`, `/credits/[id]/`, `/compare/[slug]/`, `/alternatives/[id]/`), Schema.org JSON-LD, a 1200×630 share image for every page (`/og/`, contents in `web/src/lib/shareCards.ts`), Netlify Forms alerts, and machine-readable endpoints (`/sitemap.xml`, `/changelog.xml`, `/llms.txt`, `/llms-full.txt`, `/data/tierledge-dataset.json`).
 - `scripts/check-parity.mjs` — Asserts penny-for-penny parity between the Rust engine and browser TypeScript mirror.
 - `scripts/check-site.mjs` — Release gate for the built site: dead links, titles, canonicals, JSON-LD, sitemap coverage, parts that stay empty without scripts, share images whose amounts are not on their page, prices quoted in comparison summaries and price cliffs.

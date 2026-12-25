@@ -1,3 +1,5 @@
+use std::collections::HashMap;
+
 use serde::{Deserialize, Serialize};
 
 pub fn html_to_lines(html: &str) -> Vec<String> {
@@ -38,8 +40,8 @@ pub fn html_to_lines(html: &str) -> Vec<String> {
         .collect()
 }
 
-/// Enough for the longest price list we watch. A lower cap would hide changes further down the page.
-const MAX_SIGNALS: usize = 400;
+/// Far above the longest page we watch (Google's LLM prices, about 850 lines), so nothing further down is missed.
+const MAX_SIGNALS: usize = 5000;
 
 pub fn extract_price_signals(lines: &[String]) -> Vec<String> {
     const TERMS: &[&str] = &[
@@ -56,10 +58,24 @@ pub fn extract_price_signals(lines: &[String]) -> Vec<String> {
         .collect()
 }
 
+/// The lines that `other` holds fewer times. Pages repeat bare lines such as "$2 / MTok", so the count matters.
+fn missing_from(other: &[String], lines: &[String]) -> Vec<String> {
+    let mut left: HashMap<&str, usize> = HashMap::new();
+    for l in other {
+        *left.entry(l).or_default() += 1;
+    }
+    let gone = |l: &&String| match left.get_mut(l.as_str()) {
+        Some(n) if *n > 0 => {
+            *n -= 1;
+            false
+        }
+        _ => true,
+    };
+    lines.iter().filter(gone).cloned().collect()
+}
+
 pub fn diff_signals(old_lines: &[String], new_lines: &[String]) -> (Vec<String>, Vec<String>) {
-    let removed = old_lines.iter().filter(|l| !new_lines.contains(l)).cloned().collect();
-    let added = new_lines.iter().filter(|l| !old_lines.contains(l)).cloned().collect();
-    (removed, added)
+    (missing_from(new_lines, old_lines), missing_from(old_lines, new_lines))
 }
 
 /// The price lines of one page as last seen.
