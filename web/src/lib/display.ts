@@ -31,8 +31,8 @@ export function latestOf(...dates: string[]): string {
 }
 
 /** Every record was checked on or after `oldest`; the most recent check was on `newest`. */
-export function verifiedRange(ds: Pick<Dataset, 'services' | 'storage' | 'models' | 'credits'>): { oldest: string; newest: string } {
-  const dates = [...ds.services, ...ds.storage, ...ds.models, ...ds.credits].map((r) => r.last_verified).sort();
+export function verifiedRange(ds: Pick<Dataset, 'services' | 'storage' | 'models' | 'older_models' | 'credits'>): { oldest: string; newest: string } {
+  const dates = [...ds.services, ...ds.storage, ...ds.models, ...ds.older_models, ...ds.credits].map((r) => r.last_verified).sort();
   return { oldest: dates[0], newest: dates[dates.length - 1] };
 }
 
@@ -66,7 +66,8 @@ export function listNames(names: string[]): string {
 /** Token rates below a cent keep their significant digits: $0.006, not $0.01. */
 export function rate(n: number): string {
   if (n > 0 && n < 0.00005) return 'under $0.0001';
-  return `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 })}`;
+  // Halves go up, also when the computed number falls a hair below them.
+  return `$${(Math.round(n * 10_000 + 1e-6) / 10_000).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 })}`;
 }
 
 /** The dataset stores "no seat limit" as 100 or more included seats. */
@@ -168,15 +169,24 @@ export function scheduledWriteNote(m: LlmModel): string {
   return next ? `From ${next.effective_date}, ${shortName(m.name)} bills input it writes to the cache at ${rate(next.cache_write_per_1m_usd)} per 1M tokens instead of ${rate(m.input_per_1m_usd)} (default ${next.cache_write_ttl_minutes}-minute cache).` : '';
 }
 
-/** Vendors that bill cache writes above the input rate; our totals price them as normal input. */
+/** Who bills cache writes above the input rate: the vendor, or its models by name when not all of them do. Our totals price them as normal input. */
 export function cacheWriteNote(models: LlmModel[]): string {
   const writers = models.filter((m) => m.cache_write_per_1m_usd !== null);
   if (writers.length === 0) return '';
   const ratios = [...new Set(writers.map((m) => Math.round((m.cache_write_per_1m_usd! / m.input_per_1m_usd) * 100) / 100))];
   if (ratios.length > 1) throw new Error('Cache-write markups differ by model: name them one by one in this note');
-  const providers = [...new Set(writers.map((m) => m.provider))];
+  const who = [...new Set(writers.map((m) => m.provider))].flatMap((p) => {
+    const own = writers.filter((m) => m.provider === p);
+    return own.length === models.filter((m) => m.provider === p).length ? [p] : own.map((m) => shortName(m.name));
+  });
   const soon = models.map(scheduledWriteNote).filter(Boolean).map((s) => ` ${s}`).join('');
-  return `With caching on, ${listNames(providers)} bill input they store in the cache at ${ratios[0]}x the input rate.${soon} Totals here count it at the normal rate, so a workload that keeps caching new input costs a little more.`;
+  return `With caching on, input stored in the cache costs ${ratios[0]}x the input rate on ${listNames(who)}.${soon} Totals here count it at the normal rate, so a workload that keeps caching new input costs a little more.`;
+}
+
+/** What the prices of these models cover besides plain input and output, for the page lists. */
+export function pricedExtras(models: LlmModel[]): string {
+  const long = models.some((m) => m.long_context_threshold_tokens);
+  return `${listNames(['caching', models.some((m) => m.batch_discount_pct !== null) && 'batch', long && 'long-context', models.some(isPeakPriced) && 'off-peak'].filter((x): x is string => !!x))} rates`;
 }
 
 export type FreeTierKind = 'free' | 'metered' | 'none';

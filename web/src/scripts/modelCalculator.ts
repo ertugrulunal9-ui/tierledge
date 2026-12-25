@@ -5,8 +5,9 @@ import { applyScheduledPrices } from '../lib/pricing';
 import type { Dataset } from '../lib/types';
 import { bindLlm } from './llmControls';
 
-const { models } = applyScheduledPrices(rawBundle as Dataset, new Date().toISOString().slice(0, 10));
-const m = models.find((x) => x.id === document.getElementById('calculator')!.dataset.model)!;
+const { models: current, older_models } = applyScheduledPrices(rawBundle as Dataset, new Date().toISOString().slice(0, 10));
+const m = [...current, ...older_models].find((x) => x.id === document.getElementById('calculator')!.dataset.model)!;
+const models = m.successor_id ? [...current, m] : current;
 const body = document.getElementById('calc-body')!;
 
 bindLlm(`/llm/${modelSlug(m)}/`, body, (state) => {

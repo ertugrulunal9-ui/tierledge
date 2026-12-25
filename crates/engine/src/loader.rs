@@ -12,9 +12,10 @@ pub fn load_dataset(data_dir: &Path) -> Result<Dataset, String> {
     let mut credits: Vec<CreditProgram> = load_dir(&data_dir.join("credits"))?;
     credits.sort_by(|a, b| a.id.cmp(&b.id));
     let models: Vec<LlmModel> = load_file(&data_dir.join("models.json"))?;
+    let older_models: Vec<LlmModel> = load_file(&data_dir.join("older_models.json"))?;
     let presets: Vec<Preset> = load_file(&data_dir.join("presets.json"))?;
     let changelog: Vec<ChangelogEntry> = load_file(&data_dir.join("changelog.json"))?;
-    let ds = Dataset { services, storage, models, credits, presets, changelog };
+    let ds = Dataset { services, storage, models, older_models, credits, presets, changelog };
     validate_dataset(&ds)?;
     Ok(ds)
 }
@@ -142,7 +143,7 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
         }
     }
     let mut model_ids = HashSet::new();
-    for m in &ds.models {
+    for m in ds.models.iter().chain(&ds.older_models) {
         validate_date(&m.last_verified, &m.id)?;
         if !model_ids.insert(m.id.as_str()) {
             return Err(format!("duplicate model id {}", m.id));
@@ -168,6 +169,15 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
         }
         if let Some(p) = &m.scheduled_price {
             validate_date(&p.effective_date, &format!("{} scheduled_price", m.id))?;
+        }
+    }
+    if let Some(m) = ds.models.iter().find(|m| m.successor_id.is_some()) {
+        return Err(format!("model {} has a successor, so it belongs in older_models.json", m.id));
+    }
+    for m in &ds.older_models {
+        let next = ds.models.iter().find(|x| Some(&x.id) == m.successor_id.as_ref());
+        if next.is_none_or(|x| x.provider != m.provider) {
+            return Err(format!("older model {} needs a successor_id among the current models of its vendor", m.id));
         }
     }
     for m in &ds.models {

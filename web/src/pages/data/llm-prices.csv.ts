@@ -7,7 +7,7 @@ import type { Dataset } from '../../lib/types';
 const bundle = applyScheduledPrices(rawBundle as unknown as Dataset, BUILD_DATE);
 
 export function GET(): Response {
-  return csvResponse(bundle.models.map((m) => ({
+  return csvResponse([...bundle.models, ...bundle.older_models].map((m) => ({
     id: m.id,
     provider: m.provider,
     model: m.name,
@@ -24,6 +24,7 @@ export function GET(): Response {
     next_input_per_1m_usd: m.scheduled_price?.input_per_1m_usd,
     next_cached_input_per_1m_usd: m.scheduled_price?.cached_input_per_1m_usd,
     next_output_per_1m_usd: m.scheduled_price?.output_per_1m_usd,
+    newer_model: m.successor_id,
     last_verified: m.last_verified,
     source_url: m.official_url,
   })));

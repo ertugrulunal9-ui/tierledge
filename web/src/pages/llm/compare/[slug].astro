@@ -27,7 +27,7 @@ const tokens = (n: number) => n.toLocaleString('en-US');
 const changing = both.find((m) => m.scheduled_price);
 const changeDate = changing?.scheduled_price?.effective_date;
 const lastDay = changeDate && lastDayBefore(changeDate);
-const later = changeDate ? (both.map((m) => applyScheduledPrices({ models: [m] } as Dataset, changeDate).models[0]) as [LlmModel, LlmModel]) : undefined;
+const later = changeDate ? (both.map((m) => applyScheduledPrices({ models: [m], older_models: [] as LlmModel[] } as Dataset, changeDate).models[0]) as [LlmModel, LlmModel]) : undefined;
 
 const monthly = (m: LlmModel, w: (typeof WORKLOADS)[number]) => round2(llmCost(m, { ai_requests_per_day: w.requestsPerDay, avg_input_tokens: w.inputTokens, avg_output_tokens: w.outputTokens, cache_hit_pct: w.cachePct }).cost);
 const compare = (l: LlmModel, r: LlmModel) => WORKLOADS.map((w) => {

@@ -57,7 +57,11 @@ function scaleRates(m: LlmModel, factor: number): LlmModel {
 }
 
 /** The model at its batch prices, or unchanged when the vendor publishes none. */
-export const batchPrices = (m: LlmModel): LlmModel => (m.batch_discount_pct === null ? m : scaleRates(m, 1 - m.batch_discount_pct / 100));
+export function batchPrices(m: LlmModel): LlmModel {
+  if (m.batch_discount_pct === null) return m;
+  const batch = scaleRates(m, 1 - m.batch_discount_pct / 100);
+  return m.batch_cache_writes_free ? { ...batch, cache_write_per_1m_usd: null, long_context_cache_write_per_1m_usd: null } : batch;
+}
 
 /** A model we price at peak rates, at the half price it charges off-peak. Other models are unchanged. */
 export const offPeakPrices = (m: LlmModel): LlmModel => (isPeakPriced(m) ? scaleRates(m, 0.5) : m);
@@ -121,23 +125,33 @@ export interface ModelBill {
   rows: { slug: string; name: string; provider: string; price: string; difference: string; own: boolean }[];
 }
 
-/** One model's bill for this usage, with every other model next to it. */
+/** "$12.00 less" for the second price seen from the first, "under $0.01 more", or "" when they are equal. */
+export function priceGap(from: number, to: number): string {
+  if (Math.abs(to - from) < 1e-9 * Math.max(from, to)) return '';
+  // The gap between the two prices as shown, or "under $0.01" when they round to the same cent.
+  const gap = Math.abs(round2(to) - round2(from)) || Math.min(Math.abs(to - from), 0.004);
+  return `${usd(gap)} ${to < from ? 'less' : 'more'}`;
+}
+
+/** Says what the newer model costs at this usage. */
+function newerNote(newer: RankedModel, cost: number): string {
+  const gap = priceGap(cost, newer.cost);
+  return `The newer ${newer.model.name} costs ${gap ? `${usd(newer.cost)}/mo at this usage, ${gap}` : 'the same at this usage'}.`;
+}
+
+/** One model's bill for this usage, with every other model next to it. An older model is put among the current ones. */
 export function modelBill(models: LlmModel[], id: string, s: LlmState): ModelBill {
   const batch = s.batch === 1;
   const ranked = rankModels(batch ? models.map(batchPrices) : models, s);
   const { model: m, est, cost } = ranked.find((r) => r.model.id === id)!;
   const writes = cacheWriteCeiling(m, s);
-  const difference = (other: number) => {
-    if (Math.abs(other - cost) < 1e-9 * cost) return 'Same price';
-    // The gap between the two prices as shown, or "under $0.01" when they round to the same cent.
-    const gap = Math.abs(round2(other) - round2(cost)) || Math.min(Math.abs(other - cost), 0.004);
-    return `${usd(gap)} ${other < cost ? 'less' : 'more'}`;
-  };
+  const newer = ranked.find((r) => r.model.id === m.successor_id);
   return {
     price: `${usd(cost)}/mo`,
     perThousand: `${rate((cost / (s.requestsPerDay * 30)) * 1000)} per 1,000 requests`,
     formula: `${est.formula.split(' => ')[0]} => ${usd(cost)}/mo`,
     notes: [
+      newer && newerNote(newer, cost),
       est.cliffs.length > 0 && `Prompts above ${(m.long_context_threshold_tokens ?? 0).toLocaleString('en-US')} tokens are billed at the long-context rate.`,
       writes > 0 && `Writing the rest of the input to the cache can add up to ${usd(writes)}/mo.`,
       batch && m.batch_discount_pct === null && `${m.provider} publishes no batch price for this model, so this is the standard price.`,
@@ -149,7 +163,7 @@ export function modelBill(models: LlmModel[], id: string, s: LlmState): ModelBil
       name: r.model.name,
       provider: `${r.model.provider}${batch && r.model.batch_discount_pct === null ? ', no batch price' : ''}`,
       price: usd(r.cost),
-      difference: r.model.id === id ? '' : difference(r.cost),
+      difference: r.model.id === id ? '' : priceGap(cost, r.cost) || 'Same price',
       own: r.model.id === id,
     })),
   };

@@ -27,7 +27,9 @@ function parse(input: Control, raw: string): number | undefined {
 }
 
 let pressed = false;
-for (const type of ['pointerdown', 'pointerup', 'pointercancel']) window.addEventListener(type, () => { pressed = type === 'pointerdown'; }, true);
+// A right-click or long press can end in a menu that takes the release away.
+const RELEASES = ['pointerup', 'pointercancel', 'contextmenu'];
+for (const type of ['pointerdown', ...RELEASES]) window.addEventListener(type, () => { pressed = type === 'pointerdown'; }, true);
 
 /**
  * Runs `draw` once no press is under way. Leaving a number box by pressing a link redraws the page, and
@@ -39,12 +41,10 @@ export function afterPress(draw: () => void): void {
     return;
   }
   const done = () => {
-    window.removeEventListener('pointerup', done);
-    window.removeEventListener('pointercancel', done);
+    for (const type of RELEASES) window.removeEventListener(type, done);
     setTimeout(draw);
   };
-  window.addEventListener('pointerup', done);
-  window.addEventListener('pointercancel', done);
+  for (const type of RELEASES) window.addEventListener(type, done);
 }
 
 /** The state as it appears in the page address. */

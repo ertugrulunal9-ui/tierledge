@@ -1,9 +1,9 @@
 use std::path::Path;
 
 use tierledge_engine::credits::evaluate_credits;
-use tierledge_engine::loader::load_dataset;
+use tierledge_engine::loader::{load_dataset, validate_dataset};
 use tierledge_engine::pricing::{apply_scheduled_prices, estimate_layer, estimate_llm, estimate_service, peak_daily_emails, simulate_stack, estimate_sso, estimate_storage, round2};
-use tierledge_engine::schema::{CreditProfile, ScheduledCacheWrite, StackInput, StorageService, StorageUse};
+use tierledge_engine::schema::{CreditProfile, ScheduledCacheWrite, ScheduledPrice, StackInput, StorageService, StorageUse};
 
 fn ds() -> tierledge_engine::schema::Dataset {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data");
@@ -264,6 +264,33 @@ fn announced_cache_write_charge_applies_on_its_effective_date() {
     };
     assert_eq!(write_rate("2030-01-11"), None);
     assert_eq!(write_rate("2030-01-12"), Some(5.0));
+}
+
+#[test]
+fn older_models_change_price_on_their_date_too() {
+    let input_rate = |today: &str| {
+        let mut d = ds();
+        d.older_models[0].scheduled_price = Some(ScheduledPrice { effective_date: "2030-01-01".into(), input_per_1m_usd: 1.23, output_per_1m_usd: 4.56, cached_input_per_1m_usd: 0.12 });
+        apply_scheduled_prices(&mut d, today);
+        d.older_models[0].input_per_1m_usd
+    };
+    assert_ne!(input_rate("2029-12-31"), 1.23);
+    assert_eq!(input_rate("2030-01-01"), 1.23);
+}
+
+#[test]
+fn older_model_needs_a_current_model_of_its_vendor() {
+    let with = |next: Option<&str>| {
+        let mut d = ds();
+        d.older_models[0].successor_id = next.map(Into::into);
+        validate_dataset(&d)
+    };
+    let own = ds().older_models[0].clone();
+    assert!(with(own.successor_id.as_deref()).is_ok());
+    assert!(with(None).is_err());
+    assert!(with(Some(&own.id)).is_err(), "an older model cannot be the newer one");
+    let other = ds().models.iter().find(|m| m.provider != own.provider).unwrap().id.clone();
+    assert!(with(Some(&other)).is_err(), "the newer model has to come from the same vendor");
 }
 
 /// The rates in the formula have to give the price next to them: $0.375, not $0.38.

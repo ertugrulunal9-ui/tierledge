@@ -98,8 +98,16 @@ export interface LlmModel {
   scheduled_cache_write: { effective_date: string; cache_write_per_1m_usd: number; cache_write_ttl_minutes: number } | null;
   /** Percent off every token rate through the vendor's batch API; null when it publishes no batch price. */
   batch_discount_pct: number | null;
+  /** The batch API bills no cache writes, whatever the standard API charges for them. */
+  batch_cache_writes_free: boolean;
+  /** The hours these rates apply to, for vendors that charge half at all other times. */
+  peak_hours: string | null;
   /** Vendor-announced price change that takes over on its effective date. */
   scheduled_price: ScheduledPrice | null;
+  /** Older models only: the current model of the same vendor to weigh it against. */
+  successor_id: string | null;
+  /** Whether the vendor itself recommends that model in place of this one. */
+  successor_recommended: boolean;
   official_url: string;
   last_verified: string;
   cheaper_alternative_id: string | null;
@@ -271,6 +279,8 @@ export interface Dataset {
   services: Service[];
   storage: StorageService[];
   models: LlmModel[];
+  /** Models that a newer one replaced and that the vendor still serves. Rankings and the simulator leave them out. */
+  older_models: LlmModel[];
   credits: CreditProgram[];
   presets: Preset[];
   changelog: ChangelogEntry[];

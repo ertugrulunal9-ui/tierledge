@@ -20,7 +20,7 @@ export function bindLlm(path: string, rows: HTMLElement, draw: (state: LlmState)
   };
   show();
   const refresh = bindNumberInputs(state, LLM_FIELDS, path, 'llm-copy', () => announce('llm-status', show()));
-  carryNumbers(rows, state, LLM_FIELDS);
+  for (const box of [rows, ...document.querySelectorAll<HTMLElement>('[data-carry]')]) carryNumbers(box, state, LLM_FIELDS);
   for (const b of buttons) {
     b.addEventListener('click', () => {
       const { requestsPerDay, inputTokens, outputTokens, cachePct } = workload(b);

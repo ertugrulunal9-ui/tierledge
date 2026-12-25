@@ -53,6 +53,12 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
 - `/llm/claude/`, `/llm/openai/`, `/llm/gemini/` ve `/llm/deepseek/`: "Claude API pricing" gibi üretici adıyla arayanlar için birer hesaplayıcı.
   Aynı kullanımın o üreticinin her modelinde ve öteki üreticilerin en ucuz modelinde aylık fiyatı, bütün token fiyatları (önbelleğe yazma, toplu iş, uzun metin, yoğun olmayan saat)
   ve altı sorunun cevabı. Satıcıların kendi sayfaları yalnızca token başına fiyat veriyor. Dört sayfaya her sayfanın altından bağlantı var.
+- Satıcıların hâlâ sunduğu 23 eski model (Claude Haiku 4.5, Opus 4.6-5.5, GPT-5.2-6.1, Gemini 3.6 Flash ve diğerleri) için birer sayfa: faturası ve
+  aynı kullanımın yeni modelde ne tutacağı. Örnek: destek botu Haiku 4.5'te ayda 69,75, Haiku 5.5'te 6,98 dolar. Üretici sayfalarında da eski-yeni tablosu var.
+  Kayıtlar `data/older_models.json` içinde; sıralamalara ve simülatöre girmiyorlar.
+- Üretici sayfalarının denetiminde fiyatlar doğru çıktı. Düzeltilenler: model sayfasındaki üretici kartı girilen sayıları taşımıyordu, `llms.txt` DeepSeek ve Gemini'de
+  olmayan fiyatlardan söz ediyordu, DeepSeek cevaplarında yoğun saat fiyatı olduğu yazmıyordu, OpenAI fiyat aralığı uzun metin fiyatını dışarıda bırakıyordu.
+  Gemini'de toplu işlerde önbelleğe yazma ücreti olmadığı artık hesaba katılıyor; düşünme token'larının çıktı sayıldığı hesaplayıcıda yazıyor.
 - Telefonda sağa taşan tablolar (yaklaşık 65 sayfa) kart görünümüne geçti; her hücre sütun adını kendi taşıyor. Etiketsiz hücre kalırsa `check-site.mjs` yayını durduruyor.
 - `/free-tiers/` sayfasında ücretsiz dosya saklama tablosu, her sayfanın altında trafik, depolama ve SSO sayfalarına bağlantı var.
 - Hesaplayıcıda kullanıcı başına aylık istek sayısı ayarlanabiliyor (varsayılan 100). Vercel, Netlify ve Cloudflare fiyatı buna göre değişiyor, formülde kullanıcı yerine istek sayısı yazıyor.

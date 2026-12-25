@@ -1,5 +1,5 @@
 import { esc, listNames, modelSlug, rate, usd } from './display';
-import { batchPrices, describeUsage, longPromptNote, offPeakPrices, rankModels, tiedModels, type LlmState, type RankedModel } from './llm';
+import { batchPrices, describeUsage, longPromptNote, offPeakPrices, priceGap, rankModels, tiedModels, type LlmState, type RankedModel } from './llm';
 import type { LlmModel } from './types';
 
 export interface LlmBrand {
@@ -8,14 +8,16 @@ export interface LlmBrand {
   /** What people call the API: "Claude", not "Anthropic". */
   name: string;
   path: string;
+  /** Charges on the vendor's pages that a price per token leaves out. Read on 25 December 2026. */
+  extra: string;
 }
 
 /** Vendors with a page of their own: those with several tracked models. */
 export const LLM_BRANDS: LlmBrand[] = [
-  { provider: 'OpenAI', slug: 'openai', name: 'OpenAI' },
-  { provider: 'Anthropic', slug: 'claude', name: 'Claude' },
-  { provider: 'Google', slug: 'gemini', name: 'Gemini' },
-  { provider: 'DeepSeek', slug: 'deepseek', name: 'DeepSeek' },
+  { provider: 'OpenAI', slug: 'openai', name: 'OpenAI', extra: 'OpenAI adds 10% when requests have to be processed in one region, on models released since March 5, 2026.' },
+  { provider: 'Anthropic', slug: 'claude', name: 'Claude', extra: 'Anthropic adds 10% if you ask for processing in the US only.' },
+  { provider: 'Google', slug: 'gemini', name: 'Gemini', extra: 'Google bills storage by the hour for caches you create yourself. Its automatic caching has no storage fee.' },
+  { provider: 'DeepSeek', slug: 'deepseek', name: 'DeepSeek', extra: '' },
 ].map((b) => ({ ...b, path: `/llm/${b.slug}/` }));
 
 export const brandOf = (m: Pick<LlmModel, 'provider'>): LlmBrand | undefined => LLM_BRANDS.find((b) => b.provider === m.provider);
@@ -67,25 +69,33 @@ export interface BrandBill {
   own: string;
   /** Table rows of the cheapest model of every other vendor. */
   others: string;
+  /** Table rows of the vendor's older models, with what the newer one costs instead. */
+  older: string;
   status: string;
 }
 
 /** What this usage costs on every model of one vendor. The page and its calculator print the same rows. */
-export function brandBill(models: LlmModel[], brand: LlmBrand, s: LlmState): BrandBill {
+export function brandBill(models: LlmModel[], olderModels: LlmModel[], brand: LlmBrand, s: LlmState): BrandBill {
   const batch = s.batch === 1;
-  const ranked = rankModels(batch ? models.map(batchPrices) : models, s);
-  const row = ({ model: m, est, cost, rates }: RankedModel, note: string) => {
+  const rank = (ms: LlmModel[]) => rankModels(batch ? ms.map(batchPrices) : ms, s);
+  const ranked = rank(models);
+  const row = ({ model: m, est, cost, rates }: RankedModel, note: string, last = rate((cost / (s.requestsPerDay * 30)) * 1000)) => {
     const badges = `${est.cliffs.length > 0 ? ' <span class="badge badge-cliff">Long-context rate</span>' : ''}${batch && m.batch_discount_pct === null ? ' <span class="badge badge-neutral">No batch price</span>' : ''}`;
-    return `<tr><td><a href="/llm/${esc(modelSlug(m))}/#calculator"><strong>${esc(m.name)}</strong></a>${badges}<div class="field-note">${esc(note)}${rate(rates.input)} in, ${rate(rates.output)} out</div></td><td class="num"><strong>${usd(cost)}</strong></td><td class="num">${rate((cost / (s.requestsPerDay * 30)) * 1000)}</td></tr>`;
+    return `<tr><td><a href="/llm/${esc(modelSlug(m))}/#calculator"><strong>${esc(m.name)}</strong></a>${badges}<div class="field-note">${esc(note)}${rate(rates.input)} in, ${rate(rates.output)} out</div></td><td class="num"><strong>${usd(cost)}</strong></td><td class="num">${last}</td></tr>`;
   };
   const own = ranked.filter((r) => r.model.provider === brand.provider);
   const vendors = [...new Set(ranked.filter((r) => r.model.provider !== brand.provider).map((r) => r.model.provider))];
   const others = vendors.flatMap((v) => tiedModels(ranked.filter((r) => r.model.provider === v), 'cheapest'));
+  const older = rank(olderModels.filter((m) => m.provider === brand.provider)).map((r) => {
+    const newer = ranked.find((x) => x.model.id === r.model.successor_id)!;
+    return row(r, '', `${usd(newer.cost)}<div class="field-note">${esc(newer.model.name)}</div><div class="field-note">${priceGap(r.cost, newer.cost) || 'same price'}</div>`);
+  });
   const low = tiedModels(own, 'cheapest');
   return {
     usage: [`${describeUsage(s)}${batch ? ', at batch prices where the vendor has them' : ''}.`, longPromptNote(s)].filter(Boolean).join(' '),
     own: own.map((r) => row(r, '')).join(''),
     others: others.map((r) => row(r, `${r.model.provider}. `)).join(''),
+    older: older.join(''),
     status: `Cheapest ${brand.name} model: ${listNames(low.map((r) => r.model.name))} at ${usd(low[0].cost)} per month.`,
   };
 }

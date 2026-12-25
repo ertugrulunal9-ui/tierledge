@@ -346,7 +346,7 @@ fn estimate_in_host_workspace(ds: &Dataset, svc: &Service, inp: &StackInput) -> 
 
 /// Switches models to vendor-announced prices that are in effect on `today` (YYYY-MM-DD, UTC).
 pub fn apply_scheduled_prices(ds: &mut Dataset, today: &str) {
-    for m in &mut ds.models {
+    for m in ds.models.iter_mut().chain(&mut ds.older_models) {
         if let Some(p) = m.scheduled_price.take_if(|p| p.effective_date.as_str() <= today) {
             m.input_per_1m_usd = p.input_per_1m_usd;
             m.output_per_1m_usd = p.output_per_1m_usd;

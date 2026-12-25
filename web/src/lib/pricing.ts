@@ -315,19 +315,17 @@ export function lastDayBefore(effectiveDate: string): string {
 
 /** Switches models to vendor-announced prices that are in effect on `today` (YYYY-MM-DD, UTC). */
 export function applyScheduledPrices(ds: Dataset, today: string): Dataset {
-  return {
-    ...ds,
-    models: ds.models.map((m) => {
-      let now = m;
-      for (const key of ['scheduled_price', 'scheduled_cache_write'] as const) {
-        const next = m[key];
-        if (!next || next.effective_date > today) continue;
-        const { effective_date: _, ...prices } = next;
-        now = { ...now, ...prices, [key]: null };
-      }
-      return now;
-    }),
+  const onDate = (m: LlmModel): LlmModel => {
+    let now = m;
+    for (const key of ['scheduled_price', 'scheduled_cache_write'] as const) {
+      const next = m[key];
+      if (!next || next.effective_date > today) continue;
+      const { effective_date: _, ...prices } = next;
+      now = { ...now, ...prices, [key]: null };
+    }
+    return now;
   };
+  return { ...ds, models: ds.models.map(onDate), older_models: ds.older_models.map(onDate) };
 }
 
 type LlmVolume = Pick<StackInput, 'ai_requests_per_day' | 'avg_input_tokens' | 'avg_output_tokens' | 'cache_hit_pct'>;

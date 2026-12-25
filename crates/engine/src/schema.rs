@@ -196,9 +196,21 @@ pub struct LlmModel {
     /// Percent off every token rate through the vendor's batch API. `None` when it publishes no batch price.
     #[serde(default)]
     pub batch_discount_pct: Option<f64>,
+    /// The batch API bills no cache writes, whatever the standard API charges for them.
+    #[serde(default)]
+    pub batch_cache_writes_free: bool,
+    /// The hours these rates apply to, for vendors that charge half at all other times.
+    #[serde(default)]
+    pub peak_hours: Option<String>,
     /// Vendor-announced price change that takes over on its effective date.
     #[serde(default)]
     pub scheduled_price: Option<ScheduledPrice>,
+    /// Older models only: the current model of the same vendor to weigh it against.
+    #[serde(default)]
+    pub successor_id: Option<String>,
+    /// Whether the vendor itself recommends that model in place of this one.
+    #[serde(default)]
+    pub successor_recommended: bool,
     pub official_url: String,
     pub last_verified: String,
     pub cheaper_alternative_id: Option<String>,
@@ -387,6 +399,8 @@ pub struct Dataset {
     pub services: Vec<Service>,
     pub storage: Vec<StorageService>,
     pub models: Vec<LlmModel>,
+    /// Models that a newer one replaced and that the vendor still serves. Rankings and the simulator leave them out.
+    pub older_models: Vec<LlmModel>,
     pub credits: Vec<CreditProgram>,
     pub presets: Vec<Preset>,
     pub changelog: Vec<ChangelogEntry>,

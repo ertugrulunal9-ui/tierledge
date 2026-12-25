@@ -1,7 +1,7 @@
 import bundle from '../data/bundle.json';
 import { COMPARISONS } from '../lib/comparisons';
 import { ALTERNATIVE_PAGE_IDS } from '../lib/alternatives';
-import { BUILD_DATE, checkedSpan, modelSlug, monthYear, rate, verifiedRange } from '../lib/display';
+import { BUILD_DATE, checkedSpan, modelSlug, monthYear, pricedExtras, rate, verifiedRange } from '../lib/display';
 import { LLM_BRANDS } from '../lib/llmBrands';
 import { llmPairs } from '../lib/llmCompare';
 import { storagePairs } from '../lib/storageCompare';
@@ -11,14 +11,14 @@ import type { Dataset } from '../lib/types';
 
 export async function GET(): Promise<Response> {
   const { oldest, newest } = verifiedRange(bundle as Dataset);
-  const { models } = applyScheduledPrices(bundle as Dataset, BUILD_DATE);
-  const totalRecords = bundle.services.length + bundle.models.length + bundle.credits.length;
+  const { models, older_models } = applyScheduledPrices(bundle as Dataset, BUILD_DATE);
+  const totalRecords = bundle.services.length + bundle.models.length + bundle.older_models.length + bundle.credits.length;
   const lines = [
     `# ${SITE_NAME}`,
     '',
     `> Open-math SaaS, cloud, LLM API, and startup credit pricing cliff simulator. Every record checked ${checkedSpan([oldest, newest])}. Zero paywalls, zero cookies, zero pay-to-rank affiliate weighting.`,
     '',
-    `TierLedge tracks ${bundle.services.length} cloud/infra services, ${bundle.models.length} LLM API models, and ${bundle.credits.length} startup credit programs (${totalRecords} records total) in a Rust-validated JSON dataset.`,
+    `TierLedge tracks ${bundle.services.length} cloud/infra services, ${bundle.models.length} current and ${bundle.older_models.length} older LLM API models, and ${bundle.credits.length} startup credit programs (${totalRecords} records total) in a Rust-validated JSON dataset.`,
     '',
     `## Key Pricing Cliffs (${monthYear(newest)})`,
     '- **Vercel**: Hobby ($0) prohibits commercial projects; commercial apps require Pro at $20/deploying seat/mo. Pro includes 1M CDN requests and 1 TB a month; past either, a bigger Flat Rate CDN tier adds $20/mo (10M requests, 50 TB), or on-demand costs $2 per million requests and $0.15/GB after a $20 usage credit that also pays for functions.',
@@ -41,7 +41,7 @@ export async function GET(): Promise<Response> {
     '## Primary Pages & Machine-Readable Endpoints',
     `- [Live Cost & Cliff Simulator](${SITE_URL}/): Interactive browser calculator mirroring Rust core engine.`,
     `- [LLM API Price Calculator](${SITE_URL}/llm/): Monthly cost of ${models.length} models at any token volume.`,
-    ...LLM_BRANDS.map((b) => `- [${b.name} API Pricing Calculator](${SITE_URL}${b.path}): Monthly cost of ${models.filter((m) => m.provider === b.provider).length} ${b.name} models, with caching, batch and long-context rates.`),
+    ...LLM_BRANDS.map((b) => `- [${b.name} API Pricing Calculator](${SITE_URL}${b.path}): Monthly cost of ${models.filter((m) => m.provider === b.provider).length} ${b.name} models, with ${pricedExtras(models.filter((m) => m.provider === b.provider))}.`),
     `- [Bandwidth Pricing](${SITE_URL}/bandwidth/): Monthly cost of 100 GB, 500 GB, 1 TB and 5 TB of traffic on each host.`,
     `- [Object Storage Pricing](${SITE_URL}/storage-pricing/): Monthly cost of stored files, traffic and requests on ${bundle.storage.map((s) => s.name).join(', ')}.`,
     `- [SSO Pricing](${SITE_URL}/sso-pricing/): Monthly cost of SAML sign-in for business customers on ${bundle.services.filter((s) => s.sso).length} auth services.`,
@@ -58,6 +58,9 @@ export async function GET(): Promise<Response> {
     '',
     '## LLM API Prices (USD per 1M tokens)',
     ...models.map((m) => `- [${m.name}](${SITE_URL}/llm/${modelSlug(m)}/): ${rate(m.input_per_1m_usd)} in, ${rate(m.cached_input_per_1m_usd)} cached, ${rate(m.output_per_1m_usd)} out${m.scheduled_price ? `; from ${m.scheduled_price.effective_date}: ${rate(m.scheduled_price.input_per_1m_usd)} in, ${rate(m.scheduled_price.output_per_1m_usd)} out` : ''}`),
+    '',
+    '## Older LLM Models Still Served (USD per 1M tokens)',
+    ...older_models.map((m) => `- [${m.name}](${SITE_URL}/llm/${modelSlug(m)}/): ${rate(m.input_per_1m_usd)} in, ${rate(m.cached_input_per_1m_usd)} cached, ${rate(m.output_per_1m_usd)} out${m.scheduled_price ? `; from ${m.scheduled_price.effective_date}: ${rate(m.scheduled_price.input_per_1m_usd)} in, ${rate(m.scheduled_price.output_per_1m_usd)} out` : ''}. Newer: ${models.find((x) => x.id === m.successor_id)!.name}`),
     '',
     '## LLM Comparisons',
     ...llmPairs(models).map((p) => `- [${p.title}](${SITE_URL}${p.path})`),

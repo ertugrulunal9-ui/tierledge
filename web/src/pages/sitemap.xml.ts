@@ -25,7 +25,7 @@ export async function GET(): Promise<Response> {
   const urls = [
     ...['/', '/llm/', '/free-tiers/', '/bandwidth/', '/storage-pricing/', '/sso-pricing/', '/services/', '/compare/', '/credits/', '/methodology/'].map((path) => ({ path, lastmod: newest })),
     ...LLM_BRANDS.map((b) => ({ path: b.path, lastmod: latestOf(...ds.models.filter((m) => m.provider === b.provider).map((m) => m.last_verified)) })),
-    ...ds.models.map((m) => ({ path: `/llm/${modelSlug(m)}/`, lastmod: m.last_verified })),
+    ...[...ds.models, ...ds.older_models].map((m) => ({ path: `/llm/${modelSlug(m)}/`, lastmod: m.last_verified })),
     ...llmPairs(ds.models).map((p) => ({ path: p.path, lastmod: latestOf(p.left.last_verified, p.right.last_verified) })),
     ...storagePairs(ds).map((p) => ({ path: p.path, lastmod: p.last_verified })),
     ...ds.services.map((s) => ({ path: `/services/${s.id}/`, lastmod: s.last_verified })),

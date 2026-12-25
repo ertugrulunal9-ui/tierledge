@@ -11,7 +11,7 @@ const bundle = rawBundle as Dataset;
 const rows = [
   ...bundle.services.map((s) => ({ kind: 'service', id: s.id, name: s.name, verified: s.last_verified, url: s.official_url, detailUrl: `/services/${s.id}/` })),
   ...bundle.storage.map((s) => ({ kind: 'storage', id: s.id, name: s.name, verified: s.last_verified, url: s.official_url, detailUrl: '/storage-pricing/' })),
-  ...bundle.models.map((m) => ({ kind: 'model', id: m.id, name: m.name, verified: m.last_verified, url: m.official_url, detailUrl: `/llm/${modelSlug(m)}/` })),
+  ...[...bundle.models, ...bundle.older_models].map((m) => ({ kind: 'model', id: m.id, name: m.name, verified: m.last_verified, url: m.official_url, detailUrl: `/llm/${modelSlug(m)}/` })),
   ...bundle.credits.map((c) => ({ kind: 'credit', id: c.id, name: `${c.name} (${c.status})`, verified: c.last_verified, url: c.official_url, detailUrl: `/credits/${c.id}/` })),
 ];
 const cachedShare = Math.max(...bundle.storage.flatMap((s) => s.plans.map((p) => p.cached_pct)));
