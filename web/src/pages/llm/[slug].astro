@@ -3,7 +3,7 @@ import ModelCalculator from '../../components/ModelCalculator.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import rawBundle from '../../data/bundle.json';
 import { BUILD_DATE, datedTitle, isPeakPriced, modelSlug, peakRateNote, rate, scheduledWriteNote, usd } from '../../lib/display';
-import { batchPrices, cacheWriteCeiling, describeUsage, priceGap, priceRank, rankModels, tiedModels, WORKLOADS } from '../../lib/llm';
+import { batchPrices, cacheWriteCeiling, describeUsage, inWords, priceGap, priceRank, rankModels, tiedModels, WORKLOADS } from '../../lib/llm';
 import { brandOf } from '../../lib/llmBrands';
 import { llmPairs } from '../../lib/llmCompare';
 import { applyScheduledPrices, lastDayBefore } from '../../lib/pricing';
@@ -64,20 +64,26 @@ const nextSentence = next
   ? ` From ${next.effective_date} it costs ${rate(next.input_per_1m_usd)} in, ${rate(next.output_per_1m_usd)} out and ${rate(next.cached_input_per_1m_usd)} for cached input.`
   : '';
 const allRates = (x: LlmModel) => `${rate(x.input_per_1m_usd)} in, ${rate(x.output_per_1m_usd)} out and ${rate(x.cached_input_per_1m_usd)} for cached input`;
-/** What moving to the newer model does to the bill, on price alone. */
-const gaps = rows.map((r) => ({ label: r.w.label, gap: r.onNewer === undefined ? '' : priceGap(r.cost, r.onNewer) }));
-const moves = gaps.every((g) => !g.gap) ? 'same' : gaps.every((g) => !g.gap || g.gap.endsWith('less')) ? 'less' : gaps.every((g) => !g.gap || g.gap.endsWith('more')) ? 'more' : 'depends';
+/** What moving to the newer model does to the bill on one date, on price alone. */
+function moveTo(theirs: LlmModel, mine: LlmModel, bills: { label: string; own: number; other: number }[]): string {
+  const gaps = bills.map((b) => priceGap(b.own, b.other));
+  const [less, more] = ['less', 'more'].map((way) => gaps.filter((g) => g.endsWith(way)).length);
+  const where = (n: number) => (n === bills.length ? `all ${inWords(n)} of our example workloads` : `${inWords(n)} of our ${inWords(bills.length)} example workloads and the same in the rest`);
+  const verdict = less && more ? `${theirs.name} is cheaper than ${mine.name} in some of our example workloads and dearer in others.`
+    : less ? `${theirs.name} costs less than ${mine.name} in ${where(less)}.`
+    : more ? `${theirs.name} costs more than ${mine.name} in ${where(more)}.`
+    : `${theirs.name} costs the same as ${mine.name} in all ${inWords(bills.length)} of our example workloads.`;
+  const each = bills.map((b, i) => `${b.label}: ${gaps[i] ? `${usd(b.other)} instead of ${usd(b.own)} a month` : `${usd(b.own)} a month on both`}`).join('. ');
+  return `${verdict} Per 1M tokens it is ${allRates(theirs)}, against ${allRates(mine)}.${less || more ? ` ${each}.` : ''}`;
+}
 /** An announced price change of either model changes the comparison. */
 const newerChange = !!newer && rows.some((r) => r.later && (r.later.cost !== r.cost || r.onNewerLater !== r.onNewer));
-const equal = gaps.filter((g) => !g.gap).length;
-const where = equal === 0 ? 'all four of our example workloads' : `${gaps.length - equal} of our four example workloads and the same in the rest`;
+const onDate = (x: LlmModel) => ({ ...x, ...(x.scheduled_price?.effective_date === rankDate ? x.scheduled_price : {}) });
+const newerNow = newer && moveTo(newer, m, rows.map((r) => ({ label: r.w.label, own: r.cost, other: r.onNewer! })));
 const newerAnswer = !newer ? '' : [
-  { same: `${newer.name} costs the same as ${m.name} in our four example workloads.`, less: `${newer.name} costs less than ${m.name} in ${where}.`, more: `${newer.name} costs more than ${m.name} in ${where}.`, depends: 'It depends on the workload.' }[moves],
-  `Per 1M tokens it is ${allRates(newer)}, against ${allRates(m)}.`,
-  moves !== 'same' && `${rows.map((r) => `${r.w.label}: ${usd(r.onNewer!)} instead of ${usd(r.cost)} a month`).join('. ')}.`,
-  newerChange && `From ${rankDate} that becomes ${rows.map((r) => `${usd(r.onNewerLater!)} instead of ${usd(r.later!.cost)} (${r.w.label})`).join(', ')}.`,
+  newerChange ? `Through ${lastDayBefore(rankDate)}: ${newerNow} From ${rankDate}: ${moveTo(onDate(newer), onDate(m), rows.map((r) => ({ label: r.w.label, own: r.later!.cost, other: r.onNewerLater! })))}` : newerNow,
   'The same text can be a different number of tokens on another model, so measure your own prompts before you decide.',
-].filter(Boolean).join(' ');
+].join(' ');
 const olderSentence = !newer ? '' : m.successor_recommended
   ? `${m.provider} still serves this older model but recommends ${newer.name}, which costs ${allRates(newer)}.`
   : `${m.provider} still serves this older model. The newer ${newer.name} costs ${allRates(newer)}.`;
@@ -87,7 +93,7 @@ const faqs = [
   ...(newer ? [{ q: `Is ${newer.name} cheaper than ${m.name}?`, a: newerAnswer }] : []),
   {
     q: `What does ${m.name} cost for a chatbot?`,
-    a: `${usd(chat.cost)}/mo${until} at ${describeUsage(chat.w)}. That ranks ${chat.rank} of ${pool.length} ${newer ? 'when we put it among the current models we track, ' : 'tracked models '}from cheapest to most expensive.${!next && chat.later && chat.later.rank !== chat.rank ? ` From ${rankDate}, when another model changes price, it ranks ${chat.later.rank} of ${pool.length}.` : ''}${next && chat.later ? ` From ${next.effective_date} the same volume costs ${usd(chat.later.cost)}/mo and ranks ${chat.later.rank} of ${pool.length}.` : ''}`,
+    a: `${usd(chat.cost)}/mo${until} at ${describeUsage(chat.w)}. That ranks ${chat.rank} of ${pool.length} ${newer ? 'when we put it among the current models we track, ' : 'current models we track, '}from cheapest to most expensive.${!next && chat.later && chat.later.rank !== chat.rank ? ` From ${rankDate}, when another model changes price, it ranks ${chat.later.rank} of ${pool.length}.` : ''}${next && chat.later ? ` From ${next.effective_date} the same volume costs ${usd(chat.later.cost)}/mo and ranks ${chat.later.rank} of ${pool.length}.` : ''}`,
   },
   {
     q: `Does ${m.name} have a batch discount?`,
@@ -113,7 +119,7 @@ const jsonLd = [
 ];
 ---
 <BaseLayout title={title} description={desc} active="llm" canonicalPath={path} ogType="article" jsonLd={jsonLd}>
-  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/llm/">LLM prices</a> / {brand && <><a href={brand.path}>{brand.name}</a> / </>}{m.name}</nav>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/llm/" data-carry>LLM prices</a> / {brand && <><a href={brand.path} data-carry>{brand.name}</a> / </>}{m.name}</nav>
   <h1>{m.name} API pricing calculator</h1>
   <p class="subtitle">{m.provider}{newer && ', older model'}. Last checked on {m.last_verified}.</p>
 
@@ -198,7 +204,7 @@ const jsonLd = [
             <th>Workload</th>
             <th class="num">{lastDay ? `Through ${lastDay}` : 'Monthly'}</th>
             {next && <th class="num">From {next.effective_date}</th>}
-            {newer ? <><th class="num">On {newer.name}</th><th class="num">Difference</th></> : <><th class="num">Price rank</th><th>Cheapest tracked model</th></>}
+            {newer ? <><th class="num">On {newer.name}</th><th class="num">Difference</th></> : <><th class="num">Price rank</th><th>Cheapest current model</th></>}
           </tr>
         </thead>
         <tbody>
@@ -209,7 +215,7 @@ const jsonLd = [
               {next && <td class="num" data-label={`From ${next.effective_date}`}>{r.later && usd(r.later.cost)}</td>}
               {newer && <><td class="num" data-label={`On ${newer.name}`}>{usd(r.onNewer!)}</td><td class="num" data-label="Difference">{priceGap(r.cost, r.onNewer!) || 'Same price'}{newerChange && <div class="field-note">{priceGap(r.later!.cost, r.onNewerLater!) || 'same price'} from {rankDate}</div>}</td></>}
               {!newer && <><td class="num" data-label="Price rank">{r.rank} of {pool.length}{r.later && r.later.rank !== r.rank && <div class="field-note">{r.later.rank} from {rankDate}</div>}</td>
-              <td data-label="Cheapest tracked model">{r.cheapest.map((c) => <div>{c.model.id === m.id ? 'This one' : <a href={`/llm/${modelSlug(c.model)}/`}>{c.model.name}</a>} <span class="mono">{usd(c.cost)}</span></div>)}</td></>}
+              <td data-label="Cheapest current model">{r.cheapest.map((c) => <div>{c.model.id === m.id ? 'This one' : <a href={`/llm/${modelSlug(c.model)}/`}>{c.model.name}</a>} <span class="mono">{usd(c.cost)}</span></div>)}</td></>}
             </tr>
           ))}
         </tbody>

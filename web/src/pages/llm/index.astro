@@ -101,7 +101,7 @@ const jsonLd = [
         then {rate(m.scheduled_price.input_per_1m_usd)} in / {rate(m.scheduled_price.output_per_1m_usd)} out from {m.scheduled_price.effective_date}. The table uses the price in effect today.
       </p>
     ))}
-    <p class="field-note" style="margin:10px 0 0;">For a spreadsheet: <a href="/data/llm-prices.csv" download>token prices of all {ds.models.length} models (CSV)</a>.</p>
+    <p class="field-note" style="margin:10px 0 0;">For a spreadsheet: <a href="/data/llm-prices.csv" download>token prices of {ds.models.length} current and {ds.older_models.length} older models (CSV)</a>.</p>
     <div class="action-row" style="margin:10px 0 0;">
       <button type="button" class="btn" id="llm-copy">Copy link to this estimate</button>
     </div>

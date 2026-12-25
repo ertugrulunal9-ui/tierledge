@@ -17,7 +17,7 @@ const bill = modelBill(models, m.id, LLM_START);
     <div class="formula-line" id="calc-formula">{bill.formula}</div>
     <ul class="field-note" id="calc-notes">{bill.notes.map((n) => <li>{n}</li>)}</ul>
   </div>
-  <h3>The same usage on {m.successor_id ? 'current models' : 'every tracked model'}</h3>
+  <h3>The same usage on every current model</h3>
   <table class="ledger versus">
     <thead><tr><th>Model</th><th class="num">Monthly</th><th class="num">Difference</th></tr></thead>
     <tbody id="calc-body">

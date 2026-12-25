@@ -22,6 +22,9 @@ export const WORKLOADS: LlmWorkload[] = [
   { id: 'classify', label: 'Bulk classification', requestsPerDay: 20000, inputTokens: 400, outputTokens: 20, cachePct: 0 },
 ];
 
+/** "three" for 3. Sentences about the example workloads count up to four. */
+export const inWords = (n: number): string => ['none', 'one', 'two', 'three', 'four'][n] ?? String(n);
+
 /** What the calculators hold: the usage, and 1 for batch prices or 0 for standard ones. */
 export type LlmState = LlmUsage & { batch: number };
 export const LLM_START: LlmState = { requestsPerDay: WORKLOADS[0].requestsPerDay, inputTokens: WORKLOADS[0].inputTokens, outputTokens: WORKLOADS[0].outputTokens, cachePct: WORKLOADS[0].cachePct, batch: 0 };
@@ -113,7 +116,7 @@ export function cacheWriteCeiling(model: LlmModel, u: LlmUsage): number {
 }
 
 /** Models take prompts up to a limit that is not in the dataset. */
-export const longPromptNote = (u: LlmUsage): string => (u.inputTokens > 128_000 ? 'Check that the model accepts prompts this long. We do not track that limit.' : '');
+export const longPromptNote = (u: LlmUsage): string => (u.inputTokens > 128_000 ? 'Check that the model accepts prompts this long.' : '');
 
 export interface ModelBill {
   price: string;

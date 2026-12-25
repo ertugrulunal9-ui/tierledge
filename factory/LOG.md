@@ -56,6 +56,8 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
 - Satıcıların hâlâ sunduğu 23 eski model (Claude Haiku 4.5, Opus 4.6-5.5, GPT-5.2-6.1, Gemini 3.6 Flash ve diğerleri) için birer sayfa: faturası ve
   aynı kullanımın yeni modelde ne tutacağı. Örnek: destek botu Haiku 4.5'te ayda 69,75, Haiku 5.5'te 6,98 dolar. Üretici sayfalarında da eski-yeni tablosu var.
   Kayıtlar `data/older_models.json` içinde; sıralamalara ve simülatöre girmiyorlar.
+  Bağımsız denetimde fiyatlar doğru çıktı, üretici sayfalarındaki bazı cümleler eski modelleri unutuyordu (en ucuz Gemini aslında eski 3.1 Flash-Lite). Düzeltildi.
+  **Ders:** Bir sayfaya yeni bir kayıt grubu eklenince "hepsi", "en ucuz" ve "burada listelenen" diyen her cümle yeniden okunur.
 - Üretici sayfalarının denetiminde fiyatlar doğru çıktı. Düzeltilenler: model sayfasındaki üretici kartı girilen sayıları taşımıyordu, `llms.txt` DeepSeek ve Gemini'de
   olmayan fiyatlardan söz ediyordu, DeepSeek cevaplarında yoğun saat fiyatı olduğu yazmıyordu, OpenAI fiyat aralığı uzun metin fiyatını dışarıda bırakıyordu.
   Gemini'de toplu işlerde önbelleğe yazma ücreti olmadığı artık hesaba katılıyor; düşünme token'larının çıktı sayıldığı hesaplayıcıda yazıyor.

@@ -15,7 +15,7 @@ export interface LlmBrand {
 /** Vendors with a page of their own: those with several tracked models. */
 export const LLM_BRANDS: LlmBrand[] = [
   { provider: 'OpenAI', slug: 'openai', name: 'OpenAI', extra: 'OpenAI adds 10% when requests have to be processed in one region, on models released since March 5, 2026.' },
-  { provider: 'Anthropic', slug: 'claude', name: 'Claude', extra: 'Anthropic adds 10% if you ask for processing in the US only.' },
+  { provider: 'Anthropic', slug: 'claude', name: 'Claude', extra: 'Anthropic adds 10% if you ask for processing in the US only, on Claude 4.6 and later models.' },
   { provider: 'Google', slug: 'gemini', name: 'Gemini', extra: 'Google bills storage by the hour for caches you create yourself. Its automatic caching has no storage fee.' },
   { provider: 'DeepSeek', slug: 'deepseek', name: 'DeepSeek', extra: '' },
 ].map((b) => ({ ...b, path: `/llm/${b.slug}/` }));
@@ -96,6 +96,6 @@ export function brandBill(models: LlmModel[], olderModels: LlmModel[], brand: Ll
     own: own.map((r) => row(r, '')).join(''),
     others: others.map((r) => row(r, `${r.model.provider}. `)).join(''),
     older: older.join(''),
-    status: `Cheapest ${brand.name} model: ${listNames(low.map((r) => r.model.name))} at ${usd(low[0].cost)} per month.`,
+    status: `Cheapest current ${brand.name} model: ${listNames(low.map((r) => r.model.name))} at ${usd(low[0].cost)} per month.`,
   };
 }

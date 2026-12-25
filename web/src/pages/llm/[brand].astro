@@ -3,7 +3,7 @@ import LlmControls from '../../components/LlmControls.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import rawBundle from '../../data/bundle.json';
 import { BUILD_DATE, checkedSpan, datedTitle, latestOf, listNames, modelSlug, peakRateNote, rate, scheduledWriteNote, shortName, usd } from '../../lib/display';
-import { cacheWriteCeiling, describeUsage, LLM_START, rankModels, tiedModels, WORKLOADS, type RankedModel } from '../../lib/llm';
+import { cacheWriteCeiling, describeUsage, inWords, LLM_START, rankModels, tiedModels, WORKLOADS, type RankedModel } from '../../lib/llm';
 import { brandBill, LLM_BRANDS, rateRows, type LlmBrand } from '../../lib/llmBrands';
 import { llmPairs } from '../../lib/llmCompare';
 import { applyScheduledPrices, lastDayBefore } from '../../lib/pricing';
@@ -22,8 +22,9 @@ const models = ds.models.filter((m) => m.provider === brand.provider);
 const start = WORKLOADS[0];
 const bill = brandBill(ds.models, ds.older_models, brand, LLM_START);
 const older = ds.older_models.filter((m) => m.provider === brand.provider);
+const all = [...models, ...older];
 
-const changing = models.filter((m) => m.scheduled_price);
+const changing = all.filter((m) => m.scheduled_price);
 const changeDates = [...new Set(changing.map((m) => m.scheduled_price!.effective_date))];
 if (changeDates.length > 1) throw new Error(`${brand.name} changes prices on several dates: say each of them`);
 const changeDate = changeDates[0];
@@ -49,40 +50,47 @@ const longSentence = thresholds.map((t) => {
   const at = stepped.filter((m) => m.long_context_threshold_tokens === t);
   const top = at.reduce((a, b) => (b.long_context_input_per_1m_usd! > a.long_context_input_per_1m_usd! ? b : a));
   const rates = `${rate(top.long_context_input_per_1m_usd!)} in and ${rate(top.long_context_output_per_1m_usd!)} out`;
-  return `Above ${t.toLocaleString('en-US')} input tokens ${at.length === models.length ? `every model costs more, up to ${rates}` : `${listNames(at.map((m) => shortName(m.name)))} costs ${at.length === 1 ? '' : 'up to '}${rates}`}. `;
+  return `Above ${t.toLocaleString('en-US')} input tokens ${at.length === models.length ? `every one of them costs more, up to ${rates}` : `${listNames(at.map((m) => shortName(m.name)))} costs ${at.length === 1 ? '' : 'up to '}${rates}`}. `;
 }).join('');
 const priceRange = dated((ms) => {
   const { low, high } = ends(ms, start);
-  return `${brand.name} API prices run from ${inOut(low[0].model)} per 1M tokens (${names(low)}) to ${inOut(high[0].model)} (${names(high)})${atPeak}. ${longSentence}Our support chatbot example (${describeUsage(start)}) costs ${usd(low[0].cost)} to ${usd(high[0].cost)} a month.`;
+  return `Current ${brand.name} models cost from ${inOut(low[0].model)} per 1M tokens (${names(low)}) to ${inOut(high[0].model)} (${names(high)})${atPeak}. ${longSentence}Our support chatbot example (${describeUsage(start)}) costs ${usd(low[0].cost)} to ${usd(high[0].cost)} a month.`;
 });
 
+/** Older models that undercut every current one somewhere, so that "cheapest" is never wrong for this page. */
+const undercut = (ms: LlmModel[]) => {
+  const then = ms === models || !changeDate ? older : applyScheduledPrices({ ...ds, models: older }, changeDate).models;
+  return then.map((m) => ({ m, wins: WORKLOADS.filter((w) => rankModels([m], w)[0].cost < ends(ms, w).low[0].cost - 1e-9).length }))
+    .filter((x) => x.wins > 0)
+    .map(({ m, wins }) => ` The older ${shortName(m.name)} costs less in ${wins === WORKLOADS.length ? `all ${inWords(wins)}` : `${inWords(wins)} of the ${inWords(WORKLOADS.length)}`}: ${inOut(m)}.`).join('');
+};
 const cheapestAnswer = dated((ms) => {
   const winners = WORKLOADS.map((w) => ({ w, low: ends(ms, w).low }));
   const one = winners.every(({ low }) => names(low) === names(winners[0].low));
-  if (one) return `${names(winners[0].low)}, at ${inOut(winners[0].low[0].model)} per 1M tokens${atPeak}. ${winners[0].low.length === 1 ? 'It has' : 'They have'} the lowest price in all four of our example workloads. This ranks price only, not answer quality.`;
-  return `${winners.map(({ w, low }) => `${w.label}: ${names(low)} at ${usd(low[0].cost)}/mo${atPeak}`).join('. ')}. This ranks price only, not answer quality.`;
+  if (one) return `Among current models, ${names(winners[0].low)}, at ${inOut(winners[0].low[0].model)} per 1M tokens${atPeak}. ${winners[0].low.length === 1 ? 'It has' : 'They have'} the lowest price in all four of our example workloads.${undercut(ms)} This ranks price only, not answer quality.`;
+  return `Among current models: ${winners.map(({ w, low }) => `${w.label}: ${names(low)} at ${usd(low[0].cost)}/mo${atPeak}`).join('. ')}.${undercut(ms)} This ranks price only, not answer quality.`;
 });
-const monthlyAnswer = dated((ms) => `It depends on the model and your traffic. ${peak && 'At peak rates: '}${WORKLOADS.map((w) => {
+const monthlyAnswer = dated((ms) => `It depends on the model and your traffic. ${peak ? 'Current models at peak rates: ' : 'Current models: '}${WORKLOADS.map((w) => {
   const { low, high } = ends(ms, w);
   return `${w.label} (${describeUsage(w)}): ${usd(low[0].cost)} to ${usd(high[0].cost)}`;
 }).join('. ')}.`);
 
-const batched = models.filter((m) => m.batch_discount_pct !== null);
+const batched = all.filter((m) => m.batch_discount_pct !== null);
 const discounts = [...new Set(batched.map((m) => m.batch_discount_pct))];
 if (discounts.length > 1) throw new Error(`${brand.name} batch discounts differ by model: rewrite the batch answer`);
 const batchAnswer = batched.length === 0
   ? `No. ${brand.provider} publishes no batch price.${peak && ` ${peak}`}`
-  : `Yes. Requests sent through the ${brand.provider} batch API cost ${discounts[0]}% less${batched.length === models.length ? ' on every model listed here' : ` on ${listNames(batched.map((m) => shortName(m.name)))}`}. Results can take up to 24 hours.`;
+  : `Yes. Requests sent through the ${brand.provider} batch API cost ${discounts[0]}% less${batched.length === all.length ? ' on every model listed here' : ` on ${listNames(batched.map((m) => shortName(m.name)))}`}. Results can take up to 24 hours.`;
 
 const agent = WORKLOADS.find((w) => w.id === 'agent')!;
 const steady = rankModels(models.filter((m) => !m.scheduled_price), start);
 const example = steady[Math.floor(steady.length / 2)].model;
 const monthly = (cachePct: number) => rankModels([example], { ...agent, cachePct })[0].cost;
-const shares = models.map((m) => Math.round((m.cached_input_per_1m_usd / m.input_per_1m_usd) * 1000) / 10).sort((a, b) => a - b);
+const shares = all.map((m) => Math.round((m.cached_input_per_1m_usd / m.input_per_1m_usd) * 1000) / 10).sort((a, b) => a - b);
 const share = shares[0] === shares[shares.length - 1] ? `${shares[0]}%` : `${shares[0]}% to ${shares[shares.length - 1]}%`;
-const writers = models.filter((m) => m.cache_write_per_1m_usd !== null);
+const writers = all.filter((m) => m.cache_write_per_1m_usd !== null);
 const writes = cacheWriteCeiling(example, agent);
-const announced = models.filter((m) => m.scheduled_cache_write);
+const announced = all.filter((m) => m.scheduled_cache_write);
 const writeDate = announced[0]?.scheduled_cache_write!.effective_date;
 if (announced.some((m) => m.scheduled_cache_write!.effective_date !== writeDate)) throw new Error(`${brand.name} starts billing cache writes on several dates: say each of them`);
 const announcedWrites = announced.includes(example) ? cacheWriteCeiling({ ...example, ...example.scheduled_cache_write! }, agent) : 0;
@@ -93,11 +101,11 @@ const writeSentence = [
 const cachingAnswer = `Cached input costs ${share} of the normal input rate${shares[0] === shares[shares.length - 1] ? '' : ', depending on the model'}. Our coding agent example sends ${agent.requestsPerDay} requests a day with ${agent.inputTokens.toLocaleString('en-US')} input tokens each. On ${shortName(example.name)} it costs ${usd(monthly(agent.cachePct))}/mo with ${agent.cachePct}% of the input cached, and ${usd(monthly(0))}/mo without caching${atPeak && `, both${atPeak}`}.${writeSentence}`;
 
 const longAnswer = stepped.length === 0
-  ? `We have not recorded a separate rate for long prompts on any ${brand.name} model.`
+  ? `We have not recorded a separate rate for long prompts on any ${brand.name} model listed here.`
   : `Yes. ${thresholds.map((t) => {
     const at = stepped.filter((m) => m.long_context_threshold_tokens === t);
-    return `Above ${t.toLocaleString('en-US')} input tokens, ${at.length === models.length ? 'every model listed here' : listNames(at.map((m) => shortName(m.name)))} bills the whole request at a higher rate`;
-  }).join('. ')}.${stepped.length < models.length ? ` We have not recorded one for the other ${brand.name} models.` : ' The table of rates on this page has both prices.'}`;
+    return `Above ${t.toLocaleString('en-US')} input tokens, ${at.length === models.length ? 'every current model' : listNames(at.map((m) => shortName(m.name)))} bills the whole request at a higher rate`;
+  }).join('. ')}.${stepped.length < models.length ? ` We have not recorded one for the other current ${brand.name} models.` : ''}${stepped.length > 0 ? ' The rates on this page show it for every model that has one.' : ''}`;
 
 const peakHours = models.find((m) => m.peak_hours)?.peak_hours;
 const leftOut = [
@@ -136,9 +144,12 @@ const columns = COLUMNS.filter((c) => rows.some((r) => c.value(r) !== null));
 const markups = [...new Set(writers.map((m) => Math.round((m.cache_write_per_1m_usd! / m.input_per_1m_usd) * 100) / 100))];
 const lifetimes = [...new Set(writers.map((m) => m.cache_write_ttl_minutes))];
 if (markups.length > 1 || lifetimes.length > 1) throw new Error(`${brand.name} cache writes differ by model: name them one by one`);
+const free = all.filter((m) => !writers.includes(m));
+/** Names whichever group is smaller: the models that bill cache writes, or those that do not. */
+const writersFirst = writers.length < free.length;
 const notes = [
-  writers.length > 0 && `${writers.length < models.length ? `On ${listNames(writers.map((m) => shortName(m.name)))}, input` : 'Input'} that is written to the cache costs ${markups[0]}x the normal input rate (default ${lifetimes[0]}-minute cache). The totals leave that out.`,
-  ...models.map(scheduledWriteNote),
+  writers.length > 0 && `${writersFirst ? `On ${listNames(writers.map((m) => shortName(m.name)))}, input` : 'Input'} written to the cache costs ${markups[0]}x the normal input rate (default ${lifetimes[0]}-minute cache)${!writersFirst && free.length > 0 ? `, except on ${listNames(free.map((m) => shortName(m.name)))}` : ''}. The totals leave that out.`,
+  ...all.map(scheduledWriteNote),
   peak && `${peak} Peak hours are ${peakHours}.`,
   ...changing.map((m) => `${m.name} costs ${inOut(m)} through ${lastDayBefore(changeDate)}, then ${inOut({ ...m, ...m.scheduled_price! })} from ${changeDate}. The calculator uses the price in effect today.`),
   older.length > 0 && 'The same text can be a different number of tokens on a newer model, so measure your own prompts before you switch.',
@@ -152,7 +163,7 @@ const pairs = llmPairs(ds.models).filter((p) => p.left.provider === brand.provid
 const latest = latestOf(...models.map((m) => m.last_verified));
 const inputs = models.map((m) => m.input_per_1m_usd).sort((a, b) => a - b);
 const title = datedTitle(`${brand.name} API Pricing Calculator`, latest);
-const desc = `${brand.name} API prices for ${models.length} models, from ${rate(inputs[0])} to ${rate(inputs[inputs.length - 1])} per 1M input tokens${atPeak}${stepped.length === models.length ? ', more for long prompts' : ''}. Enter your usage to see the monthly bill on each one.`;
+const desc = `${brand.name} API prices for ${models.length} current models, from ${rate(inputs[0])} to ${rate(inputs[inputs.length - 1])} per 1M input tokens${atPeak}${stepped.length === models.length ? ', more for long prompts' : ''}${older.length > 0 ? `, and ${older.length} older ones` : ''}. Enter your usage to see each monthly bill.`;
 const official = models[0].official_url;
 const jsonLd = [
   buildTechArticleSchema({ title, description: desc, path: brand.path, dateModified: latest, citationUrl: official }),
@@ -161,22 +172,22 @@ const jsonLd = [
 ];
 ---
 <BaseLayout title={title} description={desc} active="llm" canonicalPath={brand.path} ogType="article" jsonLd={jsonLd}>
-  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/llm/">LLM prices</a> / {brand.name}</nav>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/llm/" data-carry>LLM prices</a> / {brand.name}</nav>
   <h1>{brand.name} API pricing calculator</h1>
-  <p class="subtitle">What your token volume costs on the {models.length} {brand.name === brand.provider ? '' : `${brand.name} `}models we track from {brand.provider}. Prices last checked {checkedSpan(models.map((m) => m.last_verified))}.</p>
+  <p class="subtitle">What your token volume costs on {models.length} current {older.length > 0 && `and ${older.length} older `}{brand.name === brand.provider ? '' : `${brand.name} `}models from {brand.provider}. Prices last checked {checkedSpan(all.map((m) => m.last_verified))}.</p>
 
   <div class="answer-box">{priceRange} {peak}</div>
 
   <div class="panel" id="calculator" data-brand={brand.slug}>
     <h2>Your monthly {brand.name} bill</h2>
     <LlmControls />
-    <h3>{brand.name} models, cheapest first</h3>
+    <h3>Current {brand.name} models, cheapest first</h3>
     <p class="field-note panel-note" id="brand-usage">{bill.usage}</p>
     <table class="ledger versus">
       <thead><tr><th>Model</th><th class="num">Monthly</th><th class="num">Per 1,000 requests</th></tr></thead>
       <tbody id="brand-own" set:html={bill.own} />
     </table>
-    <h3>The cheapest model of every other vendor</h3>
+    <h3>The cheapest current model of every other vendor</h3>
     <table class="ledger versus">
       <thead><tr><th>Model</th><th class="num">Monthly</th><th class="num">Per 1,000 requests</th></tr></thead>
       <tbody id="brand-others" set:html={bill.others} />
@@ -184,10 +195,12 @@ const jsonLd = [
     {older.length > 0 && (
       <>
         <h3>Still on an older {brand.name} model?</h3>
-        <table class="ledger versus">
-          <thead><tr><th>Model</th><th class="num">Monthly</th><th class="num">On the newer model</th></tr></thead>
-          <tbody id="brand-older" set:html={bill.older} />
-        </table>
+        <div class="table-scroll">
+          <table class="ledger versus">
+            <thead><tr><th>Model</th><th class="num">Monthly</th><th class="num">On the newer model</th></tr></thead>
+            <tbody id="brand-older" set:html={bill.older} />
+          </table>
+        </div>
       </>
     )}
     <ul class="field-note" style="margin:10px 0 0;padding-left:18px;">{notes.map((n) => <li>{n}</li>)}</ul>
@@ -205,7 +218,7 @@ const jsonLd = [
     {rateTables.map((t) => (
       <>
         {t.title && <h3>{t.title}</h3>}
-        <div class="table-scroll">
+        <div class="table-scroll" data-carry>
           <table class="ledger stack three">
             <thead><tr><th>Model</th>{columns.map((c) => <th class="num">{c.label}</th>)}</tr></thead>
             <tbody>
@@ -227,7 +240,7 @@ const jsonLd = [
   </div>
 
   <div class="panel">
-    <h2>What four typical uses cost per month</h2>
+    <h2>What four typical uses cost per month{older.length > 0 && ' on current models'}</h2>
     <div class="table-scroll">
       <table class="ledger stack">
         <thead><tr><th>Model</th>{WORKLOADS.map((w) => <th class="num">{w.label}</th>)}</tr></thead>

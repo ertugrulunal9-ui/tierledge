@@ -6650,7 +6650,7 @@
       "official_url": "https://aistudio.google.com/docs/pricing",
       "last_verified": "2026-12-25",
       "cheaper_alternative_id": null,
-      "field_note": "Same rates as Gemini Helium."
+      "field_note": "Same input, cached input and output rates as Gemini Helium."
     },
     {
       "id": "google/gemini-3.6-flash",
@@ -6681,7 +6681,7 @@
       "official_url": "https://aistudio.google.com/docs/pricing",
       "last_verified": "2026-12-25",
       "cheaper_alternative_id": null,
-      "field_note": "All rates double on January 1, 2027, as they do on Gemini 3.8 Flash."
+      "field_note": "Same rates as Gemini 3.8 Flash, before and after January 1, 2027."
     },
     {
       "id": "google/gemini-3.1-flash-lite",

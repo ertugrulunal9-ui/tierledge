@@ -180,9 +180,10 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
             return Err(format!("older model {} needs a successor_id among the current models of its vendor", m.id));
         }
     }
-    for m in &ds.models {
+    for m in ds.models.iter().chain(&ds.older_models) {
         if let Some(alt) = &m.cheaper_alternative_id {
-            if !model_ids.contains(alt.as_str()) {
+            // The swap looks among the current models only.
+            if !ds.models.iter().any(|x| &x.id == alt) {
                 return Err(format!("model {} references missing alt {}", m.id, alt));
             }
         }
