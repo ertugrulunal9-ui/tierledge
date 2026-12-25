@@ -105,11 +105,12 @@ export function bundleNote(ds: Pick<Dataset, 'services'>, svc: Service): string 
   return `${shortName(svc.name)} is only sold as part of ${seller}, so its price here includes the ${seller} plan it needs. If ${seller} is already your database, you pay for that plan once.`;
 }
 
-/** For a database that lives in the same workspace as a host: what a team pays when it uses only one of the two. */
+/** For a service that lives in the same workspace as a host: what a team pays when it uses only one of the two. */
 export function workspaceNote(ds: Pick<Dataset, 'services'>, svc: Service): string {
   const host = ds.services.find((s) => s.id === svc.shares_workspace_with_id);
   const fee = Math.max(0, ...svc.tiers.map((t) => t.workspace_fee_usd));
   if (!host || fee === 0) return '';
+  if (svc.category === 'email') return `${shortName(svc.name)} prices include the ${usd(fee)}/mo Workers Paid plan. If your app already runs on Workers Paid, you pay for that plan once.`;
   return `${shortName(svc.name)} prices for a team or with SOC2 include the ${usd(fee)}/mo ${shortName(host.name)} workspace fee. If ${shortName(host.name)} also hosts your app, you pay that fee once, and traffic between the app and the database is free.`;
 }
 

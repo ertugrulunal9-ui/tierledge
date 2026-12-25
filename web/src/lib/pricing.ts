@@ -282,7 +282,7 @@ export function estimateService(svc: Service, stack: StackInput): LayerEstimate 
 /**
  * Prices a service inside a stack. A service sold only as part of another vendor's plans (Supabase
  * Auth) also needs one of those plans; it is added here unless the database layer already pays for it.
- * A database in the same workspace as the host (Render Postgres) shares the workspace fee the host pays.
+ * A service in the same workspace as the host (Render Postgres, Cloudflare Email Service) shares the fee the host pays.
  */
 export function estimateLayer(ds: Pick<Dataset, 'services'>, svc: Service, inp: StackInput): LayerEstimate {
   if (svc.shares_workspace_with_id !== null && svc.shares_workspace_with_id === inp.hosting_id) return estimateInHostWorkspace(ds, svc, inp);
@@ -314,14 +314,16 @@ export function estimateLayer(ds: Pick<Dataset, 'services'>, svc: Service, inp: 
 function estimateInHostWorkspace(ds: Pick<Dataset, 'services'>, svc: Service, inp: StackInput): LayerEstimate {
   // The host layer already counts the app's traffic, and queries stay on the private network.
   const est = estimateService(svc, { ...inp, egress_gb: 0 });
-  const fee = svc.tiers.find((t) => t.name === est.selected_tier)?.workspace_fee_usd ?? 0;
+  const host = ds.services.find((s) => s.id === inp.hosting_id);
+  if (!host) return est;
+  // A host on its free plan does not pay the fee yet.
+  const fee = Math.min(svc.tiers.find((t) => t.name === est.selected_tier)?.workspace_fee_usd ?? 0, estimateService(host, inp).monthly_usd);
   if (fee === 0) return est;
-  const hostName = ds.services.find((s) => s.id === inp.hosting_id)?.name ?? '';
   const total = round2(est.monthly_usd - fee);
   return {
     ...est,
     monthly_usd: total,
-    formula: `${est.formula.split(' => ')[0]} - $${fixed(fee, 2)} workspace fee paid with ${hostName} hosting => $${fixed(total, 2)}/mo`,
+    formula: `${est.formula.split(' => ')[0]} - $${fixed(fee, 2)} already paid with ${host.name} hosting => $${fixed(total, 2)}/mo`,
   };
 }
 

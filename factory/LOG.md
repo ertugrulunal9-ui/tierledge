@@ -17,6 +17,10 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
   Ders: "uyan en ucuz plan" sorusunda önce planların karıştırılıp karıştırılamadığına bak ve artış sütununu kaba kuvvet hesabıyla karşılaştır.
 - İkinci gözden geçirme kayıt fiyatlarının hepsini doğru buldu, bir yan proje fiyatını ve altı cümleyi düzelttirdi: Render'da para kazanan bir uygulama varken öbürleri ücretsiz kalabiliyor;
   Supabase Pro'da harcama sınırı açık gelir ve o durumda aşım faturalanmaz. Ders: "2027'den önce değil" gibi, yayın gününde eskiyecek ifade yazma; "henüz değil" ve kontrol tarihi yeter.
+- Cloudflare Email Service eklendi (27 servis) ve iki karşılaştırma sayfası: 1.000 e-posta 0,35 dolar, 5 dolarlık Workers Paid planının içinde. Uygulama zaten o plandaysa hesap planı bir kez sayıyor.
+  Gönderim beta ve Cloudflare'in SOC 2 kapsam listesinde adı yok; ikisi de kayıtta yazıyor.
+- Duyuru izleyicisi yalnızca son 45 günün fiyat, plan ve kapanma haberlerini bildiriyor. Eskiden "limit" gibi tek kelimelere bakıp yıllar öncesinin yazılarını döküyordu; gerçek haberler arada kayboluyordu.
+  Cloudflare'in 10 MB'ı aşan duyuru dosyası da sessizce atlanıyormuş, artık okunuyor. Ders: izleyicinin okuyamadığı kaynak hata olarak görünmeli.
 - Seçim kutuları adreste artık sıra numarası yerine ad taşıyabiliyor (`data-name`); liste değişince eski bağlantı başka bir seçeneğe kaymıyor.
 - Turso'yu Supabase satın alıyor (2 Ekim 2026, Turso'nun blogu). Kayda ve karşılaştırma sayfasına yazıldı. Ders: satıcı değişikliklerini yalnızca fiyat sayfasından izlemek yetmiyor.
 

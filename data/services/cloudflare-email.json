@@ -1,0 +1,45 @@
+{
+  "id": "cloudflare-email",
+  "name": "Cloudflare Email Service",
+  "category": "email",
+  "official_url": "https://developers.cloudflare.com/email-service/platform/pricing/",
+  "rss_url": null,
+  "last_verified": "2026-12-25",
+  "cheaper_alternative_id": "aws-ses",
+  "shares_workspace_with_id": "cloudflare",
+  "free_trial": "The free Workers plan sends only to addresses you have verified in your account, such as your own team.",
+  "field_note": "Sending is in beta and for transactional email only. It comes with Workers Paid at $5/mo. Email Service is not on the list of services that Cloudflare's SOC 2 report covers. Receiving and forwarding email is free on every plan.",
+  "tiers": [
+    {
+      "id": "paid",
+      "name": "Workers Paid",
+      "base_usd": 5,
+      "per_seat_usd": 0,
+      "included_seats": 100,
+      "commercial_allowed": true,
+      "soc2_included": false,
+      "max_mau": 10000000,
+      "max_db_gb": 0,
+      "included_egress_gb": 0,
+      "overage_egress_per_gb_usd": 0,
+      "max_emails_per_month": 0,
+      "max_emails_per_day": 0,
+      "included_emails_per_month": 3000,
+      "overage_email_per_1k_usd": 0.35,
+      "mau_overage_after": 0,
+      "mau_overage_usd": 0,
+      "db_overage_per_gb_usd": 0,
+      "caveat": "3,000 emails/mo included, then $0.35/1K. The $5/mo is the Workers Paid plan, which also runs your apps. New accounts start with a daily limit that rises over time; Cloudflare does not say how high it is.",
+      "workspace_fee_usd": 5
+    }
+  ],
+  "cliffs": [
+    {
+      "id": "cloudflare-email-paid",
+      "severity": "info",
+      "trigger": "paid_tier_jump",
+      "headline": "Emailing your users needs Workers Paid ($5/mo)",
+      "detail": "On the free Workers plan you can send only to verified addresses in your own account. Those emails are free on every plan and do not count."
+    }
+  ]
+}

@@ -47,7 +47,8 @@ const limit = limitOf(ds, svc.id);
 const rule = projectRule(ds, svc.id);
 const logs = logRules(ds, svc.id);
 
-const answerSummary = `${name} starts with ${first.name} (${planPrice(first.base_usd)}/mo)${first.testing_only ? ', which is for testing and not for production' : first.commercial_allowed ? ', which allows commercial projects' : ', which does NOT allow commercial projects'}. ${nextPaid ? `${nextPaid.optional ? 'An optional extra is the' : 'The next paid tier is'} ${nextPaid.name}${nextPaid.optional ? ':' : ' at'} ${nextPaid.price}${nextPaid.tier.per_seat_usd > 0 ? ` plus $${nextPaid.tier.per_seat_usd}/extra seat` : ''}.` : 'No fixed paid tier jump is required beyond usage or self-hosting.'} Verified against official pricing docs on ${svc.last_verified}.`;
+const metered = first.overage_email_per_1k_usd > 0 || first.mau_overage_usd > 0 || first.overage_egress_per_gb_usd > 0;
+const answerSummary = `${name} starts with ${first.name} (${planPrice(first.base_usd)}/mo)${first.testing_only ? ', which is for testing and not for production' : first.commercial_allowed ? ', which allows commercial projects' : ', which does NOT allow commercial projects'}. ${nextPaid ? `${nextPaid.optional ? 'An optional extra is the' : 'The next paid tier is'} ${nextPaid.name}${nextPaid.optional ? ':' : ' at'} ${nextPaid.price}${nextPaid.tier.per_seat_usd > 0 ? ` plus $${nextPaid.tier.per_seat_usd}/extra seat` : ''}.` : metered ? 'There is no bigger plan: beyond what is included you pay for what you use.' : 'There is no bigger plan.'} Verified against official pricing docs on ${svc.last_verified}.`;
 
 const faqs = [
   growthFaq(svc, grown),
@@ -56,7 +57,7 @@ const faqs = [
     a: first.testing_only
       ? `${name} does not forbid it, but says not to use this plan for production applications. A commercial app should start on ${nextPaid ? `${nextPaid.name} (${nextPaid.price})` : 'a paid tier'}.`
       : first.commercial_allowed
-      ? `Yes. ${first.name} (${planPrice(first.base_usd)}/mo) permits commercial usage within its stated quotas (${first.caveat}).`
+      ? `Yes. ${first.name} (${planPrice(first.base_usd)}/mo) permits commercial use. ${first.caveat}`
       : `No. ${first.name} restricts usage to non-commercial projects. Commercial apps must upgrade to ${nextPaid ? `${nextPaid.name} (${nextPaid.price})` : 'a commercial tier'}.`,
   },
   {
@@ -76,7 +77,7 @@ const faqs = [
 const CATEGORY: Record<string, string> = { hosting: 'host', database: 'database', auth: 'auth service', email: 'email service' };
 const pagePath = `/services/${svc.id}/`;
 const title = datedTitle(`${name} Pricing Calculator & Limits`, svc.last_verified);
-const desc = `Enter your usage to see the monthly ${name} bill, next to every other ${CATEGORY[svc.category]} we track. Plans, limits and what raises the price. Checked ${svc.last_verified}.`;
+const desc = `Enter your usage to see the monthly ${name} bill, next to every other ${CATEGORY[svc.category]} we track. Plans, limits and price jumps. Checked ${svc.last_verified}.`;
 const jsonLd = [
   buildTechArticleSchema({ title, description: desc, path: pagePath, dateModified: svc.last_verified, citationUrl: svc.official_url }),
   buildBreadcrumbSchema([

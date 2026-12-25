@@ -1,10 +1,12 @@
+use std::collections::BTreeSet;
 use std::env;
 use std::fs;
+use std::io::Read;
 use std::path::PathBuf;
 use std::process;
 
 use serde::Deserialize;
-use tierledge_watcher::freshness::{check_freshness, utc_today};
+use tierledge_watcher::freshness::{check_freshness, parse_date_days, utc_today};
 use tierledge_watcher::normalize::{compare, extract_price_signals, html_to_lines, Comparison, Snapshot};
 use tierledge_watcher::rss::scan_feed;
 
@@ -78,7 +80,10 @@ fn fetch_text(url: &str) -> Result<String, String> {
         .set("User-Agent", "TierLedgePolicyWatcher/0.1 (+https://tierledge.com)")
         .call()
         .map_err(|e| format!("GET {} failed: {}", url, e))?;
-    resp.into_string().map_err(|e| e.to_string())
+    // `into_string` gives up at 10 MB, and Cloudflare's feed is larger than that.
+    let mut text = Vec::new();
+    resp.into_reader().take(64 * 1024 * 1024).read_to_end(&mut text).map_err(|e| e.to_string())?;
+    Ok(String::from_utf8_lossy(&text).into_owned())
 }
 
 fn run() -> Result<(), String> {
@@ -145,12 +150,21 @@ fn run() -> Result<(), String> {
                 for t in targets { println!("  {} -> {}", t.id, t.rss_url.unwrap_or_default()); }
                 return Ok(());
             }
+            let today = parse_date_days(&arg_val(&args, "--today").unwrap_or_else(utc_today))?;
+            // Two services of one vendor can share a feed.
+            let mut read = BTreeSet::new();
             for t in targets {
                 let url = t.rss_url.unwrap_or_default();
-                if let Ok(xml) = fetch_text(&url) {
-                    for a in scan_feed(&xml) {
-                        println!("RSS [{}] {} ({:?}) {}", t.id, a.title, a.matched_keywords, a.link);
+                if !read.insert(url.clone()) {
+                    continue;
+                }
+                match fetch_text(&url) {
+                    Ok(xml) => {
+                        for a in scan_feed(&xml, today) {
+                            println!("RSS [{}] {} ({:?}) {}", t.id, a.title, a.matched_keywords, a.link);
+                        }
                     }
+                    Err(e) => eprintln!("WARN [{}] {}", t.id, e),
                 }
             }
         }

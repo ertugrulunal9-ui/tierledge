@@ -36,7 +36,7 @@ fn base_input() -> StackInput {
 #[test]
 fn dataset_has_expected_counts() {
     let d = ds();
-    assert_eq!(d.services.len(), 26);
+    assert_eq!(d.services.len(), 27);
     assert_eq!(d.models.len(), 18);
     assert_eq!(d.credits.len(), 20);
     assert_eq!(d.presets.len(), 3);
@@ -846,12 +846,42 @@ fn render_postgres_shares_its_workspace_fee_with_render_hosting() {
 }
 
 #[test]
+fn cloudflare_email_shares_workers_paid_with_the_host() {
+    let d = ds();
+    let mut inp = base_input();
+    (inp.emails_per_month, inp.mau, inp.need_soc2) = (10_000, 25_000, false);
+    let price = |inp: &StackInput| {
+        let est = estimate_layer(&d, service(&d, "cloudflare-email"), inp);
+        (est.monthly_usd, est.fits)
+    };
+    // $5 plan + 7,000 emails at $0.35 per 1,000.
+    inp.hosting_id = "vercel".into();
+    assert_eq!(price(&inp), (7.45, true));
+    // An app that still runs on Workers Free pays nothing there, so the plan is new.
+    inp.hosting_id = "cloudflare".into();
+    assert_eq!(price(&inp), (7.45, true));
+    inp.mau = 50_000;
+    assert_eq!(price(&inp), (2.45, true));
+    inp.emails_per_month = 3_000;
+    assert_eq!(price(&inp), (0.0, true));
+    // Cloudflare's SOC 2 report does not name this service.
+    inp.need_soc2 = true;
+    assert!(!price(&inp).1);
+}
+
+#[test]
 fn swaps_add_up_when_services_share_a_plan() {
     let d = ds();
-    for (hosting, database, auth) in [("render", "render-postgres", "clerk"), ("vercel", "supabase", "supabase-auth"), ("render", "supabase", "supabase-auth")] {
+    for (hosting, database, auth, email, mau) in [
+        ("render", "render-postgres", "clerk", "aws-ses", 25_000),
+        ("vercel", "supabase", "supabase-auth", "aws-ses", 25_000),
+        ("render", "supabase", "supabase-auth", "aws-ses", 25_000),
+        ("cloudflare", "supabase", "clerk", "cloudflare-email", 60_000),
+        ("vercel", "neon", "clerk", "cloudflare-email", 60_000),
+    ] {
         let mut inp = base_input();
-        (inp.commercial, inp.mau, inp.seats) = (true, 25_000, 3);
-        (inp.hosting_id, inp.database_id, inp.auth_id) = (hosting.into(), database.into(), auth.into());
+        (inp.commercial, inp.mau, inp.seats, inp.emails_per_month) = (true, mau, 3, 40_000);
+        (inp.hosting_id, inp.database_id, inp.auth_id, inp.email_id) = (hosting.into(), database.into(), auth.into(), email.into());
         let before = simulate_stack(&d, &inp, 0.0, 12).unwrap();
         for swap in &before.cheaper_alternative.swaps {
             match swap.category.as_str() {

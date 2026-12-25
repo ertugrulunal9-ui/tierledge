@@ -134,7 +134,7 @@ const TABLES = [
     <h2>Which numbers to type</h2>
     <ul style="margin:0; padding-left:20px;">
       <li><strong>KB for each request:</strong> everything your code prints, plus the fields the platform adds by itself. One character is about one byte, so five lines with 200 characters are 1 KB. Once you have real numbers, divide the logged GB by the requests: Cloudflare shows them under Billable Usage, Supabase on the usage page of the organization.</li>
-      <li><strong>Vercel events:</strong> one for the request itself, one more for middleware, for the function, for every call to another API, for an AI Gateway request, for a custom metric and for each file a page writes to the ISR cache. A static file is one event.</li>
+      <li><strong>Vercel events:</strong> one for the request itself, one more for middleware, for the function, for every call to another API, for an AI Gateway request, for a custom metric and for each file a page writes to the ISR cache (free until January 19, 2027 on Flat Rate CDN, which is what Pro starts with). A static file is one event.</li>
       <li><strong>Supabase:</strong> count the requests that reach Supabase, not the visits to your app. The logs of Postgres and the other Supabase services count too.</li>
     </ul>
   </div>

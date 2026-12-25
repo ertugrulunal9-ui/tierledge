@@ -277,6 +277,20 @@ export const COMPARISONS: ComparisonDef[] = [
     angle: 'Compares Resend (3,000 free emails/mo with a 100/day cap, then $20) against Postmark (100 test emails/mo, then $15).',
   },
   {
+    slug: 'resend-vs-cloudflare-email',
+    leftId: 'resend',
+    rightId: 'cloudflare-email',
+    category: 'email',
+    angle: 'Contrasts Resend (3,000 free emails/mo, then $20) with the Cloudflare Email Service beta: $5 for Workers Paid with 3,000 emails, then $0.35 per 1,000.',
+  },
+  {
+    slug: 'cloudflare-email-vs-aws-ses',
+    leftId: 'cloudflare-email',
+    rightId: 'aws-ses',
+    category: 'email',
+    angle: 'Compares Cloudflare Email Service at $0.35 per 1,000 emails on top of the $5 Workers Paid plan with Amazon SES at $0.10 to $0.16 per 1,000 and no plan.',
+  },
+  {
     slug: 'postmark-vs-aws-ses',
     leftId: 'postmark',
     rightId: 'aws-ses',

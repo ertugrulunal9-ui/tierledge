@@ -91,6 +91,21 @@ for (const database_id of ['supabase', 'turso']) {
   }
 }
 
+// Cloudflare Email Service next to another host, to an app on Workers Free and to one on Workers Paid.
+for (const [hosting_id, mau, emails_per_month, need_soc2] of [['vercel', 25000, 10000, false], ['cloudflare', 25000, 10000, false], ['cloudflare', 60000, 2500, false], ['cloudflare', 60000, 400000, true]]) {
+  cases.push({
+    label: `email:cloudflare-email-on-${hosting_id}-${mau / 1000}k-${emails_per_month}`,
+    inp: {
+      hosting_id, database_id: 'neon', auth_id: 'better-auth', email_id: 'cloudflare-email',
+      llm_model_id: 'none', mau, seats: 2, db_gb: 2, egress_gb: 40,
+      emails_per_month, ai_requests_per_day: 0, avg_input_tokens: 2000, avg_output_tokens: 500,
+      cache_hit_pct: 0, commercial: true, need_soc2,
+    },
+    credit: 0,
+    months: 12,
+  });
+}
+
 // Plans whose fee pays for the first dollars of traffic and compute, below and above that credit.
 for (const [hosting_id, mau, seats, egress_gb] of [['railway', 10000, 1, 0], ['railway', 5000, 1, 51], ['railway', 40000, 4, 400], ['flyio', 300000, 4, 0], ['flyio', 300000, 4, 5000]]) {
   cases.push({

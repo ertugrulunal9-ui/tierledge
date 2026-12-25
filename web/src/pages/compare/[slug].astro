@@ -48,7 +48,7 @@ const sharerHost = sharer && ds.services.find((s) => s.id === sharer.shares_work
 const sharerRival = sharer && (sharer.id === left.id ? { svc: right, est: team.r } : { svc: left, est: team.l });
 const notes = [
   ...pricingNotes(ds, [left, right]),
-  ...(sharer && sharerHost && sharerRival && sharedTeam ? [`If ${shortName(sharerHost.name)} also hosts the app, ${shortName(sharer.name)} costs ${priceLabel(sharedTeam)} in the Growing Team scenario${sharerRival.est.fits && sharedTeam.monthly_usd < sharerRival.est.monthly_usd ? `, less than ${shortName(sharerRival.svc.name)} at ${priceLabel(sharerRival.est)}` : ''}.`] : []),
+  ...(sharer && sharerHost && sharerRival && sharedTeam && sharedTeam.monthly_usd < (sharer.id === left.id ? team.l : team.r).monthly_usd ? [`If ${shortName(sharerHost.name)} also hosts the app, ${shortName(sharer.name)} costs ${priceLabel(sharedTeam)} in the Growing Team scenario${sharerRival.est.fits && sharedTeam.monthly_usd < sharerRival.est.monthly_usd ? `, less than ${shortName(sharerRival.svc.name)} at ${priceLabel(sharerRival.est)}` : ''}.`] : []),
 ];
 const ranges = winnerRanges(ds, left, right);
 const mauRange = (from: number, to: number) => (from === to ? from.toLocaleString('en-US') : `${from.toLocaleString('en-US')} to ${to.toLocaleString('en-US')}`);

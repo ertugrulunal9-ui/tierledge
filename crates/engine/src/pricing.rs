@@ -297,7 +297,7 @@ pub fn estimate_service(svc: &Service, inp: &StackInput) -> LayerEstimate {
 
 /// Prices a service inside a stack. A service sold only as part of another vendor's plans (Supabase
 /// Auth) also needs one of those plans; it is added here unless the database layer already pays for it.
-/// A database in the same workspace as the host (Render Postgres) shares the workspace fee the host pays.
+/// A service in the same workspace as the host (Render Postgres, Cloudflare Email Service) shares the fee the host pays.
 pub fn estimate_layer(ds: &Dataset, svc: &Service, inp: &StackInput) -> LayerEstimate {
     if svc.shares_workspace_with_id.as_ref() == Some(&inp.hosting_id) {
         return estimate_in_host_workspace(ds, svc, inp);
@@ -333,14 +333,15 @@ pub fn estimate_layer(ds: &Dataset, svc: &Service, inp: &StackInput) -> LayerEst
 fn estimate_in_host_workspace(ds: &Dataset, svc: &Service, inp: &StackInput) -> LayerEstimate {
     // The host layer already counts the app's traffic, and queries stay on the private network.
     let mut est = estimate_service(svc, &StackInput { egress_gb: 0.0, ..inp.clone() });
-    let fee = svc.tiers.iter().find(|t| t.name == est.selected_tier).map_or(0.0, |t| t.workspace_fee_usd);
+    let Some(host) = ds.services.iter().find(|s| s.id == inp.hosting_id) else { return est };
+    // A host on its free plan does not pay the fee yet.
+    let fee = svc.tiers.iter().find(|t| t.name == est.selected_tier).map_or(0.0, |t| t.workspace_fee_usd).min(estimate_service(host, inp).monthly_usd);
     if fee == 0.0 {
         return est;
     }
-    let host_name = ds.services.iter().find(|s| s.id == inp.hosting_id).map_or("", |h| h.name.as_str());
     est.monthly_usd = round2(est.monthly_usd - fee);
     let own_parts = est.formula.split(" => ").next().unwrap_or_default().to_string();
-    est.formula = format!("{} - ${:.2} workspace fee paid with {} hosting => ${:.2}/mo", own_parts, fee, host_name, est.monthly_usd);
+    est.formula = format!("{} - ${:.2} already paid with {} hosting => ${:.2}/mo", own_parts, fee, host.name, est.monthly_usd);
     est
 }
 

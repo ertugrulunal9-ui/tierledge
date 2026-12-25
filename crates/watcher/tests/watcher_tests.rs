@@ -46,20 +46,27 @@ fn a_changed_price_shows_even_when_its_bare_line_is_repeated() {
 fn rss_scanner_flags_policy_and_credit_updates() {
     let xml = r#"
     <rss><channel>
-      <item><title>Dark mode icons</title><link>https://x.test/1</link><description>Minor UI tweak</description></item>
+      <item><title>Dark mode icons</title><link>https://x.test/1</link><description>Minor UI tweak within the rate limit, at no extra credit</description></item>
       <item><title>Updated free tier quota</title><link>https://x.test/2</link><description>Hobby plan limit changes</description></item>
+      <item><title>Static sites</title><link>https://x.test/3</link><pubDate>Thu, 10 Dec 2026 22:12:00 GMT</pubDate><description>Free on every plan.</description></item>
+      <item><title>Old pricing</title><link>https://x.test/4</link><pubDate>Fri, 5 Jun 2026 08:00:00 GMT</pubDate><description>x</description></item>
     </channel></rss>"#;
-    let alerts = scan_feed(xml);
-    assert_eq!(alerts.len(), 1);
-    assert_eq!(alerts[0].title, "Updated free tier quota");
-    assert!(alerts[0].matched_keywords.contains(&"free tier".to_string()));
+    let today = parse_date_days("2026-12-25").unwrap();
+    let alerts = scan_feed(xml, today);
+    let titles: Vec<&str> = alerts.iter().map(|a| a.title.as_str()).collect();
+    assert_eq!(titles, ["Updated free tier quota", "Static sites"]);
+    assert_eq!(alerts[0].matched_keywords, ["free", "quota", "free tier"]);
+
+    let atom = |date: &str| format!("<feed><entry><title>Now billed</title><updated>{date}</updated></entry></feed>");
+    assert_eq!(scan_feed(&atom("2026-12-18T00:00:00.000Z"), today).len(), 1);
+    assert_eq!(scan_feed(&atom("2026-11-01T00:00:00.000Z"), today).len(), 0);
 }
 
 #[test]
 fn freshness_checker_flags_stale_records() {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data");
     let fresh = check_freshness(&dir, "2026-12-20", 30).unwrap();
-    assert_eq!(fresh.len(), 166); // 7 payment services + 26 services + 12 storage services + 20 credits + 18 models + 23 older models + 32 spending limits + 16 project rules + the Copilot record + 11 log rules
+    assert_eq!(fresh.len(), 167); // 7 payment services + 27 services + 12 storage services + 20 credits + 18 models + 23 older models + 32 spending limits + 16 project rules + the Copilot record + 11 log rules
     assert!(fresh.iter().all(|r| !r.stale));
 
     let later = check_freshness(&dir, "2027-02-01", 30).unwrap();
