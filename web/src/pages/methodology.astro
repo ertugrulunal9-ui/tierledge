@@ -4,6 +4,7 @@ import rawBundle from '../data/bundle.json';
 import { cacheWriteNote, databaseSizeNote, hostComputeNote, modelSlug } from '../lib/display';
 import { MIN_ENGINE_SWAP_SAVING_USD, MIN_SWAP_SAVING_USD } from '../lib/pricing';
 import { buildBreadcrumbSchema, buildDatasetSchema } from '../lib/seo';
+import { DATA_LICENSE } from '../lib/siteConfig';
 import type { Dataset } from '../lib/types';
 
 const bundle = rawBundle as Dataset;
@@ -87,6 +88,9 @@ const jsonLd = [
       <li><a href="/data/service-plans.csv"><code class="mono">/data/service-plans.csv</code></a> — plans of all {bundle.services.length} cloud services, one row per plan. <code class="mono">price_is_estimate</code> marks prices that include usage we estimated.</li>
       <li><a href="/changelog.xml"><code class="mono">/changelog.xml</code></a> — RSS 2.0 feed of human-verified changes.</li>
     </ul>
+    <p class="field-note" id="license" style="margin:10px 0 0;">
+      <strong>Using our data:</strong> the price data is licensed under <a href={DATA_LICENSE.url} rel="license noopener noreferrer" target="_blank">{DATA_LICENSE.name}</a>. You may copy, change and republish it, also commercially, if you credit TierLedge with a link to tierledge.com and say what you changed. Vendor names and logos belong to their owners.
+    </p>
   </div>
 
   <div class="panel">

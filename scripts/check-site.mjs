@@ -109,7 +109,10 @@ if (new Set(indexable.map((p) => attr(p.html, /<meta property="og:image" content
 let links = 0;
 for (const p of pages) {
   for (const [, block] of p.html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
-    try { JSON.parse(block); } catch (e) { fail(p.url, `invalid JSON-LD: ${e.message}`); }
+    try {
+      // Search Console warns about a dataset without a license.
+      for (const item of [JSON.parse(block)].flat()) if (item['@type'] === 'Dataset' && !item.license) fail(p.url, 'Dataset markup without a license');
+    } catch (e) { fail(p.url, `invalid JSON-LD: ${e.message}`); }
   }
   // Text produced from missing data, outside scripts.
   const text = p.html.replace(/<(script|style)[\s\S]*?<\/\1>/g, '');

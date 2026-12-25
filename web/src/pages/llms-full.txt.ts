@@ -1,6 +1,6 @@
 import bundle from '../data/bundle.json';
 import { lastDayBefore } from '../lib/pricing';
-import { SITE_NAME, SITE_URL } from '../lib/siteConfig';
+import { DATA_LICENSE, SITE_NAME, SITE_URL } from '../lib/siteConfig';
 import { growth, growthFaq } from '../lib/serviceCalculator';
 import { CONTROL, switchedOn } from '../lib/spendLimits';
 import { rateLabel } from '../lib/payments';
@@ -12,7 +12,7 @@ export async function GET(): Promise<Response> {
   const lines: string[] = [
     `# ${SITE_NAME} — Full Pricing & Credit Datasheet`,
     '',
-    `Source: ${SITE_URL}/ | Last updated: ${latest} | License: Informational snapshot; always confirm official vendor pages.`,
+    `Source: ${SITE_URL}/ | Last updated: ${latest} | License: ${DATA_LICENSE.name} (${DATA_LICENSE.url}), credit ${SITE_NAME} with a link | Informational snapshot; always confirm official vendor pages.`,
     '',
     `## Services (${bundle.services.length})`,
     '',

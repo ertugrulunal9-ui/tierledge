@@ -2,6 +2,11 @@
 
 En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı rakamları sohbetteki raporda kalır.
 
+## Vardiya arası: 25 Aralık 2026 (1 Ocak sürümüne girecek)
+
+- Fiyat verisi CC BY 4.0 ile lisanslandı (sahibinin kararı): kaynak ve bağlantı göstererek herkes kullanabilir. Google'ın veri kümesi işaretlemesinde istediği `license` alanı,
+  JSON dosyası, `llms.txt`, metodoloji sayfası ve `data/LICENSE.md` aynı koşulu söylüyor. Yayın denetimi lisanssız veri kümesi işaretlemesini artık geçirmiyor.
+
 ## Vardiya: 25 Aralık 2026 (aynı gün yayınlandı)
 
 Haftalık iki yayın hakkı 24 Aralık'ta dolmuştu; sahibi bu sürüme bir defalık onay verdi. Sınır sonrası için aynen geçerli.

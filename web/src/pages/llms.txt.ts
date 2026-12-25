@@ -6,7 +6,7 @@ import { LLM_BRANDS } from '../lib/llmBrands';
 import { llmPairs } from '../lib/llmCompare';
 import { storagePairs } from '../lib/storageCompare';
 import { applyScheduledPrices } from '../lib/pricing';
-import { SITE_NAME, SITE_URL } from '../lib/siteConfig';
+import { DATA_LICENSE, SITE_NAME, SITE_URL } from '../lib/siteConfig';
 import type { Dataset } from '../lib/types';
 
 export async function GET(): Promise<Response> {
@@ -54,6 +54,7 @@ export async function GET(): Promise<Response> {
     `- [Head-to-Head Comparisons](${SITE_URL}/compare/): ${COMPARISONS.length} scenario-computed provider comparisons.`,
     `- [Methodology & Freshness Log](${SITE_URL}/methodology/): Open formulas, watcher architecture, and verification table.`,
     `- [Full Markdown Datasheet](${SITE_URL}/llms-full.txt): Complete pricing tiers, cliffs, models, and credit rules.`,
+    `- Data license: [${DATA_LICENSE.name}](${DATA_LICENSE.url}). Free to use, also commercially, with credit and a link to ${SITE_URL}/.`,
     `- [JSON Dataset Snapshot](${SITE_URL}/data/tierledge-dataset.json): Structured dataset with schema version and record counts.`,
     `- [LLM Prices CSV](${SITE_URL}/data/llm-prices.csv): Token prices, one row per model.`,
     `- [Service Plans CSV](${SITE_URL}/data/service-plans.csv): Plans of the tracked cloud services, one row per plan. Prices that include our usage estimate are marked.`,

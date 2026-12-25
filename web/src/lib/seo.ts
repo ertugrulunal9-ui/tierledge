@@ -1,5 +1,5 @@
 import { shareImage } from './shareCards';
-import { canonicalUrl, DEFAULT_AUTHOR, SITE_NAME, SITE_URL } from './siteConfig';
+import { canonicalUrl, DATA_LICENSE, DEFAULT_AUTHOR, SITE_NAME, SITE_URL } from './siteConfig';
 
 export interface FaqItem {
   q: string;
@@ -37,6 +37,7 @@ export function buildDatasetSchema(totalRecords: number, lastVerified: string): 
     name: `${SITE_NAME} Cloud, LLM & Startup Credit Pricing Dataset`,
     description: `Structured pricing tiers, jump cliffs, LLM token rates, and startup credit eligibility rules covering ${totalRecords} tracked vendor records.`,
     url: canonicalUrl('/methodology/'),
+    license: DATA_LICENSE.url,
     dateModified: lastVerified,
     creator: {
       '@type': 'Organization',

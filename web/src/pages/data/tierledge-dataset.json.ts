@@ -1,5 +1,5 @@
 import bundle from '../../data/bundle.json';
-import { SITE_NAME, SITE_URL } from '../../lib/siteConfig';
+import { DATA_LICENSE, SITE_NAME, SITE_URL } from '../../lib/siteConfig';
 
 export async function GET(): Promise<Response> {
   const payload = {
@@ -8,6 +8,9 @@ export async function GET(): Promise<Response> {
     site_url: `${SITE_URL}/`,
     generated_from: 'crates/engine validated JSON dataset',
     last_updated: bundle.changelog[0]?.date ?? '2026-12-20',
+    license: DATA_LICENSE.name,
+    license_url: DATA_LICENSE.url,
+    attribution: `${SITE_NAME}, ${SITE_URL}/`,
     license_note: 'Informational pricing snapshot verified from public vendor documentation. Confirm final rates directly with providers.',
     counts: {
       services: bundle.services.length,

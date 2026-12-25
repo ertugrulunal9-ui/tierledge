@@ -25,6 +25,10 @@ Built with a hybrid **Rust (`engine` + `watcher`) + Astro (strict TypeScript + V
 - `netlify.toml` — Zero-cost Netlify static deployment & security headers config.
 - `docs/launch-playbook.md` — Practical `$0` deploy guide, SEO/GEO checklist, Netlify Free cap warning, 30-day validation targets, and launch drafts.
 
+## License of the data
+
+The price data in `data/` is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): free to reuse with credit and a link to tierledge.com ([terms](data/LICENSE.md)).
+
 ## Domain & Repo Configuration (Single Source)
 
 Before publishing under your own domain and GitHub repo, update these 3 files:
