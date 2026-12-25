@@ -1,4 +1,8 @@
 import type {
+  ActionsEstimate,
+  ActionsPlan,
+  ActionsRules,
+  ActionsUse,
   CopilotEstimate,
   CopilotModel,
   CopilotPlan,
@@ -665,6 +669,24 @@ function stepped(units: number, steps: PriceStep[]): number {
 const steppedUsd = (gb: number, steps: StorageStep[]): number => stepped(gb, steps.map((s) => ({ up_to: s.up_to_gb, usd: s.usd_per_gb })));
 
 export const logGb = (u: LogUse): number => (u.requests * u.kb_per_request) / 1_000_000;
+
+/** Mirror of `estimate_actions` in the Rust engine: undefined when the plan lacks the larger runner a job needs. */
+export function estimateActions(rules: ActionsRules, plan: ActionsPlan, u: ActionsUse): ActionsEstimate | undefined {
+  let billed_minutes = 0;
+  let compute = 0;
+  for (const job of u.jobs.filter((j) => j.per_run > 0)) {
+    const runner = rules.runners.find((r) => r.id === job.runner);
+    if (!runner || (runner.larger && !plan.larger_runners)) return undefined;
+    const minutes = u.runs * job.per_run * Math.ceil(job.seconds / 60);
+    billed_minutes += minutes;
+    compute += minutes * runner.usd_per_minute;
+  }
+  const storage_mb = Math.round((u.runs * u.artifact_mb * u.kept_days) / 30);
+  const compute_usd = round2(compute);
+  const compute_extra_usd = round2(Math.max(0, compute_usd - plan.included_usd));
+  const storage_extra_usd = round2((Math.max(0, storage_mb - plan.storage_mb) / 1024) * rules.storage_usd_per_gb_month);
+  return { billed_minutes, compute_usd, compute_extra_usd, storage_mb, storage_extra_usd, monthly_usd: round2(compute_extra_usd + storage_extra_usd) };
+}
 
 /** The cheapest plan for one month of logs and errors. Undefined when no plan takes them. */
 export function estimateLogs(rule: Pick<LogRule, 'plans'>, u: LogUse): LogEstimate | undefined {

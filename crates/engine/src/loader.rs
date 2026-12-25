@@ -2,7 +2,7 @@ use std::collections::HashSet;
 use std::fs;
 use std::path::Path;
 
-use crate::schema::{ChangelogEntry, ClosingModel, CopilotRules, CreditProgram, Dataset, LlmModel, LogRule, PaymentService, Preset, ProjectBilling, ProjectRule, Service, SpendControl, SpendLimit, StorageService};
+use crate::schema::{ActionsRules, ChangelogEntry, ClosingModel, CopilotRules, CreditProgram, Dataset, LlmModel, LogRule, PaymentService, Preset, ProjectBilling, ProjectRule, Service, SpendControl, SpendLimit, StorageService};
 
 pub fn load_dataset(data_dir: &Path) -> Result<Dataset, String> {
     let mut services: Vec<Service> = load_dir(&data_dir.join("services"))?;
@@ -19,10 +19,11 @@ pub fn load_dataset(data_dir: &Path) -> Result<Dataset, String> {
     let spend_limits: Vec<SpendLimit> = load_file(&data_dir.join("spend_limits.json"))?;
     let project_rules: Vec<ProjectRule> = load_file(&data_dir.join("project_rules.json"))?;
     let copilot: CopilotRules = load_file(&data_dir.join("copilot.json"))?;
+    let github_actions: ActionsRules = load_file(&data_dir.join("github_actions.json"))?;
     let log_costs: Vec<LogRule> = load_file(&data_dir.join("log_costs.json"))?;
     let presets: Vec<Preset> = load_file(&data_dir.join("presets.json"))?;
     let changelog: Vec<ChangelogEntry> = load_file(&data_dir.join("changelog.json"))?;
-    let ds = Dataset { services, storage, payments, models, older_models, closing_models, spend_limits, project_rules, copilot, log_costs, credits, presets, changelog };
+    let ds = Dataset { services, storage, payments, models, older_models, closing_models, spend_limits, project_rules, copilot, github_actions, log_costs, credits, presets, changelog };
     validate_dataset(&ds)?;
     Ok(ds)
 }
@@ -151,6 +152,22 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
     }
 
     let mut log_ids = HashSet::new();
+    let a = &ds.github_actions;
+    validate_date(&a.last_verified, "github actions")?;
+    let s = &a.sources;
+    if [&s.rates, &s.billing, &s.runners, &s.limits, &s.budgets, &s.artifacts].iter().any(|u| !u.starts_with("https://")) {
+        return Err("github actions has a source that is not https://".into());
+    }
+    if a.storage_usd_per_gb_month <= 0.0 || a.artifact_days_default == 0 || a.artifact_days_default > a.artifact_days_max {
+        return Err("github actions needs a storage price and a retention inside its limit".into());
+    }
+    let mut action_ids = HashSet::new();
+    if a.plans.is_empty() || a.plans.iter().any(|p| !action_ids.insert(p.id.as_str()) || p.included_usd <= 0.0 || p.storage_mb == 0) {
+        return Err("github actions has a duplicate plan, or one that includes nothing".into());
+    }
+    if a.runners.is_empty() || a.runners.iter().any(|r| !action_ids.insert(r.id.as_str()) || r.usd_per_minute <= 0.0 || r.max_minutes == 0 || r.label.is_none() != r.larger) {
+        return Err("github actions has a duplicate runner, or one without a price, limit or label".into());
+    }
     for r in &ds.log_costs {
         validate_date(&r.last_verified, &r.id)?;
         if !log_ids.insert(r.id.as_str()) || r.plans.is_empty() || r.sources.is_empty() || r.sources.iter().any(|u| !u.starts_with("https://")) || !matches!(r.kind.as_str(), "platform" | "tool") {

@@ -835,10 +835,93 @@ pub struct Dataset {
     pub spend_limits: Vec<SpendLimit>,
     pub project_rules: Vec<ProjectRule>,
     pub copilot: CopilotRules,
+    pub github_actions: ActionsRules,
     pub log_costs: Vec<LogRule>,
     pub credits: Vec<CreditProgram>,
     pub presets: Vec<Preset>,
     pub changelog: Vec<ChangelogEntry>,
+}
+
+/// How GitHub bills Actions in private repositories (data/github_actions.json).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ActionsRules {
+    pub last_verified: String,
+    /// Artifacts beyond the plan. GitHub Packages shares the same amount.
+    pub storage_usd_per_gb_month: f64,
+    /// How long artifacts are kept unless someone changes it, and the longest a private repository allows.
+    pub artifact_days_default: u32,
+    pub artifact_days_max: u32,
+    pub plans: Vec<ActionsPlan>,
+    pub runners: Vec<ActionsRunner>,
+    pub sources: ActionsSources,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ActionsPlan {
+    pub id: String,
+    pub name: String,
+    /// Runner time included each month, in dollars.
+    pub included_usd: f64,
+    pub storage_mb: u32,
+    pub larger_runners: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ActionsRunner {
+    /// GitHub's billing SKU.
+    pub id: String,
+    pub name: String,
+    /// One workflow label that starts it. Larger runners are named by their owner.
+    pub label: Option<String>,
+    pub usd_per_minute: f64,
+    pub larger: bool,
+    /// GitHub stops a job after this time.
+    pub max_minutes: u32,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ActionsSources {
+    pub rates: String,
+    pub billing: String,
+    pub runners: String,
+    pub limits: String,
+    pub budgets: String,
+    pub artifacts: String,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ActionsJob {
+    pub runner: String,
+    /// Jobs of this kind in one workflow run.
+    pub per_run: u32,
+    pub seconds: u32,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ActionsUse {
+    pub runs: u32,
+    pub jobs: Vec<ActionsJob>,
+    /// Uploaded by one run.
+    pub artifact_mb: f64,
+    pub kept_days: u32,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct ActionsEstimate {
+    pub billed_minutes: u64,
+    /// Before the included amount.
+    pub compute_usd: f64,
+    pub compute_extra_usd: f64,
+    /// Artifacts stored at any time, once the first ones start to expire.
+    pub storage_mb: f64,
+    pub storage_extra_usd: f64,
+    pub monthly_usd: f64,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

@@ -5,6 +5,7 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
 ## Sıradaki
 
 1. **Tarihi belli fiyat değişiklikleri.** Her birini satıcının sayfasında doğrula, sonra kaydı güncelle:
+   - 1 Ocak sürümünden önce: `release-reviewer` ajanı `656e48c..HEAD` aralığını incelesin (Actions sayfası ve ikinci incelemenin düzeltmeleri). Öncesi incelendi.
    - 1 Ocak 2027: Gemini 3.8 Flash iki katına çıkıyor. Yeni fiyatı ana fiyat yap, `scheduled_price` alanını kaldır,
      `data/older_models.json` içindeki Gemini 3.6 Flash için de aynısını yap. Gemini 3.8 Flash ve Gemini Helium notlarındaki "From Jan 1" cümlesini geçmişe çevir, yayınla.
      Aynı gün Clerk dizin eşitlemesini (SCIM) ücretlendirmeye başlıyor: Clerk SSO notundaki ve `/sso-pricing/` sayfasındaki "from January 1, 2027" ifadesini şimdiki zamana çevir.
@@ -42,7 +43,6 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
 - SSO müşteri sayısı ana hesaplayıcıda da seçilebilsin; şimdilik yalnızca `/sso-pricing/` sayfasında. O sayfaya AWS Cognito gibi yeni kimlik servisleri eklenebilir.
 - DeepSeek için yoğun olmayan saat payı: şu an bütün gün yoğun saat fiyatı kullanılıyor.
 - Kodlama aboneliği mi API mi: Copilot artık kredisini token fiyatıyla yayınlıyor ve sayfası var (`/github-copilot-credits/`). Claude Code ve Codex kotalarını token olarak yazmıyor, onlar için başa baş noktası verilemez.
-- GitHub Actions dakikaları (Aralık araştırmasının ikinci sorusu): ücretsiz kullanım artık dakika değil dolar olarak veriliyor, her iş tam dakikaya yuvarlanıyor. Hesaplayıcı: iş sayısı, süre, makine girer; faturalanan dakika ve tutar çıkar.
 - Konuşmayı yazıya dökme fiyatları: whisper-1 26 Şubat 2027'de kapanıyor, satıcılar dakika, saat ve token olarak ayrı ayrı fiyat veriyor. Saat başına tek tablo.
 - Yapay zekâ ajanları için geçici sunucu (sandbox) fiyatları: Vercel, Cloudflare, Render, Railway, Fly.io. Bekleme süresi çok olan işte yalnızca çalışan işlemciyi faturalayan ucuz.
 - Doğrulanacak ipuçları: Tigris'i Dropbox aldı, Better Auth Vercel'e katılıyor (kayıtların notlarına), MongoDB Atlas ocakta ücretsiz geliştirici desteği ekliyor.

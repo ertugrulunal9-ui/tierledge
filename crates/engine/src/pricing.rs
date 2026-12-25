@@ -1,5 +1,5 @@
 use crate::schema::{
-    AlternativeSummary, CopilotEstimate, CopilotModel, CopilotPlan, CopilotRules, CopilotUse, Dataset, ExpiryPoint, LayerEstimate, LlmModel, LogEstimate, LogRule, LogUse, PaymentEstimate, PaymentService, PaymentUse, PriceStep, ProjectBilling, ProjectEstimate, ProjectPlan, ProjectRule, ProjectUse,
+    ActionsEstimate, ActionsPlan, ActionsRules, ActionsUse, AlternativeSummary, CopilotEstimate, CopilotModel, CopilotPlan, CopilotRules, CopilotUse, Dataset, ExpiryPoint, LayerEstimate, LlmModel, LogEstimate, LogRule, LogUse, PaymentEstimate, PaymentService, PaymentUse, PriceStep, ProjectBilling, ProjectEstimate, ProjectPlan, ProjectRule, ProjectUse,
     REQUESTS_PER_USER, ScalingPoint, Service, SimulationOutput, SsoEstimate, SsoPlan, StackInput, StorageEstimate,
     StoragePlan, StorageService, StorageStep, StorageUse, SwapPair, Tier, TriggeredCliff,
 };
@@ -953,6 +953,28 @@ fn stepped(units: f64, steps: impl Iterator<Item = (u64, f64)>) -> f64 {
 
 fn stepped_usd(gb: f64, steps: &[StorageStep]) -> f64 {
     stepped(gb, steps.iter().map(|s| (s.up_to_gb, s.usd_per_gb)))
+}
+
+/// A month of GitHub Actions in private repositories. None when the plan has no larger runners and a job needs one.
+/// Every job is rounded up to a whole minute, as GitHub does it. Artifacts are the steady amount: a month of uploads
+/// times the days they are kept, divided by 30.
+pub fn estimate_actions(rules: &ActionsRules, plan: &ActionsPlan, u: &ActionsUse) -> Option<ActionsEstimate> {
+    let mut billed_minutes = 0_u64;
+    let mut compute = 0.0;
+    for job in u.jobs.iter().filter(|j| j.per_run > 0) {
+        let runner = rules.runners.iter().find(|r| r.id == job.runner)?;
+        if runner.larger && !plan.larger_runners {
+            return None;
+        }
+        let minutes = u64::from(u.runs) * u64::from(job.per_run) * u64::from(job.seconds.div_ceil(60));
+        billed_minutes += minutes;
+        compute += minutes as f64 * runner.usd_per_minute;
+    }
+    let storage_mb = (f64::from(u.runs) * u.artifact_mb * f64::from(u.kept_days) / 30.0).round();
+    let compute_usd = round2(compute);
+    let compute_extra_usd = round2((compute_usd - plan.included_usd).max(0.0));
+    let storage_extra_usd = round2((storage_mb - f64::from(plan.storage_mb)).max(0.0) / 1024.0 * rules.storage_usd_per_gb_month);
+    Some(ActionsEstimate { billed_minutes, compute_usd, compute_extra_usd, storage_mb, storage_extra_usd, monthly_usd: round2(compute_extra_usd + storage_extra_usd) })
 }
 
 /// The cheapest plan for one month of logs and errors. `None` when no plan takes them.

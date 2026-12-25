@@ -20,6 +20,8 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
 - `/llm/shutdown-dates/`: GPT-4o, GPT-4o mini, GPT-4.1 ve GPT-4.1 mini 14 Ocak 2027'de kapanıyor. Sayfa kapanan 9 modelin tarihini, önerilen modeli ve faturanın ne olacağını hesaplıyor; konuşma ve görüntü modelleri ayrı tabloda.
   Asıl bulgu: önerilen GPT-6 Luna token başına ucuz ama yanıttan önce düşünüyor ve bunu çıktı olarak faturalıyor. Örnek sohbet robotunda istek başına 232 düşünme tokenından sonra GPT-4o mini'den pahalı.
   Sekiz model kendi sayfasını aldı (31 eski model). Tarihler `older_models.json` içindeki `shutdown` alanında, fiyatı izlenmeyenler `closing_models.json` dosyasında.
+- `/github-actions-pricing/`: GitHub ücretsiz kullanımı artık dakika değil dolar olarak veriyor. Sayfa iş sayısı, süre ve makineden faturalanan dakikayı hesaplıyor, her işi tam dakikaya yuvarlıyor ve neyin faturayı düşüreceğini gösteriyor.
+  Fiyatlar `data/github_actions.json` içinde (35 makine, 4 plan), GitHub'ın kendi tablosundan betikle alındı.
 - Cloudflare Email Service eklendi (27 servis) ve iki karşılaştırma sayfası: 1.000 e-posta 0,35 dolar, 5 dolarlık Workers Paid planının içinde. Uygulama zaten o plandaysa hesap planı bir kez sayıyor.
   Gönderim beta ve Cloudflare'in SOC 2 kapsam listesinde adı yok; ikisi de kayıtta yazıyor.
 - Duyuru izleyicisi yalnızca son 45 günün fiyat, plan ve kapanma haberlerini bildiriyor. Eskiden "limit" gibi tek kelimelere bakıp yıllar öncesinin yazılarını döküyordu; gerçek haberler arada kayboluyordu.

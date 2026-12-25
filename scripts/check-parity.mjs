@@ -15,7 +15,7 @@ fs.mkdirSync(tmpDir, { recursive: true });
 fs.writeFileSync(path.join(tmpDir, 'pricing.ts'), tsPricing);
 fs.writeFileSync(path.join(tmpDir, 'credits.ts'), tsCredits);
 
-const { applyScheduledPrices, estimateCopilot, estimateLogs, estimateSso, estimatePayments, estimateProjects, estimateStorage, simulateStack } = await import(path.join(tmpDir, 'pricing.ts'));
+const { applyScheduledPrices, estimateActions, estimateCopilot, estimateLogs, estimateSso, estimatePayments, estimateProjects, estimateStorage, simulateStack } = await import(path.join(tmpDir, 'pricing.ts'));
 const { evaluateCredits } = await import(path.join(tmpDir, 'credits.ts'));
 
 function runRust(args) {
@@ -351,6 +351,25 @@ for (const [tasks, calls, input_tokens, cached_pct, output_tokens, lite, balance
     }
   }
   if (failed === failedBefore) console.log(`PARITY OK: Copilot, ${tasks} tasks of ${calls} calls with ${input_tokens} tokens`);
+}
+
+for (const use of [
+  { runs: 300, jobs: [{ runner: 'actions_linux', per_run: 2, seconds: 25 }, { runner: 'actions_linux', per_run: 1, seconds: 270 }], artifact_mb: 5, kept_days: 90 },
+  { runs: 0, jobs: [], artifact_mb: 0, kept_days: 1 },
+  { runs: 100_000, jobs: [{ runner: 'actions_macos', per_run: 50, seconds: 21_600 }], artifact_mb: 5000, kept_days: 400 },
+  { runs: 777, jobs: [{ runner: 'actions_linux_slim', per_run: 3, seconds: 61 }, { runner: 'actions_windows_arm', per_run: 1, seconds: 59 }, { runner: 'linux_8_core_arm', per_run: 0, seconds: 300 }], artifact_mb: 3.3, kept_days: 7 },
+  { runs: 1234, jobs: [{ runner: 'linux_96_core', per_run: 7, seconds: 333 }, { runner: 'windows_4_core_gpu', per_run: 1, seconds: 1 }], artifact_mb: 0.1, kept_days: 33 },
+]) {
+  const rust = runRust(['actions', '--data', 'data', '--use', JSON.stringify(use)]);
+  const failedBefore = failed;
+  for (const plan of bundle.github_actions.plans) {
+    const [rv, tv] = [rust[plan.id], estimateActions(bundle.github_actions, plan, use) ?? null].map((e) => JSON.stringify(e));
+    if (rv !== tv) {
+      console.error(`MISMATCH actions on ${plan.id}: rust=${rv} ts=${tv}`);
+      failed++;
+    }
+  }
+  if (failed === failedBefore) console.log(`PARITY OK: GitHub Actions, ${use.runs} runs of ${use.jobs.length} kinds of jobs`);
 }
 
 for (const [requests, kb_per_request, events_per_request, errors] of [[10_000_000, 4, 2, 20_000], [1_000_000, 0.1, 1, 0], [1_000_000, 5, 1, 5000], [1_000_000, 5.001, 1, 5001], [30_000_000, 1.7, 5, 333_333], [0, 0, 0, 0], [987_654_321, 3.3, 6, 25_000_001], [12_345_678, 27.5, 3, 100_001], [1_000_000_000, 100, 20, 100_000_000]]) {

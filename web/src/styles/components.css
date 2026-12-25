@@ -398,6 +398,8 @@ a.btn { text-decoration: none; }
 }
 
 .calc-controls .control-group { margin-bottom: 0; }
+.job-row { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+.job-row .job-name { margin: 0; align-self: center; font-size: 13px; font-weight: 600; }
 
 .calc-result { margin: 14px 0; padding: 12px 14px; background: var(--bg-muted); border-radius: var(--radius); }
 .calc-result .formula-line { margin: 6px 0 0; font-size: 12px; overflow-wrap: anywhere; }
@@ -437,6 +439,7 @@ a.btn { text-decoration: none; }
 
 @media (max-width: 920px) {
   .calc-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .job-row .job-name, .job-row .job-runner { grid-column: 1 / -1; }
   /* Keeps the focused control clear of the bar fixed to the bottom edge. */
   html:has(.bill-bar) { scroll-padding-bottom: 64px; }
   .bill-bar {

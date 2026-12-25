@@ -608,7 +608,7 @@
           "db_sizes": [],
           "db_step_gb": 0.0,
           "workspace_fee_usd": 0.0,
-          "caveat": "$0.16 per 1,000 emails, no monthly fee. The default for accounts new to SES since July 21, 2026. New accounts start in a sandbox until AWS reviews them."
+          "caveat": "$0.16 per 1,000 emails, no monthly fee. The default for accounts new to SES since July 21, 2026. New accounts start in a sandbox until AWS reviews them. AWS also sells Pro ($105 a month) and Enterprise ($500 a month), for each account and region, on top of their price per email."
         },
         {
           "id": "a-la-carte",
@@ -8046,7 +8046,9 @@
       "api_names": [
         "tts-1",
         "tts-1-hd",
-        "gpt-4o-mini-tts"
+        "gpt-4o-mini-tts",
+        "gpt-4o-mini-tts-2025-03-20",
+        "gpt-4o-mini-tts-2025-12-15"
       ],
       "date": "2027-01-06",
       "earliest": false,
@@ -8061,6 +8063,7 @@
       "kind": "Live voice",
       "api_names": [
         "gpt-realtime",
+        "gpt-realtime-2025-08-28",
         "gpt-4o-realtime"
       ],
       "date": "2027-01-20",
@@ -8076,6 +8079,7 @@
       "kind": "Live voice",
       "api_names": [
         "gpt-realtime-mini",
+        "gpt-realtime-mini-2025-12-15",
         "gpt-4o-mini-realtime"
       ],
       "date": "2027-01-20",
@@ -8091,7 +8095,9 @@
       "kind": "Audio in chat",
       "api_names": [
         "gpt-audio",
+        "gpt-audio-2025-08-28",
         "gpt-audio-mini",
+        "gpt-audio-mini-2025-12-15",
         "gpt-4o-audio",
         "gpt-4o-mini-audio"
       ],
@@ -8137,7 +8143,8 @@
       "provider": "OpenAI",
       "kind": "Images",
       "api_names": [
-        "gpt-image-2"
+        "gpt-image-2",
+        "gpt-image-2-2026-04-21"
       ],
       "date": "2027-02-10",
       "earliest": false,
@@ -8154,6 +8161,7 @@
         "whisper-1",
         "gpt-4o-transcribe",
         "gpt-4o-mini-transcribe",
+        "gpt-4o-mini-transcribe-2025-12-15",
         "gpt-4o-transcribe-diarize"
       ],
       "date": "2027-02-26",
@@ -8226,7 +8234,9 @@
       "kind": "Speech",
       "api_names": [
         "voxtral-mini-2602",
+        "voxtral-mini-latest",
         "voxtral-mini-transcribe-realtime-2602",
+        "voxtral-mini-realtime-latest",
         "voxtral-mini-tts-2603"
       ],
       "date": "2027-04-30",
@@ -10981,6 +10991,332 @@
       "organizations": "https://docs.github.com/en/copilot/concepts/billing/usage-based-billing-for-organizations-and-enterprises",
       "reviews": "https://docs.github.com/en/copilot/concepts/agents/code-review",
       "review_default": "https://github.com/orgs/community/discussions/215301"
+    }
+  },
+  "github_actions": {
+    "last_verified": "2026-12-25",
+    "storage_usd_per_gb_month": 0.25,
+    "artifact_days_default": 90,
+    "artifact_days_max": 400,
+    "plans": [
+      {
+        "id": "free",
+        "name": "GitHub Free",
+        "included_usd": 12.0,
+        "storage_mb": 500,
+        "larger_runners": false
+      },
+      {
+        "id": "pro",
+        "name": "GitHub Pro",
+        "included_usd": 18.0,
+        "storage_mb": 1024,
+        "larger_runners": false
+      },
+      {
+        "id": "team",
+        "name": "GitHub Team",
+        "included_usd": 18.0,
+        "storage_mb": 2048,
+        "larger_runners": true
+      },
+      {
+        "id": "enterprise",
+        "name": "GitHub Enterprise Cloud",
+        "included_usd": 300.0,
+        "storage_mb": 51200,
+        "larger_runners": true
+      }
+    ],
+    "runners": [
+      {
+        "id": "actions_linux_slim",
+        "name": "Linux 1-core",
+        "label": "ubuntu-slim",
+        "usd_per_minute": 0.002,
+        "larger": false,
+        "max_minutes": 15
+      },
+      {
+        "id": "actions_linux",
+        "name": "Linux 2-core",
+        "label": "ubuntu-latest",
+        "usd_per_minute": 0.006,
+        "larger": false,
+        "max_minutes": 360
+      },
+      {
+        "id": "actions_linux_arm",
+        "name": "Linux 2-core arm64",
+        "label": "ubuntu-24.04-arm",
+        "usd_per_minute": 0.005,
+        "larger": false,
+        "max_minutes": 360
+      },
+      {
+        "id": "actions_windows",
+        "name": "Windows 2-core",
+        "label": "windows-latest",
+        "usd_per_minute": 0.01,
+        "larger": false,
+        "max_minutes": 360
+      },
+      {
+        "id": "actions_windows_arm",
+        "name": "Windows 2-core arm64",
+        "label": "windows-11-arm",
+        "usd_per_minute": 0.01,
+        "larger": false,
+        "max_minutes": 360
+      },
+      {
+        "id": "actions_macos",
+        "name": "macOS",
+        "label": "macos-latest",
+        "usd_per_minute": 0.062,
+        "larger": false,
+        "max_minutes": 360
+      },
+      {
+        "id": "linux_2_core_advanced",
+        "name": "Linux Advanced 2-core",
+        "label": null,
+        "usd_per_minute": 0.006,
+        "larger": true,
+        "max_minutes": 360
+      },
+      {
+        "id": "linux_4_core",
+        "name": "Linux 4-core",
+        "label": null,
+        "usd_per_minute": 0.012,
+        "larger": true,
+        "max_minutes": 360
+      },
+      {
+        "id": "linux_8_core",
+        "name": "Linux 8-core",
+        "label": null,
+        "usd_per_minute": 0.022,
+        "larger": true,
+        "max_minutes": 360
+      },
+      {
+        "id": "linux_16_core",
+        "name": "Linux 16-core",
+        "label": null,
+        "usd_per_minute": 0.042,
+        "larger": true,
+        "max_minutes": 360
+      },
+      {
+        "id": "linux_32_core",
+        "name": "Linux 32-core",
+        "label": null,
+        "usd_per_minute": 0.082,
+        "larger": true,
+        "max_minutes": 360
+      },
+      {
+        "id": "linux_64_core",
+        "name": "Linux 64-core",
+        "label": null,
+        "usd_per_minute": 0.162,
+        "larger": true,
+        "max_minutes": 360
+      },
+      {
+        "id": "linux_96_core",
+        "name": "Linux 96-core",
+        "label": null,
+        "usd_per_minute": 0.252,
+        "larger": true,
+        "max_minutes": 360
+      },
+      {
+        "id": "windows_4_core",
+        "name": "Windows 4-core",
+        "label": null,
+        "usd_per_minute": 0.022,
+        "larger": true,
+        "max_minutes": 360
+      },
+      {
+        "id": "windows_8_core",
+        "name": "Windows 8-core",
+        "label": null,
+        "usd_per_minute": 0.042,
+        "larger": true,
+        "max_minutes": 360
+      },
+      {
+        "id": "windows_16_core",
+        "name": "Windows 16-core",
+        "label": null,
+        "usd_per_minute": 0.082,
+        "larger": true,
+        "max_minutes": 360
+      },
+      {
+        "id": "windows_32_core",
+        "name": "Windows 32-core",
+        "label": null,
+        "usd_per_minute": 0.162,
+        "larger": true,
+        "max_minutes": 360
+      },
+      {
+        "id": "windows_64_core",
+        "name": "Windows 64-core",
+        "label": null,
+        "usd_per_minute": 0.322,
+        "larger": true,
+        "max_minutes": 360
+      },
+      {
+        "id": "windows_96_core",
+        "name": "Windows 96-core",
+        "label": null,
+        "usd_per_minute": 0.552,
+        "larger": true,
+        "max_minutes": 360
+      },
+      {
+        "id": "macos_l",
+        "name": "macOS 12-core",
+        "label": null,
+        "usd_per_minute": 0.077,
+        "larger": true,
+        "max_minutes": 360
+      },
+      {
+        "id": "linux_2_core_arm",
+        "name": "Linux 2-core arm64, larger runner",
+        "label": null,
+        "usd_per_minute": 0.005,
+        "larger": true,
+        "max_minutes": 360
+      },
+      {
+        "id": "linux_4_core_arm",
+        "name": "Linux 4-core arm64",
+        "label": null,
+        "usd_per_minute": 0.008,
+        "larger": true,
+        "max_minutes": 360
+      },
+      {
+        "id": "linux_8_core_arm",
+        "name": "Linux 8-core arm64",
+        "label": null,
+        "usd_per_minute": 0.014,
+        "larger": true,
+        "max_minutes": 360
+      },
+      {
+        "id": "linux_16_core_arm",
+        "name": "Linux 16-core arm64",
+        "label": null,
+        "usd_per_minute": 0.026,
+        "larger": true,
+        "max_minutes": 360
+      },
+      {
+        "id": "linux_32_core_arm",
+        "name": "Linux 32-core arm64",
+        "label": null,
+        "usd_per_minute": 0.05,
+        "larger": true,
+        "max_minutes": 360
+      },
+      {
+        "id": "linux_64_core_arm",
+        "name": "Linux 64-core arm64",
+        "label": null,
+        "usd_per_minute": 0.098,
+        "larger": true,
+        "max_minutes": 360
+      },
+      {
+        "id": "windows_2_core_arm",
+        "name": "Windows 2-core arm64, larger runner",
+        "label": null,
+        "usd_per_minute": 0.008,
+        "larger": true,
+        "max_minutes": 360
+      },
+      {
+        "id": "windows_4_core_arm",
+        "name": "Windows 4-core arm64",
+        "label": null,
+        "usd_per_minute": 0.014,
+        "larger": true,
+        "max_minutes": 360
+      },
+      {
+        "id": "windows_8_core_arm",
+        "name": "Windows 8-core arm64",
+        "label": null,
+        "usd_per_minute": 0.026,
+        "larger": true,
+        "max_minutes": 360
+      },
+      {
+        "id": "windows_16_core_arm",
+        "name": "Windows 16-core arm64",
+        "label": null,
+        "usd_per_minute": 0.05,
+        "larger": true,
+        "max_minutes": 360
+      },
+      {
+        "id": "windows_32_core_arm",
+        "name": "Windows 32-core arm64",
+        "label": null,
+        "usd_per_minute": 0.098,
+        "larger": true,
+        "max_minutes": 360
+      },
+      {
+        "id": "windows_64_core_arm",
+        "name": "Windows 64-core arm64",
+        "label": null,
+        "usd_per_minute": 0.194,
+        "larger": true,
+        "max_minutes": 360
+      },
+      {
+        "id": "macos_xl",
+        "name": "macOS 5-core (M2 Pro)",
+        "label": null,
+        "usd_per_minute": 0.102,
+        "larger": true,
+        "max_minutes": 360
+      },
+      {
+        "id": "linux_4_core_gpu",
+        "name": "Linux 4-core GPU",
+        "label": null,
+        "usd_per_minute": 0.052,
+        "larger": true,
+        "max_minutes": 360
+      },
+      {
+        "id": "windows_4_core_gpu",
+        "name": "Windows 4-core GPU",
+        "label": null,
+        "usd_per_minute": 0.102,
+        "larger": true,
+        "max_minutes": 360
+      }
+    ],
+    "sources": {
+      "rates": "https://docs.github.com/en/billing/reference/actions-runner-pricing",
+      "billing": "https://docs.github.com/en/billing/concepts/product-billing/github-actions",
+      "runners": "https://docs.github.com/en/actions/reference/runners/github-hosted-runners",
+      "limits": "https://docs.github.com/en/actions/reference/limits",
+      "budgets": "https://docs.github.com/en/billing/tutorials/set-up-budgets",
+      "artifacts": "https://docs.github.com/en/organizations/managing-organization-settings/configuring-the-retention-period-for-github-actions-artifacts-and-logs-in-your-organization"
     }
   },
   "log_costs": [

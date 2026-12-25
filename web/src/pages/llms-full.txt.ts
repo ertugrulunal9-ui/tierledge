@@ -89,6 +89,12 @@ export async function GET(): Promise<Response> {
   for (const m of copilot.models) lines.push(`- **${m.name}** in Copilot: $${m.input_per_1m_usd} in / $${m.output_per_1m_usd} out / $${m.cached_input_per_1m_usd} cached per 1M. Plans: ${m.plans.map((id) => copilot.plans.find((p) => p.id === id)!.name.replace('Copilot ', '')).join(', ')}`);
   lines.push('');
 
+  const actions = (bundle as unknown as Dataset).github_actions;
+  lines.push(`## GitHub Actions (${actions.runners.length} runners)`, '', `For private repositories. Every job is rounded up to a whole minute. Artifacts beyond the plan cost $${actions.storage_usd_per_gb_month} per GB a month. Checked ${actions.last_verified} at ${actions.sources.rates}`, '');
+  for (const p of actions.plans) lines.push(`- **${p.name}**: $${p.included_usd} of runner time a month, ${p.storage_mb} MB of artifacts${p.larger_runners ? ', larger runners available' : ''}`);
+  for (const r of actions.runners) lines.push(`- **${r.name}**${r.larger ? ' (larger runner)' : ` (${r.label})`}: $${r.usd_per_minute} a minute`);
+  lines.push('');
+
   lines.push(`## Spending Limits (${bundle.spend_limits.length} services)`, '', 'Can it stop at your budget?', '');
   for (const l of (bundle as Dataset).spend_limits) {
     const facts = [switchedOn(l), l.still_billed && `Still billed: ${l.still_billed}`, l.delay && `Delay: ${l.delay}`, l.free_plan && `Free plan: ${l.free_plan}`, l.setup && `Where to set it: ${l.setup}`, l.promise && `Attacks and refunds: ${l.promise}`];

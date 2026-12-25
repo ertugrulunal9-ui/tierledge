@@ -52,6 +52,8 @@ export interface Move {
 }
 
 const STEPS = [0, 100, 250, 500, 1000, 2500, 10_000];
+/** Beyond this many tokens the exact point says nothing: no answer thinks that long. */
+const EVEN_SHOWN = 100_000;
 /** How many models the list of other choices shows. */
 const CHOICES = 8;
 
@@ -67,7 +69,11 @@ export function moveBill(ds: Pick<Dataset, 'models'>, old: ClosingLlm, s: MoveSt
   const ranked = ds.models.map((m) => billOn(m, old, s, s.thinking)).sort((a, b) => a.cost - b.cost || a.model.name.localeCompare(b.model.name));
   return {
     headline: `${old.name}: ${usd(now)}/mo. ${newer.name}: ${usd(next.cost)}/mo, ${gap(next.cost)}.`,
-    even: even !== undefined
+    even: even === 0
+      ? `${newer.name} costs less only as long as it does no extra thinking.`
+      : even !== undefined && even > EVEN_SHOWN
+      ? `${newer.name} costs less even with ${tokens(EVEN_SHOWN)}.`
+      : even !== undefined
       ? `Both cost the same at about ${tokens(even)}. Below that ${newer.name} costs less, above it more.`
       : `${newer.name} costs ${priceGap(now, plain) ? 'more even' : 'the same'} without extra thinking${priceGap(now, plain) ? '' : ', and more with it'}.`,
     notes: [

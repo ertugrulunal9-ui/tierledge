@@ -48,7 +48,7 @@ const rule = projectRule(ds, svc.id);
 const logs = logRules(ds, svc.id);
 
 const metered = first.overage_email_per_1k_usd > 0 || first.mau_overage_usd > 0 || first.overage_egress_per_gb_usd > 0;
-const answerSummary = `${name} starts with ${first.name} (${planPrice(first.base_usd)}/mo)${first.testing_only ? ', which is for testing and not for production' : first.commercial_allowed ? ', which allows commercial projects' : ', which does NOT allow commercial projects'}. ${nextPaid ? `${nextPaid.optional ? 'An optional extra is the' : 'The next paid tier is'} ${nextPaid.name}${nextPaid.optional ? ':' : ' at'} ${nextPaid.price}${nextPaid.tier.per_seat_usd > 0 ? ` plus $${nextPaid.tier.per_seat_usd}/extra seat` : ''}.` : metered ? 'There is no bigger plan: beyond what is included you pay for what you use.' : 'There is no bigger plan.'} Verified against official pricing docs on ${svc.last_verified}.`;
+const answerSummary = `${name} starts with ${first.name} (${planPrice(first.base_usd)}/mo)${first.testing_only ? ', which is for testing and not for production' : first.commercial_allowed ? ', which allows commercial projects' : ', which does NOT allow commercial projects'}. ${nextPaid ? `${nextPaid.optional ? 'An optional extra is the' : 'The next paid tier is'} ${nextPaid.name}${nextPaid.optional ? ':' : ' at'} ${nextPaid.price}${nextPaid.tier.per_seat_usd > 0 ? ` plus $${nextPaid.tier.per_seat_usd}/extra seat` : ''}.` : metered ? (first.included_emails_per_month > 0 || first.included_egress_gb > 0 ? 'Beyond what is included you pay for what you use.' : 'You pay for what you use.') : 'There is no bigger plan.'} Verified against official pricing docs on ${svc.last_verified}.`;
 
 const faqs = [
   growthFaq(svc, grown),

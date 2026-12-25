@@ -1,4 +1,5 @@
 import bundle from '../data/bundle.json';
+import { count as actionCount, minutesFor } from './actions';
 import { ALTERNATIVE_PAGE_IDS } from './alternatives';
 import { buildScenarioInputs, COMPARISONS } from './comparisons';
 import { evaluateCredits } from './credits';
@@ -213,6 +214,18 @@ cards.set('/github-copilot-credits/', {
   note: `Small fixes a month on Copilot Pro. One fix: ${copilotFix.calls} calls with ${creditCount(copilotFix.input_tokens)} tokens each.`,
   checked: month(ds.copilot.last_verified),
   rows: ['gpt-6-luna', 'gemini-helium', 'claude-sonnet-5.6', 'grok-4.7'].map((id) => onPro.find((r) => r.model.id === id)!).map((r) => ({ label: r.model.name, values: [r.tasks[0]] })),
+});
+
+const { plans: actionPlans, runners: actionRunners, last_verified: actionsChecked } = ds.github_actions;
+cards.set('/github-actions-pricing/', {
+  section: 'GitHub Actions',
+  title: 'How many minutes do you really get?',
+  note: 'Minutes a month in private repositories. Every job is rounded up to a whole minute.',
+  checked: month(actionsChecked),
+  columns: ['Free', 'Pro and Team'],
+  rows: ['actions_linux', 'actions_linux_arm', 'actions_windows', 'actions_macos']
+    .map((id) => actionRunners.find((r) => r.id === id)!)
+    .map((r) => ({ label: r.name, values: [actionPlans[0], actionPlans[1]].map((p) => actionCount(minutesFor(p.included_usd, r))) })),
 });
 
 const logBills = [...rankLogs(ds, 'platform', LOG_START), ...rankLogs(ds, 'tool', LOG_START)].filter((r) => billsLogs(r.rule));

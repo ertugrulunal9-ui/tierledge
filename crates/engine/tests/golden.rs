@@ -1297,6 +1297,46 @@ fn copilot_credits_follow_githubs_tables() {
 }
 
 #[test]
+fn actions_bills_match_githubs_own_examples() {
+    use tierledge_engine::pricing::estimate_actions;
+    use tierledge_engine::schema::{ActionsJob, ActionsRules, ActionsUse};
+    let data = ds();
+    let a = &data.github_actions;
+    let plan = |id: &str| a.plans.iter().find(|p| p.id == id).expect("plan");
+    let job = |runner: &str, per_run: u32, seconds: u32| ActionsJob { runner: runner.into(), per_run, seconds };
+    let month = |runs: u32, jobs: Vec<ActionsJob>, artifact_mb: f64, kept_days: u32| ActionsUse { runs, jobs, artifact_mb, kept_days };
+    let on = |id: &str, u: ActionsUse| estimate_actions(a, plan(id), &u);
+    // "10 minutes to complete, $0.06 USD is deducted"
+    assert_eq!(on("free", month(1, vec![job("actions_linux", 1, 600)], 0.0, 90)).unwrap().compute_usd, 0.06);
+    // "3,000 Linux and 2,000 Windows minutes = $38 USD", here on top of the $18 that Team includes
+    let team = on("team", month(1000, vec![job("actions_linux", 1, 360), job("actions_windows", 2, 60)], 0.0, 90)).unwrap();
+    assert_eq!((team.billed_minutes, team.compute_usd, team.compute_extra_usd), (8000, 56.0, 38.0));
+    // "$300 USD covers 50,000 minutes on a standard Linux runner"
+    assert_eq!(on("enterprise", month(50_000, vec![job("actions_linux", 1, 60)], 0.0, 90)).unwrap().monthly_usd, 0.0);
+    // Every job is rounded up by itself.
+    let minutes = |seconds| on("free", month(10, vec![job("actions_linux", 3, seconds)], 0.0, 90)).unwrap().billed_minutes;
+    assert_eq!([1, 60, 61, 120, 121].map(minutes), [30, 30, 60, 60, 90]);
+    // 300 runs with 10 MB kept 90 days are 9,000 MB. Free includes 500 of them.
+    let kept = on("free", month(300, vec![], 10.0, 90)).unwrap();
+    assert_eq!((kept.storage_mb, kept.storage_extra_usd), (9000.0, 2.08));
+    // Larger runners come with Team and Enterprise only.
+    let large = || month(1, vec![job("linux_8_core", 1, 60)], 0.0, 90);
+    assert!(on("pro", large()).is_none() && on("team", large()).is_some());
+
+    let broken = |edit: &dyn Fn(&mut ActionsRules)| {
+        let mut d = ds();
+        edit(&mut d.github_actions);
+        validate_dataset(&d).is_err()
+    };
+    assert!(!broken(&|_| {}));
+    assert!(broken(&|r| r.runners[1].id = r.runners[0].id.clone()));
+    assert!(broken(&|r| r.runners[0].usd_per_minute = 0.0));
+    assert!(broken(&|r| r.runners[0].label = None));
+    assert!(broken(&|r| r.plans[0].included_usd = 0.0));
+    assert!(broken(&|r| r.artifact_days_max = 30));
+}
+
+#[test]
 fn log_bills_match_the_vendors_own_examples() {
     use tierledge_engine::pricing::estimate_logs;
     use tierledge_engine::schema::{LogUse, PriceStep};

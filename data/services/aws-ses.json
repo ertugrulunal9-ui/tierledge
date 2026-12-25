@@ -27,7 +27,7 @@
       "mau_overage_after": 0,
       "mau_overage_usd": 0,
       "db_overage_per_gb_usd": 0,
-      "caveat": "$0.16 per 1,000 emails, no monthly fee. The default for accounts new to SES since July 21, 2026. New accounts start in a sandbox until AWS reviews them."
+      "caveat": "$0.16 per 1,000 emails, no monthly fee. The default for accounts new to SES since July 21, 2026. New accounts start in a sandbox until AWS reviews them. AWS also sells Pro ($105 a month) and Enterprise ($500 a month), for each account and region, on top of their price per email."
     },
     {
       "id": "a-la-carte",

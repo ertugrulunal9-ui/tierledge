@@ -454,6 +454,65 @@ export interface CopilotEstimate {
   monthly_usd: number;
 }
 
+export interface ActionsPlan {
+  id: string;
+  name: string;
+  /** Runner time included each month, in dollars. */
+  included_usd: number;
+  storage_mb: number;
+  larger_runners: boolean;
+}
+
+export interface ActionsRunner {
+  /** GitHub's billing SKU. */
+  id: string;
+  name: string;
+  /** One workflow label that starts it. Larger runners are named by their owner. */
+  label: string | null;
+  usd_per_minute: number;
+  larger: boolean;
+  /** GitHub stops a job after this time. */
+  max_minutes: number;
+}
+
+/** How GitHub bills Actions in private repositories (data/github_actions.json). */
+export interface ActionsRules {
+  last_verified: string;
+  storage_usd_per_gb_month: number;
+  /** How long artifacts are kept unless someone changes it, and the longest a private repository allows. */
+  artifact_days_default: number;
+  artifact_days_max: number;
+  plans: ActionsPlan[];
+  runners: ActionsRunner[];
+  sources: Record<'rates' | 'billing' | 'runners' | 'limits' | 'budgets' | 'artifacts', string>;
+}
+
+export interface ActionsJob {
+  runner: string;
+  /** Jobs of this kind in one workflow run. */
+  per_run: number;
+  seconds: number;
+}
+
+export interface ActionsUse {
+  runs: number;
+  jobs: ActionsJob[];
+  /** Uploaded by one run. */
+  artifact_mb: number;
+  kept_days: number;
+}
+
+export interface ActionsEstimate {
+  billed_minutes: number;
+  /** Before the included amount. */
+  compute_usd: number;
+  compute_extra_usd: number;
+  /** Artifacts stored at any time, once the first ones start to expire. */
+  storage_mb: number;
+  storage_extra_usd: number;
+  monthly_usd: number;
+}
+
 /** Several small projects of the same size, for one person. Everything but `projects` is per project. */
 export interface ProjectUse {
   projects: number;
@@ -578,6 +637,7 @@ export interface Dataset {
   spend_limits: SpendLimit[];
   project_rules: ProjectRule[];
   copilot: CopilotRules;
+  github_actions: ActionsRules;
   log_costs: LogRule[];
   credits: CreditProgram[];
   presets: Preset[];

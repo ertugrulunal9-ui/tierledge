@@ -64,6 +64,11 @@ fn load_targets(data_dir: &PathBuf) -> Result<Vec<TargetEntry>, String> {
     for (name, url) in copilot.sources.into_iter().filter(|(name, _)| name != "review_default") {
         out.push(TargetEntry { id: format!("copilot-{}", name), official_url: url, rss_url: None });
     }
+    let raw = fs::read_to_string(data_dir.join("github_actions.json")).map_err(|e| e.to_string())?;
+    let actions: CopilotEntry = serde_json::from_str(&raw).map_err(|e| e.to_string())?;
+    for (name, url) in actions.sources {
+        out.push(TargetEntry { id: format!("actions-{}", name), official_url: url, rss_url: None });
+    }
     let raw = fs::read_to_string(data_dir.join("log_costs.json")).map_err(|e| e.to_string())?;
     for rule in serde_json::from_str::<Vec<LogEntry>>(&raw).map_err(|e| e.to_string())? {
         // The first source carries the price. A host's pricing page may be watched already.

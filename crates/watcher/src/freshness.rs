@@ -10,7 +10,7 @@ struct Stamp {
     last_verified: String,
 }
 
-/// The Copilot record is one file with one date.
+/// The Copilot and Actions records are one file each, with one date.
 #[derive(Deserialize)]
 struct CopilotStamp {
     last_verified: String,
@@ -116,7 +116,10 @@ pub fn check_freshness(data_dir: &Path, today: &str, max_age_days: i64) -> Resul
     let raw = fs::read_to_string(data_dir.join("copilot.json")).map_err(|e| format!("copilot.json: {}", e))?;
     let copilot: CopilotStamp = serde_json::from_str(&raw).map_err(|e| format!("copilot.json: {}", e))?;
     let copilot = Stamp { id: "github-copilot".into(), last_verified: copilot.last_verified };
-    for (kind, m) in models.into_iter().map(|m| ("model", m)).chain(limits.into_iter().map(|l| ("spending limit", l))).chain(rules.into_iter().map(|r| ("project rule", Stamp { id: r.service_id, last_verified: r.last_verified }))).chain([("copilot", copilot)]).chain(logs.into_iter().map(|l| ("log rule", l))).chain(closing.into_iter().map(|c| ("closing model", c))) {
+    let raw = fs::read_to_string(data_dir.join("github_actions.json")).map_err(|e| format!("github_actions.json: {}", e))?;
+    let actions: CopilotStamp = serde_json::from_str(&raw).map_err(|e| format!("github_actions.json: {}", e))?;
+    let actions = Stamp { id: "github-actions".into(), last_verified: actions.last_verified };
+    for (kind, m) in models.into_iter().map(|m| ("model", m)).chain(limits.into_iter().map(|l| ("spending limit", l))).chain(rules.into_iter().map(|r| ("project rule", Stamp { id: r.service_id, last_verified: r.last_verified }))).chain([("copilot", copilot), ("actions", actions)]).chain(logs.into_iter().map(|l| ("log rule", l))).chain(closing.into_iter().map(|c| ("closing model", c))) {
         let age_days = (today_days - parse_date_days(&m.last_verified)?).max(0);
         rows.push(FreshnessRow {
             kind: kind.into(),

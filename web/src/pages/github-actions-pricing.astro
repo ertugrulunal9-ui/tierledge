@@ -1,0 +1,243 @@
+---
+import NeedsScript from '../components/NeedsScript.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import rawBundle from '../data/bundle.json';
+import { ACTIONS_LIMITS, actionsBill, actionsExamples, count, JOB_ROWS, minutesFor } from '../lib/actions';
+import { monthYear, pageTitle, planPrice, usd } from '../lib/display';
+import { estimateActions } from '../lib/pricing';
+import { buildBreadcrumbSchema, buildFaqSchema } from '../lib/seo';
+import type { Dataset } from '../lib/types';
+
+const rules = (rawBundle as unknown as Dataset).github_actions;
+const S = rules.sources;
+const examples = actionsExamples(rules);
+const start = examples[0].state;
+const bill = actionsBill(rules, start);
+const plan = (id: string) => rules.plans.find((p) => p.id === id)!;
+const runner = (id: string) => rules.runners.find((r) => r.id === id)!;
+const [free, pro, team, enterprise] = ['free', 'pro', 'team', 'enterprise'].map(plan);
+if (pro.included_usd !== team.included_usd) throw new Error('The Actions page says Pro and Team include the same');
+const [linux, windows, macos, slim] = ['actions_linux', 'actions_windows', 'actions_macos', 'actions_linux_slim'].map(runner);
+const standard = rules.runners.filter((r) => !r.larger);
+const perMinute = (n: number) => `$${n.toFixed(3)}`;
+const buys = (dollars: number, r = linux) => count(minutesFor(dollars, r));
+
+/** What 1,000 jobs of one length cost on Linux 2-core, as billed and by the second. */
+const LENGTHS = [10, 30, 60, 61, 90, 300, 301];
+const thousand = (seconds: number) => estimateActions(rules, free, { runs: 1000, jobs: [{ runner: linux.id, per_run: 1, seconds }], artifact_mb: 0, kept_days: 1 })!;
+const lengths = LENGTHS.map((seconds) => ({ seconds, minutes: Math.ceil(seconds / 60), billed: thousand(seconds).compute_usd, real: (1000 * seconds * linux.usd_per_minute) / 60 }));
+if (thousand(61).compute_usd !== free.included_usd) throw new Error('The Actions page says 1,000 Linux jobs of 61 seconds use up the free amount');
+
+/** Larger runners against the standard one of the same system. */
+const larger = rules.runners
+  .filter((r) => /_(4|8|16)_core(_arm)?$|^macos_/.test(r.id))
+  .map((r) => ({ r, base: r.id.startsWith('mac') ? macos : r.id.startsWith('win') ? windows : linux }))
+  .map((x) => ({ ...x, times: x.r.usd_per_minute / x.base.usd_per_minute }));
+const eight = larger.find((x) => x.r.id === 'linux_8_core')!;
+const sixteen = larger.find((x) => x.r.id === 'linux_16_core')!;
+
+const stuck = (id: string) => usd(runner(id).usd_per_minute * runner(id).max_minutes);
+if (macos.usd_per_minute * macos.max_minutes <= pro.included_usd) throw new Error('The Actions page says one stuck macOS job costs more than Free or Pro include');
+const web = estimateActions(rules, free, { runs: start.runs, jobs: [], artifact_mb: start.mb, kept_days: start.days })!;
+const short = estimateActions(rules, free, { runs: start.runs, jobs: [], artifact_mb: start.mb, kept_days: 7 })!;
+
+const faqs = [
+  {
+    q: 'How many free minutes does GitHub Actions include?',
+    a: `GitHub counts dollars, not minutes. GitHub Free includes ${planPrice(free.included_usd)} a month for private repositories, which is ${buys(free.included_usd)} minutes on Linux 2-core, ${buys(free.included_usd, windows)} on Windows and ${buys(free.included_usd, macos)} on macOS. Pro and Team include ${planPrice(pro.included_usd)}, or ${buys(pro.included_usd)} Linux minutes. Enterprise Cloud includes ${planPrice(enterprise.included_usd)}, or ${buys(enterprise.included_usd)}.`,
+  },
+  {
+    q: 'Why am I billed for more minutes than my jobs took?',
+    a: `GitHub rounds every job up to a whole minute. A job of 10 seconds costs the same as one of 60, and one of 61 seconds counts as two minutes. Five checks of 10 seconds in five jobs are 5 billed minutes. In one job they are 1.`,
+  },
+  {
+    q: 'What happens when the included amount is used up?',
+    a: `Without a payment method your jobs stop until the next billing cycle. With one, GitHub charges you for the rest. A budget stops the jobs only if you switch on "Stop usage when budget limit is reached". Otherwise it sends emails and the jobs keep running.`,
+  },
+  {
+    q: 'Are GitHub Actions free for public repositories?',
+    a: `Yes, on the standard runners. Your own machines (self-hosted runners) are free too, also for private repositories. Larger runners are billed everywhere.`,
+  },
+  {
+    q: 'How much does a macOS build cost?',
+    a: `${perMinute(macos.usd_per_minute)} a minute, about ${Math.round(macos.usd_per_minute / linux.usd_per_minute)} times a Linux minute. A build of 12 minutes costs ${usd(12 * macos.usd_per_minute)}, so the ${planPrice(free.included_usd)} of GitHub Free cover ${Math.floor(free.included_usd / (12 * macos.usd_per_minute))} of them a month.`,
+  },
+  {
+    q: 'Do failed runs count?',
+    a: `Yes. If a job fails after 5 minutes you pay for 5 minutes, and for the whole job again when you run it a second time.`,
+  },
+  {
+    q: 'What do artifacts and caches cost?',
+    a: `Artifacts share ${free.storage_mb} MB on GitHub Free with GitHub Packages, 1 GB on Pro and 2 GB on Team. Above that they cost ${usd(rules.storage_usd_per_gb_month)} per GB a month. They stay for ${rules.artifact_days_default} days unless you change it, so small uploads add up: ${start.mb} MB from each of ${start.runs} runs a month cost ${usd(web.storage_extra_usd)}. Kept for 7 days they cost ${short.storage_extra_usd === 0 ? 'nothing' : usd(short.storage_extra_usd)}. The cache has its own 10 GB for each repository.`,
+  },
+];
+const title = pageTitle(`GitHub Actions Pricing Calculator (${monthYear(rules.last_verified)})`);
+const desc = `GitHub Free includes ${planPrice(free.included_usd)} of runner time: ${buys(free.included_usd)} Linux minutes or ${buys(free.included_usd, macos)} on macOS. Price your own jobs with GitHub's rounding and artifact storage.`;
+const jsonLd = [
+  buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'GitHub Actions pricing', path: '/github-actions-pricing/' }]),
+  buildFaqSchema(faqs),
+];
+---
+<BaseLayout title={title} description={desc} active="none" canonicalPath="/github-actions-pricing/" jsonLd={jsonLd}>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / GitHub Actions pricing</nav>
+  <h1>How many GitHub Actions minutes do you really get?</h1>
+  <p class="subtitle">What your workflows cost in private repositories, with GitHub's rounding. Last checked {rules.last_verified}.</p>
+
+  <div class="answer-box">
+    <strong>Direct answer:</strong> GitHub Free includes {planPrice(free.included_usd)} of runner time a month: {buys(free.included_usd)} minutes on Linux, {buys(free.included_usd, windows)} on Windows or {buys(free.included_usd, macos)} on macOS. Pro and Team include {planPrice(pro.included_usd)}, so {buys(pro.included_usd)}, {buys(pro.included_usd, windows)} or {buys(pro.included_usd, macos)}. Every job is rounded up to a whole minute: 1,000 Linux jobs of 61 seconds use up the whole month on GitHub Free. Public repositories run free on these runners.
+  </div>
+
+  <div class="panel stack-gap" id="calculator">
+    <h2>Your workflows for a month</h2>
+    <NeedsScript />
+    <div class="action-row" role="group" aria-label="Examples">
+      {examples.map((e, i) => <button type="button" class:list={['preset-btn', { active: i === 0 }]} aria-pressed={i === 0 ? 'true' : 'false'} data-example={e.id}>{e.label}</button>)}
+    </div>
+    <div class="calc-controls">
+      <div class="control-group">
+        <label for="ga-plan">Plan</label>
+        <select id="ga-plan">{rules.plans.map((p, i) => <option value={i} data-name={p.id} selected={i === start.plan}>{p.name}</option>)}</select>
+      </div>
+      <div class="control-group">
+        <label for="ga-runs">Workflow runs a month</label>
+        <input id="ga-runs" type="number" min="0" max={ACTIONS_LIMITS.runs} step="1" value={start.runs} />
+      </div>
+      <div class="control-group">
+        <label for="ga-mb">Artifacts from a run (MB)</label>
+        <input id="ga-mb" type="number" min="0" max={ACTIONS_LIMITS.mb} step="0.1" value={start.mb} />
+      </div>
+      <div class="control-group">
+        <label for="ga-days">Artifacts kept (days)</label>
+        <input id="ga-days" type="number" min="1" max={rules.artifact_days_max} step="1" value={start.days} />
+      </div>
+    </div>
+    {JOB_ROWS.map((j) => (
+      <div class="calc-controls job-row" role="group" aria-label={j.label}>
+        <p class="job-name">{j.label}</p>
+        <div class="control-group">
+          <label for={`ga-${j.n}`}>Jobs in a run</label>
+          <input id={`ga-${j.n}`} type="number" min="0" max={ACTIONS_LIMITS.jobs} step="1" value={start[j.n]} />
+        </div>
+        <div class="control-group">
+          <label for={`ga-${j.s}`}>Seconds each</label>
+          <input id={`ga-${j.s}`} type="number" min="1" max={ACTIONS_LIMITS.seconds} step="1" value={start[j.s]} />
+        </div>
+        <div class="control-group job-runner">
+          <label for={`ga-${j.r}`}>Runner</label>
+          <select id={`ga-${j.r}`}>
+            <optgroup label="Standard">{rules.runners.map((r, i) => !r.larger && <option value={i} data-name={r.id} selected={i === start[j.r]}>{r.name}</option>)}</optgroup>
+            <optgroup label="Larger, on Team and Enterprise">{rules.runners.map((r, i) => r.larger && <option value={i} data-name={r.id} selected={i === start[j.r]}>{r.name}</option>)}</optgroup>
+          </select>
+        </div>
+      </div>
+    ))}
+    <p class="visually-hidden" role="status" id="ga-status"></p>
+    <div class="calc-result">
+      <strong id="ga-headline">{bill.headline}</strong>
+      <ul class="field-note" id="ga-notes">{bill.notes.map((n) => <li>{n}</li>)}</ul>
+    </div>
+    <h3>The same month on every plan</h3>
+    <div class="table-scroll">
+      <table class="ledger versus">
+        <thead><tr><th>Plan</th><th class="num">Runners</th><th class="num">Artifacts</th><th class="num">On top of the plan</th></tr></thead>
+        <tbody id="ga-plans">
+          {bill.plans.map((p) => (
+            <tr class:list={[{ 'is-subject': p.own }]}><td><strong>{p.plan.name}</strong></td><td class="num">{p.compute}</td><td class="num">{p.storage}</td><td class="num"><strong>{p.total}</strong></td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <div id="ga-less">
+      <h3 style="margin:16px 0 8px; font-size:14px;">What would lower it</h3>
+      <div class="table-scroll">
+        <table class="ledger versus">
+          <thead><tr><th>One change at a time</th><th class="num">Billed minutes</th><th class="num">Runner cost</th><th class="num">You pay</th></tr></thead>
+          <tbody id="ga-changes">
+            {bill.changes.map((c, i) => (
+              <tr class:list={[{ 'is-subject': i === 0 }]}><td><strong>{c.what}</strong>{c.detail && <div class="field-note">{c.detail}</div>}</td><td class="num">{c.minutes}</td><td class="num">{c.compute}</td><td class="num"><strong>{c.total}</strong></td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <p class="field-note" style="margin:10px 0;">For private repositories. The price of the plan itself is not in it. The included amount belongs to the account, so count the runs of all its private repositories. Copilot code reviews and cloud sandboxes draw from it too.</p>
+    <button type="button" class="btn" id="ga-copy">Copy link to this estimate</button>
+  </div>
+
+  <div class="panel">
+    <h2>What the included amount buys</h2>
+    <p class="field-note panel-note">Whole minutes a month if you use only this runner.</p>
+    <div class="table-scroll">
+      <table class="ledger versus">
+        <thead><tr><th>Runner</th><th class="num">A minute</th><th class="num">Free ({planPrice(free.included_usd)})</th><th class="num">Pro, Team ({planPrice(pro.included_usd)})</th><th class="num">Enterprise ({planPrice(enterprise.included_usd)})</th></tr></thead>
+        <tbody>
+          {standard.map((r) => (
+            <tr>
+              <td><strong>{r.name}</strong><div class="field-note">{r.label}</div></td>
+              <td class="num">{perMinute(r.usd_per_minute)}</td>
+              {[free, pro, enterprise].map((p) => <td class="num">{buys(p.included_usd, r)}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="field-note" style="margin:10px 0 0;">Linux 1-core runs in a container and GitHub stops its jobs after {slim.max_minutes} minutes. The others can run for {linux.max_minutes / 60} hours. Source: <a href={S.rates} target="_blank" rel="noopener noreferrer">runner prices</a>, <a href={S.billing} target="_blank" rel="noopener noreferrer">included amounts</a>.</p>
+  </div>
+
+  <div class="panel">
+    <h2>What rounding does to short jobs</h2>
+    <p class="field-note panel-note">1,000 jobs on {linux.name}, before the included amount.</p>
+    <div class="table-scroll">
+      <table class="ledger versus">
+        <thead><tr><th>Length of a job</th><th class="num">Billed minutes each</th><th class="num">1,000 jobs cost</th><th class="num">By the second</th></tr></thead>
+        <tbody>
+          {lengths.map((l) => (
+            <tr><td><strong>{l.seconds} seconds</strong></td><td class="num">{l.minutes}</td><td class="num"><strong>{usd(l.billed)}</strong></td><td class="num">{usd(l.real)}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>When a larger runner pays off</h2>
+    <p class="field-note panel-note">Twice the cores cost about twice as much, but a job is rarely twice as fast. The last column is the longest a job may take, against the standard runner, to cost the same.</p>
+    <div class="table-scroll">
+      <table class="ledger versus">
+        <thead><tr><th>Larger runner</th><th class="num">A minute</th><th class="num">Against</th><th class="num">Price</th><th class="num">Same cost if it takes</th></tr></thead>
+        <tbody>
+          {larger.map(({ r, base, times }) => (
+            <tr><td><strong>{r.name}</strong></td><td class="num">{perMinute(r.usd_per_minute)}</td><td class="num words">{base.name}</td><td class="num">{times.toFixed(1)}x</td><td class="num">{Math.round(100 / times)}% of the time</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="field-note" style="margin:10px 0 0;">A test that takes 10 minutes on {linux.name} must finish in {(10 / eight.times).toFixed(1)} minutes on 8 cores, or {(10 / sixteen.times).toFixed(1)} on 16, to cost no more. Larger runners come with GitHub Team and Enterprise Cloud, and are billed in public repositories too.</p>
+  </div>
+
+  <div class="panel">
+    <h2>Before the next bill</h2>
+    <ul style="margin:0; padding-left:20px;">
+      <li><strong>Set timeout-minutes.</strong> A job that hangs runs until GitHub stops it after {linux.max_minutes / 60} hours. That costs {stuck('actions_linux')} on Linux. On macOS it is {stuck('actions_macos')}, more than Free or Pro include in a month.</li>
+      <li><strong>Cancel runs that a newer push replaced.</strong> A concurrency group with cancel-in-progress does it.</li>
+      <li><strong>Start macOS jobs only where you need them,</strong> for example on the main branch and before a release.</li>
+      <li><strong>Set a budget that stops.</strong> Tick "Stop usage when budget limit is reached". <a href={S.budgets} target="_blank" rel="noopener noreferrer">How GitHub budgets work</a>.</li>
+    </ul>
+  </div>
+
+  <div class="panel">
+    <h2>Questions about GitHub Actions costs</h2>
+    <div class="faq-list">
+      {faqs.map((f) => (<div class="faq-item"><h3>{f.q}</h3><p>{f.a}</p></div>))}
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>The rest of the bill</h2>
+    <p style="margin:0;">Code reviews by Copilot use runner time and credits: see <a href="/github-copilot-credits/">what Copilot credits buy</a>. Price the host and database your workflow deploys to in <a href="/">the simulator</a>, or check <a href="/spending-limits/">which vendors stop at your budget</a>.</p>
+  </div>
+
+  <script>
+    import '../scripts/actionsCalculator';
+  </script>
+</BaseLayout>

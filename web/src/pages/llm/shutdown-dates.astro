@@ -4,7 +4,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import rawBundle from '../../data/bundle.json';
 import { BUILD_DATE, checkedSpan, latestOf, listNames, longDate, modelSlug, monthYear, pageTitle, rate, shutdownDay, usd } from '../../lib/display';
 import { describeUsage, rankModels, WORKLOADS } from '../../lib/llm';
-import { applyScheduledPrices } from '../../lib/pricing';
+import { applyScheduledPrices, lastDayBefore } from '../../lib/pricing';
 import { buildBreadcrumbSchema, buildFaqSchema } from '../../lib/seo';
 import { billOn, closingLlms, evenAt, MOVE_FIELDS, moveBill, moveStart, rateMove, type ClosingLlm } from '../../lib/shutdowns';
 import type { Dataset } from '../../lib/types';
@@ -60,7 +60,7 @@ const faqs = [
   },
 ];
 const title = pageTitle(`LLM Shutdown Dates and Replacement Costs (${monthYear(latestOf(...checked))})`);
-const desc = `OpenAI's shutdown date for GPT-4o, GPT-4o mini and GPT-4.1 is ${longDate(four[0].shutdown.date)}. See every closing model, its replacement and what your bill becomes.`;
+const desc = `OpenAI's shutdown date for GPT-4o, GPT-4o mini and GPT-4.1 is ${longDate(four[0].shutdown.date)}. See what closes when, what replaces it and what your bill becomes.`;
 const jsonLd = [
   buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'LLM prices', path: '/llm/' }, { name: 'Shutdown dates', path: '/llm/shutdown-dates/' }]),
   buildFaqSchema(faqs),
@@ -95,7 +95,7 @@ const jsonLd = [
         </tbody>
       </table>
     </div>
-    <p class="field-note" style="margin:10px 0 0;">The example bill is our support chatbot for a month, without extra thinking: {describeUsage(chat)}. "Costs less up to" is the number of extra thinking tokens per request at which the replacement costs as much as the old model there. {dearer.length > 0 && `${listNames(dearer.map((r) => r.newer.name))} cost${dearer.length === 1 ? 's' : ''} more from the start.`}</p>
+    <p class="field-note" style="margin:10px 0 0;">The example bill is our support chatbot for a month, without extra thinking: {describeUsage(chat)}. "Costs less up to" is the number of extra thinking tokens per request at which the replacement costs as much as the old model there. {dearer.length > 0 && `The replacement${dearer.length === 1 ? '' : 's'} of ${listNames(dearer.map((r) => r.m.name))} cost${dearer.length === 1 ? 's' : ''} more from the start.`}</p>
   </div>
 
   <div class="panel" id="calculator">
@@ -151,6 +151,9 @@ const jsonLd = [
       </tbody>
     </table>
     <p class="field-note" style="margin:10px 0;">Price only: another model may answer differently, need more retries or count the same text as a different number of tokens. DeepSeek is priced at peak rates; off-peak requests cost half.</p>
+    {ds.models.map((x) => x.scheduled_price && (
+      <p class="field-note" style="margin:0 0 10px;"><strong>{x.name}</strong> costs {rate(x.input_per_1m_usd)} in / {rate(x.output_per_1m_usd)} out through {lastDayBefore(x.scheduled_price.effective_date)}, then {rate(x.scheduled_price.input_per_1m_usd)} in / {rate(x.scheduled_price.output_per_1m_usd)} out from {x.scheduled_price.effective_date}. The calculator uses the price in effect today.</p>
+    ))}
     <button type="button" class="btn" id="mv-copy">Copy link to this estimate</button>
   </div>
 
@@ -182,7 +185,7 @@ const jsonLd = [
         </tbody>
       </table>
     </div>
-    <p class="field-note" style="margin:10px 0 0;">Sources: {sources.map(([provider, url], i) => <>{i > 0 && ', '}<a href={url} target="_blank" rel="noopener noreferrer">{provider}</a></>)}. Vendors add models to these lists all the time.</p>
+    <p class="field-note" style="margin:10px 0 0;">Sources: {sources.map(([provider, url], i) => <>{i > 0 && ', '}<a href={url} target="_blank" rel="noopener noreferrer">{provider}</a></>)}. Vendors add models to these lists all the time. Anthropic also gives earliest dates for models it still calls active, such as Claude Opus 4.6 (not before February 5, 2027) and Claude Sonnet 4.6 (not before February 17, 2027). We list a model here once its shutdown is announced.</p>
   </div>
 
   <div class="panel">

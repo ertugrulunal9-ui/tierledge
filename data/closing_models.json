@@ -20,7 +20,9 @@
     "api_names": [
       "tts-1",
       "tts-1-hd",
-      "gpt-4o-mini-tts"
+      "gpt-4o-mini-tts",
+      "gpt-4o-mini-tts-2025-03-20",
+      "gpt-4o-mini-tts-2025-12-15"
     ],
     "date": "2027-01-06",
     "replacement": "gpt-realtime-2.1-mini",
@@ -34,6 +36,7 @@
     "kind": "Live voice",
     "api_names": [
       "gpt-realtime",
+      "gpt-realtime-2025-08-28",
       "gpt-4o-realtime"
     ],
     "date": "2027-01-20",
@@ -48,6 +51,7 @@
     "kind": "Live voice",
     "api_names": [
       "gpt-realtime-mini",
+      "gpt-realtime-mini-2025-12-15",
       "gpt-4o-mini-realtime"
     ],
     "date": "2027-01-20",
@@ -62,7 +66,9 @@
     "kind": "Audio in chat",
     "api_names": [
       "gpt-audio",
+      "gpt-audio-2025-08-28",
       "gpt-audio-mini",
+      "gpt-audio-mini-2025-12-15",
       "gpt-4o-audio",
       "gpt-4o-mini-audio"
     ],
@@ -106,7 +112,8 @@
     "provider": "OpenAI",
     "kind": "Images",
     "api_names": [
-      "gpt-image-2"
+      "gpt-image-2",
+      "gpt-image-2-2026-04-21"
     ],
     "date": "2027-02-10",
     "replacement": "gpt-image-2.6-sunburst or gpt-image-2.6-flare",
@@ -122,6 +129,7 @@
       "whisper-1",
       "gpt-4o-transcribe",
       "gpt-4o-mini-transcribe",
+      "gpt-4o-mini-transcribe-2025-12-15",
       "gpt-4o-transcribe-diarize"
     ],
     "date": "2027-02-26",
@@ -191,7 +199,9 @@
     "kind": "Speech",
     "api_names": [
       "voxtral-mini-2602",
+      "voxtral-mini-latest",
       "voxtral-mini-transcribe-realtime-2602",
+      "voxtral-mini-realtime-latest",
       "voxtral-mini-tts-2603"
     ],
     "date": "2027-04-30",

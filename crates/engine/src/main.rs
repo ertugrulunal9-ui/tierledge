@@ -6,8 +6,8 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use tierledge_engine::credits::evaluate_credits;
 use tierledge_engine::loader::load_dataset;
-use tierledge_engine::pricing::{apply_scheduled_prices, estimate_copilot, estimate_logs, estimate_payments, estimate_projects, estimate_sso, estimate_storage, simulate_stack};
-use tierledge_engine::schema::{CopilotUse, CreditProfile, LogUse, PaymentUse, ProjectUse, StackInput, StorageUse};
+use tierledge_engine::pricing::{apply_scheduled_prices, estimate_actions, estimate_copilot, estimate_logs, estimate_payments, estimate_projects, estimate_sso, estimate_storage, simulate_stack};
+use tierledge_engine::schema::{ActionsUse, CopilotUse, CreditProfile, LogUse, PaymentUse, ProjectUse, StackInput, StorageUse};
 
 fn arg_val(args: &[String], flag: &str) -> Option<String> {
     args.windows(2).find(|w| w[0] == flag).map(|w| w[1].clone())
@@ -36,7 +36,7 @@ fn run() -> Result<(), String> {
         "validate" => {
             let ds = load_dataset(&data_dir)?;
             println!(
-                "OK: {} services, {} storage services, {} payment services, {} models, {} older models, {} other closing models, {} spending limits, {} project rules, {} Copilot models, {} log rules, {} credits, {} presets, {} changelog entries",
+                "OK: {} services, {} storage services, {} payment services, {} models, {} older models, {} other closing models, {} spending limits, {} project rules, {} Copilot models, {} Actions runners, {} log rules, {} credits, {} presets, {} changelog entries",
                 ds.services.len(),
                 ds.storage.len(),
                 ds.payments.len(),
@@ -46,6 +46,7 @@ fn run() -> Result<(), String> {
                 ds.spend_limits.len(),
                 ds.project_rules.len(),
                 ds.copilot.models.len(),
+                ds.github_actions.runners.len(),
                 ds.log_costs.len(),
                 ds.credits.len(),
                 ds.presets.len(),
@@ -136,6 +137,13 @@ fn run() -> Result<(), String> {
                 .collect();
             println!("{}", serde_json::to_string_pretty(&rows).map_err(|e| e.to_string())?);
         }
+        "actions" => {
+            let rules = load_dataset(&data_dir)?.github_actions;
+            let raw = arg_val(&args, "--use").ok_or("--use <json> required")?;
+            let usage: ActionsUse = serde_json::from_str(&raw).map_err(|e| e.to_string())?;
+            let rows: std::collections::BTreeMap<_, _> = rules.plans.iter().map(|p| (&p.id, estimate_actions(&rules, p, &usage))).collect();
+            println!("{}", serde_json::to_string_pretty(&rows).map_err(|e| e.to_string())?);
+        }
         "logs" => {
             let ds = load_dataset(&data_dir)?;
             let number = |flag: &str| arg_val(&args, flag).and_then(|s| s.parse::<f64>().ok()).ok_or_else(|| format!("{} <number> required", flag));
@@ -167,7 +175,7 @@ fn run() -> Result<(), String> {
             println!("{}", serde_json::to_string_pretty(&rows).map_err(|e| e.to_string())?);
         }
         _ => {
-            println!("Usage: tierledge-engine <validate|export|simulate|credits|sso|storage|payments|projects|copilot|logs> [--data data]");
+            println!("Usage: tierledge-engine <validate|export|simulate|credits|sso|storage|payments|projects|copilot|actions|logs> [--data data]");
         }
     }
     Ok(())
