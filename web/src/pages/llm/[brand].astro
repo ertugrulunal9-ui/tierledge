@@ -106,7 +106,7 @@ const markups = [...new Set(writers.map((m) => Math.round((m.cache_write_per_1m_
 const lifetimes = [...new Set(writers.map((m) => m.cache_write_ttl_minutes))];
 if (markups.length > 1 || lifetimes.length > 1) throw new Error(`${brand.name} cache writes differ by model: name them one by one`);
 const notes = [
-  writers.length > 0 && `Input that is written to the cache costs ${markups[0]}x the normal input rate (default ${lifetimes[0]}-minute cache). The totals leave that out.`,
+  writers.length > 0 && `${writers.length < models.length ? `On ${listNames(writers.map((m) => shortName(m.name)))}, input` : 'Input'} that is written to the cache costs ${markups[0]}x the normal input rate (default ${lifetimes[0]}-minute cache). The totals leave that out.`,
   ...models.map(scheduledWriteNote),
   peak,
   ...changing.map((m) => `${m.name} costs ${inOut(m)} through ${lastDayBefore(changeDate)}, then ${inOut({ ...m, ...m.scheduled_price! })} from ${changeDate}. The calculator uses the price in effect today.`),
