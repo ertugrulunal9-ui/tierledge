@@ -1,4 +1,5 @@
 ---
+import NeedsScript from '../components/NeedsScript.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import bundle from '../data/bundle.json';
 import { creditsView } from '../lib/creditsView';
@@ -34,6 +35,7 @@ const jsonLd = [
     to see which official programs you can realistically claim right now—and which ones are paused or gated.
   </p>
 
+  <NeedsScript />
   <div class="panel filter-bar" aria-label="Eligibility filters">
     <div class="control-group" style="margin:0;">
       <label for="flt-company">Company Status</label>

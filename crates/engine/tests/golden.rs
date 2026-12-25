@@ -1070,3 +1070,39 @@ fn storage_steps_and_limits() {
     assert_eq!([s3_cdn(1_000, 10_000, 20_000_000).plan, s3_cdn(1_000, 10_000, 200_000_000).plan], ["CloudFront Business", "Pay as you go"]);
     assert_eq!((s3_cdn(5, 100, 0).plan, s3_cdn(5, 100, 0).monthly_usd), ("CloudFront Free".into(), 0.0));
 }
+
+#[test]
+fn spending_limits_must_be_complete_and_sourced() {
+    use tierledge_engine::schema::{SpendControl, SpendLimit};
+    let limit = SpendLimit {
+        id: "test-vendor".into(),
+        name: "Test vendor".into(),
+        group: "hosting".into(),
+        covers: vec![],
+        control: SpendControl::Stops,
+        on_by_default: Some(false),
+        summary: "Stops.".into(),
+        free_plan: None,
+        still_billed: None,
+        delay: None,
+        resume: None,
+        setup: Some("Settings".into()),
+        promise: None,
+        sources: vec!["https://x.test/docs".into()],
+        last_verified: "2026-12-25".into(),
+    };
+    let check = |edit: &dyn Fn(&mut SpendLimit)| {
+        let mut d = ds();
+        let mut l = limit.clone();
+        edit(&mut l);
+        d.spend_limits.push(l);
+        validate_dataset(&d)
+    };
+    assert!(check(&|_| {}).is_ok());
+    assert!(check(&|l| l.setup = None).is_err());
+    assert!(check(&|l| l.on_by_default = None).is_err());
+    assert!(check(&|l| l.control = SpendControl::Alerts).is_err());
+    assert!(check(&|l| l.sources.clear()).is_err());
+    assert!(check(&|l| l.group = "other".into()).is_err());
+    assert!(check(&|l| l.covers = vec!["no-such-service".into()]).is_err());
+}

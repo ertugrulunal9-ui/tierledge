@@ -1,4 +1,5 @@
 ---
+import NeedsScript from './NeedsScript.astro';
 import { LLM_BOXES, LLM_START, WORKLOADS } from '../lib/llm';
 ---
 <div class="action-row" role="group" aria-label="Example workloads">
@@ -6,6 +7,7 @@ import { LLM_BOXES, LLM_START, WORKLOADS } from '../lib/llm';
     <button type="button" class:list={['preset-btn', { active: i === 0 }]} aria-pressed={i === 0 ? 'true' : 'false'} data-workload={w.id}>{w.label}</button>
   ))}
 </div>
+<NeedsScript />
 <div class="calc-controls">
   {LLM_BOXES.map((f) => (
     <div class="control-group">

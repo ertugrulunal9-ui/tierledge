@@ -77,8 +77,15 @@ for (const field of ['title', 'description']) {
 // Search engines and AI crawlers read the page without running its scripts, so nothing but a status line may wait for them.
 // The notes and warnings of a calculator are empty when there is nothing to say.
 for (const p of pages) {
-  for (const [, , id] of p.html.matchAll(/<(div|tbody|section|ul|span)\b[^>]*\sid="([^"]+)"[^>]*>\s*<\/\1>/g)) {
+  for (const [, , id] of p.html.matchAll(/<([a-z][a-z0-9]*)\b[^>]*\sid="([^"]+)"[^>]*>\s*<\/\1>/g)) {
     if (!/-(status|notes|warnings)$/.test(id)) fail(p.url, `#${id} is empty until a script runs`);
+  }
+}
+// The headline figures of the two pages that a script redraws must not be placeholders either.
+for (const [url, ids] of [['/', ['kpi-monthly', 'kpi-annual', 'kpi-savings', 'bill-bar-total']], ['/credits/', ['sum-eligible', 'sum-headline', 'sum-realistic']]]) {
+  for (const id of ids) {
+    const value = byUrl.get(url)?.html.match(new RegExp(`id="${id}"[^>]*>([^<]*)`))?.[1];
+    if (!value || !/[1-9]/.test(value.split(' / ')[0])) fail(url, `#${id} shows "${value}" until a script runs`);
   }
 }
 

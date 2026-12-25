@@ -2,6 +2,7 @@ import bundle from '../data/bundle.json';
 import { lastDayBefore } from '../lib/pricing';
 import { SITE_NAME, SITE_URL } from '../lib/siteConfig';
 import { growth, growthFaq } from '../lib/serviceCalculator';
+import { CONTROL, switchedOn } from '../lib/spendLimits';
 import { planLine } from '../lib/storage';
 import type { Dataset, Service } from '../lib/types';
 
@@ -50,9 +51,16 @@ export async function GET(): Promise<Response> {
     const next = m.scheduled_price
       ? ` through ${lastDayBefore(m.scheduled_price.effective_date)} | from ${m.scheduled_price.effective_date}: $${m.scheduled_price.input_per_1m_usd} in / $${m.scheduled_price.output_per_1m_usd} out / $${m.scheduled_price.cached_input_per_1m_usd} cached`
       : '';
-    const older = m.successor_id ? ` | older model, newer: \`${m.successor_id}\`` : '';
+    const older = m.successor_id ? ` | older model, newer: \`${m.successor_id}\`${m.successor_extra_tokens_pct ? `, which counts about ${m.successor_extra_tokens_pct}% more tokens for the same text` : ''}` : '';
     const alt = m.cheaper_alternative_id ? ` | cheaper alt: \`${m.cheaper_alternative_id}\`` : '';
     lines.push(`- **${m.provider} ${m.name}** (\`${m.id}\`): $${m.input_per_1m_usd} in / $${m.output_per_1m_usd} out / $${m.cached_input_per_1m_usd} cached per 1M${next}${lc}${older}${alt}. Verified ${m.last_verified}. ${m.field_note}`);
+  }
+  lines.push('');
+
+  lines.push(`## Spending Limits (${bundle.spend_limits.length} vendors)`, '', 'Can the vendor stop your live service at a budget?', '');
+  for (const l of (bundle as Dataset).spend_limits) {
+    const facts = [switchedOn(l), l.still_billed && `Still billed: ${l.still_billed}`, l.delay && `Delay: ${l.delay}`, l.free_plan && `Free plan: ${l.free_plan}`, l.setup && `Where to set it: ${l.setup}`, l.promise && `Attacks and refunds: ${l.promise}`];
+    lines.push(`- **${l.name}** (${CONTROL[l.control].label}): ${[l.summary, ...facts].filter(Boolean).map((s) => `${String(s).replace(/\.$/, '')}.`).join(' ')} Checked ${l.last_verified} at ${l.sources[0]}`);
   }
   lines.push('');
 

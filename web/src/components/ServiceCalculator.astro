@@ -1,4 +1,5 @@
 ---
+import NeedsScript from './NeedsScript.astro';
 import { bundleNote, pricingNotes, shortName, usd, workspaceNote } from '../lib/display';
 import { calcFields, calcStackUrl, calcStart, calculate, flatPrice, ignoredNote, type Growth } from '../lib/serviceCalculator';
 import type { Dataset, Service } from '../lib/types';
@@ -19,6 +20,7 @@ const count = (n: number) => n.toLocaleString('en-US');
 ---
 <div class="panel" id="calculator" data-service={svc.id}>
   <h2>{name} pricing calculator</h2>
+  <NeedsScript />
   <div class="calc-controls">
     {fields.filter((f) => f.kind !== 'check').map((f) => (
       <div class="control-group">

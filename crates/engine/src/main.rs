@@ -36,11 +36,12 @@ fn run() -> Result<(), String> {
         "validate" => {
             let ds = load_dataset(&data_dir)?;
             println!(
-                "OK: {} services, {} storage services, {} models, {} older models, {} credits, {} presets, {} changelog entries",
+                "OK: {} services, {} storage services, {} models, {} older models, {} spending limits, {} credits, {} presets, {} changelog entries",
                 ds.services.len(),
                 ds.storage.len(),
                 ds.models.len(),
                 ds.older_models.len(),
+                ds.spend_limits.len(),
                 ds.credits.len(),
                 ds.presets.len(),
                 ds.changelog.len()

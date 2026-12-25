@@ -3,7 +3,7 @@ import ModelCalculator from '../../components/ModelCalculator.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import rawBundle from '../../data/bundle.json';
 import { BUILD_DATE, datedTitle, isPeakPriced, modelSlug, peakRateNote, rate, scheduledWriteNote, usd } from '../../lib/display';
-import { batchPrices, cacheWriteCeiling, describeUsage, inWords, priceGap, priceRank, rankModels, tiedModels, WORKLOADS } from '../../lib/llm';
+import { batchPrices, cacheWriteCeiling, describeUsage, extraTokensNote, inWords, onSuccessor, priceGap, priceRank, rankModels, tiedModels, WORKLOADS } from '../../lib/llm';
 import { brandOf } from '../../lib/llmBrands';
 import { llmPairs } from '../../lib/llmCompare';
 import { applyScheduledPrices, lastDayBefore } from '../../lib/pricing';
@@ -34,8 +34,9 @@ const rows = WORKLOADS.map((w) => {
   const own = ranked.find((r) => r.model.id === m.id)!;
   const laterRanked = rankDate && rankModels(applyScheduledPrices({ ...ds, models: pool }, rankDate).models, w);
   const later = laterRanked && { cost: laterRanked.find((r) => r.model.id === m.id)!.cost, rank: priceRank(laterRanked, m.id) };
-  const onNewer = ranked.find((r) => r.model.id === m.successor_id)?.cost;
-  const onNewerLater = (laterRanked || []).find((r) => r.model.id === m.successor_id)?.cost;
+  const costOn = (x: LlmModel) => rankModels([x], onSuccessor(m, w))[0].cost;
+  const onNewer = newer && costOn(newer);
+  const onNewerLater = newer && laterRanked && costOn(laterRanked.find((r) => r.model.id === newer.id)!.model);
   return { w, cost: own.cost, rank: priceRank(ranked, m.id), cheapest: tiedModels(ranked, 'cheapest'), later, onNewer, onNewerLater };
 });
 // This page is built once, so a price that is about to change always carries its dates.
@@ -76,17 +77,19 @@ function moveTo(theirs: LlmModel, mine: LlmModel, bills: { label: string; own: n
   const each = bills.map((b, i) => `${b.label}: ${gaps[i] ? `${usd(b.other)} instead of ${usd(b.own)} a month` : `${usd(b.own)} a month on both`}`).join('. ');
   return `${verdict} Per 1M tokens it is ${allRates(theirs)}, against ${allRates(mine)}.${less || more ? ` ${each}.` : ''}`;
 }
+const extra = newer ? extraTokensNote(m, newer) : '';
 /** An announced price change of either model changes the comparison. */
 const newerChange = !!newer && rows.some((r) => r.later && (r.later.cost !== r.cost || r.onNewerLater !== r.onNewer));
 const onDate = (x: LlmModel) => ({ ...x, ...(x.scheduled_price?.effective_date === rankDate ? x.scheduled_price : {}) });
 const newerNow = newer && moveTo(newer, m, rows.map((r) => ({ label: r.w.label, own: r.cost, other: r.onNewer! })));
 const newerAnswer = !newer ? '' : [
   newerChange ? `Through ${lastDayBefore(rankDate)}: ${newerNow} From ${rankDate}: ${moveTo(onDate(newer), onDate(m), rows.map((r) => ({ label: r.w.label, own: r.later!.cost, other: r.onNewerLater! })))}` : newerNow,
-  'The same text can be a different number of tokens on another model, so measure your own prompts before you decide.',
+  extra ? `${extra}, so its bills here include that. The exact share depends on your text, so measure your own prompts before you decide.`
+    : 'The same text can be a different number of tokens on another model, so measure your own prompts before you decide.',
 ].join(' ');
 const olderSentence = !newer ? '' : m.successor_recommended
-  ? `${m.provider} still serves this older model but recommends ${newer.name}, which costs ${allRates(newer)}.`
-  : `${m.provider} still serves this older model. The newer ${newer.name} costs ${allRates(newer)}.`;
+  ? `${m.provider} still serves this older model but recommends ${newer.name}, which costs ${allRates(newer)}.${extra && ` ${extra}.`}`
+  : `${m.provider} still serves this older model. The newer ${newer.name} costs ${allRates(newer)}.${extra && ` ${extra}.`}`;
 
 const faqs = [
   { q: `How much does the ${m.name} API cost?`, a: headline + nextSentence },
@@ -221,7 +224,7 @@ const jsonLd = [
         </tbody>
       </table>
     </div>
-    <p class="field-note" style="margin:10px 0 0;">Workload volumes are our examples. {newer ? 'Price only: the two models can answer differently and count the same text as a different number of tokens.' : 'The ranking compares price only, not answer quality.'}</p>
+    <p class="field-note" style="margin:10px 0 0;">Workload volumes are our examples. {newer ? `Price only: the two models can answer differently${extra ? `. ${extra}, and its column includes that.` : ' and count the same text as a different number of tokens.'}` : 'The ranking compares price only, not answer quality.'}</p>
   </div>
 
   {pairs.length > 0 && (

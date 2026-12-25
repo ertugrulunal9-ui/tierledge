@@ -2,7 +2,7 @@ use std::collections::HashSet;
 use std::fs;
 use std::path::Path;
 
-use crate::schema::{ChangelogEntry, CreditProgram, Dataset, LlmModel, Preset, Service, StorageService};
+use crate::schema::{ChangelogEntry, CreditProgram, Dataset, LlmModel, Preset, Service, SpendControl, SpendLimit, StorageService};
 
 pub fn load_dataset(data_dir: &Path) -> Result<Dataset, String> {
     let mut services: Vec<Service> = load_dir(&data_dir.join("services"))?;
@@ -13,9 +13,10 @@ pub fn load_dataset(data_dir: &Path) -> Result<Dataset, String> {
     credits.sort_by(|a, b| a.id.cmp(&b.id));
     let models: Vec<LlmModel> = load_file(&data_dir.join("models.json"))?;
     let older_models: Vec<LlmModel> = load_file(&data_dir.join("older_models.json"))?;
+    let spend_limits: Vec<SpendLimit> = load_file(&data_dir.join("spend_limits.json"))?;
     let presets: Vec<Preset> = load_file(&data_dir.join("presets.json"))?;
     let changelog: Vec<ChangelogEntry> = load_file(&data_dir.join("changelog.json"))?;
-    let ds = Dataset { services, storage, models, older_models, credits, presets, changelog };
+    let ds = Dataset { services, storage, models, older_models, spend_limits, credits, presets, changelog };
     validate_dataset(&ds)?;
     Ok(ds)
 }
@@ -113,6 +114,33 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
             }
         }
     }
+    let mut limit_ids = HashSet::new();
+    for l in &ds.spend_limits {
+        validate_date(&l.last_verified, &l.id)?;
+        if !limit_ids.insert(l.id.as_str()) {
+            return Err(format!("duplicate spending limit {}", l.id));
+        }
+        if !["hosting", "database", "llm", "cloud", "auth", "email"].contains(&l.group.as_str()) {
+            return Err(format!("spending limit {} has an unknown group {}", l.id, l.group));
+        }
+        if l.sources.is_empty() || l.sources.iter().any(|u| !u.starts_with("https://")) {
+            return Err(format!("spending limit {} needs https:// sources", l.id));
+        }
+        for id in &l.covers {
+            let known = svc_ids.contains(id.as_str()) || ds.storage.iter().any(|s| s.id == *id) || ds.models.iter().any(|m| m.provider == *id);
+            if !known || ds.spend_limits.iter().filter(|x| x.covers.contains(id)).count() > 1 {
+                return Err(format!("spending limit {} covers {}, which is not tracked or has two records", l.id, id));
+            }
+        }
+        // A limit that acts has to say whether it is on, and one that is off where to set it.
+        let on = l.on_by_default;
+        if (l.control == SpendControl::Stops && on.is_none()) || (on == Some(false) && l.setup.is_none()) {
+            return Err(format!("spending limit {} does not say how to switch it on", l.id));
+        }
+        if on.is_some() && !matches!(l.control, SpendControl::Stops | SpendControl::Partly | SpendControl::Prepaid) {
+            return Err(format!("spending limit {} cannot be on, because nothing stops", l.id));
+        }
+    }
     let mut storage_ids = HashSet::new();
     for s in &ds.storage {
         validate_date(&s.last_verified, &s.id)?;
@@ -171,7 +199,7 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
             validate_date(&p.effective_date, &format!("{} scheduled_price", m.id))?;
         }
     }
-    if let Some(m) = ds.models.iter().find(|m| m.successor_id.is_some()) {
+    if let Some(m) = ds.models.iter().find(|m| m.successor_id.is_some() || m.successor_extra_tokens_pct.is_some()) {
         return Err(format!("model {} has a successor, so it belongs in older_models.json", m.id));
     }
     for m in &ds.older_models {

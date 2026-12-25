@@ -2,8 +2,8 @@ import bundle from '../data/bundle.json';
 import { ALTERNATIVE_PAGE_IDS } from './alternatives';
 import { buildScenarioInputs, COMPARISONS } from './comparisons';
 import { evaluateCredits } from './credits';
-import { BUILD_DATE, freeTierKind, latestOf, modelSlug, monthYear, rate, shortName, usd } from './display';
-import { describeUsage, rankModels, WORKLOADS } from './llm';
+import { BUILD_DATE, freeTierKind, isPeakPriced, latestOf, modelSlug, monthYear, rate, shortName, usd } from './display';
+import { describeUsage, onSuccessor, rankModels, WORKLOADS } from './llm';
 import { LLM_BRANDS } from './llmBrands';
 import { llmPairs } from './llmCompare';
 import { applyScheduledPrices, estimateLayer, lastDayBefore, priceLabel, simulateStack } from './pricing';
@@ -42,7 +42,11 @@ const count = (n: number) => n.toLocaleString('en-US');
 
 /** The three cheapest and the dearest, which show the spread of a longer list. */
 const spread = <T>(sorted: T[]): T[] => (sorted.length <= 4 ? sorted : [...sorted.slice(0, 3), sorted[sorted.length - 1]]);
-const ofMany = (shown: number, all: number, what: string) => (shown < all ? `The ${shown - 1} cheapest and the dearest of ${all} ${what}.` : '');
+const ofMany = (costs: number[], what: string) => {
+  if (costs.length <= 4) return '';
+  const tied = Math.abs(costs[costs.length - 1] - costs[costs.length - 2]) < 1e-9;
+  return `The 3 cheapest and ${tied ? 'one of the two dearest' : 'the dearest'} of ${costs.length} ${what}.`;
+};
 const sentence = (...parts: string[]) => parts.filter(Boolean).join(' ');
 
 // Home: the example stack the simulator opens with.
@@ -78,10 +82,10 @@ for (const m of [...ds.models, ...ds.older_models]) {
   cards.set(`/llm/${modelSlug(m)}/`, {
     section: 'LLM API prices',
     title: `${m.name} API pricing`,
-    note: sentence(`${rate(m.input_per_1m_usd)} in, ${rate(m.output_per_1m_usd)} out, ${rate(m.cached_input_per_1m_usd)} cached per 1M tokens.`, until(m, ...(newer ? [newer] : []))),
+    note: sentence(`${rate(m.input_per_1m_usd)} in, ${rate(m.output_per_1m_usd)} out, ${rate(m.cached_input_per_1m_usd)} cached per 1M tokens.`, until(m, ...(newer ? [newer] : [])), m.successor_extra_tokens_pct ? `${newer!.name} with ${m.successor_extra_tokens_pct}% more tokens for the same text.` : ''),
     checked: month(m.last_verified),
     ...(newer ? { columns: [m.name, newer.name] as [string, string] } : {}),
-    rows: WORKLOADS.map((w) => ({ label: newer ? w.label : `${w.label}, per month`, values: [bill(m, w), ...(newer ? [bill(newer, w)] : [])] })),
+    rows: WORKLOADS.map((w) => ({ label: newer ? w.label : `${w.label}, per month`, values: [bill(m, w), ...(newer ? [bill(newer, onSuccessor(m, w))] : [])] })),
   });
 }
 for (const brand of LLM_BRANDS) {
@@ -90,7 +94,7 @@ for (const brand of LLM_BRANDS) {
   cards.set(brand.path, {
     section: 'LLM API prices',
     title: `${brand.name} API pricing`,
-    note: sentence(`${chat.label}: ${describeUsage(chat)}.`, ofMany(shown.length, ranked.length, 'current models'), until(...shown.map((r) => r.model))),
+    note: sentence(`${chat.label}: ${describeUsage(chat)}.`, ofMany(ranked.map((r) => r.cost), 'current models'), until(...shown.map((r) => r.model))),
     checked: month(...ranked.map((r) => r.model.last_verified)),
     rows: shown.map((r) => ({ label: r.model.name, values: [`${usd(r.cost)}/mo`] })),
   });
@@ -99,7 +103,7 @@ for (const pair of llmPairs(ds.models)) {
   cards.set(pair.path, {
     section: 'LLM comparison',
     title: pair.title,
-    note: sentence('Monthly API bill for the same work.', until(pair.left, pair.right)),
+    note: sentence('Monthly API bill for the same work.', [pair.left, pair.right].some(isPeakPriced) ? 'DeepSeek at peak rates; off-peak costs half.' : '', until(pair.left, pair.right)),
     checked: month(pair.left.last_verified, pair.right.last_verified),
     columns: [shortName(pair.left.name), shortName(pair.right.name)],
     rows: WORKLOADS.map((w) => ({ label: w.label, values: [bill(pair.left, w), bill(pair.right, w)] })),
@@ -149,15 +153,17 @@ const hosts = rankCategory(ds, 'hosting', { ...scenarios[1].input, mau: 1000, em
 cards.set('/bandwidth/', {
   section: 'Bandwidth pricing',
   title: '1 TB of traffic a month',
-  note: sentence('Full monthly price, plan fee included.', ofMany(spread(hosts).length, hosts.length, 'hosts')),
+  note: sentence('Full monthly price, plan fee included.', ofMany(hosts.map((r) => r.est.monthly_usd), 'hosts')),
   checked: month(...hosts.map((r) => r.svc.last_verified)),
   rows: spread(hosts).map((r) => ({ label: shortName(r.svc.name), values: [priceLabel(r.est)] })),
 });
+/** R2 costs more on subscriptions started in 2027, and older ones keep their price until March 15. */
+const r2Price = (...ids: string[]) => (ids.includes('cloudflare-r2') && BUILD_DATE < '2027-03-15' ? 'R2 at its 2027 price.' : '');
 const stores = rankStorage(ds, STORAGE_START).filter((r) => r.est);
 cards.set('/storage-pricing/', {
   section: 'Object storage pricing',
   title: 'What storing files costs',
-  note: sentence(`${describeStorage(STORAGE_START)}.`, ofMany(spread(stores).length, stores.length, 'options')),
+  note: sentence(`${describeStorage(STORAGE_START)}.`, ofMany(stores.map((r) => r.est!.monthly_usd), 'options'), r2Price(...spread(stores).map((r) => r.svc.id))),
   checked: month(...stores.map((r) => r.svc.last_verified)),
   rows: spread(stores).map((r) => ({ label: r.svc.name, values: [`${usd(r.est!.monthly_usd)}/mo`] })),
 });
@@ -167,7 +173,7 @@ for (const pair of storagePairs(ds)) {
   cards.set(pair.path, {
     section: 'Object storage pricing',
     title: pair.title,
-    note: sentence('Monthly bill for the same files and downloads.', viaCdn ? `${pair.left.name} through CloudFront where that is cheaper.` : ''),
+    note: sentence('Monthly bill for the same files and downloads.', viaCdn ? `${pair.left.name} through CloudFront where that is cheaper.` : '', r2Price(...[pair.left, pair.right].flatMap((s) => s.options.map((o) => o.id)))),
     checked: month(pair.last_verified),
     columns: [pair.left.name, pair.right.name],
     rows: STORAGE_USES.map(({ name }, i) => ({ label: name, values: [priced[i].left, priced[i].right].map((x) => (x ? usd(x.est.monthly_usd) : 'Does not fit')) })),
@@ -177,7 +183,7 @@ const sso = rankSso(ds, SSO_START.customers, SSO_START.users).filter((r) => r.es
 cards.set('/sso-pricing/', {
   section: 'SSO pricing',
   title: 'What SAML SSO costs',
-  note: sentence(`${describeSso(SSO_START.customers, SSO_START.users)}.`, ofMany(spread(sso).length, sso.length, 'services')),
+  note: sentence(`${describeSso(SSO_START.customers, SSO_START.users)}.`, ofMany(sso.map((r) => r.est!.monthly_usd), 'services')),
   checked: month(...sso.map((r) => r.svc.last_verified)),
   rows: spread(sso).map((r) => ({ label: shortName(r.svc.name), values: [`${usd(r.est!.monthly_usd)}/mo`] })),
 });
@@ -194,6 +200,15 @@ cards.set('/free-tiers/', {
     const all = ds.services.filter((s) => s.category === kind);
     return { label, values: [`${all.filter((s) => freeTierKind(s) === 'free').length} of ${all.length}`] };
   }),
+});
+cards.set('/spending-limits/', {
+  section: 'Spending limits',
+  title: 'Who stops at your budget?',
+  note: `What ${ds.spend_limits.length} vendors do when your usage explodes.`,
+  checked: month(...ds.spend_limits.map((l) => l.last_verified)),
+  rows: ([['Stop at a limit or an empty balance', ['stops', 'prepaid']], ['No usage charges', ['free']], ['Stop only part of it', ['partly']], ['Fixed price, extra traffic', ['traffic']], ['No limit that stops', ['alerts', 'none']]] as const)
+    .map(([label, kinds]) => ({ label, values: [String(ds.spend_limits.filter((l) => (kinds as readonly string[]).includes(l.control)).length)] }))
+    .filter((r) => r.values[0] !== '0'),
 });
 cards.set('/services/', {
   section: 'Service prices',
@@ -242,12 +257,12 @@ cards.set('/credits/', {
 for (const c of ds.credits) {
   cards.set(`/credits/${c.id}/`, {
     section: 'Startup credits',
-    title: shortName(c.name),
-    note: c.status === 'open' ? 'Who qualifies, what it covers and when it expires.' : `Marked ${c.status} when we last checked.`,
+    title: c.name,
+    note: c.status !== 'open' ? `Marked ${c.status} when we last checked.` : c.student_or_oss_only ? 'For verified students only.' : 'Who qualifies, what it covers and when it expires.',
     checked: month(c.last_verified),
     rows: [
       { label: 'Advertised', values: [c.headline_value_usd > 0 ? dollars(c.headline_value_usd) : 'None published'] },
-      { label: 'Realistic for a solo founder', values: [dollars(c.realistic_solo_value_usd)], lead: true },
+      { label: c.student_or_oss_only ? 'Realistic for a student' : 'Realistic for a solo founder', values: [dollars(c.realistic_solo_value_usd)], lead: true },
       { label: 'Expires after', values: [c.expiry_months === null ? 'Not stated' : `${c.expiry_months} month${c.expiry_months === 1 ? '' : 's'}`] },
     ],
   });

@@ -12,6 +12,11 @@
   status = 301
   force = true
 
+[[redirects]]
+  from = "/og-card.png"
+  to = "/og/home.png"
+  status = 301
+
 [[headers]]
   for = "/*"
   [headers.values]

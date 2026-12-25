@@ -1,5 +1,5 @@
 import { esc, listNames, modelSlug, rate, usd } from './display';
-import { batchPrices, describeUsage, longPromptNote, offPeakPrices, priceGap, rankModels, tiedModels, type LlmState, type RankedModel } from './llm';
+import { batchPrices, describeUsage, longPromptNote, offPeakPrices, onSuccessor, priceGap, rankModels, tiedModels, type LlmState, type RankedModel } from './llm';
 import type { LlmModel } from './types';
 
 export interface LlmBrand {
@@ -88,7 +88,9 @@ export function brandBill(models: LlmModel[], olderModels: LlmModel[], brand: Ll
   const others = vendors.flatMap((v) => tiedModels(ranked.filter((r) => r.model.provider === v), 'cheapest'));
   const older = rank(olderModels.filter((m) => m.provider === brand.provider)).map((r) => {
     const newer = ranked.find((x) => x.model.id === r.model.successor_id)!;
-    return row(r, '', `${usd(newer.cost)}<div class="field-note">${esc(newer.model.name)}</div><div class="field-note">${priceGap(r.cost, newer.cost) || 'same price'}</div>`);
+    const [{ cost }] = rankModels([newer.model], onSuccessor(r.model, s));
+    const extra = r.model.successor_extra_tokens_pct;
+    return row(r, '', `${usd(cost)}<div class="field-note">${esc(newer.model.name)}${extra ? `, ${extra}% more tokens` : ''}</div><div class="field-note">${priceGap(r.cost, cost) || 'same price'}</div>`);
   });
   const low = tiedModels(own, 'cheapest');
   return {

@@ -2,6 +2,25 @@
 
 En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı rakamları sohbetteki raporda kalır.
 
+## Vardiya: 25 Aralık 2026 (henüz yayınlanmadı, 1 Ocak sürümüne girecek)
+
+**Üretilen:**
+- `/spending-limits/`: "kullanımım patlarsa bu satıcı bütçemde durur mu, faturayı mı gönderir?" 31 satıcının cevabı kendi belgelerinden:
+  neyin durduğu, neyin faturalanmaya devam ettiği, gecikme, nereden ayarlandığı. 12'si canlı hizmeti bir sınırda ya da bakiye bitince durduruyor.
+  Kayıtlar `data/spend_limits.json` içinde; servis ve LLM satıcı sayfalarında da aynı cevap kısa hâliyle duruyor.
+- Ana sayfa ve `/credits/` rakamlarını tarayıcıda kod çalışmadan da gösteriyor. Önceden arama motorları ve yapay zeka tarayıcıları orada 0 dolar ve boş liste okuyordu.
+- Her sayfanın kendi rakamlarıyla paylaşım görseli var (`/og/`). Eski tek görsel hâlâ 17 servis yazıyordu; adresi yeni ana sayfa görseline yönleniyor.
+- Claude Opus 4.6, Sonnet 4.6 ve Haiku 4.5: Anthropic yeni modellerin aynı metni yaklaşık %30 fazla token saydığını yazıyor. Yeni modelin faturası artık bunu içeriyor;
+  Opus 5.6, Opus 4.6'dan dört örneğin üçünde ucuz değil, pahalı çıkıyor.
+- Yayın denetimi üç yeni hatayı yakalıyor: kod çalışmadan boş kalan bölüm, yer tutucu rakam, sayfasında olmayan tutarı gösteren paylaşım görseli.
+
+**Fiyatlar:** Yedi kayıt satıcı sayfasında doğrulandı, değişen fiyat yok. Hetzner uyarısı yanlış alarmdı: kayıt başka sayfaya geçince iki farklı sayfa karşılaştırılmıştı.
+İzleyici artık adres değişince baştan başlıyor, yer değiştiren satırı değişiklik saymıyor ve beş LLM fiyat sayfasına da bakıyor.
+
+**Öğrenilen:**
+- Aynı satıcının iki modeli bile aynı metni farklı sayıda token sayabiliyor. Eski ve yeni model karşılaştırılırken önce satıcının token notu okunmalı.
+- Bir satıcının belgesi "sınır" derken çoğu zaman yalnızca bazı ürünleri kastediyor. Kayda cümleyi değil, neyi kapsamadığını da yazmak gerekiyor.
+
 ## Vardiya arası: 24 Aralık 2026, 1 Ocak sürümü hazırlığı (henüz yayınlanmadı)
 
 **Üretilen:**

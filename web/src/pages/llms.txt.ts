@@ -45,6 +45,7 @@ export async function GET(): Promise<Response> {
     `- [Bandwidth Pricing](${SITE_URL}/bandwidth/): Monthly cost of 100 GB, 500 GB, 1 TB and 5 TB of traffic on each host.`,
     `- [Object Storage Pricing](${SITE_URL}/storage-pricing/): Monthly cost of stored files, traffic and requests on ${bundle.storage.map((s) => s.name).join(', ')}.`,
     `- [SSO Pricing](${SITE_URL}/sso-pricing/): Monthly cost of SAML sign-in for business customers on ${bundle.services.filter((s) => s.sso).length} auth services.`,
+    `- [Spending Limits](${SITE_URL}/spending-limits/): Which of ${bundle.spend_limits.length} hosting, database, LLM, auth and email vendors stop at a budget you set.`,
     `- [Free Tiers Compared](${SITE_URL}/free-tiers/): Limits, commercial-use rules and next plan for ${bundle.services.length} services.`,
     `- [Services & LLM Rate Directory](${SITE_URL}/services/): All ${bundle.services.length} services and ${bundle.models.length} LLM models.`,
     `- [Startup Credit Eligibility Engine](${SITE_URL}/credits/): Filter ${bundle.credits.length} programs by company and funding status.`,

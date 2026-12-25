@@ -10,7 +10,7 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
      Aynı gün Clerk dizin eşitlemesini (SCIM) ücretlendirmeye başlıyor: Clerk SSO notundaki ve `/sso-pricing/` sayfasındaki "from January 1, 2027" ifadesini şimdiki zamana çevir.
    - 12 Ocak 2027: Gemini 4 modellerinde önbelleğe yazma 1,25 kat. Sayfalar bunu tarihiyle söylüyor. O gün doğrula, `scheduled_cache_write` değerini `cache_write_*` alanlarına taşı
      (Gemini Hydrogen dahil). Google, Helium'u Gemini 4 modelleri arasında sayıyor ama duyuruda adını vermiyor: ücret alınıyorsa ekle, notunu düzelt.
-   - 15 Mart 2027: Cloudflare R2'nin eski abonelikleri de GB başına 0,0185 dolara geçiyor. `cloudflare-r2` notundaki "Older ones pay" cümlesini kaldır.
+   - 15 Mart 2027: Cloudflare R2'nin eski abonelikleri de GB başına 0,0185 dolara geçiyor. `cloudflare-r2` notundaki "Older ones pay" cümlesini ve `web/src/lib/shareCards.ts` içindeki `r2Price` notunu kaldır.
    - 1 Şubat 2027'ye kadar: MongoDB Atlas artışı bitiyor; kayıtta yeni fiyatlar var, artış cümlesini kaldır.
 2. **Hetzner CX serisi.** 24 Aralık'ta satışta değildi, bu yüzden CPX fiyatlanıyor. Her vardiyada bak; geri gelirse
    CX23 ve CX33'ü geri ekle.
@@ -36,6 +36,9 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
 - Wasabi yeni hesaplara herkese açık dosya paylaşımını kapalı tutuyor olabilir: kendi belgesinden (`docs.wasabi.com`, bu ortamdan açılmıyor) doğrula, doğruysa kaydın notuna yaz.
 - Depolama sayfasında soğuk saklama sınıfları, ABD dışı bölgeler ve Azure Blob Storage yok. Hetzner'in dolar fiyatı sayfasının kullandığı
   `website-price-api.hetzner.com/api/v1/products/CLOUD_84` (85: ek depolama, 86: ek trafik) adresinde; sayfanın düz metni yalnızca avro gösteriyor.
+- Harcama sınırları: Cloudflare sınırı başka ürünlere de getireceğini yazıyor (R2 gelirse kayıt değişir). AWS'nin eski hesaplara sınır verip vermediği,
+  duraklatılan projede S3 dosyalarının faturalanıp faturalanmadığı ve OpenAI otomatik yüklemesinin varsayılanı belgelerinde bulunamadı (`docs.aws.amazon.com` ve `help.openai.com` bu ortamdan açılmıyor).
+- Supabase kayıt (log) ücretini duyurdu, 2027 başında faturalamaya başlayacak: Pro ve Team'de 20 GB üstü GB başına 0,50 dolar. Tarih belli olunca kaydı güncelle.
 - SSO müşteri sayısı ana hesaplayıcıda da seçilebilsin; şimdilik yalnızca `/sso-pricing/` sayfasında. O sayfaya AWS Cognito gibi yeni kimlik servisleri eklenebilir.
 - DeepSeek için yoğun olmayan saat payı: şu an bütün gün yoğun saat fiyatı kullanılıyor.
 - Kodlama aboneliği mi API mi (Copilot, Claude Code, Codex): API tarafı hesaplanabiliyor ama satıcılar abonelik kotasını token olarak yazmıyor, kesin başa baş noktası verilemez.

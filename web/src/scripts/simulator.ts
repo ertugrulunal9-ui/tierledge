@@ -95,6 +95,8 @@ function render(): void {
       const id = btn.dataset.toggleMath ?? '';
       if (openMath.has(id)) openMath.delete(id); else openMath.add(id);
       render();
+      // The table was drawn again, so the button that had the focus is gone.
+      tbody.querySelector<HTMLButtonElement>(`[data-toggle-math="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
     });
   });
 

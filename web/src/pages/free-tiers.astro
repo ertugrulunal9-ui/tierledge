@@ -36,7 +36,7 @@ const faqs = [
   },
   {
     q: 'Does a free tier stop or start billing when I pass the limit?',
-    a: 'It depends on the vendor. Netlify Free pauses your sites, Railway Free stops your services, and Resend Free caps sending at 100 emails a day. Fly.io keeps running but bills the whole month, including the $5 that was free. Read the limits column for each service before you launch.',
+    a: 'It depends on the vendor. Netlify Free pauses your sites, Railway Free stops your services, and Resend Free caps sending at 100 emails a day. Fly.io keeps running but bills the whole month, including the $5 that was free. Read the limits column for each service before you launch, and see which vendors stop at a budget on the spending limits page.',
   },
 ];
 const title = pageTitle(`Developer Free Tiers Compared (${monthYear(latest)})`);
@@ -113,6 +113,12 @@ const jsonLd = [
         </tbody>
       </table>
     </div>
+  </div>
+
+  <div class="panel">
+    <h2>What happens after the free plan?</h2>
+    <p class="field-note panel-note">Some vendors can stop at a budget you set. Others only send an email while the bill grows.</p>
+    <a class="btn" href="/spending-limits/">Compare spending limits</a>
   </div>
 
   <div class="panel">

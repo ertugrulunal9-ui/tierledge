@@ -1,4 +1,5 @@
 ---
+import NeedsScript from '../components/NeedsScript.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import rawBundle from '../data/bundle.json';
 import { checkedSpan, latestOf, listNames, monthYear, pageTitle, shortName, usd } from '../lib/display';
@@ -71,6 +72,7 @@ const jsonLd = [
 
   <div class="panel stack-gap">
     <h2>Your monthly cost, cheapest first</h2>
+    <NeedsScript />
     <div class="calc-controls">
       <div class="control-group">
         <label for="sso-customers">Customers with SSO</label>

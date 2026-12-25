@@ -108,6 +108,8 @@ export interface LlmModel {
   successor_id: string | null;
   /** Whether the vendor itself recommends that model in place of this one. */
   successor_recommended: boolean;
+  /** How many percent more tokens that model counts for the same text, where the vendor says so. */
+  successor_extra_tokens_pct: number | null;
   official_url: string;
   last_verified: string;
   cheaper_alternative_id: string | null;
@@ -202,6 +204,28 @@ export interface ChangelogEntry {
 }
 
 /** Object storage, priced for one region and the standard storage class. `note` names both. */
+export type SpendControl = 'stops' | 'prepaid' | 'free' | 'partly' | 'traffic' | 'alerts' | 'none';
+
+/** Whether a vendor stops at your budget (data/spend_limits.json). */
+export interface SpendLimit {
+  id: string;
+  name: string;
+  group: 'hosting' | 'database' | 'llm' | 'cloud' | 'auth' | 'email';
+  /** Service ids, storage ids or LLM providers these rules hold for. */
+  covers: string[];
+  control: SpendControl;
+  on_by_default: boolean | null;
+  summary: string;
+  free_plan: string | null;
+  still_billed: string | null;
+  delay: string | null;
+  resume: string | null;
+  setup: string | null;
+  promise: string | null;
+  sources: string[];
+  last_verified: string;
+}
+
 export interface StorageService {
   id: string;
   name: string;
@@ -281,6 +305,7 @@ export interface Dataset {
   models: LlmModel[];
   /** Models that a newer one replaced and that the vendor still serves. Rankings and the simulator leave them out. */
   older_models: LlmModel[];
+  spend_limits: SpendLimit[];
   credits: CreditProgram[];
   presets: Preset[];
   changelog: ChangelogEntry[];

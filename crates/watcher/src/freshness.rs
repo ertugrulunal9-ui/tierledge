@@ -91,10 +91,12 @@ pub fn check_freshness(data_dir: &Path, today: &str, max_age_days: i64) -> Resul
         let raw = fs::read_to_string(data_dir.join(file)).map_err(|e| format!("{}: {}", file, e))?;
         models.extend(serde_json::from_str::<Vec<Stamp>>(&raw).map_err(|e| format!("{}: {}", file, e))?);
     }
-    for m in models {
+    let raw = fs::read_to_string(data_dir.join("spend_limits.json")).map_err(|e| format!("spend_limits.json: {}", e))?;
+    let limits: Vec<Stamp> = serde_json::from_str(&raw).map_err(|e| format!("spend_limits.json: {}", e))?;
+    for (kind, m) in models.into_iter().map(|m| ("model", m)).chain(limits.into_iter().map(|l| ("spending limit", l))) {
         let age_days = (today_days - parse_date_days(&m.last_verified)?).max(0);
         rows.push(FreshnessRow {
-            kind: "model".into(),
+            kind: kind.into(),
             id: m.id,
             last_verified: m.last_verified,
             age_days,

@@ -150,6 +150,7 @@
     "last_verified": "2026-12-25",
     "successor_id": "anthropic/claude-opus-5.6",
     "successor_recommended": true,
+    "successor_extra_tokens_pct": 30,
     "cheaper_alternative_id": null,
     "field_note": "Claude Opus 5, 4.8, 4.7 and 4.6 have the same rates."
   },
@@ -194,6 +195,7 @@
     "last_verified": "2026-12-25",
     "successor_id": "anthropic/claude-sonnet-5.6",
     "successor_recommended": true,
+    "successor_extra_tokens_pct": 30,
     "cheaper_alternative_id": null,
     "field_note": "Claude Sonnet 5 and newer Sonnet models cost $2 in and $10 out."
   },
@@ -216,6 +218,7 @@
     "last_verified": "2026-12-25",
     "successor_id": "anthropic/claude-haiku-5.5",
     "successor_recommended": true,
+    "successor_extra_tokens_pct": 30,
     "cheaper_alternative_id": null,
     "field_note": "Claude Haiku 5.5 costs a tenth of these rates for prompts up to 100,000 input tokens, and half of them above that."
   },

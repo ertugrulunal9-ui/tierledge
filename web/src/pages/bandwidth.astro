@@ -126,6 +126,12 @@ const hostName = (id: string) => shortName(ds.services.find((s) => s.id === id)!
   </div>
 
   <div class="panel">
+    <h2>What if your traffic explodes?</h2>
+    <p class="field-note panel-note">Some hosts can stop at a budget you set. Others only send an email while the bill grows.</p>
+    <a class="btn" href="/spending-limits/#hosting">Compare spending limits</a>
+  </div>
+
+  <div class="panel">
     <h2>Serving large files?</h2>
     <p style="margin:0;">Images, video and downloads usually sit in object storage, which has its own traffic price. See <a href="/storage-pricing/">what S3, R2 and {ds.storage.length - 3} more charge</a>.</p>
   </div>

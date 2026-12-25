@@ -136,10 +136,23 @@ export function priceGap(from: number, to: number): string {
   return `${usd(gap)} ${to < from ? 'less' : 'more'}`;
 }
 
-/** Says what the newer model costs at this usage. */
-function newerNote(newer: RankedModel, cost: number): string {
-  const gap = priceGap(cost, newer.cost);
-  return `The newer ${newer.model.name} costs ${gap ? `${usd(newer.cost)}/mo at this usage, ${gap}` : 'the same at this usage'}.`;
+/** The older model's usage as its newer model counts it: the same text can be more tokens there. */
+export function onSuccessor<T extends LlmUsage>(older: LlmModel, u: T): T {
+  const factor = 1 + (older.successor_extra_tokens_pct ?? 0) / 100;
+  return { ...u, inputTokens: u.inputTokens * factor, outputTokens: u.outputTokens * factor };
+}
+
+/** Says why the newer model is priced with more tokens, or "". */
+export const extraTokensNote = (older: LlmModel, newer: LlmModel): string =>
+  (older.successor_extra_tokens_pct ? `${older.provider} says ${newer.name} counts about ${older.successor_extra_tokens_pct}% more tokens for the same text` : '');
+
+/** Says what the newer model costs for the same work. */
+function newerNote(older: LlmModel, newer: LlmModel, cost: number, s: LlmState): string {
+  const onNewer = rankModels([newer], onSuccessor(older, s))[0].cost;
+  const gap = priceGap(cost, onNewer);
+  const extra = extraTokensNote(older, newer);
+  const price = gap ? `${usd(onNewer)}/mo ${extra ? 'for the same text' : 'at this usage'}, ${gap}` : `the same ${extra ? 'for the same text' : 'at this usage'}`;
+  return `The newer ${newer.name} costs ${price}.${extra && ` ${extra}. The list below gives every model the same number of tokens.`}`;
 }
 
 /** One model's bill for this usage, with every other model next to it. An older model is put among the current ones. */
@@ -154,7 +167,7 @@ export function modelBill(models: LlmModel[], id: string, s: LlmState): ModelBil
     perThousand: `${rate((cost / (s.requestsPerDay * 30)) * 1000)} per 1,000 requests`,
     formula: `${est.formula.split(' => ')[0]} => ${usd(cost)}/mo`,
     notes: [
-      newer && newerNote(newer, cost),
+      newer && newerNote(m, newer.model, cost, s),
       est.cliffs.length > 0 && `Prompts above ${(m.long_context_threshold_tokens ?? 0).toLocaleString('en-US')} tokens are billed at the long-context rate.`,
       writes > 0 && `Writing the rest of the input to the cache can add up to ${usd(writes)}/mo.`,
       batch && m.batch_discount_pct === null && `${m.provider} publishes no batch price for this model, so this is the standard price.`,

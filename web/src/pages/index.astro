@@ -1,4 +1,5 @@
 ---
+import NeedsScript from '../components/NeedsScript.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import rawBundle from '../data/bundle.json';
 import { BUILD_DATE, listNames, shortName } from '../lib/display';
@@ -62,6 +63,7 @@ const jsonLd = [buildWebAppSchema(), buildFaqSchema(faqs)];
     The arithmetic is open and runs in your browser.
   </p>
 
+  <NeedsScript />
   <div class="preset-row" aria-label="Starter presets">
     {bundle.presets.map((p, idx) => (
       <button type="button" class={idx === 0 ? 'preset-btn active' : 'preset-btn'} aria-pressed={idx === 0 ? 'true' : 'false'} data-preset={p.id}>
@@ -235,7 +237,7 @@ const jsonLd = [buildWebAppSchema(), buildFaqSchema(faqs)];
         <form id="waitlist-form" name="price-alerts" method="POST" data-netlify="true" netlify-honeypot="bot-field" class="waitlist-form">
           <input type="hidden" name="form-name" value="price-alerts" />
           <p hidden><label>Do not fill: <input name="bot-field" /></label></p>
-          <input id="waitlist-email" name="email" type="email" placeholder="dev@yourdomain.com" required />
+          <input id="waitlist-email" aria-label="Your email address" name="email" type="email" placeholder="dev@yourdomain.com" required />
           <button type="submit" class="btn btn-primary">Subscribe to alerts</button>
         </form>
         <div id="waitlist-status" class="field-note" style="margin-top:6px;"></div>
@@ -249,6 +251,7 @@ const jsonLd = [buildWebAppSchema(), buildFaqSchema(faqs)];
           <a class="link-card" href="/bandwidth/"><strong>Bandwidth pricing</strong><div class="field-note">What 1 TB of traffic costs on each host.</div></a>
           <a class="link-card" href="/storage-pricing/"><strong>Object storage pricing</strong><div class="field-note">S3, R2 and {bundle.storage.length - 3} more on your own files and traffic.</div></a>
           <a class="link-card" href="/sso-pricing/"><strong>SSO pricing</strong><div class="field-note">What SAML costs for each business customer.</div></a>
+          <a class="link-card" href="/spending-limits/"><strong>Spending limits</strong><div class="field-note">Who stops at your budget and who sends the bill.</div></a>
           <a class="link-card" href="/compare/"><strong>Head-to-head comparisons</strong><div class="field-note">Vercel vs Cloudflare, Supabase vs Neon and more.</div></a>
           <a class="link-card" href="/credits/"><strong>Startup credits</strong><div class="field-note">{bundle.credits.length} programs and who really qualifies.</div></a>
         </div>

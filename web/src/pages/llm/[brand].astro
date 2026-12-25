@@ -1,5 +1,6 @@
 ---
 import LlmControls from '../../components/LlmControls.astro';
+import SpendLimitPanel from '../../components/SpendLimitPanel.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import rawBundle from '../../data/bundle.json';
 import { BUILD_DATE, checkedSpan, datedTitle, latestOf, listNames, modelSlug, peakRateNote, rate, scheduledWriteNote, shortName, usd } from '../../lib/display';
@@ -8,6 +9,7 @@ import { brandBill, LLM_BRANDS, rateRows, type LlmBrand } from '../../lib/llmBra
 import { llmPairs } from '../../lib/llmCompare';
 import { applyScheduledPrices, lastDayBefore } from '../../lib/pricing';
 import { buildBreadcrumbSchema, buildFaqSchema, buildTechArticleSchema } from '../../lib/seo';
+import { limitOf } from '../../lib/spendLimits';
 import { reportIssueUrl } from '../../lib/siteConfig';
 import type { Dataset, LlmModel } from '../../lib/types';
 
@@ -147,11 +149,14 @@ if (markups.length > 1 || lifetimes.length > 1) throw new Error(`${brand.name} c
 const free = all.filter((m) => !writers.includes(m));
 /** Names whichever group is smaller: the models that bill cache writes, or those that do not. */
 const writersFirst = writers.length < free.length;
+const heavier = older.filter((m) => m.successor_extra_tokens_pct);
+if (new Set(heavier.map((m) => m.successor_extra_tokens_pct)).size > 1) throw new Error(`${brand.name} models count different shares of extra tokens: name them one by one`);
 const notes = [
   writers.length > 0 && `${writersFirst ? `On ${listNames(writers.map((m) => shortName(m.name)))}, input` : 'Input'} written to the cache costs ${markups[0]}x the normal input rate (default ${lifetimes[0]}-minute cache)${!writersFirst && free.length > 0 ? `, except on ${listNames(free.map((m) => shortName(m.name)))}` : ''}. The totals leave that out.`,
   ...all.map(scheduledWriteNote),
   peak && `${peak} Peak hours are ${peakHours}.`,
   ...changing.map((m) => `${m.name} costs ${inOut(m)} through ${lastDayBefore(changeDate)}, then ${inOut({ ...m, ...m.scheduled_price! })} from ${changeDate}. The calculator uses the price in effect today.`),
+  heavier.length > 0 && `${brand.provider} says its newer models count about ${heavier[0].successor_extra_tokens_pct}% more tokens for the same text than ${listNames(heavier.map((m) => shortName(m.name)))}. The price on the newer model includes that.`,
   older.length > 0 && 'The same text can be a different number of tokens on a newer model, so measure your own prompts before you switch.',
   'Text tokens only: images, audio and tool fees are not counted. Price only: a cheaper model may need more retries or give weaker answers.',
 ].filter(Boolean);
@@ -273,6 +278,8 @@ const jsonLd = [
       </div>
     </div>
   )}
+
+  <SpendLimitPanel name={`the ${brand.name} API`} limit={limitOf(ds, brand.provider)!} />
 
   <div class="panel">
     <h2>Questions about {brand.name} API pricing</h2>

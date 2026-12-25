@@ -211,6 +211,9 @@ pub struct LlmModel {
     /// Whether the vendor itself recommends that model in place of this one.
     #[serde(default)]
     pub successor_recommended: bool,
+    /// How many percent more tokens that model counts for the same text, where the vendor says so.
+    #[serde(default)]
+    pub successor_extra_tokens_pct: Option<u32>,
     pub official_url: String,
     pub last_verified: String,
     pub cheaper_alternative_id: Option<String>,
@@ -394,6 +397,54 @@ pub struct StorageEstimate {
     pub formula: String,
 }
 
+/// What a vendor lets a paying customer do about a bill that runs away.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum SpendControl {
+    /// The live service stops at a limit: an amount you set, or the quota of the plan.
+    Stops,
+    /// You pay first, and requests fail when the balance is used up.
+    Prepaid,
+    /// The vendor names no charge for more use.
+    Free,
+    /// Only some products or plans have a limit.
+    Partly,
+    /// The price is fixed, except for extra traffic, which nothing stops.
+    Traffic,
+    /// The vendor writes to you, and usage goes on.
+    Alerts,
+    None,
+}
+
+/// Whether a vendor stops at your budget. Every sentence restates the vendor's own docs, which `sources` lists.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SpendLimit {
+    pub id: String,
+    pub name: String,
+    pub group: String,
+    /// Service ids, storage ids or LLM providers these rules hold for.
+    pub covers: Vec<String>,
+    pub control: SpendControl,
+    /// None when nothing stops, or when the vendor does not say.
+    pub on_by_default: Option<bool>,
+    /// What happens on a paid plan when usage explodes, in one or two sentences.
+    pub summary: String,
+    /// What happens at the limit of the free plan. None when there is no free plan or the vendor does not say.
+    pub free_plan: Option<String>,
+    /// What the limit does not cover.
+    pub still_billed: Option<String>,
+    /// How late the limit can act, in the vendor's terms.
+    pub delay: Option<String>,
+    pub resume: Option<String>,
+    /// Where to set it.
+    pub setup: Option<String>,
+    /// What the vendor says about attack traffic, leaked keys or refunds.
+    pub promise: Option<String>,
+    pub sources: Vec<String>,
+    pub last_verified: String,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Dataset {
     pub services: Vec<Service>,
@@ -401,6 +452,7 @@ pub struct Dataset {
     pub models: Vec<LlmModel>,
     /// Models that a newer one replaced and that the vendor still serves. Rankings and the simulator leave them out.
     pub older_models: Vec<LlmModel>,
+    pub spend_limits: Vec<SpendLimit>,
     pub credits: Vec<CreditProgram>,
     pub presets: Vec<Preset>,
     pub changelog: Vec<ChangelogEntry>,
