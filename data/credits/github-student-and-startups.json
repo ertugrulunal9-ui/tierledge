@@ -1,13 +1,13 @@
 {
   "id": "github-student-and-startups",
-  "name": "GitHub Student Developer Pack / Startups",
+  "name": "GitHub Student Developer Pack",
   "provider": "GitHub",
   "category": "tools",
   "status": "open",
-  "headline_value_usd": 5000,
-  "realistic_solo_value_usd": 500,
-  "realistic_funded_value_usd": 5000,
-  "expiry_months": 12,
+  "headline_value_usd": 487,
+  "realistic_solo_value_usd": 487,
+  "realistic_funded_value_usd": 487,
+  "expiry_months": null,
   "company_requirement": "none",
   "funding_requirement": "bootstrapped",
   "student_or_oss_only": true,
@@ -15,14 +15,14 @@
   "requires_live_website": false,
   "covers_service_ids": [],
   "exclusions": [
-    "Student Pack requires verified school enrollment (no company needed).",
-    "GitHub for Startups (20 Enterprise seats) requires an approved investor/partner."
+    "For verified students only.",
+    "We add up four credits that the pack lists: $100 for Azure, $13 a month for 24 months at Heroku, $50 for MongoDB Atlas and $25 for Stripe.",
+    "The Azure credit is for students aged 18 or older. Each partner sets its own end date."
   ],
   "common_rejection_reasons": [
-    "Missing valid academic ID/email for Student Pack.",
-    "Applying to GitHub for Startups without an official partner organization."
+    "No document that proves your current student status."
   ],
   "official_url": "https://education.github.com/pack",
-  "last_verified": "2026-12-20",
-  "field_note": "If you are a student or OSS maintainer, this is the cleanest zero-company path to free domains, dev tooling, and cloud starter credits."
+  "last_verified": "2026-12-25",
+  "field_note": "The free developer tools in the pack come on top of the $487. GitHub for Startups is a separate program that this record does not cover."
 }

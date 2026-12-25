@@ -1,0 +1,40 @@
+---
+import { LLM_START, modelBill } from '../lib/llm';
+import type { LlmModel } from '../lib/types';
+import LlmControls from './LlmControls.astro';
+
+/** The slot holds notes about the prices in the table. */
+interface Props { models: LlmModel[]; m: LlmModel; }
+const { models, m } = Astro.props;
+const bill = modelBill(models, m.id, LLM_START);
+---
+<div class="panel" id="calculator" data-model={m.id}>
+  <h2>{m.name} cost calculator</h2>
+  <LlmControls />
+  <div class="calc-result">
+    <div class="kpi-value" id="calc-price">{bill.price}</div>
+    <div id="calc-unit">{bill.perThousand}</div>
+    <div class="formula-line" id="calc-formula">{bill.formula}</div>
+    <ul class="field-note" id="calc-notes">{bill.notes.map((n) => <li>{n}</li>)}</ul>
+  </div>
+  <h3>The same usage on every current model</h3>
+  <table class="ledger versus">
+    <thead><tr><th>Model</th><th class="num">Monthly</th><th class="num">Difference</th></tr></thead>
+    <tbody id="calc-body">
+      {bill.rows.map((r) => (
+        <tr class:list={[{ 'is-subject': r.own }]}>
+          <td>{r.own ? <strong>{r.name}</strong> : <a href={`/llm/${r.slug}/#calculator`}><strong>{r.name}</strong></a>}<div class="field-note">{r.provider}</div></td>
+          <td class="num">{r.price}</td>
+          <td class="num">{r.difference}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <slot />
+  <div class="action-row" style="margin:10px 0 0;">
+    <button type="button" class="btn" id="llm-copy">Copy link to this estimate</button>
+  </div>
+  <script>
+    import '../scripts/modelCalculator';
+  </script>
+</div>

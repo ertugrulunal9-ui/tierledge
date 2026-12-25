@@ -16,18 +16,20 @@
       "included_seats": 1,
       "commercial_allowed": true,
       "soc2_included": false,
-      "max_mau": 5000,
+      "max_mau": 0,
       "max_db_gb": 0,
-      "included_egress_gb": 50,
-      "overage_egress_per_gb_usd": 0,
+      "included_egress_gb": 0,
+      "overage_egress_per_gb_usd": 0.05,
       "max_emails_per_month": 0,
       "max_emails_per_day": 0,
       "included_emails_per_month": 0,
       "overage_email_per_1k_usd": 0,
       "mau_overage_after": 0,
-      "mau_overage_usd": 0,
+      "mau_overage_usd": 0.0005,
       "db_overage_per_gb_usd": 0,
-      "caveat": "$5/mo usage credit; services stop when it runs out and sleep after 5 to 10 idle minutes. Modeled as 5K MAU and 50 GB egress ($2.50). 1 project, 0.5 GB RAM per service, no custom domain for containers."
+      "usage_credit_usd": 5,
+      "usage_credit_is_cap": true,
+      "caveat": "$5/mo usage credit; services stop when it runs out and sleep after 5 to 10 idle minutes. We count 0.5 GB of memory per 10,000 users ($10/GB) plus $0.05 per GB of egress. 1 project, no custom domain for containers."
     },
     {
       "id": "hobby",
@@ -39,16 +41,17 @@
       "soc2_included": false,
       "max_mau": 50000,
       "max_db_gb": 0,
-      "included_egress_gb": 100,
+      "included_egress_gb": 0,
       "overage_egress_per_gb_usd": 0.05,
       "max_emails_per_month": 0,
       "max_emails_per_day": 0,
       "included_emails_per_month": 0,
       "overage_email_per_1k_usd": 0,
-      "mau_overage_after": 5000,
+      "mau_overage_after": 0,
       "mau_overage_usd": 0.0005,
       "db_overage_per_gb_usd": 0,
-      "caveat": "$5/mo minimum includes $5 of usage. Compute modeled above 5K MAU, egress $0.05/GB. Up to 3 members per project."
+      "usage_credit_usd": 5,
+      "caveat": "The $5/mo fee pays for the first $5 of usage. We count 0.5 GB of memory per 10,000 users ($10/GB) plus $0.05 per GB of egress. Up to 3 members per project."
     },
     {
       "id": "pro",
@@ -60,16 +63,17 @@
       "soc2_included": true,
       "max_mau": 10000000,
       "max_db_gb": 0,
-      "included_egress_gb": 400,
+      "included_egress_gb": 0,
       "overage_egress_per_gb_usd": 0.05,
       "max_emails_per_month": 0,
       "max_emails_per_day": 0,
       "included_emails_per_month": 0,
       "overage_email_per_1k_usd": 0,
-      "mau_overage_after": 20000,
+      "mau_overage_after": 0,
       "mau_overage_usd": 0.0005,
       "db_overage_per_gb_usd": 0,
-      "caveat": "$20/mo per workspace with unlimited seats; includes $20 usage credit."
+      "usage_credit_usd": 20,
+      "caveat": "$20/mo per workspace with unlimited seats. The fee pays for the first $20 of usage, counted as on Hobby."
     }
   ],
   "cliffs": [

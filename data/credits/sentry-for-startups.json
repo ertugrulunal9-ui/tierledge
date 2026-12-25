@@ -5,23 +5,26 @@
   "category": "tools",
   "status": "open",
   "headline_value_usd": 5000,
-  "realistic_solo_value_usd": 500,
+  "realistic_solo_value_usd": 5000,
   "realistic_funded_value_usd": 5000,
   "expiry_months": 12,
-  "company_requirement": "any_registered",
+  "company_requirement": "not_stated",
   "funding_requirement": "bootstrapped",
   "student_or_oss_only": false,
-  "requires_custom_domain_email": true,
-  "requires_live_website": true,
+  "requires_custom_domain_email": null,
+  "requires_live_website": null,
   "covers_service_ids": [],
   "exclusions": [
-    "New Sentry organizations only; credits expire after 12 months.",
-    "Higher $5K tier generally requires partner/funding verification."
+    "Only for startups founded in the last 2 years that raised less than $5 million.",
+    "You must be new to paying for Sentry.",
+    "Credits expire 12 months after they are added, even if you have not upgraded yet."
   ],
   "common_rejection_reasons": [
-    "Existing paid Sentry org trying to switch onto promo credits."
+    "Already a paying Sentry customer.",
+    "Founded more than 2 years ago, or $5 million or more raised.",
+    "No Sentry organization created before applying."
   ],
   "official_url": "https://sentry.io/for/startups/",
-  "last_verified": "2026-12-20",
-  "field_note": "Good year-one error monitoring buffer for new orgs; self-serve solo builders typically qualify near the $500 entry tier."
+  "last_verified": "2026-12-24",
+  "field_note": "No investor needed. You must upgrade to Team or Business and add a card to use the credits. Sentry charges that card when they run out, so set a reminder."
 }

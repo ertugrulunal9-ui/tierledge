@@ -5,24 +5,27 @@
   "category": "ai",
   "status": "open",
   "headline_value_usd": 5500,
-  "realistic_solo_value_usd": 4000,
+  "realistic_solo_value_usd": 5500,
   "realistic_funded_value_usd": 5500,
   "expiry_months": 12,
-  "company_requirement": "any_registered",
+  "company_requirement": "not_stated",
   "funding_requirement": "bootstrapped",
   "student_or_oss_only": false,
   "requires_custom_domain_email": true,
-  "requires_live_website": true,
+  "requires_live_website": null,
   "covers_service_ids": [],
   "exclusions": [
-    "Credit covers 33M characters over 12 months (non-cash API usage).",
-    "Restricted to early-stage companies under 25 employees."
+    "33 million characters over 12 months. ElevenLabs values this at more than $5,500. It is usage, not cash.",
+    "Only for companies with fewer than 25 employees. Existing enterprise customers cannot apply.",
+    "One application per company."
   ],
   "common_rejection_reasons": [
-    "No clear voice/audio use case or live demo.",
-    "Non-business email or existing paid enterprise plan."
+    "An agency, consulting firm or SMB.",
+    "A one-off project, or a product without a business model.",
+    "A product for people aged 18 or under.",
+    "No valid business email."
   ],
   "official_url": "https://elevenlabs.io/startup-grants",
-  "last_verified": "2026-12-20",
-  "field_note": "One of the few direct AI API grants open to bootstrapped builders without a VC referral—requires a working product description."
+  "last_verified": "2026-12-24",
+  "field_note": "Open to founders without investors. The plan turns into the Free plan after 12 months, or once 10,000 credits are left."
 }

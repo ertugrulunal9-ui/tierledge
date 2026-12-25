@@ -39,7 +39,7 @@
       "soc2_included": true,
       "max_mau": 10000000,
       "max_db_gb": 0,
-      "included_egress_gb": 0.01,
+      "included_egress_gb": 0,
       "overage_egress_per_gb_usd": 0.02,
       "max_emails_per_month": 0,
       "max_emails_per_day": 0,
@@ -60,16 +60,17 @@
       "soc2_included": true,
       "max_mau": 10000000,
       "max_db_gb": 0,
-      "included_egress_gb": 3000,
+      "included_egress_gb": 0,
       "overage_egress_per_gb_usd": 0.02,
       "max_emails_per_month": 0,
       "max_emails_per_day": 0,
       "included_emails_per_month": 0,
       "overage_email_per_1k_usd": 0,
-      "mau_overage_after": 200000,
+      "mau_overage_after": 0,
       "mau_overage_usd": 0.000439,
       "db_overage_per_gb_usd": 0,
-      "caveat": "Includes $150 of usage (modeled as 200,000 users plus 3,000 GB of egress), unlimited users and standard support."
+      "usage_credit_usd": 150,
+      "caveat": "The fee pays for the first $150 of usage, counted as on Developer. Unlimited users and standard support."
     }
   ],
   "cliffs": [

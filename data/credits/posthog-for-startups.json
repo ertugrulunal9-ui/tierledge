@@ -8,21 +8,23 @@
   "realistic_solo_value_usd": 50000,
   "realistic_funded_value_usd": 50000,
   "expiry_months": 12,
-  "company_requirement": "any_registered",
+  "company_requirement": "not_stated",
   "funding_requirement": "bootstrapped",
   "student_or_oss_only": false,
   "requires_custom_domain_email": true,
-  "requires_live_website": true,
+  "requires_live_website": null,
   "covers_service_ids": [],
   "exclusions": [
-    "Valid for 12 months; must be under 2 years old and under $5M raised.",
-    "Credits cover analytics/session replay/flags, not cash."
+    "Only for companies less than 2 years old that raised less than $5 million.",
+    "Since September 14, 2026, credits do not cover AI tools such as PostHog AI, PostHog Desktop, the Slack app, Replay Vision and Inbox.",
+    "Credits last 12 months and are issued once per founder and once per organization."
   ],
   "common_rejection_reasons": [
-    "Company older than 2 years or already a paying PostHog customer.",
-    "Missing live domain matching applicant email."
+    "A personal email address, such as Gmail or Outlook.",
+    "A founder who already received PostHog credits for another startup.",
+    "A new product or company that belongs to an established group."
   ],
   "official_url": "https://posthog.com/startups",
-  "last_verified": "2026-12-20",
-  "field_note": "Unusually transparent terms (published right in PostHog's public handbook). Hard cliff at month 12: prune event ingestion before expiry."
+  "last_verified": "2026-12-24",
+  "field_note": "PostHog publishes its rules in its public handbook. You must be on a paid plan before you apply, so add a card and set billing limits before month 12."
 }

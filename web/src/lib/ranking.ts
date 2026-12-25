@@ -28,6 +28,11 @@ export function scaledTeamInput(mau: number): StackInput {
   };
 }
 
+/** The commercial team scenario on a database server with this much memory. */
+export function serverSizeInput(memoryGb: number): StackInput {
+  return { ...buildScenarioInputs()[2].input, db_memory_gb: memoryGb };
+}
+
 /** 500 to 200,000 users: every 500 up to 10,000, then every 1,000. */
 const SWEEP_MAU = [
   ...Array.from({ length: 20 }, (_, i) => (i + 1) * 500),

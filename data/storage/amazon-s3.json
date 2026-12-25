@@ -1,0 +1,68 @@
+{
+  "id": "amazon-s3",
+  "name": "Amazon S3",
+  "vendor": "Amazon",
+  "service_id": null,
+  "official_url": "https://aws.amazon.com/s3/pricing/",
+  "last_verified": "2026-12-24",
+  "advises_cdn": false,
+  "note": "S3 Standard in US East (N. Virginia), with files served straight from the bucket. The first 100 GB of traffic out of AWS each month is free, shared by all your AWS services. Traffic to CloudFront and to other AWS services in the same region is free. The colder storage classes cost less to store and more to read.",
+  "plans": [
+    {
+      "name": "Pay as you go",
+      "base_usd": 0,
+      "usage_credit_usd": 0,
+      "minimum_usd": 0,
+      "stops_at_included": false,
+      "max_stored_gb": 0,
+      "max_egress_gb": 0,
+      "max_reads": 0,
+      "max_egress_x_stored": 0,
+      "included_stored_gb": 0,
+      "stored_steps": [
+        {
+          "up_to_gb": 51200,
+          "usd_per_gb": 0.023
+        },
+        {
+          "up_to_gb": 512000,
+          "usd_per_gb": 0.022
+        },
+        {
+          "up_to_gb": 0,
+          "usd_per_gb": 0.021
+        }
+      ],
+      "cached_pct": 0,
+      "included_egress_gb": 100,
+      "included_egress_x_stored": 0,
+      "egress_steps": [
+        {
+          "up_to_gb": 10240,
+          "usd_per_gb": 0.09
+        },
+        {
+          "up_to_gb": 51200,
+          "usd_per_gb": 0.085
+        },
+        {
+          "up_to_gb": 153600,
+          "usd_per_gb": 0.07
+        },
+        {
+          "up_to_gb": 0,
+          "usd_per_gb": 0.05
+        }
+      ],
+      "included_cached_gb": 0,
+      "cached_usd_per_gb": null,
+      "included_writes": 0,
+      "write_usd_per_1m": 5,
+      "included_reads": 0,
+      "read_usd_per_1m": 0.4,
+      "included_cdn_requests": 0,
+      "cdn_request_usd_per_1m": 0,
+      "whole_units": false
+    }
+  ]
+}

@@ -1,8 +1,10 @@
 ---
+import LlmControls from '../../components/LlmControls.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import rawBundle from '../../data/bundle.json';
-import { BUILD_DATE, cacheWriteNote, checkedSpan, latestOf, listNames, modelSlug, monthYear, pageTitle, peakRateNote, rate, usd } from '../../lib/display';
+import { BUILD_DATE, cacheWriteNote, checkedSpan, latestOf, listNames, modelSlug, monthYear, pageTitle, peakRateNote, rate, shortName, usd } from '../../lib/display';
 import { describeUsage, rankModels, tiedModels, WORKLOADS, type RankedModel } from '../../lib/llm';
+import { LLM_BRANDS } from '../../lib/llmBrands';
 import { llmPairs } from '../../lib/llmCompare';
 import { applyScheduledPrices, lastDayBefore } from '../../lib/pricing';
 import { buildBreadcrumbSchema, buildFaqSchema } from '../../lib/seo';
@@ -20,6 +22,11 @@ const winners = WORKLOADS.map((w) => {
 });
 
 const modelName = (r: RankedModel) => r.model.name;
+const discounts = [...new Set(ds.models.flatMap((m) => m.batch_discount_pct ?? []))];
+if (discounts.length !== 1) throw new Error('Batch discounts differ by model: rewrite the batch answer');
+const batchVendors = [...new Set(ds.models.filter((m) => m.batch_discount_pct !== null).map((m) => m.provider))].sort();
+const noBatch = [...new Set(ds.models.filter((m) => m.batch_discount_pct === null).map((m) => m.provider))].sort();
+const batchAnswer = `${listNames(batchVendors)} take ${discounts[0]}% off every token rate for requests sent through their batch APIs, where results can take up to 24 hours.${noBatch.length > 0 ? ` ${listNames(noBatch)} publishes no batch price.` : ''}`;
 
 const faqs = [
   {
@@ -29,6 +36,10 @@ const faqs = [
   {
     q: 'Which LLM API is cheapest?',
     a: winners.map(({ w, low }) => `${w.label} (${describeUsage(w)}): ${listNames(low.map(modelName))} at ${usd(low[0].cost)}/mo`).join('. ') + `. This ranks price only, not answer quality. ${peakRateNote(ds.models)}`,
+  },
+  {
+    q: 'How much does a batch API save?',
+    a: batchAnswer,
   },
   {
     q: 'Which models charge more for long prompts?',
@@ -50,40 +61,14 @@ const jsonLd = [
   </p>
 
   <div class="panel">
-    <div class="action-row" role="group" aria-label="Example workloads">
-      {WORKLOADS.map((w) => (
-        <button type="button" class:list={['preset-btn', { active: w.id === start.id }]} aria-pressed={w.id === start.id ? 'true' : 'false'} data-workload={w.id}>{w.label}</button>
-      ))}
-      <button type="button" class="btn" id="llm-copy">Copy link to this estimate</button>
-    </div>
-    <div class="calc-controls">
-      <div class="control-group">
-        <label for="llm-req">API calls per day</label>
-        <input id="llm-req" type="number" min="1" max="10000000" step="1" value={start.requestsPerDay} />
-      </div>
-      <div class="control-group">
-        <label for="llm-in">Input tokens per request</label>
-        <input id="llm-in" type="number" min="1" max="1000000" step="1" value={start.inputTokens} />
-      </div>
-      <div class="control-group">
-        <label for="llm-out">Output tokens per request</label>
-        <input id="llm-out" type="number" min="0" max="200000" step="1" value={start.outputTokens} />
-      </div>
-      <div class="control-group">
-        <label for="llm-cache">Input served from cache (%)</label>
-        <input id="llm-cache" type="number" min="0" max="90" step="1" value={start.cachePct} />
-      </div>
-    </div>
+    <LlmControls />
   </div>
 
-  <p class="field-note" style="margin:8px 0 0;">Count every API call. One user action in an agent or a multi-step chain often makes several.</p>
-
-  <div class="panel stack-gap">
+  <div class="panel">
     <h2>Monthly cost, cheapest first</h2>
-    <p class="visually-hidden" role="status" id="llm-status"></p>
     <p class="field-note panel-note" id="llm-usage">{describeUsage(start)}. Price only: a cheaper model may need more retries or give weaker answers.</p>
     <div class="table-scroll">
-      <table class="ledger">
+      <table class="ledger stack three">
         <thead>
           <tr>
             <th>Model</th>
@@ -97,12 +82,12 @@ const jsonLd = [
         <tbody id="llm-body">
           {ranked.map(({ model: m, cost, rates }) => (
             <tr>
-              <td><a href={`/llm/${modelSlug(m)}/`}><strong>{m.name}</strong></a><div class="field-note">{m.provider}</div></td>
-              <td class="num"><strong>{usd(cost)}</strong></td>
-              <td class="num">{rate((cost / (start.requestsPerDay * 30)) * 1000)}</td>
-              <td class="num">{rate(rates.input)}</td>
-              <td class="num">{rate(rates.cached)}</td>
-              <td class="num">{rate(rates.output)}</td>
+              <td><a href={`/llm/${modelSlug(m)}/#calculator`}><strong>{m.name}</strong></a><div class="field-note">{m.provider}</div></td>
+              <td class="num" data-label="Monthly"><strong>{usd(cost)}</strong></td>
+              <td class="num" data-label="Per 1,000 requests">{rate((cost / (start.requestsPerDay * 30)) * 1000)}</td>
+              <td class="num" data-label="Input / 1M">{rate(rates.input)}</td>
+              <td class="num" data-label="Cached / 1M">{rate(rates.cached)}</td>
+              <td class="num" data-label="Output / 1M">{rate(rates.output)}</td>
             </tr>
           ))}
         </tbody>
@@ -116,25 +101,41 @@ const jsonLd = [
         then {rate(m.scheduled_price.input_per_1m_usd)} in / {rate(m.scheduled_price.output_per_1m_usd)} out from {m.scheduled_price.effective_date}. The table uses the price in effect today.
       </p>
     ))}
+    <p class="field-note" style="margin:10px 0 0;">For a spreadsheet: <a href="/data/llm-prices.csv" download>token prices of {ds.models.length} current and {ds.older_models.length} older models (CSV)</a>.</p>
+    <div class="action-row" style="margin:10px 0 0;">
+      <button type="button" class="btn" id="llm-copy">Copy link to this estimate</button>
+    </div>
   </div>
 
   <div class="panel">
     <h2>Cheapest and most expensive by workload</h2>
     <div class="table-scroll">
-      <table class="ledger">
+      <table class="ledger stack">
         <thead><tr><th>Workload</th><th>Cheapest</th><th class="num">Monthly</th><th>Most expensive</th><th class="num">Monthly</th></tr></thead>
         <tbody>
           {winners.map(({ w, low, high }) => (
             <tr>
               <td><strong>{w.label}</strong><div class="field-note">{describeUsage(w)}</div></td>
-              <td>{low.map((r) => <div><a href={`/llm/${modelSlug(r.model)}/`}>{r.model.name}</a></div>)}</td>
-              <td class="num">{usd(low[0].cost)}</td>
-              <td>{high.map((r) => <div><a href={`/llm/${modelSlug(r.model)}/`}>{r.model.name}</a></div>)}</td>
-              <td class="num">{usd(high[0].cost)}</td>
+              <td data-label="Cheapest">{low.map((r) => <div><a href={`/llm/${modelSlug(r.model)}/`}>{r.model.name}</a></div>)}</td>
+              <td class="num" data-label="Monthly">{usd(low[0].cost)}</td>
+              <td data-label="Most expensive">{high.map((r) => <div><a href={`/llm/${modelSlug(r.model)}/`}>{r.model.name}</a></div>)}</td>
+              <td class="num" data-label="Monthly">{usd(high[0].cost)}</td>
             </tr>
           ))}
         </tbody>
       </table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>One vendor at a time</h2>
+    <div class="link-grid">
+      {LLM_BRANDS.map((b) => (
+        <a class="link-card" href={b.path}>
+          <strong>{b.name} API pricing</strong>
+          <div class="field-note">{listNames(ds.models.filter((m) => m.provider === b.provider).map((m) => shortName(m.name)))}</div>
+        </a>
+      ))}
     </div>
   </div>
 

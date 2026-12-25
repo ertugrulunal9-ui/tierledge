@@ -6,6 +6,7 @@
   "rss_url": "https://developers.cloudflare.com/changelog/rss/index.xml",
   "last_verified": "2026-12-24",
   "cheaper_alternative_id": null,
+  "bills_requests": true,
   "field_note": "Free for commercial sites, with no bandwidth charge, but the terms ban collecting card numbers on sites using free services. Workers Paid ($5/mo) covers 10M requests a month.",
   "tiers": [
     {
@@ -37,7 +38,7 @@
       "included_seats": 100,
       "commercial_allowed": true,
       "soc2_included": true,
-      "max_mau": 10000000,
+      "max_mau": 0,
       "max_db_gb": 0,
       "included_egress_gb": 0,
       "overage_egress_per_gb_usd": 0,
@@ -46,9 +47,9 @@
       "included_emails_per_month": 0,
       "overage_email_per_1k_usd": 0,
       "mau_overage_after": 100000,
-      "mau_overage_usd": 3e-05,
+      "mau_overage_usd": 4.4e-05,
       "db_overage_per_gb_usd": 0,
-      "caveat": "10M requests/mo included, then $0.30 per million (modeled at 100 requests per user). 30M CPU-ms included, then $0.02 per million. No bandwidth charge."
+      "caveat": "10M requests/mo included, then $0.30 per million (modeled at 100 requests per user). 30M CPU-ms included, then $0.02 per million (modeled at 7 ms per request). No bandwidth charge."
     }
   ],
   "cliffs": [
@@ -57,7 +58,7 @@
       "severity": "info",
       "trigger": "paid_tier_jump",
       "headline": "Moved to Workers Paid ($5/mo)",
-      "detail": "Above 30K MAU (~100K Worker req/day), Workers Paid removes the daily cap for $5/mo."
+      "detail": "Workers Free stops at 100,000 Worker requests a day, about 3M a month. Workers Paid removes that cap for $5/mo."
     }
   ]
 }

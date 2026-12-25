@@ -1,9 +1,9 @@
 use std::path::Path;
 
 use tierledge_engine::credits::evaluate_credits;
-use tierledge_engine::loader::load_dataset;
-use tierledge_engine::pricing::{apply_scheduled_prices, estimate_layer, estimate_llm, estimate_service, peak_daily_emails, simulate_stack};
-use tierledge_engine::schema::{CreditProfile, StackInput};
+use tierledge_engine::loader::{load_dataset, validate_dataset};
+use tierledge_engine::pricing::{apply_scheduled_prices, estimate_layer, estimate_llm, estimate_payments, estimate_service, estimate_sso, estimate_storage, peak_daily_emails, round2, simulate_stack};
+use tierledge_engine::schema::{CreditProfile, PaymentUse, ScheduledCacheWrite, ScheduledPrice, StackInput, StorageService, StorageUse};
 
 fn ds() -> tierledge_engine::schema::Dataset {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data");
@@ -20,6 +20,8 @@ fn base_input() -> StackInput {
         mau: 1_000,
         seats: 1,
         db_gb: 0.4,
+        db_memory_gb: 0.0,
+        requests_per_user: 100,
         egress_gb: 10.0,
         emails_per_month: 500,
         ai_requests_per_day: 0,
@@ -34,10 +36,52 @@ fn base_input() -> StackInput {
 #[test]
 fn dataset_has_expected_counts() {
     let d = ds();
-    assert_eq!(d.services.len(), 17);
+    assert_eq!(d.services.len(), 26);
     assert_eq!(d.models.len(), 18);
     assert_eq!(d.credits.len(), 20);
     assert_eq!(d.presets.len(), 3);
+}
+
+#[test]
+fn render_free_is_for_testing_and_hobby_is_for_one_person() {
+    let d = ds();
+    let render = |commercial: bool, mau: u64, seats: u32, egress_gb: f64| {
+        let mut inp = base_input();
+        (inp.commercial, inp.mau, inp.seats, inp.egress_gb, inp.need_soc2) = (commercial, mau, seats, egress_gb, false);
+        let est = estimate_service(service(&d, "render"), &inp);
+        (est.selected_tier, est.monthly_usd)
+    };
+    assert_eq!(render(false, 5_000, 1, 5.0), ("Free Instance".into(), 0.0));
+    assert_eq!(render(true, 5_000, 1, 5.0), ("Hobby + Compute".into(), 7.0));
+    assert_eq!(render(true, 20_000, 1, 105.0), ("Hobby + Compute".into(), 29.0)); // 2 x $7 + 100 GB x $0.15
+    assert_eq!(render(true, 20_000, 2, 125.0), ("Pro + Compute".into(), 54.0)); // $25 + 2 x $7 + 100 GB x $0.15
+}
+
+#[test]
+fn auth0_is_sold_by_user_quota_and_the_free_auth_services_stay_free() {
+    let d = ds();
+    let auth = |id: &str, mau: u64, seats: u32| {
+        let mut inp = base_input();
+        (inp.mau, inp.seats, inp.need_soc2) = (mau, seats, false);
+        let est = estimate_service(service(&d, id), &inp);
+        (est.fits, est.monthly_usd)
+    };
+    assert_eq!(auth("auth0", 25_000, 3), (true, 0.0));
+    assert_eq!(auth("auth0", 8_000, 4), (true, 700.0));
+    assert_eq!(auth("auth0", 25_001, 1), (true, 2100.0));
+    assert_eq!(auth("auth0", 45_000, 1), (true, 3500.0));
+    assert!(!auth("auth0", 50_001, 1).0);
+    assert_eq!(auth("workos", 1_000_000, 10), (true, 0.0));
+    assert_eq!(auth("workos", 1_000_001, 10), (true, 2500.0));
+    assert_eq!(auth("firebase-auth", 150_000, 10), (true, 0.0));
+
+    // The "past 25,000 users" warning is about users, not about a fourth admin.
+    let warned = |mau: u64, seats: u32| {
+        let mut inp = base_input();
+        (inp.mau, inp.seats) = (mau, seats);
+        estimate_service(service(&d, "auth0"), &inp).cliffs.iter().any(|c| c.headline.contains("25,000"))
+    };
+    assert_eq!((warned(300, 5), warned(25_000, 1), warned(26_000, 1)), (false, false, true));
 }
 
 #[test]
@@ -60,11 +104,38 @@ fn vercel_commercial_and_seats_cliff() {
 fn vercel_flat_rate_cdn_caps_the_bandwidth_bill() {
     let d = ds();
     let mut inp = base_input();
-    inp.egress_gb = 1_100.0;
-    assert_eq!(estimate_service(service(&d, "vercel"), &inp).monthly_usd, 35.0); // 100 GB x $0.15
-    inp.egress_gb = 5_000.0;
-    let est = estimate_service(service(&d, "vercel"), &inp);
-    assert_eq!((est.selected_tier.as_str(), est.monthly_usd), ("Pro + $20 CDN tier", 40.0));
+    // Past 1 TB Vercel moves the team to the next tier; on-demand would be 1,100 GB x $0.15 less the $20 credit.
+    for egress_gb in [1_100.0, 5_000.0] {
+        inp.egress_gb = egress_gb;
+        let est = estimate_service(service(&d, "vercel"), &inp);
+        assert_eq!((est.selected_tier.as_str(), est.monthly_usd), ("Pro + $20 CDN tier", 40.0));
+    }
+}
+
+#[test]
+fn vercel_and_netlify_count_requests_and_functions() {
+    let d = ds();
+    let price = |id: &str, mau: u64, egress_gb: f64, seats: u32| {
+        let mut inp = base_input();
+        (inp.mau, inp.egress_gb, inp.seats) = (mau, egress_gb, seats);
+        let est = estimate_service(service(&d, id), &inp);
+        (est.selected_tier, est.monthly_usd)
+    };
+    // Vercel: 1M requests are included, about 10,000 users. Just past them on-demand still fits in the $20 credit.
+    assert_eq!(price("vercel", 10_000, 500.0, 1), ("Pro".into(), 20.0));
+    assert_eq!(price("vercel", 12_000, 50.0, 1), ("Pro, on-demand CDN".into(), 20.0));
+    // 25,000 users: $5 of requests + $12.32 of functions + 200 GB x $0.15 is $27.32 past the credit, so the $20 tier wins.
+    assert_eq!(price("vercel", 25_000, 200.0, 3), ("Pro + $20 CDN tier".into(), 80.0));
+    // 100,000 users: $49.28 of functions less the $20 credit.
+    assert_eq!(price("vercel", 100_000, 1_200.0, 5), ("Pro + $20 CDN tier".into(), 149.28));
+    // Netlify: 5,000 users take 350 credits, more than the 300 of Free.
+    assert_eq!(price("netlify", 4_000, 1.0, 1), ("Free (300 Credits)".into(), 0.0));
+    assert_eq!(price("netlify", 5_000, 0.0, 1), ("Personal (1K Credits)".into(), 9.0));
+    // 25,000 users and 200 GB are 5,750 credits: 3,000 in the plan and 2,750 over, so two $10 packs.
+    assert_eq!(price("netlify", 25_000, 200.0, 3), ("Pro (3K Credits)".into(), 40.0));
+    // 6,000 credits are exactly two packs over 3,000, and one GB more starts a third. The 5K plan and one pack is then cheaper.
+    assert_eq!(price("netlify", 0, 300.0, 3).1, 40.0);
+    assert_eq!(price("netlify", 0, 301.0, 3), ("Pro (5K Credits)".into(), 43.0));
 }
 
 #[test]
@@ -129,8 +200,10 @@ fn leaving_supabase_db_is_no_saving_while_its_auth_needs_the_plan() {
     inp.database_id = "supabase".into();
     inp.auth_id = "supabase-auth".into();
     inp.need_soc2 = true;
+    // Alone it saves nothing, so the database is only suggested together with the auth service.
     let swaps = simulate_stack(&d, &inp, 0.0, 12).unwrap().cheaper_alternative.swaps;
-    assert!(swaps.iter().all(|s| s.from_id != "supabase"));
+    let joint: Vec<_> = swaps.iter().filter(|s| s.joint).map(|s| s.from_id.as_str()).collect();
+    assert_eq!(joint, ["supabase", "supabase-auth"]);
     inp.auth_id = "better-auth".into();
     let swaps = simulate_stack(&d, &inp, 0.0, 12).unwrap().cheaper_alternative.swaps;
     assert!(swaps.iter().any(|s| s.from_id == "supabase"));
@@ -181,6 +254,57 @@ fn announced_price_change_applies_on_its_effective_date() {
 }
 
 #[test]
+fn announced_cache_write_charge_applies_on_its_effective_date() {
+    let write_rate = |today: &str| {
+        let mut d = ds();
+        d.models[0].cache_write_per_1m_usd = None;
+        d.models[0].scheduled_cache_write = Some(ScheduledCacheWrite { effective_date: "2030-01-12".into(), cache_write_per_1m_usd: 5.0, cache_write_ttl_minutes: 5 });
+        apply_scheduled_prices(&mut d, today);
+        d.models[0].cache_write_per_1m_usd
+    };
+    assert_eq!(write_rate("2030-01-11"), None);
+    assert_eq!(write_rate("2030-01-12"), Some(5.0));
+}
+
+#[test]
+fn older_models_change_price_on_their_date_too() {
+    let input_rate = |today: &str| {
+        let mut d = ds();
+        d.older_models[0].scheduled_price = Some(ScheduledPrice { effective_date: "2030-01-01".into(), input_per_1m_usd: 1.23, output_per_1m_usd: 4.56, cached_input_per_1m_usd: 0.12 });
+        apply_scheduled_prices(&mut d, today);
+        d.older_models[0].input_per_1m_usd
+    };
+    assert_ne!(input_rate("2029-12-31"), 1.23);
+    assert_eq!(input_rate("2030-01-01"), 1.23);
+}
+
+#[test]
+fn older_model_needs_a_current_model_of_its_vendor() {
+    let with = |next: Option<&str>| {
+        let mut d = ds();
+        d.older_models[0].successor_id = next.map(Into::into);
+        validate_dataset(&d)
+    };
+    let own = ds().older_models[0].clone();
+    assert!(with(own.successor_id.as_deref()).is_ok());
+    assert!(with(None).is_err());
+    assert!(with(Some(&own.id)).is_err(), "an older model cannot be the newer one");
+    let other = ds().models.iter().find(|m| m.provider != own.provider).unwrap().id.clone();
+    assert!(with(Some(&other)).is_err(), "the newer model has to come from the same vendor");
+}
+
+/// The rates in the formula have to give the price next to them: $0.375, not $0.38.
+#[test]
+fn model_formula_keeps_small_rates_exact() {
+    let mut m = ds().models[0].clone();
+    m.input_per_1m_usd = 0.375;
+    m.cached_input_per_1m_usd = 0.0375;
+    m.output_per_1m_usd = 2.0;
+    let est = estimate_llm(&m, &llm_input(10_000, 50.0));
+    assert_eq!(est.formula, "300.00M in (50% cached @ $0.0375, uncached @ $0.375) + 30.00M out @ $2.00 => $121.88/mo");
+}
+
+#[test]
 fn long_context_also_raises_the_cached_rate() {
     let d = ds();
     let haiku = d.models.iter().find(|x| x.id == "anthropic/claude-haiku-5.5").unwrap();
@@ -204,6 +328,16 @@ fn neon_free_tier_covers_one_gb() {
     inp.db_gb = 2.0;
     inp.egress_gb = 600.0;
     assert_eq!(estimate_service(service(&d, "neon"), &inp).monthly_usd, 24.54);
+}
+
+/// $20.49 plus 19.1 GB at $0.35 is $27.175, which has no exact binary form and must not end up a cent low.
+#[test]
+fn half_a_cent_rounds_up() {
+    let d = ds();
+    let inp = StackInput { mau: 25_000, db_gb: 20.1, ..base_input() };
+    let est = estimate_service(service(&d, "neon"), &inp);
+    assert_eq!(est.monthly_usd, 27.18);
+    assert!(est.formula.ends_with("=> $27.18/mo"), "{}", est.formula);
 }
 
 /// The "Lakebase Postgres" line of the example apps on neon.com/pricing.
@@ -285,6 +419,47 @@ fn hetzner_starts_at_the_smallest_server_that_can_be_ordered() {
     };
     assert_eq!(hetzner(10_000), ("CPX02 (1 vCPU / 1 GB)".into(), 6.59)); // $5.99 + $0.60 for IPv4
     assert_eq!(hetzner(10_001), ("CPX12 (1 vCPU / 2 GB)".into(), 11.59));
+    // 0.5 GB for the system plus 0.5 GB per 10,000 users, the rate used for hosts that bill memory.
+    assert_eq!(hetzner(150_000).1, 36.09);
+    assert_eq!(hetzner(500_000), ("CPX62 (16 vCPU / 32 GB)".into(), 130.59));
+}
+
+#[test]
+fn heroku_steps_up_at_the_second_dyno_and_at_the_own_database_server() {
+    let d = ds();
+    let pick = |id: &str, mau: u64, seats: u32, egress_gb: f64, db_gb: f64, db_memory_gb: f64| {
+        let mut inp = base_input();
+        (inp.mau, inp.seats, inp.egress_gb, inp.db_gb, inp.db_memory_gb, inp.need_soc2) = (mau, seats, egress_gb, db_gb, db_memory_gb, true);
+        let est = estimate_service(service(&d, id), &inp);
+        (est.selected_tier, est.monthly_usd, est.fits)
+    };
+    let dynos = |mau, seats, egress_gb| pick("heroku", mau, seats, egress_gb, 1.0, 0.0);
+    assert_eq!(dynos(10_000, 1, 100.0), ("Eco".into(), 5.0, true));
+    assert_eq!(dynos(10_000, 2, 2000.0), ("Basic".into(), 7.0, true)); // teams cannot use Eco
+    assert_eq!(dynos(20_000, 2, 100.0), ("Standard-1X (Usage Est.)".into(), 50.0, true)); // 2 x $25
+    assert_eq!(dynos(250_000, 2, 100.0), ("Performance-L-RAM (30 GB)".into(), 500.0, true)); // 25 x $25 would be $625
+    assert!(!dynos(10_000, 2, 2001.0).2); // no published price above the 2 TB soft limit
+    let postgres = |mau, db_gb, memory| pick("heroku-postgres", mau, 2, 0.0, db_gb, memory);
+    assert_eq!(postgres(10_000, 1.0, 0.0), ("Essential-0".into(), 5.0, true));
+    assert_eq!(postgres(10_000, 20.0, 0.0), ("Essential-2".into(), 20.0, true));
+    assert_eq!(postgres(10_001, 20.0, 0.0), ("Standard-0".into(), 50.0, true));
+    assert_eq!(postgres(10_000, 90.0, 0.0), ("Advanced, no standby".into(), 150.0, true)); // Standard-2 is $200
+    assert_eq!(postgres(10_000, 120.0, 16.0), ("Advanced, no standby".into(), 506.0, true)); // $500 + 20 GB x $0.30
+}
+
+#[test]
+fn digitalocean_picks_the_droplet_that_is_cheapest_with_its_traffic() {
+    let d = ds();
+    let droplet = |mau: u64, egress_gb: f64| {
+        let mut inp = base_input();
+        (inp.mau, inp.egress_gb, inp.need_soc2) = (mau, egress_gb, true);
+        let est = estimate_service(service(&d, "digitalocean"), &inp);
+        (est.selected_tier, est.monthly_usd, est.fits)
+    };
+    assert_eq!(droplet(10_000, 1000.0), ("Basic Droplet (1 vCPU / 1 GB)".into(), 6.0, true));
+    assert_eq!(droplet(10_000, 5000.0), ("Basic Droplet (2 vCPU / 4 GB)".into(), 34.0, true)); // $24 + 1,000 GB x $0.01
+    assert_eq!(droplet(100_000, 100.0).1, 42.0);
+    assert!(!droplet(700_000, 100.0).2);
 }
 
 #[test]
@@ -397,8 +572,12 @@ fn railway_free_is_a_hard_stop_hobby_takes_three_people_and_pro_is_per_workspace
         (est.selected_tier, est.monthly_usd)
     };
     assert_eq!(railway(5_000, 50.0, 1), ("Free".into(), 0.0));
-    assert_eq!(railway(5_000, 51.0, 1), ("Hobby".into(), 5.0));
-    assert_eq!(railway(5_001, 50.0, 1), ("Hobby".into(), 5.0));
+    assert_eq!(railway(5_000, 51.0, 1), ("Hobby".into(), 5.05)); // $2.55 egress + $2.50 memory
+    assert_eq!(railway(10_000, 0.0, 1), ("Free".into(), 0.0)); // all $5 on memory
+    assert_eq!(railway(1_000, 90.0, 1), ("Free".into(), 0.0)); // $4.50 egress + $0.50 memory
+    // Traffic and memory draw on the same credit: $5 + $15 of usage is $20, not $5 + nothing.
+    assert_eq!(railway(20_000, 200.0, 1), ("Hobby".into(), 20.0));
+    assert_eq!(railway(40_000, 400.0, 4), ("Pro".into(), 40.0));
     assert_eq!(railway(5_000, 50.0, 3), ("Hobby".into(), 5.0));
     assert_eq!(railway(5_000, 50.0, 4), ("Pro".into(), 20.0));
     assert_eq!(railway(5_000, 50.0, 10), ("Pro".into(), 20.0));
@@ -439,17 +618,22 @@ fn flyio_free_allowance_is_lost_once_passed_and_a_fourth_user_needs_team() {
     assert_eq!(fly(10_000, 31.0, 1), ("Developer (Usage Est.)".into(), 5.01));
     assert_eq!(fly(100_000, 100.0, 3), ("Developer (Usage Est.)".into(), 45.9));
     assert_eq!(fly(10_000, 30.0, 4), ("Team".into(), 250.0));
+    // The $150 credit covers any mix: 300,000 users are $131.70 of machines, 5,000 GB is $100.
+    assert_eq!(fly(300_000, 0.0, 4), ("Team".into(), 250.0));
+    assert_eq!(fly(300_000, 5_000.0, 4), ("Team".into(), 331.7));
 }
 
 #[test]
 fn swap_falls_back_to_cheapest_in_category() {
-    let d = ds();
+    let mut d = ds();
     let mut inp = base_input();
-    inp.database_id = "neon".into(); // no curated alternative
+    inp.database_id = "neon".into();
+    d.services.iter_mut().find(|s| s.id == "neon").unwrap().cheaper_alternative_id = None;
     inp.db_gb = 2.0;
     let out = simulate_stack(&d, &inp, 0.0, 12).unwrap();
     let swap = out.cheaper_alternative.swaps.iter().find(|s| s.category == "database").unwrap();
-    assert_eq!((swap.to_id.as_str(), swap.savings_usd), ("turso", 15.54));
+    // Turso would save $15.54, but it is SQLite. PlanetScale is Postgres like Neon.
+    assert_eq!((swap.to_id.as_str(), swap.savings_usd), ("planetscale", 10.54));
 
     // A static host is cheaper than Workers Paid here but cannot run a server.
     inp.commercial = false;
@@ -474,9 +658,9 @@ fn picks_cheapest_fitting_tier_not_first() {
 
     inp.egress_gb = 200.0;
     let netlify = estimate_service(service(&d, "netlify"), &inp);
-    assert_eq!((netlify.selected_tier.as_str(), netlify.monthly_usd), ("Pro (3K Credits)", 26.65));
+    assert_eq!((netlify.selected_tier.as_str(), netlify.monthly_usd), ("Pro (3K Credits)", 30.0)); // 4,072 credits: 1,072 over, so one $10 pack
     inp.egress_gb = 500.0;
-    assert_eq!(estimate_service(service(&d, "netlify"), &inp).monthly_usd, 63.0);
+    assert_eq!(estimate_service(service(&d, "netlify"), &inp).monthly_usd, 70.0); // 10,070 credits: Pro 3K and five $10 packs
     inp.need_soc2 = true;
     assert!(!estimate_service(service(&d, "netlify"), &inp).fits);
 }
@@ -504,8 +688,12 @@ fn credits_filter_no_company_vs_bootstrapped_vs_vc() {
         category: "all".into(),
     };
     let r_none = evaluate_credits(&d, &none_prof);
-    assert_eq!(r_none.eligible_count, 0);
-    assert_eq!(r_none.realistic_total_usd, 0);
+    // Without a company, only programs that state no company rule are open, and the reason says so.
+    for item in &r_none.items {
+        let rule = &d.credits.iter().find(|c| c.id == item.id).unwrap().company_requirement;
+        assert_eq!(item.eligibility == "eligible", rule == "not_stated" && item.reason.contains("does not say"), "{}", item.id);
+    }
+    assert!(r_none.eligible_count > 0);
 
     let solo_prof = CreditProfile {
         company_status: "any_registered".into(),
@@ -516,6 +704,9 @@ fn credits_filter_no_company_vs_bootstrapped_vs_vc() {
     let r_solo = evaluate_credits(&d, &solo_prof);
     assert!(r_solo.eligible_count >= 9);
     assert!(r_solo.realistic_total_usd < r_solo.headline_total_usd);
+    // A program its provider does not publish never counts as open money.
+    let supabase = r_solo.items.iter().find(|i| i.id == "supabase-startups").unwrap();
+    assert_eq!((supabase.eligibility.as_str(), supabase.realistic_value_usd), ("conditional_or_paused", 0));
     // DigitalOcean Hatch must stay paused
     let hatch = r_solo.items.iter().find(|i| i.id == "digitalocean-hatch").unwrap();
     assert_eq!(hatch.eligibility, "conditional_or_paused");
@@ -585,4 +776,380 @@ fn llm_swap_suggests_cheaper_tier_and_avoids_long_context_cliff() {
     inp.avg_input_tokens = 2_000;
     let std_out = simulate_stack(&d, &inp, 0.0, 12).unwrap();
     assert!(!std_out.cheaper_alternative.swaps.iter().any(|s| s.category == "llm"));
+}
+
+#[test]
+fn a_bigger_database_server_costs_its_published_price() {
+    let d = ds();
+    let price = |id: &str, memory_gb: f64, need_soc2: bool| {
+        let svc = d.services.iter().find(|s| s.id == id).unwrap();
+        let mut inp = base_input();
+        inp.db_gb = 1.0;
+        inp.egress_gb = 0.0;
+        inp.db_memory_gb = memory_gb;
+        inp.need_soc2 = need_soc2;
+        estimate_service(svc, &inp)
+    };
+    // Supabase Pro: $25 plus the size's price, less the $10 compute credit.
+    assert_eq!(price("supabase", 1.0, false).monthly_usd, 25.0);
+    assert_eq!(price("supabase", 4.0, false).monthly_usd, 75.0);
+    assert_eq!(price("supabase", 8.0, true).monthly_usd, 699.0);
+    // Neon: memory / 4 compute units x 730 hours x the plan's rate, plus $0.35 of storage.
+    assert_eq!(price("neon", 8.0, false).monthly_usd, 155.11);
+    assert_eq!(price("neon", 16.0, true).monthly_usd, 648.59);
+    // Atlas sells the size as its own plan. A 3 GB server is not sold, so the next one up is priced.
+    assert_eq!(price("mongodb-atlas", 3.0, false).monthly_usd, 146.0);
+    // PlanetScale sells one server by size. Its own example: 1 GB, 50 GB of disk and 150 GB of egress cost $18.
+    assert_eq!(price("planetscale", 8.0, true).monthly_usd, 50.0);
+    let mut example = base_input();
+    (example.db_gb, example.egress_gb, example.db_memory_gb) = (50.0, 150.0, 1.0);
+    assert_eq!(estimate_service(service(&d, "planetscale"), &example).monthly_usd, 18.0);
+    // Turso bills rows and storage, so the server size changes nothing.
+    assert_eq!(price("turso", 32.0, false).monthly_usd, price("turso", 0.0, false).monthly_usd);
+    // So Turso is not offered as a cheaper home for a server of a chosen size.
+    let mut sized = base_input();
+    (sized.database_id, sized.db_memory_gb) = ("supabase".into(), 32.0);
+    let swaps = simulate_stack(&d, &sized, 0.0, 12).unwrap().cheaper_alternative.swaps;
+    assert_eq!(swaps.iter().find(|s| s.category == "database").unwrap().to_id, "planetscale");
+    (sized.database_id, sized.db_memory_gb) = ("planetscale".into(), 32.0);
+    let swaps = simulate_stack(&d, &sized, 0.0, 12).unwrap().cheaper_alternative.swaps;
+    assert!(!swaps.iter().any(|s| s.category == "database"));
+    // No free plan keeps a server of a chosen size running, and no plan sells one this big.
+    assert!(!price("supabase", 1.0, false).selected_tier.contains("Free"));
+    assert!(!price("mongodb-atlas", 64.0, false).fits);
+}
+
+#[test]
+fn render_postgres_shares_its_workspace_fee_with_render_hosting() {
+    let d = ds();
+    let mut inp = base_input();
+    (inp.commercial, inp.mau, inp.db_gb, inp.egress_gb) = (true, 5_000, 1.5, 30.0);
+    (inp.hosting_id, inp.database_id) = ("cloudflare".into(), "render-postgres".into());
+    let price = |inp: &StackInput| {
+        let est = estimate_layer(&d, service(&d, "render-postgres"), inp);
+        assert!(est.fits);
+        est.monthly_usd
+    };
+    // One person: $6 server + 5 GB of storage at $0.30 + 25 GB of traffic at $0.15.
+    assert_eq!(price(&inp), 11.25);
+    // Next to an app on Render the queries stay on the private network.
+    inp.hosting_id = "render".into();
+    assert_eq!(price(&inp), 7.5);
+
+    // A team on 1 GB of memory: $25 workspace + $19 server + 10 GB of storage + 35 GB of traffic.
+    (inp.hosting_id, inp.seats, inp.mau, inp.db_gb, inp.egress_gb) = ("cloudflare".into(), 3, 25_000, 8.0, 60.0);
+    assert_eq!(price(&inp), 52.25);
+    inp.hosting_id = "render".into();
+    assert_eq!(price(&inp), 22.0);
+    inp.db_memory_gb = 8.0;
+    assert_eq!(price(&inp), 103.0);
+}
+
+#[test]
+fn swaps_add_up_when_services_share_a_plan() {
+    let d = ds();
+    for (hosting, database, auth) in [("render", "render-postgres", "clerk"), ("vercel", "supabase", "supabase-auth"), ("render", "supabase", "supabase-auth")] {
+        let mut inp = base_input();
+        (inp.commercial, inp.mau, inp.seats) = (true, 25_000, 3);
+        (inp.hosting_id, inp.database_id, inp.auth_id) = (hosting.into(), database.into(), auth.into());
+        let before = simulate_stack(&d, &inp, 0.0, 12).unwrap();
+        for swap in &before.cheaper_alternative.swaps {
+            match swap.category.as_str() {
+                "hosting" => inp.hosting_id = swap.to_id.clone(),
+                "database" => inp.database_id = swap.to_id.clone(),
+                "auth" => inp.auth_id = swap.to_id.clone(),
+                "email" => inp.email_id = swap.to_id.clone(),
+                _ => inp.llm_model_id = swap.to_id.clone(),
+            }
+        }
+        assert!(!before.cheaper_alternative.swaps.is_empty());
+        let after = simulate_stack(&d, &inp, 0.0, 12).unwrap().total_monthly_usd;
+        assert!((after - before.cheaper_alternative.alt_monthly_usd).abs() < 0.02, "{hosting} + {database}: promised {}, got {after}", before.cheaper_alternative.alt_monthly_usd);
+    }
+}
+
+#[test]
+fn services_that_share_a_fee_are_swapped_together() {
+    let d = ds();
+    let mut inp = base_input();
+    (inp.hosting_id, inp.database_id) = ("render".into(), "render-postgres".into());
+    (inp.mau, inp.seats, inp.db_gb, inp.egress_gb) = (5_000, 3, 2.0, 60.0);
+    let total = |inp: &StackInput| simulate_stack(&d, inp, 0.0, 12).unwrap().total_monthly_usd;
+    // $25 workspace + $7 server + 35 GB x $0.15, then a $6 database with 5 GB of disk.
+    assert_eq!(total(&inp), 44.8);
+    let alt = simulate_stack(&d, &inp, 0.0, 12).unwrap().cheaper_alternative;
+    let [host, db] = &alt.swaps[..] else { panic!("expected two swaps, got {:?}", alt.swaps) };
+    assert!(host.joint && db.joint && db.savings_usd == 0.0 && host.savings_usd == alt.monthly_savings_usd);
+    // Moving only the database leaves the workspace fee with the host, so it must not be shown as the saving of one swap.
+    let mut db_only = inp.clone();
+    db_only.database_id = db.to_id.clone();
+    assert!(44.8 - total(&db_only) < 1.0);
+
+    // Supabase and its auth service: neither move pays alone at 60,000 users, both together do.
+    let mut inp = base_input();
+    (inp.database_id, inp.auth_id, inp.mau, inp.db_gb) = ("supabase".into(), "supabase-auth".into(), 60_000, 8.0);
+    let alt = simulate_stack(&d, &inp, 0.0, 12).unwrap().cheaper_alternative;
+    assert!(alt.swaps.len() == 2 && alt.swaps.iter().all(|s| s.joint) && alt.monthly_savings_usd >= 1.0);
+}
+
+#[test]
+fn three_linked_services_reach_the_best_result_at_once() {
+    let d = ds();
+    let mut inp = base_input();
+    (inp.hosting_id, inp.database_id, inp.auth_id, inp.need_soc2) = ("render".into(), "render-postgres".into(), "supabase-auth".into(), true);
+    (inp.mau, inp.db_gb, inp.egress_gb, inp.emails_per_month) = (8_000, 2.0, 20.0, 4_000);
+    let alt = simulate_stack(&d, &inp, 0.0, 12).unwrap().cheaper_alternative;
+    // Supabase Team ($599) is only there for its auth service, so leaving it has to be part of the answer.
+    assert!(alt.monthly_savings_usd > 599.0, "{alt:?}");
+    for s in &alt.swaps {
+        match s.category.as_str() { "hosting" => inp.hosting_id = s.to_id.clone(), "database" => inp.database_id = s.to_id.clone(), _ => inp.auth_id = s.to_id.clone() }
+    }
+    let after = simulate_stack(&d, &inp, 0.0, 12).unwrap();
+    assert_eq!(after.total_monthly_usd, alt.alt_monthly_usd);
+    assert!(after.cheaper_alternative.swaps.is_empty(), "{:?}", after.cheaper_alternative.swaps);
+}
+
+#[test]
+fn small_savings_are_not_worth_a_new_database_engine() {
+    let d = ds();
+    let mut inp = base_input();
+    (inp.hosting_id, inp.database_id, inp.mau, inp.seats, inp.db_gb, inp.egress_gb) = ("netlify".into(), "planetscale".into(), 25_000, 3, 2.0, 200.0);
+    let swaps = simulate_stack(&d, &inp, 0.0, 12).unwrap().cheaper_alternative.swaps;
+    assert!(swaps.iter().all(|s| s.category != "database"), "MongoDB saves cents here and needs a rewrite: {swaps:?}");
+}
+
+#[test]
+fn request_hosts_have_no_user_limit_of_ours() {
+    let d = ds();
+    let mut inp = base_input();
+    (inp.mau, inp.requests_per_user) = (250_000, 5_000);
+    for id in ["cloudflare", "vercel", "netlify"] {
+        assert!(estimate_service(service(&d, id), &inp).fits, "{id}");
+    }
+    // $5 + 1,240M requests x ($0.30 + 7 ms x $0.02) per million.
+    assert_eq!(estimate_service(service(&d, "cloudflare"), &inp).monthly_usd, 550.6);
+}
+
+#[test]
+fn requests_per_user_change_only_the_hosts_that_bill_requests() {
+    let d = ds();
+    let price = |id: &str, mau: u64, requests_per_user: u64| {
+        let mut inp = base_input();
+        (inp.commercial, inp.mau, inp.requests_per_user) = (true, mau, requests_per_user);
+        let est = estimate_service(service(&d, id), &inp);
+        assert!(est.fits);
+        (est.selected_tier, est.monthly_usd)
+    };
+    // 40,000 users with 1,000 requests each: 30M above the 10M that $5 includes, at $0.30 plus 7 ms x $0.02 each million.
+    assert_eq!(price("cloudflare", 40_000, 1_000), ("Workers Paid".into(), 18.2));
+    assert_eq!(price("cloudflare", 40_000, 50).1, 0.0); // 2M requests fit the free plan
+    // 25M requests with little traffic are cheapest on-demand: $20 + 25 x $6.928 + 10 GB x $0.15 - $20 credit.
+    // The $100 CDN tier would cost $120 + 25 x $4.928 - $20 = $223.20.
+    assert_eq!(price("vercel", 25_000, 1_000), ("Pro, on-demand CDN".into(), 174.7));
+    assert_eq!(price("railway", 25_000, 1_000), price("railway", 25_000, 100));
+}
+
+#[test]
+fn warnings_name_the_usage_that_caused_them() {
+    let d = ds();
+    let headlines = |id: &str, mau: u64, egress_gb: f64| {
+        let mut inp = base_input();
+        (inp.commercial, inp.mau, inp.egress_gb) = (true, mau, egress_gb);
+        let est = estimate_service(service(&d, id), &inp);
+        est.cliffs.into_iter().map(|c| c.headline).collect::<Vec<_>>()
+    };
+    let has = |list: &[String], text: &str| list.iter().any(|h| h.contains(text));
+
+    let traffic = headlines("vercel", 5_000, 1_500.0);
+    assert!(has(&traffic, "Traffic calls for a bigger plan") && !has(&traffic, "1M CDN requests"));
+    let users = headlines("vercel", 25_000, 200.0);
+    assert!(has(&users, "1M CDN requests") && !has(&users, "Traffic calls"));
+
+    let traffic = headlines("digitalocean", 1_000, 1_700.0);
+    assert!(has(&traffic, "Traffic makes") && !has(&traffic, "Stepped up"));
+    let users = headlines("digitalocean", 60_000, 10.0);
+    assert!(has(&users, "Stepped up") && !has(&users, "Traffic makes"));
+
+    // Either one would have been enough for the $12 Droplet, so both are named.
+    let both = headlines("digitalocean", 12_000, 1_700.0);
+    assert!(has(&both, "Stepped up") && has(&both, "Traffic makes"));
+
+    // Requests alone can use up the credits.
+    assert!(has(&headlines("netlify", 100_000, 0.0), "same credits"));
+    assert!(!has(&headlines("netlify", 5_000, 0.0), "same credits"));
+}
+
+#[test]
+fn database_swaps_prefer_the_same_engine() {
+    let d = ds();
+    let mut inp = base_input();
+    (inp.database_id, inp.commercial, inp.mau, inp.egress_gb) = ("planetscale".into(), false, 1_000, 4.0);
+    let out = simulate_stack(&d, &inp, 0.0, 12).unwrap();
+    let swap = out.cheaper_alternative.swaps.iter().find(|s| s.category == "database").unwrap();
+    assert_eq!(service(&d, &swap.to_id).database_engine.as_deref(), Some("Postgres"));
+}
+
+#[test]
+fn sso_prices_match_the_vendors_own_examples() {
+    let d = ds();
+    let price = |id: &str, customers: u32, users: u64| estimate_sso(service(&d, id), customers, users).map(|e| (e.plan, e.monthly_usd));
+    let usd = |id: &str, customers: u32, users: u64| price(id, customers, users).unwrap().1;
+    // workos.com/blog/estimate-sso-scim-costs: 5, 25 and 100 connections with 500 users each.
+    assert_eq!([usd("workos", 5, 500), usd("workos", 25, 500), usd("workos", 100, 500)], [625.0, 2_875.0, 8_225.0]);
+    assert_eq!(price("workos", 101, 1), None);
+    // Clerk's article on SSO cost: $25 + 2 x $75, $25 + 14 x $75 + 35 x $60 and $25 + 14 x $75 + 85 x $60.
+    assert_eq!([usd("clerk", 3, 20), usd("clerk", 50, 20), usd("clerk", 100, 20)], [175.0, 3_175.0, 6_175.0]);
+    // Supabase's billing example: 60 SSO users on Pro add $0.15. Google's: 10,000 SAML and OIDC users cost $149.25.
+    assert_eq!([usd("supabase-auth", 3, 20), usd("firebase-auth", 10, 1_000)], [25.15, 149.25]);
+    // Auth0: one connection is free. B2B Essentials includes 3 and Professional 5, then $100 each, up to 30.
+    assert_eq!(price("auth0", 1, 500), Some(("Free".into(), 0.0)));
+    assert_eq!(price("auth0", 10, 20), Some(("B2B Essentials 500 MAU".into(), 850.0)));
+    assert_eq!(price("auth0", 10, 700), Some(("B2B Professional 7,500 MAU".into(), 2_300.0)));
+    assert_eq!((price("auth0", 31, 1), price("auth0", 30, 700)), (None, None));
+    assert_eq!(usd("better-auth", 500, 500), 0.0);
+}
+
+#[test]
+fn storage_prices_match_the_vendors_own_examples() {
+    let d = ds();
+    let get = |id: &str| d.storage.iter().find(|s| s.id == id).unwrap().clone();
+    let on = |s: &StorageService, stored_gb: u64, egress_gb: u64, writes: u64, reads: u64| {
+        estimate_storage(s, StorageUse { stored_gb, egress_gb, writes, reads }).unwrap()
+    };
+    let usd = |id: &str, stored: u64, egress: u64, writes: u64, reads: u64| on(&get(id), stored, egress, writes, reads).monthly_usd;
+
+    // Cloudflare: 1,000 GB written once and read 1M times is $18.32. 10M reads a day of 10 GB cost $104.40.
+    assert_eq!(usd("cloudflare-r2", 1_000, 1_000_000, 1_000, 1_000_000), 18.32);
+    assert_eq!(usd("cloudflare-r2", 10, 1_000, 100_000, 300_000_000), 104.40);
+    // "1,000,001 operations are billed as 2 million": one request past the free 10M costs a full million.
+    assert_eq!(usd("cloudflare-r2", 10, 0, 0, 10_000_001), 0.36);
+
+    // Google: 50 GB, 10,000 class A, 50,000 class B and 1 GB of traffic cost $1.19 before the free amounts.
+    let mut gcs = get("google-cloud-storage");
+    let p = &mut gcs.plans[0];
+    (p.included_stored_gb, p.included_egress_gb, p.included_writes, p.included_reads) = (0, 0, 0, 0);
+    assert_eq!(on(&gcs, 50, 1, 10_000, 50_000).monthly_usd, 1.19);
+
+    // Supabase: 288 GB stored adds $4 to the $25 plan. 300 GB past the cache and 800 GB from it add $4.50 and $16.50.
+    assert_eq!(on(&get("supabase-storage"), 288, 0, 0, 0).formula, "$25.00 plan + storage $4.00");
+    let mut supabase = get("supabase-storage");
+    supabase.plans[1].cached_pct = 0;
+    assert_eq!(on(&supabase, 100, 300, 0, 0).formula, "$25.00 plan + traffic $4.50");
+    supabase.plans[1].cached_pct = 100;
+    assert_eq!(on(&supabase, 100, 800, 0, 0).formula, "$25.00 plan + traffic $16.50");
+
+    // Wasabi: $7.99 per TB of 1,024 GB, so 100 TB cost $799. More downloads than stored data break its policy.
+    assert_eq!([usd("wasabi", 1_024, 0, 0, 0), usd("wasabi", 102_400, 19_900, 0, 0).round()], [7.99, 799.0]);
+    assert_eq!(estimate_storage(&get("wasabi"), StorageUse { stored_gb: 100, egress_gb: 101, writes: 0, reads: 0 }), None);
+    // bunny.net's CDN calculator: 250 GB cost $1.25 on the Volume tier. Its bills start at $1.
+    assert_eq!([usd("bunny-storage", 0, 250, 0, 0), usd("bunny-storage", 20, 10, 0, 0)], [1.25, 1.0]);
+    // It publishes no price above 50 TB stored.
+    let stored = |stored_gb| estimate_storage(&get("bunny-storage"), StorageUse { stored_gb, egress_gb: 0, writes: 0, reads: 0 });
+    assert_eq!((stored(50_000).unwrap().monthly_usd, stored(50_001)), (500.0, None));
+    // Backblaze: 1 TB stored gives 3 TB of free downloads, then $0.01/GB.
+    assert_eq!([usd("backblaze-b2", 1_010, 3_030, 5, 5), usd("backblaze-b2", 1_010, 3_130, 5, 5)], [6.95, 7.95]);
+    // Hetzner: 2 TB for a month of 730 hours is $7.99 + 730 x $0.0123.
+    assert_eq!(usd("hetzner-object-storage", 2_000, 2_000, 0, 0), round2(7.99 + 730.0 * 0.0123 + 1.20));
+    assert_eq!(usd("tigris", 105, 1_000_000, 1_010_000, 1_100_000), 2.0 + 5.0 + 0.5);
+
+    // Vercel: 50 GB, 336,000 advanced operations, 2.5M downloads with 70% cache hits and 350 GB cost $26.93
+    // with the CDN requests included. They are $2 per million today, so $5 comes on top.
+    let blob = on(&get("vercel-blob"), 50, 350, 336_000, 2_500_000);
+    assert_eq!(blob.plan, "Pro, on-demand CDN");
+    assert_eq!(blob.formula, "$20.00 plan + storage $1.15 + traffic $23.80 + requests $6.98 - $20.00 usage credit");
+    assert_eq!(blob.monthly_usd, round2(26.93 + 5.0));
+}
+
+#[test]
+fn storage_steps_and_limits() {
+    let d = ds();
+    let on = |id: &str, stored_gb: u64, egress_gb: u64, reads: u64| {
+        estimate_storage(d.storage.iter().find(|s| s.id == id).unwrap(), StorageUse { stored_gb, egress_gb, writes: 0, reads }).unwrap()
+    };
+    // S3: the first 100 GB of traffic are free, then 10 TB at $0.09 and the next at $0.085.
+    assert_eq!(on("amazon-s3", 0, 100, 0).monthly_usd, 0.0);
+    assert_eq!(on("amazon-s3", 0, 100 + 10_240 + 1_000, 0).monthly_usd, 921.60 + 85.0);
+    assert_eq!(on("amazon-s3", 51_200 + 1_000, 0, 0).monthly_usd, 1_177.60 + 22.0);
+    // Google: 10 TiB at $0.12, then $0.11.
+    assert_eq!(on("google-cloud-storage", 0, 100 + 10_240 + 1_000, 0).monthly_usd, 1_228.80 + 110.0);
+    // Spaces: the fee covers 250 GiB and 1 TiB.
+    assert_eq!(on("digitalocean-spaces", 250, 1_024, 5_000_000).monthly_usd, 5.0);
+    assert_eq!(on("digitalocean-spaces", 350, 1_124, 0).monthly_usd, 8.0);
+    // Supabase Free stops at 1 GB stored; at 70% cache hits its two 5 GB allowances cover 7 GB of traffic.
+    assert_eq!([on("supabase-storage", 1, 7, 0).monthly_usd, on("supabase-storage", 2, 7, 0).monthly_usd, on("supabase-storage", 1, 8, 0).monthly_usd], [0.0, 25.0, 25.0]);
+    // Vercel: the credit covers small use.
+    assert_eq!([on("vercel-blob", 10, 50, 200_000).monthly_usd, on("vercel-blob", 0, 1_000, 0).monthly_usd], [20.0, 68.0]);
+    // CloudFront: 1 TB and 10M requests are free, then $0.085/GB and $1 per million. S3 bills the 30% that miss the cache.
+    let s3_cdn = |stored, egress, reads| on("amazon-s3-cloudfront", stored, egress, reads);
+    assert_eq!(s3_cdn(100, 1_024, 10_000_000).formula, "storage $2.30 + requests $1.20");
+    assert_eq!(s3_cdn(0, 1_124, 0).monthly_usd, 8.50);
+    // The free TB is part of the first 10 TB: 9 TB at $0.085, 40 TB at $0.080, then $0.060. S3 storage and reads are nothing here.
+    let mut metered = d.storage.iter().find(|s| s.id == "amazon-s3-cloudfront").unwrap().clone();
+    metered.plans.truncate(1);
+    let egress = |egress_gb| estimate_storage(&metered, StorageUse { stored_gb: 0, egress_gb, writes: 0, reads: 0 }).unwrap().monthly_usd;
+    assert_eq!([egress(10_240), egress(10_340), egress(51_300)], [783.36, 791.36, round2(783.36 + 3_276.80 + 6.0)]);
+    // Its flat plans take over once traffic costs more, and stop at their allowances.
+    assert_eq!((s3_cdn(100, 5_000, 1_000_000).plan, s3_cdn(100, 5_000, 1_000_000).monthly_usd), ("CloudFront Pro".into(), 15.0 + 1.15 + 0.12));
+    assert_eq!([s3_cdn(1_000, 10_000, 20_000_000).plan, s3_cdn(1_000, 10_000, 200_000_000).plan], ["CloudFront Business", "Pay as you go"]);
+    assert_eq!((s3_cdn(5, 100, 0).plan, s3_cdn(5, 100, 0).monthly_usd), ("CloudFront Free".into(), 0.0));
+}
+
+#[test]
+fn spending_limits_must_be_complete_and_sourced() {
+    use tierledge_engine::schema::{SpendControl, SpendLimit};
+    let limit = SpendLimit {
+        id: "test-vendor".into(),
+        name: "Test vendor".into(),
+        group: "hosting".into(),
+        covers: vec![],
+        control: SpendControl::Stops,
+        on_by_default: Some(false),
+        summary: "Stops.".into(),
+        free_plan: None,
+        still_billed: None,
+        delay: None,
+        resume: None,
+        setup: Some("Settings".into()),
+        promise: None,
+        sources: vec!["https://x.test/docs".into()],
+        last_verified: "2026-12-25".into(),
+    };
+    let check = |edit: &dyn Fn(&mut SpendLimit)| {
+        let mut d = ds();
+        let mut l = limit.clone();
+        edit(&mut l);
+        d.spend_limits.push(l);
+        validate_dataset(&d)
+    };
+    assert!(check(&|_| {}).is_ok());
+    assert!(check(&|l| l.setup = None).is_err());
+    assert!(check(&|l| l.on_by_default = None).is_err());
+    assert!(check(&|l| l.control = SpendControl::Alerts).is_err());
+    assert!(check(&|l| l.sources.clear()).is_err());
+    assert!(check(&|l| l.group = "other".into()).is_err());
+    assert!(check(&|l| l.covers = vec!["no-such-service".into()]).is_err());
+}
+
+#[test]
+fn payment_fees_count_surcharges_payouts_and_the_cheapest_plan() {
+    let d = ds();
+    let fees = |id: &str, sales: u32, price_usd: f64, from_lemon_squeezy: bool| {
+        let svc = d.payments.iter().find(|s| s.id == id).unwrap();
+        let est = estimate_payments(svc, PaymentUse { sales, price_usd, international_pct: 40.0, subscription_pct: 100.0, from_lemon_squeezy });
+        (est.plan, est.fees_usd, est.payout_usd, est.monthly_usd)
+    };
+    // $2,900 of sales, $1,160 of it with foreign cards.
+    let (_, own, payout, _) = fees("lemon-squeezy", 100, 29.0, false);
+    assert_eq!((own, payout), (226.9, 0.0)); // 145 + 50 + 17.40 + 14.50
+    assert_eq!(fees("stripe-managed-payments", 100, 29.0, false).3, 253.3); // 185.60 + 30 + 17.40 + 20.30
+    assert_eq!(fees("stripe-managed-payments", 100, 29.0, true).3, 195.3); // 1.5% instead of 3.5%
+    assert_eq!(fees("paddle", 100, 29.0, true).3, 195.0);
+    let (plan, own, payout, _) = fees("polar", 100, 29.0, false);
+    assert_eq!((plan.as_str(), own, payout), ("Pro", 187.6, 9.03)); // 20 + 110.20 + 40 + 17.40; 2.25 + 0.25% of 2,712.40
+    assert_eq!(fees("polar", 10, 29.0, false).0, "Starter");
+    assert_eq!(fees("creem", 100, 29.0, false).2, 27.47); // 1% of 2,746.90
+    assert_eq!(fees("creem", 10, 29.0, false).2, 7.0); // the least a payout costs
+    // A balance of $44.05 a month waits for Creem's $50 minimum, $43.45 for Dodo's $100.
+    assert_eq!((fees("creem", 10, 5.0, false).2, fees("dodo-payments", 10, 5.0, false).2), (3.5, 1.67));
+    assert_eq!((fees("dodo-payments", 100, 29.0, false).2, fees("dodo-payments", 10, 29.0, false).2), (0.0, 5.0));
 }

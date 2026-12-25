@@ -1,4 +1,5 @@
-import { canonicalUrl, DEFAULT_AUTHOR, OG_IMAGE_PATH, SITE_NAME, SITE_URL } from './siteConfig';
+import { shareImage } from './shareCards';
+import { canonicalUrl, DEFAULT_AUTHOR, SITE_NAME, SITE_URL } from './siteConfig';
 
 export interface FaqItem {
   q: string;
@@ -25,7 +26,7 @@ export function buildWebAppSchema(): Record<string, unknown> {
       priceCurrency: 'USD',
     },
     description: 'Open-math full-stack cloud, LLM API, and startup credit pricing cliff simulator with zero paywalls.',
-    image: `${SITE_URL}${OG_IMAGE_PATH}`,
+    image: shareImage('/').url,
   };
 }
 
@@ -48,6 +49,11 @@ export function buildDatasetSchema(totalRecords: number, lastVerified: string): 
         encodingFormat: 'application/json',
         contentUrl: `${SITE_URL}/data/tierledge-dataset.json`,
       },
+      ...['llm-prices', 'service-plans'].map((file) => ({
+        '@type': 'DataDownload',
+        encodingFormat: 'text/csv',
+        contentUrl: `${SITE_URL}/data/${file}.csv`,
+      })),
       {
         '@type': 'DataDownload',
         encodingFormat: 'text/plain',
@@ -108,7 +114,7 @@ export function buildTechArticleSchema(args: {
       name: SITE_NAME,
       url: `${SITE_URL}/`,
     },
-    image: `${SITE_URL}${OG_IMAGE_PATH}`,
+    image: shareImage(args.path).url,
   };
   if (args.citationUrl) schema.citation = args.citationUrl;
   return schema;

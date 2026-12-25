@@ -6,23 +6,26 @@
   "status": "open",
   "headline_value_usd": 100000,
   "realistic_solo_value_usd": 10000,
-  "realistic_funded_value_usd": 20000,
+  "realistic_funded_value_usd": 10000,
   "expiry_months": 12,
-  "company_requirement": "any_registered",
+  "company_requirement": "not_stated",
   "funding_requirement": "bootstrapped",
   "student_or_oss_only": false,
-  "requires_custom_domain_email": true,
-  "requires_live_website": true,
+  "requires_custom_domain_email": null,
+  "requires_live_website": null,
   "covers_service_ids": [],
   "exclusions": [
-    "Top $100K tier is reserved for scale-ups and AI/partner-backed startups.",
-    "Requires new or early-stage OVHcloud Public Cloud project."
+    "Amounts are in euros: €10,000 at the Start level and up to €100,000 at the Scale level.",
+    "The Start level is for pre-seed and seed startups. The Scale level is for startups at Series A or beyond.",
+    "Unused credits are lost after 12 months."
   ],
   "common_rejection_reasons": [
-    "Reseller/hosting agency business model.",
-    "No working product site or pitch summary."
+    "No proof of concept or minimum viable product that can run on OVHcloud.",
+    "A reseller, consultancy or digital services company.",
+    "Already took part in an OVHcloud startup program.",
+    "Cryptocurrency mining, non-profit or non-professional projects."
   ],
   "official_url": "https://startup.ovhcloud.com/",
-  "last_verified": "2026-12-20",
-  "field_note": "Entry Start tier gives around EUR 10K (~$10K) valid for 12 months. Underrated for EU/global founders who don't have a US LLC."
+  "last_verified": "2026-12-24",
+  "field_note": "OVHcloud answers within 7 days. A launched product, a working website, an incubator behind you or an earlier funding round raise your chances. Apply when you are ready to deploy."
 }

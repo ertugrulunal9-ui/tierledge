@@ -17,6 +17,22 @@ export interface Tier {
   mau_overage_after: number;
   mau_overage_usd: number;
   db_overage_per_gb_usd: number;
+  /** Dollars of traffic and compute the plan fee pays for. Both draw on the same credit. */
+  usage_credit_usd: number;
+  /** Services stop when the credit runs out, so usage above it does not fit this plan. */
+  usage_credit_is_cap: boolean;
+  /** Usage above the credit is bought in packs of this price. 0 when it is billed as used. */
+  usage_pack_usd: number;
+  /** The vendor says not to run production apps on this plan, so commercial projects skip it. */
+  testing_only: boolean;
+  /** Memory of the always-on database server the base price pays for. 0 when the plan has none. */
+  db_memory_gb: number;
+  /** Bigger database servers on the same plan, smallest first, with the monthly charge on top of the base price. */
+  db_sizes: { memory_gb: number; extra_usd: number }[];
+  /** Storage is sold as 1 GB or in multiples of this many GB. 0 when it is billed by the GB. */
+  db_step_gb: number;
+  /** The part of the base price that is the vendor's workspace fee, paid once per workspace. */
+  workspace_fee_usd: number;
   caveat: string;
 }
 
@@ -39,6 +55,16 @@ export interface Service {
   static_only: boolean;
   /** Sold only inside this other service's plans, so it needs one of them. */
   bundled_with_id: string | null;
+  /** Lives in the same workspace as this host: one workspace fee, and no traffic charge between the two. */
+  shares_workspace_with_id: string | null;
+  /** The vendor bills requests, not users. User numbers in the tiers assume `REQUESTS_PER_USER` each. */
+  bills_requests: boolean;
+  /** Databases on the same engine can replace each other without rewriting queries. */
+  database_engine: string | null;
+  /** What letting business customers sign in through their own identity provider costs. */
+  sso: SsoPricing | null;
+  /** A free version that ends after a while, for services without a lasting free plan. */
+  free_trial: string | null;
   field_note: string;
   tiers: Tier[];
   cliffs: CliffDef[];
@@ -70,8 +96,20 @@ export interface LlmModel {
   cache_write_ttl_minutes: number | null;
   /** A cache-write charge the vendor has announced. Shown with its date; it never enters a total. */
   scheduled_cache_write: { effective_date: string; cache_write_per_1m_usd: number; cache_write_ttl_minutes: number } | null;
+  /** Percent off every token rate through the vendor's batch API; null when it publishes no batch price. */
+  batch_discount_pct: number | null;
+  /** The batch API bills no cache writes, whatever the standard API charges for them. */
+  batch_cache_writes_free: boolean;
+  /** The hours these rates apply to, for vendors that charge half at all other times. */
+  peak_hours: string | null;
   /** Vendor-announced price change that takes over on its effective date. */
   scheduled_price: ScheduledPrice | null;
+  /** Older models only: the current model of the same vendor to weigh it against. */
+  successor_id: string | null;
+  /** Whether the vendor itself recommends that model in place of this one. */
+  successor_recommended: boolean;
+  /** How many percent more tokens that model counts for the same text, where the vendor says so. */
+  successor_extra_tokens_pct: number | null;
   official_url: string;
   last_verified: string;
   cheaper_alternative_id: string | null;
@@ -87,18 +125,46 @@ export interface CreditProgram {
   headline_value_usd: number;
   realistic_solo_value_usd: number;
   realistic_funded_value_usd: number;
-  expiry_months: number;
+  expiry_months: number | null;
   company_requirement: string;
   funding_requirement: string;
   student_or_oss_only: boolean;
-  requires_custom_domain_email: boolean;
-  requires_live_website: boolean;
+  /** null when the vendor does not state the rule either way. */
+  requires_custom_domain_email: boolean | null;
+  requires_live_website: boolean | null;
   covers_service_ids: string[];
   exclusions: string[];
   common_rejection_reasons: string[];
   official_url: string;
   last_verified: string;
   field_note: string;
+}
+
+/** Prices for SAML or OIDC sign-in by business customers. One customer is one connection. */
+export interface SsoPricing {
+  source_url: string;
+  note: string;
+  plans: SsoPlan[];
+}
+
+export interface SsoPlan {
+  name: string;
+  base_usd: number;
+  /** 0 when the vendor sets no limit. */
+  max_users: number;
+  /** 0 when the vendor sets no limit. */
+  max_connections: number;
+  included_connections: number;
+  /** Monthly price of each connection after the included ones, by its position. */
+  connection_steps: { up_to: number; usd: number }[];
+  included_users: number;
+  user_usd: number;
+}
+
+export interface SsoEstimate {
+  plan: string;
+  monthly_usd: number;
+  formula: string;
 }
 
 export interface StackInput {
@@ -110,6 +176,10 @@ export interface StackInput {
   mau: number;
   seats: number;
   db_gb: number;
+  /** Memory the database server needs around the clock, in GB. 0 takes the smallest plan that fits. */
+  db_memory_gb: number;
+  /** Requests to server code per user a month. Only hosts that bill requests use it. */
+  requests_per_user: number;
   egress_gb: number;
   emails_per_month: number;
   ai_requests_per_day: number;
@@ -133,9 +203,173 @@ export interface ChangelogEntry {
   note: string;
 }
 
+/** Object storage, priced for one region and the standard storage class. `note` names both. */
+export interface PaymentPlan {
+  name: string;
+  monthly_usd: number;
+  /** Percent of what the customer pays. */
+  pct: number;
+  fixed_usd: number;
+}
+
+/** A service that takes card payments for digital products, at its US prices. */
+export interface PaymentService {
+  id: string;
+  name: string;
+  official_url: string;
+  last_verified: string;
+  /** The vendor is the seller on paper, so it files the sales tax. */
+  merchant_of_record: boolean;
+  /** Last day it processes payments. */
+  closes_on: string | null;
+  plans: PaymentPlan[];
+  /** Added for cards issued outside the US. */
+  international_pct: number;
+  /** Added for subscription payments. */
+  subscription_pct: number;
+  /** One payout to a US bank account. */
+  payout: { fixed_usd: number; pct: number; min_usd: number; small_below_usd: number; small_usd: number; min_balance_usd: number; note: string };
+  /** An offer for stores that leave Lemon Squeezy. `pct_off` is 0 when it is not a lower rate. */
+  moving_offer: { pct_off: number; until: string | null; detail: string } | null;
+  /** What one dispute costs. */
+  dispute: string;
+  features: {
+    license_keys: string;
+    files: string;
+    paypal: string;
+    affiliates: string;
+    /** Whether subscribers from Lemon Squeezy keep paying with their saved card. Empty for Lemon Squeezy. */
+    saved_cards: string;
+  } | null;
+  /** What can move over from a Lemon Squeezy store. */
+  moves: string | null;
+  note: string;
+  sources: string[];
+}
+
+/** One month of sales. Every value is a number, so it fits in the page address. */
+export interface PaymentUse {
+  sales: number;
+  /** What the customer pays. */
+  price_usd: number;
+  /** Share of sales paid with a card from outside the US. */
+  international_pct: number;
+  subscription_pct: number;
+  /** 1 for a store that leaves Lemon Squeezy. */
+  moving: number;
+}
+
+export interface PaymentEstimate {
+  plan: string;
+  fees_usd: number;
+  payout_usd: number;
+  monthly_usd: number;
+  formula: string;
+}
+
+export type SpendControl = 'stops' | 'prepaid' | 'free' | 'partly' | 'traffic' | 'alerts' | 'none';
+
+/** Whether a vendor stops at your budget (data/spend_limits.json). */
+export interface SpendLimit {
+  id: string;
+  name: string;
+  group: 'hosting' | 'database' | 'llm' | 'cloud' | 'auth' | 'email';
+  /** Service ids, storage ids or LLM providers these rules hold for. */
+  covers: string[];
+  control: SpendControl;
+  on_by_default: boolean | null;
+  summary: string;
+  free_plan: string | null;
+  still_billed: string | null;
+  delay: string | null;
+  resume: string | null;
+  setup: string | null;
+  promise: string | null;
+  sources: string[];
+  last_verified: string;
+}
+
+export interface StorageService {
+  id: string;
+  name: string;
+  vendor: string;
+  /** The tracked service of the same vendor, when there is one. */
+  service_id: string | null;
+  official_url: string;
+  last_verified: string;
+  /** The vendor asks for a CDN of another company in front of files that many people download. */
+  advises_cdn: boolean;
+  note: string;
+  plans: StoragePlan[];
+}
+
+export interface StoragePlan {
+  name: string;
+  base_usd: number;
+  /** Pays for usage before you do. It does not reduce the base price. */
+  usage_credit_usd: number;
+  /** The plan has no overage: it does not fit once an included amount is used up. */
+  stops_at_included: boolean;
+  /** Most data the published price covers; above it the vendor asks you to contact sales. 0 when there is no such limit. */
+  max_stored_gb: number;
+  /** Most traffic and downloads the plan allows; 0 when it has no such limit. */
+  max_egress_gb: number;
+  max_reads: number;
+  /** Most traffic the vendor's policy allows, as a multiple of the GB stored; 0 when there is none. */
+  max_egress_x_stored: number;
+  /** The least you pay in a month, however little you use. */
+  minimum_usd: number;
+  included_stored_gb: number;
+  stored_steps: StorageStep[];
+  /** Share of downloads answered by the vendor's own CDN. 0 when there is none, or when it does not change the bill. */
+  cached_pct: number;
+  /** Traffic and downloads that reach the storage itself. */
+  included_egress_gb: number;
+  /** Free traffic that grows with the data: this many times the GB stored. */
+  included_egress_x_stored: number;
+  egress_steps: StorageStep[];
+  /** Traffic answered by the CDN. `cached_usd_per_gb` is null when it is billed together with the rest, by `egress_steps`. */
+  included_cached_gb: number;
+  cached_usd_per_gb: number | null;
+  included_writes: number;
+  write_usd_per_1m: number;
+  included_reads: number;
+  read_usd_per_1m: number;
+  /** Charged for every download, cached or not. */
+  included_cdn_requests: number;
+  cdn_request_usd_per_1m: number;
+  /** Usage is rounded up to a full GB and a full million requests. */
+  whole_units: boolean;
+}
+
+/** Price of each GB after the included ones, by its position. `up_to_gb` is 0 on the last step. */
+export interface StorageStep {
+  up_to_gb: number;
+  usd_per_gb: number;
+}
+
+/** One month of use. `writes` are uploads and other changes, `reads` are downloads. */
+export interface StorageUse {
+  stored_gb: number;
+  egress_gb: number;
+  writes: number;
+  reads: number;
+}
+
+export interface StorageEstimate {
+  plan: string;
+  monthly_usd: number;
+  formula: string;
+}
+
 export interface Dataset {
   services: Service[];
+  storage: StorageService[];
+  payments: PaymentService[];
   models: LlmModel[];
+  /** Models that a newer one replaced and that the vendor still serves. Rankings and the simulator leave them out. */
+  older_models: LlmModel[];
+  spend_limits: SpendLimit[];
   credits: CreditProgram[];
   presets: Preset[];
   changelog: ChangelogEntry[];
@@ -175,6 +409,8 @@ export interface SwapPair {
   from_id: string;
   to_id: string;
   savings_usd: number;
+  /** The savings of joint swaps depend on each other. The first one carries the whole saving. */
+  joint: boolean;
 }
 
 export interface AlternativeSummary {
@@ -216,7 +452,7 @@ export interface EvaluatedCredit {
   reason: string;
   headline_value_usd: number;
   realistic_value_usd: number;
-  expiry_months: number;
+  expiry_months: number | null;
   official_url: string;
   last_verified: string;
 }

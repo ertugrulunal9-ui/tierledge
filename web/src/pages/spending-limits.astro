@@ -1,0 +1,124 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import rawBundle from '../data/bundle.json';
+import { checkedSpan, latestOf, listNames, monthYear, pageTitle } from '../lib/display';
+import { buildBreadcrumbSchema, buildFaqSchema } from '../lib/seo';
+import { byControl, CONTROL, LIMIT_GROUPS, ORDER, switchedOn } from '../lib/spendLimits';
+import type { Dataset, SpendControl, SpendLimit } from '../lib/types';
+
+const ds = rawBundle as Dataset;
+const all = ds.spend_limits;
+const latest = latestOf(...all.map((l) => l.last_verified));
+const groups = LIMIT_GROUPS.map((g) => ({ ...g, items: byControl(all.filter((l) => l.group === g.id)) })).filter((g) => g.items.length > 0);
+const of = (...kinds: SpendControl[]) => byControl(all.filter((l) => kinds.includes(l.control)));
+const names = (list: SpendLimit[]) => listNames(list.map((l) => l.name));
+const get = (id: string): SpendLimit => all.find((l) => l.id === id)!;
+const stopping = of('stops', 'prepaid');
+const alreadyOn = of('stops').filter((l) => l.on_by_default);
+const toSwitchOn = of('stops').filter((l) => !l.on_by_default && l.group !== 'llm');
+const withPromise = ['cloudflare', 'render', 'vercel', 'flyio', 'turso'].map(get);
+if (withPromise.some((l) => !l.promise)) throw new Error('A vendor no longer has a promise: rewrite the attack answer');
+
+const faqs = [
+  {
+    q: 'Which services stop by default, before I set anything?',
+    a: `${names(alreadyOn)} stop at the quota of the plan unless you allow more. On ${names(toSwitchOn)} you have to switch the limit on yourself. LLM APIs mostly take payment in advance, so requests stop when the credits are used up. That no longer protects you if you switch on automatic top-ups, or if your account is billed afterwards, as some Anthropic, Gemini and Mistral accounts are.`,
+  },
+  {
+    q: 'Do I pay for a DDoS attack on my site?',
+    a: withPromise.map((l) => l.promise).join(' '),
+  },
+  {
+    q: 'Is a budget alert the same as a spending limit?',
+    a: `No. An alert sends you an email and the meter keeps running. ${names(of('alerts'))} only send emails. DigitalOcean and Hetzner send alerts too, but their servers have a fixed price and only extra traffic can raise the bill.`,
+  },
+  {
+    q: 'What if somebody steals my LLM API key?',
+    a: 'What the thief uses is billed to you, or taken from your balance, until a limit stops it. OpenAI and Mistral let you limit a single key, Anthropic a workspace and Google a project. We found no LLM vendor that promises a refund for it.',
+  },
+  {
+    q: 'Should I switch on a hard limit in production?',
+    a: `It trades a big bill for downtime. ${get('neon').name} advises emails only for production, because a suspended database takes the app down. You can also set the limit well above your normal bill and an alert below it. Limits act late: ${get('vercel').name} checks spend every few minutes, and ${get('neon').name} can take 1 to 2 hours to notice.`,
+  },
+];
+const title = pageTitle(`Which Hosts Stop at Your Budget? (${monthYear(latest)})`);
+const desc = `Spending limits of ${all.length} hosting, database, LLM and email services: which ones stop at your budget, which only send an email, and what they still bill.`;
+const jsonLd = [
+  buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Spending limits', path: '/spending-limits/' }]),
+  buildFaqSchema(faqs),
+];
+---
+<BaseLayout title={title} description={desc} active="none" canonicalPath="/spending-limits/" jsonLd={jsonLd}>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / Spending limits</nav>
+  <h1>Spending limits: who stops at your budget?</h1>
+  <p class="subtitle">A traffic spike, a loop or a leaked key can run up a bill overnight. This page shows what each vendor lets you do about it, from the vendors' own docs. Checked {checkedSpan(all.map((l) => l.last_verified))}.</p>
+
+  <div class="answer-box">
+    <strong>Direct answer:</strong> {stopping.length} of {all.length} services can stop at a limit or an empty balance. Hosting: {names(stopping.filter((l) => l.group === 'hosting'))}. Databases: {names(stopping.filter((l) => l.group === 'database'))}.
+    LLM APIs: {stopping.filter((l) => l.group === 'llm').length === all.filter((l) => l.group === 'llm').length ? 'every one we checked' : names(stopping.filter((l) => l.group === 'llm'))}. Email: {names(stopping.filter((l) => l.group === 'email'))}. {names(of('alerts', 'none'))} have no limit that stops the bill.
+  </div>
+
+  <div class="panel" id="at-a-glance">
+    <h2>At a glance</h2>
+    <div class="table-scroll">
+      <table class="ledger stack">
+        <thead><tr><th>Can it stop?</th><th>What that means</th><th>Services</th></tr></thead>
+        <tbody>
+          {ORDER.filter((c) => of(c).length > 0).map((c) => (
+            <tr>
+              <td><span class={`badge ${CONTROL[c].badge}`}>{CONTROL[c].label}</span></td>
+              <td class="full wide-text" data-label="What that means">{CONTROL[c].meaning}</td>
+              <td class="full" data-label="Services">{of(c).map((l, i) => (<>{i > 0 && ', '}<a href={`#${l.id}`}>{l.name}</a></>))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  {groups.map((g) => (
+    <div class="panel" id={g.id}>
+      <h2>{g.title}</h2>
+      <div class="table-scroll">
+        <table class="ledger stack">
+          <thead>
+            <tr><th>Service</th><th>Can it stop?</th><th>What happens</th><th>Still billed</th><th>Where to set it</th><th class="num">Checked</th></tr>
+          </thead>
+          <tbody>
+            {g.items.map((l) => (
+              <tr id={l.id}>
+                <td><strong>{l.name}</strong></td>
+                <td data-label="Can it stop?">
+                  <span class={`badge ${CONTROL[l.control].badge}`}>{CONTROL[l.control].label}</span>
+                  {switchedOn(l) && <div class="field-note">{switchedOn(l)}</div>}
+                </td>
+                <td class="full wide-text" data-label="What happens">
+                  {l.summary}
+                  {l.resume && <div class="field-note"><strong>Afterwards:</strong> {l.resume}</div>}
+                  {l.free_plan && <div class="field-note"><strong>Free plan:</strong> {l.free_plan}</div>}
+                  {l.promise && <div class="field-note"><strong>Attacks and refunds:</strong> {l.promise}</div>}
+                </td>
+                <td class="full wide-text" data-label="Still billed">
+                  {l.still_billed ?? <span class="field-note">Nothing stated</span>}
+                  {l.delay && <div class="field-note"><strong>Delay:</strong> {l.delay}</div>}
+                </td>
+                <td class="full" data-label="Where to set it">{l.setup ?? <span class="field-note">No setting</span>}</td>
+                <td class="num" data-label="Checked">
+                  {l.last_verified}
+                  <div class="field-note">{l.sources.map((url, i) => (<>{i > 0 && ' '}<a href={url} target="_blank" rel="noopener noreferrer" aria-label={`${l.name} source ${i + 1}`}>[{i + 1}]</a></>))}</div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  ))}
+
+  <div class="panel">
+    <h2>Questions about spending limits</h2>
+    <div class="faq-list">
+      {faqs.map((f) => (<div class="faq-item"><h3>{f.q}</h3><p>{f.a}</p></div>))}
+    </div>
+  </div>
+</BaseLayout>

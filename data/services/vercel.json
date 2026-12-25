@@ -6,6 +6,7 @@
   "rss_url": "https://vercel.com/changelog/rss.xml",
   "last_verified": "2026-12-24",
   "cheaper_alternative_id": "cloudflare",
+  "bills_requests": true,
   "field_note": "Hobby is free only for non-commercial personal work. The moment you charge users or add a second deploying dev, you jump to $20/seat/mo Pro.",
   "tiers": [
     {
@@ -16,7 +17,7 @@
       "included_seats": 1,
       "commercial_allowed": false,
       "soc2_included": false,
-      "max_mau": 100000,
+      "max_mau": 10000,
       "max_db_gb": 0,
       "included_egress_gb": 100,
       "overage_egress_per_gb_usd": 0,
@@ -27,7 +28,7 @@
       "mau_overage_after": 0,
       "mau_overage_usd": 0,
       "db_overage_per_gb_usd": 0,
-      "caveat": "Non-commercial projects only; single seat. 100 GB Fast Data Transfer and 10 GB Fast Origin Transfer a month; a team over a limit can be paused."
+      "caveat": "Non-commercial projects only; single seat. 1M CDN requests a month (about 10,000 users), 100 GB Fast Data Transfer and 10 GB Fast Origin Transfer. Functions get 4 CPU-hours and 360 GB-hours. A team over a limit can be paused."
     },
     {
       "id": "pro",
@@ -37,18 +38,19 @@
       "included_seats": 1,
       "commercial_allowed": true,
       "soc2_included": true,
-      "max_mau": 10000000,
+      "max_mau": 10000,
       "max_db_gb": 0,
       "included_egress_gb": 1000,
-      "overage_egress_per_gb_usd": 0.15,
+      "overage_egress_per_gb_usd": 0,
       "max_emails_per_month": 0,
       "max_emails_per_day": 0,
       "included_emails_per_month": 0,
       "overage_email_per_1k_usd": 0,
       "mau_overage_after": 0,
-      "mau_overage_usd": 0,
+      "mau_overage_usd": 0.0004928,
       "db_overage_per_gb_usd": 0,
-      "caveat": "Includes 1 deploying seat, 1 TB of transfer and 1M CDN requests. Above 1 TB: $0.15/GB on demand, or $20/mo for the next Flat Rate CDN tier."
+      "usage_credit_usd": 20,
+      "caveat": "1 deploying seat, 1M CDN requests (about 10,000 users) and 1 TB of transfer a month. Past either, Vercel moves you to a bigger Flat Rate CDN tier unless you switch to on-demand. The $20 of monthly usage credit goes to functions, builds and origin transfer (from $0.06/GB between the CDN and your functions). Only functions are counted here."
     },
     {
       "id": "pro-cdn-50tb",
@@ -58,7 +60,7 @@
       "included_seats": 1,
       "commercial_allowed": true,
       "soc2_included": true,
-      "max_mau": 10000000,
+      "max_mau": 100000,
       "max_db_gb": 0,
       "included_egress_gb": 50000,
       "overage_egress_per_gb_usd": 0,
@@ -67,9 +69,76 @@
       "included_emails_per_month": 0,
       "overage_email_per_1k_usd": 0,
       "mau_overage_after": 0,
-      "mau_overage_usd": 0,
+      "mau_overage_usd": 0.0004928,
       "db_overage_per_gb_usd": 0,
-      "caveat": "Pro with the next Flat Rate CDN tier: $20/mo more for up to 50 TB and 10M CDN requests. For web apps, not bulk file hosting."
+      "usage_credit_usd": 20,
+      "caveat": "Pro with a bigger Flat Rate CDN tier: $20/mo more for up to 10M CDN requests (about 100,000 users) and 50 TB. For web apps, not bulk file hosting. The $20 usage credit goes to functions, builds and origin transfer; only functions are counted here."
+    },
+    {
+      "id": "pro-cdn-50m",
+      "name": "Pro + $100 CDN tier",
+      "base_usd": 120,
+      "per_seat_usd": 20,
+      "included_seats": 1,
+      "commercial_allowed": true,
+      "soc2_included": true,
+      "max_mau": 500000,
+      "max_db_gb": 0,
+      "included_egress_gb": 50000,
+      "overage_egress_per_gb_usd": 0,
+      "max_emails_per_month": 0,
+      "max_emails_per_day": 0,
+      "included_emails_per_month": 0,
+      "overage_email_per_1k_usd": 0,
+      "mau_overage_after": 0,
+      "mau_overage_usd": 0.0004928,
+      "db_overage_per_gb_usd": 0,
+      "usage_credit_usd": 20,
+      "caveat": "Pro with a bigger Flat Rate CDN tier: $100/mo more for up to 50M CDN requests (about 500,000 users) and 50 TB. For web apps, not bulk file hosting. The $20 usage credit goes to functions, builds and origin transfer; only functions are counted here."
+    },
+    {
+      "id": "pro-cdn-150m",
+      "name": "Pro + $300 CDN tier",
+      "base_usd": 320,
+      "per_seat_usd": 20,
+      "included_seats": 1,
+      "commercial_allowed": true,
+      "soc2_included": true,
+      "max_mau": 1500000,
+      "max_db_gb": 0,
+      "included_egress_gb": 50000,
+      "overage_egress_per_gb_usd": 0,
+      "max_emails_per_month": 0,
+      "max_emails_per_day": 0,
+      "included_emails_per_month": 0,
+      "overage_email_per_1k_usd": 0,
+      "mau_overage_after": 0,
+      "mau_overage_usd": 0.0004928,
+      "db_overage_per_gb_usd": 0,
+      "usage_credit_usd": 20,
+      "caveat": "Pro with a bigger Flat Rate CDN tier: $300/mo more for up to 150M CDN requests (about 1,500,000 users) and 50 TB. For web apps, not bulk file hosting. The $20 usage credit goes to functions, builds and origin transfer; only functions are counted here."
+    },
+    {
+      "id": "pro-on-demand",
+      "name": "Pro, on-demand CDN",
+      "base_usd": 20,
+      "per_seat_usd": 20,
+      "included_seats": 1,
+      "commercial_allowed": true,
+      "soc2_included": true,
+      "max_mau": 0,
+      "max_db_gb": 0,
+      "included_egress_gb": 0,
+      "overage_egress_per_gb_usd": 0.15,
+      "max_emails_per_month": 0,
+      "max_emails_per_day": 0,
+      "included_emails_per_month": 0,
+      "overage_email_per_1k_usd": 0,
+      "mau_overage_after": 0,
+      "mau_overage_usd": 0.0006928,
+      "db_overage_per_gb_usd": 0,
+      "usage_credit_usd": 20,
+      "caveat": "Pro with Flat Rate CDN turned off: $0.15/GB and $2 per million CDN requests from the first unit, the lowest US rates. The $20 of monthly usage credit pays for these and for functions first."
     }
   ],
   "cliffs": [
@@ -91,8 +160,22 @@
       "id": "vercel-egress",
       "severity": "warning",
       "trigger": "egress_overage",
-      "headline": "Bandwidth overage at $0.15/GB",
-      "detail": "Above 1 TB/mo, each extra GB costs $0.15 on demand. Past about 133 GB over, the $20/mo Flat Rate CDN tier (50 TB, 10M requests) is cheaper."
+      "headline": "On-demand bandwidth costs $0.15/GB",
+      "detail": "The $20 usage credit covers about 133 GB if nothing else uses it. A bigger Flat Rate CDN tier includes 50 TB for $20/mo."
+    },
+    {
+      "id": "vercel-cdn-requests",
+      "severity": "warning",
+      "trigger": "users_tier_jump",
+      "headline": "Hobby and Pro include 1M CDN requests a month",
+      "detail": "That is about 10,000 users at 100 requests each. Past it, a bigger Flat Rate CDN tier adds $20, $100 or $300/mo, or on-demand costs $2 per million requests and $0.15/GB after the $20 credit."
+    },
+    {
+      "id": "vercel-cdn-traffic",
+      "severity": "warning",
+      "trigger": "traffic_tier_jump",
+      "headline": "Traffic calls for a bigger plan",
+      "detail": "Hobby includes 100 GB a month and Pro 1 TB. Past that, the next Flat Rate CDN tier adds $20/mo for up to 50 TB, or on-demand costs $0.15/GB after the $20 credit."
     }
   ]
 }

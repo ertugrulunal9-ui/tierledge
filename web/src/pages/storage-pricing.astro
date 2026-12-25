@@ -1,0 +1,224 @@
+---
+import NeedsScript from '../components/NeedsScript.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import rawBundle from '../data/bundle.json';
+import { checkedSpan, latestOf, listNames, monthYear, pageTitle, usd } from '../lib/display';
+import { estimateStorage } from '../lib/pricing';
+import { buildBreadcrumbSchema, buildFaqSchema } from '../lib/seo';
+import { storagePairs } from '../lib/storageCompare';
+import { amount, describeStorage, downloadPrice, firstAmounts, gbLabel, needsCdn, paidPlan as paid, perGb as rate, rankStorage, storageDetail, STORAGE_LIMITS, STORAGE_START, STORAGE_USES, trafficPrice, uploadPrice } from '../lib/storage';
+import type { Dataset, StorageService, StorageUse } from '../lib/types';
+
+const ds = rawBundle as Dataset;
+const services = ds.storage;
+const get = (id: string): StorageService => {
+  const svc = services.find((s) => s.id === id);
+  if (!svc) throw new Error(`Storage service ${id} is gone: rewrite the text of this page`);
+  return svc;
+};
+const cost = (id: string, usage: StorageUse): string => usd(estimateStorage(get(id), usage)!.monthly_usd);
+const start = rankStorage(ds, STORAGE_START);
+const priced = start.filter((r) => r.est);
+const [cheapest, dearest] = [priced[0], priced[priced.length - 1]];
+const s3Files = estimateStorage(get('amazon-s3'), { ...STORAGE_START, egress_gb: 0 })!.monthly_usd;
+const s3Traffic = estimateStorage(get('amazon-s3'), STORAGE_START)!.monthly_usd - s3Files;
+const latest = latestOf(...services.map((s) => s.last_verified));
+
+const byUse = STORAGE_USES.map((u) => {
+  const ranked = rankStorage(ds, u.use);
+  return { ...u, ranked, lowest: ranked.find((r) => !needsCdn(r.svc, u.use))!.est!.monthly_usd };
+});
+const cdnAdvised = services.filter((s) => s.advises_cdn).map((s) => s.name);
+const [media, backups] = [STORAGE_USES[2].use, STORAGE_USES[3].use];
+/** Cents matter for the smallest bills only; whole dollars keep the table narrow on a phone. */
+const short = (n: number) => (n >= 10 || Number.isInteger(n) ? `$${Math.round(n).toLocaleString('en-US')}` : usd(n));
+
+const [s3, r2] = [paid(get('amazon-s3')), paid(get('cloudflare-r2'))];
+if (r2.egress_steps.length > 0 || r2.stored_steps[0].usd_per_gb >= s3.stored_steps[s3.stored_steps.length - 1].usd_per_gb) throw new Error('R2 is no longer cheaper than S3 at every size: rewrite the S3 vs R2 answers');
+if (r2.write_usd_per_1m >= s3.write_usd_per_1m || r2.read_usd_per_1m >= s3.read_usd_per_1m) throw new Error('R2 requests no longer cost less than on S3: rewrite the S3 vs R2 answers');
+const tb: StorageUse = { stored_gb: 0, egress_gb: 1000, writes: 0, reads: 0 };
+const gcs = paid(get('google-cloud-storage'));
+const b2 = paid(get('backblaze-b2'));
+if (b2.included_stored_gb !== r2.included_stored_gb) throw new Error('R2 and B2 no longer share the largest free amount: rewrite the free storage answer');
+const nameWithBase = (id: string) => `${get(id).name} ($${paid(get(id)).base_usd})`;
+const coverTb = ['digitalocean-spaces', 'hetzner-object-storage'];
+if (coverTb.some((id) => paid(get(id)).included_egress_gb < tb.egress_gb)) throw new Error('A base price no longer includes 1 TB of traffic: rewrite the 1 TB answer');
+const freeTraffic = services.filter((s) => paid(s).egress_steps.length === 0 && paid(s).max_egress_x_stored === 0);
+const forBackups = rankStorage(ds, backups).filter((r) => r.est).slice(0, 3);
+const supabaseFree = get('supabase-storage').plans.find((p) => p.stops_at_included)!;
+const miss = 100 - paid(get('vercel-blob')).cached_pct;
+const cdnService = get('amazon-s3-cloudfront');
+const cdn = paid(cdnService);
+const cdnFree = cdnService.plans.find((p) => p.base_usd === 0 && p.included_stored_gb > 0)!;
+const cdnFlat = cdnService.plans.filter((p) => p.base_usd > 0 && p.base_usd < 1000);
+if (cdn.included_egress_gb < tb.egress_gb) throw new Error('CloudFront no longer gives 1 TB for free: rewrite the traffic answers');
+
+const faqs = [
+  {
+    q: 'Is Cloudflare R2 cheaper than Amazon S3?',
+    a: `Yes, on every line of the bill, and most of all on traffic. R2 does not charge for downloads. S3 charges ${rate(s3.egress_steps[0].usd_per_gb)} for each GB that leaves AWS after the first ${s3.included_egress_gb} GB a month. With ${gbLabel(media.stored_gb)} stored and ${gbLabel(media.egress_gb)} downloaded, R2 costs ${cost('cloudflare-r2', media)} a month and S3 ${cost('amazon-s3', media)}, or ${cost('amazon-s3-cloudfront', media)} behind CloudFront. For backups nobody downloads the gap is small: ${gbLabel(backups.stored_gb)} costs ${cost('cloudflare-r2', backups)} on R2 and ${cost('amazon-s3', backups)} on S3.`,
+  },
+  {
+    q: 'When does S3 still make sense?',
+    a: 'When your servers run on AWS. Traffic between S3 and other AWS services in the same region is free, though what those servers send to the internet is billed as AWS traffic. S3 also has colder storage classes for files you rarely read. They cost less to store and more to read, and are not priced on this page.',
+  },
+  {
+    q: 'How do I lower S3 traffic costs?',
+    a: `Serve the files through CloudFront, Amazon's own CDN. S3 does not charge for traffic to it, and its first ${gbLabel(1000)} and ${amount(cdn.included_cdn_requests)} requests each month are free. Above that a flat plan can be cheaper: ${listNames(cdnFlat.map((p) => `$${p.base_usd} a month covers ${gbLabel(p.max_egress_gb)} and ${amount(p.max_reads)} requests`))}.`,
+  },
+  {
+    q: 'How much does 1 TB of downloads cost?',
+    a: `Traffic alone, as a monthly bill: ${cost('google-cloud-storage', tb)} on Google Cloud Storage, ${cost('amazon-s3', tb)} on Amazon S3 and ${cost('bunny-storage', tb)} on bunny.net. ${listNames(freeTraffic.map((s) => s.name))} charge nothing for it, and neither does S3 behind CloudFront. The base price covers it on ${listNames(coverTb.map(nameWithBase))}. Backblaze B2 gives you ${b2.included_egress_x_stored} times what you store for free. With ${100 - miss}% of downloads served from the cache, Vercel Blob comes to ${cost('vercel-blob', tb)} and Supabase to ${cost('supabase-storage', tb)}, both with the plan fee.`,
+  },
+  {
+    q: 'What is the cheapest place for backups?',
+    a: `In standard storage, ${gbLabel(backups.stored_gb)} that nobody downloads costs ${listNames(forBackups.map((r) => `${usd(r.est!.monthly_usd)} on ${r.svc.name}`))} a month. Check the rules before you choose: Wasabi bills a deleted file for at least 90 days, and Hetzner stores only in Europe. Archive classes, such as those of S3, Google Cloud Storage and Tigris, cost less to store. They come with a minimum storage time, and often with a fee or a wait to read files back. We do not price them here.`,
+  },
+  {
+    q: 'Is there free object storage?',
+    a: `Cloudflare R2 and Backblaze B2 have the largest free amounts here: ${r2.included_stored_gb} GB each. Tigris includes ${paid(get('tigris')).included_stored_gb} GB and Google Cloud Storage ${gcs.included_stored_gb} GB, but only in three US regions. Supabase Free holds ${supabaseFree.included_stored_gb} GB and pauses a project after 7 days without activity. Vercel Blob includes 1 GB on Hobby, for non-commercial use only. Amazon S3 alone has none, but CloudFront's free plan comes with ${cdnFree.included_stored_gb} GB of S3.`,
+  },
+];
+const title = pageTitle(`S3 vs R2 and ${services.length - 3} More: Object Storage Pricing (${monthYear(latest)})`);
+const named = ['amazon-s3', 'cloudflare-r2', 'google-cloud-storage'].map((id) => get(id).name);
+const desc = `What it costs to store and serve files on ${named.join(', ')} and ${services.length - named.length - 1} more services. Enter your storage, traffic and requests.`;
+const jsonLd = [
+  buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Object storage pricing', path: '/storage-pricing/' }]),
+  buildFaqSchema(faqs),
+];
+const inputs = [
+  { id: 'storage-stored', label: 'Stored (GB)', min: 1, max: STORAGE_LIMITS.stored_gb, value: STORAGE_START.stored_gb },
+  { id: 'storage-traffic', label: 'Downloaded a month (GB)', min: 0, max: STORAGE_LIMITS.egress_gb, value: STORAGE_START.egress_gb },
+  { id: 'storage-uploads', label: 'Uploads a month', min: 0, max: STORAGE_LIMITS.writes, value: STORAGE_START.writes },
+  { id: 'storage-downloads', label: 'Downloads a month', min: 0, max: STORAGE_LIMITS.reads, value: STORAGE_START.reads },
+];
+---
+<BaseLayout title={title} description={desc} active="none" canonicalPath="/storage-pricing/" jsonLd={jsonLd}>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / Object storage pricing</nav>
+  <h1>Object storage pricing: S3, R2 and {services.length - 3} more</h1>
+  <p class="subtitle">What it costs to keep files and serve them. Prices were last checked {checkedSpan(services.map((s) => s.last_verified))}.</p>
+
+  <div class="answer-box">
+    <strong>Direct answer:</strong> with {gbLabel(STORAGE_START.stored_gb)} stored and {gbLabel(STORAGE_START.egress_gb)} downloaded a month, you pay from {usd(cheapest.est!.monthly_usd)} on {cheapest.svc.name} to {usd(dearest.est!.monthly_usd)} on {dearest.svc.name}. Amazon S3 costs {cost('amazon-s3', STORAGE_START)}, of which {usd(s3Traffic)} is for traffic. Put Amazon's own CDN in front of it and the bill drops to {cost('amazon-s3-cloudfront', STORAGE_START)}. {listNames(freeTraffic.map((s) => s.name))} do not charge for traffic at all.
+  </div>
+
+  <div class="panel stack-gap">
+    <h2>Your monthly cost, cheapest first</h2>
+    <NeedsScript />
+    <div class="calc-controls">
+      {inputs.map((i) => (
+        <div class="control-group">
+          <label for={i.id}>{i.label}</label>
+          <input id={i.id} type="number" min={i.min} max={i.max} step="1" value={i.value} />
+        </div>
+      ))}
+    </div>
+    <p class="visually-hidden" role="status" id="storage-status"></p>
+    <p class="field-note" id="storage-usage" style="margin:10px 0;">{describeStorage(STORAGE_START)}.</p>
+    <div class="table-scroll">
+      <table class="ledger versus">
+        <thead><tr><th>Service</th><th class="num">Monthly</th></tr></thead>
+        <tbody id="storage-body">
+          {start.map((r) => (
+            <tr>
+              <td><strong>{r.svc.name}</strong><div class="field-note">{storageDetail(r, STORAGE_START)}</div></td>
+              <td class:list={['num', { words: !r.est }]}>{r.est ? <strong>{usd(r.est.monthly_usd)}</strong> : 'Not a fit'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="field-note" style="margin:10px 0;">Standard storage in a US region (Hetzner: Europe), with downloads going to the internet. On CloudFront, Vercel and Supabase we count {miss}% of downloads as cache misses, the share in Vercel's own example. A CDN of another company in front of your files is not counted. GB and GiB are treated as the same.</p>
+    <button type="button" class="btn" id="storage-copy">Copy link to this estimate</button>
+  </div>
+
+  <div class="panel">
+    <h2>Four typical uses</h2>
+    <p class="field-note panel-note">Dollars a month, rounded from $10 up. Green marks the lowest price. A dash means people download more than the service's policy expects. {listNames(cdnAdvised)} is marked for backups only, because the vendor asks for a CDN in front of files that many people download.</p>
+    <div class="table-scroll">
+      <table class="ledger versus">
+        <thead><tr><th>Service</th>{byUse.map((u) => <th class="num">{u.name}</th>)}</tr></thead>
+        <tbody>
+          {services.map((s) => (
+            <tr>
+              <td><strong>{s.name}</strong></td>
+              {byUse.map((u) => {
+                const est = u.ranked.find((r) => r.svc.id === s.id)!.est;
+                return <td class:list={['num', { cheapest: est && est.monthly_usd === u.lowest && !needsCdn(s, u.use) }]}>{est ? short(est.monthly_usd) : '–'}</td>;
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <ul class="field-note" style="margin:10px 0 0;padding-left:18px;">
+      {STORAGE_USES.map((u) => <li>{u.name}: {describeStorage(u.use)}.</li>)}
+    </ul>
+  </div>
+
+  <div class="panel">
+    <h2>Unit prices</h2>
+    <div class="table-scroll">
+      <table class="ledger stack">
+        <thead><tr><th>Service</th><th>Storage per GB</th><th>Traffic per GB</th><th>1M uploads</th><th>1M downloads</th><th>Included each month</th></tr></thead>
+        <tbody>
+          {services.map((s) => {
+            const p = paid(s);
+            return (
+              <tr>
+                <td><strong>{s.name}</strong></td>
+                <td data-label="Storage per GB">{rate(p.stored_steps[0].usd_per_gb)}</td>
+                <td data-label="Traffic per GB">{trafficPrice(p)}</td>
+                <td data-label="1M uploads">{uploadPrice(p)}</td>
+                <td data-label="1M downloads">{downloadPrice(p)}</td>
+                <td class="full wide-text" data-label="Included each month">{firstAmounts(p)}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+    <p class="field-note" style="margin:10px 0 0;">First step of each price list. Amazon charges less per GB for very large volumes, and Google does for traffic. The calculator above uses those steps, and CloudFront's flat plans where they cost less. For bunny.net you see its Volume network.</p>
+  </div>
+
+  <div class="panel">
+    <h2>How each service charges</h2>
+    <div class="faq-list">
+      {services.map((s) => (
+        <div class="faq-item">
+          <h3>{s.name}</h3>
+          <p>{s.note} <a href={s.official_url} target="_blank" rel="noopener noreferrer">Official prices</a></p>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>What if your usage explodes?</h2>
+    <p class="field-note panel-note">A file that goes viral can run up traffic and request charges. See which services stop at a limit and which keep billing.</p>
+    <a class="btn" href="/spending-limits/#cloud">Compare spending limits</a>
+  </div>
+
+  <div class="panel">
+    <h2>Questions about storage costs</h2>
+    <div class="faq-list">
+      {faqs.map((f) => (<div class="faq-item"><h3>{f.q}</h3><p>{f.a}</p></div>))}
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Compare two services</h2>
+    <div class="link-grid">
+      {storagePairs(ds).map((p) => <a class="link-card" href={p.path}><strong>{p.title}</strong></a>)}
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Price the rest of the stack</h2>
+    <p style="margin:0;">The <a href="/">simulator</a> prices hosting, database, auth and email together. For the traffic of the site itself, see <a href="/bandwidth/">bandwidth pricing by host</a>.</p>
+  </div>
+
+  <script>
+    import '../scripts/storageCalculator';
+  </script>
+</BaseLayout>

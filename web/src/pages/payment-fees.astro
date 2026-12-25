@@ -1,0 +1,226 @@
+---
+import NeedsScript from '../components/NeedsScript.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import rawBundle from '../data/bundle.json';
+import { checkedSpan, latestOf, listNames, monthYear, pageTitle, usd } from '../lib/display';
+import { describeSales, formulaText, lemonSqueezy, PAYMENT_LIMITS, PAYMENT_START, paymentCells, rankPayments, rateLabel, shareOf, takesCards } from '../lib/payments';
+import { estimatePayments } from '../lib/pricing';
+import { buildBreadcrumbSchema, buildFaqSchema } from '../lib/seo';
+import type { Dataset } from '../lib/types';
+
+const ds = rawBundle as Dataset;
+const lemon = lemonSqueezy(ds);
+const start = rankPayments(ds, PAYMENT_START);
+const own = estimatePayments(lemon, PAYMENT_START);
+const sellers = start.filter((r) => r.svc.merchant_of_record);
+const services = [lemon, ...sellers.map((r) => r.svc)];
+const everyone = [...services, ...start.filter((r) => !r.svc.merchant_of_record).map((r) => r.svc)];
+const svc = (id: string) => ds.payments.find((s) => s.id === id)!;
+const stripe = svc('stripe-managed-payments');
+const alone = svc('stripe');
+const offer = stripe.moving_offer!;
+const checked = ds.payments.map((s) => s.last_verified);
+const [cheapest] = sellers;
+const withCards = sellers.find((r) => takesCards(r.svc))!;
+const stripeNow = estimatePayments(stripe, PAYMENT_START);
+const stripeLater = estimatePayments(stripe, { ...PAYMENT_START, moving: 0 });
+
+const PRICES = [5, 10, 29, 99];
+const SALES = 200;
+const byPrice = PRICES.map((price_usd) => {
+  const use = { ...PAYMENT_START, sales: SALES, price_usd, moving: 0 };
+  return { use, of: new Map(services.map((s) => [s.id, estimatePayments(s, use)])) };
+});
+/** The green mark is for services that take new stores. */
+const lowest = byPrice.map((c) => Math.min(...sellers.map((r) => c.of.get(r.svc.id)!.monthly_usd)));
+
+const having = (key: 'license_keys' | 'files', value = 'Yes') => sellers.filter((r) => r.svc.features![key] === value).map((r) => r.svc.name);
+const both = having('license_keys').filter((n) => having('files').includes(n));
+const add = (n: number) => (n > 0 ? `+${n}%` : 'None');
+
+const faqs = [
+  {
+    q: 'When does Lemon Squeezy shut down?',
+    a: 'It stopped taking new stores on November 16, 2026. On March 31, 2027 it stops processing payments, subscription renewals included. Lemon Squeezy says a move can take up to 8 weeks and recommends starting by mid-January 2027.',
+  },
+  {
+    q: 'What does Stripe Managed Payments really cost?',
+    a: `The ${3.5}% on the price page comes on top of the card fee of 2.9% + $0.30. A one-time sale to a US card costs ${rateLabel(stripe)}. A card from outside the US adds ${stripe.international_pct}%, and a subscription adds ${stripe.subscription_pct}% for Stripe Billing. Stores that migrate from Lemon Squeezy pay ${offer.pct_off} points less through December 1, 2027.`,
+  },
+  {
+    q: 'Can I move my subscribers without asking for their cards again?',
+    a: 'Mostly, if they pay by card. Stripe, Paddle, Polar and Dodo Payments describe a way to take over saved cards. Creem says saved cards do not move yet. PayPal subscriptions cannot move to any provider, so those customers have to subscribe again. Subscribers with a card issued in India may have to approve or enter their card again.',
+  },
+  {
+    q: 'Which alternatives deliver license keys and files?',
+    a: `${listNames(both)}. Stripe Managed Payments and Paddle do neither themselves, so you need another tool for that.`,
+  },
+  {
+    q: 'What is a merchant of record?',
+    a: `The company that sells to your customer on paper. It charges sales tax and VAT, files them in the countries it covers and handles disputes. With plain Stripe you stay the seller: the fees are lower, but filing the tax is your job. With Tax Basic, which calculates and collects the tax, it costs ${rateLabel(alone)} before surcharges.`,
+  },
+];
+const title = pageTitle(`Lemon Squeezy Alternatives: Fees Compared (${monthYear(latestOf(...checked))})`);
+const desc = `Enter your sales to see what Lemon Squeezy, ${listNames(sellers.map((r) => r.svc.name.replace(' Payments', '').replace('Stripe Managed', 'Stripe')))} take each month, surcharges and payouts included.`;
+const jsonLd = [
+  buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Payment fees', path: '/payment-fees/' }]),
+  buildFaqSchema(faqs),
+];
+---
+<BaseLayout title={title} description={desc} active="none" canonicalPath="/payment-fees/" jsonLd={jsonLd}>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / Payment fees</nav>
+  <h1>Lemon Squeezy alternatives: what each one takes from your sales</h1>
+  <p class="subtitle">Lemon Squeezy stops processing payments on March 31, 2027. These are the fees of the other merchants of record, last checked {checkedSpan(checked)}.</p>
+
+  <div class="answer-box">
+    <strong>Direct answer:</strong> Lemon Squeezy takes {usd(own.monthly_usd)} a month from {PAYMENT_START.sales} subscriptions of ${PAYMENT_START.price_usd}, {PAYMENT_START.international_pct}% of them paid with foreign cards. The cheapest other merchant of record is {cheapest.svc.name} at {usd(cheapest.est.monthly_usd)}{withCards !== cheapest && <>, but your subscribers have to enter their card again there. The cheapest that takes over saved cards is {withCards.svc.name} at {usd(withCards.est.monthly_usd)}</>}. Stripe Managed Payments costs stores that move {usd(stripeNow.monthly_usd)} through December 1, 2027, then {usd(stripeLater.monthly_usd)}.
+  </div>
+
+  <div class="panel stack-gap" id="calculator">
+    <h2>Your monthly fees, cheapest first</h2>
+    <NeedsScript />
+    <div class="calc-controls">
+      <div class="control-group">
+        <label for="pay-sales">Sales a month</label>
+        <input id="pay-sales" type="number" min="1" max={PAYMENT_LIMITS.sales} step="1" value={PAYMENT_START.sales} />
+      </div>
+      <div class="control-group">
+        <label for="pay-price">Customer pays ($)</label>
+        <input id="pay-price" type="number" min="1" max={PAYMENT_LIMITS.price_usd} step="0.01" value={PAYMENT_START.price_usd} />
+      </div>
+      <div class="control-group">
+        <label for="pay-abroad">Cards from outside the US (%)</label>
+        <input id="pay-abroad" type="number" min="0" max="100" step="1" value={PAYMENT_START.international_pct} />
+      </div>
+      <div class="control-group">
+        <label for="pay-subs">Subscriptions (%)</label>
+        <input id="pay-subs" type="number" min="0" max="100" step="1" value={PAYMENT_START.subscription_pct} />
+      </div>
+    </div>
+    <div class="toggle-row" style="margin-top:10px;">
+      <label class="toggle"><input id="pay-moving" type="checkbox" checked={PAYMENT_START.moving === 1} /> I am moving a store from Lemon Squeezy</label>
+    </div>
+    <p class="visually-hidden" role="status" id="pay-status"></p>
+    <p class="field-note" id="pay-usage" style="margin:10px 0;">{describeSales(PAYMENT_START)}</p>
+    <div class="table-scroll">
+      <table class="ledger versus">
+        <thead><tr><th>Service</th><th class="num">Fees a month</th><th class="num">Against Lemon Squeezy</th></tr></thead>
+        <tbody>
+          <tr class="is-subject">
+            <td><a href="#lemon-squeezy"><strong>Lemon Squeezy</strong></a> <span class="badge badge-cliff">Until March 31</span><div class="field-note" id="pay-own">{formulaText(own)}.</div></td>
+            <td class="num"><strong id="pay-total">{usd(own.monthly_usd)}</strong><div class="field-note" id="pay-share">{shareOf(own, PAYMENT_START)}</div></td>
+            <td class="num"></td>
+          </tr>
+        </tbody>
+        <tbody id="pay-body">
+          {start.map((r) => {
+            const c = paymentCells(r, PAYMENT_START, own.monthly_usd);
+            return (
+              <tr>
+                <td><a href={`#${r.svc.id}`}><strong>{r.svc.name}</strong></a>{!r.svc.merchant_of_record && <> <span class="badge badge-warn">You owe the tax</span></>}<div class="field-note">{c.detail}</div></td>
+                <td class="num"><strong>{c.price}</strong><div class="field-note">{c.share}</div></td>
+                <td class="num">{c.difference}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+    <p class="field-note" style="margin:10px 0;">The price is what the customer pays, sales tax included, because the vendors take their percentage from that. Fees are for a seller in the US who takes card payments and gets one payout a month to a US bank. A balance under the vendor's minimum waits until it is reached. We count payout fees on the whole amount, so a percentage fee comes out slightly too high when your price includes sales tax. Disputes, refunds, currency conversion and optional add-ons are not in the totals. Stripe with Tax Basic is listed last because it leaves the filing to you.</p>
+    <button type="button" class="btn" id="pay-copy">Copy link to this estimate</button>
+  </div>
+
+  <div class="panel">
+    <h2>The cheaper your product, the more the fixed fee hurts</h2>
+    <p class="field-note panel-note">Share of each sale that goes to fees, for {SALES} subscriptions a month with {PAYMENT_START.international_pct}% foreign cards. These are the regular rates, without the offers for stores that move.</p>
+    <div class="table-scroll">
+      <table class="ledger versus">
+        <thead><tr><th>Price</th>{PRICES.map((p) => <th class="num">${p}</th>)}</tr></thead>
+        <tbody>
+          {services.map((s) => (
+            <tr class:list={[{ 'is-subject': s === lemon }]}>
+              <td><strong>{s.name}</strong></td>
+              {byPrice.map((c, i) => {
+                const est = c.of.get(s.id)!;
+                return <td class:list={['num', { cheapest: s !== lemon && est.monthly_usd === lowest[i] }]}>{shareOf(est, c.use)}</td>;
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="field-note" style="margin:10px 0 0;">Green marks the lowest share among the services that take new stores.</p>
+  </div>
+
+  <div class="panel">
+    <h2>What the headline rate leaves out</h2>
+    <div class="table-scroll">
+      <table class="ledger stack">
+        <thead><tr><th>Service</th><th>Rate</th><th>Foreign card</th><th>Subscription</th><th>Dispute</th><th>Payout</th></tr></thead>
+        <tbody>
+          {everyone.map((s) => (
+            <tr>
+              <td><strong>{s.name}</strong></td>
+              <td data-label="Rate">{rateLabel(s)}</td>
+              <td data-label="Foreign card">{add(s.international_pct)}</td>
+              <td data-label="Subscription">{add(s.subscription_pct)}</td>
+              <td data-label="Dispute">{s.dispute}</td>
+              <td class="full wide-text" data-label="Payout">{s.payout.min_balance_usd > 0 && `Paid out from a balance of $${s.payout.min_balance_usd}. `}{s.payout.note}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="field-note" style="margin:10px 0 0;">A foreign card is one issued outside the US. A dispute is a customer asking the bank for the money back.</p>
+  </div>
+
+  <div class="panel">
+    <h2>What else you lose or keep</h2>
+    <div class="table-scroll">
+      <table class="ledger stack">
+        <thead><tr><th>Service</th><th>License keys</th><th>File delivery</th><th>PayPal</th><th>Affiliates</th><th>Saved cards move over</th></tr></thead>
+        <tbody>
+          {services.map((s) => (
+            <tr>
+              <td><strong>{s.name}</strong></td>
+              <td data-label="License keys">{s.features!.license_keys}</td>
+              <td data-label="File delivery">{s.features!.files}</td>
+              <td data-label="PayPal">{s.features!.paypal}</td>
+              <td data-label="Affiliates">{s.features!.affiliates}</td>
+              <td data-label="Saved cards move over">{s.features!.saved_cards || '-'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Each service in detail</h2>
+    <div class="faq-list">
+      {everyone.map((s) => (
+        <div class="faq-item" id={s.id}>
+          <h3>{s.name}</h3>
+          <p>{s.note}{s.moves && <> <strong>Moving from Lemon Squeezy:</strong> {s.moves}</>}{s.moving_offer && ` ${s.moving_offer.detail}`} <a href={s.official_url} target="_blank" rel="noopener noreferrer">Official fees</a></p>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Questions about the move</h2>
+    <div class="faq-list">
+      {faqs.map((f) => (<div class="faq-item"><h3>{f.q}</h3><p>{f.a}</p></div>))}
+    </div>
+    <p class="field-note" style="margin:10px 0 0;">Dates and the Stripe offer are from <a href="https://docs.lemonsqueezy.com/migration" target="_blank" rel="noopener noreferrer">Lemon Squeezy's migration guide</a>.</p>
+  </div>
+
+  <div class="panel">
+    <h2>The rest of your bill</h2>
+    <p style="margin:0;">Price your hosting, database, sign-in and email in <a href="/">the simulator</a>, or see which <a href="/credits/">startup credits</a> you qualify for.</p>
+  </div>
+
+  <script>
+    import '../scripts/paymentCalculator';
+  </script>
+</BaseLayout>

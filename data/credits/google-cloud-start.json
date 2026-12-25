@@ -6,23 +6,27 @@
   "status": "open",
   "headline_value_usd": 2000,
   "realistic_solo_value_usd": 2000,
-  "realistic_funded_value_usd": 2000,
+  "realistic_funded_value_usd": 0,
   "expiry_months": 12,
-  "company_requirement": "any_registered",
+  "company_requirement": "not_stated",
   "funding_requirement": "bootstrapped",
   "student_or_oss_only": false,
   "requires_custom_domain_email": true,
   "requires_live_website": true,
-  "covers_service_ids": ["google/gemini-3.8-flash", "google/gemini-4-neon"],
+  "covers_service_ids": [
+    "google/gemini-3.8-flash",
+    "google/gemini-4-neon"
+  ],
   "exclusions": [
-    "Only valid for Google Cloud billing accounts that have not already used startup credits.",
-    "12-month clock starts at approval."
+    "Only for technology startups founded within the last 24 months that plan to seek venture funding soon.",
+    "Not for companies that already received Google Cloud credits beyond the free trial.",
+    "Credits are valid for one year."
   ],
   "common_rejection_reasons": [
-    "Personal email address instead of company domain.",
-    "Billing account attached to an older GCP trial that already consumed promos."
+    "An email address that does not match the company website.",
+    "An empty or placeholder website."
   ],
   "official_url": "https://cloud.google.com/startup",
-  "last_verified": "2026-12-20",
-  "field_note": "Honest self-serve entry tier for pre-funded teams. Good runway for Cloud Run, Postgres, and Vertex AI experiments for year one."
+  "last_verified": "2026-12-24",
+  "field_note": "The entry tier for founders who have not raised money yet but plan to. If you already raised a round, Google points you to the Scale tier instead."
 }

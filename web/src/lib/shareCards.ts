@@ -1,0 +1,302 @@
+import bundle from '../data/bundle.json';
+import { ALTERNATIVE_PAGE_IDS } from './alternatives';
+import { buildScenarioInputs, COMPARISONS } from './comparisons';
+import { evaluateCredits } from './credits';
+import { BUILD_DATE, freeTierKind, isPeakPriced, latestOf, modelSlug, monthYear, rate, shortName, usd } from './display';
+import { describeApp, HEROKU_START, priceMove } from './heroku';
+import { describeSales, PAYMENT_START, rankPayments } from './payments';
+import { describeUsage, onSuccessor, rankModels, WORKLOADS } from './llm';
+import { LLM_BRANDS } from './llmBrands';
+import { llmPairs } from './llmCompare';
+import { applyScheduledPrices, estimateLayer, lastDayBefore, priceLabel, simulateStack } from './pricing';
+import { DEFAULT_PROFILE } from './profileStore';
+import { rankCategory } from './ranking';
+import { growth } from './serviceCalculator';
+import { canonicalUrl } from './siteConfig';
+import { describeSso, rankSso, SSO_START } from './sso';
+import { describeStorage, rankStorage, STORAGE_START, STORAGE_USES } from './storage';
+import { cheaperStorage, storagePairs } from './storageCompare';
+import type { Dataset, LlmModel } from './types';
+
+export interface ShareRow {
+  label: string;
+  /** One value, or one for each column. */
+  values: string[];
+  /** The row the page is about. */
+  lead?: boolean;
+}
+
+/** What the picture of a page shows when its link is shared. Every amount also stands in the page's own text (check-site.mjs). */
+export interface ShareCard {
+  section: string;
+  title: string;
+  note: string;
+  /** Month of the price check. */
+  checked: string;
+  columns?: [string, string];
+  rows: ShareRow[];
+}
+
+const ds = applyScheduledPrices(bundle as Dataset, BUILD_DATE);
+const cards = new Map<string, ShareCard>();
+const month = (...dates: string[]) => monthYear(latestOf(...dates));
+const count = (n: number) => n.toLocaleString('en-US');
+
+/** The three cheapest and the dearest, which show the spread of a longer list. */
+const spread = <T>(sorted: T[]): T[] => (sorted.length <= 4 ? sorted : [...sorted.slice(0, 3), sorted[sorted.length - 1]]);
+const ofMany = (costs: number[], what: string) => {
+  if (costs.length <= 4) return '';
+  const tied = Math.abs(costs[costs.length - 1] - costs[costs.length - 2]) < 1e-9;
+  return `The 3 cheapest and ${tied ? 'one of the two dearest' : 'the dearest'} of ${costs.length} ${what}.`;
+};
+const sentence = (...parts: string[]) => parts.filter(Boolean).join(' ');
+
+// Home: the example stack the simulator opens with.
+const preset = ds.presets[0];
+const stack = simulateStack(ds, preset);
+const layers = [...stack.layers].sort((a, b) => b.monthly_usd - a.monthly_usd).slice(0, 3);
+cards.set('/', {
+  section: 'Stack cost simulator',
+  title: 'What will your stack cost?',
+  note: `Example: ${count(preset.mau)} monthly users, ${preset.seats} developers, ${count(preset.ai_requests_per_day)} AI requests a day.`,
+  checked: month(...ds.services.map((s) => s.last_verified)),
+  rows: [...layers.map((l) => ({ label: shortName(l.service_name), values: [usd(l.monthly_usd)] })), { label: `All ${stack.layers.length} services, per month`, values: [usd(stack.total_monthly_usd)], lead: true }],
+});
+
+// LLM prices.
+const [chat] = WORKLOADS;
+const bill = (m: LlmModel, w: (typeof WORKLOADS)[number]) => usd(rankModels([m], w)[0].cost);
+const byWorkload = WORKLOADS.map((w) => rankModels(ds.models, w));
+cards.set('/llm/', {
+  section: 'LLM API prices',
+  title: `${ds.models.length} LLM APIs, one workload at a time`,
+  note: 'Monthly bill on the cheapest and the dearest current model.',
+  checked: month(...ds.models.map((m) => m.last_verified)),
+  columns: ['Cheapest', 'Dearest'],
+  rows: WORKLOADS.map((w, i) => ({ label: w.label, values: [usd(byWorkload[i][0].cost), usd(byWorkload[i][byWorkload[i].length - 1].cost)] })),
+});
+const until = (...ms: LlmModel[]) => {
+  const dates = ms.flatMap((m) => m.scheduled_price?.effective_date ?? []).sort();
+  return dates.length > 0 ? `Prices through ${lastDayBefore(dates[0])}.` : '';
+};
+for (const m of [...ds.models, ...ds.older_models]) {
+  const newer = ds.models.find((x) => x.id === m.successor_id);
+  cards.set(`/llm/${modelSlug(m)}/`, {
+    section: 'LLM API prices',
+    title: `${m.name} API pricing`,
+    note: sentence(`${rate(m.input_per_1m_usd)} in, ${rate(m.output_per_1m_usd)} out, ${rate(m.cached_input_per_1m_usd)} cached per 1M tokens.`, until(m, ...(newer ? [newer] : [])), m.successor_extra_tokens_pct ? `${newer!.name} with ${m.successor_extra_tokens_pct}% more tokens for the same text.` : ''),
+    checked: month(m.last_verified),
+    ...(newer ? { columns: [m.name, newer.name] as [string, string] } : {}),
+    rows: WORKLOADS.map((w) => ({ label: newer ? w.label : `${w.label}, per month`, values: [bill(m, w), ...(newer ? [bill(newer, onSuccessor(m, w))] : [])] })),
+  });
+}
+for (const brand of LLM_BRANDS) {
+  const ranked = rankModels(ds.models.filter((m) => m.provider === brand.provider), chat);
+  const shown = spread(ranked);
+  cards.set(brand.path, {
+    section: 'LLM API prices',
+    title: `${brand.name} API pricing`,
+    note: sentence(`${chat.label}: ${describeUsage(chat)}.`, ofMany(ranked.map((r) => r.cost), 'current models'), until(...shown.map((r) => r.model))),
+    checked: month(...ranked.map((r) => r.model.last_verified)),
+    rows: shown.map((r) => ({ label: r.model.name, values: [`${usd(r.cost)}/mo`] })),
+  });
+}
+for (const pair of llmPairs(ds.models)) {
+  cards.set(pair.path, {
+    section: 'LLM comparison',
+    title: pair.title,
+    note: sentence('Monthly API bill for the same work.', [pair.left, pair.right].some(isPeakPriced) ? 'DeepSeek at peak rates; off-peak costs half.' : '', until(pair.left, pair.right)),
+    checked: month(pair.left.last_verified, pair.right.last_verified),
+    columns: [shortName(pair.left.name), shortName(pair.right.name)],
+    rows: WORKLOADS.map((w) => ({ label: w.label, values: [bill(pair.left, w), bill(pair.right, w)] })),
+  });
+}
+
+// Services, their comparisons and alternatives.
+for (const svc of ds.services) {
+  const g = growth(ds, svc);
+  cards.set(`/services/${svc.id}/`, {
+    section: 'Service prices',
+    title: `${shortName(svc.name)} pricing`,
+    note: `Monthly bill for ${g.who}.`,
+    checked: month(svc.last_verified),
+    rows: [0, 1, 3, 4].map((i) => g.rows[i]).map((r) => ({ label: `${count(r.size)} ${g.unit}`, values: [r.est.fits ? usd(r.est.monthly_usd) : 'No plan fits'] })),
+  });
+}
+const scenarios = buildScenarioInputs();
+for (const c of COMPARISONS) {
+  const [left, right] = [c.leftId, c.rightId].map((id) => ds.services.find((s) => s.id === id)!);
+  cards.set(`/compare/${c.slug}/`, {
+    section: 'Price comparison',
+    title: `${shortName(left.name)} vs ${shortName(right.name)}`,
+    note: 'Monthly bill for the same app at four sizes.',
+    checked: month(left.last_verified, right.last_verified),
+    columns: [shortName(left.name), shortName(right.name)],
+    rows: scenarios.map((sc) => ({ label: sc.label.replace(/ \(.*\)$/, ''), values: [left, right].map((s) => priceLabel(estimateLayer(ds, s, sc.input))) })),
+  });
+}
+for (const id of ALTERNATIVE_PAGE_IDS) {
+  const svc = ds.services.find((s) => s.id === id)!;
+  const ranked = rankCategory(ds, svc.category, scenarios[2].input);
+  const others = ranked.filter((r) => r.svc.id !== id && r.est.fits && (!r.svc.static_only || svc.static_only)).slice(0, 3);
+  const shown = ranked.filter((r) => r.svc.id === id || others.includes(r));
+  cards.set(`/alternatives/${id}/`, {
+    section: 'Alternatives by price',
+    title: `${shortName(svc.name)} alternatives`,
+    note: 'Monthly bill for a 3-person team with 25K monthly users.',
+    checked: month(...ranked.map((r) => r.svc.last_verified)),
+    rows: shown.map((r) => ({ label: shortName(r.svc.name), values: [priceLabel(r.est)], lead: r.svc.id === id })),
+  });
+}
+
+// Tools for one kind of cost.
+const TRAFFIC_GB = 1000;
+const hosts = rankCategory(ds, 'hosting', { ...scenarios[1].input, mau: 1000, emails_per_month: 0, egress_gb: TRAFFIC_GB }).filter((r) => r.est.fits);
+cards.set('/bandwidth/', {
+  section: 'Bandwidth pricing',
+  title: '1 TB of traffic a month',
+  note: sentence('Full monthly price, plan fee included.', ofMany(hosts.map((r) => r.est.monthly_usd), 'hosts')),
+  checked: month(...hosts.map((r) => r.svc.last_verified)),
+  rows: spread(hosts).map((r) => ({ label: shortName(r.svc.name), values: [priceLabel(r.est)] })),
+});
+/** R2 costs more on subscriptions started in 2027, and older ones keep their price until March 15. */
+const r2Price = (...ids: string[]) => (ids.includes('cloudflare-r2') && BUILD_DATE < '2027-03-15' ? 'R2 at its 2027 price.' : '');
+const stores = rankStorage(ds, STORAGE_START).filter((r) => r.est);
+cards.set('/storage-pricing/', {
+  section: 'Object storage pricing',
+  title: 'What storing files costs',
+  note: sentence(`${describeStorage(STORAGE_START)}.`, ofMany(stores.map((r) => r.est!.monthly_usd), 'options'), r2Price(...spread(stores).map((r) => r.svc.id))),
+  checked: month(...stores.map((r) => r.svc.last_verified)),
+  rows: spread(stores).map((r) => ({ label: r.svc.name, values: [`${usd(r.est!.monthly_usd)}/mo`] })),
+});
+for (const pair of storagePairs(ds)) {
+  const priced = STORAGE_USES.map(({ use }) => cheaperStorage(pair, use));
+  const viaCdn = priced.some((p) => p.left && p.left.svc.id !== pair.left.options[0].id);
+  cards.set(pair.path, {
+    section: 'Object storage pricing',
+    title: pair.title,
+    note: sentence('Monthly bill for the same files and downloads.', viaCdn ? `${pair.left.name} through CloudFront where that is cheaper.` : '', r2Price(...[pair.left, pair.right].flatMap((s) => s.options.map((o) => o.id)))),
+    checked: month(pair.last_verified),
+    columns: [pair.left.name, pair.right.name],
+    rows: STORAGE_USES.map(({ name }, i) => ({ label: name, values: [priced[i].left, priced[i].right].map((x) => (x ? usd(x.est.monthly_usd) : 'Does not fit')) })),
+  });
+}
+const sso = rankSso(ds, SSO_START.customers, SSO_START.users).filter((r) => r.est);
+cards.set('/sso-pricing/', {
+  section: 'SSO pricing',
+  title: 'What SAML SSO costs',
+  note: sentence(`${describeSso(SSO_START.customers, SSO_START.users)}.`, ofMany(sso.map((r) => r.est!.monthly_usd), 'services')),
+  checked: month(...sso.map((r) => r.svc.last_verified)),
+  rows: spread(sso).map((r) => ({ label: shortName(r.svc.name), values: [`${usd(r.est!.monthly_usd)}/mo`] })),
+});
+
+const fees = rankPayments(ds, { ...PAYMENT_START, moving: 0 }).filter((r) => r.svc.merchant_of_record);
+cards.set('/payment-fees/', {
+  section: 'Payment fees',
+  title: 'Lemon Squeezy alternatives',
+  note: `Regular monthly fees for ${describeSales(PAYMENT_START)}`,
+  checked: month(...ds.payments.map((s) => s.last_verified)),
+  rows: spread(fees).map((r) => ({ label: r.svc.name, values: [`${usd(r.est.monthly_usd)}/mo`] })),
+});
+const move = priceMove(ds, HEROKU_START);
+cards.set('/heroku-migration/', {
+  section: 'Heroku migration',
+  title: 'Your Heroku app elsewhere',
+  note: describeApp(ds, HEROKU_START),
+  checked: month(...ds.services.filter((s) => s.id.startsWith('heroku')).map((s) => s.last_verified), ...move.moves.map((m) => m.host.last_verified)),
+  rows: [{ label: 'Heroku', total: move.heroku.total }, ...move.moves.filter((m) => m.fits).slice(0, 4).map((m) => ({ label: `${shortName(m.host.name)} + ${shortName(m.database!.svc.name)}`, total: m.total }))]
+    .map((r) => ({ label: r.label, values: [`${usd(r.total)}/mo`] })),
+});
+
+// Lists.
+const KINDS = [['hosting', 'Hosting'], ['database', 'Databases'], ['auth', 'Authentication'], ['email', 'Email']] as const;
+const servicesChecked = month(...ds.services.map((s) => s.last_verified));
+cards.set('/free-tiers/', {
+  section: 'Free tiers',
+  title: 'Developer free tiers compared',
+  note: 'How many of the services we track have a free plan.',
+  checked: servicesChecked,
+  rows: KINDS.map(([kind, label]) => {
+    const all = ds.services.filter((s) => s.category === kind);
+    return { label, values: [`${all.filter((s) => freeTierKind(s) === 'free').length} of ${all.length}`] };
+  }),
+});
+cards.set('/spending-limits/', {
+  section: 'Spending limits',
+  title: 'Who stops at your budget?',
+  note: `What ${ds.spend_limits.length} services do when your usage explodes.`,
+  checked: month(...ds.spend_limits.map((l) => l.last_verified)),
+  rows: ([['Stop at a limit or an empty balance', ['stops', 'prepaid']], ['No usage charges', ['free']], ['Stop only part of it', ['partly']], ['Fixed price, extra traffic', ['traffic']], ['No limit that stops', ['alerts', 'none']]] as const)
+    .map(([label, kinds]) => ({ label, values: [String(ds.spend_limits.filter((l) => (kinds as readonly string[]).includes(l.control)).length)] }))
+    .filter((r) => r.values[0] !== '0'),
+});
+cards.set('/services/', {
+  section: 'Service prices',
+  title: `${ds.services.length} services, every plan and limit`,
+  note: 'Each with a calculator for your own usage.',
+  checked: servicesChecked,
+  rows: KINDS.map(([kind, label]) => ({ label, values: [String(ds.services.filter((s) => s.category === kind).length)] })),
+});
+const comparisonsOf = (kind: string) => COMPARISONS.filter((c) => c.category === kind).length;
+cards.set('/compare/', {
+  section: 'Price comparison',
+  title: 'Side-by-side price comparisons',
+  note: 'The same workload priced on both sides.',
+  checked: servicesChecked,
+  rows: [
+    ...KINDS.slice(0, 2).map(([kind, label]) => ({ label, values: [String(comparisonsOf(kind))] })),
+    { label: 'Sign-in and email', values: [String(comparisonsOf('auth') + comparisonsOf('email'))] },
+    { label: 'LLM APIs', values: [String(llmPairs(ds.models).length)] },
+    { label: 'File storage', values: [String(storagePairs(ds).length)] },
+  ],
+});
+
+cards.set('/methodology/', {
+  section: 'Methodology',
+  title: 'How we check every price',
+  note: "Read on the vendor's own page. The formula behind each bill is open.",
+  checked: month(...ds.services.map((s) => s.last_verified)),
+  rows: [
+    { label: 'Hosting, database, sign-in and email services', values: [String(ds.services.length)] },
+    { label: 'LLM models', values: [String(ds.models.length + ds.older_models.length)] },
+    { label: 'File storage options', values: [String(ds.storage.length)] },
+    { label: 'Startup credit programs', values: [String(ds.credits.length)] },
+  ],
+});
+
+// Startup credits.
+const programs = evaluateCredits(ds, DEFAULT_PROFILE).items.filter((i) => i.eligibility === 'eligible' && i.realistic_value_usd > 0).sort((a, b) => b.realistic_value_usd - a.realistic_value_usd);
+const dollars = (n: number) => `$${count(n)}`;
+cards.set('/credits/', {
+  section: 'Startup credits',
+  title: 'Startup credits you can really get',
+  note: 'For a registered company without investors.',
+  checked: month(...ds.credits.map((c) => c.last_verified)),
+  rows: programs.slice(0, 4).map((i) => ({ label: shortName(i.name), values: [dollars(i.realistic_value_usd)] })),
+});
+for (const c of ds.credits) {
+  cards.set(`/credits/${c.id}/`, {
+    section: 'Startup credits',
+    title: c.name,
+    note: c.status !== 'open' ? `Marked ${c.status} when we last checked.` : c.student_or_oss_only ? 'For verified students only.' : 'Who qualifies, what it covers and when it expires.',
+    checked: month(c.last_verified),
+    rows: [
+      { label: 'Advertised', values: [c.headline_value_usd > 0 ? dollars(c.headline_value_usd) : 'None published'] },
+      { label: c.student_or_oss_only ? 'Realistic for a student' : 'Realistic for a solo founder', values: [dollars(c.realistic_solo_value_usd)], lead: true },
+      { label: 'Expires after', values: [c.expiry_months === null ? 'Not stated' : `${c.expiry_months} month${c.expiry_months === 1 ? '' : 's'}`] },
+    ],
+  });
+}
+
+export const SHARE_CARDS: ReadonlyMap<string, ShareCard> = cards;
+
+/** The card of a page, or the home page's for pages without one. */
+export function shareImage(pathname: string): { url: string; alt: string } {
+  const path = cards.has(pathname) ? pathname : '/';
+  const card = cards.get(path)!;
+  const rows = card.rows.map((r) => `${r.label}: ${r.values.join(' and ')}`);
+  const order = card.columns ? ` ${card.columns.join(', then ')}.` : '';
+  return { url: canonicalUrl(`/og/${imageName(path)}.png`), alt: `${card.title.replace(/([^?])$/, '$1.')} ${card.note}${order} ${rows.join('. ')}. Prices checked ${card.checked}.` };
+}
+
+export const imageName = (path: string): string => path.replace(/^\/|\/$/g, '') || 'home';

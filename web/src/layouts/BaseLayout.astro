@@ -1,10 +1,12 @@
 ---
+import { LLM_BRANDS } from '../lib/llmBrands';
 import '../styles/tokens.css';
 import '../styles/base.css';
 import '../styles/components.css';
 import bundle from '../data/bundle.json';
 import { verifiedRange } from '../lib/display';
-import { canonicalUrl, OG_IMAGE_PATH, SITE_NAME, SITE_URL } from '../lib/siteConfig';
+import { shareImage } from '../lib/shareCards';
+import { canonicalUrl, SITE_NAME } from '../lib/siteConfig';
 import type { Dataset } from '../lib/types';
 
 interface Props {
@@ -28,7 +30,7 @@ const {
 } = Astro.props;
 
 const canonical = canonicalUrl(canonicalPath);
-const ogImage = `${SITE_URL}${OG_IMAGE_PATH}`;
+const image = shareImage(canonicalPath);
 const { oldest } = verifiedRange(bundle as Dataset);
 const nav = [
   ['simulator', '/', 'Simulator'],
@@ -58,15 +60,16 @@ const schemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={ogImage} />
+    <meta property="og:image" content={image.url} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="TierLedge — Full-Stack Cost and Pricing Cliff Simulator" />
+    <meta property="og:image:alt" content={image.alt} />
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image" content={image.url} />
+    <meta name="twitter:image:alt" content={image.alt} />
 
     {schemas.map((ld) => (
       <script type="application/ld+json" set:html={JSON.stringify(ld).replace(/</g, '\\u003c')} />
@@ -104,12 +107,19 @@ const schemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
           <strong>{SITE_NAME}</strong> — Open-math cloud, LLM &amp; startup credit ledger.
           No cookies, no sign-up walls, no hidden affiliate weighting.
         </div>
-        <div class="footer-links">
-          <a href="/changelog.xml">RSS</a>
-          <a href="/llms.txt">llms.txt</a>
-          <a href="/data/tierledge-dataset.json">JSON Dataset</a>
+        <nav class="footer-links" aria-label="Footer">
+          {LLM_BRANDS.map((b) => <a href={b.path}>{b.name} API pricing</a>)}
+          <a href="/bandwidth/">Bandwidth pricing</a>
+          <a href="/storage-pricing/">Storage pricing</a>
+          <a href="/sso-pricing/">SSO pricing</a>
+          <a href="/spending-limits/">Spending limits</a>
+          <a href="/heroku-migration/">Heroku migration</a>
+          <a href="/payment-fees/">Payment fees</a>
           <a href="/methodology/">Methodology</a>
-        </div>
+          <a href="/data/tierledge-dataset.json">JSON dataset</a>
+          <a href="/llms.txt">llms.txt</a>
+          <a href="/changelog.xml">RSS</a>
+        </nav>
       </div>
     </footer>
   </body>

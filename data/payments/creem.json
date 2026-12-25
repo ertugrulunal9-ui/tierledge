@@ -1,0 +1,48 @@
+{
+  "id": "creem",
+  "name": "Creem",
+  "official_url": "https://www.creem.io/pricing",
+  "last_verified": "2026-12-25",
+  "merchant_of_record": true,
+  "closes_on": null,
+  "plans": [
+    {
+      "name": "Standard",
+      "monthly_usd": 0,
+      "pct": 3.9,
+      "fixed_usd": 0.4
+    }
+  ],
+  "international_pct": 0,
+  "subscription_pct": 0,
+  "payout": {
+    "fixed_usd": 0,
+    "pct": 1,
+    "min_usd": 7,
+    "small_below_usd": 0,
+    "small_usd": 0,
+    "min_balance_usd": 50,
+    "note": "1% of the payout, at least $7. 2% in USDC."
+  },
+  "moving_offer": {
+    "pct_off": 0,
+    "until": null,
+    "detail": "Creem charges stores from Lemon Squeezy no processing fees in their first month."
+  },
+  "dispute": "$25",
+  "features": {
+    "license_keys": "Yes",
+    "files": "Yes",
+    "paypal": "No",
+    "affiliates": "Built in, +2%",
+    "saved_cards": "Not yet"
+  },
+  "moves": "Moves products, customers and license keys. Saved cards do not move yet; Creem says that is in development.",
+  "note": "The lowest rate without a monthly fee among the merchants of record here, and no surcharge listed for foreign cards or subscriptions. In return each payout costs at least $7.",
+  "sources": [
+    "https://www.creem.io/pricing",
+    "https://docs.creem.io/merchant-of-record/finance/payouts",
+    "https://docs.creem.io/getting-started/migrate/lemon-squeezy",
+    "https://www.creem.io/comparisons/migrate-from-lemon-squeezy"
+  ]
+}

@@ -1,7 +1,13 @@
 ---
+import NeedsScript from '../components/NeedsScript.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import bundle from '../data/bundle.json';
+import { creditsView } from '../lib/creditsView';
+import { DEFAULT_PROFILE } from '../lib/profileStore';
 import { buildBreadcrumbSchema, buildDatasetSchema } from '../lib/seo';
+import type { Dataset } from '../lib/types';
+
+const view = creditsView(bundle as Dataset, DEFAULT_PROFILE);
 
 const totalRecords = bundle.services.length + bundle.models.length + bundle.credits.length;
 const latest = bundle.changelog[0]?.date ?? '2026-12-20';
@@ -29,6 +35,7 @@ const jsonLd = [
     to see which official programs you can realistically claim right now—and which ones are paused or gated.
   </p>
 
+  <NeedsScript />
   <div class="panel filter-bar" aria-label="Eligibility filters">
     <div class="control-group" style="margin:0;">
       <label for="flt-company">Company Status</label>
@@ -58,7 +65,7 @@ const jsonLd = [
     </div>
     <div class="control-group" style="margin:0;display:flex;align-items:flex-end;">
       <label style="display:inline-flex;align-items:center;gap:6px;margin:0;padding-bottom:7px;cursor:pointer;">
-        <input id="flt-student" type="checkbox" /> Student / OSS maintainer
+        <input id="flt-student" type="checkbox" /> Verified student
       </label>
     </div>
   </div>
@@ -66,22 +73,22 @@ const jsonLd = [
   <div class="kpi-strip">
     <div class="kpi">
       <div class="kpi-label">Eligible Programs</div>
-      <div id="sum-eligible" class="kpi-value">0 / {bundle.credits.length}</div>
-      <div class="kpi-sub">Paused/waitlist excluded from count</div>
+      <div id="sum-eligible" class="kpi-value">{view.eligible}</div>
+      <div class="kpi-sub">Paused, waitlisted and unconfirmed programs are not counted</div>
     </div>
     <div class="kpi">
       <div class="kpi-label">Marketing Headline Sum</div>
-      <div id="sum-headline" class="kpi-value">$0</div>
+      <div id="sum-headline" class="kpi-value">{view.headline}</div>
       <div class="kpi-sub">What paid perk directories advertise</div>
     </div>
     <div class="kpi">
       <div class="kpi-label">Realistic Sum For Your Profile</div>
-      <div id="sum-realistic" class="kpi-value ok">$0</div>
+      <div id="sum-realistic" class="kpi-value ok">{view.realistic}</div>
       <div class="kpi-sub">Direct official self-serve estimate</div>
     </div>
   </div>
 
-  <div id="credits-grid" class="credit-grid"></div>
+  <div id="credits-grid" class="credit-grid" set:html={view.grid} />
 
   <script>
     import '../scripts/creditsPage';

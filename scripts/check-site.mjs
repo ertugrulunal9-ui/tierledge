@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Release gate for the built site (web/dist). Run after `npm run build`.
 // Fails on anything a visitor or a search engine would trip over: dead internal links,
-// missing or duplicate titles, wrong canonicals, broken JSON-LD, pages missing from the sitemap,
+// missing or duplicate titles, wrong canonicals, broken JSON-LD, pages missing from the sitemap, unlabelled table cells,
+// parts that stay empty without scripts, share images that are missing or show other amounts than their page,
 // and prices quoted in text that no longer match the dataset.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -53,6 +54,18 @@ for (const p of indexable) {
   const h1 = [...p.html.matchAll(/<h1[\s>]/g)].length;
   if (h1 !== 1) fail(p.url, `${h1} h1 elements`);
 }
+
+// On a phone a `stack` table hides its header row, so every cell has to carry its own column name.
+const text = (html) => decode(html.replace(/<[^>]+>/g, '')).trim();
+for (const p of pages) {
+  for (const [, table] of p.html.matchAll(/<table class="[^"]*\bstack\b[^"]*"[^>]*>([\s\S]*?)<\/table>/g)) {
+    const columns = [...table.matchAll(/<th[^>]*>([\s\S]*?)<\/th>/g)].map((m) => text(m[1]));
+    for (const [, row] of table.slice(table.indexOf('</thead>')).matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/g)) {
+      const labels = [...row.matchAll(/<td([^>]*)>/g)].map((m) => attr(m[1], /data-label="([^"]*)"/));
+      if (labels.length !== columns.length || labels.some((l, i) => i > 0 && l !== columns[i])) fail(p.url, `table cells labelled ${labels.join(' | ')}, columns are ${columns.join(' | ')}`);
+    }
+  }
+}
 for (const field of ['title', 'description']) {
   const seen = new Map();
   for (const p of indexable) {
@@ -60,6 +73,38 @@ for (const field of ['title', 'description']) {
     else seen.set(p[field], p.url);
   }
 }
+
+// Search engines and AI crawlers read the page without running its scripts, so nothing but a status line may wait for them.
+// The notes and warnings of a calculator are empty when there is nothing to say.
+for (const p of pages) {
+  for (const [, , id] of p.html.matchAll(/<([a-z][a-z0-9]*)\b[^>]*\sid="([^"]+)"[^>]*>\s*<\/\1>/g)) {
+    if (!/-(status|notes|warnings)$/.test(id)) fail(p.url, `#${id} is empty until a script runs`);
+  }
+}
+// The headline figures of the two pages that a script redraws must not be placeholders either.
+for (const [url, ids] of [['/', ['kpi-monthly', 'kpi-annual', 'kpi-savings', 'bill-bar-total']], ['/credits/', ['sum-eligible', 'sum-headline', 'sum-realistic']]]) {
+  for (const id of ids) {
+    const value = byUrl.get(url)?.html.match(new RegExp(`id="${id}"[^>]*>([^<]*)`))?.[1];
+    if (!value || !/[1-9]/.test(value.split(' / ')[0])) fail(url, `#${id} shows "${value}" until a script runs`);
+  }
+}
+
+// The picture shown when a link is shared: it has to exist, and its amounts have to stand in the page too.
+let images = 0;
+for (const p of pages) {
+  const [url, alt] = ['og:image', 'og:image:alt'].map((key) => attr(p.html, new RegExp(`<meta property="${key}" content="([^"]*)"`)));
+  const file = url?.startsWith(`${origin}/`) && join(dist, url.slice(origin.length));
+  if (!file || !existsSync(file)) { fail(p.url, `share image ${url} is not built`); continue; }
+  const png = readFileSync(file);
+  if (png.toString('latin1', 1, 4) !== 'PNG' || png.readUInt32BE(16) !== 1200 || png.readUInt32BE(20) !== 630) fail(p.url, `share image ${url} is not a 1200 by 630 PNG`);
+  if (!alt || alt.length > 420) fail(p.url, `share image text is ${alt?.length ?? 0} characters (1 to 420)`);
+  if (p.noindex) continue;
+  images += 1;
+  const visible = decode(p.html.replace(/<(script|style|head)[\s\S]*?<\/\1>/g, '').replace(/<[^>]+>/g, ' '));
+  const shown = new Set(visible.match(/\$\d[\d,]*(?:\.\d+)?/g));
+  for (const amount of new Set(alt?.match(/\$\d[\d,]*(?:\.\d+)?/g))) if (!shown.has(amount)) fail(p.url, `the share image says ${amount}, the page does not`);
+}
+if (new Set(indexable.map((p) => attr(p.html, /<meta property="og:image" content="([^"]*)"/))).size < indexable.length - 1) fail('/', 'pages share one image: give each page a card in lib/shareCards.ts');
 
 let links = 0;
 for (const p of pages) {
@@ -122,4 +167,4 @@ if (errors.length > 0) {
   console.error(`\nSITE CHECK FAILED: ${errors.length} problem(s) on ${pages.length} pages.`);
   process.exit(1);
 }
-console.log(`SITE CHECK PASSED: ${pages.length} pages, ${links} internal links, ${listed.size} sitemap URLs, ${quoted} quoted prices.`);
+console.log(`SITE CHECK PASSED: ${pages.length} pages, ${links} internal links, ${listed.size} sitemap URLs, ${quoted} quoted prices, ${images} share images.`);

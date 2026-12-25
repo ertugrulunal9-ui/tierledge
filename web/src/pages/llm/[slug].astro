@@ -1,43 +1,49 @@
 ---
+import ModelCalculator from '../../components/ModelCalculator.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import rawBundle from '../../data/bundle.json';
-import { BUILD_DATE, modelSlug, monthYear, pageTitle, peakRateNote, rate, scheduledWriteNote, usd } from '../../lib/display';
-import { cacheWriteCeiling, describeUsage, priceRank, rankModels, tiedModels, WORKLOADS } from '../../lib/llm';
+import { BUILD_DATE, datedTitle, isPeakPriced, modelSlug, peakRateNote, rate, scheduledWriteNote, usd } from '../../lib/display';
+import { batchPrices, cacheWriteCeiling, describeUsage, extraTokensNote, inWords, onSuccessor, priceGap, priceRank, rankModels, tiedModels, WORKLOADS } from '../../lib/llm';
+import { brandOf } from '../../lib/llmBrands';
 import { llmPairs } from '../../lib/llmCompare';
-import { applyScheduledPrices, lastDayBefore, round2 } from '../../lib/pricing';
+import { applyScheduledPrices, lastDayBefore } from '../../lib/pricing';
 import { buildBreadcrumbSchema, buildFaqSchema, buildTechArticleSchema } from '../../lib/seo';
 import { reportIssueUrl } from '../../lib/siteConfig';
 import type { Dataset, LlmModel } from '../../lib/types';
 
 export async function getStaticPaths() {
   const ds = applyScheduledPrices(rawBundle as Dataset, BUILD_DATE);
-  return ds.models.map((m) => ({ params: { slug: modelSlug(m) }, props: { m } }));
+  return [...ds.models, ...ds.older_models].map((m) => ({ params: { slug: modelSlug(m) }, props: { m } }));
 }
 
 interface Props { m: LlmModel; }
 const { m } = Astro.props;
 const ds = applyScheduledPrices(rawBundle as Dataset, BUILD_DATE);
+/** An older model is ranked among the current ones; the other older models are left out. */
+const pool = m.successor_id ? [...ds.models, m] : ds.models;
+const newer = ds.models.find((x) => x.id === m.successor_id);
 const next = m.scheduled_price;
 const threshold = m.long_context_threshold_tokens;
 
 // Any model's announced price change can move this one's rank, so ranks carry their dates too.
-const changeDates = ds.models.flatMap((x) => x.scheduled_price?.effective_date ?? []).sort();
+const changeDates = pool.flatMap((x) => x.scheduled_price?.effective_date ?? []).sort();
 const rankDate = changeDates[0];
 
 const rows = WORKLOADS.map((w) => {
-  const ranked = rankModels(ds.models, w);
+  const ranked = rankModels(pool, w);
   const own = ranked.find((r) => r.model.id === m.id)!;
-  const laterRanked = rankDate && rankModels(applyScheduledPrices(ds, rankDate).models, w);
+  const laterRanked = rankDate && rankModels(applyScheduledPrices({ ...ds, models: pool }, rankDate).models, w);
   const later = laterRanked && { cost: laterRanked.find((r) => r.model.id === m.id)!.cost, rank: priceRank(laterRanked, m.id) };
-  return { w, cost: own.cost, rank: priceRank(ranked, m.id), cheapest: tiedModels(ranked, 'cheapest'), later };
+  const costOn = (x: LlmModel) => rankModels([x], onSuccessor(m, w))[0].cost;
+  const onNewer = newer && costOn(newer);
+  const onNewerLater = newer && laterRanked && costOn(laterRanked.find((r) => r.model.id === newer.id)!.model);
+  return { w, cost: own.cost, rank: priceRank(ranked, m.id), cheapest: tiedModels(ranked, 'cheapest'), later, onNewer, onNewerLater };
 });
 // This page is built once, so a price that is about to change always carries its dates.
 if (next && next.effective_date !== rankDate) throw new Error('Two price changes on different dates: give each rank its own date');
 const lastDay = next && lastDayBefore(next.effective_date);
 const until = lastDay ? ` through ${lastDay}` : '';
-const otherChanges = ds.models.filter((x) => x.scheduled_price && x.id !== m.id);
 const chat = rows[0];
-const chatRanking = rankModels(ds.models, WORKLOADS[0]);
 const siblings = ds.models.filter((x) => x.provider === m.provider && x.id !== m.id);
 const longIn = m.long_context_input_per_1m_usd ?? m.input_per_1m_usd;
 const longOut = m.long_context_output_per_1m_usd ?? m.output_per_1m_usd;
@@ -46,16 +52,55 @@ const longCached = m.long_context_cached_input_per_1m_usd ?? m.cached_input_per_
 const pairs = llmPairs(ds.models).filter((p) => p.left.id === m.id || p.right.id === m.id);
 const agent = WORKLOADS.find((w) => w.id === 'agent')!;
 
+const batchLater = next && batchPrices({ ...m, ...next } as LlmModel);
+const batch = batchPrices(m);
+const bulk = rows.find((r) => r.w.id === 'classify')!;
+const [bulkBatch] = rankModels([batch], bulk.w);
+const batchAnswer = m.batch_discount_pct === null
+  ? `${m.provider} publishes no batch price for ${m.name}.${isPeakPriced(m) ? ' Off-peak requests cost half.' : ''}`
+  : `Yes. Requests sent through the ${m.provider} batch API cost ${m.batch_discount_pct}% less: ${rate(batch.input_per_1m_usd)} in, ${rate(batch.output_per_1m_usd)} out and ${rate(batch.cached_input_per_1m_usd)} cached per 1M tokens${until}. Results can take up to 24 hours. Our ${bulk.w.label.toLowerCase()} example drops from ${usd(bulk.cost)} to ${usd(bulkBatch.cost)}/mo.`;
+
 const headline = `${m.name} costs ${rate(m.input_per_1m_usd)} per 1M input tokens and ${rate(m.output_per_1m_usd)} per 1M output tokens${until}. Cached input costs ${rate(m.cached_input_per_1m_usd)}.`;
 const nextSentence = next
   ? ` From ${next.effective_date} it costs ${rate(next.input_per_1m_usd)} in, ${rate(next.output_per_1m_usd)} out and ${rate(next.cached_input_per_1m_usd)} for cached input.`
   : '';
+const allRates = (x: LlmModel) => `${rate(x.input_per_1m_usd)} in, ${rate(x.output_per_1m_usd)} out and ${rate(x.cached_input_per_1m_usd)} for cached input`;
+/** What moving to the newer model does to the bill on one date, on price alone. */
+function moveTo(theirs: LlmModel, mine: LlmModel, bills: { label: string; own: number; other: number }[]): string {
+  const gaps = bills.map((b) => priceGap(b.own, b.other));
+  const [less, more] = ['less', 'more'].map((way) => gaps.filter((g) => g.endsWith(way)).length);
+  const where = (n: number) => (n === bills.length ? `all ${inWords(n)} of our example workloads` : `${inWords(n)} of our ${inWords(bills.length)} example workloads and the same in the rest`);
+  const verdict = less && more ? `${theirs.name} is cheaper than ${mine.name} in some of our example workloads and dearer in others.`
+    : less ? `${theirs.name} costs less than ${mine.name} in ${where(less)}.`
+    : more ? `${theirs.name} costs more than ${mine.name} in ${where(more)}.`
+    : `${theirs.name} costs the same as ${mine.name} in all ${inWords(bills.length)} of our example workloads.`;
+  const each = bills.map((b, i) => `${b.label}: ${gaps[i] ? `${usd(b.other)} instead of ${usd(b.own)} a month` : `${usd(b.own)} a month on both`}`).join('. ');
+  return `${verdict} Per 1M tokens it is ${allRates(theirs)}, against ${allRates(mine)}.${less || more ? ` ${each}.` : ''}`;
+}
+const extra = newer ? extraTokensNote(m, newer) : '';
+/** An announced price change of either model changes the comparison. */
+const newerChange = !!newer && rows.some((r) => r.later && (r.later.cost !== r.cost || r.onNewerLater !== r.onNewer));
+const onDate = (x: LlmModel) => ({ ...x, ...(x.scheduled_price?.effective_date === rankDate ? x.scheduled_price : {}) });
+const newerNow = newer && moveTo(newer, m, rows.map((r) => ({ label: r.w.label, own: r.cost, other: r.onNewer! })));
+const newerAnswer = !newer ? '' : [
+  newerChange ? `Through ${lastDayBefore(rankDate)}: ${newerNow} From ${rankDate}: ${moveTo(onDate(newer), onDate(m), rows.map((r) => ({ label: r.w.label, own: r.later!.cost, other: r.onNewerLater! })))}` : newerNow,
+  extra ? `${extra}, so its bills here include that. The exact share depends on your text, so measure your own prompts before you decide.`
+    : 'The same text can be a different number of tokens on another model, so measure your own prompts before you decide.',
+].join(' ');
+const olderSentence = !newer ? '' : m.successor_recommended
+  ? `${m.provider} still serves this older model but recommends ${newer.name}, which costs ${allRates(newer)}.${extra && ` ${extra}.`}`
+  : `${m.provider} still serves this older model. The newer ${newer.name} costs ${allRates(newer)}.${extra && ` ${extra}.`}`;
 
 const faqs = [
   { q: `How much does the ${m.name} API cost?`, a: headline + nextSentence },
+  ...(newer ? [{ q: `Is ${newer.name} cheaper than ${m.name}?`, a: newerAnswer }] : []),
   {
     q: `What does ${m.name} cost for a chatbot?`,
-    a: `${usd(chat.cost)}/mo${until} at ${describeUsage(chat.w)}. That ranks ${chat.rank} of ${ds.models.length} tracked models from cheapest to most expensive.${!next && chat.later && chat.later.rank !== chat.rank ? ` From ${rankDate}, when another model changes price, it ranks ${chat.later.rank} of ${ds.models.length}.` : ''}${next && chat.later ? ` From ${next.effective_date} the same volume costs ${usd(chat.later.cost)}/mo and ranks ${chat.later.rank} of ${ds.models.length}.` : ''}`,
+    a: `${usd(chat.cost)}/mo${until} at ${describeUsage(chat.w)}. That ranks ${chat.rank} of ${pool.length} ${newer ? 'when we put it among the current models we track, ' : 'current models we track, '}from cheapest to most expensive.${!next && chat.later && chat.later.rank !== chat.rank ? ` From ${rankDate}, when another model changes price, it ranks ${chat.later.rank} of ${pool.length}.` : ''}${next && chat.later ? ` From ${next.effective_date} the same volume costs ${usd(chat.later.cost)}/mo and ranks ${chat.later.rank} of ${pool.length}.` : ''}`,
+  },
+  {
+    q: `Does ${m.name} have a batch discount?`,
+    a: batchAnswer,
   },
   {
     q: `Does ${m.name} charge more for long prompts?`,
@@ -66,33 +111,34 @@ const faqs = [
 ];
 
 const path = `/llm/${modelSlug(m)}/`;
-const title = pageTitle(`${m.name} API Pricing (${monthYear(m.last_verified)})`);
-const desc = `${m.name} API: ${rate(m.input_per_1m_usd)} in, ${rate(m.output_per_1m_usd)} out, ${rate(m.cached_input_per_1m_usd)} cached per 1M tokens${until}. Monthly cost for 4 workloads, ranked against ${ds.models.length - 1} other models.`;
+const brand = brandOf(m);
+const ownCount = ds.models.filter((x) => x.provider === m.provider).length;
+const title = datedTitle(`${m.name} API Pricing Calculator`, m.last_verified);
+const desc = `${m.name} API: ${rate(m.input_per_1m_usd)} in, ${rate(m.output_per_1m_usd)} out, ${rate(m.cached_input_per_1m_usd)} cached per 1M tokens${until}. Enter your usage to see the monthly bill${newer ? ` and what ${newer.name} would cost` : ` next to ${pool.length - 1} other models`}.`;
 const jsonLd = [
   buildTechArticleSchema({ title, description: desc, path, dateModified: m.last_verified, citationUrl: m.official_url }),
-  buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'LLM prices', path: '/llm/' }, { name: m.name, path }]),
+  buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'LLM prices', path: '/llm/' }, ...(brand ? [{ name: brand.name, path: brand.path }] : []), { name: m.name, path }]),
   buildFaqSchema(faqs),
 ];
-const calc = (w: (typeof WORKLOADS)[number]) => `/llm/?req=${w.requestsPerDay}&in=${w.inputTokens}&out=${w.outputTokens}&cache=${w.cachePct}`;
 ---
 <BaseLayout title={title} description={desc} active="llm" canonicalPath={path} ogType="article" jsonLd={jsonLd}>
-  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/llm/">LLM prices</a> / {m.name}</nav>
-  <h1>{m.name} API pricing</h1>
-  <p class="subtitle">{m.provider}. Last checked on {m.last_verified}.</p>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/llm/" data-carry>LLM prices</a> / {brand && <><a href={brand.path} data-carry>{brand.name}</a> / </>}{m.name}</nav>
+  <h1>{m.name} API pricing calculator</h1>
+  <p class="subtitle">{m.provider}{newer && ', older model'}. Last checked on {m.last_verified}.</p>
 
-  <div class="answer-box">{headline}{nextSentence}</div>
+  <div class="answer-box">{headline}{nextSentence} {olderSentence}</div>
 
   <div class="action-row">
-    <a class="btn btn-primary" href={calc(WORKLOADS[0])}>Calculate with my volume</a>
+    <a class="btn btn-primary" href="#calculator">Calculate with my volume</a>
     <a class="btn" href={m.official_url} target="_blank" rel="noopener noreferrer">Official pricing page</a>
     <a class="btn" href={reportIssueUrl(`Outdated price: ${m.id}`, `Source: ${m.official_url}\nLast verified: ${m.last_verified}`)} target="_blank" rel="noopener noreferrer">Report an outdated price</a>
   </div>
 
   <div class="panel">
     <h2>Rates per 1M tokens</h2>
-    <p class="field-note panel-note">{m.field_note}</p>
+    <p class="field-note panel-note">{m.field_note}{m.peak_hours && ` Peak hours: ${m.peak_hours}.`}</p>
     <div class="table-scroll">
-      <table class="ledger">
+      <table class="ledger versus">
         <thead><tr><th>When it applies</th><th class="num">Input</th><th class="num">Cached input</th><th class="num">Output</th></tr></thead>
         <tbody>
           <tr>
@@ -111,6 +157,24 @@ const calc = (w: (typeof WORKLOADS)[number]) => `/llm/?req=${w.requestsPerDay}&i
               <td class="num">{rate(longIn)}</td><td class="num">{rate(longCached)}</td><td class="num">{rate(longOut)}</td>
             </tr>
           )}
+          {m.batch_discount_pct !== null && (
+            <tr>
+              <td><strong>Batch</strong><div class="field-note">{threshold ? `up to ${threshold.toLocaleString('en-US')} input tokens` : 'results within 24 hours'}{lastDay && `, through ${lastDay}`}</div></td>
+              <td class="num">{rate(batch.input_per_1m_usd)}</td><td class="num">{rate(batch.cached_input_per_1m_usd)}</td><td class="num">{rate(batch.output_per_1m_usd)}</td>
+            </tr>
+          )}
+          {batchLater && next && m.batch_discount_pct !== null && (
+            <tr>
+              <td><strong>Batch</strong><div class="field-note">from {next.effective_date}</div></td>
+              <td class="num">{rate(batchLater.input_per_1m_usd)}</td><td class="num">{rate(batchLater.cached_input_per_1m_usd)}</td><td class="num">{rate(batchLater.output_per_1m_usd)}</td>
+            </tr>
+          )}
+          {threshold && m.batch_discount_pct !== null && (
+            <tr>
+              <td><strong>Batch, long context</strong><div class="field-note">above {threshold.toLocaleString('en-US')} input tokens</div></td>
+              <td class="num">{rate(batch.long_context_input_per_1m_usd ?? batch.input_per_1m_usd)}</td><td class="num">{rate(batch.long_context_cached_input_per_1m_usd ?? batch.cached_input_per_1m_usd)}</td><td class="num">{rate(batch.long_context_output_per_1m_usd ?? batch.output_per_1m_usd)}</td>
+            </tr>
+          )}
         </tbody>
       </table>
     </div>
@@ -123,61 +187,44 @@ const calc = (w: (typeof WORKLOADS)[number]) => `/llm/?req=${w.requestsPerDay}&i
     {m.scheduled_cache_write && <p class="field-note" style="margin:10px 0 0;">{scheduledWriteNote(m)} The totals below leave that out.</p>}
   </div>
 
+  <ModelCalculator models={pool} m={m}>
+    {pool.map((x) => x.scheduled_price && (
+      <p class="field-note" style="margin:10px 0 0;">
+        <strong>{x.name}</strong> costs {rate(x.input_per_1m_usd)} in / {rate(x.output_per_1m_usd)} out through {lastDayBefore(x.scheduled_price.effective_date)},
+        then {rate(x.scheduled_price.input_per_1m_usd)} in / {rate(x.scheduled_price.output_per_1m_usd)} out from {x.scheduled_price.effective_date}. The calculator uses the price in effect today.
+      </p>
+    ))}
+    <p class="field-note" style="margin:10px 0 0;">{peakRateNote(pool)}</p>
+    <p class="field-note" style="margin:10px 0 0;">Price only: a cheaper model may need more retries or give weaker answers.</p>
+  </ModelCalculator>
+
   <div class="panel">
     <h2>What {m.name} costs per month</h2>
     <div class="table-scroll">
-      <table class="ledger">
+      <table class="ledger stack">
         <thead>
           <tr>
             <th>Workload</th>
             <th class="num">{lastDay ? `Through ${lastDay}` : 'Monthly'}</th>
             {next && <th class="num">From {next.effective_date}</th>}
-            <th class="num">Price rank</th>
-            <th>Cheapest tracked model</th>
+            {newer ? <><th class="num">On {newer.name}</th><th class="num">Difference</th></> : <><th class="num">Price rank</th><th>Cheapest current model</th></>}
           </tr>
         </thead>
         <tbody>
           {rows.map((r) => (
             <tr>
-              <td><a href={calc(r.w)}><strong>{r.w.label}</strong></a><div class="field-note">{describeUsage(r.w)}</div></td>
-              <td class="num"><strong>{usd(r.cost)}</strong></td>
-              {next && <td class="num">{r.later && usd(r.later.cost)}</td>}
-              <td class="num">{r.rank} of {ds.models.length}{r.later && r.later.rank !== r.rank && <div class="field-note">{r.later.rank} from {rankDate}</div>}</td>
-              <td>{r.cheapest.map((c) => <div>{c.model.id === m.id ? 'This one' : <a href={`/llm/${modelSlug(c.model)}/`}>{c.model.name}</a>} <span class="mono">{usd(c.cost)}</span></div>)}</td>
+              <td><strong>{r.w.label}</strong><div class="field-note">{describeUsage(r.w)}</div></td>
+              <td class="num" data-label={lastDay ? `Through ${lastDay}` : 'Monthly'}><strong>{usd(r.cost)}</strong></td>
+              {next && <td class="num" data-label={`From ${next.effective_date}`}>{r.later && usd(r.later.cost)}</td>}
+              {newer && <><td class="num" data-label={`On ${newer.name}`}>{usd(r.onNewer!)}</td><td class="num" data-label="Difference">{priceGap(r.cost, r.onNewer!) || 'Same price'}{newerChange && <div class="field-note">{priceGap(r.later!.cost, r.onNewerLater!) || 'same price'} from {rankDate}</div>}</td></>}
+              {!newer && <><td class="num" data-label="Price rank">{r.rank} of {pool.length}{r.later && r.later.rank !== r.rank && <div class="field-note">{r.later.rank} from {rankDate}</div>}</td>
+              <td data-label="Cheapest current model">{r.cheapest.map((c) => <div>{c.model.id === m.id ? 'This one' : <a href={`/llm/${modelSlug(c.model)}/`}>{c.model.name}</a>} <span class="mono">{usd(c.cost)}</span></div>)}</td></>}
             </tr>
           ))}
         </tbody>
       </table>
     </div>
-    <p class="field-note" style="margin:10px 0 0;">Workload volumes are our examples. The ranking compares price only, not answer quality.</p>
-  </div>
-
-  <div class="panel">
-    <h2>{m.name} against every tracked model</h2>
-    <p class="field-note panel-note">{WORKLOADS[0].label}: {describeUsage(WORKLOADS[0])}{next && `, at the prices in effect${until}`}.</p>
-    <div class="table-scroll">
-      <table class="ledger">
-        <thead><tr><th>Model</th><th class="num">Monthly</th><th class="num">Compared with {m.name}</th></tr></thead>
-        <tbody>
-          {chatRanking.map((r) => {
-            const diff = round2(round2(r.cost) - round2(chat.cost));
-            return (
-              <tr class:list={[{ 'is-subject': r.model.id === m.id }]}>
-                <td>{r.model.id === m.id ? <strong>{r.model.name}</strong> : <a href={`/llm/${modelSlug(r.model)}/`}>{r.model.name}</a>} <span class="field-note">{r.model.provider}</span></td>
-                <td class="num">{usd(r.cost)}</td>
-                <td class="num">{r.model.id === m.id ? '' : diff === 0 ? 'Same price' : diff < 0 ? `${usd(-diff)} less` : `${usd(diff)} more`}</td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
-    {otherChanges.map((x) => x.scheduled_price && (
-      <p class="field-note" style="margin:10px 0 0;">
-        {x.name} is listed at its price through {lastDayBefore(x.scheduled_price.effective_date)}. From {x.scheduled_price.effective_date} it costs {rate(x.scheduled_price.input_per_1m_usd)} in / {rate(x.scheduled_price.output_per_1m_usd)} out.
-      </p>
-    ))}
-    <p class="field-note" style="margin:10px 0 0;">{peakRateNote(ds.models)}</p>
+    <p class="field-note" style="margin:10px 0 0;">Workload volumes are our examples. {newer ? `Price only: the two models can answer differently${extra ? `. ${extra}, and its column includes that.` : ' and count the same text as a different number of tokens.'}` : 'The ranking compares price only, not answer quality.'}</p>
   </div>
 
   {pairs.length > 0 && (
@@ -191,8 +238,9 @@ const calc = (w: (typeof WORKLOADS)[number]) => `/llm/?req=${w.requestsPerDay}&i
 
   {siblings.length > 0 && (
     <div class="panel">
-      <h2>Other {m.provider} models</h2>
-      <div class="link-grid">
+      <h2>{newer ? 'Current' : 'Other'} {m.provider} models</h2>
+      <div class="link-grid" data-carry>
+        {brand && <a class="link-card" href={brand.path}><strong>{brand.name} API pricing</strong><div class="field-note">{ownCount === 2 ? 'Both' : `All ${ownCount}`} current models on your numbers</div></a>}
         {siblings.map((s) => (
           <a class="link-card" href={`/llm/${modelSlug(s)}/`}>
             <strong>{s.name}</strong>

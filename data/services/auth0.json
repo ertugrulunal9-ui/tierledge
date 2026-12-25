@@ -1,0 +1,470 @@
+{
+  "id": "auth0",
+  "name": "Auth0",
+  "category": "auth",
+  "official_url": "https://auth0.com/pricing",
+  "rss_url": "https://auth0.com/changelog/rss.xml",
+  "last_verified": "2026-12-24",
+  "cheaper_alternative_id": "workos",
+  "field_note": "Free covers 25,000 monthly active users, but paid plans are sold by user quota from the first user. These are the monthly prices for consumer (B2C) apps. Essentials for business (B2B) apps starts at $150/mo for 500 users.",
+  "tiers": [
+    {
+      "id": "free",
+      "name": "Free",
+      "base_usd": 0,
+      "per_seat_usd": 0,
+      "included_seats": 3,
+      "commercial_allowed": true,
+      "soc2_included": true,
+      "max_mau": 25000,
+      "max_db_gb": 0,
+      "included_egress_gb": 0,
+      "overage_egress_per_gb_usd": 0,
+      "max_emails_per_month": 0,
+      "max_emails_per_day": 0,
+      "included_emails_per_month": 0,
+      "overage_email_per_1k_usd": 0,
+      "mau_overage_after": 0,
+      "mau_overage_usd": 0,
+      "db_overage_per_gb_usd": 0,
+      "caveat": "Up to 25,000 monthly active users, 3 dashboard admins and 1 tenant. MFA and role management need a paid plan. Includes 1 enterprise connection and 5 organizations. In production you need your own email provider."
+    },
+    {
+      "id": "essentials-500",
+      "name": "Essentials 500 MAU",
+      "base_usd": 35,
+      "per_seat_usd": 0,
+      "included_seats": 100,
+      "commercial_allowed": true,
+      "soc2_included": true,
+      "max_mau": 500,
+      "max_db_gb": 0,
+      "included_egress_gb": 0,
+      "overage_egress_per_gb_usd": 0,
+      "max_emails_per_month": 0,
+      "max_emails_per_day": 0,
+      "included_emails_per_month": 0,
+      "overage_email_per_1k_usd": 0,
+      "mau_overage_after": 0,
+      "mau_overage_usd": 0,
+      "db_overage_per_gb_usd": 0,
+      "caveat": "Up to 500 monthly active users on the B2C plan. Unlimited admins, 10 organizations, role management and standard support."
+    },
+    {
+      "id": "essentials-1000",
+      "name": "Essentials 1,000 MAU",
+      "base_usd": 70,
+      "per_seat_usd": 0,
+      "included_seats": 100,
+      "commercial_allowed": true,
+      "soc2_included": true,
+      "max_mau": 1000,
+      "max_db_gb": 0,
+      "included_egress_gb": 0,
+      "overage_egress_per_gb_usd": 0,
+      "max_emails_per_month": 0,
+      "max_emails_per_day": 0,
+      "included_emails_per_month": 0,
+      "overage_email_per_1k_usd": 0,
+      "mau_overage_after": 0,
+      "mau_overage_usd": 0,
+      "db_overage_per_gb_usd": 0,
+      "caveat": "Up to 1,000 monthly active users on the B2C plan. Unlimited admins, 10 organizations, role management and standard support."
+    },
+    {
+      "id": "essentials-2500",
+      "name": "Essentials 2,500 MAU",
+      "base_usd": 175,
+      "per_seat_usd": 0,
+      "included_seats": 100,
+      "commercial_allowed": true,
+      "soc2_included": true,
+      "max_mau": 2500,
+      "max_db_gb": 0,
+      "included_egress_gb": 0,
+      "overage_egress_per_gb_usd": 0,
+      "max_emails_per_month": 0,
+      "max_emails_per_day": 0,
+      "included_emails_per_month": 0,
+      "overage_email_per_1k_usd": 0,
+      "mau_overage_after": 0,
+      "mau_overage_usd": 0,
+      "db_overage_per_gb_usd": 0,
+      "caveat": "Up to 2,500 monthly active users on the B2C plan. Unlimited admins, 10 organizations, role management and standard support."
+    },
+    {
+      "id": "essentials-5000",
+      "name": "Essentials 5,000 MAU",
+      "base_usd": 350,
+      "per_seat_usd": 0,
+      "included_seats": 100,
+      "commercial_allowed": true,
+      "soc2_included": true,
+      "max_mau": 5000,
+      "max_db_gb": 0,
+      "included_egress_gb": 0,
+      "overage_egress_per_gb_usd": 0,
+      "max_emails_per_month": 0,
+      "max_emails_per_day": 0,
+      "included_emails_per_month": 0,
+      "overage_email_per_1k_usd": 0,
+      "mau_overage_after": 0,
+      "mau_overage_usd": 0,
+      "db_overage_per_gb_usd": 0,
+      "caveat": "Up to 5,000 monthly active users on the B2C plan. Unlimited admins, 10 organizations, role management and standard support."
+    },
+    {
+      "id": "essentials-7500",
+      "name": "Essentials 7,500 MAU",
+      "base_usd": 525,
+      "per_seat_usd": 0,
+      "included_seats": 100,
+      "commercial_allowed": true,
+      "soc2_included": true,
+      "max_mau": 7500,
+      "max_db_gb": 0,
+      "included_egress_gb": 0,
+      "overage_egress_per_gb_usd": 0,
+      "max_emails_per_month": 0,
+      "max_emails_per_day": 0,
+      "included_emails_per_month": 0,
+      "overage_email_per_1k_usd": 0,
+      "mau_overage_after": 0,
+      "mau_overage_usd": 0,
+      "db_overage_per_gb_usd": 0,
+      "caveat": "Up to 7,500 monthly active users on the B2C plan. Unlimited admins, 10 organizations, role management and standard support."
+    },
+    {
+      "id": "essentials-10000",
+      "name": "Essentials 10,000 MAU",
+      "base_usd": 700,
+      "per_seat_usd": 0,
+      "included_seats": 100,
+      "commercial_allowed": true,
+      "soc2_included": true,
+      "max_mau": 10000,
+      "max_db_gb": 0,
+      "included_egress_gb": 0,
+      "overage_egress_per_gb_usd": 0,
+      "max_emails_per_month": 0,
+      "max_emails_per_day": 0,
+      "included_emails_per_month": 0,
+      "overage_email_per_1k_usd": 0,
+      "mau_overage_after": 0,
+      "mau_overage_usd": 0,
+      "db_overage_per_gb_usd": 0,
+      "caveat": "Up to 10,000 monthly active users on the B2C plan. Unlimited admins, 10 organizations, role management and standard support."
+    },
+    {
+      "id": "essentials-20000",
+      "name": "Essentials 20,000 MAU",
+      "base_usd": 1400,
+      "per_seat_usd": 0,
+      "included_seats": 100,
+      "commercial_allowed": true,
+      "soc2_included": true,
+      "max_mau": 20000,
+      "max_db_gb": 0,
+      "included_egress_gb": 0,
+      "overage_egress_per_gb_usd": 0,
+      "max_emails_per_month": 0,
+      "max_emails_per_day": 0,
+      "included_emails_per_month": 0,
+      "overage_email_per_1k_usd": 0,
+      "mau_overage_after": 0,
+      "mau_overage_usd": 0,
+      "db_overage_per_gb_usd": 0,
+      "caveat": "Up to 20,000 monthly active users on the B2C plan. Unlimited admins, 10 organizations, role management and standard support."
+    },
+    {
+      "id": "essentials-30000",
+      "name": "Essentials 30,000 MAU",
+      "base_usd": 2100,
+      "per_seat_usd": 0,
+      "included_seats": 100,
+      "commercial_allowed": true,
+      "soc2_included": true,
+      "max_mau": 30000,
+      "max_db_gb": 0,
+      "included_egress_gb": 0,
+      "overage_egress_per_gb_usd": 0,
+      "max_emails_per_month": 0,
+      "max_emails_per_day": 0,
+      "included_emails_per_month": 0,
+      "overage_email_per_1k_usd": 0,
+      "mau_overage_after": 0,
+      "mau_overage_usd": 0,
+      "db_overage_per_gb_usd": 0,
+      "caveat": "Up to 30,000 monthly active users on the B2C plan. Unlimited admins, 10 organizations, role management and standard support."
+    },
+    {
+      "id": "essentials-40000",
+      "name": "Essentials 40,000 MAU",
+      "base_usd": 2800,
+      "per_seat_usd": 0,
+      "included_seats": 100,
+      "commercial_allowed": true,
+      "soc2_included": true,
+      "max_mau": 40000,
+      "max_db_gb": 0,
+      "included_egress_gb": 0,
+      "overage_egress_per_gb_usd": 0,
+      "max_emails_per_month": 0,
+      "max_emails_per_day": 0,
+      "included_emails_per_month": 0,
+      "overage_email_per_1k_usd": 0,
+      "mau_overage_after": 0,
+      "mau_overage_usd": 0,
+      "db_overage_per_gb_usd": 0,
+      "caveat": "Up to 40,000 monthly active users on the B2C plan. Unlimited admins, 10 organizations, role management and standard support."
+    },
+    {
+      "id": "essentials-50000",
+      "name": "Essentials 50,000 MAU",
+      "base_usd": 3500,
+      "per_seat_usd": 0,
+      "included_seats": 100,
+      "commercial_allowed": true,
+      "soc2_included": true,
+      "max_mau": 50000,
+      "max_db_gb": 0,
+      "included_egress_gb": 0,
+      "overage_egress_per_gb_usd": 0,
+      "max_emails_per_month": 0,
+      "max_emails_per_day": 0,
+      "included_emails_per_month": 0,
+      "overage_email_per_1k_usd": 0,
+      "mau_overage_after": 0,
+      "mau_overage_usd": 0,
+      "db_overage_per_gb_usd": 0,
+      "caveat": "Up to 50,000 monthly active users on the B2C plan. Unlimited admins, 10 organizations, role management and standard support."
+    }
+  ],
+  "cliffs": [
+    {
+      "id": "auth0-free-limit",
+      "severity": "critical",
+      "trigger": "free_user_limit",
+      "headline": "Past 25,000 users, Free jumps to $2,100/mo",
+      "detail": "Essentials for consumer apps is $35/mo for 500 users, $700/mo for 10,000, $2,100/mo for 30,000 and $3,500/mo for 50,000. Auth0 publishes no price above that. Business (B2B) apps pay more."
+    },
+    {
+      "id": "auth0-admins",
+      "severity": "warning",
+      "trigger": "extra_seats",
+      "headline": "Free allows 3 dashboard admins",
+      "detail": "A fourth admin needs a paid plan, and that plan is priced by your number of users."
+    }
+  ],
+  "sso": {
+    "source_url": "https://auth0.com/pricing",
+    "note": "Free includes 1 enterprise connection. The plans for business (B2B) apps include 3 or 5 and charge $100/mo for each extra one, up to 30, and their base price rises with all your active users. The paid consumer (B2C) plans have none. SCIM is included in Free and B2B. Customers who connect through Okta do not count toward these limits, on any plan.",
+    "plans": [
+      {
+        "name": "Free",
+        "base_usd": 0,
+        "max_users": 25000,
+        "max_connections": 1,
+        "included_connections": 1,
+        "connection_steps": [],
+        "included_users": 0,
+        "user_usd": 0
+      },
+      {
+        "name": "B2B Essentials 500 MAU",
+        "base_usd": 150,
+        "max_users": 500,
+        "max_connections": 30,
+        "included_connections": 3,
+        "connection_steps": [
+          {
+            "up_to": 30,
+            "usd": 100
+          }
+        ],
+        "included_users": 0,
+        "user_usd": 0
+      },
+      {
+        "name": "B2B Essentials 1,000 MAU",
+        "base_usd": 300,
+        "max_users": 1000,
+        "max_connections": 30,
+        "included_connections": 3,
+        "connection_steps": [
+          {
+            "up_to": 30,
+            "usd": 100
+          }
+        ],
+        "included_users": 0,
+        "user_usd": 0
+      },
+      {
+        "name": "B2B Essentials 2,500 MAU",
+        "base_usd": 700,
+        "max_users": 2500,
+        "max_connections": 30,
+        "included_connections": 3,
+        "connection_steps": [
+          {
+            "up_to": 30,
+            "usd": 100
+          }
+        ],
+        "included_users": 0,
+        "user_usd": 0
+      },
+      {
+        "name": "B2B Essentials 5,000 MAU",
+        "base_usd": 1300,
+        "max_users": 5000,
+        "max_connections": 30,
+        "included_connections": 3,
+        "connection_steps": [
+          {
+            "up_to": 30,
+            "usd": 100
+          }
+        ],
+        "included_users": 0,
+        "user_usd": 0
+      },
+      {
+        "name": "B2B Essentials 7,500 MAU",
+        "base_usd": 1725,
+        "max_users": 7500,
+        "max_connections": 30,
+        "included_connections": 3,
+        "connection_steps": [
+          {
+            "up_to": 30,
+            "usd": 100
+          }
+        ],
+        "included_users": 0,
+        "user_usd": 0
+      },
+      {
+        "name": "B2B Essentials 10,000 MAU",
+        "base_usd": 2100,
+        "max_users": 10000,
+        "max_connections": 30,
+        "included_connections": 3,
+        "connection_steps": [
+          {
+            "up_to": 30,
+            "usd": 100
+          }
+        ],
+        "included_users": 0,
+        "user_usd": 0
+      },
+      {
+        "name": "B2B Essentials 20,000 MAU",
+        "base_usd": 3800,
+        "max_users": 20000,
+        "max_connections": 30,
+        "included_connections": 3,
+        "connection_steps": [
+          {
+            "up_to": 30,
+            "usd": 100
+          }
+        ],
+        "included_users": 0,
+        "user_usd": 0
+      },
+      {
+        "name": "B2B Professional 500 MAU",
+        "base_usd": 800,
+        "max_users": 500,
+        "max_connections": 30,
+        "included_connections": 5,
+        "connection_steps": [
+          {
+            "up_to": 30,
+            "usd": 100
+          }
+        ],
+        "included_users": 0,
+        "user_usd": 0
+      },
+      {
+        "name": "B2B Professional 1,000 MAU",
+        "base_usd": 800,
+        "max_users": 1000,
+        "max_connections": 30,
+        "included_connections": 5,
+        "connection_steps": [
+          {
+            "up_to": 30,
+            "usd": 100
+          }
+        ],
+        "included_users": 0,
+        "user_usd": 0
+      },
+      {
+        "name": "B2B Professional 2,500 MAU",
+        "base_usd": 1200,
+        "max_users": 2500,
+        "max_connections": 30,
+        "included_connections": 5,
+        "connection_steps": [
+          {
+            "up_to": 30,
+            "usd": 100
+          }
+        ],
+        "included_users": 0,
+        "user_usd": 0
+      },
+      {
+        "name": "B2B Professional 5,000 MAU",
+        "base_usd": 1500,
+        "max_users": 5000,
+        "max_connections": 30,
+        "included_connections": 5,
+        "connection_steps": [
+          {
+            "up_to": 30,
+            "usd": 100
+          }
+        ],
+        "included_users": 0,
+        "user_usd": 0
+      },
+      {
+        "name": "B2B Professional 7,500 MAU",
+        "base_usd": 1800,
+        "max_users": 7500,
+        "max_connections": 30,
+        "included_connections": 5,
+        "connection_steps": [
+          {
+            "up_to": 30,
+            "usd": 100
+          }
+        ],
+        "included_users": 0,
+        "user_usd": 0
+      },
+      {
+        "name": "B2B Professional 10,000 MAU",
+        "base_usd": 2400,
+        "max_users": 10000,
+        "max_connections": 30,
+        "included_connections": 5,
+        "connection_steps": [
+          {
+            "up_to": 30,
+            "usd": 100
+          }
+        ],
+        "included_users": 0,
+        "user_usd": 0
+      }
+    ]
+  }
+}

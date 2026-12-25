@@ -15,7 +15,7 @@ fs.mkdirSync(tmpDir, { recursive: true });
 fs.writeFileSync(path.join(tmpDir, 'pricing.ts'), tsPricing);
 fs.writeFileSync(path.join(tmpDir, 'credits.ts'), tsCredits);
 
-const { applyScheduledPrices, simulateStack } = await import(path.join(tmpDir, 'pricing.ts'));
+const { applyScheduledPrices, estimateSso, estimatePayments, estimateStorage, simulateStack } = await import(path.join(tmpDir, 'pricing.ts'));
 const { evaluateCredits } = await import(path.join(tmpDir, 'credits.ts'));
 
 function runRust(args) {
@@ -91,6 +91,121 @@ for (const database_id of ['supabase', 'turso']) {
   }
 }
 
+// Plans whose fee pays for the first dollars of traffic and compute, below and above that credit.
+for (const [hosting_id, mau, seats, egress_gb] of [['railway', 10000, 1, 0], ['railway', 5000, 1, 51], ['railway', 40000, 4, 400], ['flyio', 300000, 4, 0], ['flyio', 300000, 4, 5000]]) {
+  cases.push({
+    label: `credit:${hosting_id}-${mau / 1000}k-${egress_gb}gb`,
+    inp: {
+      hosting_id, database_id: 'mongodb-atlas', auth_id: 'better-auth', email_id: 'resend',
+      llm_model_id: 'none', mau, seats, db_gb: 12, egress_gb,
+      emails_per_month: 500, ai_requests_per_day: 0, avg_input_tokens: 2000, avg_output_tokens: 500,
+      cache_hit_pct: 0, commercial: true, need_soc2: false,
+    },
+    credit: 0,
+    months: 12,
+  });
+}
+
+// A free plan for testing only, an auth service with no public price for this size, and one that is free.
+for (const [hosting_id, auth_id, mau, seats, commercial] of [['render', 'auth0', 5000, 1, false], ['render', 'auth0', 5000, 4, true], ['render', 'auth0', 60000, 1, true], ['render', 'workos', 150000, 5, true], ['render', 'firebase-auth', 25000, 2, true]]) {
+  cases.push({
+    label: `new:${hosting_id}-${auth_id}-${mau / 1000}k-${seats}`,
+    inp: {
+      hosting_id, database_id: 'neon', auth_id, email_id: 'resend',
+      llm_model_id: 'none', mau, seats, db_gb: 2, egress_gb: 80,
+      emails_per_month: 500, ai_requests_per_day: 0, avg_input_tokens: 2000, avg_output_tokens: 500,
+      cache_hit_pct: 0, commercial, need_soc2: false,
+    },
+    credit: 0,
+    months: 12,
+  });
+}
+
+// Database servers by memory: sold as an add-on, by the hour, as separate plans, and not at all.
+for (const [database_id, db_memory_gb, need_soc2] of [['supabase', 8, true], ['neon', 16, false], ['neon', 2, true], ['mongodb-atlas', 3, false], ['mongodb-atlas', 64, false], ['turso', 32, false], ['planetscale', 0.5, false], ['planetscale', 16, true], ['render-postgres', 0, false], ['render-postgres', 8, true]]) {
+  cases.push({
+    label: `server:${database_id}-${db_memory_gb}gb`,
+    inp: {
+      hosting_id: 'cloudflare', database_id, auth_id: 'supabase-auth', email_id: 'resend',
+      llm_model_id: 'none', mau: 20000, seats: 1, db_gb: 6, db_memory_gb, egress_gb: 100,
+      emails_per_month: 500, ai_requests_per_day: 0, avg_input_tokens: 2000, avg_output_tokens: 500,
+      cache_hit_pct: 0, commercial: true, need_soc2,
+    },
+    credit: 0,
+    months: 12,
+  });
+}
+
+// Services that share a fee, swaps that only pay together, and swaps too small or too costly to suggest.
+for (const [hosting_id, database_id, auth_id, mau, seats, egress_gb, need_soc2] of [
+  ['render', 'render-postgres', 'better-auth', 5000, 3, 60, false],
+  ['render', 'render-postgres', 'clerk', 25000, 1, 300, true],
+  ['render', 'render-postgres', 'supabase-auth', 8000, 1, 20, true],
+  ['cloudflare', 'supabase', 'supabase-auth', 60000, 3, 60, false],
+  ['cloudflare', 'supabase', 'supabase-auth', 10000, 3, 60, true],
+  ['netlify', 'planetscale', 'better-auth', 25000, 3, 200, false],
+  ['digitalocean', 'neon', 'better-auth', 12000, 1, 1700, false],
+  ['heroku', 'heroku-postgres', 'better-auth', 25000, 3, 200, false],
+  ['heroku', 'heroku-postgres', 'clerk', 300000, 5, 2500, true],
+]) {
+  cases.push({
+    label: `swap:${hosting_id}-${database_id}-${auth_id}-${mau / 1000}k${need_soc2 ? '-soc2' : ''}`,
+    inp: {
+      hosting_id, database_id, auth_id, email_id: 'aws-ses',
+      llm_model_id: 'none', mau, seats, db_gb: 2, db_memory_gb: 0, egress_gb,
+      emails_per_month: 4000, ai_requests_per_day: 0, avg_input_tokens: 2000, avg_output_tokens: 500,
+      cache_hit_pct: 0, commercial: true, need_soc2,
+    },
+    credit: 0,
+    months: 12,
+  });
+}
+
+// Hosts that bill requests, at more and fewer requests per user than the default 100.
+for (const [hosting_id, requests_per_user, mau] of [['vercel', 1000, 25000], ['vercel', 20, 25000], ['netlify', 350, 12300], ['netlify', 7, 3300], ['cloudflare', 1500, 40000], ['cloudflare', 5000, 250000], ['vercel', 1000, 55800], ['railway', 1000, 25000]]) {
+  cases.push({
+    label: `requests:${hosting_id}-${requests_per_user}`,
+    inp: {
+      hosting_id, database_id: 'neon', auth_id: 'better-auth', email_id: 'resend',
+      llm_model_id: 'none', mau, requests_per_user, seats: 2, db_gb: 2, egress_gb: 60,
+      emails_per_month: 500, ai_requests_per_day: 0, avg_input_tokens: 2000, avg_output_tokens: 500,
+      cache_hit_pct: 0, commercial: true, need_soc2: false,
+    },
+    credit: 0,
+    months: 12,
+  });
+}
+
+// Warnings that depend on what caused the bigger plan, and swaps that prefer the same database engine.
+for (const [hosting_id, database_id, mau, egress_gb] of [['vercel', 'neon', 5000, 1500], ['vercel', 'planetscale', 25000, 200], ['digitalocean', 'planetscale', 1000, 1700], ['digitalocean', 'turso', 60000, 1700], ['netlify', 'mongodb-atlas', 100000, 0], ['netlify', 'supabase', 1000, 301]]) {
+  cases.push({
+    label: `reason:${hosting_id}-${mau}-${egress_gb}`,
+    inp: {
+      hosting_id, database_id, auth_id: 'better-auth', email_id: 'resend',
+      llm_model_id: 'none', mau, seats: 1, db_gb: 2, egress_gb,
+      emails_per_month: 500, ai_requests_per_day: 0, avg_input_tokens: 2000, avg_output_tokens: 500,
+      cache_hit_pct: 0, commercial: true, need_soc2: false,
+    },
+    credit: 0,
+    months: 12,
+  });
+}
+
+// Render hosting and Render Postgres share one workspace; storage comes in steps of 5 GB.
+for (const [hosting_id, seats, mau, db_gb] of [['render', 1, 4000, 0.8], ['render', 3, 25000, 5], ['cloudflare', 3, 25000, 5.1], ['netlify', 1, 60000, 21]]) {
+  cases.push({
+    label: `workspace:${hosting_id}-${seats}-${mau / 1000}k`,
+    inp: {
+      hosting_id, database_id: 'render-postgres', auth_id: 'better-auth', email_id: 'resend',
+      llm_model_id: 'none', mau, seats, db_gb, egress_gb: 60,
+      emails_per_month: 500, ai_requests_per_day: 0, avg_input_tokens: 2000, avg_output_tokens: 500,
+      cache_hit_pct: 0, commercial: true, need_soc2: false,
+    },
+    credit: 0,
+    months: 12,
+  });
+}
+
 // Same stack on both sides of an announced price change, plus a cached long-context prompt.
 const llmCase = (label, llm_model_id, avg_input_tokens, date) => ({
   label, date, credit: 0, months: 12,
@@ -109,18 +224,19 @@ cases.push(
 
 let failed = 0;
 const layerKey = (o) => o.layers.map((l) => `${l.service_id}:${l.selected_tier}:${l.fits}:${l.monthly_usd}`).join('|');
-const swapKey = (o) => o.cheaper_alternative.swaps.map((s) => `${s.from_id}>${s.to_id}:${s.savings_usd}`).join('|');
+const swapKey = (o) => o.cheaper_alternative.swaps.map((s) => `${s.from_id}>${s.to_id}:${s.savings_usd}${s.joint ? ' joint' : ''}`).join('|');
 for (const c of cases) {
   const failedBefore = failed;
   const date = c.date ?? new Date().toISOString().slice(0, 10);
   const rust = runRust(['simulate', '--data', 'data', '--date', date, '--input', JSON.stringify(c.inp), '--credit-usd', String(c.credit), '--credit-months', String(c.months)]);
-  const ts = simulateStack(applyScheduledPrices(bundle, date), c.inp, c.credit, c.months);
+  const ts = simulateStack(applyScheduledPrices(bundle, date), { db_memory_gb: 0, requests_per_user: 100, ...c.inp }, c.credit, c.months);
   const checks = [
     ['total_monthly_usd', rust.total_monthly_usd, ts.total_monthly_usd],
     ['total_annual_usd', rust.total_annual_usd, ts.total_annual_usd],
     ['alt_monthly_usd', rust.cheaper_alternative.alt_monthly_usd, ts.cheaper_alternative.alt_monthly_usd],
     ['layers', layerKey(rust), layerKey(ts)],
     ['swaps', swapKey(rust), swapKey(ts)],
+    ['formulas', rust.layers.map((l) => l.formula).join('|'), ts.layers.map((l) => l.formula).join('|')],
     ['cliffs', rust.cliffs.map((x) => x.headline).join('|'), ts.cliffs.map((x) => x.headline).join('|')],
     ['expiry_m13', rust.expiry_cliff_24m[12].billed_usd, ts.expiry_cliff_24m[12].billed_usd],
   ];
@@ -149,6 +265,48 @@ for (const prof of profiles) {
     failed++;
   }
   console.log(`PARITY OK: credits ${prof.company_status}/${prof.funding_stage}/${prof.category} (eligible=${rust.eligible_count}, realistic=$${rust.realistic_total_usd})`);
+}
+
+for (const [customers, users] of [[1, 20], [1, 30000], [3, 100], [4, 250], [10, 20], [16, 1], [30, 10], [31, 10], [40, 300], [50, 20], [100, 7], [100, 1000], [101, 3]]) {
+  const rust = runRust(['sso', '--data', 'data', '--customers', String(customers), '--users', String(users)]);
+  const failedBefore = failed;
+  for (const svc of bundle.services.filter((s) => s.sso)) {
+    const [rv, tv] = [rust[svc.id], estimateSso(svc, customers, users) ?? null].map((e) => JSON.stringify(e));
+    if (rv !== tv) {
+      console.error(`MISMATCH sso ${svc.id} ${customers}x${users}: rust=${rv} ts=${tv}`);
+      failed++;
+    }
+  }
+  if (failed === failedBefore) console.log(`PARITY OK: sso ${customers} customers x ${users} users`);
+}
+
+const GB = [0, 1, 5, 6, 7, 10, 11, 100, 101, 250, 358, 999, 1000, 1001, 10340, 10341, 50000, 51201, 153701, 1000000];
+const OPS = [0, 1, 5000, 5001, 50001, 336000, 1000000, 1000001, 2500000, 10000001, 50000001, 300000000];
+for (let i = 0; i < 40; i++) {
+  const use = { stored_gb: GB[i % GB.length], egress_gb: GB[(i * 7 + 3) % GB.length], writes: OPS[(i * 5) % OPS.length], reads: OPS[(i * 7 + 1) % OPS.length] };
+  const rust = runRust(['storage', '--data', 'data', '--stored', String(use.stored_gb), '--egress', String(use.egress_gb), '--writes', String(use.writes), '--reads', String(use.reads)]);
+  const failedBefore = failed;
+  for (const svc of bundle.storage) {
+    const [rv, tv] = [rust[svc.id], estimateStorage(svc, use) ?? null].map((e) => JSON.stringify(e));
+    if (rv !== tv) {
+      console.error(`MISMATCH storage ${svc.id} ${JSON.stringify(use)}: rust=${rv} ts=${tv}`);
+      failed++;
+    }
+  }
+  if (failed === failedBefore) console.log(`PARITY OK: storage ${Object.values(use).join(' / ')}`);
+}
+
+for (const [sales, price_usd, international_pct, subscription_pct, moving] of [[0, 29, 40, 100, 0], [1, 1, 0, 0, 0], [10, 5, 40, 100, 1], [1, 5, 0, 0, 0], [1, 0.5, 100, 100, 1], [40, 9.99, 33, 50, 1], [100, 29, 40, 100, 0], [100, 29, 40, 100, 1], [37, 27.03, 0, 100, 0], [200, 99, 65, 0, 0], [1000, 19, 12, 88, 1], [2500, 49.5, 100, 7, 0], [100000, 499, 1, 99, 0]]) {
+  const rust = runRust(['payments', '--data', 'data', '--sales', String(sales), '--price', String(price_usd), '--international', String(international_pct), '--subscriptions', String(subscription_pct), '--moving', String(moving)]);
+  const failedBefore = failed;
+  for (const svc of bundle.payments) {
+    const [rv, tv] = [rust[svc.id], estimatePayments(svc, { sales, price_usd, international_pct, subscription_pct, moving })].map((e) => JSON.stringify(e));
+    if (rv !== tv) {
+      console.error(`MISMATCH payments ${svc.id} ${sales}x${price_usd}: rust=${rv} ts=${tv}`);
+      failed++;
+    }
+  }
+  if (failed === failedBefore) console.log(`PARITY OK: payments ${sales} sales of $${price_usd}`);
 }
 
 fs.rmSync(tmpDir, { recursive: true, force: true });

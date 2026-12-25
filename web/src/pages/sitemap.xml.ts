@@ -1,7 +1,9 @@
 import rawBundle from '../data/bundle.json';
 import { ALTERNATIVE_PAGE_IDS } from '../lib/alternatives';
 import { COMPARISONS } from '../lib/comparisons';
+import { LLM_BRANDS } from '../lib/llmBrands';
 import { llmPairs } from '../lib/llmCompare';
+import { storagePairs } from '../lib/storageCompare';
 import { latestOf, modelSlug, verifiedRange } from '../lib/display';
 import { canonicalUrl } from '../lib/siteConfig';
 import type { Dataset } from '../lib/types';
@@ -21,9 +23,11 @@ export async function GET(): Promise<Response> {
     return ds.services.filter((s) => s.category === category).map((s) => s.last_verified);
   };
   const urls = [
-    ...['/', '/llm/', '/free-tiers/', '/services/', '/compare/', '/credits/', '/methodology/'].map((path) => ({ path, lastmod: newest })),
-    ...ds.models.map((m) => ({ path: `/llm/${modelSlug(m)}/`, lastmod: m.last_verified })),
+    ...['/', '/llm/', '/free-tiers/', '/bandwidth/', '/storage-pricing/', '/sso-pricing/', '/spending-limits/', '/heroku-migration/', '/payment-fees/', '/services/', '/compare/', '/credits/', '/methodology/'].map((path) => ({ path, lastmod: newest })),
+    ...LLM_BRANDS.map((b) => ({ path: b.path, lastmod: latestOf(...ds.models.filter((m) => m.provider === b.provider).map((m) => m.last_verified)) })),
+    ...[...ds.models, ...ds.older_models].map((m) => ({ path: `/llm/${modelSlug(m)}/`, lastmod: m.last_verified })),
     ...llmPairs(ds.models).map((p) => ({ path: p.path, lastmod: latestOf(p.left.last_verified, p.right.last_verified) })),
+    ...storagePairs(ds).map((p) => ({ path: p.path, lastmod: p.last_verified })),
     ...ds.services.map((s) => ({ path: `/services/${s.id}/`, lastmod: s.last_verified })),
     ...ALTERNATIVE_PAGE_IDS.map((id) => ({ path: `/alternatives/${id}/`, lastmod: latestOf(...inCategory(id)) })),
     ...COMPARISONS.map((c) => ({ path: `/compare/${c.slug}/`, lastmod: latestOf(date(c.leftId), date(c.rightId)) })),

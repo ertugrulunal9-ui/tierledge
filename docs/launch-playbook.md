@@ -32,7 +32,7 @@ Bu rehber, TierLedge'i **sıfır ücretli servis, sıfır API, sıfır veritaban
 4. **Arama Motorları & Yapay Zeka (SEO + GEO) Kaydı:** Yayından sonra şu ücretsiz panellere `https://tierledge.com/sitemap.xml` gönder:
    - **Google Search Console** (89 indekslenebilir sayfa: ana sayfa, LLM fiyatları, ücretsiz planlar, servisler, alternatifler, karşılaştırmalar, krediler)
    - **Bing Webmaster Tools** (ChatGPT Search / Copilot dizinleri için önemli)
-   - Yapay zeka yanıt motorları için otomatik üretilen uç noktaları doğrula: `/llms.txt`, `/llms-full.txt`, `/data/tierledge-dataset.json`, `/changelog.xml` ve `og-card.png`.
+   - Yapay zeka yanıt motorları için otomatik üretilen uç noktaları doğrula: `/llms.txt`, `/llms-full.txt`, `/data/tierledge-dataset.json`, `/changelog.xml` ve paylaşım görselleri (`/og/home.png`).
 
 ---
 
@@ -66,17 +66,17 @@ Bu rehber, TierLedge'i **sıfır ücretli servis, sıfır API, sıfır veritaban
 > - Paid startup perk directories advertise "$500K+ in credits!" even when bootstrapped solo founders can only claim a fraction directly for free.
 > - Dead or paused programs stay listed for months.
 >
-> What TierLedge includes right now (verified Dec 20, 2026):
-> - 17 infrastructure services (Vercel, Cloudflare, Netlify, GitHub Pages, Railway, Fly.io, Hetzner, Supabase, Neon, Turso, MongoDB Atlas, Clerk, Supabase Auth, Better Auth, Resend, Amazon SES, Postmark) + 12 LLM API models.
+> What TierLedge includes right now (verified Dec 24, 2026):
+> - 24 infrastructure services (Vercel, Cloudflare, Netlify, GitHub Pages, Railway, Render, Fly.io, Hetzner, DigitalOcean, Supabase, Neon, PlanetScale, Render Postgres, Turso, MongoDB Atlas, Clerk, Auth0, WorkOS, Firebase Authentication, Supabase Auth, Better Auth, Resend, Amazon SES, Postmark) + 18 LLM API models.
 > - Explicit "Show math" formulas and blunt field notes per tier (e.g., Clerk's $0.02/MRU cliff past 50K, Supabase's $25 -> $599 SOC2 jump, Netlify's 300-credit / ~15 GB hard pause on new Free accounts, Resend's 100/day cap).
-> - 20 credit programs split by marketing headline vs. realistic solo/funded value (DigitalOcean Hatch flagged paused, Anthropic cohort flagged waitlist). Right now a bootstrapped registered company sees ~$1.375M in headline numbers vs. ~$84.6K realistic direct self-serve value.
+> - 20 credit programs split by marketing headline vs. realistic solo/funded value (DigitalOcean Hatch flagged paused, Anthropic cohort flagged waitlist). Right now a bootstrapped registered company sees ~$1.58M in headline numbers vs. ~$91K realistic direct self-serve value.
 > - Stack state encodes into the URL query string, zero cookies, zero accounts, zero backend.
 >
 > Engine and policy watcher are written in Rust (`serde(deny_unknown_fields)`) with penny-for-penny parity tests against the browser JS calculator. Feedback on missing cliffs or outdated rates is very welcome.
 
 ### Reddit Draft (`r/SaaS` / `r/webdev`)
 
-**Title:** `I audited 17 free-tier services and 20 startup credit programs—here are the sharpest hidden pricing cliffs (free static simulator)`
+**Title:** `I audited 24 developer services and 20 startup credit programs—here are the sharpest hidden pricing cliffs (free static simulator)`
 
 **Body:**
 > While pricing out early-stage SaaS stacks, I kept seeing two recurring traps: free tiers that quietly jump 10x–24x on one rule, and paid perk sites advertising "$1M+ in credits" where bootstrapped founders actually get rejected after paying the fee.
@@ -88,6 +88,6 @@ Bu rehber, TierLedge'i **sıfır ücretli servis, sıfır API, sıfır veritaban
 > 2. **Clerk:** Free up to 50K retained users, then $0.02/MRU ($1,025/mo at 100K users).
 > 3. **Supabase SOC2:** Pro ($25/mo) to Team ($599/mo)—a 24x jump if an enterprise buyer asks for SOC2.
 > 4. **Resend Free:** The 100 emails/day cap triggers $20 Pro on launch spikes well before 3,000 emails/mo.
-> 5. **Startup credits reality check:** Out of $1.375M in headline totals across 20 programs, a bootstrapped registered founder realistically qualifies for ~$84.6K directly (and DigitalOcean Hatch is currently paused, while Anthropic's cohort is waitlisted).
+> 5. **Startup credits reality check:** Out of $1.58M in headline totals across 20 programs, a bootstrapped registered founder realistically qualifies for ~$91K directly (and DigitalOcean Hatch is currently paused, while Anthropic's cohort is waitlisted).
 >
 > Everything runs client-side from validated JSON files so you can inspect every formula with "Show math" and share your stack via URL. If any provider changed a limit recently, let me know so I can update the dataset.

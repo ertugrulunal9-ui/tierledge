@@ -1,0 +1,13 @@
+---
+import { CONTROL, switchedOn } from '../lib/spendLimits';
+import type { SpendLimit } from '../lib/types';
+
+interface Props { name: string; limit: SpendLimit; }
+const { name, limit } = Astro.props;
+const how = [switchedOn(limit), limit.setup].filter(Boolean).map((s) => `${s!.replace(/\.$/, '')}. `).join('');
+---
+<div class="panel" id="spending-limit">
+  <h2>Can {name} stop at your budget?</h2>
+  <p style="margin:0 0 8px;"><span class={`badge ${CONTROL[limit.control].badge}`}>{CONTROL[limit.control].label}</span> {limit.summary}</p>
+  <p class="field-note" style="margin:0;">{how}Checked {limit.last_verified}. <a href={`/spending-limits/#${limit.id}`}>Delay, exceptions and other vendors</a></p>
+</div>

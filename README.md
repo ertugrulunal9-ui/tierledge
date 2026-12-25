@@ -2,20 +2,24 @@
 
 Open-math full-stack cloud, LLM API, and startup credit ledger.
 Built with a hybrid **Rust (`engine` + `watcher`) + Astro (strict TypeScript + Vanilla CSS)** architecture.
-100% static output (`web/dist`) — **105 HTML pages**, zero database, zero paid APIs, zero monthly hosting fee.
+100% static output (`web/dist`) — **over 120 HTML pages**, zero database, zero paid APIs, zero monthly hosting fee.
 
 ## Structure
 
-- `data/services/*.json` — 17 individual infrastructure pricing rule files (1 service = 1 file, incl. Netlify & GitHub Pages).
+- `data/services/*.json` — 26 individual infrastructure pricing rule files (1 service = 1 file, incl. Netlify & GitHub Pages).
+- `data/storage/*.json` — object storage price lists behind `/storage-pricing/` (1 service = 1 file).
+- `data/payments/*.json` — fees of payment services for digital products behind `/payment-fees/` (1 service = 1 file).
 - `data/credits/*.json` — 20 verified startup credit programs with headline vs. realistic solo/funded figures.
 - `data/models.json` — 18 curated Dec 2026 LLM API pricing definitions (incl. long-context cliffs, vendor-announced `scheduled_price` changes & cheaper-tier swap links).
+- `data/older_models.json` — LLM models a newer one replaced and that the vendor still serves. Each names the current model to weigh it against (`successor_id`); rankings and the simulator leave them out.
+- `data/spend_limits.json` — Whether each vendor stops at a budget you set, only sends an email, or keeps billing, with the vendor pages it comes from.
 - `data/presets.json` — 3 one-click starter stacks.
 - `data/changelog.json` — Human verification log.
 - `crates/engine/` — Strict `#[serde(deny_unknown_fields)]` schema validator, pure pricing/cliff/swap engine, credit evaluator, CLI, and golden tests.
-- `crates/watcher/` — Polite HTML digest watcher (persisted via GitHub Actions cache), RSS/Atom policy keyword scanner, dynamic UTC freshness checker.
-- `web/` — Static Astro site with Vanilla CSS editorial datasheet styling, LLM price calculator and model pages (`/llm/`), free-tier table (`/free-tiers/`), generated datasheets (`/services/[id]/`, `/credits/[id]/`, `/compare/[slug]/`, `/alternatives/[id]/`), Schema.org JSON-LD, 1200×630 `og-card.png`, Netlify Forms alerts, and machine-readable endpoints (`/sitemap.xml`, `/changelog.xml`, `/llms.txt`, `/llms-full.txt`, `/data/tierledge-dataset.json`).
+- `crates/watcher/` — Polite price-line watcher (persisted via GitHub Actions cache), RSS/Atom policy keyword scanner, dynamic UTC freshness checker.
+- `web/` — Static Astro site with Vanilla CSS editorial datasheet styling, LLM price calculator and model pages (`/llm/`), free-tier table (`/free-tiers/`), traffic costs by host (`/bandwidth/`), spending limits (`/spending-limits/`), payment fees (`/payment-fees/`), generated datasheets (`/services/[id]/`, `/credits/[id]/`, `/compare/[slug]/`, `/alternatives/[id]/`), Schema.org JSON-LD, a 1200×630 share image for every page (`/og/`, contents in `web/src/lib/shareCards.ts`), Netlify Forms alerts, and machine-readable endpoints (`/sitemap.xml`, `/changelog.xml`, `/llms.txt`, `/llms-full.txt`, `/data/tierledge-dataset.json`).
 - `scripts/check-parity.mjs` — Asserts penny-for-penny parity between the Rust engine and browser TypeScript mirror.
-- `scripts/check-site.mjs` — Release gate for the built site: dead links, titles, canonicals, JSON-LD, sitemap coverage, prices quoted in comparison summaries and price cliffs.
+- `scripts/check-site.mjs` — Release gate for the built site: dead links, titles, canonicals, JSON-LD, sitemap coverage, parts that stay empty without scripts, share images whose amounts are not on their page, prices quoted in comparison summaries and price cliffs.
 - `scripts/indexnow.mjs` — Tells IndexNow search engines about changed pages after a release (free, no account).
 - `factory/` — Charter, work queue and log of the autonomous factory that maintains the site; its agents are in `.claude/`.
 - `netlify.toml` — Zero-cost Netlify static deployment & security headers config.

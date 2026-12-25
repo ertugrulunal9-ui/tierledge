@@ -6,8 +6,8 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use tierledge_engine::credits::evaluate_credits;
 use tierledge_engine::loader::load_dataset;
-use tierledge_engine::pricing::{apply_scheduled_prices, simulate_stack};
-use tierledge_engine::schema::{CreditProfile, StackInput};
+use tierledge_engine::pricing::{apply_scheduled_prices, estimate_payments, estimate_sso, estimate_storage, simulate_stack};
+use tierledge_engine::schema::{CreditProfile, PaymentUse, StackInput, StorageUse};
 
 fn arg_val(args: &[String], flag: &str) -> Option<String> {
     args.windows(2).find(|w| w[0] == flag).map(|w| w[1].clone())
@@ -36,9 +36,13 @@ fn run() -> Result<(), String> {
         "validate" => {
             let ds = load_dataset(&data_dir)?;
             println!(
-                "OK: {} services, {} models, {} credits, {} presets, {} changelog entries",
+                "OK: {} services, {} storage services, {} payment services, {} models, {} older models, {} spending limits, {} credits, {} presets, {} changelog entries",
                 ds.services.len(),
+                ds.storage.len(),
+                ds.payments.len(),
                 ds.models.len(),
+                ds.older_models.len(),
+                ds.spend_limits.len(),
                 ds.credits.len(),
                 ds.presets.len(),
                 ds.changelog.len()
@@ -79,8 +83,36 @@ fn run() -> Result<(), String> {
             let report = evaluate_credits(&ds, &profile);
             println!("{}", serde_json::to_string_pretty(&report).map_err(|e| e.to_string())?);
         }
+        "sso" => {
+            let ds = load_dataset(&data_dir)?;
+            let number = |flag: &str| arg_val(&args, flag).and_then(|s| s.parse::<u32>().ok()).ok_or_else(|| format!("{} <number> required", flag));
+            let (customers, users) = (number("--customers")?, number("--users")?);
+            let rows: std::collections::BTreeMap<_, _> = ds.services.iter().filter(|s| s.sso.is_some())
+                .map(|s| (s.id.clone(), estimate_sso(s, customers, u64::from(users)))).collect();
+            println!("{}", serde_json::to_string_pretty(&rows).map_err(|e| e.to_string())?);
+        }
+        "storage" => {
+            let ds = load_dataset(&data_dir)?;
+            let number = |flag: &str| arg_val(&args, flag).and_then(|s| s.parse::<u64>().ok()).ok_or_else(|| format!("{} <number> required", flag));
+            let usage = StorageUse { stored_gb: number("--stored")?, egress_gb: number("--egress")?, writes: number("--writes")?, reads: number("--reads")? };
+            let rows: std::collections::BTreeMap<_, _> = ds.storage.iter().map(|s| (s.id.clone(), estimate_storage(s, usage))).collect();
+            println!("{}", serde_json::to_string_pretty(&rows).map_err(|e| e.to_string())?);
+        }
+        "payments" => {
+            let ds = load_dataset(&data_dir)?;
+            let number = |flag: &str| arg_val(&args, flag).and_then(|s| s.parse::<f64>().ok()).ok_or_else(|| format!("{} <number> required", flag));
+            let usage = PaymentUse {
+                sales: number("--sales")? as u32,
+                price_usd: number("--price")?,
+                international_pct: number("--international")?,
+                subscription_pct: number("--subscriptions")?,
+                from_lemon_squeezy: number("--moving")? > 0.0,
+            };
+            let rows: std::collections::BTreeMap<_, _> = ds.payments.iter().map(|s| (s.id.clone(), estimate_payments(s, usage))).collect();
+            println!("{}", serde_json::to_string_pretty(&rows).map_err(|e| e.to_string())?);
+        }
         _ => {
-            println!("Usage: tierledge-engine <validate|export|simulate|credits> [--data data]");
+            println!("Usage: tierledge-engine <validate|export|simulate|credits|sso|storage|payments> [--data data]");
         }
     }
     Ok(())

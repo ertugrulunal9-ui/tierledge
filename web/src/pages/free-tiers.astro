@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import rawBundle from '../data/bundle.json';
 import { freeTierKind, latestOf, listNames, monthYear, nextPlan, pageTitle, planPrice, seatPolicy, shortName } from '../lib/display';
 import { buildBreadcrumbSchema, buildFaqSchema } from '../lib/seo';
+import { freeStorage } from '../lib/storage';
 import type { Dataset, Service } from '../lib/types';
 
 const ds = rawBundle as Dataset;
@@ -15,23 +16,27 @@ const groups = [
 ].map((g) => ({ ...g, items: ds.services.filter((s) => s.category === g.id) }));
 
 const free = ds.services.filter((s) => freeTierKind(s) === 'free');
-const freeCommercial = free.filter((s) => s.tiers[0].commercial_allowed);
+const freeTesting = free.filter((s) => s.tiers[0].testing_only);
+const testingNote = freeTesting.length > 0 ? ` ${listNames(freeTesting.map((s) => shortName(s.name)))} says not to run production apps on its free plan.` : '';
+if (freeTesting.length > 1) throw new Error('Reword testingNote for more than one vendor');
+const freeCommercial = free.filter((s) => s.tiers[0].commercial_allowed && !s.tiers[0].testing_only);
 const freeNonCommercial = free.filter((s) => !s.tiers[0].commercial_allowed);
 const paidOnly = ds.services.filter((s) => freeTierKind(s) !== 'free');
+const trials = paidOnly.filter((s) => s.free_trial);
 const names = (list: Service[]) => listNames(list.map((s) => shortName(s.name)));
 
 const faqs = [
   {
     q: 'Which free tiers allow commercial projects?',
-    a: `${names(freeCommercial)}. The free plans of ${names(freeNonCommercial)} do not allow commercial use.`,
+    a: `${names(freeCommercial)}. The free plans of ${names(freeNonCommercial)} do not allow commercial use.${testingNote}`,
   },
   {
-    q: 'Which of these services have no free tier?',
-    a: `${names(paidOnly)}. Amazon SES bills from the first email, and Hetzner Cloud from the first server.`,
+    q: 'Which of these services have no lasting free tier?',
+    a: `${names(paidOnly)}. Amazon SES bills from the first email, Hetzner Cloud and DigitalOcean Droplets from the first server and PlanetScale from the first database. Heroku ended its free plans on November 28, 2022, and its cheapest plan is Eco at ${planPrice(ds.services.find((s) => s.id === 'heroku')!.tiers[0].base_usd)} a month. Render has a free Postgres database, but it expires after 30 days.`,
   },
   {
     q: 'Does a free tier stop or start billing when I pass the limit?',
-    a: 'It depends on the vendor. Netlify Free pauses your sites, Railway Free stops your services, and Resend Free caps sending at 100 emails a day. Fly.io keeps running but bills the whole month, including the $5 that was free. Read the limits column for each service before you launch.',
+    a: 'It depends on the vendor. Netlify Free pauses your sites, Railway Free stops your services, and Resend Free caps sending at 100 emails a day. Fly.io keeps running but bills the whole month, including the $5 that was free. Read the limits column for each service before you launch, and see which vendors stop at a budget on the spending limits page.',
   },
 ];
 const title = pageTitle(`Developer Free Tiers Compared (${monthYear(latest)})`);
@@ -50,14 +55,14 @@ const jsonLd = [
 
   <div class="answer-box">
     {freeCommercial.length} of {ds.services.length} tracked services have a free plan that allows commercial use.
-    {names(freeNonCommercial)} are free for non-commercial projects only, and {names(paidOnly)} have no free plan.
+    {names(freeNonCommercial)} are free for non-commercial projects only, and {names(paidOnly)} have no lasting free plan.{testingNote} {trials.map((s) => `${shortName(s.name)}: ${s.free_trial}`).join(' ')}
   </div>
 
   {groups.map((g) => (
     <div class="panel" id={g.id}>
       <h2>{g.title}</h2>
       <div class="table-scroll">
-        <table class="ledger">
+        <table class="ledger stack">
           <thead>
             <tr><th>Service</th><th>Free plan</th><th>Limits</th><th>Commercial use</th><th>Next plan</th><th class="num">Checked</th></tr>
           </thead>
@@ -69,17 +74,18 @@ const jsonLd = [
               return (
                 <tr>
                   <td><a href={`/services/${s.id}/`}><strong>{shortName(s.name)}</strong></a></td>
-                  <td>
+                  <td data-label="Free plan">
                     {kind === 'free' && <span class="badge badge-ok">Free</span>}
                     {kind === 'metered' && <span class="badge badge-warn">Pay per use</span>}
                     {kind === 'none' && <span class="badge badge-cliff">From {planPrice(first.base_usd)}/mo</span>}
                     {kind === 'free' && <div class="field-note">{seatPolicy(first)}</div>}
+                    {s.free_trial && <div class="field-note">{s.free_trial}</div>}
                     {s.bundled_with_id && <div class="field-note">Needs a {shortName(ds.services.find((x) => x.id === s.bundled_with_id)!.name)} project</div>}
                   </td>
-                  <td style="font-size:12.5px;min-width:240px;">{first.caveat}</td>
-                  <td>{first.commercial_allowed ? <span class="badge badge-ok">Allowed</span> : <span class="badge badge-cliff">Not allowed</span>}</td>
-                  <td>{next ? <>{next.name}<div class="field-note mono">{planPrice(next.tier.base_usd)}/mo</div></> : <span class="field-note">No plan above this one</span>}</td>
-                  <td class="num">{s.last_verified}</td>
+                  <td class="full wide-text" data-label="Limits">{first.caveat}</td>
+                  <td data-label="Commercial use">{first.testing_only ? <span class="badge badge-warn">Testing only</span> : first.commercial_allowed ? <span class="badge badge-ok">Allowed</span> : <span class="badge badge-cliff">Not allowed</span>}</td>
+                  <td data-label="Next plan">{next ? <>{next.name}<div class="field-note mono">{next.price}</div></> : <span class="field-note">No plan above this one</span>}</td>
+                  <td class="num" data-label="Checked">{s.last_verified}</td>
                 </tr>
               );
             })}
@@ -88,6 +94,32 @@ const jsonLd = [
       </div>
     </div>
   ))}
+
+  <div class="panel" id="file-storage">
+    <h2>Free file storage</h2>
+    <p class="field-note panel-note">Free amounts each month. The <a href="/storage-pricing/">storage pricing page</a> has the rules of each service and what more use costs. Google gives its free amount in three US regions only. S3 bills requests even on CloudFront's free plan. Vercel's Hobby plan also holds 1 GB of files, for non-commercial projects.</p>
+    <div class="table-scroll">
+      <table class="ledger stack">
+        <thead><tr><th>Service</th><th>Free each month</th><th>Above that</th><th class="num">Checked</th></tr></thead>
+        <tbody>
+          {freeStorage(ds).map((f) => (
+            <tr>
+              <td><strong>{f.svc.name}</strong></td>
+              <td class="full" data-label="Free each month">{f.amounts}</td>
+              <td data-label="Above that">{f.beyond}</td>
+              <td class="num" data-label="Checked">{f.svc.last_verified}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>What happens after the free plan?</h2>
+    <p class="field-note panel-note">Some vendors can stop at a budget you set. Others only send an email while the bill grows.</p>
+    <a class="btn" href="/spending-limits/">Compare spending limits</a>
+  </div>
 
   <div class="panel">
     <h2>See when your project outgrows them</h2>

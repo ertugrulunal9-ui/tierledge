@@ -12,6 +12,11 @@
   status = 301
   force = true
 
+[[redirects]]
+  from = "/og-card.png"
+  to = "/og/home.png"
+  status = 301
+
 [[headers]]
   for = "/*"
   [headers.values]
@@ -25,7 +30,7 @@
     Cache-Control = "public, max-age=31536000, immutable"
 
 [[headers]]
-  for = "/og-card.png"
+  for = "/og/*"
   [headers.values]
     Cache-Control = "public, max-age=604800"
 
@@ -53,6 +58,16 @@
   for = "/sitemap.xml"
   [headers.values]
     Content-Type = "application/xml; charset=utf-8"
+
+[[headers]]
+  for = "/data/llm-prices.csv"
+  [headers.values]
+    Content-Type = "text/csv; charset=utf-8"
+
+[[headers]]
+  for = "/data/service-plans.csv"
+  [headers.values]
+    Content-Type = "text/csv; charset=utf-8"
 
 [[headers]]
   for = "/data/tierledge-dataset.json"

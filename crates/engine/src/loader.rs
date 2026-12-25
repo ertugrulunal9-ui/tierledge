@@ -2,17 +2,23 @@ use std::collections::HashSet;
 use std::fs;
 use std::path::Path;
 
-use crate::schema::{ChangelogEntry, CreditProgram, Dataset, LlmModel, Preset, Service};
+use crate::schema::{ChangelogEntry, CreditProgram, Dataset, LlmModel, PaymentService, Preset, Service, SpendControl, SpendLimit, StorageService};
 
 pub fn load_dataset(data_dir: &Path) -> Result<Dataset, String> {
     let mut services: Vec<Service> = load_dir(&data_dir.join("services"))?;
     services.sort_by(|a, b| a.id.cmp(&b.id));
+    let mut storage: Vec<StorageService> = load_dir(&data_dir.join("storage"))?;
+    storage.sort_by(|a, b| a.id.cmp(&b.id));
+    let mut payments: Vec<PaymentService> = load_dir(&data_dir.join("payments"))?;
+    payments.sort_by(|a, b| a.id.cmp(&b.id));
     let mut credits: Vec<CreditProgram> = load_dir(&data_dir.join("credits"))?;
     credits.sort_by(|a, b| a.id.cmp(&b.id));
     let models: Vec<LlmModel> = load_file(&data_dir.join("models.json"))?;
+    let older_models: Vec<LlmModel> = load_file(&data_dir.join("older_models.json"))?;
+    let spend_limits: Vec<SpendLimit> = load_file(&data_dir.join("spend_limits.json"))?;
     let presets: Vec<Preset> = load_file(&data_dir.join("presets.json"))?;
     let changelog: Vec<ChangelogEntry> = load_file(&data_dir.join("changelog.json"))?;
-    let ds = Dataset { services, models, credits, presets, changelog };
+    let ds = Dataset { services, storage, payments, models, older_models, spend_limits, credits, presets, changelog };
     validate_dataset(&ds)?;
     Ok(ds)
 }
@@ -63,6 +69,31 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
         }
     }
     for s in &ds.services {
+        if (s.category == "auth") != s.sso.is_some() {
+            return Err(format!("service {} needs SSO prices exactly when it is an auth service", s.id));
+        }
+        for p in s.sso.iter().flat_map(|x| &x.plans) {
+            let last = p.connection_steps.last().map_or(p.included_connections, |x| x.up_to);
+            let rising = p.connection_steps.windows(2).all(|w| w[0].up_to < w[1].up_to);
+            if !rising || last != p.max_connections || p.base_usd < 0.0 || p.user_usd < 0.0 {
+                return Err(format!("service {} SSO plan {} must price every connection up to its limit", s.id, p.name));
+            }
+        }
+        if (s.category == "database") != s.database_engine.is_some() {
+            return Err(format!("service {} needs a database engine exactly when it is a database", s.id));
+        }
+        for t in &s.tiers {
+            if t.usage_credit_is_cap && t.usage_credit_usd == 0.0 {
+                return Err(format!("tier {} of {} stops at a usage credit it does not have", t.id, s.id));
+            }
+            let mut previous = (t.db_memory_gb, 0.0);
+            for size in &t.db_sizes {
+                if previous.0 == 0.0 || size.memory_gb <= previous.0 || size.extra_usd <= previous.1 {
+                    return Err(format!("tier {} of {} needs a base memory and database sizes in rising order", t.id, s.id));
+                }
+                previous = (size.memory_gb, size.extra_usd);
+            }
+        }
         if let Some(alt) = &s.cheaper_alternative_id {
             if !svc_ids.contains(alt.as_str()) {
                 return Err(format!("service {} references missing alt {}", s.id, alt));
@@ -74,8 +105,92 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
             }
         }
     }
+    for s in &ds.services {
+        let host = s.shares_workspace_with_id.as_ref();
+        if host.is_some_and(|id| !ds.services.iter().any(|h| h.id == *id && h.category == "hosting")) {
+            return Err(format!("service {} must share a workspace with a tracked host", s.id));
+        }
+        for t in &s.tiers {
+            if t.workspace_fee_usd < 0.0 || t.workspace_fee_usd > t.base_usd || (t.workspace_fee_usd > 0.0 && host.is_none()) {
+                return Err(format!("tier {} of {} has a workspace fee that is not part of a shared base price", t.id, s.id));
+            }
+        }
+    }
+    let mut limit_ids = HashSet::new();
+    for l in &ds.spend_limits {
+        validate_date(&l.last_verified, &l.id)?;
+        if !limit_ids.insert(l.id.as_str()) {
+            return Err(format!("duplicate spending limit {}", l.id));
+        }
+        if !["hosting", "database", "llm", "cloud", "auth", "email"].contains(&l.group.as_str()) {
+            return Err(format!("spending limit {} has an unknown group {}", l.id, l.group));
+        }
+        if l.sources.is_empty() || l.sources.iter().any(|u| !u.starts_with("https://")) {
+            return Err(format!("spending limit {} needs https:// sources", l.id));
+        }
+        for id in &l.covers {
+            let known = svc_ids.contains(id.as_str()) || ds.storage.iter().any(|s| s.id == *id) || ds.models.iter().any(|m| m.provider == *id);
+            if !known || ds.spend_limits.iter().filter(|x| x.covers.contains(id)).count() > 1 {
+                return Err(format!("spending limit {} covers {}, which is not tracked or has two records", l.id, id));
+            }
+        }
+        // A limit that acts has to say whether it is on, and one that is off where to set it.
+        let on = l.on_by_default;
+        if (l.control == SpendControl::Stops && on.is_none()) || (on == Some(false) && l.setup.is_none()) {
+            return Err(format!("spending limit {} does not say how to switch it on", l.id));
+        }
+        if on.is_some() && !matches!(l.control, SpendControl::Stops | SpendControl::Partly | SpendControl::Prepaid) {
+            return Err(format!("spending limit {} cannot be on, because nothing stops", l.id));
+        }
+    }
+    let mut storage_ids = HashSet::new();
+    for s in &ds.storage {
+        validate_date(&s.last_verified, &s.id)?;
+        if !storage_ids.insert(s.id.as_str()) || svc_ids.contains(s.id.as_str()) {
+            return Err(format!("duplicate storage id {}", s.id));
+        }
+        if !s.official_url.starts_with("https://") {
+            return Err(format!("storage {} URL must use https://", s.id));
+        }
+        if s.service_id.as_ref().is_some_and(|id| !svc_ids.contains(id.as_str())) {
+            return Err(format!("storage {} belongs to a service that is not tracked", s.id));
+        }
+        // The page prices any size, so one plan must have no upper limit. A policy that ties traffic
+        // to the data stored is not a size limit, and neither is a price list that ends at a size.
+        if !s.plans.iter().any(|p| !p.stops_at_included && p.max_egress_gb == 0 && p.max_reads == 0) {
+            return Err(format!("storage {} has no plan for every size", s.id));
+        }
+        for p in &s.plans {
+            for steps in [&p.stored_steps, &p.egress_steps] {
+                let rising = steps.windows(2).all(|w| w[1].up_to_gb == 0 || w[0].up_to_gb < w[1].up_to_gb);
+                if !rising || steps.iter().rev().skip(1).any(|x| x.up_to_gb == 0) || steps.last().is_some_and(|x| x.up_to_gb != 0) {
+                    return Err(format!("storage {} plan {} must price every GB, in rising steps", s.id, p.name));
+                }
+            }
+            if p.stored_steps.is_empty() != p.stops_at_included || p.cached_pct > 100 || p.base_usd < 0.0 || p.usage_credit_usd < 0.0 {
+                return Err(format!("storage {} plan {} has no storage price, or a value out of range", s.id, p.name));
+            }
+        }
+    }
+    let mut payment_ids = HashSet::new();
+    for s in &ds.payments {
+        validate_date(&s.last_verified, &s.id)?;
+        if !payment_ids.insert(s.id.as_str()) {
+            return Err(format!("duplicate payment service {}", s.id));
+        }
+        if s.sources.is_empty() || s.sources.iter().chain([&s.official_url]).any(|u| !u.starts_with("https://")) {
+            return Err(format!("payment service {} needs https:// sources", s.id));
+        }
+        let off = s.moving_offer.as_ref().map_or(0.0, |o| o.pct_off);
+        if s.plans.is_empty() || s.plans.iter().any(|p| p.pct <= off || p.pct >= 100.0 || p.fixed_usd < 0.0 || p.monthly_usd < 0.0) {
+            return Err(format!("payment service {} has no plan, or a rate out of range", s.id));
+        }
+        for d in s.closes_on.iter().chain(s.moving_offer.iter().filter_map(|o| o.until.as_ref())) {
+            validate_date(d, &s.id)?;
+        }
+    }
     let mut model_ids = HashSet::new();
-    for m in &ds.models {
+    for m in ds.models.iter().chain(&ds.older_models) {
         validate_date(&m.last_verified, &m.id)?;
         if !model_ids.insert(m.id.as_str()) {
             return Err(format!("duplicate model id {}", m.id));
@@ -90,6 +205,9 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
         if writes_long != m.long_context_cache_write_per_1m_usd.is_some() {
             return Err(format!("model {} needs a long-context cache-write rate exactly when it has both a write rate and a threshold", m.id));
         }
+        if m.batch_discount_pct.is_some_and(|p| p <= 0.0 || p >= 100.0) {
+            return Err(format!("model {} has a batch discount outside 0 to 100 percent", m.id));
+        }
         if let Some(w) = &m.scheduled_cache_write {
             validate_date(&w.effective_date, &format!("{} scheduled_cache_write", m.id))?;
             if w.cache_write_per_1m_usd < m.input_per_1m_usd || m.cache_write_per_1m_usd.is_some() {
@@ -100,22 +218,32 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
             validate_date(&p.effective_date, &format!("{} scheduled_price", m.id))?;
         }
     }
-    for m in &ds.models {
+    if let Some(m) = ds.models.iter().find(|m| m.successor_id.is_some() || m.successor_extra_tokens_pct.is_some()) {
+        return Err(format!("model {} has a successor, so it belongs in older_models.json", m.id));
+    }
+    for m in &ds.older_models {
+        let next = ds.models.iter().find(|x| Some(&x.id) == m.successor_id.as_ref());
+        if next.is_none_or(|x| x.provider != m.provider) {
+            return Err(format!("older model {} needs a successor_id among the current models of its vendor", m.id));
+        }
+    }
+    for m in ds.models.iter().chain(&ds.older_models) {
         if let Some(alt) = &m.cheaper_alternative_id {
-            if !model_ids.contains(alt.as_str()) {
+            // The swap looks among the current models only.
+            if !ds.models.iter().any(|x| &x.id == alt) {
                 return Err(format!("model {} references missing alt {}", m.id, alt));
             }
         }
     }
     for c in &ds.credits {
         validate_date(&c.last_verified, &c.id)?;
-        if !matches!(c.status.as_str(), "open" | "paused" | "waitlist") {
+        if !matches!(c.status.as_str(), "open" | "paused" | "waitlist" | "unconfirmed") {
             return Err(format!("invalid status '{}' on credit {}", c.status, c.id));
         }
-        if !matches!(c.company_requirement.as_str(), "none" | "any_registered" | "us_or_eu") {
+        if !matches!(c.company_requirement.as_str(), "none" | "any_registered" | "us_or_eu" | "not_stated") {
             return Err(format!("invalid company_requirement on {}", c.id));
         }
-        if !matches!(c.funding_requirement.as_str(), "bootstrapped" | "accelerator_or_vc" | "vc_funded") {
+        if !matches!(c.funding_requirement.as_str(), "bootstrapped" | "accelerator_or_vc" | "vc_funded" | "not_stated") {
             return Err(format!("invalid funding_requirement on {}", c.id));
         }
         for target in &c.covers_service_ids {

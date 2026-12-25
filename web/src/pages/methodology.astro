@@ -1,7 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import rawBundle from '../data/bundle.json';
-import { cacheWriteNote, databaseSizeNote, modelSlug } from '../lib/display';
+import { cacheWriteNote, databaseSizeNote, hostComputeNote, modelSlug } from '../lib/display';
+import { MIN_ENGINE_SWAP_SAVING_USD, MIN_SWAP_SAVING_USD } from '../lib/pricing';
 import { buildBreadcrumbSchema, buildDatasetSchema } from '../lib/seo';
 import type { Dataset } from '../lib/types';
 
@@ -9,9 +10,12 @@ const bundle = rawBundle as Dataset;
 
 const rows = [
   ...bundle.services.map((s) => ({ kind: 'service', id: s.id, name: s.name, verified: s.last_verified, url: s.official_url, detailUrl: `/services/${s.id}/` })),
-  ...bundle.models.map((m) => ({ kind: 'model', id: m.id, name: m.name, verified: m.last_verified, url: m.official_url, detailUrl: `/llm/${modelSlug(m)}/` })),
+  ...bundle.payments.map((s) => ({ kind: 'payments', id: s.id, name: s.name, verified: s.last_verified, url: s.official_url, detailUrl: '/payment-fees/' })),
+  ...bundle.storage.map((s) => ({ kind: 'storage', id: s.id, name: s.name, verified: s.last_verified, url: s.official_url, detailUrl: '/storage-pricing/' })),
+  ...[...bundle.models, ...bundle.older_models].map((m) => ({ kind: 'model', id: m.id, name: m.name, verified: m.last_verified, url: m.official_url, detailUrl: `/llm/${modelSlug(m)}/` })),
   ...bundle.credits.map((c) => ({ kind: 'credit', id: c.id, name: `${c.name} (${c.status})`, verified: c.last_verified, url: c.official_url, detailUrl: `/credits/${c.id}/` })),
 ];
+const cachedShare = Math.max(...bundle.storage.flatMap((s) => s.plans.map((p) => p.cached_pct)));
 const latest = bundle.changelog[0]?.date ?? '2026-12-20';
 const jsonLd = [
   buildDatasetSchema(rows.length, latest),
@@ -46,14 +50,19 @@ const jsonLd = [
       <li><strong>Peak daily email spike:</strong> <code class="mono">ceil((emails_per_month / 30) * 2.5)</code> so daily send caps like Resend Free (100/day) reflect real launch spikes.</li>
       <li><strong>LLM API monthly spend:</strong> <code class="mono">30 * ai_requests_per_day</code> split across uncached input, cached input, and output tokens; long-context cliffs apply automatically (e.g. Claude Haiku 5.5 above 100K input tokens). {cacheWriteNote(bundle.models)}</li>
       <li><strong>Scaling curve:</strong> scales DB storage, egress, monthly emails, and daily AI requests proportionally relative to your baseline MAU at 500, 2.5K, 10K, 50K, and 100K MAU.</li>
-      <li><strong>24-month expiry cliff:</strong> deducts the selected startup credit from monthly spend until either the credit balance reaches $0 or the program expiry window (12 or 24 months) ends, then switches to billed cash.</li>
+      <li><strong>24-month expiry cliff:</strong> deducts the selected startup credit from monthly spend until either the credit balance reaches $0 or the 12-month expiry window ends, then switches to billed cash.</li>
       <li><strong>Plan selection:</strong> prices the cheapest tier that meets your commercial, SOC2, seat, and usage requirements. If no tier does, the simulator says so and shows the top tier for reference only.</li>
-      <li><strong>Modeled user limits:</strong> some vendors bill compute, requests or reads, not users. For those we translate the plan's allowance into an approximate number of monthly active users, and plans marked "Usage Est." have an estimated monthly price. Treat both as planning figures.</li>
-      <li><strong>Database size:</strong> {databaseSizeNote(bundle.services)} Neon bills compute by the hour, so its estimate uses the hours in Neon's own example apps.</li>
+      <li><strong>Modeled user limits:</strong> some vendors bill compute, requests or reads, not users. For those we translate the plan's allowance into an approximate number of monthly active users, and the monthly prices of plans that bill usage or credits are estimates. Treat both as planning figures. The requests-per-user setting changes only hosts that bill requests; servers are sized by users.</li>
+      <li><strong>Database size:</strong> {databaseSizeNote(bundle.services)} Neon bills compute by the hour, so its estimate uses the hours in Neon's own example apps. In the simulator you can ask for a server with 1 to 32 GB of memory; it then runs all month at that size.</li>
+      <li><strong>Hosting compute:</strong> {hostComputeNote(bundle.services)} Where a plan fee pays for the first dollars of usage, traffic and compute draw on that same credit.</li>
+      <li><strong>Object storage:</strong> the <a href="/storage-pricing/">storage page</a> prices the standard class in one US region (Hetzner: Europe) and counts all downloads as internet traffic. Hourly storage prices are counted for 730 hours a month. Where the vendor's own CDN serves the files (CloudFront, Vercel, Supabase), {cachedShare}% of downloads are cache hits. The simulator's totals leave object storage out.</li>
+      <li><strong>SSO:</strong> the <a href="/sso-pricing/">SSO page</a> counts one connection per business customer and prices each step of a vendor's list separately. Every person who signs in through SSO counts once a month. The simulator's totals leave SSO out.</li>
+      <li><strong>Payment fees:</strong> the <a href="/payment-fees/">payment page</a> takes each percentage from what the customer pays, tax included, and counts one payout a month to a US bank account. Disputes, refunds, currency conversion and optional add-ons are left out.</li>
       <li><strong>Services sold inside another plan:</strong> Supabase Auth needs a paid Supabase plan above 50K users or for SOC2. We add that plan to its price unless Supabase is also the database, which then already pays for it.</li>
       <li><strong>Off-peak rates:</strong> DeepSeek models are priced at peak rates all day. Off-peak requests cost half, so real bills can be lower.</li>
-      <li><strong>Egress:</strong> one monthly egress figure is applied to both the hosting and the database layer, against each provider's own cap or overage rate. This is an upper bound if most traffic is served from a CDN.</li>
-      <li><strong>Cheaper-alternative swaps:</strong> tries each service's curated <code class="mono">cheaper_alternative_id</code> first, then the cheapest service in the same category. A swap is only offered if it meets the same requirements, and no saving is claimed against a service with no plan that fits. LLM choices use the curated alternative only.</li>
+      <li><strong>Batch prices:</strong> the <a href="/llm/">LLM calculator</a> can switch to batch rates. Models whose vendor publishes none keep their standard rate and are marked.</li>
+      <li><strong>Egress:</strong> one monthly egress figure is applied to both the hosting and the database layer, against each provider's own cap or overage rate. This is an upper bound if most traffic is served from a CDN. Render Postgres next to Render hosting is the exception: queries stay on Render's private network, so only the hosting layer counts the traffic.</li>
+      <li><strong>Cheaper-alternative swaps:</strong> suggests the service in the same category that saves the most. A database on the same engine comes before a cheaper one on another engine, because changing engines means rewriting queries. A swap has to save at least ${MIN_SWAP_SAVING_USD} a month, or ${MIN_ENGINE_SWAP_SAVING_USD} if it changes the database engine. It is only offered if it meets the same requirements (when you ask for a database server size, only services that sell one), and no saving is claimed against a service with no plan that fits. Each swap is priced on the stack the earlier swaps leave, so plans that two services share are counted once. When services share a plan or a workspace fee, we also try replacing them together and show one combined saving. For an LLM we suggest only the cheaper model named in its record.</li>
     </ul>
   </div>
 
@@ -61,7 +70,7 @@ const jsonLd = [
     <h2>2. Automated Policy &amp; Price Watcher (Zero Unauthorized Scraping)</h2>
     <p class="field-note" style="margin:0;">
       A scheduled GitHub Action runs our Rust CLI (<code class="mono">tierledge-watcher</code>) to check official vendor RSS changelogs
-      and normalized SHA-256 price-line digests persisted across daily runs. It never auto-copies vendor text onto the site—changes open an issue for review, and no record is updated until the vendor's own terms have been checked.
+      and to compare the price lines of official pages with those of the run before. It never auto-copies vendor text onto the site—changes open an issue for review, and no record is updated until the vendor's own terms have been checked.
     </p>
   </div>
 
@@ -74,6 +83,8 @@ const jsonLd = [
       <li><a href="/llms.txt"><code class="mono">/llms.txt</code></a> — concise Markdown summary of core 2026 pricing cliffs and site routes.</li>
       <li><a href="/llms-full.txt"><code class="mono">/llms-full.txt</code></a> — complete Markdown datasheet of all {rows.length} tracked records.</li>
       <li><a href="/data/tierledge-dataset.json"><code class="mono">/data/tierledge-dataset.json</code></a> — structured JSON dataset snapshot with schema version.</li>
+      <li><a href="/data/llm-prices.csv"><code class="mono">/data/llm-prices.csv</code></a> — token prices of {bundle.models.length} current and {bundle.older_models.length} older LLM models, one row per model.</li>
+      <li><a href="/data/service-plans.csv"><code class="mono">/data/service-plans.csv</code></a> — plans of all {bundle.services.length} cloud services, one row per plan. <code class="mono">price_is_estimate</code> marks prices that include usage we estimated.</li>
       <li><a href="/changelog.xml"><code class="mono">/changelog.xml</code></a> — RSS 2.0 feed of human-verified changes.</li>
     </ul>
   </div>
@@ -99,16 +110,16 @@ const jsonLd = [
   <div class="panel">
     <h2>5. Data Freshness Table ({rows.length} Tracked Records)</h2>
     <div class="table-scroll">
-      <table class="ledger">
-        <thead><tr><th>Type</th><th>ID</th><th>Name</th><th>Last Verified</th><th>Source</th></tr></thead>
+      <table class="ledger stack">
+        <thead><tr><th>Name</th><th>Type</th><th>ID</th><th>Last Verified</th><th>Source</th></tr></thead>
         <tbody>
           {rows.map((r) => (
             <tr>
-              <td class="mono">{r.kind}</td>
-              <td class="mono"><a href={r.detailUrl}>{r.id}</a></td>
               <td>{r.name}</td>
-              <td class="mono">{r.verified}</td>
-              <td><a href={r.url} target="_blank" rel="noopener noreferrer">Official page</a></td>
+              <td class="mono" data-label="Type">{r.kind}</td>
+              <td class="mono" data-label="ID"><a href={r.detailUrl}>{r.id}</a></td>
+              <td class="mono" data-label="Last Verified">{r.verified}</td>
+              <td data-label="Source"><a href={r.url} target="_blank" rel="noopener noreferrer">Official page</a></td>
             </tr>
           ))}
         </tbody>

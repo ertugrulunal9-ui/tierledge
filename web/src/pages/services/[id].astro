@@ -1,14 +1,18 @@
 ---
+import ServiceCalculator from '../../components/ServiceCalculator.astro';
+import SpendLimitPanel from '../../components/SpendLimitPanel.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import rawBundle from '../../data/bundle.json';
 import { buildScenarioInputs, COMPARISONS } from '../../lib/comparisons';
 import { ALTERNATIVE_PAGE_IDS } from '../../lib/alternatives';
-import { bundleNote, monthYear, nextPlan, pageTitle, planPrice, seatPolicy, shortName, usd } from '../../lib/display';
+import { datedTitle, nextPlan, planPrice, seatPolicy, shortName, usd } from '../../lib/display';
 import { estimateLayer, priceLabel } from '../../lib/pricing';
 import { buildBreadcrumbSchema, buildFaqSchema, buildTechArticleSchema } from '../../lib/seo';
+import { growth, growthFaq } from '../../lib/serviceCalculator';
 import { reportIssueUrl } from '../../lib/siteConfig';
+import { limitOf } from '../../lib/spendLimits';
+import { paidPlan } from '../../lib/storage';
 import type { Dataset, Service } from '../../lib/types';
-import { buildStackUrl } from '../../lib/urlState';
 
 export async function getStaticPaths() {
   const ds = rawBundle as Dataset;
@@ -21,7 +25,11 @@ const ds = rawBundle as Dataset;
 const name = shortName(svc.name);
 const first = svc.tiers[0];
 const nextPaid = nextPlan(ds, svc);
-const bundled = bundleNote(ds, svc);
+const ownStorage = ds.storage.find((s) => s.service_id === svc.id);
+// Supabase and Vercel sell file storage as part of the plan these totals already count.
+const SAME_PLAN = ['supabase-storage', 'vercel-blob'];
+const sharedFee = ownStorage && SAME_PLAN.includes(ownStorage.id) ? paidPlan(ownStorage).base_usd : 0;
+if (sharedFee > 0 && !svc.tiers.some((t) => t.base_usd === sharedFee || t.per_seat_usd === sharedFee)) throw new Error(`${ownStorage!.name} no longer shares a plan with ${svc.name}`);
 const scenarios = buildScenarioInputs().map((sc) => ({
   label: sc.label,
   est: estimateLayer(ds, svc, sc.input),
@@ -30,22 +38,20 @@ const altSvc = svc.cheaper_alternative_id ? ds.services.find((s) => s.id === svc
 const relatedComparisons = COMPARISONS.filter((c) => c.leftId === svc.id || c.rightId === svc.id);
 const coveringCredits = ds.credits.filter((c) => c.covers_service_ids.includes(svc.id));
 
-const basePreset = ds.presets[0];
-const simPartial: Record<string, string> = {};
-if (svc.category === 'hosting') simPartial.hosting_id = svc.id;
-if (svc.category === 'database') simPartial.database_id = svc.id;
-if (svc.category === 'auth') simPartial.auth_id = svc.id;
-if (svc.category === 'email') simPartial.email_id = svc.id;
-const simUrl = buildStackUrl(simPartial, basePreset);
+const grown = growth(ds, svc);
+const limit = limitOf(ds, svc.id);
 
-const answerSummary = `${name} starts with ${first.name} (${planPrice(first.base_usd)}/mo)${first.commercial_allowed ? ', which allows commercial projects' : ', which does NOT allow commercial projects'}. ${nextPaid ? `The next paid tier is ${nextPaid.name} at ${planPrice(nextPaid.tier.base_usd)}/mo${nextPaid.tier.per_seat_usd > 0 ? ` plus $${nextPaid.tier.per_seat_usd}/extra seat` : ''}.` : 'No fixed paid tier jump is required beyond usage or self-hosting.'} Verified against official pricing docs on ${svc.last_verified}.`;
+const answerSummary = `${name} starts with ${first.name} (${planPrice(first.base_usd)}/mo)${first.testing_only ? ', which is for testing and not for production' : first.commercial_allowed ? ', which allows commercial projects' : ', which does NOT allow commercial projects'}. ${nextPaid ? `${nextPaid.optional ? 'An optional extra is the' : 'The next paid tier is'} ${nextPaid.name}${nextPaid.optional ? ':' : ' at'} ${nextPaid.price}${nextPaid.tier.per_seat_usd > 0 ? ` plus $${nextPaid.tier.per_seat_usd}/extra seat` : ''}.` : 'No fixed paid tier jump is required beyond usage or self-hosting.'} Verified against official pricing docs on ${svc.last_verified}.`;
 
 const faqs = [
+  growthFaq(svc, grown),
   {
     q: `Does ${name} allow commercial apps on its entry tier (${first.name})?`,
-    a: first.commercial_allowed
+    a: first.testing_only
+      ? `${name} does not forbid it, but says not to use this plan for production applications. A commercial app should start on ${nextPaid ? `${nextPaid.name} (${nextPaid.price})` : 'a paid tier'}.`
+      : first.commercial_allowed
       ? `Yes. ${first.name} (${planPrice(first.base_usd)}/mo) permits commercial usage within its stated quotas (${first.caveat}).`
-      : `No. ${first.name} restricts usage to non-commercial projects. Commercial apps must upgrade to ${nextPaid ? `${nextPaid.name} (${planPrice(nextPaid.tier.base_usd)}/mo)` : 'a commercial tier'}.`,
+      : `No. ${first.name} restricts usage to non-commercial projects. Commercial apps must upgrade to ${nextPaid ? `${nextPaid.name} (${nextPaid.price})` : 'a commercial tier'}.`,
   },
   {
     q: `What is the main pricing cliff on ${name}?`,
@@ -57,13 +63,14 @@ const faqs = [
     q: `Is there a cheaper alternative to ${name} tracked on TierLedge?`,
     a: altSvc
       ? `Yes. TierLedge models ${altSvc.name} as a lower-cost alternative depending on your seat, traffic, and compliance requirements.`
-      : `${name} is currently treated as a baseline cost option in the ${svc.category} category with no lower-cost swap configured.`,
+      : `Not one that is cheaper for every workload. The simulator prices ${name} next to the other ${svc.category} options at your usage and suggests a swap when one costs less.`,
   },
 ];
 
+const CATEGORY: Record<string, string> = { hosting: 'host', database: 'database', auth: 'auth service', email: 'email service' };
 const pagePath = `/services/${svc.id}/`;
-const title = pageTitle(`${name} Pricing & Limits (${monthYear(svc.last_verified)})`);
-const desc = `${name} plans, limits and commercial-use rules, the triggers that raise the bill, and the monthly cost in 4 worked scenarios. Checked ${svc.last_verified}.`;
+const title = datedTitle(`${name} Pricing Calculator & Limits`, svc.last_verified);
+const desc = `Enter your usage to see the monthly ${name} bill, next to every other ${CATEGORY[svc.category]} we track. Plans, limits and what raises the price. Checked ${svc.last_verified}.`;
 const jsonLd = [
   buildTechArticleSchema({ title, description: desc, path: pagePath, dateModified: svc.last_verified, citationUrl: svc.official_url }),
   buildBreadcrumbSchema([
@@ -79,7 +86,7 @@ const issueUrl = reportIssueUrl(`Outdated price: ${svc.id}`, `Source: ${svc.offi
   <nav class="breadcrumbs" aria-label="Breadcrumb">
     <a href="/">Home</a> / <a href="/services/">Services</a> / {name}
   </nav>
-  <h1>{name} Pricing and Plan Limits</h1>
+  <h1>{name} Pricing Calculator and Plan Limits</h1>
   <p class="subtitle">Category: <span class="mono">{svc.category}</span> · Verified <span class="mono">{svc.last_verified}</span> · Zero affiliate weighting.</p>
 
   <div class="answer-box">
@@ -87,16 +94,19 @@ const issueUrl = reportIssueUrl(`Outdated price: ${svc.id}`, `Source: ${svc.offi
   </div>
 
   <div class="action-row">
-    <a href={simUrl} class="btn btn-primary">Simulate {name} in Calculator</a>
+    <a href="#calculator" class="btn btn-primary">Calculate with my numbers</a>
+    {svc.id.startsWith('heroku') && <a href="/heroku-migration/" class="btn">Price my dynos elsewhere</a>}
     <a href={svc.official_url} target="_blank" rel="noopener noreferrer" class="btn">Official Pricing Page</a>
     <a href={issueUrl} target="_blank" rel="noopener noreferrer" class="btn">Report Outdated Price</a>
   </div>
+
+  <ServiceCalculator ds={ds} svc={svc} grown={grown} />
 
   <div class="panel">
     <h2>Tier Breakdown &amp; Hard Limits</h2>
     <p class="field-note" style="margin:0 0 10px;"><strong>Field note:</strong> {svc.field_note}</p>
     <div class="table-scroll">
-      <table class="ledger">
+      <table class="ledger stack">
         <thead>
           <tr>
             <th>Tier</th>
@@ -111,17 +121,19 @@ const issueUrl = reportIssueUrl(`Outdated price: ${svc.id}`, `Source: ${svc.offi
           {svc.tiers.map((t) => (
             <tr>
               <td><strong>{t.name}</strong></td>
-              <td class="num mono">{usd(t.base_usd)}</td>
-              <td class="num mono">{seatPolicy(t)}</td>
-              <td><span class={t.commercial_allowed ? 'badge badge-ok' : 'badge badge-cliff'}>{t.commercial_allowed ? 'Yes' : 'No'}</span></td>
-              <td><span class={t.soc2_included ? 'badge badge-ok' : 'badge badge-neutral'}>{t.soc2_included ? 'Yes' : 'No'}</span></td>
-              <td style="font-size:12px;min-width:240px;">{t.caveat}</td>
+              <td class="num mono" data-label="Base / mo">{usd(t.base_usd)}</td>
+              <td class="num mono" data-label="Seat Policy">{seatPolicy(t)}</td>
+              <td data-label="Commercial"><span class={t.commercial_allowed ? 'badge badge-ok' : 'badge badge-cliff'}>{t.commercial_allowed ? 'Yes' : 'No'}</span>{t.testing_only && <div class="field-note">Testing only</div>}</td>
+              <td data-label="SOC2"><span class={t.soc2_included ? 'badge badge-ok' : 'badge badge-neutral'}>{t.soc2_included ? 'Yes' : 'No'}</span></td>
+              <td class="full wide-text" data-label="Limits &amp; Caveat">{t.caveat}</td>
             </tr>
           ))}
         </tbody>
       </table>
     </div>
   </div>
+
+  {limit && <SpendLimitPanel name={name} limit={limit} />}
 
   <div class="panel">
     <h2>Documented Pricing Cliffs ({svc.cliffs.length})</h2>
@@ -131,7 +143,7 @@ const issueUrl = reportIssueUrl(`Outdated price: ${svc.id}`, `Source: ${svc.offi
       <div class="cliff-list">
         {svc.cliffs.map((c) => (
           <div class={`cliff-card ${c.severity}`}>
-            <strong>{c.headline}</strong> <span class="badge badge-neutral">{c.trigger}</span>
+            <strong>{c.headline}</strong>
             <div class="field-note">{c.detail}</div>
           </div>
         ))}
@@ -142,7 +154,7 @@ const issueUrl = reportIssueUrl(`Outdated price: ${svc.id}`, `Source: ${svc.offi
   <div class="panel">
     <h2>Pre-Computed Cost Scenarios</h2>
     <div class="table-scroll">
-      <table class="ledger">
+      <table class="ledger stack">
         <thead>
           <tr><th>Scenario</th><th>Selected Tier</th><th class="num">Monthly USD</th><th>Formula</th></tr>
         </thead>
@@ -150,15 +162,16 @@ const issueUrl = reportIssueUrl(`Outdated price: ${svc.id}`, `Source: ${svc.offi
           {scenarios.map((sc) => (
             <tr>
               <td><strong>{sc.label}</strong></td>
-              <td>{sc.est.fits ? sc.est.selected_tier : '—'}</td>
-              <td class="num mono">{sc.est.fits ? usd(sc.est.monthly_usd) : priceLabel(sc.est)}</td>
-              <td class="mono" style="font-size:11.5px;">{sc.est.fits ? sc.est.formula : sc.est.cliffs[0].headline}</td>
+              <td data-label="Selected Tier">{sc.est.fits ? sc.est.selected_tier : '—'}</td>
+              <td class="num mono" data-label="Monthly USD">{sc.est.fits ? usd(sc.est.monthly_usd) : priceLabel(sc.est)}</td>
+              <td class="mono full" style="font-size:11.5px;" data-label="Formula">{sc.est.fits ? sc.est.formula : sc.est.cliffs[0].headline}</td>
             </tr>
           ))}
         </tbody>
       </table>
     </div>
-    {bundled && <p class="field-note" style="margin:10px 0 0;">{bundled}</p>}
+    {svc.sso && <p class="field-note" style="margin:10px 0 0;"><strong>SSO for business customers is not in these totals.</strong> {svc.sso.note} <a href="/sso-pricing/">Compare SSO prices</a>.</p>}
+    {ownStorage && <p class="field-note" style="margin:10px 0 0;"><strong>{sharedFee > 0 ? 'File storage above the plan is not in these totals.' : 'File storage is not in these totals.'}</strong> {sharedFee > 0 && `The storage page counts the same $${sharedFee}/mo plan, so do not add it twice. `}See what files cost on <a href="/storage-pricing/">{ownStorage.name} and {ds.storage.length - 2} other storage services</a>.</p>}
   </div>
 
   {(altSvc || relatedComparisons.length > 0 || coveringCredits.length > 0) && (

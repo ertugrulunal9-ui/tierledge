@@ -5,8 +5,9 @@
   "official_url": "https://supabase.com/pricing",
   "rss_url": "https://supabase.com/changelog/rss.xml",
   "last_verified": "2026-12-24",
-  "cheaper_alternative_id": "neon",
-  "field_note": "Free projects pause after 7 days of inactivity and lack daily backups. Production apps hit the $25 Pro floor fast; SOC2 forces Team at $599/mo.",
+  "cheaper_alternative_id": "planetscale",
+  "database_engine": "Postgres",
+  "field_note": "Free projects pause after 7 days of inactivity and lack daily backups. Production apps hit the $25 Pro floor fast; SOC2 forces Team at $599/mo. Supabase has announced a price of $0.50 per GB for logs above 20 GB a month on Pro and Team, but does not bill them yet.",
   "tiers": [
     {
       "id": "free",
@@ -27,6 +28,7 @@
       "mau_overage_after": 0,
       "mau_overage_usd": 0,
       "db_overage_per_gb_usd": 0,
+      "db_memory_gb": 0.5,
       "caveat": "2 active projects, 500 MB DB, 5 GB egress, pauses after 7 days idle, no daily backups."
     },
     {
@@ -48,6 +50,29 @@
       "mau_overage_after": 0,
       "mau_overage_usd": 0,
       "db_overage_per_gb_usd": 0.125,
+      "db_memory_gb": 1,
+      "db_sizes": [
+        {
+          "memory_gb": 2,
+          "extra_usd": 5
+        },
+        {
+          "memory_gb": 4,
+          "extra_usd": 50
+        },
+        {
+          "memory_gb": 8,
+          "extra_usd": 100
+        },
+        {
+          "memory_gb": 16,
+          "extra_usd": 200
+        },
+        {
+          "memory_gb": 32,
+          "extra_usd": 400
+        }
+      ],
       "caveat": "Includes the smallest paid database server (Micro, 1 GB of memory); Small costs about $15, Medium $60 and Large $110 a month, less a $10 credit. 8 GB of disk ($0.125/GB extra), 250 GB of egress ($0.09/GB extra), 7 days of daily backups."
     },
     {
@@ -69,6 +94,29 @@
       "mau_overage_after": 0,
       "mau_overage_usd": 0,
       "db_overage_per_gb_usd": 0.125,
+      "db_memory_gb": 1,
+      "db_sizes": [
+        {
+          "memory_gb": 2,
+          "extra_usd": 5
+        },
+        {
+          "memory_gb": 4,
+          "extra_usd": 50
+        },
+        {
+          "memory_gb": 8,
+          "extra_usd": 100
+        },
+        {
+          "memory_gb": 16,
+          "extra_usd": 200
+        },
+        {
+          "memory_gb": 32,
+          "extra_usd": 400
+        }
+      ],
       "caveat": "SOC2, HIPAA add-on path, 14-day backups, read-only seats."
     }
   ],

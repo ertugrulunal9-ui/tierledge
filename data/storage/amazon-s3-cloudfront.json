@@ -1,0 +1,236 @@
+{
+  "id": "amazon-s3-cloudfront",
+  "name": "Amazon S3 + CloudFront",
+  "vendor": "Amazon",
+  "service_id": null,
+  "official_url": "https://aws.amazon.com/cloudfront/pricing/",
+  "last_verified": "2026-12-24",
+  "advises_cdn": false,
+  "note": "The same S3 storage behind Amazon's own CDN. S3 does not charge for traffic to CloudFront. Pay as you go, 1 TB and 10M requests a month are free. Traffic up to 10 TB then costs $0.085/GB in North America, and 1M HTTPS requests cost $1. Flat plans cost $0, $15, $200 or $1,000 a month with no overage charge. They include some S3 storage, after which S3 bills storage and requests as usual, and allow 100 GB (free plan) or 50 TB of traffic.",
+  "plans": [
+    {
+      "name": "Pay as you go",
+      "base_usd": 0,
+      "usage_credit_usd": 0,
+      "minimum_usd": 0,
+      "stops_at_included": false,
+      "max_stored_gb": 0,
+      "max_egress_gb": 0,
+      "max_reads": 0,
+      "max_egress_x_stored": 0,
+      "included_stored_gb": 0,
+      "stored_steps": [
+        {
+          "up_to_gb": 51200,
+          "usd_per_gb": 0.023
+        },
+        {
+          "up_to_gb": 512000,
+          "usd_per_gb": 0.022
+        },
+        {
+          "up_to_gb": 0,
+          "usd_per_gb": 0.021
+        }
+      ],
+      "cached_pct": 70,
+      "included_egress_gb": 1024,
+      "included_egress_x_stored": 0,
+      "egress_steps": [
+        {
+          "up_to_gb": 9216,
+          "usd_per_gb": 0.085
+        },
+        {
+          "up_to_gb": 50176,
+          "usd_per_gb": 0.08
+        },
+        {
+          "up_to_gb": 152576,
+          "usd_per_gb": 0.06
+        },
+        {
+          "up_to_gb": 510976,
+          "usd_per_gb": 0.04
+        },
+        {
+          "up_to_gb": 1047552,
+          "usd_per_gb": 0.03
+        },
+        {
+          "up_to_gb": 5241856,
+          "usd_per_gb": 0.025
+        },
+        {
+          "up_to_gb": 0,
+          "usd_per_gb": 0.02
+        }
+      ],
+      "included_cached_gb": 0,
+      "cached_usd_per_gb": null,
+      "included_writes": 0,
+      "write_usd_per_1m": 5,
+      "included_reads": 0,
+      "read_usd_per_1m": 0.4,
+      "included_cdn_requests": 10000000,
+      "cdn_request_usd_per_1m": 1,
+      "whole_units": false
+    },
+    {
+      "name": "CloudFront Free",
+      "base_usd": 0,
+      "usage_credit_usd": 0,
+      "minimum_usd": 0,
+      "stops_at_included": false,
+      "max_stored_gb": 0,
+      "max_egress_gb": 100,
+      "max_reads": 1000000,
+      "max_egress_x_stored": 0,
+      "included_stored_gb": 5,
+      "stored_steps": [
+        {
+          "up_to_gb": 51200,
+          "usd_per_gb": 0.023
+        },
+        {
+          "up_to_gb": 512000,
+          "usd_per_gb": 0.022
+        },
+        {
+          "up_to_gb": 0,
+          "usd_per_gb": 0.021
+        }
+      ],
+      "cached_pct": 70,
+      "included_egress_gb": 0,
+      "included_egress_x_stored": 0,
+      "egress_steps": [],
+      "included_cached_gb": 0,
+      "cached_usd_per_gb": null,
+      "included_writes": 0,
+      "write_usd_per_1m": 5,
+      "included_reads": 0,
+      "read_usd_per_1m": 0.4,
+      "included_cdn_requests": 0,
+      "cdn_request_usd_per_1m": 0,
+      "whole_units": false
+    },
+    {
+      "name": "CloudFront Pro",
+      "base_usd": 15,
+      "usage_credit_usd": 0,
+      "minimum_usd": 0,
+      "stops_at_included": false,
+      "max_stored_gb": 0,
+      "max_egress_gb": 50000,
+      "max_reads": 10000000,
+      "max_egress_x_stored": 0,
+      "included_stored_gb": 50,
+      "stored_steps": [
+        {
+          "up_to_gb": 51200,
+          "usd_per_gb": 0.023
+        },
+        {
+          "up_to_gb": 512000,
+          "usd_per_gb": 0.022
+        },
+        {
+          "up_to_gb": 0,
+          "usd_per_gb": 0.021
+        }
+      ],
+      "cached_pct": 70,
+      "included_egress_gb": 0,
+      "included_egress_x_stored": 0,
+      "egress_steps": [],
+      "included_cached_gb": 0,
+      "cached_usd_per_gb": null,
+      "included_writes": 0,
+      "write_usd_per_1m": 5,
+      "included_reads": 0,
+      "read_usd_per_1m": 0.4,
+      "included_cdn_requests": 0,
+      "cdn_request_usd_per_1m": 0,
+      "whole_units": false
+    },
+    {
+      "name": "CloudFront Business",
+      "base_usd": 200,
+      "usage_credit_usd": 0,
+      "minimum_usd": 0,
+      "stops_at_included": false,
+      "max_stored_gb": 0,
+      "max_egress_gb": 50000,
+      "max_reads": 125000000,
+      "max_egress_x_stored": 0,
+      "included_stored_gb": 1000,
+      "stored_steps": [
+        {
+          "up_to_gb": 51200,
+          "usd_per_gb": 0.023
+        },
+        {
+          "up_to_gb": 512000,
+          "usd_per_gb": 0.022
+        },
+        {
+          "up_to_gb": 0,
+          "usd_per_gb": 0.021
+        }
+      ],
+      "cached_pct": 70,
+      "included_egress_gb": 0,
+      "included_egress_x_stored": 0,
+      "egress_steps": [],
+      "included_cached_gb": 0,
+      "cached_usd_per_gb": null,
+      "included_writes": 0,
+      "write_usd_per_1m": 5,
+      "included_reads": 0,
+      "read_usd_per_1m": 0.4,
+      "included_cdn_requests": 0,
+      "cdn_request_usd_per_1m": 0,
+      "whole_units": false
+    },
+    {
+      "name": "CloudFront Premium",
+      "base_usd": 1000,
+      "usage_credit_usd": 0,
+      "minimum_usd": 0,
+      "stops_at_included": false,
+      "max_stored_gb": 0,
+      "max_egress_gb": 50000,
+      "max_reads": 500000000,
+      "max_egress_x_stored": 0,
+      "included_stored_gb": 5000,
+      "stored_steps": [
+        {
+          "up_to_gb": 51200,
+          "usd_per_gb": 0.023
+        },
+        {
+          "up_to_gb": 512000,
+          "usd_per_gb": 0.022
+        },
+        {
+          "up_to_gb": 0,
+          "usd_per_gb": 0.021
+        }
+      ],
+      "cached_pct": 70,
+      "included_egress_gb": 0,
+      "included_egress_x_stored": 0,
+      "egress_steps": [],
+      "included_cached_gb": 0,
+      "cached_usd_per_gb": null,
+      "included_writes": 0,
+      "write_usd_per_1m": 5,
+      "included_reads": 0,
+      "read_usd_per_1m": 0.4,
+      "included_cdn_requests": 0,
+      "cdn_request_usd_per_1m": 0,
+      "whole_units": false
+    }
+  ]
+}

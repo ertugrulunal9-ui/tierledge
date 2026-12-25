@@ -4,6 +4,7 @@ import rawBundle from '../../data/bundle.json';
 import { buildScenarioInputs, COMPARISONS } from '../../lib/comparisons';
 import { ALTERNATIVE_PAGE_IDS } from '../../lib/alternatives';
 import { shortName } from '../../lib/display';
+import { storagePairs } from '../../lib/storageCompare';
 import { llmPairs } from '../../lib/llmCompare';
 import { estimateLayer, priceLabel } from '../../lib/pricing';
 import { buildBreadcrumbSchema } from '../../lib/seo';
@@ -45,6 +46,24 @@ const jsonLd = buildBreadcrumbSchema([
         <a class="btn" href={`/alternatives/${id}/`}>{shortName(ds.services.find((s) => s.id === id)!.name)} alternatives</a>
       ))}
     </div>
+  </div>
+
+  <div class="panel">
+    <h2>Worried about the traffic bill?</h2>
+    <a class="btn" href="/bandwidth/">Bandwidth pricing by host</a>
+  </div>
+
+  <div class="panel">
+    <h2>Storing files?</h2>
+    <div class="action-row" style="margin-bottom:0;">
+      <a class="btn" href="/storage-pricing/">All {ds.storage.length - 1} storage services</a>
+      {storagePairs(ds).map((p) => <a class="btn" href={p.path}>{p.title}</a>)}
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Selling to businesses that ask for SSO?</h2>
+    <a class="btn" href="/sso-pricing/">SSO pricing by auth service</a>
   </div>
 
   <div class="panel">

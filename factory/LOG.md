@@ -2,7 +2,136 @@
 
 En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı rakamları sohbetteki raporda kalır.
 
-## Vardiya arası: 24 Aralık 2026, fiyat denetimi (yayın bekliyor)
+## Vardiya: 25 Aralık 2026 (aynı gün yayınlandı)
+
+Haftalık iki yayın hakkı 24 Aralık'ta dolmuştu; sahibi bu sürüme bir defalık onay verdi. Sınır sonrası için aynen geçerli.
+
+**Üretilen:**
+- `/spending-limits/`: "kullanımım patlarsa bu satıcı bütçemde durur mu, faturayı mı gönderir?" 26 şirketin 31 hizmeti için cevap, kendi belgelerinden:
+  neyin durduğu, neyin faturalanmaya devam ettiği, gecikme, nereden ayarlandığı. 12'si canlı hizmeti bir sınırda ya da bakiye bitince durduruyor.
+  Kayıtlar `data/spend_limits.json` içinde; servis ve LLM satıcı sayfalarında da aynı cevap kısa hâliyle duruyor.
+- Ana sayfa ve `/credits/` rakamlarını tarayıcıda kod çalışmadan da gösteriyor. Önceden arama motorları ve yapay zeka tarayıcıları orada 0 dolar ve boş liste okuyordu.
+- Her sayfanın kendi rakamlarıyla paylaşım görseli var (`/og/`). Eski tek görsel hâlâ 17 servis yazıyordu; adresi yeni ana sayfa görseline yönleniyor.
+- Claude Opus 4.6, Sonnet 4.6 ve Haiku 4.5: Anthropic yeni modellerin aynı metni yaklaşık %30 fazla token saydığını yazıyor. Yeni modelin faturası artık bunu içeriyor;
+  Opus 5.6, Opus 4.6'dan dört örneğin üçünde ucuz değil, pahalı çıkıyor.
+- Yayın denetimi üç yeni hatayı yakalıyor: kod çalışmadan boş kalan bölüm, yer tutucu rakam, sayfasında olmayan tutarı gösteren paylaşım görseli.
+
+- `/heroku-migration/`: ziyaretçi dyno sayısını ve Heroku Postgres planını giriyor, aynı bellek ve veritabanının Fly.io, Railway, Render, DigitalOcean ve Hetzner'de ne tuttuğunu görüyor.
+  Yanında Heroku ve Heroku Postgres kayıtları (26 servis), iki alternatif sayfası ve beş karşılaştırma. Alternatif sayfaları artık sürekli çalışan sunucular arasındaki en ucuzu da söylüyor.
+- `/payment-fees/`: Lemon Squeezy 31 Mart 2027'de kapanıyor. Ziyaretçi satış sayısını, fiyatını, yabancı kart ve abonelik payını giriyor; Stripe Managed Payments, Paddle, Polar,
+  Creem, Dodo Payments ve yalın Stripe'ın ay sonunda ne kestiğini, listede yazmayan ek ücretlerle birlikte görüyor. Kimin kayıtlı kartları taşıyabildiği de yazıyor. Kayıtlar `data/payments/` içinde.
+
+**Fiyatlar:** Yedi kayıt satıcı sayfasında doğrulandı, değişen fiyat yok. Hetzner uyarısı yanlış alarmdı: kayıt başka sayfaya geçince iki farklı sayfa karşılaştırılmıştı.
+İzleyici artık adres değişince baştan başlıyor, yer değiştiren satırı değişiklik saymıyor ve beş LLM fiyat sayfasına da bakıyor.
+Aynı tutar bir sayfada birkaç kez geçse bile değişen fiyatı görüyor; ilk hâli bunu kaçırıyordu, gözden geçirme yakaladı.
+
+**Öğrenilen:**
+- Yayın sınırı dolu diye bekleyen iş, canlıdaki yanlış bilgiyi de bekletiyor. Bekleyen sürüm yanlış bir kaydı düzeltiyorsa sahibine hemen sorulmalı.
+- İş listesindeki Heroku notu eskimişti: şirket 4 Aralık'ta duyurusunu güncelledi, yeni müşteri almaya ve ürünü geliştirmeye devam ettiğini yazıyor. Bir işe başlarken gerekçesi de kaynağından yeniden okunmalı.
+- Ödeme servislerinde başlıktaki oran tek başına yanıltıyor: Stripe Managed Payments'ın %3,5'i normal kart ücretinin üstüne ekleniyor ve yurt dışı kartlı abonelikte toplam %8,6'ya çıkıyor.
+- Bir hesaplayıcı girilen düzenin mümkün olmadığını söylüyorsa onunla fark da göstermemeli. Heroku sayfasındaki bu hatayı gözden geçirme buldu.
+- Aynı satıcının iki modeli bile aynı metni farklı sayıda token sayabiliyor. Eski ve yeni model karşılaştırılırken önce satıcının token notu okunmalı.
+- LLM satıcılarında ön ödeme de bir sınırdır: bakiye bitince istekler durur, otomatik yükleme açıksa durmaz. Harcama sınırı yazılırken ikisi birlikte sorulmalı.
+- Bir satıcının belgesi "sınır" derken çoğu zaman yalnızca bazı ürünleri kastediyor. Kayda cümleyi değil, neyi kapsamadığını da yazmak gerekiyor.
+
+## Vardiya arası: 24 Aralık 2026 (25 Aralık'ta yayınlandı)
+
+**Üretilen:**
+- Railway ve Fly.io'da plan ücreti artık trafik ve işlem gücünün ilk dolarlarını birlikte karşılıyor.
+- Toplu iş (batch) fiyatları: hesaplayıcıda seçenek, model ve karşılaştırma sayfalarında satır. DeepSeek yayınlamıyor.
+- Veritabanı sunucu belleği seçimi (1-32 GB) ve karşılaştırma sayfalarında boyut tablosu.
+- `/bandwidth/`: aynı trafiğin sekiz barındırıcıdaki aylık fiyatı.
+- Beş yeni hizmet: Render, Auth0, WorkOS AuthKit, Firebase Authentication, PlanetScale Postgres. Dokuz yeni karşılaştırma ve dört alternatif sayfası.
+  PlanetScale 8 GB bellekli tek sunucuyu 50 dolara veriyor; aynı boyut Supabase'de 125, Neon'da 155 dolar.
+- Vercel ve Netlify'da istek ve fonksiyon ücreti hesaba girdi. İkisi de Cloudflare gibi kullanıcı başına ayda 100 istekle sayılıyor;
+  bir istekteki işlem gücü satıcının kendi oranından geliyor (Vercel Hobby kotası, Netlify hesaplayıcısının açılış değerleri).
+  Vercel Pro 1 milyon istek içeriyor: 3 kişilik, 25.000 kullanıcılı ekip 60 değil 80 dolar ödüyor. 1 TB üstü için yazdığımız
+  GB başına 0,15 dolar yanlıştı; sabit CDN paketinde bir üst pakete geçiliyor, GB fiyatı yalnızca kullandıkça öde seçeneğinde var.
+- DigitalOcean Droplets eklendi (23 servis): 1 GB için 6 dolardan 32 GB için 168 dolara. Üç karşılaştırma ve bir alternatifler sayfası geldi;
+  Hetzner karşılaştırmasında sunucu boyuna göre fiyat tablosu var. Kendi sunucunu yönettiğin iki seçenek aynı kuralla ölçülüyor:
+  sisteme 0,5 GB, her 10.000 kullanıcıya 0,5 GB bellek. Hetzner'de 8 GB'lık sunucu 500.000 kullanıcıya yeterli sayılıyordu, artık 150.000;
+  üstüne 16, 24 ve 32 GB'lık sunucular eklendi.
+- Render Postgres eklendi (24 servis): 256 MB için 6 dolar, 1 GB için 19 dolar, depolama GB başına 0,30 dolar. Uygulama da Render'daysa
+  25 dolarlık ekip ücreti ve aradaki trafik bir kez sayılıyor. Tasarruf önerileri artık sırayla hesaplanıyor: her öneri bir öncekinin
+  bıraktığı yığın üzerinden fiyatlanıyor, "Apply cheaper swaps" sonrası toplam söz verilen toplamla aynı çıkıyor. Parite denetimi formül metnini de karşılaştırıyor.
+- Fiyatlar CSV olarak indirilebiliyor: `/data/llm-prices.csv` ve `/data/service-plans.csv`. Kendi kullanım tahminimizi içeren plan fiyatları `price_is_estimate` sütununda işaretli.
+- `/sso-pricing/`: iş müşterileri kendi kimlik sağlayıcısıyla (SAML) giriş yapmak isteyince altı kimlik servisinin aylık faturası, kendi sayılarınla.
+  20 kişilik 10 müşteri için Firebase 2,25, Supabase 27,25, Clerk 700, Auth0 850, WorkOS 1.250 dolar. Fiyatlar satıcıların kendi sayfalarından;
+  hesap WorkOS'un, Clerk'in, Supabase'in ve Google'ın yayınladığı örneklerle aynı sonucu veriyor (testlerde).
+- `/storage-pricing/`: dosya saklama ve indirme faturası, on bir serviste (Amazon S3, Backblaze B2, bunny.net, Cloudflare R2, DigitalOcean Spaces,
+  Google Cloud Storage, Hetzner, Supabase, Tigris, Vercel Blob, Wasabi).
+  100 GB saklayıp 500 GB indiren biri R2'de 1,67, Backblaze'de 2,63, Spaces'te 5, S3'te 39,20, Google'da 50,76 dolar ödüyor; farkı trafik yaratıyor.
+  Amazon'un kendi CDN'i (CloudFront) öne konunca S3 faturası 2,92 dolara iniyor, bu yüzden ayrı satırda duruyor. Kayıtlar `data/storage/` içinde.
+  İndirmesi olmayan 5 TB yedek için en ucuzu 34,68 dolarla Backblaze. Wasabi, sakladığından çok indirene uygun değil diye gösteriliyor, çünkü kendi kuralı öyle.
+  Hesap Cloudflare'in, Google'ın, Supabase'in, Vercel'in, Wasabi'nin ve bunny.net'in yayınladığı örnek faturalarla aynı sonucu veriyor (testlerde).
+  Fiyat denetimi on bir kaydı satıcı sayfalarıyla karşılaştırdı: Wasabi terabaytı 1.024 GB sayıyor (düzeltildi), CloudFront'un ücretsiz 1 TB'ı ilk 10 TB'ın içinde (düzeltildi),
+  Vercel'in sabit CDN paketleri dosya barındırmaya kapalı (kullandıkça öde fiyatına geçildi), Hetzner büyük kitleye doğrudan dosya sunmayı önermiyor (sayfada yazıyor).
+- Dokuz depolama karşılaştırması (`/storage-pricing/amazon-s3-vs-cloudflare-r2/` gibi): dört kullanım, on altı boyut, birim fiyatlar ve
+  indirme arttıkça hangisinin ne zaman ucuzladığı. Metinler kayıtlardan üretiliyor. S3 için doğrudan ve CloudFront üzerinden sunmanın ucuz olanı sayılıyor.
+  Örnek: 1 TB saklarken Backblaze ayda yaklaşık 4,2 TB indirmeye kadar R2'den ucuz.
+  Bağımsız denetimde rakamlar doğru, bazı üretilen cümleler yanlış çıktı ve düzeltildi: S3 yalnızca CloudFront ile kazanıyorsa bunu yazıyor,
+  Wasabi'nin kuralına uymayan kullanımlar fiyat karşılaştırması sayılmıyor, bunny.net 50 TB üstünde fiyatlanmıyor (satış ekibine yönlendiriyor).
+- Her hizmet sayfasında kendi hesaplayıcısı var: kullanım yazılınca o hizmetin faturası, formülü ve aynı kullanımın türündeki öteki hizmetlerde fiyatı çıkıyor.
+  Altında 1.000'den 200.000 kullanıcıya kadar maliyet tablosu ve "100.000 kullanıcı için ne kadar?" sorusunun cevabı duruyor.
+  Karşılaştırma ve alternatif sayfalarındaki ana düğme buraya götürüyor.
+  Bağımsız denetimde fiyatlar doğru çıktı; düzeltilenler: hizmetten hizmete geçince girilen istek sayısı ve sunucu belleği kayboluyordu,
+  planın dışarıda bıraktığı masraflar (Firebase'de SMS, Railway'de uyuyan servis) fiyatın yanında yazmıyordu, GitHub Pages cevabı sınırın trafikten geldiğini söylemiyordu,
+  yarım sentler bazen aşağı yuvarlanıyordu.
+- 18 model sayfasının her birinde de hesaplayıcı var: günlük çağrı ve token sayısı yazılınca o modelin aylık faturası, 1.000 istek başına fiyatı ve
+  öteki 17 modelle farkı çıkıyor. Modelden modele geçince girilen sayılar korunuyor. `/llm/` ile aynı kodu kullanıyor.
+  Bağımsız denetimde fiyatlar doğru çıktı (18 model, 16 kullanım). Düzeltilenler: formül toplu iş fiyatını yuvarlayarak yazıyordu (0,375 yerine 0,38),
+  sayı kutusu düzeltilirken basılan bağlantı ilk tıklamada açılmıyordu, geri tuşundan sonra adres ile sayılar farklı kalıyordu,
+  12 Ocak'ta başlayan önbelleğe yazma ücreti o günden sonra hesaplayıcıda görünmeyecekti.
+- `/llm/claude/`, `/llm/openai/`, `/llm/gemini/` ve `/llm/deepseek/`: "Claude API pricing" gibi üretici adıyla arayanlar için birer hesaplayıcı.
+  Aynı kullanımın o üreticinin her modelinde ve öteki üreticilerin en ucuz modelinde aylık fiyatı, bütün token fiyatları (önbelleğe yazma, toplu iş, uzun metin, yoğun olmayan saat)
+  ve altı sorunun cevabı. Satıcıların kendi sayfaları yalnızca token başına fiyat veriyor. Dört sayfaya her sayfanın altından bağlantı var.
+- Satıcıların hâlâ sunduğu 23 eski model (Claude Haiku 4.5, Opus 4.6-5.5, GPT-5.2-6.1, Gemini 3.6 Flash ve diğerleri) için birer sayfa: faturası ve
+  aynı kullanımın yeni modelde ne tutacağı. Örnek: destek botu Haiku 4.5'te ayda 69,75, Haiku 5.5'te 6,98 dolar. Üretici sayfalarında da eski-yeni tablosu var.
+  Kayıtlar `data/older_models.json` içinde; sıralamalara ve simülatöre girmiyorlar.
+  Bağımsız denetimde fiyatlar doğru çıktı, üretici sayfalarındaki bazı cümleler eski modelleri unutuyordu (en ucuz Gemini aslında eski 3.1 Flash-Lite). Düzeltildi.
+  **Ders:** Bir sayfaya yeni bir kayıt grubu eklenince "hepsi", "en ucuz" ve "burada listelenen" diyen her cümle yeniden okunur.
+- Üretici sayfalarının denetiminde fiyatlar doğru çıktı. Düzeltilenler: model sayfasındaki üretici kartı girilen sayıları taşımıyordu, `llms.txt` DeepSeek ve Gemini'de
+  olmayan fiyatlardan söz ediyordu, DeepSeek cevaplarında yoğun saat fiyatı olduğu yazmıyordu, OpenAI fiyat aralığı uzun metin fiyatını dışarıda bırakıyordu.
+  Gemini'de toplu işlerde önbelleğe yazma ücreti olmadığı artık hesaba katılıyor; düşünme token'larının çıktı sayıldığı hesaplayıcıda yazıyor.
+- Telefonda sağa taşan tablolar (yaklaşık 65 sayfa) kart görünümüne geçti; her hücre sütun adını kendi taşıyor. Etiketsiz hücre kalırsa `check-site.mjs` yayını durduruyor.
+- `/free-tiers/` sayfasında ücretsiz dosya saklama tablosu, her sayfanın altında trafik, depolama ve SSO sayfalarına bağlantı var.
+- Hesaplayıcıda kullanıcı başına aylık istek sayısı ayarlanabiliyor (varsayılan 100). Vercel, Netlify ve Cloudflare fiyatı buna göre değişiyor, formülde kullanıcı yerine istek sayısı yazıyor.
+- Tasarruf önerileri yeniden yazıldı: ayda en az 1 dolar, veritabanı motoru değişiyorsa en az 5 dolar kazandırmayan değişiklik önerilmiyor.
+  Ücret paylaşan hizmetler (Render ile Render Postgres, Supabase ile Supabase Auth) birlikte de deneniyor ve tek bir ortak tasarruf yazılıyor.
+  Motor değişikliği gerekiyorsa sorguların yeniden yazılacağı söyleniyor; başka bir motora geçmek daha çok kazandırıyorsa o da ayrıca yazıyor. Elle seçilmiş alternatif artık öncelikli değil; en çok kazandıran öneriliyor.
+  4.000 rastgele yığında iki hesap motoru aynı sonucu verdi, söz verilen toplam hepsinde tuttu.
+- İkinci denetim: SSO rakamlarının hepsi satıcı sayfalarıyla aynı çıktı. "Auth0'da SCIM her planda var" cümlesi yanlıştı (ücretli tüketici planlarında yok),
+  Firebase'in ücretsiz planda günde 2 SSO kullanıcısı sınırı ve Supabase'in harcama sınırı nota eklendi.
+- Üçüncü denetim (SSO sayfası ve öneriler): SSO fiyatları bağımsız hesapla aynı çıktı. Öneri kutusundaki iki yanlış cümle düzeltildi, ücret paylaşan
+  üç hizmet birden deneniyor, kutuya üst sınırdan büyük sayı yazılınca sonuç hemen güncelleniyor.
+- Bağımsız denetim (sürüm ve fiyat) yayından önce yapıldı, bulunanlar düzeltildi:
+  sunucu boyutu seçiliyken Turso artık tasarruf olarak önerilmiyor; "sonraki plan" ücretsiz kotayı aşınca gerçekten geçilen plan
+  (Auth0 için 35 değil 2.100 dolar); Auth0 40.000 ve 50.000 kullanıcı fiyatları auth0.com/pricing.md sayfasından eklendi;
+  WorkOS bağlantı ücreti "ilk 15 için 125 dolar" oldu; ana sayfadaki kredi seçenekleri kayıtlardan üretiliyor;
+  karşılaştırma ve bant genişliği tabloları telefonda yana kaydırmadan sığıyor.
+  Auth0'ın kademe fiyatları satıcının kendi hesaplayıcısı tarayıcıda çalıştırılarak okundu.
+- İkinci bağımsız denetim (Vercel, Netlify, DigitalOcean ve veritabanı değişiklikleri): dokuz kayıtta yanlış fiyat çıkmadı, hesapta ve metinde şunlar düzeltildi:
+  Netlify ek krediyi bölünmüş değil bütün paket olarak satıyor (3 kişilik ekip 38 değil 40, 1 TB 126,47 değil 133 dolar);
+  öneri önce aynı veritabanı motorunu seçiyor (PlanetScale kullanan birine MongoDB öneriliyordu); uyarılar plan değişikliğinin gerçek nedenini
+  söylüyor (istek mi trafik mi); Cloudflare'de istek başına 7 ms işlemci süresi hesaba girdi; PlanetScale'in 15 dolarlık yedekli planı eklendi.
+- Kayıtlara "yalnızca deneme" alanı: Render ücretsiz sunucuların üretimde kullanılmamasını istiyor, ticari projeye önerilmiyor.
+
+**Kredi programları denetimi:** 20 programın 19'u satıcının kendi sayfasında okundu, 19 kayıtta da düzeltme gerekti.
+- Neon'un üst sınırı 200.000 dolar (Databricks ile ortak) ve yatırımsız kurucuya 1.000 dolar veriyor; kayıt "yatırımcı şart" diyordu.
+- Anthropic'te 25.000 dolarlık tutar sayfada yok; kabuller kapalı, ortak yatırımcı yoluyla 100.000 dolara kadar.
+- Google Scale yapay zekâ girişimlerinde 350.000 dolara çıkıyor. MongoDB'nin 500 doları 6 ay geçerli, kodu 30 günde siliniyor.
+- AWS kredileri paketine göre 1-2 yıl geçerli. Cloudflare'in R2 sınırı kademeye göre değişiyor.
+- Supabase'in kredi programını anlatan bir sayfası yok; kayıt "unconfirmed" oldu ve tutarı silindi.
+- OpenAI ve DigitalOcean sayfalarında tutar yok; 2.500 ve 100.000 dolarlık başlıklar silindi.
+- Sentry'nin 5.000 doları yatırımsız kurucuya da açık (kayıt 500 diyordu). PostHog kredisi yapay zekâ araçlarını kapsamıyor.
+- Notion 10 kişiden küçük ekibe yalnızca 1 ay veriyor; 600 dolarlık değer kişi başı 20 dolara indi.
+- GitHub kaydı artık yalnızca öğrenci paketi; değeri paketteki dört kredinin toplamı (487 dolar).
+- Scaleway sayfası otomatik okumayı reddediyor (403), kaydı değişmedi.
+- Kayıtlar artık "satıcı belirtmiyor" diyebiliyor. Eskiden bilinmeyen şartlar "gerekli" diye yazılıydı.
+
+**Ders:** Bir şartın satıcı sayfasında geçmemesi, şartın olduğu ya da olmadığı anlamına gelmez; kayıt bunu ayrıca söyler.
+
+## Vardiya arası: 24 Aralık 2026, fiyat denetimi (aynı gün yayınlandı)
 
 17 hizmet ve bütün LLM modelleri satıcıların kendi sayfalarıyla karşılaştırıldı.
 

@@ -1,7 +1,32 @@
 ---
+import NeedsScript from '../components/NeedsScript.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import bundle from '../data/bundle.json';
+import rawBundle from '../data/bundle.json';
+import { BUILD_DATE, listNames, shortName } from '../lib/display';
+import { applyScheduledPrices } from '../lib/pricing';
+import { DEFAULT_PROFILE } from '../lib/profileStore';
 import { buildFaqSchema, buildWebAppSchema } from '../lib/seo';
+import { stackView } from '../lib/stackView';
+import type { Dataset } from '../lib/types';
+import { DB_MEMORY_GB } from '../lib/urlState';
+
+const bundle = applyScheduledPrices(rawBundle as Dataset, BUILD_DATE);
+
+// Cloud credits with a published amount and expiry, grouped so equal offers share one line.
+const creditChoices = Object.values(
+  bundle.credits
+    .filter((c) => c.category === 'cloud' && c.status === 'open' && c.realistic_solo_value_usd > 0 && c.expiry_months !== null)
+    .reduce<Record<string, { usd: number; months: number; names: string[] }>>((acc, c) => {
+      const key = `${c.realistic_solo_value_usd}:${c.expiry_months}`;
+      (acc[key] ??= { usd: c.realistic_solo_value_usd, months: c.expiry_months!, names: [] }).names.push(c.provider);
+      return acc;
+    }, {}),
+).sort((a, b) => a.usd - b.usd);
+
+// The first example stack is printed at build time, so the page has its numbers before any script runs.
+const preset = bundle.presets[0];
+const startCredit = creditChoices.find((c) => c.usd === 1000 && c.months === 12) ?? { usd: 0, months: 12 };
+const view = stackView(bundle, preset, { creditUsd: startCredit.usd, creditMonths: startCredit.months, profile: DEFAULT_PROFILE });
 
 const byCat = (cat: string) => bundle.services.filter((s) => s.category === cat);
 const hosting = byCat('hosting');
@@ -38,6 +63,7 @@ const jsonLd = [buildWebAppSchema(), buildFaqSchema(faqs)];
     The arithmetic is open and runs in your browser.
   </p>
 
+  <NeedsScript />
   <div class="preset-row" aria-label="Starter presets">
     {bundle.presets.map((p, idx) => (
       <button type="button" class={idx === 0 ? 'preset-btn active' : 'preset-btn'} aria-pressed={idx === 0 ? 'true' : 'false'} data-preset={p.id}>
@@ -52,68 +78,79 @@ const jsonLd = [buildWebAppSchema(), buildFaqSchema(faqs)];
       <h2>Stack Selection</h2>
       <div class="control-group">
         <label for="sel-hosting">Hosting / Compute</label>
-        <select id="sel-hosting">{hosting.map((s) => <option value={s.id}>{s.name}</option>)}</select>
+        <select id="sel-hosting">{hosting.map((s) => <option value={s.id} selected={s.id === preset.hosting_id}>{s.name}</option>)}</select>
       </div>
       <div class="control-group">
         <label for="sel-db">Database</label>
-        <select id="sel-db">{dbs.map((s) => <option value={s.id}>{s.name}</option>)}</select>
+        <select id="sel-db">{dbs.map((s) => <option value={s.id} selected={s.id === preset.database_id}>{s.name}</option>)}</select>
       </div>
       <div class="control-group">
         <label for="sel-auth">Authentication</label>
-        <select id="sel-auth">{auth.map((s) => <option value={s.id}>{s.name}</option>)}</select>
+        <select id="sel-auth">{auth.map((s) => <option value={s.id} selected={s.id === preset.auth_id}>{s.name}</option>)}</select>
       </div>
       <div class="control-group">
         <label for="sel-email">Transactional Email</label>
-        <select id="sel-email">{email.map((s) => <option value={s.id}>{s.name}</option>)}</select>
+        <select id="sel-email">{email.map((s) => <option value={s.id} selected={s.id === preset.email_id}>{s.name}</option>)}</select>
       </div>
       <div class="control-group">
         <label for="sel-llm">LLM API Model</label>
         <select id="sel-llm">
           <option value="none">None (non-AI app)</option>
-          {bundle.models.map((m) => <option value={m.id}>{m.provider} · {m.name}</option>)}
+          {bundle.models.map((m) => <option value={m.id} selected={m.id === preset.llm_model_id}>{m.provider} · {m.name}</option>)}
         </select>
       </div>
 
       <h2 style="margin-top:16px;">Usage Profile</h2>
       <div class="control-group">
-        <label for="rng-mau"><span>Monthly Active Users</span><span id="val-mau" class="mono">10,000</span></label>
-        <input id="rng-mau" type="range" min="100" max="150000" step="100" value="10000" />
+        <label for="rng-mau"><span>Monthly Active Users</span><span id="val-mau" class="mono">{preset.mau.toLocaleString('en-US')}</span></label>
+        <input id="rng-mau" type="range" min="100" max="150000" step="100" value={preset.mau} />
+      </div>
+      <div class="control-group">
+        <label for="num-rpu">Requests / User / Month</label>
+        <input id="num-rpu" type="number" min="1" max="5000" step="1" value={preset.requests_per_user} aria-describedby="rpu-note" />
+        <div class="field-note" id="rpu-note">Page loads and API calls. On Vercel, count images and scripts too. Only {listNames(bundle.services.filter((s) => s.bills_requests).map((s) => shortName(s.name)))} bill by them.</div>
       </div>
       <div class="control-group">
         <label for="num-seats">Deploying Seats</label>
-        <input id="num-seats" type="number" min="1" max="20" value="2" />
+        <input id="num-seats" type="number" min="1" max="20" value={preset.seats} />
       </div>
       <div class="control-group">
         <label for="num-db-gb">Database Storage (GB)</label>
-        <input id="num-db-gb" type="number" min="0.1" max="200" step="0.1" value="2.0" />
+        <input id="num-db-gb" type="number" min="0.1" max="200" step="0.1" value={preset.db_gb} />
+      </div>
+      <div class="control-group">
+        <label for="sel-db-mem">Database Server Memory</label>
+        <select id="sel-db-mem">
+          {DB_MEMORY_GB.map((g) => <option value={g}>{g === 0 ? 'Smallest that fits' : `${g} GB, always on`}</option>)}
+        </select>
       </div>
       <div class="control-group">
         <label for="num-egress">Monthly Egress (GB)</label>
-        <input id="num-egress" type="number" min="1" max="5000" step="1" value="60" />
+        <input id="num-egress" type="number" min="1" max="5000" step="1" value={preset.egress_gb} />
       </div>
       <div class="control-group">
         <label for="num-emails">Emails / Month</label>
-        <input id="num-emails" type="number" min="0" max="500000" step="500" value="5000" />
+        <input id="num-emails" type="number" min="0" max="500000" step="500" value={preset.emails_per_month} />
       </div>
       <div class="control-group">
         <label for="num-ai-req">AI Requests / Day</label>
-        <input id="num-ai-req" type="number" min="0" max="50000" step="50" value="1200" />
+        <input id="num-ai-req" type="number" min="0" max="50000" step="50" value={preset.ai_requests_per_day} />
       </div>
       <div class="control-group">
         <label for="num-in-tok">Avg Input Tokens / Req</label>
-        <input id="num-in-tok" type="number" min="100" max="1000000" step="100" value="3500" />
+        <input id="num-in-tok" type="number" min="100" max="1000000" step="100" value={preset.avg_input_tokens} />
       </div>
       <div class="control-group">
         <label for="num-out-tok">Avg Output Tokens / Req</label>
-        <input id="num-out-tok" type="number" min="50" max="20000" step="50" value="700" />
+        <input id="num-out-tok" type="number" min="50" max="20000" step="50" value={preset.avg_output_tokens} />
       </div>
       <div class="control-group">
-        <label for="rng-cache"><span>Prompt Cache Hit Rate</span><span id="val-cache" class="mono">30%</span></label>
-        <input id="rng-cache" type="range" min="0" max="90" step="5" value="30" />
+        <label for="rng-cache"><span>Prompt Cache Hit Rate</span><span id="val-cache" class="mono">{preset.cache_hit_pct}%</span></label>
+        <input id="rng-cache" type="range" min="0" max="90" step="5" value={preset.cache_hit_pct} />
       </div>
       <div class="check-row">
-        <label><input id="chk-commercial" type="checkbox" checked /> Commercial app</label>
-        <label><input id="chk-soc2" type="checkbox" /> Need SOC2</label>
+        <label><input id="chk-commercial" type="checkbox" checked={preset.commercial} /> Commercial app</label>
+        <label><input id="chk-soc2" type="checkbox" checked={preset.need_soc2} /> Need SOC2</label>
       </div>
     </aside>
 
@@ -121,23 +158,23 @@ const jsonLd = [buildWebAppSchema(), buildFaqSchema(faqs)];
       <div class="kpi-strip">
         <div class="kpi">
           <div class="kpi-label">Estimated Monthly Bill</div>
-          <div id="kpi-monthly" class="kpi-value">$0.00</div>
-          <div id="kpi-annual" class="kpi-sub mono">$0.00 / year</div>
+          <div id="kpi-monthly" class="kpi-value">{view.monthly}</div>
+          <div id="kpi-annual" class="kpi-sub mono">{view.annual}</div>
         </div>
         <div class="kpi">
-          <div class="kpi-label">Triggered Cliffs</div>
-          <div id="kpi-cliffs" class="kpi-value">0</div>
-          <div class="kpi-sub">Paid jumps, caps &amp; compliance walls</div>
+          <div class="kpi-label">Price warnings</div>
+          <div id="kpi-cliffs" class:list={['kpi-value', { cliff: view.critical }]}>{view.warnings}</div>
+          <div class="kpi-sub">Price jumps, limits and rules you run into</div>
         </div>
         <div class="kpi">
           <div class="kpi-label">Monthly Swap Savings</div>
-          <div id="kpi-savings" class="kpi-value">$0.00</div>
-          <div id="kpi-alt-sub" class="kpi-sub">Checking alternatives...</div>
+          <div id="kpi-savings" class:list={['kpi-value', { ok: view.saves }]}>{view.savings}</div>
+          <div id="kpi-alt-sub" class="kpi-sub">{view.savingsNote}</div>
         </div>
       </div>
 
       <div class="table-scroll">
-        <table class="ledger">
+        <table class="ledger stack">
           <thead>
             <tr>
               <th>Service</th>
@@ -147,40 +184,37 @@ const jsonLd = [buildWebAppSchema(), buildFaqSchema(faqs)];
               <th class="num">Formula</th>
             </tr>
           </thead>
-          <tbody id="ledger-body"></tbody>
+          <tbody id="ledger-body" set:html={view.ledger} />
         </table>
       </div>
 
-      <div id="alt-container"></div>
+      <div id="alt-container" set:html={view.alternatives} />
 
       <div class="panel" style="margin-top:16px;">
         <h2>Every option at your usage</h2>
         <p class="field-note panel-note">The cheapest plan that fits, for each tracked service. Select one to put it in your stack.</p>
-        <div id="ranking"></div>
+        <div id="ranking" set:html={view.ranking} />
       </div>
 
       <div class="panel" style="margin-top:16px;">
         <h2>Price warnings for this stack</h2>
-        <div id="cliff-container"></div>
+        <div id="cliff-container" set:html={view.cliffs} />
       </div>
 
       <div class="charts-grid">
         <div class="panel">
           <h2>Scaling Curve (500 to 100K MAU)</h2>
-          <div id="chart-scaling"></div>
+          <div id="chart-scaling" set:html={view.scaling} />
         </div>
         <div class="panel">
           <div class="toolbar-inline">
             <h2 style="margin:0;">24-Month Credit Expiry Cliff</h2>
             <select id="sel-credit-offset" aria-label="Credit offset amount" style="font-size:12px;padding:3px 6px;border:1px solid var(--border-strong);border-radius:3px;">
               <option value="0:12">No credit ($0)</option>
-              <option value="1000:24" selected>$1,000 · 24m (AWS Founders)</option>
-              <option value="2000:12">$2,000 · 12m (GCP Start)</option>
-              <option value="5000:12">$5,000 · 12m (Azure Basic)</option>
-              <option value="10000:12">$10,000 · 12m (Cloudflare)</option>
+              {creditChoices.map((c) => <option value={`${c.usd}:${c.months}`} selected={c === startCredit}>{`$${c.usd.toLocaleString('en-US')} · ${c.months}m (${c.names.join(', ')})`}</option>)}
             </select>
           </div>
-          <div id="chart-expiry"></div>
+          <div id="chart-expiry" set:html={view.expiry} />
         </div>
       </div>
 
@@ -189,7 +223,7 @@ const jsonLd = [buildWebAppSchema(), buildFaqSchema(faqs)];
           <h2 style="margin:0;">Credits Covering Selected Stack</h2>
           <a href="/credits/" style="font-size:12px;">Open full eligibility filter</a>
         </div>
-        <div id="matching-credits"></div>
+        <div id="matching-credits" set:html={view.credits} />
       </div>
 
       <div class="panel" style="margin-top:16px;">
@@ -203,7 +237,7 @@ const jsonLd = [buildWebAppSchema(), buildFaqSchema(faqs)];
         <form id="waitlist-form" name="price-alerts" method="POST" data-netlify="true" netlify-honeypot="bot-field" class="waitlist-form">
           <input type="hidden" name="form-name" value="price-alerts" />
           <p hidden><label>Do not fill: <input name="bot-field" /></label></p>
-          <input id="waitlist-email" name="email" type="email" placeholder="dev@yourdomain.com" required />
+          <input id="waitlist-email" aria-label="Your email address" name="email" type="email" placeholder="dev@yourdomain.com" required />
           <button type="submit" class="btn btn-primary">Subscribe to alerts</button>
         </form>
         <div id="waitlist-status" class="field-note" style="margin-top:6px;"></div>
@@ -214,6 +248,12 @@ const jsonLd = [buildWebAppSchema(), buildFaqSchema(faqs)];
         <div class="link-grid">
           <a class="link-card" href="/llm/"><strong>LLM API prices</strong><div class="field-note">{bundle.models.length} models on your own token volume.</div></a>
           <a class="link-card" href="/free-tiers/"><strong>Free tiers compared</strong><div class="field-note">Limits, commercial use and the next plan's price.</div></a>
+          <a class="link-card" href="/bandwidth/"><strong>Bandwidth pricing</strong><div class="field-note">What 1 TB of traffic costs on each host.</div></a>
+          <a class="link-card" href="/storage-pricing/"><strong>Object storage pricing</strong><div class="field-note">S3, R2 and {bundle.storage.length - 3} more on your own files and traffic.</div></a>
+          <a class="link-card" href="/sso-pricing/"><strong>SSO pricing</strong><div class="field-note">What SAML costs for each business customer.</div></a>
+          <a class="link-card" href="/spending-limits/"><strong>Spending limits</strong><div class="field-note">Who stops at your budget and who sends the bill.</div></a>
+          <a class="link-card" href="/payment-fees/"><strong>Payment fees</strong><div class="field-note">Lemon Squeezy closes in March. What the others take.</div></a>
+          <a class="link-card" href="/heroku-migration/"><strong>Leaving Heroku?</strong><div class="field-note">The same dynos and database on other hosts.</div></a>
           <a class="link-card" href="/compare/"><strong>Head-to-head comparisons</strong><div class="field-note">Vercel vs Cloudflare, Supabase vs Neon and more.</div></a>
           <a class="link-card" href="/credits/"><strong>Startup credits</strong><div class="field-note">{bundle.credits.length} programs and who really qualifies.</div></a>
         </div>
@@ -235,7 +275,7 @@ const jsonLd = [buildWebAppSchema(), buildFaqSchema(faqs)];
 
   <p class="visually-hidden" role="status" id="sim-status"></p>
   <div class="bill-bar">
-    <span><strong id="bill-bar-total">$0.00/mo</strong> · <span id="bill-bar-cliffs">0 price warnings</span></span>
+    <span><strong id="bill-bar-total">{view.monthly}/mo</strong> · <span id="bill-bar-cliffs">{view.warningsLabel}</span></span>
     <a href="#results">See breakdown</a>
   </div>
 

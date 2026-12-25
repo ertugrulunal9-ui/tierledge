@@ -1,4 +1,4 @@
-import { isPeakPriced, modelSlug, shortName } from './display';
+import { modelSlug, shortName } from './display';
 import type { LlmUsage } from './llm';
 import { llmCost } from './pricing';
 import type { LlmModel } from './types';
@@ -85,12 +85,6 @@ export function cheaperSide(left: LlmModel, right: LlmModel, u: LlmUsage, cacheP
   const cost = (m: LlmModel) => llmCost(m, { ai_requests_per_day: u.requestsPerDay, avg_input_tokens: u.inputTokens, avg_output_tokens: u.outputTokens, cache_hit_pct: cachePct }).cost;
   const diff = cost(left) - cost(right);
   return Math.abs(diff) < 1e-9 ? 'same' : diff < 0 ? 'left' : 'right';
-}
-
-/** A model we price at peak rates, at the half price it charges off-peak. Other models are unchanged. */
-export function offPeakPrices(m: LlmModel): LlmModel {
-  if (!isPeakPriced(m)) return m;
-  return { ...m, input_per_1m_usd: m.input_per_1m_usd / 2, cached_input_per_1m_usd: m.cached_input_per_1m_usd / 2, output_per_1m_usd: m.output_per_1m_usd / 2 };
 }
 
 /** Prompt lengths that show each model's long-context step, with one row past every threshold. */

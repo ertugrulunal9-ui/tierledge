@@ -6,23 +6,28 @@
   "status": "open",
   "headline_value_usd": 15000,
   "realistic_solo_value_usd": 500,
-  "realistic_funded_value_usd": 5000,
-  "expiry_months": 12,
-  "company_requirement": "any_registered",
+  "realistic_funded_value_usd": 500,
+  "expiry_months": 6,
+  "company_requirement": "not_stated",
   "funding_requirement": "bootstrapped",
   "student_or_oss_only": false,
   "requires_custom_domain_email": true,
   "requires_live_website": true,
-  "covers_service_ids": ["mongodb-atlas"],
+  "covers_service_ids": [
+    "mongodb-atlas"
+  ],
   "exclusions": [
-    "Strict one-time redemption per company/org.",
-    "Larger $5K-$15K AI/Atlas tracks typically require partner referrals."
+    "The amount depends on your stage and your investment partner, such as a VC or accelerator.",
+    "$500 of credits lasts 6 months. Larger amounts last 12 months.",
+    "The promo code expires 30 days after you receive it.",
+    "Only for startups up to 7 years old, at Series B or earlier."
   ],
   "common_rejection_reasons": [
-    "Already redeemed an Atlas credit code previously.",
-    "Applying before you actually need Atlas Flex/M10 clusters (wastes the 12-mo clock)."
+    "An agency or dev shop rather than a company with a single software product.",
+    "No active company website and LinkedIn profile.",
+    "Already accepted for the maximum credit offer."
   ],
   "official_url": "https://www.mongodb.com/solutions/startups",
-  "last_verified": "2026-12-20",
-  "field_note": "One-shot warning: do not redeem during side-project prototyping when M0 Free covers 512 MB. Save the code until production traffic hits."
+  "last_verified": "2026-12-24",
+  "field_note": "Apply shortly before launch: the code must be activated within 30 days, and the free M0 plan covers 512 MB until then. Earlier participants may get a top-up, case by case."
 }

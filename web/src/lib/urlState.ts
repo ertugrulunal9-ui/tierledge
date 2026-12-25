@@ -1,12 +1,14 @@
+import { REQUESTS_PER_USER } from './pricing';
 import type { Dataset, StackInput } from './types';
 
 export type NumericField =
-  | 'mau' | 'seats' | 'db_gb' | 'egress_gb' | 'emails_per_month'
+  | 'mau' | 'requests_per_user' | 'seats' | 'db_gb' | 'egress_gb' | 'emails_per_month'
   | 'ai_requests_per_day' | 'avg_input_tokens' | 'avg_output_tokens' | 'cache_hit_pct';
 
 /** Allowed range per numeric input, shared by the URL reader and the form controls. */
 export const LIMITS: Record<NumericField, { min: number; max: number; integer: boolean }> = {
   mau: { min: 100, max: 250000, integer: true },
+  requests_per_user: { min: 1, max: 5000, integer: true },
   seats: { min: 1, max: 20, integer: true },
   db_gb: { min: 0.1, max: 200, integer: false },
   egress_gb: { min: 1, max: 5000, integer: false },
@@ -16,6 +18,9 @@ export const LIMITS: Record<NumericField, { min: number; max: number; integer: b
   avg_output_tokens: { min: 50, max: 20000, integer: true },
   cache_hit_pct: { min: 0, max: 90, integer: true },
 };
+
+/** Database server sizes a user can ask for, in GB of memory. 0 means the smallest plan that fits. */
+export const DB_MEMORY_GB = [0, 1, 2, 4, 8, 16, 32];
 
 /** Parses raw text into the allowed range, or undefined when it is not a number. */
 export function parseField(field: NumericField, raw: string): number | undefined {
@@ -54,6 +59,8 @@ export function readStackFromUrl(fallback: StackInput, ds?: Dataset): StackInput
     mau: readNum(p, 'mau', 'mau', fallback),
     seats: readNum(p, 'seats', 'seats', fallback),
     db_gb: readNum(p, 'db_gb', 'db_gb', fallback),
+    db_memory_gb: DB_MEMORY_GB.find((g) => String(g) === p.get('db_mem')) ?? fallback.db_memory_gb,
+    requests_per_user: readNum(p, 'rpu', 'requests_per_user', fallback),
     egress_gb: readNum(p, 'egress_gb', 'egress_gb', fallback),
     emails_per_month: readNum(p, 'emails', 'emails_per_month', fallback),
     ai_requests_per_day: readNum(p, 'ai_req', 'ai_requests_per_day', fallback),
@@ -85,6 +92,8 @@ export function buildStackUrl(partial: Partial<StackInput>, basePreset: StackInp
     commercial: inp.commercial ? '1' : '0',
     soc2: inp.need_soc2 ? '1' : '0',
   });
+  if (inp.db_memory_gb > 0) p.set('db_mem', String(inp.db_memory_gb));
+  if (inp.requests_per_user !== REQUESTS_PER_USER) p.set('rpu', String(inp.requests_per_user));
   return `/?${p.toString()}`;
 }
 

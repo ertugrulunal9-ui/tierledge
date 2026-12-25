@@ -1,4 +1,4 @@
-import { round2 } from './pricing';
+import { REQUESTS_PER_USER, round2 } from './pricing';
 import type { Dataset, LlmModel, Service, Tier } from './types';
 
 /** UTC date of this build; static pages price scheduled changes as of this day. */
@@ -15,6 +15,12 @@ export function pageTitle(base: string): string {
   return branded.length <= 60 ? branded : base;
 }
 
+/** A title with the month of the last price check, while it still fits a search result. */
+export function datedTitle(base: string, date: string): string {
+  const dated = `${base} (${monthYear(date)})`;
+  return pageTitle(dated.length <= 60 ? dated : base);
+}
+
 /** "2026-12-20" -> "Dec 2026". */
 export function monthYear(date: string): string {
   return new Date(`${date}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
@@ -25,8 +31,8 @@ export function latestOf(...dates: string[]): string {
 }
 
 /** Every record was checked on or after `oldest`; the most recent check was on `newest`. */
-export function verifiedRange(ds: Pick<Dataset, 'services' | 'models' | 'credits'>): { oldest: string; newest: string } {
-  const dates = [...ds.services, ...ds.models, ...ds.credits].map((r) => r.last_verified).sort();
+export function verifiedRange(ds: Pick<Dataset, 'services' | 'storage' | 'payments' | 'models' | 'older_models' | 'credits'>): { oldest: string; newest: string } {
+  const dates = [...ds.services, ...ds.storage, ...ds.payments, ...ds.models, ...ds.older_models, ...ds.credits].map((r) => r.last_verified).sort();
   return { oldest: dates[0], newest: dates[dates.length - 1] };
 }
 
@@ -37,6 +43,9 @@ export function checkedSpan(dates: string[]): string {
   const newest = sorted[sorted.length - 1];
   return oldest === newest ? `on ${oldest}` : `between ${oldest} and ${newest}`;
 }
+
+/** Text that is safe inside HTML and attributes. */
+export const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 export function usd(n: number): string {
   if (n > 0 && n < 0.005) return 'under $0.01';
@@ -57,7 +66,8 @@ export function listNames(names: string[]): string {
 /** Token rates below a cent keep their significant digits: $0.006, not $0.01. */
 export function rate(n: number): string {
   if (n > 0 && n < 0.00005) return 'under $0.0001';
-  return `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 })}`;
+  // Halves go up, also when the computed number falls a hair below them.
+  return `$${(Math.round(n * 10_000 + 1e-6) / 10_000).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 })}`;
 }
 
 /** The dataset stores "no seat limit" as 100 or more included seats. */
@@ -66,15 +76,25 @@ export function seatPolicy(t: Tier): string {
   return t.included_seats >= 100 ? 'No seat fee' : `${t.included_seats} seat${t.included_seats === 1 ? '' : 's'} max`;
 }
 
+/** Plans whose base price counts usage we estimated, such as one server for every 10,000 users. */
+export const isEstimatedPlan = (t: Pick<Tier, 'name'>): boolean => /Usage Est\.|\+ Compute/.test(t.name);
+
 /**
- * The first plan with a higher base price. A service sold inside another vendor's plans has no paid
- * plan of its own, so its next step is that vendor's.
+ * The plan you land on when you outgrow the first one: the first dearer plan that takes at least as many users, or an
+ * add-on that starts free and then bills per user. A service sold inside another vendor's plans has no
+ * paid plan of its own, so its next step is that vendor's.
  */
-export function nextPlan(ds: Pick<Dataset, 'services'>, svc: Service): { name: string; tier: Tier } | undefined {
+export function nextPlan(ds: Pick<Dataset, 'services'>, svc: Service): { name: string; price: string; optional: boolean; tier: Tier } | undefined {
   const host = ds.services.find((s) => s.id === svc.bundled_with_id);
-  const seller = host ?? svc;
-  const tier = seller.tiers.find((t) => t.base_usd > seller.tiers[0].base_usd);
-  return tier && { name: host ? `${shortName(host.name)} ${tier.name}` : tier.name, tier };
+  const [first, ...rest] = (host ?? svc).tiers;
+  const dearer = rest.filter((t) => t.base_usd > first.base_usd);
+  const addOn = rest.find((t) => t.base_usd === first.base_usd && t.mau_overage_usd > 0 && first.mau_overage_usd === 0);
+  const tier = addOn ?? dearer.find((t) => first.max_mau > 0 && (t.max_mau === 0 || t.max_mau >= first.max_mau)) ?? dearer[0];
+  if (!tier) return undefined;
+  const price = addOn
+    ? `free up to ${tier.mau_overage_after.toLocaleString('en-US')} users, then $${tier.mau_overage_usd} each`
+    : `${planPrice(tier.base_usd)}/mo`;
+  return { name: host ? `${shortName(host.name)} ${tier.name}` : tier.name, price, optional: Boolean(addOn), tier };
 }
 
 /** Explains the extra plan in the price of a service that is not sold on its own. */
@@ -85,8 +105,16 @@ export function bundleNote(ds: Pick<Dataset, 'services'>, svc: Service): string 
   return `${shortName(svc.name)} is only sold as part of ${seller}, so its price here includes the ${seller} plan it needs. If ${seller} is already your database, you pay for that plan once.`;
 }
 
+/** For a database that lives in the same workspace as a host: what a team pays when it uses only one of the two. */
+export function workspaceNote(ds: Pick<Dataset, 'services'>, svc: Service): string {
+  const host = ds.services.find((s) => s.id === svc.shares_workspace_with_id);
+  const fee = Math.max(0, ...svc.tiers.map((t) => t.workspace_fee_usd));
+  if (!host || fee === 0) return '';
+  return `${shortName(svc.name)} prices for a team or with SOC2 include the ${usd(fee)}/mo ${shortName(host.name)} workspace fee. If ${shortName(host.name)} also hosts your app, you pay that fee once, and traffic between the app and the database is free.`;
+}
+
 /** Memory of the smallest always-on server, the size database prices are based on. */
-const DATABASE_MEMORY: Record<string, string> = { supabase: '1 GB', neon: '1 GB', 'mongodb-atlas': '2 GB' };
+const DATABASE_MEMORY: Record<string, string> = { supabase: '1 GB', neon: '1 GB', planetscale: '1 GB', 'render-postgres': '1 GB', 'mongodb-atlas': '2 GB', 'heroku-postgres': '4 GB' };
 
 /** Says which server size database prices assume, for the databases shown on the page. */
 export function databaseSizeNote(svcs: Service[]): string {
@@ -95,10 +123,40 @@ export function databaseSizeNote(svcs: Service[]): string {
   const sizes = listNames(sized.map((s) => `${DATABASE_MEMORY[s.id]} of memory on ${shortName(s.name)}`));
   const byRows = svcs.some((s) => s.id === 'turso') ? ' Turso bills rows read and written instead of server size.' : '';
   const sleeping = svcs.some((s) => s.id === 'neon') ? ' Neon below 10,000 users is priced as a database that sleeps when idle, with about 9 hours of use a day, as in its own example app.' : '';
-  return `Paid prices assume the smallest database server running around the clock: ${sizes}.${sleeping} A busy app needs a bigger one, which costs more.${byRows}`;
+  const small = [
+    svcs.some((s) => s.id === 'planetscale') && ' PlanetScale up to 10,000 users is priced on its 512 MB server.',
+    svcs.some((s) => s.id === 'render-postgres') && ' Render Postgres up to 5,000 users is priced on its 256 MB server.',
+    svcs.some((s) => s.id === 'heroku-postgres') && ' Heroku Postgres up to 10,000 users is priced on an Essential plan, which shares its memory with other databases.',
+  ].filter(Boolean).join('');
+  return `Paid prices assume the smallest database server running around the clock: ${sizes}.${sleeping}${small} A busy app needs a bigger one, which costs more: the calculators price servers up to 32 GB.${byRows}`;
 }
 
 export const isPeakPriced = (m: Pick<LlmModel, 'name'>) => m.name.endsWith('(Peak)');
+
+/** Hosts priced by the memory in use. */
+const BY_MEMORY = ['railway', 'flyio', 'render', 'heroku'];
+/** Hosts that sell a whole server, which also has to hold the operating system. */
+export const BY_SERVER = ['hetzner', 'digitalocean'];
+
+/** Says how much server code the prices of the hosts shown include, in each vendor's own published proportions. */
+export function hostComputeNote(svcs: Service[]): string {
+  const names = (ids: string[]) => listNames(svcs.filter((s) => ids.includes(s.id)).map((s) => shortName(s.name)));
+  const has = (id: string) => svcs.some((s) => s.id === id);
+  const [byMemory, byRequest, byServer] = [names(BY_MEMORY), names(svcs.filter((s) => s.bills_requests).map((s) => s.id)), names(BY_SERVER)];
+  return [
+    byMemory && `Prices for ${byMemory} include compute, counted as 0.5 GB of memory per 10,000 users.`,
+    byServer && `Prices for ${byServer} are for one server that you maintain, with 0.5 GB of memory for the system and 0.5 GB per 10,000 users.`,
+    byRequest && `Our examples for ${byRequest} count ${REQUESTS_PER_USER} requests per user a month; the calculators take your own number.`,
+    has('vercel') && 'Vercel counts every file a page loads as a request, images and scripts included. A million requests there use 4 CPU-hours and 360 GB-hours, the proportions of its Hobby allowance, and cost $4.93 at its lowest US rates.',
+    has('netlify') && 'On Netlify a million requests use 700 credits: 200 for the requests and 500 for 50 GB-hours of functions, the proportions its price calculator starts with. Extra credits are counted in whole packs.',
+    has('cloudflare') && 'On Cloudflare a request uses 7 ms of CPU time, as in its own examples; up to $0.80/mo of it is left out.',
+  ].filter(Boolean).join(' ');
+}
+
+/** What a reader has to know about the prices of these services, one sentence group per subject. */
+export function pricingNotes(ds: Pick<Dataset, 'services'>, svcs: Service[]): string[] {
+  return [...svcs.map((s) => bundleNote(ds, s)), ...svcs.map((s) => workspaceNote(ds, s)), databaseSizeNote(svcs), hostComputeNote(svcs)].filter(Boolean);
+}
 
 /** DeepSeek charges half outside peak hours; we price every hour at the peak rate. */
 export function peakRateNote(models: Pick<LlmModel, 'name'>[]): string {
@@ -112,15 +170,24 @@ export function scheduledWriteNote(m: LlmModel): string {
   return next ? `From ${next.effective_date}, ${shortName(m.name)} bills input it writes to the cache at ${rate(next.cache_write_per_1m_usd)} per 1M tokens instead of ${rate(m.input_per_1m_usd)} (default ${next.cache_write_ttl_minutes}-minute cache).` : '';
 }
 
-/** Vendors that bill cache writes above the input rate; our totals price them as normal input. */
+/** Who bills cache writes above the input rate: the vendor, or its models by name when not all of them do. Our totals price them as normal input. */
 export function cacheWriteNote(models: LlmModel[]): string {
   const writers = models.filter((m) => m.cache_write_per_1m_usd !== null);
   if (writers.length === 0) return '';
   const ratios = [...new Set(writers.map((m) => Math.round((m.cache_write_per_1m_usd! / m.input_per_1m_usd) * 100) / 100))];
   if (ratios.length > 1) throw new Error('Cache-write markups differ by model: name them one by one in this note');
-  const providers = [...new Set(writers.map((m) => m.provider))];
+  const who = [...new Set(writers.map((m) => m.provider))].flatMap((p) => {
+    const own = writers.filter((m) => m.provider === p);
+    return own.length === models.filter((m) => m.provider === p).length ? [p] : own.map((m) => shortName(m.name));
+  });
   const soon = models.map(scheduledWriteNote).filter(Boolean).map((s) => ` ${s}`).join('');
-  return `With caching on, ${listNames(providers)} bill input they store in the cache at ${ratios[0]}x the input rate.${soon} Totals here count it at the normal rate, so a workload that keeps caching new input costs a little more.`;
+  return `With caching on, input stored in the cache costs ${ratios[0]}x the input rate on ${listNames(who)}.${soon} Totals here count it at the normal rate, so a workload that keeps caching new input costs a little more.`;
+}
+
+/** What the prices of these models cover besides plain input and output, for the page lists. */
+export function pricedExtras(models: LlmModel[]): string {
+  const long = models.some((m) => m.long_context_threshold_tokens);
+  return `${listNames(['caching', models.some((m) => m.batch_discount_pct !== null) && 'batch', long && 'long-context', models.some(isPeakPriced) && 'off-peak'].filter((x): x is string => !!x))} rates`;
 }
 
 export type FreeTierKind = 'free' | 'metered' | 'none';

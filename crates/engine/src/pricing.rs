@@ -1,18 +1,69 @@
 use crate::schema::{
-    AlternativeSummary, Dataset, ExpiryPoint, LayerEstimate, LlmModel, ScalingPoint, Service,
-    SimulationOutput, StackInput, SwapPair, Tier, TriggeredCliff,
+    AlternativeSummary, Dataset, ExpiryPoint, LayerEstimate, LlmModel, PaymentEstimate, PaymentService, PaymentUse,
+    REQUESTS_PER_USER, ScalingPoint, Service, SimulationOutput, SsoEstimate, SsoPlan, StackInput, StorageEstimate,
+    StoragePlan, StorageService, StorageStep, StorageUse, SwapPair, Tier, TriggeredCliff,
 };
 
+/// Lifts a half that has no exact binary form (27.175) back to a half, so it rounds up as on an invoice.
+const HALF_SLACK: f64 = 1e-7;
+
 pub fn round2(v: f64) -> f64 {
-    (v * 100.0).round() / 100.0
+    (v * 100.0 + HALF_SLACK).round() / 100.0
+}
+
+/// A number for a formula. Rounds halves up, as the web engine does; `{:.2}` alone rounds them to even.
+fn fixed(v: f64, digits: usize) -> String {
+    let p = 10f64.powi(digits as i32);
+    format!("{:.*}", digits, (v * p + HALF_SLACK).round() / p)
+}
+
+/// Like `fixed`, with a third and fourth decimal when they are not zero: $0.10, but $0.0375.
+fn exact(v: f64) -> String {
+    let s = fixed(v, 4);
+    let cents = s.len() - 2;
+    format!("{}{}", &s[..cents], s[cents..].trim_end_matches('0'))
 }
 
 pub fn peak_daily_emails(emails_per_month: u64) -> u64 {
     ((emails_per_month as f64 / 30.0) * 2.5).ceil() as u64
 }
 
-fn tier_fits(t: &Tier, inp: &StackInput, cat: &str, peak_day: u64) -> bool {
-    if inp.commercial && !t.commercial_allowed {
+/// Traffic and users above what the tier includes, and what they cost before any usage credit.
+struct Metered {
+    egress_over: f64,
+    mau_over: u64,
+    egress_usd: f64,
+    mau_usd: f64,
+}
+
+fn metered_usage(t: &Tier, inp: &StackInput) -> Metered {
+    let egress_over = if t.included_egress_gb > 0.0 || t.overage_egress_per_gb_usd > 0.0 { (inp.egress_gb - t.included_egress_gb).max(0.0) } else { 0.0 };
+    let mau_over = if t.mau_overage_usd > 0.0 { inp.mau.saturating_sub(t.mau_overage_after) } else { 0 };
+    Metered { egress_over, mau_over, egress_usd: egress_over * t.overage_egress_per_gb_usd, mau_usd: mau_over as f64 * t.mau_overage_usd }
+}
+
+/// The storage a database is billed for, rounded up to the size the vendor sells.
+fn billed_storage(t: &Tier, db_gb: f64) -> f64 {
+    if t.db_step_gb == 0.0 {
+        db_gb
+    } else if db_gb <= 1.0 {
+        1.0
+    } else {
+        (db_gb / t.db_step_gb).ceil() * t.db_step_gb
+    }
+}
+
+/// The monthly charge for a database server with the memory asked for, or `None` when the plan sells none that big.
+fn db_server_extra(t: &Tier, memory_gb: f64) -> Option<f64> {
+    if memory_gb <= t.db_memory_gb {
+        return Some(0.0);
+    }
+    t.db_sizes.iter().find(|s| s.memory_gb >= memory_gb).map(|s| s.extra_usd)
+}
+
+/// `sized`: the service sells database servers by memory. The others bill rows and storage, so no size rules them out.
+fn tier_fits(t: &Tier, inp: &StackInput, cat: &str, peak_day: u64, sized: bool) -> bool {
+    if inp.commercial && (!t.commercial_allowed || t.testing_only) {
         return false;
     }
     if inp.need_soc2 && !t.soc2_included {
@@ -27,8 +78,17 @@ fn tier_fits(t: &Tier, inp: &StackInput, cat: &str, peak_day: u64) -> bool {
     if cat == "database" && t.max_db_gb > 0.0 && inp.db_gb > t.max_db_gb && t.db_overage_per_gb_usd == 0.0 {
         return false;
     }
+    if sized && db_server_extra(t, inp.db_memory_gb).is_none() {
+        return false;
+    }
     if matches!(cat, "hosting" | "database") && t.overage_egress_per_gb_usd == 0.0 && t.included_egress_gb > 0.0 && inp.egress_gb > t.included_egress_gb {
         return false;
+    }
+    if t.usage_credit_is_cap {
+        let m = metered_usage(t, inp);
+        if m.egress_usd + m.mau_usd > t.usage_credit_usd + 1e-9 {
+            return false;
+        }
     }
     if cat == "email" {
         if t.max_emails_per_month > 0 && inp.emails_per_month > t.max_emails_per_month {
@@ -48,40 +108,83 @@ struct TierCost {
     mau_over: u64,
 }
 
-fn price_tier(tier: &Tier, inp: &StackInput, cat: &str) -> TierCost {
+/// The metered part of a formula: users, or requests where the vendor bills those.
+fn metered_units(over: u64, usd_per_user: f64, by_request: bool, label: &str) -> String {
+    if by_request {
+        let millions = (over * REQUESTS_PER_USER) as f64 / 1_000_000.0;
+        format!("{}M requests x ${} per 1M", fixed(millions, 2), fixed(usd_per_user * 1_000_000.0 / REQUESTS_PER_USER as f64, 3))
+    } else {
+        format!("{} {} x ${} per 1K", over, label, fixed(usd_per_user * 1000.0, 4))
+    }
+}
+
+fn price_tier(tier: &Tier, inp: &StackInput, cat: &str, by_request: bool) -> TierCost {
     let mut total = tier.base_usd;
     let mut parts = vec![format!("{} ${:.2}", tier.name, tier.base_usd)];
     let seats_over = inp.seats.saturating_sub(tier.included_seats);
     if seats_over > 0 && tier.per_seat_usd > 0.0 {
         let add = seats_over as f64 * tier.per_seat_usd;
         total += add;
-        parts.push(format!("{} extra seats x ${:.2} = ${:.2}", seats_over, tier.per_seat_usd, add));
+        parts.push(format!("{} x ${:.2} = ${}", count_of(seats_over, "extra seat"), tier.per_seat_usd, fixed(add, 2)));
     }
-    let egress_over = if tier.included_egress_gb > 0.0 { (inp.egress_gb - tier.included_egress_gb).max(0.0) } else { 0.0 };
-    if egress_over > 0.0 && tier.overage_egress_per_gb_usd > 0.0 {
-        let add = egress_over * tier.overage_egress_per_gb_usd;
+    if let Some(add) = db_server_extra(tier, inp.db_memory_gb).filter(|add| *add > 0.0) {
         total += add;
-        parts.push(format!("{:.1} GB egress x ${:.3} = ${:.2}", egress_over, tier.overage_egress_per_gb_usd, add));
+        parts.push(format!("{} GB database server +${}", inp.db_memory_gb, fixed(add, 2)));
     }
-    let db_over = if cat == "database" && tier.max_db_gb > 0.0 { (inp.db_gb - tier.max_db_gb).max(0.0) } else { 0.0 };
+    let Metered { mut egress_over, mut mau_over, egress_usd, mau_usd } = metered_usage(tier, inp);
+    let credited = tier.usage_credit_usd > 0.0;
+    if credited && egress_usd + mau_usd > 0.0 {
+        let mut add = (egress_usd + mau_usd - tier.usage_credit_usd).max(0.0);
+        let mut packs = String::new();
+        if tier.usage_pack_usd > 0.0 {
+            // A tenth of a cent of tolerance: credits convert to dollars with rounded rates.
+            add = ((add - 0.001) / tier.usage_pack_usd).ceil().max(0.0) * tier.usage_pack_usd;
+            packs = format!(", in ${:.0} packs", tier.usage_pack_usd);
+        }
+        total += add;
+        let mut metered = Vec::new();
+        if egress_usd > 0.0 {
+            metered.push(format!("{} GB egress x ${}", fixed(egress_over, 1), fixed(tier.overage_egress_per_gb_usd, 3)));
+        }
+        if mau_usd > 0.0 {
+            metered.push(metered_units(mau_over, tier.mau_overage_usd, by_request, "MAU"));
+        }
+        parts.push(format!(
+            "${} above the ${:.2} usage credit{} ({} = ${})",
+            fixed(add, 2), tier.usage_credit_usd, packs, metered.join(" + "), fixed(egress_usd + mau_usd, 2)
+        ));
+        if add == 0.0 {
+            // Paid from the credit, so nothing here is an overage.
+            egress_over = 0.0;
+            mau_over = 0;
+        }
+    }
+    if !credited && egress_usd > 0.0 {
+        total += egress_usd;
+        parts.push(format!("{} GB egress x ${} = ${}", fixed(egress_over, 1), fixed(tier.overage_egress_per_gb_usd, 3), fixed(egress_usd, 2)));
+    }
+    let db_over = if cat == "database" { (billed_storage(tier, inp.db_gb) - tier.max_db_gb).max(0.0) } else { 0.0 };
     if db_over > 0.0 && tier.db_overage_per_gb_usd > 0.0 {
         let add = db_over * tier.db_overage_per_gb_usd;
         total += add;
-        parts.push(format!("{:.1} GB DB x ${:.3} = ${:.2}", db_over, tier.db_overage_per_gb_usd, add));
+        parts.push(format!("{} GB DB x ${} = ${}", fixed(db_over, 1), fixed(tier.db_overage_per_gb_usd, 3), fixed(add, 2)));
     }
-    let mau_over = if tier.mau_overage_after > 0 { inp.mau.saturating_sub(tier.mau_overage_after) } else { 0 };
-    if mau_over > 0 && tier.mau_overage_usd > 0.0 {
-        let add = mau_over as f64 * tier.mau_overage_usd;
-        total += add;
-        parts.push(format!("{} extra MAU x ${:.5} = ${:.2}", mau_over, tier.mau_overage_usd, add));
+    if !credited && mau_usd > 0.0 {
+        total += mau_usd;
+        parts.push(format!("{} = ${}", metered_units(mau_over, tier.mau_overage_usd, by_request, "extra MAU"), fixed(mau_usd, 2)));
     }
     let emails_over = if cat == "email" { inp.emails_per_month.saturating_sub(tier.included_emails_per_month) } else { 0 };
     if emails_over > 0 && tier.overage_email_per_1k_usd > 0.0 {
         let add = (emails_over as f64 / 1000.0) * tier.overage_email_per_1k_usd;
         total += add;
-        parts.push(format!("{:.1}K emails x ${:.2} = ${:.2}", emails_over as f64 / 1000.0, tier.overage_email_per_1k_usd, add));
+        parts.push(format!("{}K emails x ${} = ${}", fixed(emails_over as f64 / 1000.0, 1), fixed(tier.overage_email_per_1k_usd, 2), fixed(add, 2)));
     }
     TierCost { total, parts, egress_over, mau_over }
+}
+
+/// Whether the service sells database servers by memory. The others bill rows and storage.
+fn sold_by_memory(svc: &Service) -> bool {
+    svc.tiers.iter().any(|t| t.db_memory_gb > 0.0)
 }
 
 /// Requirements no tier of this service can meet, for the "no plan fits" warning.
@@ -99,28 +202,60 @@ fn unmet_requirements(svc: &Service, inp: &StackInput) -> String {
     unmet.join(" and ")
 }
 
-/// Prices the cheapest tier that meets every requirement. If none does, prices the
-/// top tier for reference and marks the estimate `fits: false`.
-pub fn estimate_service(svc: &Service, inp: &StackInput) -> LayerEstimate {
+/// The cheapest tier that meets every requirement, with what it costs.
+fn best_tier<'a>(svc: &'a Service, inp: &StackInput) -> Option<(&'a Tier, TierCost)> {
     let peak_day = peak_daily_emails(inp.emails_per_month);
+    let sized = sold_by_memory(svc);
     let mut best: Option<(&Tier, TierCost)> = None;
-    for t in svc.tiers.iter().filter(|t| tier_fits(t, inp, &svc.category, peak_day)) {
-        let cost = price_tier(t, inp, &svc.category);
+    for t in svc.tiers.iter().filter(|t| tier_fits(t, inp, &svc.category, peak_day, sized)) {
+        let cost = price_tier(t, inp, &svc.category, svc.bills_requests);
         if best.as_ref().is_none_or(|(_, b)| cost.total < b.total) {
             best = Some((t, cost));
         }
     }
+    best
+}
+
+/// Whether users and whether traffic put the stack on a bigger plan than it would need when idle.
+/// Traffic counts as a reason only if it changes the plan without any users too. When either one
+/// alone would have been enough, both are reasons.
+fn jump_causes(svc: &Service, inp: &StackInput, tier: &Tier) -> (bool, bool) {
+    let plan = |mau: u64, egress_gb: f64| best_tier(svc, &StackInput { mau, egress_gb, ..inp.clone() }).map(|(t, _)| t);
+    let Some(idle) = plan(0, 0.0).filter(|t| t.id != tier.id && t.base_usd <= tier.base_usd) else {
+        return (false, false);
+    };
+    let changes = |other: Option<&Tier>, from: &Tier| other.is_some_and(|t| t.id != from.id);
+    let (no_users, no_traffic) = (plan(0, inp.egress_gb), plan(inp.mau, 0.0));
+    let (users_needed, traffic_needed) = (changes(no_users, tier), changes(no_traffic, tier));
+    let either = !users_needed && !traffic_needed;
+    (users_needed || either, (traffic_needed && changes(no_users, idle)) || either)
+}
+
+/// Prices the cheapest tier that meets every requirement. If none does, prices the
+/// top tier for reference and marks the estimate `fits: false`.
+pub fn estimate_service(svc: &Service, inp: &StackInput) -> LayerEstimate {
+    let peak_day = peak_daily_emails(inp.emails_per_month);
+    let by_request = svc.bills_requests;
+    // Request-billed tiers count users at a fixed number of requests each, so scale the users instead.
+    let scaled = by_request.then(|| StackInput { mau: (inp.mau as f64 * inp.requests_per_user as f64 / REQUESTS_PER_USER as f64).round() as u64, ..inp.clone() });
+    let inp = scaled.as_ref().unwrap_or(inp);
+    let best = best_tier(svc, inp);
     let fits = best.is_some();
     let (tier, cost) = best.unwrap_or_else(|| {
         let top = svc.tiers.last().expect("validated non-empty tiers");
-        (top, price_tier(top, inp, &svc.category))
+        (top, price_tier(top, inp, &svc.category, by_request))
     });
     let TierCost { total, parts, egress_over, mau_over } = cost;
     let first = &svc.tiers[0];
+    let (users_moved, traffic_moved) = if fits { jump_causes(svc, inp, tier) } else { (false, false) };
     let mut cliffs: Vec<TriggeredCliff> = svc.cliffs.iter().filter(|c| match c.trigger.as_str() {
         "commercial_disallowed" => inp.commercial && !first.commercial_allowed,
         "extra_seats" => inp.seats > first.included_seats && tier.id != first.id,
         "egress_overage" => egress_over > 0.0 && tier.overage_egress_per_gb_usd > 0.0,
+        "usage_overage" => egress_over > 0.0 || mau_over > 0,
+        "free_user_limit" => first.max_mau > 0 && inp.mau > first.max_mau,
+        "users_tier_jump" => users_moved,
+        "traffic_tier_jump" => traffic_moved,
         "paid_tier_jump" => fits && tier.id != first.id && tier.base_usd > first.base_usd,
         "soc2_required" => inp.need_soc2 && !first.soc2_included,
         "always_on_floor" => tier.base_usd > 0.0,
@@ -162,14 +297,18 @@ pub fn estimate_service(svc: &Service, inp: &StackInput) -> LayerEstimate {
 
 /// Prices a service inside a stack. A service sold only as part of another vendor's plans (Supabase
 /// Auth) also needs one of those plans; it is added here unless the database layer already pays for it.
+/// A database in the same workspace as the host (Render Postgres) shares the workspace fee the host pays.
 pub fn estimate_layer(ds: &Dataset, svc: &Service, inp: &StackInput) -> LayerEstimate {
+    if svc.shares_workspace_with_id.as_ref() == Some(&inp.hosting_id) {
+        return estimate_in_host_workspace(ds, svc, inp);
+    }
     let mut est = estimate_service(svc, inp);
     let host = svc.bundled_with_id.as_ref()
         .filter(|id| **id != inp.database_id)
         .and_then(|id| ds.services.iter().find(|s| s.id == *id));
     let Some(host) = host else { return est };
     // The host's own user quota and SOC2 rules pick the plan. The app's data stays elsewhere.
-    let plan = estimate_service(host, &StackInput { db_gb: 0.0, egress_gb: 0.0, ..inp.clone() });
+    let plan = estimate_service(host, &StackInput { db_gb: 0.0, db_memory_gb: 0.0, egress_gb: 0.0, ..inp.clone() });
     if plan.monthly_usd == 0.0 {
         return est;
     }
@@ -191,13 +330,31 @@ pub fn estimate_layer(ds: &Dataset, svc: &Service, inp: &StackInput) -> LayerEst
     est
 }
 
+fn estimate_in_host_workspace(ds: &Dataset, svc: &Service, inp: &StackInput) -> LayerEstimate {
+    // The host layer already counts the app's traffic, and queries stay on the private network.
+    let mut est = estimate_service(svc, &StackInput { egress_gb: 0.0, ..inp.clone() });
+    let fee = svc.tiers.iter().find(|t| t.name == est.selected_tier).map_or(0.0, |t| t.workspace_fee_usd);
+    if fee == 0.0 {
+        return est;
+    }
+    let host_name = ds.services.iter().find(|s| s.id == inp.hosting_id).map_or("", |h| h.name.as_str());
+    est.monthly_usd = round2(est.monthly_usd - fee);
+    let own_parts = est.formula.split(" => ").next().unwrap_or_default().to_string();
+    est.formula = format!("{} - ${:.2} workspace fee paid with {} hosting => ${:.2}/mo", own_parts, fee, host_name, est.monthly_usd);
+    est
+}
+
 /// Switches models to vendor-announced prices that are in effect on `today` (YYYY-MM-DD, UTC).
 pub fn apply_scheduled_prices(ds: &mut Dataset, today: &str) {
-    for m in &mut ds.models {
+    for m in ds.models.iter_mut().chain(&mut ds.older_models) {
         if let Some(p) = m.scheduled_price.take_if(|p| p.effective_date.as_str() <= today) {
             m.input_per_1m_usd = p.input_per_1m_usd;
             m.output_per_1m_usd = p.output_per_1m_usd;
             m.cached_input_per_1m_usd = p.cached_input_per_1m_usd;
+        }
+        if let Some(w) = m.scheduled_cache_write.take_if(|w| w.effective_date.as_str() <= today) {
+            m.cache_write_per_1m_usd = Some(w.cache_write_per_1m_usd);
+            m.cache_write_ttl_minutes = Some(w.cache_write_ttl_minutes);
         }
     }
 }
@@ -218,7 +375,7 @@ pub fn estimate_llm(model: &LlmModel, inp: &StackInput) -> LayerEstimate {
             service_id: model.id.clone(),
             severity: "critical".into(),
             headline: format!("{} long-context rate cliff triggered", model.name),
-            detail: format!("Avg input exceeds {} tokens; rates jumped to ${:.2}/${:.2} per 1M.", model.long_context_threshold_tokens.unwrap_or(0), in_rate, out_rate),
+            detail: format!("Avg input exceeds {} tokens; rates jumped to ${}/${} per 1M.", model.long_context_threshold_tokens.unwrap_or(0), exact(in_rate), exact(out_rate)),
             official_url: model.official_url.clone(),
         });
     }
@@ -229,7 +386,7 @@ pub fn estimate_llm(model: &LlmModel, inp: &StackInput) -> LayerEstimate {
         selected_tier: if is_long { "Long Context".into() } else { "Standard API".into() },
         fits: true,
         monthly_usd: round2(cost),
-        formula: format!("{:.2}M in ({:.0}% cached @ ${:.3}, uncached @ ${:.2}) + {:.2}M out @ ${:.2} => ${:.2}/mo", in_m, cache_frac * 100.0, cached_rate, in_rate, out_m, out_rate, round2(cost)),
+        formula: format!("{}M in ({}% cached @ ${}, uncached @ ${}) + {}M out @ ${} => ${:.2}/mo", exact(in_m), fixed(cache_frac * 100.0, 0), exact(cached_rate), exact(in_rate), exact(out_m), exact(out_rate), round2(cost)),
         caveat: "Modeled as 30 days x daily requests; retries not added.".into(),
         field_note: model.field_note.clone(),
         last_verified: model.last_verified.clone(),
@@ -238,36 +395,138 @@ pub fn estimate_llm(model: &LlmModel, inp: &StackInput) -> LayerEstimate {
     }
 }
 
-/// The curated alternative wins when it meets the requirements and costs less. Otherwise
-/// falls back to the cheapest service in the category that does, so "no swap" really
-/// means nothing tracked is cheaper. Static-only hosts cannot replace a server runtime.
-/// Leaving a database whose plan also carries the auth layer brings that plan's price back.
-fn cheaper_service(ds: &Dataset, svc: &Service, current_usd: f64, inp: &StackInput) -> Option<(String, f64)> {
-    let carried_auth = ds.services.iter().find(|a| a.id == inp.auth_id && a.bundled_with_id.as_ref() == Some(&svc.id));
-    let quote = |s: &Service| {
-        let est = estimate_layer(ds, s, inp);
-        let auth_extra = carried_auth.map_or(0.0, |a| {
-            let moved = StackInput { database_id: s.id.clone(), ..inp.clone() };
-            estimate_layer(ds, a, &moved).monthly_usd - estimate_layer(ds, a, inp).monthly_usd
-        });
-        let monthly_usd = round2(est.monthly_usd + auth_extra);
-        (est.fits && monthly_usd + 0.01 < current_usd).then_some((s.id.clone(), monthly_usd))
-    };
-    let curated = svc.cheaper_alternative_id.as_ref()
-        .and_then(|id| ds.services.iter().find(|s| s.id == *id))
-        .and_then(&quote);
-    if curated.is_some() {
-        return curated;
+/// The stack with the service of one category replaced.
+fn with_service(inp: &StackInput, svc: &Service) -> StackInput {
+    let mut moved = inp.clone();
+    match svc.category.as_str() {
+        "hosting" => moved.hosting_id = svc.id.clone(),
+        "database" => moved.database_id = svc.id.clone(),
+        "auth" => moved.auth_id = svc.id.clone(),
+        _ => moved.email_id = svc.id.clone(),
     }
-    let mut best: Option<(String, f64)> = None;
-    for s in ds.services.iter().filter(|s| s.category == svc.category && s.id != svc.id && !s.static_only) {
-        if let Some(q) = quote(s) {
-            if best.as_ref().is_none_or(|b| q.1 < b.1) {
-                best = Some(q);
+    moved
+}
+
+/// What the four service layers cost together. Some prices depend on another layer: Supabase Auth
+/// comes with the Supabase plan, and Render Postgres shares a workspace fee with Render hosting.
+fn services_usd(ds: &Dataset, inp: &StackInput) -> f64 {
+    let ids = [&inp.hosting_id, &inp.database_id, &inp.auth_id, &inp.email_id];
+    round2(ids.iter().filter_map(|id| ds.services.iter().find(|s| s.id == **id)).map(|s| estimate_layer(ds, s, inp).monthly_usd).sum())
+}
+
+/// A swap that saves less than this a month is not worth a migration.
+const MIN_SWAP_SAVING_USD: f64 = 1.0;
+/// Moving to another database engine means rewriting queries, so it has to save more.
+const MIN_ENGINE_SWAP_SAVING_USD: f64 = 5.0;
+
+fn same_engine(from: &Service, to: &Service) -> bool {
+    from.database_engine == to.database_engine
+}
+
+fn min_saving(from: &Service, to: &Service) -> f64 {
+    if same_engine(from, to) { MIN_SWAP_SAVING_USD } else { MIN_ENGINE_SWAP_SAVING_USD }
+}
+
+/// "1 connection", "2 connections".
+fn count_of(n: impl std::fmt::Display, one: &str) -> String {
+    let n = n.to_string();
+    if n == "1" { format!("1 {one}") } else { format!("{n} {one}s") }
+}
+
+/// Whether `to` can take over from `from` in the stack `moved`, whatever it costs. Static-only hosts
+/// cannot replace a server runtime. When a server size is asked for, a database that does not sell
+/// one is not a like-for-like swap.
+fn can_replace(ds: &Dataset, from: &Service, to: &Service, moved: &StackInput) -> bool {
+    to.category == from.category && to.id != from.id && !to.static_only
+        && (to.category != "database" || moved.db_memory_gb <= 0.0 || sold_by_memory(to))
+        && estimate_layer(ds, to, moved).fits
+}
+
+/// The replacement that saves the most and meets the requirements. A database on the same engine
+/// comes first, because moving to another one means rewriting queries.
+fn cheaper_service<'a>(ds: &'a Dataset, svc: &Service, inp: &StackInput) -> Option<(&'a Service, f64)> {
+    let current_usd = services_usd(ds, inp);
+    let saving = |s: &Service| {
+        let moved = with_service(inp, s);
+        let saved = round2(current_usd - services_usd(ds, &moved));
+        (saved >= min_saving(svc, s) && can_replace(ds, svc, s, &moved)).then_some(saved)
+    };
+    let mut best: Option<(&Service, f64)> = None;
+    for s in ds.services.iter().filter(|s| s.category == svc.category) {
+        if let Some(saved) = saving(s) {
+            if best.is_none_or(|b| (same_engine(svc, s), saved) > (same_engine(svc, b.0), b.1)) {
+                best = Some((s, saved));
             }
         }
     }
     best
+}
+
+/// Services of the stack whose prices depend on each other: a host and its database in one workspace,
+/// and an auth service sold inside a database plan with whichever database is used.
+fn linked_services<'a>(ds: &'a Dataset, inp: &StackInput) -> Vec<&'a Service> {
+    let find = |id: &str| ds.services.iter().find(|s| s.id == id);
+    let (Some(host), Some(db), Some(auth)) = (find(&inp.hosting_id), find(&inp.database_id), find(&inp.auth_id)) else {
+        return Vec::new();
+    };
+    let with_host = db.shares_workspace_with_id.as_deref() == Some(host.id.as_str());
+    let with_auth = auth.bundled_with_id.is_some();
+    [(host, with_host), (db, with_host || with_auth), (auth, with_auth)].into_iter().filter(|x| x.1).map(|x| x.0).collect()
+}
+
+/// The swaps to suggest for linked services, with what each saves. Tries every combination, because one
+/// by one can miss the cheapest result. Each extra move has to beat the best result with fewer.
+/// The flag says that the savings depend on each other: the first entry then carries all of it.
+fn group_swaps<'a>(ds: &'a Dataset, group: &[&'a Service], inp: &StackInput) -> (Vec<(&'a Service, &'a Service, f64)>, bool) {
+    let current_usd = services_usd(ds, inp);
+    let apply = |to: &[&Service]| to.iter().fold(inp.clone(), |stack, s| with_service(&stack, s));
+    let saved_by = |to: &[&Service]| round2(current_usd - services_usd(ds, &apply(to)));
+    let mut combos: Vec<Vec<&Service>> = vec![Vec::new()];
+    for from in group {
+        combos = combos.iter().flat_map(|c| ds.services.iter().filter(|s| s.category == from.category).map(|s| [c.as_slice(), &[s]].concat())).collect();
+    }
+    // The best option by number of moves: replacements, saving, and whether the database engine stays.
+    let mut best: Vec<Option<(Vec<&Service>, f64, bool)>> = vec![None; group.len()];
+    for to in combos {
+        let moves: Vec<_> = group.iter().zip(&to).filter(|(from, to)| from.id != to.id).collect();
+        if moves.is_empty() {
+            continue;
+        }
+        let saved = saved_by(&to);
+        let least = moves.iter().map(|(from, to)| min_saving(from, to)).fold(0.0, f64::max);
+        if saved < least || !moves.iter().all(|(from, s)| can_replace(ds, from, s, &apply(&to))) {
+            continue;
+        }
+        let keeps = moves.iter().all(|(from, to)| same_engine(from, to));
+        let slot = &mut best[moves.len() - 1];
+        if slot.as_ref().is_none_or(|x| (keeps, saved) > (x.2, x.1)) {
+            *slot = Some((to, saved, keeps));
+        }
+    }
+    let pick = best.into_iter().flatten().reduce(|fewer, more| {
+        let wins = if fewer.2 == more.2 { more.1 >= round2(fewer.1 + MIN_SWAP_SAVING_USD) } else { more.2 };
+        if wins { more } else { fewer }
+    });
+    let Some((mut to, ..)) = pick else {
+        return (Vec::new(), false);
+    };
+    // What did not move may still have a swap of its own, such as to another database engine.
+    for i in 0..group.len() {
+        if to[i].id == group[i].id {
+            to[i] = cheaper_service(ds, group[i], &apply(&to)).map_or(to[i], |x| x.0);
+        }
+    }
+    let moves: Vec<(&Service, &Service)> = group.iter().copied().zip(to.iter().copied()).filter(|(from, to)| from.id != to.id).collect();
+    let alone: Vec<f64> = moves.iter().map(|(_, to)| saved_by(&[to])).collect();
+    let total = saved_by(&to);
+    let joint = moves.len() > 1 && (alone.iter().sum::<f64>() - total).abs() > 0.01;
+    let mut left = total;
+    let swaps = moves.iter().enumerate().map(|(i, (from, to))| {
+        let saved = if i + 1 == moves.len() || (joint && i == 0) { left } else if joint { 0.0 } else { alone[i] };
+        left = round2(left - saved);
+        (*from, *to, saved)
+    }).collect();
+    (swaps, joint)
 }
 
 pub fn simulate_stack(ds: &Dataset, inp: &StackInput, credit_offset_usd: f64, expiry_months: u32) -> Result<SimulationOutput, String> {
@@ -307,16 +566,19 @@ pub fn simulate_stack(ds: &Dataset, inp: &StackInput, credit_offset_usd: f64, ex
 
     let mut alt_total = total;
     let mut swaps = Vec::new();
+    // Each swap is priced on the stack the earlier ones leave, so together they reach `alt_total`.
+    let mut swapped = inp.clone();
+    let mut grouped: Vec<String> = Vec::new();
     for l in &layers {
         if l.category == "llm" {
             if let Some(m) = ds.models.iter().find(|x| x.id == l.service_id) {
                 if let Some(alt_id) = &m.cheaper_alternative_id {
                     if let Some(alt_m) = ds.models.iter().find(|x| x.id == *alt_id) {
                         let alt_est = estimate_llm(alt_m, inp);
-                        if alt_est.monthly_usd + 0.01 < l.monthly_usd {
-                            let save = round2(l.monthly_usd - alt_est.monthly_usd);
+                        let save = round2(l.monthly_usd - alt_est.monthly_usd);
+                        if save >= MIN_SWAP_SAVING_USD {
                             alt_total = round2(alt_total - save);
-                            swaps.push(SwapPair { category: "llm".into(), from_id: l.service_id.clone(), to_id: alt_m.id.clone(), savings_usd: save });
+                            swaps.push(SwapPair { category: "llm".into(), from_id: l.service_id.clone(), to_id: alt_m.id.clone(), savings_usd: save, joint: false });
                         }
                     }
                 }
@@ -324,14 +586,28 @@ pub fn simulate_stack(ds: &Dataset, inp: &StackInput, credit_offset_usd: f64, ex
             continue;
         }
         // Without a qualifying plan the price is a reference, not a baseline for savings.
-        if !l.fits {
+        if !l.fits || grouped.contains(&l.service_id) {
             continue;
         }
+        if grouped.is_empty() {
+            let fits = |s: &&Service| layers.iter().any(|x| x.service_id == s.id && x.fits);
+            let group: Vec<&Service> = linked_services(ds, &swapped).into_iter().filter(fits).collect();
+            if group.len() > 1 && group[0].id == l.service_id {
+                let (found, joint) = group_swaps(ds, &group, &swapped);
+                for (from, to, save) in found {
+                    alt_total = round2(alt_total - save);
+                    swapped = with_service(&swapped, to);
+                    swaps.push(SwapPair { category: from.category.clone(), from_id: from.id.clone(), to_id: to.id.clone(), savings_usd: save, joint });
+                }
+                grouped = group.iter().map(|s| s.id.clone()).collect();
+                continue;
+            }
+        }
         if let Ok(svc) = find_svc(&l.service_id) {
-            if let Some((alt_id, alt_usd)) = cheaper_service(ds, svc, l.monthly_usd, inp) {
-                let save = round2(l.monthly_usd - alt_usd);
+            if let Some((alt, save)) = cheaper_service(ds, svc, &swapped) {
                 alt_total = round2(alt_total - save);
-                swaps.push(SwapPair { category: l.category.clone(), from_id: l.service_id.clone(), to_id: alt_id, savings_usd: save });
+                swapped = with_service(&swapped, alt);
+                swaps.push(SwapPair { category: l.category.clone(), from_id: l.service_id.clone(), to_id: alt.id.clone(), savings_usd: save, joint: false });
             }
         }
     }
@@ -359,4 +635,150 @@ pub fn simulate_stack(ds: &Dataset, inp: &StackInput, credit_offset_usd: f64, ex
         },
         expiry_cliff_24m,
     })
+}
+
+fn price_sso_plan(p: &SsoPlan, customers: u32, users: u64) -> Option<SsoEstimate> {
+    if (p.max_users > 0 && users > p.max_users) || (p.max_connections > 0 && customers > p.max_connections) {
+        return None;
+    }
+    let mut total = p.base_usd;
+    let mut parts = vec![format!("{} ${:.2}", p.name, p.base_usd)];
+    let mut priced = p.included_connections;
+    for step in &p.connection_steps {
+        let count = customers.min(step.up_to).saturating_sub(priced);
+        if count > 0 {
+            total += f64::from(count) * step.usd;
+            parts.push(format!("{} x ${:.2}", count_of(count, "connection"), step.usd));
+        }
+        priced = priced.max(step.up_to);
+    }
+    let users_over = users.saturating_sub(p.included_users);
+    if users_over > 0 && p.user_usd > 0.0 {
+        total += users_over as f64 * p.user_usd;
+        parts.push(format!("{} x ${:.3}", count_of(users_over, "user"), p.user_usd));
+    }
+    Some(SsoEstimate { plan: p.name.clone(), monthly_usd: round2(total), formula: parts.join(" + ") })
+}
+
+/// The cheapest published plan for this many business customers, each with its own identity
+/// provider and this many users. `None` when the vendor publishes no price for it.
+pub fn estimate_sso(svc: &Service, customers: u32, users_per_customer: u64) -> Option<SsoEstimate> {
+    let users = u64::from(customers) * users_per_customer;
+    let mut best: Option<SsoEstimate> = None;
+    for e in svc.sso.iter().flat_map(|x| &x.plans).filter_map(|p| price_sso_plan(p, customers, users)) {
+        if best.as_ref().is_none_or(|b| e.monthly_usd < b.monthly_usd) {
+            best = Some(e);
+        }
+    }
+    best
+}
+
+/// The cheapest plan for one month of sales, with at most one payout a month to a US bank account.
+pub fn estimate_payments(svc: &PaymentService, u: PaymentUse) -> PaymentEstimate {
+    let volume = f64::from(u.sales) * u.price_usd;
+    let off = if u.from_lemon_squeezy { svc.moving_offer.as_ref().map_or(0.0, |o| o.pct_off) } else { 0.0 };
+    let abroad = round2(volume * u.international_pct / 100.0 * svc.international_pct / 100.0);
+    let subscriptions = round2(volume * u.subscription_pct / 100.0 * svc.subscription_pct / 100.0);
+    let mut best: Option<PaymentEstimate> = None;
+    for p in &svc.plans {
+        let pct = round2(p.pct - off);
+        let rate = round2(volume * pct / 100.0);
+        let fees = round2(rate + abroad + subscriptions + f64::from(u.sales) * p.fixed_usd + p.monthly_usd);
+        let sent = volume - fees;
+        // A balance under the minimum waits, so one payout then covers several months.
+        let months = if sent > 0.0 { (svc.payout.min_balance_usd / sent).ceil().max(1.0) } else { 1.0 };
+        let balance = sent * months;
+        let small = if balance < svc.payout.small_below_usd { svc.payout.small_usd } else { 0.0 };
+        let one = (svc.payout.fixed_usd + balance * svc.payout.pct / 100.0).max(svc.payout.min_usd) + small;
+        let payout = if sent > 0.0 { round2(one / months) } else { 0.0 };
+        let payout_label = match months {
+            m if m > 12.0 => "payout less than once a year".to_string(),
+            m if m > 1.0 => format!("payout every {} months", m),
+            _ => "payout".to_string(),
+        };
+        let mut parts = vec![format!("{}% ${:.2}", pct, rate), format!("{} x ${:.2}", u.sales, p.fixed_usd)];
+        for (usd, what) in [(abroad, "foreign cards"), (subscriptions, "subscriptions"), (p.monthly_usd, "plan"), (payout, payout_label.as_str())] {
+            // A wait is worth knowing even when the payout is free.
+            if usd > 0.0 || what.starts_with("payout ") {
+                parts.push(format!("{} ${:.2}", what, usd));
+            }
+        }
+        let monthly_usd = round2(fees + payout);
+        if best.as_ref().is_none_or(|b| monthly_usd < b.monthly_usd) {
+            best = Some(PaymentEstimate { plan: p.name.clone(), fees_usd: fees, payout_usd: payout, monthly_usd, formula: parts.join(" + ") });
+        }
+    }
+    best.expect("a payment service has a plan")
+}
+
+fn stepped_usd(gb: f64, steps: &[StorageStep]) -> f64 {
+    let mut total = 0.0;
+    let mut priced = 0.0;
+    for step in steps {
+        let end = if step.up_to_gb == 0 { gb } else { gb.min(step.up_to_gb as f64) };
+        if end > priced {
+            total += (end - priced) * step.usd_per_gb;
+            priced = end;
+        }
+    }
+    total
+}
+
+fn price_storage_plan(p: &StoragePlan, u: StorageUse) -> Option<StorageEstimate> {
+    let beyond = |used: u64, most: u64| most > 0 && used > most;
+    if beyond(u.stored_gb, p.max_stored_gb) || beyond(u.egress_gb, p.max_egress_gb) || beyond(u.reads, p.max_reads) {
+        return None;
+    }
+    if p.max_egress_x_stored > 0 && u.egress_gb > p.max_egress_x_stored * u.stored_gb {
+        return None;
+    }
+    let over = |used: f64, included: u64| (used - included as f64).max(0.0);
+    let millions = |n: f64| if p.whole_units { (n / 1e6).ceil() } else { n / 1e6 };
+    let cached = |n: u64| n as f64 * f64::from(p.cached_pct) / 100.0;
+    let stored = over(u.stored_gb as f64, p.included_stored_gb);
+    let cdn_gb = if p.cached_usd_per_gb.is_some() { cached(u.egress_gb) } else { 0.0 };
+    let from_storage = over(u.egress_gb as f64 - cdn_gb, p.included_egress_gb + p.included_egress_x_stored * u.stored_gb);
+    let from_cdn = over(cdn_gb, p.included_cached_gb);
+    let writes = over(u.writes as f64, p.included_writes);
+    let reads = over(u.reads as f64 - cached(u.reads), p.included_reads);
+    if p.stops_at_included && stored + from_storage + from_cdn > 0.0 {
+        return None;
+    }
+    let usage = [
+        ("storage", round2(stepped_usd(stored, &p.stored_steps))),
+        ("traffic", round2(stepped_usd(from_storage, &p.egress_steps) + from_cdn * p.cached_usd_per_gb.unwrap_or(0.0))),
+        ("requests", round2(
+            millions(writes) * p.write_usd_per_1m + millions(reads) * p.read_usd_per_1m
+                + millions(over(u.reads as f64, p.included_cdn_requests)) * p.cdn_request_usd_per_1m,
+        )),
+    ];
+    let used: f64 = usage.iter().map(|x| x.1).sum();
+    let credit = used.min(p.usage_credit_usd);
+    let mut parts: Vec<String> = Vec::new();
+    if p.base_usd > 0.0 {
+        parts.push(format!("${:.2} plan", p.base_usd));
+    }
+    parts.extend(usage.iter().filter(|x| x.1 > 0.0).map(|(name, usd)| format!("{name} ${usd:.2}")));
+    let mut formula = if parts.is_empty() { "within the free amounts".to_string() } else { parts.join(" + ") };
+    if credit > 0.0 {
+        formula.push_str(&format!(" - ${credit:.2} usage credit"));
+    }
+    let mut total = round2(p.base_usd + used - credit);
+    if total < p.minimum_usd {
+        total = p.minimum_usd;
+        formula.push_str(&format!(", raised to the ${total:.2} minimum"));
+    }
+    Some(StorageEstimate { plan: p.name.clone(), monthly_usd: total, formula })
+}
+
+/// The cheapest plan of this storage service for one month of use. `None` when the vendor's own
+/// policy does not allow this much traffic for what is stored, or it publishes no price for this size.
+pub fn estimate_storage(svc: &StorageService, usage: StorageUse) -> Option<StorageEstimate> {
+    let mut best: Option<StorageEstimate> = None;
+    for e in svc.plans.iter().filter_map(|p| price_storage_plan(p, usage)) {
+        if best.as_ref().is_none_or(|b| e.monthly_usd < b.monthly_usd) {
+            best = Some(e);
+        }
+    }
+    best
 }

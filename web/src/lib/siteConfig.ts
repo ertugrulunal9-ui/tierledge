@@ -1,7 +1,6 @@
 export const SITE_URL = 'https://tierledge.com';
 export const SITE_NAME = 'TierLedge';
 export const GITHUB_REPO = 'https://github.com/ertugrulunal9-ui/tierledge';
-export const OG_IMAGE_PATH = '/og-card.png';
 export const DEFAULT_AUTHOR = 'TierLedge Maintainers';
 
 export function canonicalUrl(pathname: string): string {

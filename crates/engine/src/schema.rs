@@ -1,5 +1,51 @@
 use serde::{Deserialize, Serialize};
 
+/// Prices for SAML or OIDC sign-in by business customers. One customer is one connection.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct SsoPricing {
+    pub source_url: String,
+    pub note: String,
+    pub plans: Vec<SsoPlan>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct SsoPlan {
+    pub name: String,
+    pub base_usd: f64,
+    /// 0 when the vendor sets no limit.
+    pub max_users: u64,
+    /// 0 when the vendor sets no limit.
+    pub max_connections: u32,
+    pub included_connections: u32,
+    /// Monthly price of each connection after the included ones, by its position.
+    pub connection_steps: Vec<ConnectionStep>,
+    pub included_users: u64,
+    pub user_usd: f64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct ConnectionStep {
+    pub up_to: u32,
+    pub usd: f64,
+}
+
+#[derive(Debug, Clone, Serialize, PartialEq)]
+pub struct SsoEstimate {
+    pub plan: String,
+    pub monthly_usd: f64,
+    pub formula: String,
+}
+
+/// Requests per user a month that the user numbers of request-billed tiers assume.
+pub const REQUESTS_PER_USER: u64 = 100;
+
+fn default_requests_per_user() -> u64 {
+    REQUESTS_PER_USER
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]
 pub struct Tier {
@@ -12,7 +58,7 @@ pub struct Tier {
     pub soc2_included: bool,
     pub max_mau: u64,
     pub max_db_gb: f64,
-    /// 0 means bandwidth is not metered. 0.01 marks a plan that bills from the first GB.
+    /// With a rate per GB, 0 means the plan bills from the first GB. Without one, 0 means bandwidth is not metered.
     pub included_egress_gb: f64,
     pub overage_egress_per_gb_usd: f64,
     pub max_emails_per_month: u64,
@@ -22,7 +68,39 @@ pub struct Tier {
     pub mau_overage_after: u64,
     pub mau_overage_usd: f64,
     pub db_overage_per_gb_usd: f64,
+    /// Dollars of traffic and compute the plan fee pays for. Both draw on the same credit.
+    #[serde(default)]
+    pub usage_credit_usd: f64,
+    /// Services stop when the credit runs out, so usage above it does not fit this plan.
+    #[serde(default)]
+    pub usage_credit_is_cap: bool,
+    /// Usage above the credit is bought in packs of this price. 0 when it is billed as used.
+    #[serde(default)]
+    pub usage_pack_usd: f64,
+    /// The vendor says not to run production apps on this plan, so commercial projects skip it.
+    #[serde(default)]
+    pub testing_only: bool,
+    /// Memory of the always-on database server the base price pays for. 0 when the plan has none.
+    #[serde(default)]
+    pub db_memory_gb: f64,
+    /// Bigger database servers on the same plan, smallest first.
+    #[serde(default)]
+    pub db_sizes: Vec<DbSize>,
+    /// Storage is sold as 1 GB or in multiples of this many GB. 0 when it is billed by the GB.
+    #[serde(default)]
+    pub db_step_gb: f64,
+    /// The part of the base price that is the vendor's workspace fee, paid once per workspace.
+    #[serde(default)]
+    pub workspace_fee_usd: f64,
     pub caveat: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct DbSize {
+    pub memory_gb: f64,
+    /// Monthly charge on top of the plan's base price.
+    pub extra_usd: f64,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -51,6 +129,21 @@ pub struct Service {
     /// Sold only inside this other service's plans, so it needs one of them.
     #[serde(default)]
     pub bundled_with_id: Option<String>,
+    /// Lives in the same workspace as this host: one workspace fee, and no traffic charge between the two.
+    #[serde(default)]
+    pub shares_workspace_with_id: Option<String>,
+    /// The vendor bills requests, not users. User numbers in the tiers assume `REQUESTS_PER_USER` each.
+    #[serde(default)]
+    pub bills_requests: bool,
+    /// Databases on the same engine can replace each other without rewriting queries.
+    #[serde(default)]
+    pub database_engine: Option<String>,
+    /// What letting business customers sign in through their own identity provider costs.
+    #[serde(default)]
+    pub sso: Option<SsoPricing>,
+    /// A free version that ends after a while, for services without a lasting free plan.
+    #[serde(default)]
+    pub free_trial: Option<String>,
     pub field_note: String,
     pub tiers: Vec<Tier>,
     pub cliffs: Vec<CliffDef>,
@@ -100,9 +193,27 @@ pub struct LlmModel {
     pub cache_write_ttl_minutes: Option<u64>,
     #[serde(default)]
     pub scheduled_cache_write: Option<ScheduledCacheWrite>,
+    /// Percent off every token rate through the vendor's batch API. `None` when it publishes no batch price.
+    #[serde(default)]
+    pub batch_discount_pct: Option<f64>,
+    /// The batch API bills no cache writes, whatever the standard API charges for them.
+    #[serde(default)]
+    pub batch_cache_writes_free: bool,
+    /// The hours these rates apply to, for vendors that charge half at all other times.
+    #[serde(default)]
+    pub peak_hours: Option<String>,
     /// Vendor-announced price change that takes over on its effective date.
     #[serde(default)]
     pub scheduled_price: Option<ScheduledPrice>,
+    /// Older models only: the current model of the same vendor to weigh it against.
+    #[serde(default)]
+    pub successor_id: Option<String>,
+    /// Whether the vendor itself recommends that model in place of this one.
+    #[serde(default)]
+    pub successor_recommended: bool,
+    /// How many percent more tokens that model counts for the same text, where the vendor says so.
+    #[serde(default)]
+    pub successor_extra_tokens_pct: Option<u32>,
     pub official_url: String,
     pub last_verified: String,
     pub cheaper_alternative_id: Option<String>,
@@ -120,12 +231,14 @@ pub struct CreditProgram {
     pub headline_value_usd: u64,
     pub realistic_solo_value_usd: u64,
     pub realistic_funded_value_usd: u64,
-    pub expiry_months: u32,
+    /// `None` when the vendor does not say when approved credits run out.
+    pub expiry_months: Option<u32>,
     pub company_requirement: String,
     pub funding_requirement: String,
     pub student_or_oss_only: bool,
-    pub requires_custom_domain_email: bool,
-    pub requires_live_website: bool,
+    /// `None` when the vendor does not state the rule either way.
+    pub requires_custom_domain_email: Option<bool>,
+    pub requires_live_website: Option<bool>,
     pub covers_service_ids: Vec<String>,
     pub exclusions: Vec<String>,
     pub common_rejection_reasons: Vec<String>,
@@ -145,6 +258,12 @@ pub struct StackInput {
     pub mau: u64,
     pub seats: u32,
     pub db_gb: f64,
+    /// Memory the database server needs around the clock, in GB. 0 takes the smallest plan that fits.
+    #[serde(default)]
+    pub db_memory_gb: f64,
+    /// Requests to server code per user a month. Only hosts that bill requests use it.
+    #[serde(default = "default_requests_per_user")]
+    pub requests_per_user: u64,
     pub egress_gb: f64,
     pub emails_per_month: u64,
     pub ai_requests_per_day: u64,
@@ -169,6 +288,12 @@ pub struct Preset {
     pub mau: u64,
     pub seats: u32,
     pub db_gb: f64,
+    /// Memory the database server needs around the clock, in GB. 0 takes the smallest plan that fits.
+    #[serde(default)]
+    pub db_memory_gb: f64,
+    /// Requests to server code per user a month. Only hosts that bill requests use it.
+    #[serde(default = "default_requests_per_user")]
+    pub requests_per_user: u64,
     pub egress_gb: f64,
     pub emails_per_month: u64,
     pub ai_requests_per_day: u64,
@@ -188,10 +313,243 @@ pub struct ChangelogEntry {
     pub note: String,
 }
 
+/// Object storage, priced for one region and the standard storage class. `note` names both.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct StorageService {
+    pub id: String,
+    pub name: String,
+    pub vendor: String,
+    /// The tracked service of the same vendor, when there is one.
+    pub service_id: Option<String>,
+    pub official_url: String,
+    pub last_verified: String,
+    /// The vendor asks for a CDN of another company in front of files that many people download.
+    pub advises_cdn: bool,
+    pub note: String,
+    pub plans: Vec<StoragePlan>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct StoragePlan {
+    pub name: String,
+    pub base_usd: f64,
+    /// Pays for usage before you do. It does not reduce the base price.
+    pub usage_credit_usd: f64,
+    /// The plan has no overage: it does not fit once an included amount is used up.
+    pub stops_at_included: bool,
+    /// Most data the published price covers; above it the vendor asks you to contact sales. 0 when there is no such limit.
+    pub max_stored_gb: u64,
+    /// Most traffic and downloads the plan allows; 0 when it has no such limit.
+    pub max_egress_gb: u64,
+    pub max_reads: u64,
+    /// Most traffic the vendor's policy allows, as a multiple of the GB stored; 0 when there is none.
+    pub max_egress_x_stored: u64,
+    /// The least you pay in a month, however little you use.
+    pub minimum_usd: f64,
+    pub included_stored_gb: u64,
+    pub stored_steps: Vec<StorageStep>,
+    /// Share of downloads answered by the vendor's own CDN. 0 when there is none, or when it does
+    /// not change the bill.
+    pub cached_pct: u32,
+    /// Traffic and downloads that reach the storage itself.
+    pub included_egress_gb: u64,
+    /// Free traffic that grows with the data: this many times the GB stored.
+    pub included_egress_x_stored: u64,
+    pub egress_steps: Vec<StorageStep>,
+    /// Traffic answered by the CDN. `cached_usd_per_gb` is null when it is billed together with the
+    /// rest, by `egress_steps`.
+    pub included_cached_gb: u64,
+    pub cached_usd_per_gb: Option<f64>,
+    pub included_writes: u64,
+    pub write_usd_per_1m: f64,
+    pub included_reads: u64,
+    pub read_usd_per_1m: f64,
+    /// Charged for every download, cached or not.
+    pub included_cdn_requests: u64,
+    pub cdn_request_usd_per_1m: f64,
+    /// Usage is rounded up to a full GB and a full million requests.
+    pub whole_units: bool,
+}
+
+/// Price of each GB after the included ones, by its position. `up_to_gb` is 0 on the last step.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct StorageStep {
+    pub up_to_gb: u64,
+    pub usd_per_gb: f64,
+}
+
+/// One month of use. `writes` are uploads and other changes, `reads` are downloads.
+#[derive(Debug, Clone, Copy)]
+pub struct StorageUse {
+    pub stored_gb: u64,
+    pub egress_gb: u64,
+    pub writes: u64,
+    pub reads: u64,
+}
+
+#[derive(Debug, Clone, Serialize, PartialEq)]
+pub struct StorageEstimate {
+    pub plan: String,
+    pub monthly_usd: f64,
+    pub formula: String,
+}
+
+/// What a vendor lets a paying customer do about a bill that runs away.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum SpendControl {
+    /// The live service stops at a limit: an amount you set, or the quota of the plan.
+    Stops,
+    /// You pay first, and requests fail when the balance is used up.
+    Prepaid,
+    /// The vendor names no charge for more use.
+    Free,
+    /// Only some products or plans have a limit.
+    Partly,
+    /// The price is fixed, except for extra traffic, which nothing stops.
+    Traffic,
+    /// The vendor writes to you, and usage goes on.
+    Alerts,
+    None,
+}
+
+/// Whether a vendor stops at your budget. Every sentence restates the vendor's own docs, which `sources` lists.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SpendLimit {
+    pub id: String,
+    pub name: String,
+    pub group: String,
+    /// Service ids, storage ids or LLM providers these rules hold for.
+    pub covers: Vec<String>,
+    pub control: SpendControl,
+    /// None when nothing stops, or when the vendor does not say.
+    pub on_by_default: Option<bool>,
+    /// What happens on a paid plan when usage explodes, in one or two sentences.
+    pub summary: String,
+    /// What happens at the limit of the free plan. None when there is no free plan or the vendor does not say.
+    pub free_plan: Option<String>,
+    /// What the limit does not cover.
+    pub still_billed: Option<String>,
+    /// How late the limit can act, in the vendor's terms.
+    pub delay: Option<String>,
+    pub resume: Option<String>,
+    /// Where to set it.
+    pub setup: Option<String>,
+    /// What the vendor says about attack traffic, leaked keys or refunds.
+    pub promise: Option<String>,
+    pub sources: Vec<String>,
+    pub last_verified: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct PaymentPlan {
+    pub name: String,
+    pub monthly_usd: f64,
+    /// Percent of what the customer pays.
+    pub pct: f64,
+    pub fixed_usd: f64,
+}
+
+/// What the vendor takes when it sends one payout to a US bank account.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct PayoutFee {
+    pub fixed_usd: f64,
+    pub pct: f64,
+    /// The least a payout costs.
+    pub min_usd: f64,
+    /// A payout under this amount costs `small_usd` more. 0 when there is no such rule.
+    pub small_below_usd: f64,
+    pub small_usd: f64,
+    /// The smallest balance it pays out. 0 when it names none.
+    pub min_balance_usd: f64,
+    pub note: String,
+}
+
+/// An offer for stores that leave Lemon Squeezy. `pct_off` is 0 when it is not a lower rate.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct MovingOffer {
+    pub pct_off: f64,
+    pub until: Option<String>,
+    pub detail: String,
+}
+
+/// What a seller of digital products gets besides payments, in a few words each.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct PaymentFeatures {
+    pub license_keys: String,
+    pub files: String,
+    pub paypal: String,
+    pub affiliates: String,
+    /// Whether subscribers from Lemon Squeezy keep paying with their saved card. Empty for Lemon Squeezy.
+    pub saved_cards: String,
+}
+
+/// A service that takes card payments for digital products, at its US prices.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct PaymentService {
+    pub id: String,
+    pub name: String,
+    pub official_url: String,
+    pub last_verified: String,
+    /// The vendor is the seller on paper, so it files the sales tax.
+    pub merchant_of_record: bool,
+    /// Last day it processes payments.
+    pub closes_on: Option<String>,
+    pub plans: Vec<PaymentPlan>,
+    /// Added for cards issued outside the US.
+    pub international_pct: f64,
+    /// Added for subscription payments.
+    pub subscription_pct: f64,
+    pub payout: PayoutFee,
+    pub moving_offer: Option<MovingOffer>,
+    /// What one dispute costs.
+    pub dispute: String,
+    pub features: Option<PaymentFeatures>,
+    /// What can move over from a Lemon Squeezy store.
+    pub moves: Option<String>,
+    pub note: String,
+    pub sources: Vec<String>,
+}
+
+/// One month of sales. Amounts are what customers pay.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct PaymentUse {
+    pub sales: u32,
+    pub price_usd: f64,
+    /// Share of sales paid with a card from outside the US.
+    pub international_pct: f64,
+    pub subscription_pct: f64,
+    pub from_lemon_squeezy: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct PaymentEstimate {
+    pub plan: String,
+    pub fees_usd: f64,
+    /// One payout a month to a US bank.
+    pub payout_usd: f64,
+    pub monthly_usd: f64,
+    pub formula: String,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Dataset {
     pub services: Vec<Service>,
+    pub storage: Vec<StorageService>,
+    pub payments: Vec<PaymentService>,
     pub models: Vec<LlmModel>,
+    /// Models that a newer one replaced and that the vendor still serves. Rankings and the simulator leave them out.
+    pub older_models: Vec<LlmModel>,
+    pub spend_limits: Vec<SpendLimit>,
     pub credits: Vec<CreditProgram>,
     pub presets: Vec<Preset>,
     pub changelog: Vec<ChangelogEntry>,
@@ -235,6 +593,8 @@ pub struct SwapPair {
     pub from_id: String,
     pub to_id: String,
     pub savings_usd: f64,
+    /// The savings of joint swaps depend on each other. The first one carries the whole saving.
+    pub joint: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -281,7 +641,7 @@ pub struct EvaluatedCredit {
     pub reason: String,
     pub headline_value_usd: u64,
     pub realistic_value_usd: u64,
-    pub expiry_months: u32,
+    pub expiry_months: Option<u32>,
     pub official_url: String,
     pub last_verified: String,
 }

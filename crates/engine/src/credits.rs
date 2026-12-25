@@ -2,7 +2,7 @@ use crate::schema::{CreditProfile, CreditProgram, CreditsReport, Dataset, Evalua
 
 fn company_rank(req: &str) -> u8 {
     match req {
-        "none" => 0,
+        "none" | "not_stated" => 0,
         "any_registered" => 1,
         "us_or_eu" => 2,
         _ => 3,
@@ -11,7 +11,7 @@ fn company_rank(req: &str) -> u8 {
 
 fn funding_rank(req: &str) -> u8 {
     match req {
-        "bootstrapped" => 0,
+        "bootstrapped" | "not_stated" => 0,
         "accelerator_or_vc" => 1,
         "vc_funded" => 2,
         _ => 3,
@@ -39,10 +39,15 @@ pub fn evaluate_one(prog: &CreditProgram, profile: &CreditProfile) -> EvaluatedC
             "conditional_or_paused",
             "Program cohort is currently waitlisted or capacity-limited.",
         )
+    } else if prog.status == "unconfirmed" {
+        (
+            "conditional_or_paused",
+            "The provider has no public page for this program, so we cannot confirm it.",
+        )
     } else if prog.student_or_oss_only && !profile.is_student_or_oss {
         (
             "ineligible",
-            "Requires student enrollment or qualifying open-source maintainer status.",
+            "Only for verified students.",
         )
     } else if user_company < need_company {
         (
@@ -53,6 +58,11 @@ pub fn evaluate_one(prog: &CreditProgram, profile: &CreditProfile) -> EvaluatedC
         (
             "ineligible",
             "Requires accelerator, VC partner, or institutional funding referral.",
+        )
+    } else if user_company == 0 && prog.company_requirement == "not_stated" {
+        (
+            "eligible",
+            "Matches your funding profile. The provider does not say whether you need a registered company.",
         )
     } else {
         ("eligible", "Matches your company and funding profile.")

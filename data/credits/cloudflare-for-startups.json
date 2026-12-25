@@ -6,23 +6,28 @@
   "status": "open",
   "headline_value_usd": 350000,
   "realistic_solo_value_usd": 10000,
-  "realistic_funded_value_usd": 25000,
+  "realistic_funded_value_usd": 10000,
   "expiry_months": 12,
   "company_requirement": "any_registered",
   "funding_requirement": "bootstrapped",
   "student_or_oss_only": false,
   "requires_custom_domain_email": true,
   "requires_live_website": true,
-  "covers_service_ids": ["cloudflare"],
+  "covers_service_ids": [
+    "cloudflare"
+  ],
   "exclusions": [
-    "Hard 12-month expiry with no rollovers.",
-    "R2 object storage usage capped at $10K regardless of credit tier."
+    "The $100K and $350K tiers need funding from a partner affiliated with Cloudflare.",
+    "R2 is covered up to $2,500 on the $10K tier, $5,000 on the $100K tier and $10,000 on the $350K tier.",
+    "Workers AI (since December 1, 2026), AI Gateway and domain registrations are not covered.",
+    "Credits last one year and cannot be extended."
   ],
   "common_rejection_reasons": [
-    "Website is parked, broken, or clearly not a software product.",
-    "Personal email domain or missing public business presence."
+    "An agency, consultancy, reseller, non-profit or student project.",
+    "No live website, no business email on your own domain, or no public social media profile.",
+    "Already accepted into the program before, or incorporated more than 10 years ago."
   ],
   "official_url": "https://www.cloudflare.com/startups/",
-  "last_verified": "2026-12-20",
-  "field_note": "Very high practical value because Cloudflare Workers/Pages already allow cheap baseline hosting. Bootstrapped tier usually lands at $5K-$10K for 1 year."
+  "last_verified": "2026-12-25",
+  "field_note": "Self-funded startups get $10,000 for a year. The page also asks for funding \"within the last 12 months\", which contradicts its own self-funded tier, so ask before you count on it."
 }

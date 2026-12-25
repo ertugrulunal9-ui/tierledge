@@ -1,27 +1,31 @@
 {
   "id": "digitalocean-hatch",
-  "name": "DigitalOcean Hatch",
+  "name": "DigitalOcean Startups (formerly Hatch)",
   "provider": "DigitalOcean",
   "category": "cloud",
   "status": "paused",
-  "headline_value_usd": 100000,
+  "headline_value_usd": 0,
   "realistic_solo_value_usd": 0,
   "realistic_funded_value_usd": 0,
   "expiry_months": 12,
-  "company_requirement": "any_registered",
-  "funding_requirement": "bootstrapped",
+  "company_requirement": "not_stated",
+  "funding_requirement": "accelerator_or_vc",
   "student_or_oss_only": false,
   "requires_custom_domain_email": true,
   "requires_live_website": true,
   "covers_service_ids": [],
   "exclusions": [
-    "New applications are currently paused pending a relaunched program expected in early 2027.",
-    "Historically core credits excluded GPU Droplets and expired strictly at 12 months."
+    "Applications are paused. DigitalOcean plans to launch an updated program in early 2027.",
+    "Credits are awarded through approved partners, and the amount varies.",
+    "GPU Droplets, serverless inference and third-party AI models are not covered.",
+    "Use is generally limited to $10,000 of credits a month."
   ],
   "common_rejection_reasons": [
-    "Applications paused as of December 2026 check."
+    "Applications are paused.",
+    "More than $10 million raised, or DigitalOcean credits already used before.",
+    "A service business, such as a consultancy, web development shop or marketing agency."
   ],
   "official_url": "https://www.digitalocean.com/startups",
-  "last_verified": "2026-12-20",
-  "field_note": "Flagged PAUSED on 2026-12-20. Many directories still advertise Hatch credits as active—we keep it visible with a paused status so you do not waste time."
+  "last_verified": "2026-12-25",
+  "field_note": "Many directories still list Hatch as open with up to $100,000. DigitalOcean's page gives no amount and says applications are paused."
 }

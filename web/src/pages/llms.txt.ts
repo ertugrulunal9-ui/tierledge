@@ -1,39 +1,53 @@
 import bundle from '../data/bundle.json';
 import { COMPARISONS } from '../lib/comparisons';
 import { ALTERNATIVE_PAGE_IDS } from '../lib/alternatives';
-import { BUILD_DATE, checkedSpan, modelSlug, monthYear, rate, verifiedRange } from '../lib/display';
+import { BUILD_DATE, checkedSpan, modelSlug, monthYear, pricedExtras, rate, verifiedRange } from '../lib/display';
+import { LLM_BRANDS } from '../lib/llmBrands';
 import { llmPairs } from '../lib/llmCompare';
+import { storagePairs } from '../lib/storageCompare';
 import { applyScheduledPrices } from '../lib/pricing';
 import { SITE_NAME, SITE_URL } from '../lib/siteConfig';
 import type { Dataset } from '../lib/types';
 
 export async function GET(): Promise<Response> {
   const { oldest, newest } = verifiedRange(bundle as Dataset);
-  const { models } = applyScheduledPrices(bundle as Dataset, BUILD_DATE);
-  const totalRecords = bundle.services.length + bundle.models.length + bundle.credits.length;
+  const { models, older_models } = applyScheduledPrices(bundle as Dataset, BUILD_DATE);
+  const totalRecords = bundle.services.length + bundle.models.length + bundle.older_models.length + bundle.credits.length;
   const lines = [
     `# ${SITE_NAME}`,
     '',
     `> Open-math SaaS, cloud, LLM API, and startup credit pricing cliff simulator. Every record checked ${checkedSpan([oldest, newest])}. Zero paywalls, zero cookies, zero pay-to-rank affiliate weighting.`,
     '',
-    `TierLedge tracks ${bundle.services.length} cloud/infra services, ${bundle.models.length} LLM API models, and ${bundle.credits.length} startup credit programs (${totalRecords} records total) in a Rust-validated JSON dataset.`,
+    `TierLedge tracks ${bundle.services.length} cloud/infra services, ${bundle.models.length} current and ${bundle.older_models.length} older LLM API models, and ${bundle.credits.length} startup credit programs (${totalRecords} records total) in a Rust-validated JSON dataset.`,
     '',
     `## Key Pricing Cliffs (${monthYear(newest)})`,
-    '- **Vercel**: Hobby ($0) prohibits commercial projects; commercial apps require Pro at $20/deploying seat/mo (1 TB egress, then $0.15/GB or $20/mo for the 50 TB Flat Rate CDN tier).',
-    '- **Netlify**: Legacy 100 GB free tier ended Sept 2025. New Free accounts cap at 300 credits/mo (~15 GB at 20 credits/GB, 15 credits/deploy) and pause all sites at 0. Pro is flat $20/mo with unlimited seats (3,000 credits, ~150 GB max).',
+    '- **Vercel**: Hobby ($0) prohibits commercial projects; commercial apps require Pro at $20/deploying seat/mo. Pro includes 1M CDN requests and 1 TB a month; past either, a bigger Flat Rate CDN tier adds $20/mo (10M requests, 50 TB), or on-demand costs $2 per million requests and $0.15/GB after a $20 usage credit that also pays for functions.',
+    '- **Netlify**: Legacy 100 GB free tier ended Sept 2025. New Free accounts cap at 300 credits/mo (~15 GB at 20 credits/GB, 15 credits/deploy) and pause all sites at 0. Pro has unlimited seats from $20/mo for 3,000 credits (~150 GB max) to $126 for 20,000. Requests (2 credits per 10,000) and functions (10 per GB-hour) use the same credits.',
     '- **GitHub Pages**: Free public repos only (1 GB hard cap, 100 GB soft bandwidth); terms prohibit running an online commercial business.',
     '- **Supabase**: Free pauses after 7 days idle (500 MB DB, 5 GB egress). Pro starts at $25/mo. SOC2 requires Team at $599/mo (24x jump).',
+    '- **PlanetScale**: No free plan for Postgres. A single server costs $5/mo with 512 MB of memory, $10 with 1 GB and $50 with 8 GB; a primary with two replicas starts at $15 and costs about three times as much.',
     '- **Clerk**: Free up to 50,000 MRU, then $25 + $0.02/extra MRU ($1,025/mo at 100K MRU), $0.018 above 100K. SOC2, or a fourth dashboard seat, requires Business at $300/mo. Self-hosted Better Auth is $0 license.',
     '- **Resend**: Free tier caps at 3,000 emails/mo and a hard 100 emails/day limit; launch spikes trigger $20/mo Pro.',
     '- **Turso**: Free covers one developer (5 GB, 500M rows read/mo). Teams require Scaler at $29/mo; SOC2 requires Pro at $499/mo.',
     '- **Fly.io**: Free includes $5 of usage/mo for one user; past it the whole month is billed. Developer allows 3 users, then Team at $250/mo.',
+    '- **Render**: Free instances are for testing. Paid compute starts at $7/mo for 512 MB; a second team member needs Pro at $25/mo plus compute. Bandwidth past 5 GB (Hobby) or 25 GB (Pro) is $0.15/GB.',
+    '- **Render Postgres**: The free database expires after 30 days. Paid servers cost $6/mo with 256 MB of memory, $19 with 1 GB and $100 with 8 GB, plus $0.30/GB of storage. A team also pays the $25/mo Pro workspace, once if Render hosts the app too.',
+    '- **DigitalOcean Droplets**: No free tier. A server with 1 GB of memory costs $6/mo with 1,000 GB of traffic, 4 GB costs $24 and 8 GB costs $42; traffic past the allowance is $0.01/GB. You maintain the server.',
+    '- **Auth0**: Free up to 25,000 MAU. Past that, Essentials is $2,100/mo for 30,000 MAU and $3,500/mo for 50,000; no public price above it. WorkOS AuthKit is free up to 1M MAU, and base Firebase Authentication has no fee per user.',
     '- **Amazon SES**: $0.10/1K emails a la carte. Accounts new to SES since July 21, 2026 start on Essentials at $0.16/1K and can switch.',
     '- **Claude Haiku 5.5**: Prompts exceeding 100K input tokens jump 5x ($0.10/$0.50 -> $0.50/$2.50 per 1M tokens).',
-    '- **DigitalOcean Hatch**: Applications paused as of Dec 2026; Anthropic Startup Program is waitlisted.',
+    '- **DigitalOcean Startups (formerly Hatch)**: Applications paused as of Dec 2026; Anthropic Startup Program is waitlisted.',
     '',
     '## Primary Pages & Machine-Readable Endpoints',
     `- [Live Cost & Cliff Simulator](${SITE_URL}/): Interactive browser calculator mirroring Rust core engine.`,
     `- [LLM API Price Calculator](${SITE_URL}/llm/): Monthly cost of ${models.length} models at any token volume.`,
+    ...LLM_BRANDS.map((b) => `- [${b.name} API Pricing Calculator](${SITE_URL}${b.path}): Monthly cost of ${models.filter((m) => m.provider === b.provider).length} ${b.name} models, with ${pricedExtras(models.filter((m) => m.provider === b.provider))}.`),
+    `- [Bandwidth Pricing](${SITE_URL}/bandwidth/): Monthly cost of 100 GB, 500 GB, 1 TB and 5 TB of traffic on each host.`,
+    `- [Object Storage Pricing](${SITE_URL}/storage-pricing/): Monthly cost of stored files, traffic and requests on ${bundle.storage.map((s) => s.name).join(', ')}.`,
+    `- [SSO Pricing](${SITE_URL}/sso-pricing/): Monthly cost of SAML sign-in for business customers on ${bundle.services.filter((s) => s.sso).length} auth services.`,
+    `- [Payment Fees](${SITE_URL}/payment-fees/): What Lemon Squeezy, which closes on March 31, 2027, and its alternatives take from each sale: Stripe Managed Payments, Paddle, Polar, Creem and Dodo Payments.`,
+    `- [Heroku Migration Costs](${SITE_URL}/heroku-migration/): The same dyno memory and Postgres database priced on Railway, Render, Fly.io, DigitalOcean and Hetzner.`,
+    `- [Spending Limits](${SITE_URL}/spending-limits/): Which of ${bundle.spend_limits.length} hosting, database, LLM, auth and email services can stop at a budget.`,
     `- [Free Tiers Compared](${SITE_URL}/free-tiers/): Limits, commercial-use rules and next plan for ${bundle.services.length} services.`,
     `- [Services & LLM Rate Directory](${SITE_URL}/services/): All ${bundle.services.length} services and ${bundle.models.length} LLM models.`,
     `- [Startup Credit Eligibility Engine](${SITE_URL}/credits/): Filter ${bundle.credits.length} programs by company and funding status.`,
@@ -41,13 +55,21 @@ export async function GET(): Promise<Response> {
     `- [Methodology & Freshness Log](${SITE_URL}/methodology/): Open formulas, watcher architecture, and verification table.`,
     `- [Full Markdown Datasheet](${SITE_URL}/llms-full.txt): Complete pricing tiers, cliffs, models, and credit rules.`,
     `- [JSON Dataset Snapshot](${SITE_URL}/data/tierledge-dataset.json): Structured dataset with schema version and record counts.`,
+    `- [LLM Prices CSV](${SITE_URL}/data/llm-prices.csv): Token prices, one row per model.`,
+    `- [Service Plans CSV](${SITE_URL}/data/service-plans.csv): Plans of the tracked cloud services, one row per plan. Prices that include our usage estimate are marked.`,
     `- [RSS Changelog](${SITE_URL}/changelog.xml): Human-verified updates feed.`,
     '',
     '## LLM API Prices (USD per 1M tokens)',
     ...models.map((m) => `- [${m.name}](${SITE_URL}/llm/${modelSlug(m)}/): ${rate(m.input_per_1m_usd)} in, ${rate(m.cached_input_per_1m_usd)} cached, ${rate(m.output_per_1m_usd)} out${m.scheduled_price ? `; from ${m.scheduled_price.effective_date}: ${rate(m.scheduled_price.input_per_1m_usd)} in, ${rate(m.scheduled_price.output_per_1m_usd)} out` : ''}`),
     '',
+    '## Older LLM Models Still Served (USD per 1M tokens)',
+    ...older_models.map((m) => `- [${m.name}](${SITE_URL}/llm/${modelSlug(m)}/): ${rate(m.input_per_1m_usd)} in, ${rate(m.cached_input_per_1m_usd)} cached, ${rate(m.output_per_1m_usd)} out${m.scheduled_price ? `; from ${m.scheduled_price.effective_date}: ${rate(m.scheduled_price.input_per_1m_usd)} in, ${rate(m.scheduled_price.output_per_1m_usd)} out` : ''}. Newer: ${models.find((x) => x.id === m.successor_id)!.name}`),
+    '',
     '## LLM Comparisons',
     ...llmPairs(models).map((p) => `- [${p.title}](${SITE_URL}${p.path})`),
+    '',
+    '## Storage Comparisons',
+    ...storagePairs(bundle).map((p) => `- [${p.title}](${SITE_URL}${p.path})`),
     '',
     '## Alternatives by Price',
     ...ALTERNATIVE_PAGE_IDS.map((id) => `- [${id} alternatives](${SITE_URL}/alternatives/${id}/)`),

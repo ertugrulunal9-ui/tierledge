@@ -1,4 +1,7 @@
 import type {
+  PaymentEstimate,
+  PaymentService,
+  PaymentUse,
   Dataset,
   ExpiryPoint,
   LayerEstimate,
@@ -6,27 +9,72 @@ import type {
   ScalingPoint,
   Service,
   SimulationOutput,
+  SsoEstimate,
+  SsoPlan,
   StackInput,
+  StorageEstimate,
+  StoragePlan,
+  StorageService,
+  StorageStep,
+  StorageUse,
   SwapPair,
   Tier,
   TriggeredCliff,
 } from './types';
 
+/** Lifts a half that has no exact binary form (27.175) back to a half, so it rounds up as on an invoice. */
+const HALF_SLACK = 1e-7;
+
 export function round2(v: number): number {
-  return Math.round(v * 100) / 100;
+  return Math.round(v * 100 + HALF_SLACK) / 100;
 }
+
+/** A number for a formula. The Rust engine rounds the same way, so both print the same text. */
+function fixed(v: number, digits: number): string {
+  const p = 10 ** digits;
+  return (Math.round(v * p + HALF_SLACK) / p).toFixed(digits);
+}
+
+/** Like `fixed`, with a third and fourth decimal when they are not zero: $0.10, but $0.0375. */
+const exact = (v: number): string => fixed(v, 4).replace(/0{1,2}$/, '');
 
 export function peakDailyEmails(emailsPerMonth: number): number {
   return Math.ceil((emailsPerMonth / 30) * 2.5);
 }
 
-function tierFits(t: Tier, inp: StackInput, cat: string, peakDay: number): boolean {
-  if (inp.commercial && !t.commercial_allowed) return false;
+/** Traffic and users above what the tier includes, and what they cost before any usage credit. */
+function meteredUsage(t: Tier, inp: StackInput) {
+  const egressOver = t.included_egress_gb > 0 || t.overage_egress_per_gb_usd > 0 ? Math.max(0, inp.egress_gb - t.included_egress_gb) : 0;
+  const mauOver = t.mau_overage_usd > 0 ? Math.max(0, inp.mau - t.mau_overage_after) : 0;
+  return { egressOver, mauOver, egressUsd: egressOver * t.overage_egress_per_gb_usd, mauUsd: mauOver * t.mau_overage_usd };
+}
+
+/** The storage a database is billed for, rounded up to the size the vendor sells. */
+function billedStorage(t: Tier, dbGb: number): number {
+  if (t.db_step_gb === 0) return dbGb;
+  return dbGb <= 1 ? 1 : Math.ceil(dbGb / t.db_step_gb) * t.db_step_gb;
+}
+
+/** The monthly charge for a database server with the memory asked for, or undefined when the plan sells none that big. */
+function dbServerExtra(t: Tier, memoryGb: number): number | undefined {
+  return memoryGb <= t.db_memory_gb ? 0 : t.db_sizes.find((s) => s.memory_gb >= memoryGb)?.extra_usd;
+}
+
+/** Whether the service sells database servers by memory. The others bill rows and storage. */
+export const soldByMemory = (svc: Service): boolean => svc.tiers.some((t) => t.db_memory_gb > 0);
+
+function tierFits(t: Tier, inp: StackInput, cat: string, peakDay: number, sized: boolean): boolean {
+  if (inp.commercial && (!t.commercial_allowed || t.testing_only)) return false;
   if (inp.need_soc2 && !t.soc2_included) return false;
   if (inp.seats > t.included_seats && t.per_seat_usd === 0) return false;
   if (t.max_mau > 0 && inp.mau > t.max_mau) return false;
   if (cat === 'database' && t.max_db_gb > 0 && inp.db_gb > t.max_db_gb && t.db_overage_per_gb_usd === 0) return false;
+  if (sized && dbServerExtra(t, inp.db_memory_gb) === undefined) return false;
   if ((cat === 'hosting' || cat === 'database') && t.overage_egress_per_gb_usd === 0 && t.included_egress_gb > 0 && inp.egress_gb > t.included_egress_gb) return false;
+  if (t.usage_credit_is_cap) {
+    const { egressUsd, mauUsd } = meteredUsage(t, inp);
+    if (egressUsd + mauUsd > t.usage_credit_usd + 1e-9) return false;
+  }
   if (cat === 'email') {
     if (t.max_emails_per_month > 0 && inp.emails_per_month > t.max_emails_per_month) return false;
     if (t.max_emails_per_day > 0 && peakDay > t.max_emails_per_day) return false;
@@ -46,39 +94,71 @@ interface TierCost {
   mauOver: number;
 }
 
-function priceTier(tier: Tier, inp: StackInput, cat: string): TierCost {
+/** Requests per user a month that the user numbers of request-billed tiers assume. */
+export const REQUESTS_PER_USER = 100;
+
+/** The metered part of a formula: users, or requests where the vendor bills those. */
+function meteredUnits(over: number, usdPerUser: number, byRequest: boolean, label: string): string {
+  return byRequest
+    ? `${fixed((over * REQUESTS_PER_USER) / 1_000_000, 2)}M requests x $${fixed((usdPerUser * 1_000_000) / REQUESTS_PER_USER, 3)} per 1M`
+    : `${over} ${label} x $${fixed(usdPerUser * 1000, 4)} per 1K`;
+}
+
+function priceTier(tier: Tier, inp: StackInput, cat: string, byRequest: boolean): TierCost {
   let total = tier.base_usd;
-  const parts: string[] = [`${tier.name} $${tier.base_usd.toFixed(2)}`];
+  const parts: string[] = [`${tier.name} $${fixed(tier.base_usd, 2)}`];
 
   const seatsOver = Math.max(0, inp.seats - tier.included_seats);
   if (seatsOver > 0 && tier.per_seat_usd > 0) {
     const add = seatsOver * tier.per_seat_usd;
     total += add;
-    parts.push(`${seatsOver} extra seats x $${tier.per_seat_usd.toFixed(2)} = $${add.toFixed(2)}`);
+    parts.push(`${countOf(seatsOver, 'extra seat')} x $${fixed(tier.per_seat_usd, 2)} = $${fixed(add, 2)}`);
   }
-  const egressOver = tier.included_egress_gb > 0 ? Math.max(0, inp.egress_gb - tier.included_egress_gb) : 0;
-  if (egressOver > 0 && tier.overage_egress_per_gb_usd > 0) {
-    const add = egressOver * tier.overage_egress_per_gb_usd;
+  const serverExtra = dbServerExtra(tier, inp.db_memory_gb) ?? 0;
+  if (serverExtra > 0) {
+    total += serverExtra;
+    parts.push(`${inp.db_memory_gb} GB database server +$${fixed(serverExtra, 2)}`);
+  }
+  let { egressOver, mauOver, egressUsd, mauUsd } = meteredUsage(tier, inp);
+  const credited = tier.usage_credit_usd > 0;
+  if (credited && egressUsd + mauUsd > 0) {
+    let add = Math.max(0, egressUsd + mauUsd - tier.usage_credit_usd);
+    let packs = '';
+    if (tier.usage_pack_usd > 0) {
+      // A tenth of a cent of tolerance: credits convert to dollars with rounded rates.
+      add = Math.max(0, Math.ceil((add - 0.001) / tier.usage_pack_usd)) * tier.usage_pack_usd;
+      packs = `, in $${fixed(tier.usage_pack_usd, 0)} packs`;
+    }
     total += add;
-    parts.push(`${egressOver.toFixed(1)} GB egress x $${tier.overage_egress_per_gb_usd.toFixed(3)} = $${add.toFixed(2)}`);
+    const metered: string[] = [];
+    if (egressUsd > 0) metered.push(`${fixed(egressOver, 1)} GB egress x $${fixed(tier.overage_egress_per_gb_usd, 3)}`);
+    if (mauUsd > 0) metered.push(meteredUnits(mauOver, tier.mau_overage_usd, byRequest, 'MAU'));
+    parts.push(`$${fixed(add, 2)} above the $${fixed(tier.usage_credit_usd, 2)} usage credit${packs} (${metered.join(' + ')} = $${fixed(egressUsd + mauUsd, 2)})`);
+    if (add === 0) {
+      // Paid from the credit, so nothing here is an overage.
+      egressOver = 0;
+      mauOver = 0;
+    }
   }
-  const dbOver = cat === 'database' && tier.max_db_gb > 0 ? Math.max(0, inp.db_gb - tier.max_db_gb) : 0;
+  if (!credited && egressUsd > 0) {
+    total += egressUsd;
+    parts.push(`${fixed(egressOver, 1)} GB egress x $${fixed(tier.overage_egress_per_gb_usd, 3)} = $${fixed(egressUsd, 2)}`);
+  }
+  const dbOver = cat === 'database' ? Math.max(0, billedStorage(tier, inp.db_gb) - tier.max_db_gb) : 0;
   if (dbOver > 0 && tier.db_overage_per_gb_usd > 0) {
     const add = dbOver * tier.db_overage_per_gb_usd;
     total += add;
-    parts.push(`${dbOver.toFixed(1)} GB DB x $${tier.db_overage_per_gb_usd.toFixed(3)} = $${add.toFixed(2)}`);
+    parts.push(`${fixed(dbOver, 1)} GB DB x $${fixed(tier.db_overage_per_gb_usd, 3)} = $${fixed(add, 2)}`);
   }
-  const mauOver = tier.mau_overage_after > 0 ? Math.max(0, inp.mau - tier.mau_overage_after) : 0;
-  if (mauOver > 0 && tier.mau_overage_usd > 0) {
-    const add = mauOver * tier.mau_overage_usd;
-    total += add;
-    parts.push(`${mauOver} extra MAU x $${tier.mau_overage_usd.toFixed(5)} = $${add.toFixed(2)}`);
+  if (!credited && mauUsd > 0) {
+    total += mauUsd;
+    parts.push(`${meteredUnits(mauOver, tier.mau_overage_usd, byRequest, 'extra MAU')} = $${fixed(mauUsd, 2)}`);
   }
   const emailsOver = cat === 'email' ? Math.max(0, inp.emails_per_month - tier.included_emails_per_month) : 0;
   if (emailsOver > 0 && tier.overage_email_per_1k_usd > 0) {
     const add = (emailsOver / 1000) * tier.overage_email_per_1k_usd;
     total += add;
-    parts.push(`${(emailsOver / 1000).toFixed(1)}K emails x $${tier.overage_email_per_1k_usd.toFixed(2)} = $${add.toFixed(2)}`);
+    parts.push(`${fixed(emailsOver / 1000, 1)}K emails x $${fixed(tier.overage_email_per_1k_usd, 2)} = $${fixed(add, 2)}`);
   }
   return { total, parts, egressOver, mauOver };
 }
@@ -92,29 +172,62 @@ function unmetRequirements(svc: Service, inp: StackInput): string {
   return unmet.join(' and ');
 }
 
+/** The cheapest tier that meets every requirement, with what it costs. */
+function bestTier(svc: Service, inp: StackInput): { tier: Tier; cost: TierCost } | undefined {
+  const peakDay = peakDailyEmails(inp.emails_per_month);
+  const sized = soldByMemory(svc);
+  let best: { tier: Tier; cost: TierCost } | undefined;
+  for (const t of svc.tiers) {
+    if (!tierFits(t, inp, svc.category, peakDay, sized)) continue;
+    const c = priceTier(t, inp, svc.category, svc.bills_requests);
+    if (!best || c.total < best.cost.total) best = { tier: t, cost: c };
+  }
+  return best;
+}
+
+/**
+ * Whether users and whether traffic put the stack on a bigger plan than it would need when idle.
+ * Traffic counts as a reason only if it changes the plan without any users too. When either one
+ * alone would have been enough, both are reasons.
+ */
+function jumpCauses(svc: Service, inp: StackInput, tier: Tier): { users: boolean; traffic: boolean } {
+  const plan = (mau: number, egress_gb: number) => bestTier(svc, { ...inp, mau, egress_gb })?.tier;
+  const idle = plan(0, 0);
+  if (!idle || idle.id === tier.id || idle.base_usd > tier.base_usd) return { users: false, traffic: false };
+  const changes = (other: Tier | undefined, from: Tier) => other !== undefined && other.id !== from.id;
+  const noUsers = plan(0, inp.egress_gb);
+  const usersNeeded = changes(noUsers, tier);
+  const trafficNeeded = changes(plan(inp.mau, 0), tier);
+  const either = !usersNeeded && !trafficNeeded;
+  return { users: usersNeeded || either, traffic: (trafficNeeded && changes(noUsers, idle)) || either };
+}
+
 /**
  * Prices the cheapest tier that meets every requirement. If none does, prices the
  * top tier for reference and marks the estimate `fits: false`.
  */
-export function estimateService(svc: Service, inp: StackInput): LayerEstimate {
+export function estimateService(svc: Service, stack: StackInput): LayerEstimate {
+  const byRequest = svc.bills_requests;
+  // Request-billed tiers count users at a fixed number of requests each, so scale the users instead.
+  const inp = byRequest ? { ...stack, mau: Math.round((stack.mau * stack.requests_per_user) / REQUESTS_PER_USER) } : stack;
   const peakDay = peakDailyEmails(inp.emails_per_month);
-  let best: { tier: Tier; cost: TierCost } | undefined;
-  for (const t of svc.tiers) {
-    if (!tierFits(t, inp, svc.category, peakDay)) continue;
-    const c = priceTier(t, inp, svc.category);
-    if (!best || c.total < best.cost.total) best = { tier: t, cost: c };
-  }
+  const best = bestTier(svc, inp);
   const fits = best !== undefined;
   const tier = best?.tier ?? svc.tiers[svc.tiers.length - 1];
-  const { total, parts, egressOver, mauOver } = best?.cost ?? priceTier(tier, inp, svc.category);
+  const { total, parts, egressOver, mauOver } = best?.cost ?? priceTier(tier, inp, svc.category, byRequest);
 
   const first = svc.tiers[0];
+  const moved = fits ? jumpCauses(svc, inp, tier) : { users: false, traffic: false };
   const cliffs: TriggeredCliff[] = svc.cliffs
     .filter((c) => {
       switch (c.trigger) {
         case 'commercial_disallowed': return inp.commercial && !first.commercial_allowed;
         case 'extra_seats': return inp.seats > first.included_seats && tier.id !== first.id;
         case 'egress_overage': return egressOver > 0 && tier.overage_egress_per_gb_usd > 0;
+        case 'usage_overage': return egressOver > 0 || mauOver > 0;
+        case 'free_user_limit': return first.max_mau > 0 && inp.mau > first.max_mau;
+        case 'users_tier_jump': return moved.users;
+        case 'traffic_tier_jump': return moved.traffic;
         case 'paid_tier_jump': return fits && tier.id !== first.id && tier.base_usd > first.base_usd;
         case 'soc2_required': return inp.need_soc2 && !first.soc2_included;
         case 'always_on_floor': return tier.base_usd > 0;
@@ -143,7 +256,7 @@ export function estimateService(svc: Service, inp: StackInput): LayerEstimate {
     selected_tier: tier.name,
     fits,
     monthly_usd: rounded,
-    formula: `${parts.join(' + ')} => $${rounded.toFixed(2)}/mo`,
+    formula: `${parts.join(' + ')} => $${fixed(rounded, 2)}/mo`,
     caveat: tier.caveat,
     field_note: svc.field_note,
     last_verified: svc.last_verified,
@@ -155,13 +268,15 @@ export function estimateService(svc: Service, inp: StackInput): LayerEstimate {
 /**
  * Prices a service inside a stack. A service sold only as part of another vendor's plans (Supabase
  * Auth) also needs one of those plans; it is added here unless the database layer already pays for it.
+ * A database in the same workspace as the host (Render Postgres) shares the workspace fee the host pays.
  */
 export function estimateLayer(ds: Pick<Dataset, 'services'>, svc: Service, inp: StackInput): LayerEstimate {
+  if (svc.shares_workspace_with_id !== null && svc.shares_workspace_with_id === inp.hosting_id) return estimateInHostWorkspace(ds, svc, inp);
   const est = estimateService(svc, inp);
   const host = svc.bundled_with_id !== inp.database_id ? ds.services.find((s) => s.id === svc.bundled_with_id) : undefined;
   if (!host) return est;
   // The host's own user quota and SOC2 rules pick the plan. The app's data stays elsewhere.
-  const plan = estimateService(host, { ...inp, db_gb: 0, egress_gb: 0 });
+  const plan = estimateService(host, { ...inp, db_gb: 0, db_memory_gb: 0, egress_gb: 0 });
   if (plan.monthly_usd === 0) return est;
   const hostName = host.name.split(' (')[0];
   const planName = `${hostName} ${plan.selected_tier} plan`;
@@ -171,14 +286,28 @@ export function estimateLayer(ds: Pick<Dataset, 'services'>, svc: Service, inp: 
     fits: est.fits && plan.fits,
     selected_tier: planName,
     monthly_usd: total,
-    formula: `${planName} $${plan.monthly_usd.toFixed(2)} + ${est.formula.split(' => ')[0]} => $${total.toFixed(2)}/mo`,
+    formula: `${planName} $${fixed(plan.monthly_usd, 2)} + ${est.formula.split(' => ')[0]} => $${fixed(total, 2)}/mo`,
     cliffs: [{
       service_id: svc.id,
       severity: 'warning',
-      headline: `${svc.name} needs the ${planName} ($${plan.monthly_usd.toFixed(2)}/mo)`,
+      headline: `${svc.name} needs the ${planName} ($${fixed(plan.monthly_usd, 2)}/mo)`,
       detail: `${svc.name} is only sold as part of ${hostName}. If ${hostName} is also your database, you pay for the plan once.`,
       official_url: svc.official_url,
     }, ...est.cliffs],
+  };
+}
+
+function estimateInHostWorkspace(ds: Pick<Dataset, 'services'>, svc: Service, inp: StackInput): LayerEstimate {
+  // The host layer already counts the app's traffic, and queries stay on the private network.
+  const est = estimateService(svc, { ...inp, egress_gb: 0 });
+  const fee = svc.tiers.find((t) => t.name === est.selected_tier)?.workspace_fee_usd ?? 0;
+  if (fee === 0) return est;
+  const hostName = ds.services.find((s) => s.id === inp.hosting_id)?.name ?? '';
+  const total = round2(est.monthly_usd - fee);
+  return {
+    ...est,
+    monthly_usd: total,
+    formula: `${est.formula.split(' => ')[0]} - $${fixed(fee, 2)} workspace fee paid with ${hostName} hosting => $${fixed(total, 2)}/mo`,
   };
 }
 
@@ -189,14 +318,17 @@ export function lastDayBefore(effectiveDate: string): string {
 
 /** Switches models to vendor-announced prices that are in effect on `today` (YYYY-MM-DD, UTC). */
 export function applyScheduledPrices(ds: Dataset, today: string): Dataset {
-  return {
-    ...ds,
-    models: ds.models.map((m) => {
-      if (!m.scheduled_price || m.scheduled_price.effective_date > today) return m;
-      const { effective_date: _, ...prices } = m.scheduled_price;
-      return { ...m, ...prices, scheduled_price: null };
-    }),
+  const onDate = (m: LlmModel): LlmModel => {
+    let now = m;
+    for (const key of ['scheduled_price', 'scheduled_cache_write'] as const) {
+      const next = m[key];
+      if (!next || next.effective_date > today) continue;
+      const { effective_date: _, ...prices } = next;
+      now = { ...now, ...prices, [key]: null };
+    }
+    return now;
   };
+  return { ...ds, models: ds.models.map(onDate), older_models: ds.older_models.map(onDate) };
 }
 
 type LlmVolume = Pick<StackInput, 'ai_requests_per_day' | 'avg_input_tokens' | 'avg_output_tokens' | 'cache_hit_pct'>;
@@ -223,7 +355,7 @@ export function estimateLlm(model: LlmModel, inp: LlmVolume): LayerEstimate {
         service_id: model.id,
         severity: 'critical',
         headline: `${model.name} long-context rate cliff triggered`,
-        detail: `Avg input exceeds ${model.long_context_threshold_tokens ?? 0} tokens; rates jumped to $${inRate.toFixed(2)}/$${outRate.toFixed(2)} per 1M.`,
+        detail: `Avg input exceeds ${model.long_context_threshold_tokens ?? 0} tokens; rates jumped to $${exact(inRate)}/$${exact(outRate)} per 1M.`,
         official_url: model.official_url,
       }]
     : [];
@@ -234,7 +366,7 @@ export function estimateLlm(model: LlmModel, inp: LlmVolume): LayerEstimate {
     selected_tier: isLong ? 'Long Context' : 'Standard API',
     fits: true,
     monthly_usd: rounded,
-    formula: `${inM.toFixed(2)}M in (${(cacheFrac * 100).toFixed(0)}% cached @ $${cachedRate.toFixed(3)}, uncached @ $${inRate.toFixed(2)}) + ${outM.toFixed(2)}M out @ $${outRate.toFixed(2)} => $${rounded.toFixed(2)}/mo`,
+    formula: `${exact(inM)}M in (${fixed(cacheFrac * 100, 0)}% cached @ $${exact(cachedRate)}, uncached @ $${exact(inRate)}) + ${exact(outM)}M out @ $${exact(outRate)} => $${fixed(rounded, 2)}/mo`,
     caveat: 'Modeled as 30 days x daily requests; retries not added.',
     field_note: model.field_note,
     last_verified: model.last_verified,
@@ -243,32 +375,122 @@ export function estimateLlm(model: LlmModel, inp: LlmVolume): LayerEstimate {
   };
 }
 
+const LAYER_FIELD = { hosting: 'hosting_id', database: 'database_id', auth: 'auth_id', email: 'email_id' } as const;
+
+/** The stack with the service of one category replaced. */
+const withService = (inp: StackInput, svc: Service): StackInput => ({ ...inp, [LAYER_FIELD[svc.category as keyof typeof LAYER_FIELD]]: svc.id });
+
 /**
- * The curated alternative wins when it meets the requirements and costs less. Otherwise
- * falls back to the cheapest service in the category that does, so "no swap" really
- * means nothing tracked is cheaper. Static-only hosts cannot replace a server runtime.
- * Leaving a database whose plan also carries the auth layer brings that plan's price back.
+ * What the four service layers cost together. Some prices depend on another layer: Supabase Auth
+ * comes with the Supabase plan, and Render Postgres shares a workspace fee with Render hosting.
  */
-function cheaperService(ds: Dataset, svc: Service, currentUsd: number, inp: StackInput): { id: string; monthlyUsd: number } | undefined {
-  const carriedAuth = ds.services.find((a) => a.id === inp.auth_id && a.bundled_with_id === svc.id);
-  const quote = (s: Service) => {
-    const est = estimateLayer(ds, s, inp);
-    const authExtra = carriedAuth
-      ? estimateLayer(ds, carriedAuth, { ...inp, database_id: s.id }).monthly_usd - estimateLayer(ds, carriedAuth, inp).monthly_usd
-      : 0;
-    const monthlyUsd = round2(est.monthly_usd + authExtra);
-    return est.fits && monthlyUsd + 0.01 < currentUsd ? { id: s.id, monthlyUsd } : undefined;
+function servicesUsd(ds: Dataset, inp: StackInput): number {
+  return round2(Object.values(LAYER_FIELD).reduce((sum, field) => {
+    const svc = ds.services.find((s) => s.id === inp[field]);
+    return sum + (svc ? estimateLayer(ds, svc, inp).monthly_usd : 0);
+  }, 0));
+}
+
+/** A swap that saves less than this a month is not worth a migration. */
+export const MIN_SWAP_SAVING_USD = 1;
+/** Moving to another database engine means rewriting queries, so it has to save more. */
+export const MIN_ENGINE_SWAP_SAVING_USD = 5;
+
+const sameEngine = (from: Service, to: Service): boolean => from.database_engine === to.database_engine;
+const minSaving = (from: Service, to: Service): number => (sameEngine(from, to) ? MIN_SWAP_SAVING_USD : MIN_ENGINE_SWAP_SAVING_USD);
+
+/** "1 connection", "2 connections". */
+const countOf = (n: number, one: string): string => `${n} ${one}${n === 1 ? '' : 's'}`;
+
+/**
+ * Whether `to` can take over from `from` in the stack `moved`, whatever it costs. Static-only hosts
+ * cannot replace a server runtime. When a server size is asked for, a database that does not sell
+ * one is not a like-for-like swap.
+ */
+function canReplace(ds: Dataset, from: Service, to: Service, moved: StackInput): boolean {
+  return to.category === from.category && to.id !== from.id && !to.static_only
+    && (to.category !== 'database' || moved.db_memory_gb <= 0 || soldByMemory(to))
+    && estimateLayer(ds, to, moved).fits;
+}
+
+/**
+ * The replacement that saves the most and meets the requirements. A database on the same engine
+ * comes first, because moving to another one means rewriting queries.
+ */
+function cheaperService(ds: Dataset, svc: Service, inp: StackInput): { svc: Service; saved: number } | undefined {
+  const currentUsd = servicesUsd(ds, inp);
+  const saving = (s: Service): { svc: Service; saved: number } | undefined => {
+    const moved = withService(inp, s);
+    const saved = round2(currentUsd - servicesUsd(ds, moved));
+    return saved >= minSaving(svc, s) && canReplace(ds, svc, s, moved) ? { svc: s, saved } : undefined;
   };
-  const curatedSvc = ds.services.find((s) => s.id === svc.cheaper_alternative_id);
-  const curated = curatedSvc && quote(curatedSvc);
-  if (curated) return curated;
-  let best: { id: string; monthlyUsd: number } | undefined;
+  let best: { svc: Service; saved: number } | undefined;
   for (const s of ds.services) {
-    if (s.category !== svc.category || s.id === svc.id || s.static_only) continue;
-    const q = quote(s);
-    if (q && (!best || q.monthlyUsd < best.monthlyUsd)) best = q;
+    const q = s.category === svc.category ? saving(s) : undefined;
+    if (!q) continue;
+    if (!best || (sameEngine(svc, s) === sameEngine(svc, best.svc) ? q.saved > best.saved : sameEngine(svc, s))) best = q;
   }
   return best;
+}
+
+/**
+ * Services of the stack whose prices depend on each other: a host and its database in one workspace,
+ * and an auth service sold inside a database plan with whichever database is used.
+ */
+function linkedServices(ds: Dataset, inp: StackInput): Service[] {
+  const [host, db, auth] = [inp.hosting_id, inp.database_id, inp.auth_id].map((id) => ds.services.find((s) => s.id === id));
+  if (!host || !db || !auth) return [];
+  const withHost = db.shares_workspace_with_id === host.id;
+  const withAuth = Boolean(auth.bundled_with_id);
+  return [...(withHost ? [host] : []), ...(withHost || withAuth ? [db] : []), ...(withAuth ? [auth] : [])];
+}
+
+/**
+ * The swaps to suggest for linked services, with what each saves. Tries every combination, because one
+ * by one can miss the cheapest result. Each extra move has to beat the best result with fewer.
+ * `joint` says that the savings depend on each other: the first entry then carries all of it.
+ */
+function groupSwaps(ds: Dataset, group: Service[], inp: StackInput): { swaps: { from: Service; to: Service; saved: number }[]; joint: boolean } {
+  const currentUsd = servicesUsd(ds, inp);
+  const apply = (to: Service[]) => to.reduce(withService, inp);
+  const savedBy = (to: Service[]) => round2(currentUsd - servicesUsd(ds, apply(to)));
+  const movesOf = (to: Service[]) => group.map((from, i) => ({ from, to: to[i] })).filter((m) => m.from.id !== m.to.id);
+  let combos: Service[][] = [[]];
+  for (const from of group) combos = combos.flatMap((c) => ds.services.filter((s) => s.category === from.category).map((s) => [...c, s]));
+  // The best option by number of moves.
+  type Option = { to: Service[]; saved: number; keeps: boolean };
+  const best: (Option | undefined)[] = group.map(() => undefined);
+  for (const to of combos) {
+    const moves = movesOf(to);
+    if (moves.length === 0) continue;
+    const saved = savedBy(to);
+    const least = Math.max(...moves.map((m) => minSaving(m.from, m.to)));
+    if (saved < least || !moves.every((m) => canReplace(ds, m.from, m.to, apply(to)))) continue;
+    const keeps = moves.every((m) => sameEngine(m.from, m.to));
+    const x = best[moves.length - 1];
+    if (!x || (keeps === x.keeps ? saved > x.saved : keeps)) best[moves.length - 1] = { to, saved, keeps };
+  }
+  const pick = best.reduce((fewer, more) => {
+    if (!fewer || !more) return fewer ?? more;
+    return (fewer.keeps === more.keeps ? more.saved >= round2(fewer.saved + MIN_SWAP_SAVING_USD) : more.keeps) ? more : fewer;
+  }, undefined);
+  if (!pick) return { swaps: [], joint: false };
+  const to = [...pick.to];
+  // What did not move may still have a swap of its own, such as to another database engine.
+  group.forEach((from, i) => {
+    if (to[i].id === from.id) to[i] = cheaperService(ds, from, apply(to))?.svc ?? to[i];
+  });
+  const moves = movesOf(to);
+  const alone = moves.map((m) => savedBy([m.to]));
+  const total = savedBy(to);
+  const joint = moves.length > 1 && Math.abs(alone.reduce((a, b) => a + b, 0) - total) > 0.01;
+  let left = total;
+  const swaps = moves.map((m, i) => {
+    const saved = i === moves.length - 1 || (joint && i === 0) ? left : joint ? 0 : alone[i];
+    left = round2(left - saved);
+    return { ...m, saved };
+  });
+  return { swaps, joint };
 }
 
 export function simulateStack(ds: Dataset, inp: StackInput, creditOffsetUsd = 1000, expiryMonths = 12): SimulationOutput {
@@ -311,6 +533,9 @@ export function simulateStack(ds: Dataset, inp: StackInput, creditOffsetUsd = 10
 
   let altTotal = total;
   const swaps: SwapPair[] = [];
+  // Each swap is priced on the stack the earlier ones leave, so together they reach `altTotal`.
+  let swapped = inp;
+  let grouped: string[] = [];
   for (const l of layers) {
     if (l.category === 'llm') {
       const m = ds.models.find((x) => x.id === l.service_id);
@@ -318,23 +543,36 @@ export function simulateStack(ds: Dataset, inp: StackInput, creditOffsetUsd = 10
         const altM = ds.models.find((x) => x.id === m.cheaper_alternative_id);
         if (altM) {
           const altEst = estimateLlm(altM, inp);
-          if (altEst.monthly_usd + 0.01 < l.monthly_usd) {
-            const save = round2(l.monthly_usd - altEst.monthly_usd);
+          const save = round2(l.monthly_usd - altEst.monthly_usd);
+          if (save >= MIN_SWAP_SAVING_USD) {
             altTotal = round2(altTotal - save);
-            swaps.push({ category: 'llm', from_id: l.service_id, to_id: altM.id, savings_usd: save });
+            swaps.push({ category: 'llm', from_id: l.service_id, to_id: altM.id, savings_usd: save, joint: false });
           }
         }
       }
       continue;
     }
     // Without a qualifying plan the price is a reference, not a baseline for savings.
-    if (!l.fits) continue;
+    if (!l.fits || grouped.includes(l.service_id)) continue;
+    if (grouped.length === 0) {
+      const group = linkedServices(ds, swapped).filter((s) => layers.some((x) => x.service_id === s.id && x.fits));
+      if (group.length > 1 && group[0].id === l.service_id) {
+        const found = groupSwaps(ds, group, swapped);
+        for (const { from, to, saved } of found.swaps) {
+          altTotal = round2(altTotal - saved);
+          swapped = withService(swapped, to);
+          swaps.push({ category: from.category, from_id: from.id, to_id: to.id, savings_usd: saved, joint: found.joint });
+        }
+        grouped = group.map((s) => s.id);
+        continue;
+      }
+    }
     const svc = findSvc(l.service_id);
-    const alt = svc && cheaperService(ds, svc, l.monthly_usd, inp);
+    const alt = svc && cheaperService(ds, svc, swapped);
     if (alt) {
-      const save = round2(l.monthly_usd - alt.monthlyUsd);
-      altTotal = round2(altTotal - save);
-      swaps.push({ category: l.category, from_id: l.service_id, to_id: alt.id, savings_usd: save });
+      altTotal = round2(altTotal - alt.saved);
+      swapped = withService(swapped, alt.svc);
+      swaps.push({ category: l.category, from_id: l.service_id, to_id: alt.svc.id, savings_usd: alt.saved, joint: false });
     }
   }
   let rem = Math.max(0, creditOffsetUsd);
@@ -358,4 +596,131 @@ export function simulateStack(ds: Dataset, inp: StackInput, creditOffsetUsd = 10
     },
     expiry_cliff_24m: expiryCliff24m,
   };
+}
+
+function priceSsoPlan(p: SsoPlan, customers: number, users: number): SsoEstimate | undefined {
+  if ((p.max_users > 0 && users > p.max_users) || (p.max_connections > 0 && customers > p.max_connections)) return undefined;
+  let total = p.base_usd;
+  const parts = [`${p.name} $${fixed(p.base_usd, 2)}`];
+  let priced = p.included_connections;
+  for (const step of p.connection_steps) {
+    const count = Math.max(0, Math.min(customers, step.up_to) - priced);
+    if (count > 0) {
+      total += count * step.usd;
+      parts.push(`${countOf(count, 'connection')} x $${fixed(step.usd, 2)}`);
+    }
+    priced = Math.max(priced, step.up_to);
+  }
+  const usersOver = Math.max(0, users - p.included_users);
+  if (usersOver > 0 && p.user_usd > 0) {
+    total += usersOver * p.user_usd;
+    parts.push(`${countOf(usersOver, 'user')} x $${fixed(p.user_usd, 3)}`);
+  }
+  return { plan: p.name, monthly_usd: round2(total), formula: parts.join(' + ') };
+}
+
+/**
+ * The cheapest published plan for this many business customers, each with its own identity
+ * provider and this many users. `undefined` when the vendor publishes no price for it.
+ */
+export function estimateSso(svc: Service, customers: number, usersPerCustomer: number): SsoEstimate | undefined {
+  let best: SsoEstimate | undefined;
+  for (const p of svc.sso?.plans ?? []) {
+    const e = priceSsoPlan(p, customers, customers * usersPerCustomer);
+    if (e && (!best || e.monthly_usd < best.monthly_usd)) best = e;
+  }
+  return best;
+}
+
+function steppedUsd(gb: number, steps: StorageStep[]): number {
+  let total = 0;
+  let priced = 0;
+  for (const step of steps) {
+    const end = step.up_to_gb === 0 ? gb : Math.min(gb, step.up_to_gb);
+    if (end > priced) {
+      total += (end - priced) * step.usd_per_gb;
+      priced = end;
+    }
+  }
+  return total;
+}
+
+function priceStoragePlan(p: StoragePlan, u: StorageUse): StorageEstimate | undefined {
+  const beyond = (used: number, most: number) => most > 0 && used > most;
+  if (beyond(u.stored_gb, p.max_stored_gb) || beyond(u.egress_gb, p.max_egress_gb) || beyond(u.reads, p.max_reads)) return undefined;
+  if (p.max_egress_x_stored > 0 && u.egress_gb > p.max_egress_x_stored * u.stored_gb) return undefined;
+  const over = (used: number, included: number) => Math.max(0, used - included);
+  const millions = (n: number) => (p.whole_units ? Math.ceil(n / 1e6) : n / 1e6);
+  const cached = (n: number) => (n * p.cached_pct) / 100;
+  const stored = over(u.stored_gb, p.included_stored_gb);
+  const cdnGb = p.cached_usd_per_gb === null ? 0 : cached(u.egress_gb);
+  const fromStorage = over(u.egress_gb - cdnGb, p.included_egress_gb + p.included_egress_x_stored * u.stored_gb);
+  const fromCdn = over(cdnGb, p.included_cached_gb);
+  const writes = over(u.writes, p.included_writes);
+  const reads = over(u.reads - cached(u.reads), p.included_reads);
+  if (p.stops_at_included && stored + fromStorage + fromCdn > 0) return undefined;
+  const usage: [string, number][] = [
+    ['storage', round2(steppedUsd(stored, p.stored_steps))],
+    ['traffic', round2(steppedUsd(fromStorage, p.egress_steps) + fromCdn * (p.cached_usd_per_gb ?? 0))],
+    ['requests', round2(
+      millions(writes) * p.write_usd_per_1m + millions(reads) * p.read_usd_per_1m
+        + millions(over(u.reads, p.included_cdn_requests)) * p.cdn_request_usd_per_1m,
+    )],
+  ];
+  const used = usage.reduce((sum, [, amount]) => sum + amount, 0);
+  const credit = Math.min(used, p.usage_credit_usd);
+  const parts = p.base_usd > 0 ? [`$${fixed(p.base_usd, 2)} plan`] : [];
+  parts.push(...usage.filter(([, amount]) => amount > 0).map(([name, amount]) => `${name} $${fixed(amount, 2)}`));
+  let formula = parts.length === 0 ? 'within the free amounts' : parts.join(' + ');
+  if (credit > 0) formula += ` - $${fixed(credit, 2)} usage credit`;
+  let total = round2(p.base_usd + used - credit);
+  if (total < p.minimum_usd) {
+    total = p.minimum_usd;
+    formula += `, raised to the $${fixed(total, 2)} minimum`;
+  }
+  return { plan: p.name, monthly_usd: total, formula };
+}
+
+/** The cheapest plan for one month of sales, with at most one payout a month to a US bank account. */
+export function estimatePayments(svc: PaymentService, use: PaymentUse): PaymentEstimate {
+  const volume = use.sales * use.price_usd;
+  const off = use.moving > 0 ? svc.moving_offer?.pct_off ?? 0 : 0;
+  const abroad = round2(((volume * use.international_pct) / 100) * svc.international_pct / 100);
+  const subscriptions = round2(((volume * use.subscription_pct) / 100) * svc.subscription_pct / 100);
+  let best: PaymentEstimate | undefined;
+  for (const p of svc.plans) {
+    const pct = round2(p.pct - off);
+    const rate = round2((volume * pct) / 100);
+    const fees = round2(rate + abroad + subscriptions + use.sales * p.fixed_usd + p.monthly_usd);
+    const sent = volume - fees;
+    // A balance under the minimum waits, so one payout then covers several months.
+    const months = sent > 0 ? Math.max(Math.ceil(svc.payout.min_balance_usd / sent), 1) : 1;
+    const balance = sent * months;
+    const small = balance < svc.payout.small_below_usd ? svc.payout.small_usd : 0;
+    const one = Math.max(svc.payout.fixed_usd + (balance * svc.payout.pct) / 100, svc.payout.min_usd) + small;
+    const payout = sent > 0 ? round2(one / months) : 0;
+    const extras: [number, string][] = [[abroad, 'foreign cards'], [subscriptions, 'subscriptions'], [p.monthly_usd, 'plan'], [payout, months > 12 ? 'payout less than once a year' : months > 1 ? `payout every ${months} months` : 'payout']];
+    const formula = [
+      `${pct}% $${rate.toFixed(2)}`,
+      `${use.sales} x $${p.fixed_usd.toFixed(2)}`,
+      // A wait is worth knowing even when the payout is free.
+      ...extras.filter(([usd, what]) => usd > 0 || what.startsWith('payout ')).map(([usd, what]) => `${what} $${usd.toFixed(2)}`),
+    ].join(' + ');
+    const monthly_usd = round2(fees + payout);
+    if (!best || monthly_usd < best.monthly_usd) best = { plan: p.name, fees_usd: fees, payout_usd: payout, monthly_usd, formula };
+  }
+  return best!;
+}
+
+/**
+ * The cheapest plan of this storage service for one month of use. `undefined` when the vendor's own
+ * policy does not allow this much traffic for what is stored, or it publishes no price for this size.
+ */
+export function estimateStorage(svc: StorageService, usage: StorageUse): StorageEstimate | undefined {
+  let best: StorageEstimate | undefined;
+  for (const p of svc.plans) {
+    const e = priceStoragePlan(p, usage);
+    if (e && (!best || e.monthly_usd < best.monthly_usd)) best = e;
+  }
+  return best;
 }

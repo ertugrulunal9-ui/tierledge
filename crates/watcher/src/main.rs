@@ -3,9 +3,9 @@ use std::fs;
 use std::path::PathBuf;
 use std::process;
 
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;
 use tierledge_watcher::freshness::{check_freshness, utc_today};
-use tierledge_watcher::normalize::{diff_signals, extract_price_signals, html_to_lines, sha256_hex};
+use tierledge_watcher::normalize::{compare, extract_price_signals, html_to_lines, Comparison, Snapshot};
 use tierledge_watcher::rss::scan_feed;
 
 #[derive(Debug, Deserialize)]
@@ -15,10 +15,10 @@ struct TargetEntry {
     rss_url: Option<String>,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
-struct Snapshot {
-    sha256: String,
-    signals: Vec<String>,
+#[derive(Debug, Deserialize)]
+struct ModelEntry {
+    provider: String,
+    official_url: String,
 }
 
 fn arg_val(args: &[String], flag: &str) -> Option<String> {
@@ -27,12 +27,21 @@ fn arg_val(args: &[String], flag: &str) -> Option<String> {
 
 fn load_targets(data_dir: &PathBuf) -> Result<Vec<TargetEntry>, String> {
     let mut out: Vec<TargetEntry> = Vec::new();
-    for sub in ["services", "credits"] {
+    for sub in ["services", "storage", "payments", "credits"] {
         for e in fs::read_dir(data_dir.join(sub)).map_err(|e| e.to_string())? {
             let p = e.map_err(|e| e.to_string())?.path();
             if p.extension().and_then(|s| s.to_str()) == Some("json") {
                 let raw = fs::read_to_string(&p).map_err(|e| e.to_string())?;
                 out.push(serde_json::from_str(&raw).map_err(|e| e.to_string())?);
+            }
+        }
+    }
+    // Every model of a vendor is priced on one page.
+    for file in ["models.json", "older_models.json"] {
+        let raw = fs::read_to_string(data_dir.join(file)).map_err(|e| e.to_string())?;
+        for m in serde_json::from_str::<Vec<ModelEntry>>(&raw).map_err(|e| e.to_string())? {
+            if !out.iter().any(|t| t.official_url == m.official_url) {
+                out.push(TargetEntry { id: format!("llm-{}", m.provider.to_lowercase()), official_url: m.official_url, rss_url: None });
             }
         }
     }
@@ -81,22 +90,22 @@ fn run() -> Result<(), String> {
             for t in targets {
                 match fetch_text(&t.official_url) {
                     Ok(html) => {
-                        let lines = html_to_lines(&html);
-                        let sigs = extract_price_signals(&lines);
-                        let next = Snapshot { sha256: sha256_hex(&sigs), signals: sigs };
+                        let next = Snapshot { url: t.official_url.clone(), signals: extract_price_signals(&html_to_lines(&html)) };
                         let p = snap_dir.join(format!("{}.json", t.id));
-                        if p.exists() {
-                            let prev: Snapshot = serde_json::from_str(&fs::read_to_string(&p).map_err(|e| e.to_string())?).map_err(|e| e.to_string())?;
-                            if prev.sha256 != next.sha256 {
+                        let prev: Option<Snapshot> = match fs::read_to_string(&p) {
+                            Ok(raw) => Some(serde_json::from_str(&raw).map_err(|e| e.to_string())?),
+                            Err(_) => None,
+                        };
+                        match compare(prev.as_ref(), &next) {
+                            Comparison::Baseline => println!("BASELINE [{}] recorded ({} signals)", t.id, next.signals.len()),
+                            Comparison::Same => {}
+                            Comparison::Changed { removed, added } => {
                                 changed += 1;
-                                let (rem, add) = diff_signals(&prev.signals, &next.signals);
-                                println!("CHANGED [{}] {} (-{} / +{} lines)", t.id, t.official_url, rem.len(), add.len());
+                                println!("CHANGED [{}] {} (-{} / +{} lines)", t.id, t.official_url, removed.len(), added.len());
                                 // policy-watch-issue.cjs copies these lines into the issue.
-                                for l in &rem { println!("  - {}", l); }
-                                for l in &add { println!("  + {}", l); }
+                                for l in &removed { println!("  - {}", l); }
+                                for l in &added { println!("  + {}", l); }
                             }
-                        } else {
-                            println!("BASELINE [{}] recorded ({} signals)", t.id, next.signals.len());
                         }
                         fs::write(&p, serde_json::to_string_pretty(&next).map_err(|e| e.to_string())?).map_err(|e| e.to_string())?;
                     }

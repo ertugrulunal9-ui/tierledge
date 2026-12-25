@@ -1,0 +1,184 @@
+---
+import NeedsScript from '../components/NeedsScript.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import rawBundle from '../data/bundle.json';
+import { BY_SERVER, checkedSpan, databaseSizeNote, latestOf, listNames, monthYear, pageTitle, shortName, usd } from '../lib/display';
+import { databasePlans, describeApp, dynoTypes, HEROKU_LIMITS, HEROKU_START, moveRows, priceMove } from '../lib/heroku';
+import { buildBreadcrumbSchema, buildFaqSchema } from '../lib/seo';
+import type { Dataset } from '../lib/types';
+
+const ds = rawBundle as Dataset;
+const start = priceMove(ds, HEROKU_START);
+const rows = moveRows(start, BY_SERVER);
+const dynos = dynoTypes(ds);
+const plans = databasePlans(ds);
+const heroku = ds.services.find((s) => s.id === 'heroku')!;
+const postgres = ds.services.find((s) => s.id === 'heroku-postgres')!;
+const checked = [heroku, postgres, ...start.moves.map((m) => m.host), ...start.databases.map((d) => d.svc)].map((s) => s.last_verified);
+const latest = latestOf(...checked);
+const plan = (id: string) => postgres.tiers.find((t) => t.id === id)!;
+const price = (n: number) => `$${n}`;
+
+const COUNTS = [1, 2, 4, 10];
+/** The app alone: no database, same traffic and team as the example. */
+const byCount = COUNTS.map((n) => priceMove(ds, { ...HEROKU_START, dynos: n, plan: 0 }));
+const hosts = byCount[1].moves.map((m) => m.host);
+const appOn = (i: number, id: string) => byCount[i].moves.find((m) => m.host.id === id)!;
+const [eco, basic, standard] = dynos;
+if (byCount.some((c) => c.moves.some((m) => !m.fits))) throw new Error('A host has no plan for one of the dyno counts: mark it in the table');
+
+const best = start.moves[0];
+const managed = start.moves.find((m) => !BY_SERVER.includes(m.host.id))!;
+const pairName = (m: typeof best) => `${shortName(m.host.name)} with ${shortName(m.database!.svc.name)}`;
+const example = `${HEROKU_START.dynos} Standard-1X dynos and a ${plans[HEROKU_START.plan - 1].name} database with ${HEROKU_START.db_gb} GB of data`;
+
+const faqs = [
+  {
+    q: 'Is Heroku shutting down?',
+    a: 'Heroku has announced no end date. In a post it updated on December 4, 2026, it says nothing changes in price, billing or service for existing customers, and that new customers can still sign up and pay by credit card. New Enterprise contracts are only available in limited cases.',
+  },
+  {
+    q: 'Does Heroku still have a free plan?',
+    a: `No. Heroku ended its free dynos and free Postgres on November 28, 2022. The cheapest setup today is the Eco plan at ${price(eco.usd)} a month, whose dynos sleep after 30 minutes without traffic, and an Essential-0 database at ${price(plan('essential-0').base_usd)}.`,
+  },
+  {
+    q: 'Where does the Heroku bill jump?',
+    a: `At the second web dyno and at the first database server of your own. One Basic dyno costs ${price(basic.usd)}, but Basic runs a single dyno per process type, so scaling out means Standard-1X at ${price(standard.usd)} each for the same 512 MB of memory. Essential databases cost ${price(plan('essential-0').base_usd)} to ${price(plan('essential-2').base_usd)}, and Standard-0 with its own 4 GB server costs ${price(plan('standard-0').base_usd)}.`,
+  },
+  {
+    q: 'Which hosts can run a Heroku app without rewriting it?',
+    a: `This page lists ${listNames(hosts.map((h) => shortName(h.name)))}, because they keep your server and background workers running. Cloudflare Workers, Netlify and Vercel run code per request, so an app with long-running processes may need changes there.`,
+  },
+  {
+    q: 'What do these totals leave out?',
+    a: 'Add-ons such as Key-Value Store (Redis), logging and email, a standby database, and your own time. They compare memory, not CPU speed. Performance dynos are not in the list because they come with their own CPU, which the small plans of other hosts do not.',
+  },
+];
+const title = pageTitle(`Heroku Migration Cost Calculator (${monthYear(latest)})`);
+const desc = `Enter your dynos and Heroku Postgres plan to see what the same memory and data cost on ${listNames(hosts.map((h) => shortName(h.name).replace(' Droplets', '').replace(' Cloud', '')))}.`;
+const jsonLd = [
+  buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Heroku migration', path: '/heroku-migration/' }]),
+  buildFaqSchema(faqs),
+];
+---
+<BaseLayout title={title} description={desc} active="none" canonicalPath="/heroku-migration/" jsonLd={jsonLd}>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / Heroku migration</nav>
+  <h1>What would your Heroku app cost elsewhere?</h1>
+  <p class="subtitle">Enter what you run on Heroku. We price the same memory and the same data on other vendors. Prices were last checked {checkedSpan(checked)}.</p>
+
+  <div class="answer-box">
+    <strong>Direct answer:</strong> {example} cost {usd(start.heroku.total)} a month on Heroku. The same memory costs {usd(best.total)} on {pairName(best)}{best === managed ? '' : `, where you maintain the server, or ${usd(managed.total)} on ${pairName(managed)}, where you do not`}.
+  </div>
+
+  <div class="panel stack-gap" id="calculator">
+    <h2>Your app on other hosts, cheapest first</h2>
+    <NeedsScript />
+    <div class="calc-controls">
+      <div class="control-group">
+        <label for="hk-dyno">Dyno type</label>
+        <select id="hk-dyno">{dynos.map((d, i) => <option value={i + 1} selected={i + 1 === HEROKU_START.dyno}>{d.name}, {d.memoryGb * 1024} MB, {price(d.usd)}{d.flat ? ' for all' : ''}</option>)}</select>
+      </div>
+      <div class="control-group">
+        <label for="hk-dynos">Dynos, web and worker together</label>
+        <input id="hk-dynos" type="number" min="1" max={HEROKU_LIMITS.dynos} step="1" value={HEROKU_START.dynos} />
+      </div>
+      <div class="control-group">
+        <label for="hk-plan">Heroku Postgres plan</label>
+        <select id="hk-plan"><option value="0">No database</option>{plans.map((p, i) => <option value={i + 1} selected={i + 1 === HEROKU_START.plan}>{p.name}, {price(p.base_usd)}</option>)}</select>
+      </div>
+      <div class="control-group">
+        <label for="hk-db">Database size (GB)</label>
+        <input id="hk-db" type="number" min="0.1" max={HEROKU_LIMITS.db_gb} step="0.1" value={HEROKU_START.db_gb} />
+      </div>
+      <div class="control-group">
+        <label for="hk-traffic">Traffic a month (GB)</label>
+        <input id="hk-traffic" type="number" min="0" max={HEROKU_LIMITS.egress_gb} step="1" value={HEROKU_START.egress_gb} />
+      </div>
+      <div class="control-group">
+        <label for="hk-seats">People on the team</label>
+        <input id="hk-seats" type="number" min="1" max={HEROKU_LIMITS.seats} step="1" value={HEROKU_START.seats} />
+      </div>
+    </div>
+    <p class="visually-hidden" role="status" id="hk-status"></p>
+    <p class="field-note" id="hk-usage" style="margin:10px 0;">{describeApp(ds, HEROKU_START)}</p>
+    <div class="table-scroll">
+      <table class="ledger versus">
+        <thead><tr><th>Vendor</th><th class="num">Monthly</th><th class="num">Against Heroku</th></tr></thead>
+        <tbody>
+          <tr class="is-subject">
+            <td><a href="/services/heroku/"><strong>Heroku</strong></a><div class="field-note" id="hk-own">App {usd(start.heroku.app)}. Database {usd(start.heroku.database)}.</div></td>
+            <td class="num"><strong id="hk-total">{usd(start.heroku.total)}</strong></td>
+            <td class="num"></td>
+          </tr>
+        </tbody>
+        <tbody id="hk-body">
+          {rows.map((r) => (
+            <tr>
+              <td><strong>{r.name}</strong><div class="field-note">{r.detail}</div></td>
+              <td class="num"><strong>{r.price}</strong></td>
+              <td class="num">{r.difference}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="field-note" style="margin:10px 0;">Each host gets the Postgres service that is cheapest with it, on a server with at least the memory of your Heroku plan. None of these databases has a standby. Heroku does not say how much memory an Essential plan has, so we compare it with the plans we price for 10,000 users. Your traffic is priced on the host. Traffic between the app and a database at another vendor can cost extra.</p>
+    <button type="button" class="btn" id="hk-copy">Copy link to this estimate</button>
+  </div>
+
+  <div class="panel">
+    <h2>The app alone, by number of dynos</h2>
+    <p class="field-note panel-note">Dollars a month for Standard-1X dynos (512 MB each) and the same memory elsewhere, with {HEROKU_START.egress_gb} GB of traffic and {HEROKU_START.seats} people.</p>
+    <div class="table-scroll">
+      <table class="ledger versus">
+        <thead><tr><th>Dynos</th>{COUNTS.map((n) => <th class="num">{n}</th>)}</tr></thead>
+        <tbody>
+          <tr class="is-subject"><td><strong>Heroku</strong></td>{byCount.map((c) => <td class="num">{usd(c.heroku.app)}</td>)}</tr>
+          {hosts.map((h) => (
+            <tr>
+              <td><a href={`/services/${h.id}/`}><strong>{shortName(h.name)}</strong></a></td>
+              {COUNTS.map((_, i) => <td class:list={['num', { cheapest: appOn(i, h.id).total === byCount[i].moves[0].total }]}>{usd(appOn(i, h.id).total)}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="field-note" style="margin:10px 0 0;">Green marks the lowest price. {listNames(ds.services.filter((s) => BY_SERVER.includes(s.id)).map((s) => shortName(s.name)))} are single servers that you maintain. For them we add 0.5 GB of memory for the system.</p>
+  </div>
+
+  <div class="panel">
+    <h2>The database alone</h2>
+    <p class="field-note panel-note">{plans[HEROKU_START.plan - 1].name} costs {price(plans[HEROKU_START.plan - 1].base_usd)} with 4 GB of memory. These are other Postgres services with 4 GB and {HEROKU_START.db_gb} GB of data, used from an app that runs on another vendor.</p>
+    <div class="table-scroll">
+      <table class="ledger versus">
+        <thead><tr><th>Service</th><th class="num">Monthly</th></tr></thead>
+        <tbody>
+          {start.databases.map(({ svc, est }) => (
+            <tr>
+              <td><a href={`/services/${svc.id}/`}><strong>{shortName(svc.name)}</strong></a><div class="field-note">{est.selected_tier}</div></td>
+              <td class="num"><strong>{est.fits ? usd(est.monthly_usd) : 'No plan fits'}</strong></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="field-note" style="margin:10px 0 0;">Two databases side by side: <a href="/compare/heroku-postgres-vs-neon/">Heroku Postgres vs Neon</a>. All of them: <a href="/alternatives/heroku-postgres/">Heroku Postgres alternatives</a>.</p>
+  </div>
+
+  <div class="panel">
+    <h2>Questions about leaving Heroku</h2>
+    <div class="faq-list">
+      {faqs.map((f) => (<div class="faq-item"><h3>{f.q}</h3><p>{f.a}</p></div>))}
+    </div>
+    <p class="field-note" style="margin:10px 0 0;">Sources: <a href="https://www.heroku.com/blog/an-update-on-heroku/" target="_blank" rel="noopener noreferrer">Heroku's update on its plans</a>, <a href="https://help.heroku.com/RSBRUH58/removal-of-heroku-free-product-plans-faq" target="_blank" rel="noopener noreferrer">the end of the free plans</a> and <a href="https://devcenter.heroku.com/articles/dyno-scaling-and-process-limits" target="_blank" rel="noopener noreferrer">dyno limits</a>.</p>
+  </div>
+
+  <div class="panel">
+    <h2>Compare by users instead</h2>
+    <p style="margin:0;">See <a href="/alternatives/heroku/">Heroku alternatives</a> on four typical workloads, or price a whole stack in <a href="/?hosting=heroku&db=heroku-postgres">the simulator</a>.</p>
+  </div>
+
+  <script>
+    import '../scripts/herokuCalculator';
+  </script>
+</BaseLayout>
