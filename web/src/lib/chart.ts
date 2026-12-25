@@ -1,4 +1,4 @@
-import type { ExpiryPoint, ScalingPoint } from '../lib/types';
+import type { ExpiryPoint, ScalingPoint } from './types';
 
 function fmtUsd(v: number): string {
   if (v >= 1000) return `$${(v / 1000).toFixed(1)}k`;

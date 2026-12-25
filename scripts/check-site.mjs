@@ -2,6 +2,7 @@
 // Release gate for the built site (web/dist). Run after `npm run build`.
 // Fails on anything a visitor or a search engine would trip over: dead internal links,
 // missing or duplicate titles, wrong canonicals, broken JSON-LD, pages missing from the sitemap, unlabelled table cells,
+// parts that stay empty without scripts, share images that are missing or show other amounts than their page,
 // and prices quoted in text that no longer match the dataset.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -73,6 +74,31 @@ for (const field of ['title', 'description']) {
   }
 }
 
+// Search engines and AI crawlers read the page without running its scripts, so nothing but a status line may wait for them.
+// The notes and warnings of a calculator are empty when there is nothing to say.
+for (const p of pages) {
+  for (const [, , id] of p.html.matchAll(/<(div|tbody|section|ul|span)\b[^>]*\sid="([^"]+)"[^>]*>\s*<\/\1>/g)) {
+    if (!/-(status|notes|warnings)$/.test(id)) fail(p.url, `#${id} is empty until a script runs`);
+  }
+}
+
+// The picture shown when a link is shared: it has to exist, and its amounts have to stand in the page too.
+let images = 0;
+for (const p of pages) {
+  const [url, alt] = ['og:image', 'og:image:alt'].map((key) => attr(p.html, new RegExp(`<meta property="${key}" content="([^"]*)"`)));
+  const file = url?.startsWith(`${origin}/`) && join(dist, url.slice(origin.length));
+  if (!file || !existsSync(file)) { fail(p.url, `share image ${url} is not built`); continue; }
+  const png = readFileSync(file);
+  if (png.toString('latin1', 1, 4) !== 'PNG' || png.readUInt32BE(16) !== 1200 || png.readUInt32BE(20) !== 630) fail(p.url, `share image ${url} is not a 1200 by 630 PNG`);
+  if (!alt || alt.length > 420) fail(p.url, `share image text is ${alt?.length ?? 0} characters (1 to 420)`);
+  if (p.noindex) continue;
+  images += 1;
+  const visible = decode(p.html.replace(/<(script|style|head)[\s\S]*?<\/\1>/g, '').replace(/<[^>]+>/g, ' '));
+  const shown = new Set(visible.match(/\$\d[\d,]*(?:\.\d+)?/g));
+  for (const amount of new Set(alt?.match(/\$\d[\d,]*(?:\.\d+)?/g))) if (!shown.has(amount)) fail(p.url, `the share image says ${amount}, the page does not`);
+}
+if (new Set(indexable.map((p) => attr(p.html, /<meta property="og:image" content="([^"]*)"/))).size < indexable.length - 1) fail('/', 'pages share one image: give each page a card in lib/shareCards.ts');
+
 let links = 0;
 for (const p of pages) {
   for (const [, block] of p.html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
@@ -134,4 +160,4 @@ if (errors.length > 0) {
   console.error(`\nSITE CHECK FAILED: ${errors.length} problem(s) on ${pages.length} pages.`);
   process.exit(1);
 }
-console.log(`SITE CHECK PASSED: ${pages.length} pages, ${links} internal links, ${listed.size} sitemap URLs, ${quoted} quoted prices.`);
+console.log(`SITE CHECK PASSED: ${pages.length} pages, ${links} internal links, ${listed.size} sitemap URLs, ${quoted} quoted prices, ${images} share images.`);

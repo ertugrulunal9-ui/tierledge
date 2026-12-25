@@ -1,13 +1,9 @@
 import rawBundle from '../data/bundle.json';
-import { evaluateCredits } from '../lib/credits';
-import { esc, listNames, modelSlug, peakRateNote, shortName } from '../lib/display';
-import { applyScheduledPrices, estimateLlm, MIN_ENGINE_SWAP_SAVING_USD, MIN_SWAP_SAVING_USD, priceLabel, simulateStack, soldByMemory } from '../lib/pricing';
-import { rankCategory } from '../lib/ranking';
-import { formatProfileSummary, loadCreditProfile } from '../lib/profileStore';
-import { reportIssueUrl } from '../lib/siteConfig';
-import type { Dataset, StackInput, SwapPair } from '../lib/types';
+import { applyScheduledPrices } from '../lib/pricing';
+import { loadCreditProfile } from '../lib/profileStore';
+import { RANK_GROUPS, stackView, withSwaps } from '../lib/stackView';
+import type { Dataset, StackInput } from '../lib/types';
 import { buildStackUrl, LIMITS, parseField, readStackFromUrl, writeStackToUrl, type NumericField } from '../lib/urlState';
-import { renderExpirySvg, renderScalingSvg } from './chart';
 import { afterPress } from './numberInputs';
 
 const ds = applyScheduledPrices(rawBundle as Dataset, new Date().toISOString().slice(0, 10));
@@ -19,13 +15,7 @@ let creditExpiryMonths = 12;
 let announceTimer: number | undefined;
 let drawn = false;
 
-const fmt = (n: number) => `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const el = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-
-const SWAP_FIELDS: Record<string, 'hosting_id' | 'database_id' | 'auth_id' | 'email_id' | 'llm_model_id'> = {
-  hosting: 'hosting_id', database: 'database_id', auth: 'auth_id', email: 'email_id', llm: 'llm_model_id',
-};
-const withSwaps = (swaps: SwapPair[]): StackInput => ({ ...state, ...Object.fromEntries(swaps.map((sw) => [SWAP_FIELDS[sw.category], sw.to_id])) });
 
 function parseCreditOption(raw: string): void {
   const [usdRaw, moRaw] = raw.split(':');
@@ -56,37 +46,11 @@ function syncControls(): void {
   el('val-cache').textContent = `${state.cache_hit_pct}%`;
 }
 
-const RANK_GROUPS = [
-  { category: 'hosting', title: 'Hosting', key: 'hosting_id' },
-  { category: 'database', title: 'Database', key: 'database_id' },
-  { category: 'auth', title: 'Authentication', key: 'auth_id' },
-  { category: 'email', title: 'Email', key: 'email_id' },
-] as const;
-
-/** Every tracked option at the current usage, so users can see the whole field and not just one swap. */
-function renderRanking(): void {
-  const row = (key: string, id: string, name: string, plan: string, price: string, picked: boolean, fits: boolean) => `<button type="button" class="rank-row${fits ? '' : ' unfit'}" data-rank-key="${key}" data-rank-id="${esc(id)}" aria-pressed="${picked}">
-    <span><span class="rank-name">${esc(name)}</span> <span class="field-note">${esc(plan)}</span></span>
-    <span class="rank-price">${esc(price)}</span>
-    <span class="rank-pick">${picked ? 'In stack' : 'Use this'}</span>
-  </button>`;
-  const groups = RANK_GROUPS.map((g) => {
-    const rows = rankCategory(ds, g.category, state)
-      .map(({ svc, est }) => row(g.key, svc.id, shortName(svc.name), est.fits ? `${est.selected_tier}${svc.static_only ? ', static sites only' : ''}${g.category === 'database' && state.db_memory_gb > 0 && !soldByMemory(svc) ? ', bills rows, not server size' : ''}` : '', priceLabel(est), state[g.key] === svc.id, est.fits))
-      .join('');
-    return `<div class="rank-group"><h3>${g.title}</h3>${rows}</div>`;
-  });
-  if (state.llm_model_id !== 'none' && state.ai_requests_per_day > 0) {
-    const rows = ds.models
-      .map((m) => ({ m, est: estimateLlm(m, state) }))
-      .sort((a, b) => a.est.monthly_usd - b.est.monthly_usd)
-      .map(({ m, est }) => row('llm_model_id', m.id, m.name, m.provider, priceLabel(est), state.llm_model_id === m.id, true))
-      .join('');
-    groups.push(`<div class="rank-group"><h3>LLM API (price only, not answer quality)</h3>${rows}<p class="field-note">${esc(peakRateNote(ds.models))}</p></div>`);
-  }
+/** Draws the options again with working buttons. */
+function drawRanking(html: string): void {
   const box = el('ranking');
   const focused = document.activeElement instanceof HTMLElement ? document.activeElement.dataset.rankId : undefined;
-  box.innerHTML = groups.join('');
+  box.innerHTML = html;
   box.querySelectorAll<HTMLButtonElement>('[data-rank-id]').forEach((btn) => {
     btn.addEventListener('click', () => {
       state[btn.dataset.rankKey as (typeof RANK_GROUPS)[number]['key'] | 'llm_model_id'] = btn.dataset.rankId ?? '';
@@ -100,17 +64,16 @@ function renderRanking(): void {
 
 function render(): void {
   writeStackToUrl(state);
-  const res = simulateStack(ds, state, creditOffsetUsd, creditExpiryMonths);
-  el('kpi-monthly').textContent = fmt(res.total_monthly_usd);
-  el('kpi-annual').textContent = `${fmt(res.total_annual_usd)} / year`;
-  el('kpi-cliffs').textContent = String(res.cliffs.length);
-  el('kpi-cliffs').className = res.cliffs.some((c) => c.severity === 'critical') ? 'kpi-value cliff' : 'kpi-value';
-  el('kpi-savings').textContent = fmt(res.cheaper_alternative.monthly_savings_usd);
-  el('kpi-savings').className = res.cheaper_alternative.monthly_savings_usd > 0 ? 'kpi-value ok' : 'kpi-value';
-  el('kpi-alt-sub').textContent = `${fmt(res.cheaper_alternative.alt_monthly_usd)}/mo with cheaper swaps`;
-
-  el('bill-bar-total').textContent = `${fmt(res.total_monthly_usd)}/mo`;
-  el('bill-bar-cliffs').textContent = `${res.cliffs.length} price warning${res.cliffs.length === 1 ? '' : 's'}`;
+  const view = stackView(ds, state, { creditUsd: creditOffsetUsd, creditMonths: creditExpiryMonths, profile: loadCreditProfile(), openMath });
+  el('kpi-monthly').textContent = view.monthly;
+  el('kpi-annual').textContent = view.annual;
+  el('kpi-cliffs').textContent = String(view.warnings);
+  el('kpi-cliffs').classList.toggle('cliff', view.critical);
+  el('kpi-savings').textContent = view.savings;
+  el('kpi-savings').classList.toggle('ok', view.saves);
+  el('kpi-alt-sub').textContent = view.savingsNote;
+  el('bill-bar-total').textContent = `${view.monthly}/mo`;
+  el('bill-bar-cliffs').textContent = view.warningsLabel;
 
   // Screen readers get one short line once the user pauses, not every step of a slider.
   window.clearTimeout(announceTimer);
@@ -126,30 +89,7 @@ function render(): void {
   });
 
   const tbody = el('ledger-body');
-  tbody.innerHTML = res.layers.map((l) => {
-    const crit = l.cliffs.some((c) => c.severity === 'critical');
-    const badge = crit
-      ? '<span class="badge badge-cliff">Cliff</span>'
-      : l.cliffs.length > 0
-        ? '<span class="badge badge-warn">Notice</span>'
-        : '<span class="badge badge-ok">Clear</span>';
-    const expanded = openMath.has(l.service_id);
-    const sheetLink = l.category === 'llm'
-      ? `<a href="/llm/${esc(modelSlug({ id: l.service_id }))}/">Model price page</a>`
-      : `<a href="/services/${esc(l.service_id)}/">Full datasheet</a>`;
-    const issueLink = reportIssueUrl(`Outdated price: ${l.service_id}`, `Source: ${l.official_url}\nLast verified: ${l.last_verified}`);
-    return `<tr>
-      <td><strong>${esc(l.service_name)}</strong><div class="field-note">${esc(l.category)} · verified ${esc(l.last_verified)}</div></td>
-      <td data-label="Active Tier">${l.fits ? esc(l.selected_tier) : `No plan fits<div class="field-note">Showing ${esc(l.selected_tier)} for reference</div>`}</td>
-      <td class="num" data-label="Monthly">${fmt(l.monthly_usd)}</td>
-      <td data-label="Status">${badge}</td>
-      <td class="num" data-label="Formula"><button class="math-btn" data-toggle-math="${esc(l.service_id)}">${expanded ? 'Hide math' : 'Show math'}</button></td>
-    </tr>${expanded ? `<tr class="math-row"><td colspan="5">
-      <div class="formula-line">${esc(l.formula)}</div>
-      <div class="field-note"><strong>Field note:</strong> ${esc(l.field_note)} · ${sheetLink} · <a href="${esc(l.official_url)}" target="_blank" rel="noopener noreferrer">Official pricing</a> · <a href="${esc(issueLink)}" target="_blank" rel="noopener noreferrer">Report stale price</a></div>
-    </td></tr>` : ''}`;
-  }).join('');
-
+  tbody.innerHTML = view.ledger;
   tbody.querySelectorAll<HTMLButtonElement>('[data-toggle-math]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const id = btn.dataset.toggleMath ?? '';
@@ -158,71 +98,17 @@ function render(): void {
     });
   });
 
-  el('cliff-container').innerHTML = res.cliffs.length === 0
-    ? '<div class="field-note">No price warnings at this usage. Add users or tick Need SOC2 to see where prices jump.</div>'
-    : `<div class="cliff-list">${res.cliffs.map((c) => `<div class="cliff-card ${esc(c.severity)}">
-        <strong>${esc(c.headline)}</strong> <span class="mono">(${esc(c.service_id)})</span>
-        <div class="field-note">${esc(c.detail)} <a href="${esc(c.official_url)}" target="_blank" rel="noopener noreferrer">Source</a></div>
-      </div>`).join('')}</div>`;
-
-  const altBox = el('alt-container');
-  const unfit = res.layers.filter((l) => !l.fits).map((l) => l.service_name);
-  const unfitNote = unfit.length > 0
-    ? `<div class="field-note" style="margin-top:10px;">${esc(unfit.join(', '))} cannot meet your requirements at any tracked plan, so this total is not a usable quote. Choose another service, or see the warnings below.</div>`
-    : '';
-  if (res.cheaper_alternative.swaps.length === 0) {
-    altBox.innerHTML = unfitNote || `<div class="field-note" style="margin-top:10px;">We found no swap that meets these requirements and saves at least $${MIN_SWAP_SAVING_USD} a month, or $${MIN_ENGINE_SWAP_SAVING_USD} with a new database engine.</div>`;
-  } else {
-    const nameOf = (id: string) => shortName(ds.services.find((x) => x.id === id)?.name ?? ds.models.find((x) => x.id === id)?.name ?? id);
-    const engineOf = (id: string) => ds.services.find((x) => x.id === id)?.database_engine;
-    const move = (sw: SwapPair) => `${nameOf(sw.from_id)} to ${nameOf(sw.to_id)}`;
-    const line = (sw: SwapPair) => `${move(sw)} saves ${fmt(sw.savings_usd)}`;
-    const serviceSwaps = res.cheaper_alternative.swaps.filter((sw) => sw.category !== 'llm');
-    const joint = serviceSwaps.filter((sw) => sw.joint);
-    const rewrites = serviceSwaps.filter((sw) => sw.category === 'database' && engineOf(sw.from_id) !== engineOf(sw.to_id));
-    // A database on another engine can save more than the one suggested first.
-    const further = simulateStack(ds, withSwaps(res.cheaper_alternative.swaps), 0, 0).cheaper_alternative.swaps
-      .find((sw) => sw.category === 'database' && !sw.joint && engineOf(sw.from_id) !== engineOf(sw.to_id));
-    const services = [
-      ...(joint.length > 0 ? [`${listNames(joint.map(move))} together save ${fmt(joint[0].savings_usd)}. Changing only one saves less or can cost more`] : []),
-      ...serviceSwaps.filter((sw) => !sw.joint).map(line),
-      ...rewrites.map((sw) => `${nameOf(sw.to_id)} runs on ${engineOf(sw.to_id)}, not ${engineOf(sw.from_id)}, so you would have to rewrite your queries`),
-      ...(further ? [`After that, ${nameOf(further.to_id)} would save ${fmt(further.savings_usd)} more, but it runs on ${engineOf(further.to_id)}, so you would have to rewrite your queries`] : []),
-    ];
-    const model = res.cheaper_alternative.swaps.filter((sw) => sw.category === 'llm').map(line);
-    altBox.innerHTML = `${unfitNote}<div class="alt-banner">
-      <div><strong>Save ${fmt(res.cheaper_alternative.monthly_savings_usd)}/mo (${fmt(res.cheaper_alternative.annual_savings_usd)}/yr)</strong>
-        ${services.length > 0 ? `<div class="field-note">${esc(services.join('. '))}. Check the migration effort before you switch.</div>` : ''}
-        ${model.length > 0 ? `<div class="field-note">${esc(model.join('. '))}. It is a cheaper model, so test its answers on your own prompts first.</div>` : ''}
-      </div>
-      <button id="btn-apply-swaps" class="btn btn-primary" type="button">Apply cheaper swaps</button>
-    </div>`;
-    el('btn-apply-swaps').addEventListener('click', () => {
-      Object.assign(state, withSwaps(res.cheaper_alternative.swaps));
-      syncControls();
-      render();
-    });
-  }
-
-  renderRanking();
-
-  el('chart-scaling').innerHTML = renderScalingSvg(res.scaling_curve);
-  el('chart-expiry').innerHTML = renderExpirySvg(res.expiry_cliff_24m, creditExpiryMonths);
-
-  const activeProfile = loadCreditProfile();
-  const profileNote = `<div class="field-note" style="margin-bottom:6px;">Active profile: <strong>${esc(formatProfileSummary(activeProfile))}</strong> (<a href="/credits/">change</a>)</div>`;
-  const selectedIds = new Set([state.hosting_id, state.database_id, state.auth_id, state.email_id, state.llm_model_id]);
-  const credReport = evaluateCredits(ds, { ...activeProfile, category: 'all' });
-  const matches = ds.credits
-    .filter((c) => c.covers_service_ids.some((id) => selectedIds.has(id)))
-    .map((c) => credReport.items.find((i) => i.id === c.id)!)
-    .filter(Boolean);
-  el('matching-credits').innerHTML = profileNote + (matches.length === 0
-    ? `<div class="field-note">No credit program covers these exact picks. See <a href="/credits/">all ${ds.credits.length} programs</a> for general cloud credits.</div>`
-    : matches.map((m) => `<div style="display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--border);font-size:12.5px;flex-wrap:wrap;">
-        <span><a href="/credits/${esc(m.id)}/"><strong>${esc(m.name)}</strong></a> <span class="badge ${m.eligibility === 'eligible' ? 'badge-ok' : 'badge-warn'}">${esc(m.status === 'open' ? m.eligibility : m.status)}</span></span>
-        <span class="mono">${m.headline_value_usd > 0 ? `Realistic: $${m.realistic_value_usd.toLocaleString('en-US')} / Headline: $${m.headline_value_usd.toLocaleString('en-US')}` : 'No amount published'}</span>
-      </div>`).join(''));
+  el('cliff-container').innerHTML = view.cliffs;
+  el('alt-container').innerHTML = view.alternatives;
+  document.getElementById('btn-apply-swaps')?.addEventListener('click', () => {
+    Object.assign(state, withSwaps(state, view.swaps));
+    syncControls();
+    render();
+  });
+  drawRanking(view.ranking);
+  el('chart-scaling').innerHTML = view.scaling;
+  el('chart-expiry').innerHTML = view.expiry;
+  el('matching-credits').innerHTML = view.credits;
 }
 
 function bind(): void {

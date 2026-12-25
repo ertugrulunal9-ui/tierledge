@@ -15,9 +15,9 @@ Built with a hybrid **Rust (`engine` + `watcher`) + Astro (strict TypeScript + V
 - `data/changelog.json` — Human verification log.
 - `crates/engine/` — Strict `#[serde(deny_unknown_fields)]` schema validator, pure pricing/cliff/swap engine, credit evaluator, CLI, and golden tests.
 - `crates/watcher/` — Polite HTML digest watcher (persisted via GitHub Actions cache), RSS/Atom policy keyword scanner, dynamic UTC freshness checker.
-- `web/` — Static Astro site with Vanilla CSS editorial datasheet styling, LLM price calculator and model pages (`/llm/`), free-tier table (`/free-tiers/`), traffic costs by host (`/bandwidth/`), generated datasheets (`/services/[id]/`, `/credits/[id]/`, `/compare/[slug]/`, `/alternatives/[id]/`), Schema.org JSON-LD, 1200×630 `og-card.png`, Netlify Forms alerts, and machine-readable endpoints (`/sitemap.xml`, `/changelog.xml`, `/llms.txt`, `/llms-full.txt`, `/data/tierledge-dataset.json`).
+- `web/` — Static Astro site with Vanilla CSS editorial datasheet styling, LLM price calculator and model pages (`/llm/`), free-tier table (`/free-tiers/`), traffic costs by host (`/bandwidth/`), generated datasheets (`/services/[id]/`, `/credits/[id]/`, `/compare/[slug]/`, `/alternatives/[id]/`), Schema.org JSON-LD, a 1200×630 share image for every page (`/og/`, contents in `web/src/lib/shareCards.ts`), Netlify Forms alerts, and machine-readable endpoints (`/sitemap.xml`, `/changelog.xml`, `/llms.txt`, `/llms-full.txt`, `/data/tierledge-dataset.json`).
 - `scripts/check-parity.mjs` — Asserts penny-for-penny parity between the Rust engine and browser TypeScript mirror.
-- `scripts/check-site.mjs` — Release gate for the built site: dead links, titles, canonicals, JSON-LD, sitemap coverage, prices quoted in comparison summaries and price cliffs.
+- `scripts/check-site.mjs` — Release gate for the built site: dead links, titles, canonicals, JSON-LD, sitemap coverage, parts that stay empty without scripts, share images whose amounts are not on their page, prices quoted in comparison summaries and price cliffs.
 - `scripts/indexnow.mjs` — Tells IndexNow search engines about changed pages after a release (free, no account).
 - `factory/` — Charter, work queue and log of the autonomous factory that maintains the site; its agents are in `.claude/`.
 - `netlify.toml` — Zero-cost Netlify static deployment & security headers config.

@@ -32,7 +32,7 @@ Bu rehber, TierLedge'i **sıfır ücretli servis, sıfır API, sıfır veritaban
 4. **Arama Motorları & Yapay Zeka (SEO + GEO) Kaydı:** Yayından sonra şu ücretsiz panellere `https://tierledge.com/sitemap.xml` gönder:
    - **Google Search Console** (89 indekslenebilir sayfa: ana sayfa, LLM fiyatları, ücretsiz planlar, servisler, alternatifler, karşılaştırmalar, krediler)
    - **Bing Webmaster Tools** (ChatGPT Search / Copilot dizinleri için önemli)
-   - Yapay zeka yanıt motorları için otomatik üretilen uç noktaları doğrula: `/llms.txt`, `/llms-full.txt`, `/data/tierledge-dataset.json`, `/changelog.xml` ve `og-card.png`.
+   - Yapay zeka yanıt motorları için otomatik üretilen uç noktaları doğrula: `/llms.txt`, `/llms-full.txt`, `/data/tierledge-dataset.json`, `/changelog.xml` ve paylaşım görselleri (`/og/home.png`).
 
 ---
 
