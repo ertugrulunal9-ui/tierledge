@@ -15,6 +15,8 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
 - Gözden geçirme on hata buldu, hepsi satıcı metninde doğrulanıp düzeltildi. En önemlisi: proje hesabı bütün projeleri tek plana koyuyordu. Oysa Render, Heroku ve Supabase'de ücretsiz ve ücretli
   plan yan yana durabiliyor; Hetzner ve DigitalOcean'da da farklı boyda sunucular birlikte alınabiliyor. "Bir proje daha" artık 91 dolar değil 7 dolar gösteriyor.
   Ders: "uyan en ucuz plan" sorusunda önce planların karıştırılıp karıştırılamadığına bak ve artış sütununu kaba kuvvet hesabıyla karşılaştır.
+- İkinci gözden geçirme kayıt fiyatlarının hepsini doğru buldu, bir yan proje fiyatını ve altı cümleyi düzelttirdi: Render'da para kazanan bir uygulama varken öbürleri ücretsiz kalabiliyor;
+  Supabase Pro'da harcama sınırı açık gelir ve o durumda aşım faturalanmaz. Ders: "2027'den önce değil" gibi, yayın gününde eskiyecek ifade yazma; "henüz değil" ve kontrol tarihi yeter.
 - Seçim kutuları adreste artık sıra numarası yerine ad taşıyabiliyor (`data-name`); liste değişince eski bağlantı başka bir seçeneğe kaymıyor.
 - Turso'yu Supabase satın alıyor (2 Ekim 2026, Turso'nun blogu). Kayda ve karşılaştırma sayfasına yazıldı. Ders: satıcı değişikliklerini yalnızca fiyat sayfasından izlemek yetmiyor.
 

@@ -855,10 +855,11 @@ pub fn estimate_projects(svc: &Service, rule: &ProjectRule, u: ProjectUse) -> Op
             offer(&[*tier], usd, parts);
         }
     }
-    // As many projects as fit on the small plan, the others on a paid one.
+    // As many projects as fit on the small plan, the others on a paid one. The ones that earn money are among the paid ones.
+    let hobby = ProjectUse { commercial: false, ..u };
     for (small, small_tier) in plans.iter().filter(|(p, _)| p.beside_paid) {
         let first = (1..u.projects).rev().find_map(|count| {
-            price_project_plan(svc, small_tier, small, u, ProjectShare { count, total: u.projects, traffic: false }).map(|(usd, parts)| (count, usd, parts))
+            price_project_plan(svc, small_tier, small, hobby, ProjectShare { count, total: u.projects, traffic: false }).map(|(usd, parts)| (count, usd, parts))
         });
         let Some((count, small_usd, small_parts)) = first else { continue };
         for (p, tier) in plans.iter().filter(|(p, _)| !p.beside_paid) {

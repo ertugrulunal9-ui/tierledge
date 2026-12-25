@@ -38,14 +38,17 @@ export const freeErrors = (rule: LogRule): number | undefined => rule.plans.find
 export const count = (n: number): string => n.toLocaleString('en-US');
 /** "1.5 billion", "10 million", "20,000". */
 export function amount(n: number): string {
-  for (const [size, word] of [[1e9, 'billion'], [1e6, 'million']] as const) if (n >= size) return `${count(Math.round((n / size) * 100) / 100)} ${word}`;
-  return count(Math.round(n));
+  const millions = Math.round(n / 10_000) / 100;
+  if (millions >= 1000) return `${count(Math.round(n / 10_000_000) / 100)} billion`;
+  return n >= 1_000_000 ? `${count(millions)} million` : count(Math.round(n));
 }
 const some = (n: number, noun: string): string => `${amount(n)} ${noun}${n === 1 ? '' : 's'}`;
-export const gb = (n: number): string => `${count(n < 10 ? Math.round(n * 100) / 100 : Math.round(n))} GB`;
+export const gb = (n: number): string => n > 0 && n < 0.01 ? 'under 0.01 GB' : `${count(n < 10 ? Math.round(n * 100) / 100 : Math.round(n))} GB`;
 
-export const describeLogs = (use: LogUse): string =>
-  `${some(use.requests, 'request')} with ${use.kb_per_request} KB of logs each make ${gb(logGb(use))} a month. With ${some(use.events_per_request, 'event')} each, Vercel counts ${some(use.requests * use.events_per_request, 'event')}.`;
+export function describeLogs(use: LogUse): string {
+  const [each, make] = use.requests === 1 ? ['', 'makes'] : [' each', 'make'];
+  return `${some(use.requests, 'request')} with ${use.kb_per_request} KB of logs${each} ${make} ${gb(logGb(use))} a month. With ${some(use.events_per_request, 'event')}${each}, Vercel counts ${some(use.requests * use.events_per_request, 'event')}.`;
+}
 
 /** What the browser and the server print in each row. */
 export function logCells(row: LogRow): { plan: string; detail: string; price: string; free: string } {
@@ -57,7 +60,7 @@ export function logCells(row: LogRow): { plan: string; detail: string; price: st
     plan: est.plan,
     detail: [
       rule.not_yet ? `${rule.not_yet}.` : '',
-      formula || (billsLogs(rule) ? 'Inside the free amount.' : rule.not_yet ? '' : 'Part of the plan.'),
+      formula || (billsLogs(rule) ? (free ? 'Inside the free amount.' : 'Nothing to bill.') : rule.not_yet ? '' : 'Part of the plan.'),
       rule.kept ? `Kept: ${rule.kept[0].toLowerCase()}${rule.kept.slice(1)}.` : '',
     ].filter(Boolean).join(' '),
     price: usd(est.monthly_usd),

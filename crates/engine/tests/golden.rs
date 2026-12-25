@@ -1184,8 +1184,10 @@ fn several_projects_follow_each_vendors_rule() {
     // 16 apps share the 1,000 Eco hours. The 17th gets a Basic dyno for $7, the others stay.
     assert_eq!((got("heroku", at(16)), got("heroku", at(17))), (("eco".into(), 5.0), ("eco+basic".into(), 12.0)));
     assert_eq!(got("heroku", ProjectUse { awake_hours: 24.0, ..at(4) }).1, 28.0);
-    // Traffic above what one workspace includes is billed once: 10 GB less 5 GB at $0.15.
-    assert_eq!(got("render", ProjectUse { commercial: true, ..at(10) }).1, 70.75);
+    // Traffic above what one workspace includes is billed once: 10 GB less 5 GB at $0.15. The app that earns money is paid, the others stay free.
+    assert_eq!(got("render", ProjectUse { commercial: true, ..at(10) }), ("free+hobby".into(), 7.75));
+    assert_eq!(got("render", ProjectUse { awake_hours: 24.0, ..at(10) }), ("hobby".into(), 70.75));
+    assert_eq!(got("render", ProjectUse { commercial: true, ..at(1) }), ("hobby".into(), 7.0));
     // 12 apps share Render's 750 free hours. The 13th costs $7, and 13 GB of traffic are 8 GB more than one workspace includes.
     assert_eq!((got("render", at(12)).1, got("render", at(13))), (1.05, ("free+hobby".into(), 8.2)));
     // Above 25 services the workspace needs Pro: $25 once, 18 paid services and 5 GB of traffic at $0.15.

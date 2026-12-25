@@ -836,11 +836,11 @@ export function estimateProjects(svc: Service, rule: ProjectRule, use: ProjectUs
     const cost = priceProjectPlan(svc, tier, p, use, { count: total, total, traffic: true });
     if (cost) offer([tier], cost.usd, cost.parts);
   }
-  // As many projects as fit on the small plan, the others on a paid one.
+  // As many projects as fit on the small plan, the others on a paid one. The ones that earn money are among the paid ones.
   for (const small of plans.filter((x) => x.p.beside_paid)) {
     let count = total - 1;
     let first: ProjectCost | undefined;
-    while (count > 0 && !(first = priceProjectPlan(svc, small.tier, small.p, use, { count, total, traffic: false }))) count--;
+    while (count > 0 && !(first = priceProjectPlan(svc, small.tier, small.p, { ...use, commercial: 0 }, { count, total, traffic: false }))) count--;
     if (!first) continue;
     for (const { p, tier } of plans.filter((x) => !x.p.beside_paid)) {
       const cost = priceProjectPlan(svc, tier, p, use, { count: total - count, total, traffic: true });

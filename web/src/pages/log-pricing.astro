@@ -47,7 +47,7 @@ const faqs = [
   },
   {
     q: 'When does Supabase start to charge for logs?',
-    a: `Not yet. Supabase announced $0.50 for each GB above 20 GB a month on Pro and Team, with a grace period that runs through the start of 2027. At that price ${gb(logGb(start))} would cost ${price('supabase')} a month. The usage page of your organization already shows how much you log.`,
+    a: `Not yet. Supabase announced $0.50 for each GB above 20 GB a month on Pro and Team, and gives customers time through the start of 2027. On Pro you pay it only with the spend cap switched off. At that price ${gb(logGb(start))} would cost ${price('supabase')} a month. The usage page of your organization already shows how much you log.`,
   },
   {
     q: 'Is it cheaper to send logs to another tool?',
@@ -55,13 +55,14 @@ const faqs = [
   },
   {
     q: 'Is Sentry or PostHog cheaper for errors?',
-    a: `PostHog, at every volume we price here. It takes 100,000 errors a month for free, where Sentry's Team plan costs ${price('sentry', { requests: 0, errors: 100_000 })}. A million cost ${price('posthog', { requests: 0, errors: 1_000_000 })} on PostHog and ${price('sentry', { requests: 0, errors: 1_000_000 })} on Sentry. Sentry has a free plan too, for one person and up to 5,000 errors. Price is one part: compare what each shows you about an error.`,
+    a: `PostHog, as soon as you have more than 5,000 errors a month. Up to there both are free. PostHog takes 100,000 errors a month for free, where Sentry's Team plan costs ${price('sentry', { requests: 0, errors: 100_000 })}. A million cost ${price('posthog', { requests: 0, errors: 1_000_000 })} on PostHog and ${price('sentry', { requests: 0, errors: 1_000_000 })} on Sentry. Sentry's free plan is for one person. Price is one part: compare what each shows you about an error.`,
   },
 ];
-if (byErrors.find((x) => x.r.id === 'posthog')!.cells.some((n, i) => n > byErrors.find((x) => x.r.id === 'sentry')!.cells[i])) throw new Error('The log page says PostHog is cheaper for errors at every volume, but it is not');
+const [posthogErrors, sentryErrors] = ['posthog', 'sentry'].map((id) => byErrors.find((x) => x.r.id === id)!.cells);
+if (posthogErrors.some((n, i) => (i === 0 ? n > 0 || sentryErrors[i] > 0 : n >= sentryErrors[i]))) throw new Error('The log page says both are free up to 5,000 errors and PostHog is cheaper above, but that is not so');
 
 const title = pageTitle(`Log Pricing: Cloudflare, Vercel, Sentry (${monthYear(latestOf(...checked))})`);
-const desc = `Cloudflare has billed Workers logs since December 2026, and Vercel's add-on is on by default. Price your log volume on ${ds.log_costs.length - 1} platforms and tools.`;
+const desc = `Cloudflare has billed Workers logs since December 2026. Vercel's add-on is on by default for new Pro teams. Price your logs on ${ds.log_costs.length - 1} platforms and tools.`;
 const jsonLd = [
   buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Log pricing', path: '/log-pricing/' }]),
   buildFaqSchema(faqs),
@@ -77,7 +78,7 @@ const TABLES = [
   <p class="subtitle">Which hosts and databases charge for logs, what they include, and what Sentry and PostHog take for logs and errors. Last checked {checkedSpan(checked)}.</p>
 
   <div class="answer-box">
-    <strong>Direct answer:</strong> Logs are part of the plan on {listNames(unbilled)}. Cloudflare has billed Workers logs since December 1, 2026, above about {gb(freeGb(rule('cloudflare'))!)} a month. Vercel charges $1.20 per million events for Observability Plus, which is on by default for teams that started or moved to Pro since April 3, 2026. Supabase will charge $0.50 per GB above 20 GB, but not before 2027.
+    <strong>Direct answer:</strong> Logs are part of the plan on {listNames(unbilled)}. Cloudflare has billed Workers logs since December 1, 2026, above about {gb(freeGb(rule('cloudflare'))!)} a month. Vercel charges $1.20 per million events for Observability Plus, which is on by default for teams that started or moved to Pro since April 3, 2026. Supabase will charge $0.50 per GB above 20 GB, but does not bill it yet.
   </div>
 
   <div class="panel stack-gap" id="calculator">
@@ -133,7 +134,7 @@ const TABLES = [
     <h2>Which numbers to type</h2>
     <ul style="margin:0; padding-left:20px;">
       <li><strong>KB for each request:</strong> everything your code prints, plus the fields the platform adds by itself. One character is about one byte, so five lines with 200 characters are 1 KB. Once you have real numbers, divide the logged GB by the requests: Cloudflare shows them under Billable Usage, Supabase on the usage page of the organization.</li>
-      <li><strong>Vercel events:</strong> one for the request itself, one more for middleware, for the function, for every call to another API and for an AI Gateway request. A static file is one event.</li>
+      <li><strong>Vercel events:</strong> one for the request itself, one more for middleware, for the function, for every call to another API, for an AI Gateway request, for a custom metric and for each file a page writes to the ISR cache. A static file is one event.</li>
       <li><strong>Supabase:</strong> count the requests that reach Supabase, not the visits to your app. The logs of Postgres and the other Supabase services count too.</li>
     </ul>
   </div>

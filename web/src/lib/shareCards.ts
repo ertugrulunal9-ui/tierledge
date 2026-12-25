@@ -209,7 +209,7 @@ cards.set('/log-pricing/', {
   title: 'What do your logs cost?',
   note: `${describeLogs(LOG_START).split('. ')[0]}.`,
   checked: month(latestOf(...ds.log_costs.map((r) => r.last_verified))),
-  rows: ['cloudflare', 'supabase', 'vercel-plus', 'sentry'].map((id) => logBills.find((r) => r.rule.id === id)!).map((r) => ({ label: r.rule.name, values: [`${usd(r.est.monthly_usd)}/mo`] })),
+  rows: ['cloudflare', 'supabase', 'vercel-plus', 'sentry'].map((id) => logBills.find((r) => r.rule.id === id)!).map((r) => ({ label: r.rule.not_yet ? `${r.rule.name} (${r.rule.not_yet.toLowerCase()})` : r.rule.name, values: [`${usd(r.est.monthly_usd)}/mo`] })),
 });
 
 const many = rankProjects(ds, 'database', PROJECT_START).filter((r) => r.est);

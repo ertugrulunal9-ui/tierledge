@@ -125,10 +125,10 @@
         "stops_at_included": false
       }
     ],
-    "not_yet": "Not billed before 2027",
+    "not_yet": "Not billed yet",
     "kept": "1 day on Free, 7 days on Pro, 28 days on Team",
-    "summary": "Pro and Team include 20 GB of new logs a month, then each GB costs $0.50. Supabase does not bill this yet: a grace period runs through the start of 2027. Postgres, the API gateway, Auth, Storage and Edge Functions all count.",
-    "pay_less": "Set log_statement to none and raise log_min_duration_statement: Supabase names these two as the biggest levers. A setting in beta keeps only errors. Sending logs elsewhere does not lower this charge. It adds $60 a month for each log drain and $0.20 per million events.",
+    "summary": "Pro and Team include 20 GB of new logs a month, then each GB costs $0.50. On Pro that is only so with the spend cap off. It is on by default, and you then get a notice and a grace period, not a charge. Supabase does not bill logs yet: it says customers have time through the start of 2027. Postgres, the API gateway, Auth, Storage and Edge Functions all count.",
+    "pay_less": "Set log_statement to none and raise log_min_duration_statement: Supabase names these two as the biggest levers. A setting in beta keeps only the errors of Postgres and the API gateway. Sending logs elsewhere does not lower this charge. It adds $60 a month for each log drain, $0.20 per million events and the traffic.",
     "sources": [
       "https://supabase.com/docs/guides/platform/manage-your-usage/logs-ingest",
       "https://supabase.com/docs/guides/platform/manage-your-usage/log-drains",
