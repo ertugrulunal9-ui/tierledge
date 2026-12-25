@@ -2,7 +2,9 @@
 
 En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı rakamları sohbetteki raporda kalır.
 
-## Vardiya: 25 Aralık 2026 (henüz yayınlanmadı, 1 Ocak sürümüne girecek)
+## Vardiya: 25 Aralık 2026 (aynı gün yayınlandı)
+
+Haftalık iki yayın hakkı 24 Aralık'ta dolmuştu; sahibi bu sürüme bir defalık onay verdi. Sınır sonrası için aynen geçerli.
 
 **Üretilen:**
 - `/spending-limits/`: "kullanımım patlarsa bu satıcı bütçemde durur mu, faturayı mı gönderir?" 26 şirketin 31 hizmeti için cevap, kendi belgelerinden:
@@ -24,6 +26,7 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
 Aynı tutar bir sayfada birkaç kez geçse bile değişen fiyatı görüyor; ilk hâli bunu kaçırıyordu, gözden geçirme yakaladı.
 
 **Öğrenilen:**
+- Yayın sınırı dolu diye bekleyen iş, canlıdaki yanlış bilgiyi de bekletiyor. Bekleyen sürüm yanlış bir kaydı düzeltiyorsa sahibine hemen sorulmalı.
 - İş listesindeki Heroku notu eskimişti: şirket 4 Aralık'ta duyurusunu güncelledi, yeni müşteri almaya ve ürünü geliştirmeye devam ettiğini yazıyor. Bir işe başlarken gerekçesi de kaynağından yeniden okunmalı.
 - Ödeme servislerinde başlıktaki oran tek başına yanıltıyor: Stripe Managed Payments'ın %3,5'i normal kart ücretinin üstüne ekleniyor ve yurt dışı kartlı abonelikte toplam %8,6'ya çıkıyor.
 - Bir hesaplayıcı girilen düzenin mümkün olmadığını söylüyorsa onunla fark da göstermemeli. Heroku sayfasındaki bu hatayı gözden geçirme buldu.
@@ -31,7 +34,7 @@ Aynı tutar bir sayfada birkaç kez geçse bile değişen fiyatı görüyor; ilk
 - LLM satıcılarında ön ödeme de bir sınırdır: bakiye bitince istekler durur, otomatik yükleme açıksa durmaz. Harcama sınırı yazılırken ikisi birlikte sorulmalı.
 - Bir satıcının belgesi "sınır" derken çoğu zaman yalnızca bazı ürünleri kastediyor. Kayda cümleyi değil, neyi kapsamadığını da yazmak gerekiyor.
 
-## Vardiya arası: 24 Aralık 2026, 1 Ocak sürümü hazırlığı (henüz yayınlanmadı)
+## Vardiya arası: 24 Aralık 2026 (25 Aralık'ta yayınlandı)
 
 **Üretilen:**
 - Railway ve Fly.io'da plan ücreti artık trafik ve işlem gücünün ilk dolarlarını birlikte karşılıyor.
@@ -101,7 +104,7 @@ Aynı tutar bir sayfada birkaç kez geçse bile değişen fiyatı görüyor; ilk
   Firebase'in ücretsiz planda günde 2 SSO kullanıcısı sınırı ve Supabase'in harcama sınırı nota eklendi.
 - Üçüncü denetim (SSO sayfası ve öneriler): SSO fiyatları bağımsız hesapla aynı çıktı. Öneri kutusundaki iki yanlış cümle düzeltildi, ücret paylaşan
   üç hizmet birden deneniyor, kutuya üst sınırdan büyük sayı yazılınca sonuç hemen güncelleniyor.
-- Bağımsız denetim (sürüm ve fiyat) 1 Ocak sürümünden önce yapıldı, bulunanlar düzeltildi:
+- Bağımsız denetim (sürüm ve fiyat) yayından önce yapıldı, bulunanlar düzeltildi:
   sunucu boyutu seçiliyken Turso artık tasarruf olarak önerilmiyor; "sonraki plan" ücretsiz kotayı aşınca gerçekten geçilen plan
   (Auth0 için 35 değil 2.100 dolar); Auth0 40.000 ve 50.000 kullanıcı fiyatları auth0.com/pricing.md sayfasından eklendi;
   WorkOS bağlantı ücreti "ilk 15 için 125 dolar" oldu; ana sayfadaki kredi seçenekleri kayıtlardan üretiliyor;
