@@ -1,7 +1,9 @@
 import bundle from '../data/bundle.json';
 import { lastDayBefore } from '../lib/pricing';
 import { SITE_NAME, SITE_URL } from '../lib/siteConfig';
+import { growth, growthFaq } from '../lib/serviceCalculator';
 import { planLine } from '../lib/storage';
+import type { Dataset, Service } from '../lib/types';
 
 export async function GET(): Promise<Response> {
   const latest = bundle.changelog[0]?.date ?? '2026-12-20';
@@ -23,6 +25,8 @@ export async function GET(): Promise<Response> {
     for (const t of s.tiers) {
       lines.push(`  - **${t.name}**: base $${t.base_usd}/mo, per-seat $${t.per_seat_usd} (${t.included_seats} incl.), commercial=${t.commercial_allowed}, soc2=${t.soc2_included}${t.testing_only ? ', testing only' : ''}. ${t.caveat}`);
     }
+    const { q, a } = growthFaq(s as Service, growth(bundle as Dataset, s as Service));
+    lines.push(`- ${q} ${a}`);
     if (s.cliffs.length > 0) {
       lines.push('- Cliffs:');
       for (const cl of s.cliffs) {

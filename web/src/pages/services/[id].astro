@@ -1,15 +1,16 @@
 ---
+import ServiceCalculator from '../../components/ServiceCalculator.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import rawBundle from '../../data/bundle.json';
 import { buildScenarioInputs, COMPARISONS } from '../../lib/comparisons';
 import { ALTERNATIVE_PAGE_IDS } from '../../lib/alternatives';
-import { bundleNote, monthYear, nextPlan, pageTitle, planPrice, seatPolicy, shortName, usd } from '../../lib/display';
+import { monthYear, nextPlan, pageTitle, planPrice, seatPolicy, shortName, usd } from '../../lib/display';
 import { estimateLayer, priceLabel } from '../../lib/pricing';
 import { buildBreadcrumbSchema, buildFaqSchema, buildTechArticleSchema } from '../../lib/seo';
+import { growth, growthFaq } from '../../lib/serviceCalculator';
 import { reportIssueUrl } from '../../lib/siteConfig';
 import { paidPlan } from '../../lib/storage';
 import type { Dataset, Service } from '../../lib/types';
-import { buildStackUrl } from '../../lib/urlState';
 
 export async function getStaticPaths() {
   const ds = rawBundle as Dataset;
@@ -22,7 +23,6 @@ const ds = rawBundle as Dataset;
 const name = shortName(svc.name);
 const first = svc.tiers[0];
 const nextPaid = nextPlan(ds, svc);
-const bundled = bundleNote(ds, svc);
 const ownStorage = ds.storage.find((s) => s.service_id === svc.id);
 // Supabase and Vercel sell file storage as part of the plan these totals already count.
 const SAME_PLAN = ['supabase-storage', 'vercel-blob'];
@@ -36,17 +36,12 @@ const altSvc = svc.cheaper_alternative_id ? ds.services.find((s) => s.id === svc
 const relatedComparisons = COMPARISONS.filter((c) => c.leftId === svc.id || c.rightId === svc.id);
 const coveringCredits = ds.credits.filter((c) => c.covers_service_ids.includes(svc.id));
 
-const basePreset = ds.presets[0];
-const simPartial: Record<string, string> = {};
-if (svc.category === 'hosting') simPartial.hosting_id = svc.id;
-if (svc.category === 'database') simPartial.database_id = svc.id;
-if (svc.category === 'auth') simPartial.auth_id = svc.id;
-if (svc.category === 'email') simPartial.email_id = svc.id;
-const simUrl = buildStackUrl(simPartial, basePreset);
+const grown = growth(ds, svc);
 
 const answerSummary = `${name} starts with ${first.name} (${planPrice(first.base_usd)}/mo)${first.testing_only ? ', which is for testing and not for production' : first.commercial_allowed ? ', which allows commercial projects' : ', which does NOT allow commercial projects'}. ${nextPaid ? `${nextPaid.optional ? 'An optional extra is the' : 'The next paid tier is'} ${nextPaid.name}${nextPaid.optional ? ':' : ' at'} ${nextPaid.price}${nextPaid.tier.per_seat_usd > 0 ? ` plus $${nextPaid.tier.per_seat_usd}/extra seat` : ''}.` : 'No fixed paid tier jump is required beyond usage or self-hosting.'} Verified against official pricing docs on ${svc.last_verified}.`;
 
 const faqs = [
+  growthFaq(svc, grown),
   {
     q: `Does ${name} allow commercial apps on its entry tier (${first.name})?`,
     a: first.testing_only
@@ -69,9 +64,11 @@ const faqs = [
   },
 ];
 
+const CATEGORY: Record<string, string> = { hosting: 'host', database: 'database', auth: 'auth service', email: 'email service' };
 const pagePath = `/services/${svc.id}/`;
-const title = pageTitle(`${name} Pricing & Limits (${monthYear(svc.last_verified)})`);
-const desc = `${name} plans, limits and commercial-use rules, the triggers that raise the bill, and the monthly cost in 4 worked scenarios. Checked ${svc.last_verified}.`;
+const dated = `${name} Pricing Calculator & Limits (${monthYear(svc.last_verified)})`;
+const title = pageTitle(dated.length <= 60 ? dated : `${name} Pricing Calculator & Limits`);
+const desc = `Enter your usage to see the monthly ${name} bill, next to every other ${CATEGORY[svc.category]} we track. Plans, limits and what raises the price. Checked ${svc.last_verified}.`;
 const jsonLd = [
   buildTechArticleSchema({ title, description: desc, path: pagePath, dateModified: svc.last_verified, citationUrl: svc.official_url }),
   buildBreadcrumbSchema([
@@ -87,7 +84,7 @@ const issueUrl = reportIssueUrl(`Outdated price: ${svc.id}`, `Source: ${svc.offi
   <nav class="breadcrumbs" aria-label="Breadcrumb">
     <a href="/">Home</a> / <a href="/services/">Services</a> / {name}
   </nav>
-  <h1>{name} Pricing and Plan Limits</h1>
+  <h1>{name} Pricing Calculator and Plan Limits</h1>
   <p class="subtitle">Category: <span class="mono">{svc.category}</span> · Verified <span class="mono">{svc.last_verified}</span> · Zero affiliate weighting.</p>
 
   <div class="answer-box">
@@ -95,10 +92,12 @@ const issueUrl = reportIssueUrl(`Outdated price: ${svc.id}`, `Source: ${svc.offi
   </div>
 
   <div class="action-row">
-    <a href={simUrl} class="btn btn-primary">Simulate {name} in Calculator</a>
+    <a href="#calculator" class="btn btn-primary">Calculate with my numbers</a>
     <a href={svc.official_url} target="_blank" rel="noopener noreferrer" class="btn">Official Pricing Page</a>
     <a href={issueUrl} target="_blank" rel="noopener noreferrer" class="btn">Report Outdated Price</a>
   </div>
+
+  <ServiceCalculator ds={ds} svc={svc} grown={grown} />
 
   <div class="panel">
     <h2>Tier Breakdown &amp; Hard Limits</h2>
@@ -166,7 +165,6 @@ const issueUrl = reportIssueUrl(`Outdated price: ${svc.id}`, `Source: ${svc.offi
         </tbody>
       </table>
     </div>
-    {bundled && <p class="field-note" style="margin:10px 0 0;">{bundled}</p>}
     {svc.sso && <p class="field-note" style="margin:10px 0 0;"><strong>SSO for business customers is not in these totals.</strong> {svc.sso.note} <a href="/sso-pricing/">Compare SSO prices</a>.</p>}
     {ownStorage && <p class="field-note" style="margin:10px 0 0;"><strong>{sharedFee > 0 ? 'File storage above the plan is not in these totals.' : 'File storage is not in these totals.'}</strong> {sharedFee > 0 && `The storage page counts the same $${sharedFee}/mo plan, so do not add it twice. `}See what files cost on <a href="/storage-pricing/">{ownStorage.name} and {ds.storage.length - 2} other storage services</a>.</p>}
   </div>

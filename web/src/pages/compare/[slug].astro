@@ -8,7 +8,7 @@ import { estimateLayer, priceLabel, soldByMemory } from '../../lib/pricing';
 import { serverSizeInput, winnerRanges } from '../../lib/ranking';
 import { buildBreadcrumbSchema, buildFaqSchema, buildTechArticleSchema } from '../../lib/seo';
 import type { Dataset, LayerEstimate } from '../../lib/types';
-import { buildStackUrl, DB_MEMORY_GB } from '../../lib/urlState';
+import { DB_MEMORY_GB } from '../../lib/urlState';
 
 export async function getStaticPaths() {
   return COMPARISONS.map((cmp) => ({ params: { slug: cmp.slug }, props: { cmp } }));
@@ -101,14 +101,6 @@ const faqs = [
   },
 ];
 
-const basePreset = ds.presets[0];
-const leftPartial: Record<string, string> = {};
-const rightPartial: Record<string, string> = {};
-if (cmp.category === 'hosting') { leftPartial.hosting_id = left.id; rightPartial.hosting_id = right.id; }
-if (cmp.category === 'database') { leftPartial.database_id = left.id; rightPartial.database_id = right.id; }
-if (cmp.category === 'auth') { leftPartial.auth_id = left.id; rightPartial.auth_id = right.id; }
-if (cmp.category === 'email') { leftPartial.email_id = left.id; rightPartial.email_id = right.id; }
-
 const pagePath = `/compare/${cmp.slug}/`;
 const title = pageTitle(`${leftName} vs ${rightName} Pricing (${monthYear(latest)})`);
 const desc = cmp.angle;
@@ -134,10 +126,9 @@ const jsonLd = [
   </div>
 
   <div class="action-row">
-    <a href={buildStackUrl(leftPartial, basePreset)} class="btn btn-primary">Simulate {leftName}</a>
-    <a href={buildStackUrl(rightPartial, basePreset)} class="btn">Simulate {rightName}</a>
-    <a href={`/services/${left.id}/`} class="btn">{leftName} Datasheet</a>
-    <a href={`/services/${right.id}/`} class="btn">{rightName} Datasheet</a>
+    <a href={`/services/${left.id}/#calculator`} class="btn btn-primary">Price both with my numbers</a>
+    <a href={`/services/${left.id}/`} class="btn">{leftName} plans</a>
+    <a href={`/services/${right.id}/`} class="btn">{rightName} plans</a>
   </div>
 
   <div class="panel">

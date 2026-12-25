@@ -398,6 +398,13 @@ a.btn { text-decoration: none; }
 
 .calc-controls .control-group { margin-bottom: 0; }
 
+.calc-result { margin: 14px 0; padding: 12px 14px; background: var(--bg-muted); border-radius: var(--radius); }
+.calc-result .formula-line { margin: 6px 0 0; font-size: 12px; overflow-wrap: anywhere; }
+.calc-result ul { margin: 8px 0 0; padding-left: 18px; }
+.calc-result ul:empty { display: none; }
+
+.panel > h3 { font-size: 14px; margin: 0 0 8px; }
+
 .rank-group + .rank-group { margin-top: 14px; }
 .rank-group h3 { font-size: 12.5px; margin: 0 0 6px; color: var(--ink-secondary); }
 

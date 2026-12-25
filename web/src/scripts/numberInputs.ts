@@ -1,4 +1,4 @@
-/** Wiring shared by the small calculators: number boxes that fill a state, a shareable link and a copy button. */
+/** Wiring shared by the small calculators: controls that fill a state of numbers, a shareable link and a copy button. */
 const COPY_LABEL = 'Copy link to this estimate';
 
 export interface NumberField<K extends string> {
@@ -8,11 +8,22 @@ export interface NumberField<K extends string> {
   param: string;
 }
 
-/** The value held to the input's own min and max, or undefined when it is not a number. */
-function parse(input: HTMLInputElement, raw: string): number | undefined {
+type Control = HTMLInputElement | HTMLSelectElement;
+
+/** A checkbox counts as 1 or 0. */
+const read = (input: Control): string => (input instanceof HTMLInputElement && input.type === 'checkbox' ? String(Number(input.checked)) : input.value);
+function write(input: Control, n: number): void {
+  if (input instanceof HTMLInputElement && input.type === 'checkbox') input.checked = n === 1;
+  else input.value = String(n);
+}
+
+/** The value held to the control's own choices or min and max, or undefined when it is not a number. */
+function parse(input: Control, raw: string): number | undefined {
   const n = Number(raw);
   if (raw.trim() === '' || !Number.isFinite(n)) return undefined;
-  return Math.min(Number(input.max), Math.max(Number(input.min), Math.round(n)));
+  if (input instanceof HTMLSelectElement) return [...input.options].some((o) => o.value === String(n)) ? n : undefined;
+  if (input.type === 'checkbox') return n === 0 || n === 1 ? n : undefined;
+  return Math.min(Number(input.max), Math.max(Number(input.min), Number.isInteger(Number(input.step)) ? Math.round(n) : n));
 }
 
 /** Reads the address once, then calls `render` after every change. */
@@ -20,9 +31,9 @@ export function bindNumberInputs<K extends string>(state: Record<K, number>, fie
   const shareUrl = () => `${window.location.origin}${path}?${new URLSearchParams(fields.map((f) => [f.param, String(state[f.key])]))}`;
   const params = new URLSearchParams(window.location.search);
   for (const f of fields) {
-    const input = document.getElementById(f.id) as HTMLInputElement;
+    const input = document.getElementById(f.id) as Control;
     state[f.key] = parse(input, params.get(f.param) ?? '') ?? state[f.key];
-    input.value = String(state[f.key]);
+    write(input, state[f.key]);
     const apply = (n: number) => {
       if (n === state[f.key]) return;
       state[f.key] = n;
@@ -31,13 +42,13 @@ export function bindNumberInputs<K extends string>(state: Record<K, number>, fie
     };
     // The box itself is tidied on blur, not while typing.
     input.addEventListener('input', () => {
-      const n = parse(input, input.value);
+      const n = parse(input, read(input));
       // Half-typed numbers can be too small, so they wait. One above the maximum is priced at the maximum.
-      if (n !== undefined && (n === Number(input.value) || n === Number(input.max))) apply(n);
+      if (n !== undefined && (n === Number(read(input)) || (input instanceof HTMLInputElement && n === Number(input.max)))) apply(n);
     });
     input.addEventListener('change', () => {
-      apply(parse(input, input.value) ?? state[f.key]);
-      input.value = String(state[f.key]);
+      apply(parse(input, read(input)) ?? state[f.key]);
+      write(input, state[f.key]);
     });
   }
 
