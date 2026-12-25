@@ -6,6 +6,7 @@ import { BUILD_DATE, datedTitle, isPeakPriced, modelSlug, peakRateNote, rate, sc
 import { batchPrices, cacheWriteCeiling, describeUsage, extraTokensNote, inWords, onSuccessor, priceGap, priceRank, rankModels, tiedModels, WORKLOADS } from '../../lib/llm';
 import { brandOf } from '../../lib/llmBrands';
 import { llmPairs } from '../../lib/llmCompare';
+import { rateGap } from '../../lib/copilot';
 import { applyScheduledPrices, lastDayBefore } from '../../lib/pricing';
 import { buildBreadcrumbSchema, buildFaqSchema, buildTechArticleSchema } from '../../lib/seo';
 import { reportIssueUrl } from '../../lib/siteConfig';
@@ -50,7 +51,7 @@ const longOut = m.long_context_output_per_1m_usd ?? m.output_per_1m_usd;
 const longCached = m.long_context_cached_input_per_1m_usd ?? m.cached_input_per_1m_usd;
 
 const inCopilot = ds.copilot.models.find((x) => x.model_id === m.id);
-const sameInCopilot = inCopilot && inCopilot.input_per_1m_usd === m.input_per_1m_usd && inCopilot.cached_input_per_1m_usd === m.cached_input_per_1m_usd && inCopilot.output_per_1m_usd === m.output_per_1m_usd;
+const copilotGap = inCopilot && rateGap(inCopilot, m);
 const pairs = llmPairs(ds.models).filter((p) => p.left.id === m.id || p.right.id === m.id);
 const agent = WORKLOADS.find((w) => w.id === 'agent')!;
 
@@ -188,7 +189,7 @@ const jsonLd = [
     )}
     {inCopilot && (
       <p class="field-note" style="margin:10px 0 0;">
-        Inside GitHub Copilot, {m.name} is billed at {sameInCopilot ? 'these same rates' : `${rate(inCopilot.input_per_1m_usd)} in and ${rate(inCopilot.output_per_1m_usd)} out`}, paid with AI credits{!inCopilot.plans.includes('pro') && ', and it needs Pro+ or a bigger plan'}. <a href="/github-copilot-credits/">See what your credits buy</a>.
+        Inside GitHub Copilot, {m.name} is billed at {copilotGap === 'rates' ? `${rate(inCopilot.input_per_1m_usd)} in and ${rate(inCopilot.output_per_1m_usd)} out` : 'these same rates'}{copilotGap === 'long' && `, but the long-context price starts above ${inCopilot.long_context_threshold_tokens!.toLocaleString('en-US')} input tokens`}{copilotGap === 'write' && ' without a charge for cache writes'}, paid with AI credits{!inCopilot.plans.includes('pro') && ', and it needs Pro+ or a bigger plan'}. <a href="/github-copilot-credits/">See what your credits buy</a>.
       </p>
     )}
     {m.scheduled_cache_write && <p class="field-note" style="margin:10px 0 0;">{scheduledWriteNote(m)} The totals below leave that out.</p>}

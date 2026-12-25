@@ -1,5 +1,5 @@
 use crate::schema::{
-    AlternativeSummary, CopilotEstimate, CopilotModel, CopilotPlan, CopilotRules, CopilotUse, Dataset, ExpiryPoint, LayerEstimate, LlmModel, PaymentEstimate, PaymentService, PaymentUse, ProjectBilling, ProjectEstimate, ProjectRule, ProjectUse,
+    AlternativeSummary, CopilotEstimate, CopilotModel, CopilotPlan, CopilotRules, CopilotUse, Dataset, ExpiryPoint, LayerEstimate, LlmModel, LogEstimate, LogRule, LogUse, PaymentEstimate, PaymentService, PaymentUse, PriceStep, ProjectBilling, ProjectEstimate, ProjectPlan, ProjectRule, ProjectUse,
     REQUESTS_PER_USER, ScalingPoint, Service, SimulationOutput, SsoEstimate, SsoPlan, StackInput, StorageEstimate,
     StoragePlan, StorageService, StorageStep, StorageUse, SwapPair, Tier, TriggeredCliff,
 };
@@ -676,97 +676,196 @@ pub fn estimate_sso(svc: &Service, customers: u32, users_per_customer: u64) -> O
 /// An average month of 730 hours, as the vendors count it.
 const DAYS_PER_MONTH: f64 = 730.0 / 24.0;
 
-/// The cheapest plan for one month of several projects of the same size. None when no plan takes them.
-pub fn estimate_projects(svc: &Service, rule: &ProjectRule, u: ProjectUse) -> Option<ProjectEstimate> {
-    let n = f64::from(u.projects);
+/// The part of the projects a plan takes. `rest` is true for the paid plan next to a free one:
+/// it carries the traffic of all of them.
+#[derive(Clone, Copy)]
+struct ProjectShare {
+    count: u32,
+    total: u32,
+    traffic: bool,
+}
+
+fn project_input(u: ProjectUse, mau: u64, db_gb: f64, egress_gb: f64) -> StackInput {
+    StackInput {
+        hosting_id: String::new(),
+        database_id: String::new(),
+        auth_id: String::new(),
+        email_id: String::new(),
+        llm_model_id: String::new(),
+        mau,
+        seats: 1,
+        db_gb,
+        db_memory_gb: 0.0,
+        requests_per_user: REQUESTS_PER_USER,
+        egress_gb,
+        emails_per_month: 0,
+        ai_requests_per_day: 0,
+        avg_input_tokens: 0,
+        avg_output_tokens: 0,
+        cache_hit_pct: 0.0,
+        commercial: u.commercial,
+        need_soc2: false,
+    }
+}
+
+/// Traffic above what is included. None where an included amount without a rate is a limit;
+/// a plan that names neither does not meter traffic.
+fn project_traffic(tier: &Tier, included: f64, egress_gb: f64) -> Option<(f64, f64)> {
+    let over = (egress_gb - included).max(0.0);
+    if over > 0.0 && tier.included_egress_gb > 0.0 && tier.overage_egress_per_gb_usd == 0.0 {
+        return None;
+    }
+    Some((over, over * tier.overage_egress_per_gb_usd))
+}
+
+fn traffic_part(tier: &Tier, over: f64, traffic: f64) -> String {
+    format!("{} GB egress x ${} = ${}", fixed(over, 1), exact(tier.overage_egress_per_gb_usd), fixed(traffic, 2))
+}
+
+/// One plan for its share of the projects. None when they do not fit.
+fn price_project_plan(svc: &Service, tier: &Tier, p: &ProjectPlan, u: ProjectUse, share: ProjectShare) -> Option<(f64, Vec<String>)> {
+    let n = f64::from(share.count);
     let hours = u.awake_hours * DAYS_PER_MONTH;
     // The traffic a visitor causes leaves the host. The app reads its database within the same cloud.
-    let egress_gb = if svc.category == "hosting" { n * u.egress_gb } else { 0.0 };
-    let sized = sold_by_memory(svc);
-    let mut best: Option<ProjectEstimate> = None;
-    for p in &rule.plans {
-        let tier = svc.tiers.iter().find(|t| t.id == p.tier_id)?;
-        let full = p.billing != ProjectBilling::Server && p.max_projects > 0 && u.projects > p.max_projects;
-        let sleeps = p.always_sleeps && u.awake_hours >= 24.0;
-        let awake = (p.hours_each > 0.0 && hours > p.hours_each) || (p.hours_total > 0.0 && n * hours > p.hours_total);
-        if full || sleeps || awake || (p.max_total_db_gb > 0.0 && n * u.db_gb > p.max_total_db_gb) {
-            continue;
+    let egress_gb = if share.traffic && svc.category == "hosting" { f64::from(share.total) * u.egress_gb } else { 0.0 };
+    // A paid plan counts the free projects next to it: they are in the same account.
+    let held = if share.traffic { share.total } else { share.count };
+    let full = p.max_projects > 0 && held > p.max_projects;
+    let sleeps = p.always_sleeps && u.awake_hours >= 24.0;
+    let awake = (p.hours_each > 0.0 && hours > p.hours_each) || (p.hours_total > 0.0 && n * hours > p.hours_total);
+    if full || sleeps || awake || (p.max_total_db_gb > 0.0 && n * u.db_gb > p.max_total_db_gb) {
+        return None;
+    }
+    let pooled = p.billing == ProjectBilling::Pooled;
+    // A plan that limits awake hours already limits what the users can do.
+    let mau = if pooled { u.mau * u64::from(share.count) } else if p.hours_each > 0.0 { 0 } else { u.mau };
+    let inp = project_input(u, mau, if pooled { n * u.db_gb } else { u.db_gb }, if pooled { egress_gb } else { 0.0 });
+    if !tier_fits(tier, &inp, &svc.category, 0, sold_by_memory(svc)) {
+        return None;
+    }
+    if pooled {
+        let cost = price_tier(tier, &inp, &svc.category, svc.bills_requests);
+        return Some((cost.total, cost.parts));
+    }
+    if p.billing == ProjectBilling::Hourly {
+        let mut used = vec![format!("{} x {} awake hours x ${}", share.count, fixed(hours, 0), fixed(p.hour_usd, 4))];
+        if p.storage_per_gb_usd > 0.0 {
+            used.push(format!("{} GB x ${}", fixed(n * u.db_gb, 1), fixed(p.storage_per_gb_usd, 2)));
         }
-        let servers = if p.billing == ProjectBilling::Server { (n / f64::from(p.max_projects)).ceil() } else { 1.0 };
-        let pooled = p.billing == ProjectBilling::Pooled;
-        let inp = StackInput {
-            hosting_id: String::new(),
-            database_id: String::new(),
-            auth_id: String::new(),
-            email_id: String::new(),
-            llm_model_id: String::new(),
-            // A plan that limits awake hours already limits what the users can do.
-            mau: match p.billing {
-                ProjectBilling::Pooled => u.mau * u64::from(u.projects),
-                ProjectBilling::Server => u.mau * u64::from(u.projects.min(p.max_projects)),
-                _ if p.hours_each > 0.0 => 0,
-                _ => u.mau,
-            },
-            seats: 1,
-            db_gb: if pooled { n * u.db_gb } else { u.db_gb },
-            db_memory_gb: 0.0,
-            requests_per_user: REQUESTS_PER_USER,
-            egress_gb: if pooled { egress_gb } else { 0.0 },
-            emails_per_month: 0,
-            ai_requests_per_day: 0,
-            avg_input_tokens: 0,
-            avg_output_tokens: 0,
-            cache_hit_pct: 0.0,
-            commercial: u.commercial,
-            need_soc2: false,
-        };
-        if !tier_fits(tier, &inp, &svc.category, 0, sized) {
-            continue;
+        if egress_gb > 0.0 && p.egress_per_gb_usd > 0.0 {
+            used.push(format!("{} GB egress x ${}", fixed(egress_gb, 1), exact(p.egress_per_gb_usd)));
         }
-        let (monthly_usd, formula) = if pooled {
-            let cost = price_tier(tier, &inp, &svc.category, svc.bills_requests);
-            (round2(cost.total), cost.parts.join(" + "))
-        } else if p.billing == ProjectBilling::Hourly {
-            let mut used = vec![format!("{} x {} awake hours x ${}", u.projects, fixed(hours, 0), fixed(p.hour_usd, 4))];
-            if p.storage_per_gb_usd > 0.0 {
-                used.push(format!("{} GB x ${}", fixed(n * u.db_gb, 1), fixed(p.storage_per_gb_usd, 2)));
-            }
-            if egress_gb > 0.0 && p.egress_per_gb_usd > 0.0 {
-                used.push(format!("{} GB egress x ${}", fixed(egress_gb, 1), exact(p.egress_per_gb_usd)));
-            }
-            let usage = n * (hours * p.hour_usd + u.db_gb * p.storage_per_gb_usd) + egress_gb * p.egress_per_gb_usd;
-            if p.credit_is_cap && usage > p.credit_usd + 1e-9 {
-                continue;
-            }
-            let extra = (usage - p.credit_usd).max(0.0);
-            let formula = if p.credit_usd > 0.0 {
-                format!("{} ${:.2} + ${} above the ${:.2} usage credit ({} = ${})", tier.name, p.fee_usd, fixed(extra, 2), p.credit_usd, used.join(" + "), fixed(usage, 2))
-            } else {
-                used.join(" + ")
-            };
-            (round2(p.fee_usd + extra), formula)
+        let usage = n * (hours * p.hour_usd + u.db_gb * p.storage_per_gb_usd) + egress_gb * p.egress_per_gb_usd;
+        if p.credit_is_cap && usage > p.credit_usd + 1e-9 {
+            return None;
+        }
+        let extra = (usage - p.credit_usd).max(0.0);
+        let parts = if p.credit_usd > 0.0 {
+            vec![format!("{} ${:.2} + ${} above the ${:.2} usage credit ({} = ${})", tier.name, p.fee_usd, fixed(extra, 2), p.credit_usd, used.join(" + "), fixed(usage, 2))]
         } else {
-            let included = tier.included_egress_gb * if p.egress_shared { servers } else { n };
-            let over = (egress_gb - included).max(0.0);
-            // Without a rate, an included amount is a limit and none at all means traffic is not metered.
-            if over > 0.0 && tier.included_egress_gb > 0.0 && tier.overage_egress_per_gb_usd == 0.0 {
-                continue;
-            }
-            let traffic = over * tier.overage_egress_per_gb_usd;
-            let each = price_tier(tier, &inp, &svc.category, svc.bills_requests).total - p.fee_usd;
-            let (count, label) = if p.billing == ProjectBilling::Server { (servers, "server") } else { (n, "project") };
-            let mut parts = Vec::new();
-            if p.fee_usd > 0.0 {
-                parts.push(format!("{} ${} once", tier.name, fixed(p.fee_usd, 2)));
-            }
-            parts.push(format!("{} x ${}", count_of(fixed(count, 0), label), fixed(each, 2)));
-            if traffic > 0.0 {
-                parts.push(format!("{} GB egress x ${} = ${}", fixed(over, 1), exact(tier.overage_egress_per_gb_usd), fixed(traffic, 2)));
-            }
-            (round2(p.fee_usd + count * each + traffic), parts.join(" + "))
+            used
         };
+        return Some((p.fee_usd + extra, parts));
+    }
+    let included = tier.included_egress_gb * if p.egress_shared { 1.0 } else { f64::from(share.total) };
+    let (over, traffic) = project_traffic(tier, included, egress_gb)?;
+    let each = price_tier(tier, &inp, &svc.category, svc.bills_requests).total - p.fee_usd;
+    let mut parts = Vec::new();
+    if p.fee_usd > 0.0 {
+        parts.push(format!("{} ${} once", tier.name, fixed(p.fee_usd, 2)));
+    }
+    if each > 0.0 {
+        parts.push(format!("{} x ${}", count_of(share.count, "project"), fixed(each, 2)));
+    }
+    if traffic > 0.0 {
+        parts.push(traffic_part(tier, over, traffic));
+    }
+    Some((p.fee_usd + n * each + traffic, parts))
+}
+
+/// The cheapest servers that hold all projects. They can have different sizes.
+fn price_project_servers(svc: &Service, sizes: &[(&ProjectPlan, &Tier)], u: ProjectUse) -> Option<ProjectEstimate> {
+    let fitting: Vec<(usize, f64)> = sizes
+        .iter()
+        .enumerate()
+        .filter_map(|(i, (p, tier))| {
+            let inp = project_input(u, u.mau * u64::from(u.projects.min(p.max_projects)), u.db_gb, 0.0);
+            tier_fits(tier, &inp, &svc.category, 0, sold_by_memory(svc)).then(|| (i, price_tier(tier, &inp, &svc.category, svc.bills_requests).total))
+        })
+        .collect();
+    // The cheapest way to hold 1, 2, 3 and more projects, each built on the smaller ones.
+    let mut best: Vec<(f64, Vec<u32>)> = vec![(0.0, vec![0; sizes.len()])];
+    for held in 1..=u.projects {
+        let mut low: Option<(f64, Vec<u32>)> = None;
+        for &(i, usd) in &fitting {
+            let (before, servers) = &best[held.saturating_sub(sizes[i].0.max_projects) as usize];
+            if low.as_ref().is_none_or(|(cost, _)| before + usd < *cost) {
+                let mut servers = servers.clone();
+                servers[i] += 1;
+                low = Some((before + usd, servers));
+            }
+        }
+        best.push(low?);
+    }
+    let (cost, servers) = best.pop()?;
+    let used: Vec<usize> = (0..sizes.len()).rev().filter(|&i| servers[i] > 0).collect();
+    let included = used.iter().map(|&i| f64::from(servers[i]) * sizes[i].1.included_egress_gb).sum();
+    let (over, traffic) = project_traffic(sizes[used[0]].1, included, f64::from(u.projects) * u.egress_gb)?;
+    let price = |i: usize| fitting.iter().find(|(j, _)| *j == i).map_or(0.0, |(_, usd)| *usd);
+    let count: u32 = servers.iter().sum();
+    let mut parts: Vec<String> = used
+        .iter()
+        .map(|&i| match (count, servers[i]) {
+            (1, _) => format!("${}", fixed(price(i), 2)),
+            (_, 1) => format!("{} ${}", sizes[i].1.name, fixed(price(i), 2)),
+            (_, n) => format!("{} {} x ${}", sizes[i].1.name, n, fixed(price(i), 2)),
+        })
+        .collect();
+    if traffic > 0.0 {
+        parts.push(traffic_part(sizes[used[0]].1, over, traffic));
+    }
+    Some(ProjectEstimate {
+        tier_ids: used.iter().map(|&i| sizes[i].1.id.clone()).collect(),
+        plan: if count == 1 { sizes[used[0]].1.name.clone() } else { count_of(count, "server") },
+        monthly_usd: round2(cost + traffic),
+        formula: parts.join(" + "),
+    })
+}
+
+/// The cheapest way to run several projects of the same size for one month. None when no plan takes them.
+pub fn estimate_projects(svc: &Service, rule: &ProjectRule, u: ProjectUse) -> Option<ProjectEstimate> {
+    let plans: Vec<(&ProjectPlan, &Tier)> = rule.plans.iter().filter_map(|p| svc.tiers.iter().find(|t| t.id == p.tier_id).map(|t| (p, t))).collect();
+    if rule.plans.iter().all(|p| p.billing == ProjectBilling::Server) {
+        return price_project_servers(svc, &plans, u);
+    }
+    let mut best: Option<ProjectEstimate> = None;
+    let mut offer = |tiers: &[&Tier], usd: f64, parts: Vec<String>| {
+        let monthly_usd = round2(usd);
         if best.as_ref().is_none_or(|b| monthly_usd < b.monthly_usd) {
-            best = Some(ProjectEstimate { tier_id: tier.id.clone(), plan: tier.name.clone(), monthly_usd, formula });
+            best = Some(ProjectEstimate {
+                tier_ids: tiers.iter().map(|t| t.id.clone()).collect(),
+                plan: tiers.iter().map(|t| t.name.as_str()).collect::<Vec<_>>().join(" and "),
+                monthly_usd,
+                formula: parts.join(" + "),
+            });
+        }
+    };
+    for (p, tier) in &plans {
+        if let Some((usd, parts)) = price_project_plan(svc, tier, p, u, ProjectShare { count: u.projects, total: u.projects, traffic: true }) {
+            offer(&[*tier], usd, parts);
+        }
+    }
+    // As many projects as fit on the small plan, the others on a paid one.
+    for (small, small_tier) in plans.iter().filter(|(p, _)| p.beside_paid) {
+        let first = (1..u.projects).rev().find_map(|count| {
+            price_project_plan(svc, small_tier, small, u, ProjectShare { count, total: u.projects, traffic: false }).map(|(usd, parts)| (count, usd, parts))
+        });
+        let Some((count, small_usd, small_parts)) = first else { continue };
+        for (p, tier) in plans.iter().filter(|(p, _)| !p.beside_paid) {
+            if let Some((usd, parts)) = price_project_plan(svc, tier, p, u, ProjectShare { count: u.projects - count, total: u.projects, traffic: true }) {
+                let start = if small_usd > 0.0 { small_parts.clone() } else { vec![format!("{} free", count_of(count, "project"))] };
+                offer(&[*small_tier, *tier], small_usd + usd, [start, parts].concat());
+            }
         }
     }
     best
@@ -836,17 +935,49 @@ pub fn estimate_payments(svc: &PaymentService, u: PaymentUse) -> PaymentEstimate
     best.expect("a payment service has a plan")
 }
 
-fn stepped_usd(gb: f64, steps: &[StorageStep]) -> f64 {
+/// Each step is where it ends (0 for no end) and the price of a unit in it.
+fn stepped(units: f64, steps: impl Iterator<Item = (u64, f64)>) -> f64 {
     let mut total = 0.0;
     let mut priced = 0.0;
-    for step in steps {
-        let end = if step.up_to_gb == 0 { gb } else { gb.min(step.up_to_gb as f64) };
+    for (up_to, usd) in steps {
+        let end = if up_to == 0 { units } else { units.min(up_to as f64) };
         if end > priced {
-            total += (end - priced) * step.usd_per_gb;
+            total += (end - priced) * usd;
             priced = end;
         }
     }
     total
+}
+
+fn stepped_usd(gb: f64, steps: &[StorageStep]) -> f64 {
+    stepped(gb, steps.iter().map(|s| (s.up_to_gb, s.usd_per_gb)))
+}
+
+/// The cheapest plan for one month of logs and errors. `None` when no plan takes them.
+pub fn estimate_logs(rule: &LogRule, u: LogUse) -> Option<LogEstimate> {
+    let gb = u.requests as f64 * u.kb_per_request / 1_000_000.0;
+    let priced = |units: f64, steps: &[PriceStep]| round2(stepped(units, steps.iter().map(|s| (s.up_to, s.usd))));
+    let mut best: Option<LogEstimate> = None;
+    for p in &rule.plans {
+        let beyond = |units: f64, steps: &[PriceStep]| steps.last().is_some_and(|s| s.up_to > 0 && units > s.up_to as f64);
+        if p.stops_at_included && (beyond(gb, &p.gb_steps) || beyond(u.errors as f64, &p.error_steps)) {
+            continue;
+        }
+        let events = u.requests as f64 * f64::from(u.events_per_request) / 1_000_000.0;
+        let costs = [
+            ("plan", p.base_usd),
+            ("logs received", priced(gb, &p.gb_steps)),
+            ("logs kept", priced(gb * p.kept_days / 30.0, &p.gb_month_steps)),
+            ("events", round2(events * p.usd_per_1m_events)),
+            ("errors", priced(u.errors as f64, &p.error_steps)),
+        ];
+        let monthly_usd = round2(costs.iter().map(|(_, usd)| usd).sum());
+        if best.as_ref().is_none_or(|b| monthly_usd < b.monthly_usd) {
+            let parts: Vec<String> = costs.iter().filter(|(_, usd)| *usd > 0.0).map(|(name, usd)| format!("{} ${}", name, fixed(*usd, 2))).collect();
+            best = Some(LogEstimate { plan: p.name.clone(), monthly_usd, formula: parts.join(" + ") });
+        }
+    }
+    best
 }
 
 fn price_storage_plan(p: &StoragePlan, u: StorageUse) -> Option<StorageEstimate> {

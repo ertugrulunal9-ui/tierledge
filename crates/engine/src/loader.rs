@@ -2,7 +2,7 @@ use std::collections::HashSet;
 use std::fs;
 use std::path::Path;
 
-use crate::schema::{ChangelogEntry, CopilotRules, CreditProgram, Dataset, LlmModel, PaymentService, Preset, ProjectBilling, ProjectRule, Service, SpendControl, SpendLimit, StorageService};
+use crate::schema::{ChangelogEntry, CopilotRules, CreditProgram, Dataset, LlmModel, LogRule, PaymentService, Preset, ProjectBilling, ProjectRule, Service, SpendControl, SpendLimit, StorageService};
 
 pub fn load_dataset(data_dir: &Path) -> Result<Dataset, String> {
     let mut services: Vec<Service> = load_dir(&data_dir.join("services"))?;
@@ -18,9 +18,10 @@ pub fn load_dataset(data_dir: &Path) -> Result<Dataset, String> {
     let spend_limits: Vec<SpendLimit> = load_file(&data_dir.join("spend_limits.json"))?;
     let project_rules: Vec<ProjectRule> = load_file(&data_dir.join("project_rules.json"))?;
     let copilot: CopilotRules = load_file(&data_dir.join("copilot.json"))?;
+    let log_costs: Vec<LogRule> = load_file(&data_dir.join("log_costs.json"))?;
     let presets: Vec<Preset> = load_file(&data_dir.join("presets.json"))?;
     let changelog: Vec<ChangelogEntry> = load_file(&data_dir.join("changelog.json"))?;
-    let ds = Dataset { services, storage, payments, models, older_models, spend_limits, project_rules, copilot, credits, presets, changelog };
+    let ds = Dataset { services, storage, payments, models, older_models, spend_limits, project_rules, copilot, log_costs, credits, presets, changelog };
     validate_dataset(&ds)?;
     Ok(ds)
 }
@@ -130,7 +131,7 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
     if c.reviews.iter().map(|r| r.id.as_str()).ne(["lite", "balanced", "max"]) || c.reviews.iter().any(|r| r.low_usd > r.average_usd || r.average_usd > r.high_usd) {
         return Err("copilot reviews must be lite, balanced and max, each with its average inside its range".into());
     }
-    if let Some(p) = c.plans.iter().find(|p| p.price_usd <= 0.0 || p.flex_credits > p.credits || !matches!(p.sold_to.as_str(), "person" | "seat")) {
+    if let Some(p) = c.plans.iter().find(|p| p.price_usd < 0.0 || (p.price_usd == 0.0 && p.credits > 0.0) || p.flex_credits > p.credits || !matches!(p.sold_to.as_str(), "person" | "seat")) {
         return Err(format!("copilot plan {} has an invalid price, credits or buyer", p.id));
     }
     let mut copilot_ids = HashSet::new();
@@ -148,6 +149,28 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
         }
     }
 
+    let mut log_ids = HashSet::new();
+    for r in &ds.log_costs {
+        validate_date(&r.last_verified, &r.id)?;
+        if !log_ids.insert(r.id.as_str()) || r.plans.is_empty() || r.sources.is_empty() || r.sources.iter().any(|u| !u.starts_with("https://")) || !matches!(r.kind.as_str(), "platform" | "tool") {
+            return Err(format!("log rule {} is a duplicate, or has no plan, no https:// source or no known kind", r.id));
+        }
+        if r.service_id.as_ref().is_some_and(|id| !ds.services.iter().any(|s| s.id == *id)) {
+            return Err(format!("log rule {} names an unknown service", r.id));
+        }
+        for p in &r.plans {
+            for steps in [&p.gb_steps, &p.gb_month_steps, &p.error_steps] {
+                let ends: Vec<u64> = steps.iter().map(|s| if s.up_to == 0 { u64::MAX } else { s.up_to }).collect();
+                if ends.windows(2).any(|w| w[0] >= w[1]) || ends.last().is_some_and(|e| (*e == u64::MAX) == p.stops_at_included) {
+                    return Err(format!("log rule {} plan {} has steps out of order or without the right end", r.id, p.name));
+                }
+            }
+            if (p.kept_days > 0.0) == p.gb_month_steps.is_empty() {
+                return Err(format!("log rule {} plan {} needs the days it bills for", r.id, p.name));
+            }
+        }
+    }
+
     let mut rule_ids = HashSet::new();
     for r in &ds.project_rules {
         validate_date(&r.last_verified, &r.service_id)?;
@@ -156,6 +179,10 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
         };
         if !rule_ids.insert(r.service_id.as_str()) || r.plans.is_empty() || r.sources.is_empty() || r.sources.iter().any(|u| !u.starts_with("https://")) {
             return Err(format!("project rule {} is a duplicate, or has no plan or no https:// source", r.service_id));
+        }
+        let servers = r.plans.iter().filter(|p| p.billing == ProjectBilling::Server).count();
+        if servers > 0 && servers < r.plans.len() {
+            return Err(format!("project rule {} mixes servers with other plans", r.service_id));
         }
         for p in &r.plans {
             let Some(tier) = svc.tiers.iter().find(|t| t.id == p.tier_id) else {
@@ -167,7 +194,7 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
                 ProjectBilling::Hourly => p.hour_usd > 0.0,
                 ProjectBilling::Server => p.max_projects > 0 && p.fee_usd == 0.0,
             };
-            if !ok || p.fee_usd < 0.0 || p.credit_usd < 0.0 || p.storage_per_gb_usd < 0.0 {
+            if !ok || (p.beside_paid && p.billing != ProjectBilling::Each) || p.fee_usd < 0.0 || p.credit_usd < 0.0 || p.storage_per_gb_usd < 0.0 {
                 return Err(format!("project rule {} plan {} has a value that does not go with its billing", r.service_id, p.tier_id));
             }
         }

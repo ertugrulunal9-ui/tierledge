@@ -162,7 +162,7 @@ export const COMPARISONS: ComparisonDef[] = [
     leftId: 'supabase',
     rightId: 'turso',
     category: 'database',
-    angle: 'Compares the Supabase Postgres bundle against the SQLite quotas of Turso. In October 2026 Supabase announced that it is buying Turso.',
+    angle: 'Compares the Supabase Postgres bundle against the SQLite quotas of Turso. Turso has been part of Supabase since late 2026.',
   },
   {
     slug: 'neon-vs-turso',

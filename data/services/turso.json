@@ -7,7 +7,7 @@
   "last_verified": "2026-12-24",
   "cheaper_alternative_id": null,
   "database_engine": "SQLite (libSQL)",
-  "field_note": "The free plan is generous for a solo developer: 5 GB and 500M rows read a month. Teams need Scaler at $29/mo, and the SOC2 report needs Pro at $499/mo. Supabase announced on October 2, 2026 that it is buying Turso. Turso says the service and its APIs continue as they are.",
+  "field_note": "The free plan is generous for a solo developer: 5 GB and 500M rows read a month. Teams need Scaler at $29/mo, and the SOC2 report needs Pro at $499/mo. Supabase announced on October 2, 2026 that it was buying Turso. Turso now calls itself part of Supabase, under Supabase's terms, and says the service and its APIs continue as they are.",
   "tiers": [
     {
       "id": "free",

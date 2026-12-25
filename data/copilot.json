@@ -49,13 +49,22 @@
       "note": "Credits are pooled across all seats."
     },
     {
+      "id": "cloud-access",
+      "name": "Copilot access",
+      "sold_to": "seat",
+      "price_usd": 0,
+      "credits": 0,
+      "flex_credits": 0,
+      "note": "Only for people with a GitHub Enterprise Cloud license."
+    },
+    {
       "id": "standalone",
       "name": "Copilot access (Standalone)",
       "sold_to": "seat",
       "price_usd": 10,
       "credits": 0,
       "flex_credits": 0,
-      "note": "For eligible enterprises."
+      "note": "For eligible enterprises without that license."
     }
   ],
   "reviews": [
@@ -103,6 +112,7 @@
         "max",
         "business",
         "enterprise",
+        "cloud-access",
         "standalone"
       ]
     },
@@ -127,6 +137,7 @@
         "max",
         "business",
         "enterprise",
+        "cloud-access",
         "standalone"
       ]
     },
@@ -150,6 +161,7 @@
         "max",
         "business",
         "enterprise",
+        "cloud-access",
         "standalone"
       ]
     },
@@ -173,6 +185,7 @@
         "max",
         "business",
         "enterprise",
+        "cloud-access",
         "standalone"
       ]
     },
@@ -197,6 +210,7 @@
         "max",
         "business",
         "enterprise",
+        "cloud-access",
         "standalone"
       ]
     },
@@ -220,6 +234,7 @@
         "max",
         "business",
         "enterprise",
+        "cloud-access",
         "standalone"
       ]
     },
@@ -243,6 +258,7 @@
         "max",
         "business",
         "enterprise",
+        "cloud-access",
         "standalone"
       ]
     },
@@ -267,6 +283,7 @@
         "max",
         "business",
         "enterprise",
+        "cloud-access",
         "standalone"
       ]
     },
@@ -290,6 +307,7 @@
         "max",
         "business",
         "enterprise",
+        "cloud-access",
         "standalone"
       ]
     },
@@ -313,6 +331,7 @@
         "max",
         "business",
         "enterprise",
+        "cloud-access",
         "standalone"
       ]
     },
@@ -336,6 +355,7 @@
         "max",
         "business",
         "enterprise",
+        "cloud-access",
         "standalone"
       ]
     },
@@ -360,6 +380,7 @@
         "max",
         "business",
         "enterprise",
+        "cloud-access",
         "standalone"
       ]
     },
@@ -383,6 +404,7 @@
         "max",
         "business",
         "enterprise",
+        "cloud-access",
         "standalone"
       ]
     },
@@ -406,6 +428,7 @@
         "max",
         "business",
         "enterprise",
+        "cloud-access",
         "standalone"
       ]
     },
@@ -430,6 +453,7 @@
         "max",
         "business",
         "enterprise",
+        "cloud-access",
         "standalone"
       ]
     },
@@ -454,6 +478,7 @@
         "max",
         "business",
         "enterprise",
+        "cloud-access",
         "standalone"
       ]
     },
@@ -478,6 +503,7 @@
         "max",
         "business",
         "enterprise",
+        "cloud-access",
         "standalone"
       ]
     },
@@ -501,6 +527,7 @@
         "max",
         "business",
         "enterprise",
+        "cloud-access",
         "standalone"
       ]
     },
@@ -524,6 +551,7 @@
         "max",
         "business",
         "enterprise",
+        "cloud-access",
         "standalone"
       ]
     },
@@ -547,6 +575,7 @@
         "max",
         "business",
         "enterprise",
+        "cloud-access",
         "standalone"
       ]
     },
@@ -571,6 +600,7 @@
         "max",
         "business",
         "enterprise",
+        "cloud-access",
         "standalone"
       ]
     },
@@ -595,6 +625,7 @@
         "max",
         "business",
         "enterprise",
+        "cloud-access",
         "standalone"
       ]
     },
@@ -618,6 +649,7 @@
         "max",
         "business",
         "enterprise",
+        "cloud-access",
         "standalone"
       ]
     },
@@ -642,6 +674,7 @@
         "max",
         "business",
         "enterprise",
+        "cloud-access",
         "standalone"
       ]
     },
@@ -666,6 +699,7 @@
         "max",
         "business",
         "enterprise",
+        "cloud-access",
         "standalone"
       ]
     },
@@ -690,6 +724,7 @@
         "max",
         "business",
         "enterprise",
+        "cloud-access",
         "standalone"
       ]
     },
@@ -714,6 +749,7 @@
         "max",
         "business",
         "enterprise",
+        "cloud-access",
         "standalone"
       ]
     },
@@ -738,6 +774,7 @@
         "max",
         "business",
         "enterprise",
+        "cloud-access",
         "standalone"
       ]
     }

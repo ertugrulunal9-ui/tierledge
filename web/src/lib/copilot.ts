@@ -91,6 +91,15 @@ export const modelRows = (rules: CopilotRules, s: CopilotState): CopilotModelRow
 export const apiModel = (ds: Pick<Dataset, 'models' | 'older_models'>, m: CopilotModel): LlmModel | undefined =>
   [...ds.models, ...ds.older_models].find((x) => x.id === m.model_id);
 
+const RATE_KEYS = ['input_per_1m_usd', 'cached_input_per_1m_usd', 'output_per_1m_usd'] as const;
+const LONG_KEYS = ['long_context_threshold_tokens', 'long_context_input_per_1m_usd', 'long_context_cached_input_per_1m_usd', 'long_context_output_per_1m_usd'] as const;
+
+/** How GitHub's price for a model differs from the vendor's: in the plain rates, only in the long-context price, only in the charge for cache writes, or not at all. */
+export function rateGap(m: CopilotModel, api: LlmModel): 'rates' | 'long' | 'write' | undefined {
+  const differs = (keys: readonly (keyof CopilotModel & keyof LlmModel)[]) => keys.some((k) => (m[k] ?? null) !== (api[k] ?? null));
+  return differs(RATE_KEYS) ? 'rates' : differs(LONG_KEYS) ? 'long' : differs(['cache_write_per_1m_usd', 'long_context_cache_write_per_1m_usd']) ? 'write' : undefined;
+}
+
 /** "The same tasks cost $18.30 through Anthropic's own API." or that GitHub's rates are the same. */
 export function apiNote(ds: Pick<Dataset, 'models' | 'older_models' | 'copilot'>, s: CopilotState): string {
   const m = ds.copilot.models[s.model];

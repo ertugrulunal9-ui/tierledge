@@ -11,7 +11,7 @@ const el = (id: string) => document.getElementById(id)!;
 function draw(kind: ProjectKind, body: string, shared: boolean): string {
   const rows = rankProjects(ds, kind, state);
   el(body).innerHTML = rows.map((r) => {
-    const c = projectCells(r, state);
+    const c = projectCells(ds, r, state);
     return `<tr>
     <td><a href="#${esc(r.svc.id)}"><strong>${esc(plainName(r.svc))}</strong></a><div class="field-note"><strong>${esc(c.plan)}.</strong> ${esc(c.detail)}</div></td>
     <td class="num"><strong>${c.price}</strong></td>

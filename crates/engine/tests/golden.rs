@@ -1162,29 +1162,38 @@ fn several_projects_follow_each_vendors_rule() {
     let price = |id: &str, u: ProjectUse| {
         let rule = data.project_rules.iter().find(|r| r.service_id == id).expect("rule");
         let svc = data.services.iter().find(|s| s.id == id).expect("service");
-        estimate_projects(svc, rule, u).map(|e| (e.tier_id, e.monthly_usd))
+        estimate_projects(svc, rule, u).map(|e| (e.tier_ids.join("+"), e.monthly_usd))
     };
     let at = |projects: u32| ProjectUse { projects, mau: 500, db_gb: 0.3, egress_gb: 1.0, awake_hours: 2.0, commercial: false };
     let got = |id: &str, u: ProjectUse| price(id, u).expect("fits");
-    // Supabase's own invoice example: 3 projects on Micro are $25 + $30 - $10 = $45.
+    // Supabase's own invoice example: 3 projects on Micro are $25 + $30 - $10 = $45. They need more than the 0.5 GB of a free one.
     assert_eq!(got("supabase", at(2)), ("free".into(), 0.0));
-    assert_eq!(got("supabase", at(3)), ("pro".into(), 45.0));
+    assert_eq!(got("supabase", ProjectUse { db_gb: 0.6, ..at(3) }), ("pro".into(), 45.0));
+    // Two small ones can stay free in an organization of their own, next to a paid one.
+    assert_eq!((got("supabase", at(3)), got("supabase", at(10)).1), (("free+pro".into(), 25.0), 95.0));
     // Neon: 100 free projects and 20 GB for all of them; at 24 hours a day the free hours do not last.
     assert_eq!(got("neon", at(66)).1, 0.0);
     assert_eq!(got("neon", at(67)).0, "launch");
     assert_eq!(got("neon", ProjectUse { awake_hours: 24.0, ..at(1) }), ("launch".into(), 19.45));
-    assert!(price("neon", at(101)).is_none());
+    assert_eq!(got("neon", at(101)).0, "scale");
     // Fly.io stops the free plan at 3 machines, Railway at 1 project.
     assert_eq!((got("flyio", at(3)).0, got("flyio", at(4)).0), ("free".into(), "developer".into()));
     assert_eq!((got("railway", at(1)).0, got("railway", at(2)).0), ("free".into(), "hobby".into()));
     // Commercial projects cannot stay on Vercel Hobby, and one that must not sleep cannot use Eco.
     assert_eq!(got("vercel", ProjectUse { commercial: true, ..at(5) }), ("pro".into(), 20.0));
-    assert_eq!((got("heroku", at(16)).0, got("heroku", at(17)).0), ("eco".into(), "basic".into()));
+    // 16 apps share the 1,000 Eco hours. The 17th gets a Basic dyno for $7, the others stay.
+    assert_eq!((got("heroku", at(16)), got("heroku", at(17))), (("eco".into(), 5.0), ("eco+basic".into(), 12.0)));
     assert_eq!(got("heroku", ProjectUse { awake_hours: 24.0, ..at(4) }).1, 28.0);
     // Traffic above what one workspace includes is billed once: 10 GB less 5 GB at $0.15.
     assert_eq!(got("render", ProjectUse { commercial: true, ..at(10) }).1, 70.75);
-    // 15 apps fit on 8 GB, the 16th needs more memory.
-    assert_eq!((got("hetzner", at(15)).1, got("hetzner", at(16)).1 > 36.09), (36.09, true));
+    // 12 apps share Render's 750 free hours. The 13th costs $7, and 13 GB of traffic are 8 GB more than one workspace includes.
+    assert_eq!((got("render", at(12)).1, got("render", at(13))), (1.05, ("free+hobby".into(), 8.2)));
+    // Above 25 services the workspace needs Pro: $25 once, 18 paid services and 5 GB of traffic at $0.15.
+    assert_eq!(got("render", at(30)), ("free+pro".into(), 151.75));
+    // 15 apps fit on 8 GB. The 16th gets a small server of its own.
+    assert_eq!((got("hetzner", at(15)), got("hetzner", at(16))), (("cpx32".into(), 36.09), ("cpx32+cpx02".into(), 42.68)));
+    // Vercel's Pro with on-demand traffic is cheaper than the next CDN tier.
+    assert_eq!(got("vercel", at(50)).0, "pro-on-demand");
 
     let broken = |edit: &dyn Fn(&mut tierledge_engine::schema::ProjectRule)| {
         let mut d = ds();
@@ -1195,6 +1204,7 @@ fn several_projects_follow_each_vendors_rule() {
     assert!(broken(&|r| r.service_id = "nobody".into()));
     assert!(broken(&|r| r.plans[0].tier_id = "nobody".into()));
     assert!(broken(&|r| r.plans[0].billing = ProjectBilling::Hourly));
+    assert!(broken(&|r| { r.plans[1].billing = ProjectBilling::Server; r.plans[1].max_projects = 1; r.plans[1].fee_usd = 0.0; }));
     assert!(broken(&|r| r.sources.clear()));
 }
 
@@ -1233,4 +1243,43 @@ fn copilot_credits_follow_githubs_tables() {
     assert!(broken(&|c| c.models[0].model_id = Some("nobody".into())));
     assert!(broken(&|c| c.reviews[0].average_usd = 90.0));
     assert!(broken(&|c| c.models[1].long_context_output_per_1m_usd = None));
+}
+
+#[test]
+fn log_bills_match_the_vendors_own_examples() {
+    use tierledge_engine::pricing::estimate_logs;
+    use tierledge_engine::schema::{LogUse, PriceStep};
+    let data = ds();
+    let bill = |id: &str, u: LogUse| estimate_logs(data.log_costs.iter().find(|r| r.id == id).expect("rule"), u);
+    // One million requests of `gb` KB are `gb` GB.
+    let logs = |gb: f64| LogUse { requests: 1_000_000, kb_per_request: gb, events_per_request: 2, errors: 0 };
+    let usd = |id: &str, u: LogUse| bill(id, u).expect("fits").monthly_usd;
+    // Cloudflare's example: 75 GB are $6.25 to receive and $0.75 to keep.
+    let cloudflare = bill("cloudflare", logs(75.0)).expect("fits");
+    assert_eq!((cloudflare.monthly_usd, cloudflare.formula.as_str()), (7.0, "logs received $6.25 + logs kept $0.75"));
+    // Keeping them starts to cost before receiving them does: at about 43 GB.
+    assert_eq!((usd("cloudflare", logs(42.0)), usd("cloudflare", logs(50.0))), (0.0, 0.17));
+    // Supabase's examples.
+    for (gb, cost) in [(19.76, 0.0), (20.24, 0.12), (27.48, 3.74), (41.92, 10.96), (115.06, 47.53)] {
+        assert_eq!(usd("supabase", logs(gb)), cost);
+    }
+    assert_eq!((usd("vercel-plus", logs(1.0)), usd("vercel", logs(900.0))), (2.4, 0.0));
+    // Sentry's free plan stops at 5 GB and 5,000 errors, then Team is needed.
+    let errors = |errors: u64| LogUse { errors, ..logs(1.0) };
+    assert_eq!((bill("sentry", errors(5_000)).expect("fits").plan, bill("sentry", errors(5_001)).expect("fits").plan), ("Developer".into(), "Team".into()));
+    // 50,000 errors at $0.0003625 and 100,000 at $0.0002188.
+    assert_eq!(usd("sentry", errors(200_000)), 69.01);
+    // PostHog: 290 GB at $0.25 and 100 GB at $0.15.
+    assert_eq!(usd("posthog", logs(400.0)), 87.5);
+
+    let broken = |edit: &dyn Fn(&mut tierledge_engine::schema::LogRule)| {
+        let mut d = ds();
+        edit(&mut d.log_costs[0]);
+        validate_dataset(&d).is_err()
+    };
+    assert!(!broken(&|_| {}));
+    assert!(broken(&|r| r.service_id = Some("nobody".into())));
+    assert!(broken(&|r| r.plans[0].gb_steps.push(PriceStep { up_to: 5, usd: 1.0 })));
+    assert!(broken(&|r| r.plans[0].stops_at_included = true));
+    assert!(broken(&|r| r.plans[0].kept_days = 0.0));
 }

@@ -72,6 +72,11 @@ export async function GET(): Promise<Response> {
   }
   lines.push('');
 
+  const logs = (bundle as unknown as Dataset).log_costs;
+  lines.push(`## Log Pricing (${logs.length} entries)`, '');
+  for (const l of logs) lines.push(`- **${l.name}**: ${l.summary}${l.kept ? ` Kept: ${l.kept}.` : ''} To pay less: ${l.pay_less} Checked ${l.last_verified} at ${l.sources[0]}`);
+  lines.push('');
+
   const copilot = (bundle as unknown as Dataset).copilot;
   lines.push(`## GitHub Copilot Credits (${copilot.models.length} models)`, '', `1 AI credit = $${copilot.credit_usd}. Tokens are counted at the rates below. Checked ${copilot.last_verified} at ${copilot.sources.models}`, '');
   for (const p of copilot.plans) lines.push(`- **${p.name}**: $${p.price_usd} a month${p.sold_to === 'seat' ? ' for each seat' : ''}, ${p.credits} credits. ${p.note}`.trim());

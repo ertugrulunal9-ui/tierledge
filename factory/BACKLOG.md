@@ -14,15 +14,15 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
    - 31 Mart 2027: Lemon Squeezy kapanıyor. O günden sonra `/payment-fees/` metinlerini geçmiş zamana çevir. 1 Aralık 2027'de Stripe'ın geçiş indirimi bitiyor.
    - 14 Ocak 2027: Copilot kod incelemesinde varsayılan Balanced yerine Adaptive oluyor. GitHub'ın belgesinde doğrula, `/github-copilot-credits/` cümlesini şimdiki zamana çevir.
    - 17 Mayıs 2027: Copilot'ta MAI Code 2 ve MAI Code 2 Flash iki katına çıkıyor (`data/copilot.json`).
+   - 2027 başı (günü belli değil): Supabase kayıtları faturalamaya başlıyor. `data/log_costs.json` içindeki `not_yet` alanını kaldır, `/log-pricing/` cevabını ve Supabase kaydının notunu şimdiki zamana çevir.
+     Neon da beta bitince kayıtlara fiyat koyacak.
    - 1 Şubat 2027'ye kadar: MongoDB Atlas artışı bitiyor; kayıtta yeni fiyatlar var, artış cümlesini kaldır.
-2. **Kayıt (log) ve hata izleme faturası.** Barındırma faturasında yeni kalem: Cloudflare 50 GB üstü GB başına 0,25 dolar (1 Aralık'tan beri), Supabase 20 GB üstü 0,50 dolar
-   (2027 başında), Vercel Observability Plus olay başına ücret alıyor. Yanında Sentry ve PostHog. Rakamlar araştırma notundan: kayda girmeden önce hepsi satıcının sayfasında doğrulanacak.
-3. **Hetzner CX serisi.** 24 Aralık'ta satışta değildi, bu yüzden CPX fiyatlanıyor. Her vardiyada bak; geri gelirse
+2. **Hetzner CX serisi.** 24 Aralık'ta satışta değildi, bu yüzden CPX fiyatlanıyor. Her vardiyada bak; geri gelirse
    CX23 ve CX33'ü geri ekle.
-4. **Auth0 50.000 kullanıcı üstü.** Auth0 bu sınırın üstünde fiyat yayınlamıyor (30.000 üstü yalnızca auth0.com/pricing.md içinde),
+3. **Auth0 50.000 kullanıcı üstü.** Auth0 bu sınırın üstünde fiyat yayınlamıyor (30.000 üstü yalnızca auth0.com/pricing.md içinde),
    hesap "uyan plan yok" diyor. Sayfa değişirse ekle. Firebase'in ücretli Identity Platform eki (MFA, SAML) de hesapta seçilemiyor.
-5. **Mistral 5 Flash ve Nano.** Fiyatları yayınlandı ama ikisi de önizlemede. Önizleme bitince ekle.
-6. **Scaleway kredi programı.** Sayfası otomatik okumayı reddediyor (403), kayıt 20 Aralık'tan kalma. Arama sonuçları
+4. **Mistral 5 Flash ve Nano.** Fiyatları yayınlandı ama ikisi de önizlemede. Önizleme bitince ekle.
+5. **Scaleway kredi programı.** Sayfası otomatik okumayı reddediyor (403), kayıt 20 Aralık'tan kalma. Arama sonuçları
    Founders için 1.000 avro, Early için 9.000 avro ve Growth için 36.000 avroya kadar gösteriyor. Sayfa bir tarayıcıda okunmadan kayıt değişmez.
 
 ## Sonra
@@ -39,6 +39,7 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
 - SSO müşteri sayısı ana hesaplayıcıda da seçilebilsin; şimdilik yalnızca `/sso-pricing/` sayfasında. O sayfaya AWS Cognito gibi yeni kimlik servisleri eklenebilir.
 - DeepSeek için yoğun olmayan saat payı: şu an bütün gün yoğun saat fiyatı kullanılıyor.
 - Kodlama aboneliği mi API mi: Copilot artık kredisini token fiyatıyla yayınlıyor ve sayfası var (`/github-copilot-credits/`). Claude Code ve Codex kotalarını token olarak yazmıyor, onlar için başa baş noktası verilemez.
+- `/log-pricing/`: Sentry'nin kayıt saklama süresi fiyat sayfasında yazmıyor (`docs.sentry.io` bu ortamdan açılmıyor). Better Stack, Axiom, Grafana Cloud ve Datadog eklenebilir; sayfaları buradan okunamadı.
 - Deno Deploy (nisanda kapanıyor) ve Val Town (10 Ocak) taşınma sayfası: talep zayıf, tarihler yalnızca arama sonucundan.
 - Hetzner'den ucuz sunucular; AWS RDS'in eski Postgres sürümleri için 1 Mart'ta başlayan ücreti (siteye uyumu zayıf).
 - Heroku Postgres Advanced'ın ek depolaması faturalama belgesinde GB başına 0,30 dolar, eklenti sayfasında 0,20 dolar. Kayıt 0,30 kullanıyor; satıcı düzeltince güncelle.

@@ -288,6 +288,8 @@ export interface ProjectPlan {
   hours_total: number;
   always_sleeps: boolean;
   egress_shared: boolean;
+  /** Some projects can stay on this plan while the others are on a paid one. */
+  beside_paid: boolean;
   note: string;
 }
 
@@ -299,6 +301,62 @@ export interface ProjectRule {
   watch_out: string;
   plans: ProjectPlan[];
   sources: string[];
+}
+
+/** Price of each unit by its position, counted from the first one. `up_to` is 0 on a last step without an end. */
+export interface PriceStep {
+  up_to: number;
+  usd: number;
+}
+
+/** What a plan charges for logs and errors. An empty list means it does not bill them. */
+export interface LogPlan {
+  name: string;
+  /** Tools only. A host's own plan fee is not a cost of its logs. */
+  base_usd: number;
+  /** Each GB received, with the included ones as a first step at $0. */
+  gb_steps: PriceStep[];
+  /** Days the logs are kept, where keeping them is billed. */
+  kept_days: number;
+  /** Each GB kept for a month of 30 days. */
+  gb_month_steps: PriceStep[];
+  usd_per_1m_events: number;
+  error_steps: PriceStep[];
+  /** The plan takes no more than its last steps. */
+  stops_at_included: boolean;
+}
+
+/** Whether a vendor charges for logs (data/log_costs.json). */
+export interface LogRule {
+  id: string;
+  name: string;
+  service_id: string | null;
+  /** A host or database that logs what it runs, or a tool you send logs to. */
+  kind: 'platform' | 'tool';
+  last_verified: string;
+  plans: LogPlan[];
+  /** Why the price is not billed yet, where it is not. */
+  not_yet: string | null;
+  /** How long the logs can be read, in words, where the vendor's pages we read say so. */
+  kept: string | null;
+  summary: string;
+  pay_less: string;
+  sources: string[];
+}
+
+/** One month of an app. */
+export interface LogUse {
+  requests: number;
+  kb_per_request: number;
+  /** Events of one request, as Vercel counts them. */
+  events_per_request: number;
+  errors: number;
+}
+
+export interface LogEstimate {
+  plan: string;
+  monthly_usd: number;
+  formula: string;
 }
 
 /** Token rates per 1M, as an API vendor or GitHub lists them. */
@@ -377,7 +435,8 @@ export interface ProjectUse {
 }
 
 export interface ProjectEstimate {
-  tier_id: string;
+  /** One plan, or the free one and the paid one side by side, or the sizes of the servers. */
+  tier_ids: string[];
   plan: string;
   monthly_usd: number;
   formula: string;
@@ -486,6 +545,7 @@ export interface Dataset {
   spend_limits: SpendLimit[];
   project_rules: ProjectRule[];
   copilot: CopilotRules;
+  log_costs: LogRule[];
   credits: CreditProgram[];
   presets: Preset[];
   changelog: ChangelogEntry[];

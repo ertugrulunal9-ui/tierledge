@@ -1,0 +1,15 @@
+---
+import { billsLogs } from '../lib/logs';
+import type { LogRule } from '../lib/types';
+
+/** Two rules where an add-on changes the answer, as on Vercel. */
+interface Props { name: string; rules: LogRule[]; }
+const { name, rules } = Astro.props;
+---
+<div class="panel" id="logs">
+  <h2>Do logs cost extra on {name}?</h2>
+  {rules.map((r) => (
+    <p style="margin:0 0 8px;"><strong>{billsLogs(r) ? (r.not_yet ?? 'Yes') : (r.not_yet ?? 'No')}{rules.length > 1 && `, ${r.name.replace(`${name} `, '')}`}.</strong> {r.summary}</p>
+  ))}
+  <p class="field-note" style="margin:0;">Checked {rules[0].last_verified}. <a href="/log-pricing/">Price your log volume on every platform</a></p>
+</div>

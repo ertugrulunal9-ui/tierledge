@@ -535,6 +535,8 @@ pub struct ProjectPlan {
     pub always_sleeps: bool,
     /// Whether the traffic a plan includes is for all projects together.
     pub egress_shared: bool,
+    /// Some projects can stay on this plan while the others are on a paid one.
+    pub beside_paid: bool,
     pub note: String,
 }
 
@@ -548,6 +550,71 @@ pub struct ProjectRule {
     pub watch_out: String,
     pub plans: Vec<ProjectPlan>,
     pub sources: Vec<String>,
+}
+
+/// Price of each unit by its position, counted from the first one. `up_to` is 0 on a last step without an end.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PriceStep {
+    pub up_to: u64,
+    pub usd: f64,
+}
+
+/// What a plan charges for logs and errors. An empty list means it does not bill them.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct LogPlan {
+    pub name: String,
+    /// Tools only. A host's own plan fee is not a cost of its logs.
+    pub base_usd: f64,
+    /// Each GB received, with the included ones as a first step at $0.
+    pub gb_steps: Vec<PriceStep>,
+    /// Days the logs are kept, where keeping them is billed.
+    pub kept_days: f64,
+    /// Each GB kept for a month of 30 days.
+    pub gb_month_steps: Vec<PriceStep>,
+    pub usd_per_1m_events: f64,
+    pub error_steps: Vec<PriceStep>,
+    /// The plan takes no more than its last steps.
+    pub stops_at_included: bool,
+}
+
+/// Whether a vendor charges for logs (data/log_costs.json).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct LogRule {
+    pub id: String,
+    pub name: String,
+    /// The tracked service these rules belong to.
+    pub service_id: Option<String>,
+    /// "platform" for a host or database that logs what it runs, "tool" for one you send logs to.
+    pub kind: String,
+    pub last_verified: String,
+    pub plans: Vec<LogPlan>,
+    /// Why the price is not billed yet, where it is not.
+    pub not_yet: Option<String>,
+    /// How long the logs can be read, in words, where the vendor's pages we read say so.
+    pub kept: Option<String>,
+    pub summary: String,
+    pub pay_less: String,
+    pub sources: Vec<String>,
+}
+
+/// One month of an app.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct LogUse {
+    pub requests: u64,
+    pub kb_per_request: f64,
+    /// Events of one request, as Vercel counts them.
+    pub events_per_request: u32,
+    pub errors: u64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct LogEstimate {
+    pub plan: String,
+    pub monthly_usd: f64,
+    pub formula: String,
 }
 
 /// A GitHub Copilot plan and the AI credits in it.
@@ -660,7 +727,8 @@ pub struct ProjectUse {
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 pub struct ProjectEstimate {
-    pub tier_id: String,
+    /// One plan, or the free one and the paid one side by side, or the sizes of the servers.
+    pub tier_ids: Vec<String>,
     pub plan: String,
     pub monthly_usd: f64,
     pub formula: String,
@@ -726,6 +794,7 @@ pub struct Dataset {
     pub spend_limits: Vec<SpendLimit>,
     pub project_rules: Vec<ProjectRule>,
     pub copilot: CopilotRules,
+    pub log_costs: Vec<LogRule>,
     pub credits: Vec<CreditProgram>,
     pub presets: Vec<Preset>,
     pub changelog: Vec<ChangelogEntry>,

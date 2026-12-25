@@ -4813,7 +4813,7 @@
       "database_engine": "SQLite (libSQL)",
       "sso": null,
       "free_trial": null,
-      "field_note": "The free plan is generous for a solo developer: 5 GB and 500M rows read a month. Teams need Scaler at $29/mo, and the SOC2 report needs Pro at $499/mo. Supabase announced on October 2, 2026 that it is buying Turso. Turso says the service and its APIs continue as they are.",
+      "field_note": "The free plan is generous for a solo developer: 5 GB and 500M rows read a month. Teams need Scaler at $29/mo, and the SOC2 report needs Pro at $499/mo. Supabase announced on October 2, 2026 that it was buying Turso. Turso now calls itself part of Supabase, under Supabase's terms, and says the service and its APIs continue as they are.",
       "tiers": [
         {
           "id": "free",
@@ -8325,6 +8325,7 @@
           "hours_total": 0.0,
           "always_sleeps": false,
           "egress_shared": true,
+          "beside_paid": true,
           "note": "Pauses after about a week with little activity."
         },
         {
@@ -8342,6 +8343,7 @@
           "hours_total": 0.0,
           "always_sleeps": false,
           "egress_shared": true,
+          "beside_paid": false,
           "note": "One $25 plan with a $10 server credit, plus a $10 server for each project."
         }
       ],
@@ -8372,6 +8374,7 @@
           "hours_total": 0.0,
           "always_sleeps": true,
           "egress_shared": false,
+          "beside_paid": false,
           "note": "Sleeps after 5 idle minutes and wakes in a few hundred milliseconds."
         },
         {
@@ -8389,6 +8392,25 @@
           "hours_total": 0.0,
           "always_sleeps": false,
           "egress_shared": false,
+          "beside_paid": false,
+          "note": "At the smallest size, a quarter of a compute unit (1 GB of memory)."
+        },
+        {
+          "tier_id": "scale",
+          "billing": "hourly",
+          "fee_usd": 0.0,
+          "credit_usd": 0.0,
+          "credit_is_cap": false,
+          "hour_usd": 0.0555,
+          "storage_per_gb_usd": 0.35,
+          "egress_per_gb_usd": 0.0,
+          "max_projects": 1000,
+          "max_total_db_gb": 0.0,
+          "hours_each": 0.0,
+          "hours_total": 0.0,
+          "always_sleeps": false,
+          "egress_shared": false,
+          "beside_paid": false,
           "note": "At the smallest size, a quarter of a compute unit (1 GB of memory)."
         }
       ],
@@ -8418,6 +8440,7 @@
           "hours_total": 0.0,
           "always_sleeps": false,
           "egress_shared": true,
+          "beside_paid": false,
           "note": ""
         },
         {
@@ -8435,6 +8458,7 @@
           "hours_total": 0.0,
           "always_sleeps": false,
           "egress_shared": true,
+          "beside_paid": false,
           "note": ""
         },
         {
@@ -8452,6 +8476,25 @@
           "hours_total": 0.0,
           "always_sleeps": false,
           "egress_shared": true,
+          "beside_paid": false,
+          "note": ""
+        },
+        {
+          "tier_id": "pro",
+          "billing": "pooled",
+          "fee_usd": 0.0,
+          "credit_usd": 0.0,
+          "credit_is_cap": false,
+          "hour_usd": 0.0,
+          "storage_per_gb_usd": 0.0,
+          "egress_per_gb_usd": 0.0,
+          "max_projects": 0,
+          "max_total_db_gb": 0.0,
+          "hours_each": 0.0,
+          "hours_total": 0.0,
+          "always_sleeps": false,
+          "egress_shared": true,
+          "beside_paid": false,
           "note": ""
         }
       ],
@@ -8480,6 +8523,7 @@
           "hours_total": 0.0,
           "always_sleeps": false,
           "egress_shared": false,
+          "beside_paid": false,
           "note": ""
         }
       ],
@@ -8508,6 +8552,7 @@
           "hours_total": 0.0,
           "always_sleeps": false,
           "egress_shared": true,
+          "beside_paid": false,
           "note": ""
         }
       ],
@@ -8537,6 +8582,7 @@
           "hours_total": 0.0,
           "always_sleeps": false,
           "egress_shared": true,
+          "beside_paid": false,
           "note": ""
         },
         {
@@ -8554,6 +8600,7 @@
           "hours_total": 0.0,
           "always_sleeps": false,
           "egress_shared": true,
+          "beside_paid": false,
           "note": ""
         },
         {
@@ -8571,6 +8618,7 @@
           "hours_total": 0.0,
           "always_sleeps": false,
           "egress_shared": true,
+          "beside_paid": false,
           "note": ""
         }
       ],
@@ -8599,6 +8647,7 @@
           "hours_total": 0.0,
           "always_sleeps": false,
           "egress_shared": false,
+          "beside_paid": false,
           "note": "Pauses after 30 days without a connection."
         },
         {
@@ -8616,6 +8665,7 @@
           "hours_total": 0.0,
           "always_sleeps": false,
           "egress_shared": false,
+          "beside_paid": false,
           "note": ""
         },
         {
@@ -8633,6 +8683,7 @@
           "hours_total": 0.0,
           "always_sleeps": false,
           "egress_shared": false,
+          "beside_paid": false,
           "note": ""
         }
       ],
@@ -8663,6 +8714,7 @@
           "hours_total": 0.0,
           "always_sleeps": false,
           "egress_shared": true,
+          "beside_paid": false,
           "note": ""
         },
         {
@@ -8680,6 +8732,7 @@
           "hours_total": 0.0,
           "always_sleeps": false,
           "egress_shared": true,
+          "beside_paid": false,
           "note": ""
         }
       ],
@@ -8709,6 +8762,7 @@
           "hours_total": 0.0,
           "always_sleeps": false,
           "egress_shared": true,
+          "beside_paid": false,
           "note": ""
         },
         {
@@ -8726,6 +8780,7 @@
           "hours_total": 0.0,
           "always_sleeps": false,
           "egress_shared": true,
+          "beside_paid": false,
           "note": ""
         },
         {
@@ -8743,6 +8798,7 @@
           "hours_total": 0.0,
           "always_sleeps": false,
           "egress_shared": true,
+          "beside_paid": false,
           "note": ""
         },
         {
@@ -8760,6 +8816,7 @@
           "hours_total": 0.0,
           "always_sleeps": false,
           "egress_shared": true,
+          "beside_paid": false,
           "note": ""
         },
         {
@@ -8777,6 +8834,25 @@
           "hours_total": 0.0,
           "always_sleeps": false,
           "egress_shared": true,
+          "beside_paid": false,
+          "note": ""
+        },
+        {
+          "tier_id": "pro-on-demand",
+          "billing": "pooled",
+          "fee_usd": 0.0,
+          "credit_usd": 0.0,
+          "credit_is_cap": false,
+          "hour_usd": 0.0,
+          "storage_per_gb_usd": 0.0,
+          "egress_per_gb_usd": 0.0,
+          "max_projects": 0,
+          "max_total_db_gb": 0.0,
+          "hours_each": 0.0,
+          "hours_total": 0.0,
+          "always_sleeps": false,
+          "egress_shared": true,
+          "beside_paid": false,
           "note": ""
         }
       ],
@@ -8806,6 +8882,7 @@
           "hours_total": 0.0,
           "always_sleeps": false,
           "egress_shared": true,
+          "beside_paid": false,
           "note": "Production deploys cost 15 credits each and are not counted."
         },
         {
@@ -8823,6 +8900,7 @@
           "hours_total": 0.0,
           "always_sleeps": false,
           "egress_shared": true,
+          "beside_paid": false,
           "note": "Production deploys cost 15 credits each and are not counted."
         },
         {
@@ -8840,6 +8918,7 @@
           "hours_total": 0.0,
           "always_sleeps": false,
           "egress_shared": true,
+          "beside_paid": false,
           "note": "Production deploys cost 15 credits each and are not counted."
         },
         {
@@ -8857,6 +8936,7 @@
           "hours_total": 0.0,
           "always_sleeps": false,
           "egress_shared": true,
+          "beside_paid": false,
           "note": "Production deploys cost 15 credits each and are not counted."
         },
         {
@@ -8874,6 +8954,43 @@
           "hours_total": 0.0,
           "always_sleeps": false,
           "egress_shared": true,
+          "beside_paid": false,
+          "note": "Production deploys cost 15 credits each and are not counted."
+        },
+        {
+          "tier_id": "pro-15k",
+          "billing": "pooled",
+          "fee_usd": 0.0,
+          "credit_usd": 0.0,
+          "credit_is_cap": false,
+          "hour_usd": 0.0,
+          "storage_per_gb_usd": 0.0,
+          "egress_per_gb_usd": 0.0,
+          "max_projects": 0,
+          "max_total_db_gb": 0.0,
+          "hours_each": 0.0,
+          "hours_total": 0.0,
+          "always_sleeps": false,
+          "egress_shared": true,
+          "beside_paid": false,
+          "note": "Production deploys cost 15 credits each and are not counted."
+        },
+        {
+          "tier_id": "pro-20k",
+          "billing": "pooled",
+          "fee_usd": 0.0,
+          "credit_usd": 0.0,
+          "credit_is_cap": false,
+          "hour_usd": 0.0,
+          "storage_per_gb_usd": 0.0,
+          "egress_per_gb_usd": 0.0,
+          "max_projects": 0,
+          "max_total_db_gb": 0.0,
+          "hours_each": 0.0,
+          "hours_total": 0.0,
+          "always_sleeps": false,
+          "egress_shared": true,
+          "beside_paid": false,
           "note": "Production deploys cost 15 credits each and are not counted."
         }
       ],
@@ -8902,6 +9019,7 @@
           "hours_total": 0.0,
           "always_sleeps": true,
           "egress_shared": true,
+          "beside_paid": false,
           "note": "Sleeps after 5 to 10 idle minutes."
         },
         {
@@ -8919,6 +9037,25 @@
           "hours_total": 0.0,
           "always_sleeps": false,
           "egress_shared": true,
+          "beside_paid": false,
+          "note": "0.5 GB of memory each at $10 per GB a month. We leave out the CPU time."
+        },
+        {
+          "tier_id": "pro",
+          "billing": "hourly",
+          "fee_usd": 20.0,
+          "credit_usd": 20.0,
+          "credit_is_cap": false,
+          "hour_usd": 0.00684932,
+          "storage_per_gb_usd": 0.0,
+          "egress_per_gb_usd": 0.05,
+          "max_projects": 100,
+          "max_total_db_gb": 0.0,
+          "hours_each": 0.0,
+          "hours_total": 0.0,
+          "always_sleeps": false,
+          "egress_shared": true,
+          "beside_paid": false,
           "note": "0.5 GB of memory each at $10 per GB a month. We leave out the CPU time."
         }
       ],
@@ -8948,6 +9085,7 @@
           "hours_total": 0.0,
           "always_sleeps": false,
           "egress_shared": true,
+          "beside_paid": false,
           "note": "Up to 3 machines. Needs a card."
         },
         {
@@ -8965,6 +9103,25 @@
           "hours_total": 0.0,
           "always_sleeps": false,
           "egress_shared": true,
+          "beside_paid": false,
+          "note": "One 512 MB machine each, billed while it runs."
+        },
+        {
+          "tier_id": "team",
+          "billing": "hourly",
+          "fee_usd": 250.0,
+          "credit_usd": 150.0,
+          "credit_is_cap": false,
+          "hour_usd": 0.0060137,
+          "storage_per_gb_usd": 0.0,
+          "egress_per_gb_usd": 0.02,
+          "max_projects": 2500,
+          "max_total_db_gb": 0.0,
+          "hours_each": 0.0,
+          "hours_total": 0.0,
+          "always_sleeps": false,
+          "egress_shared": true,
+          "beside_paid": false,
           "note": "One 512 MB machine each, billed while it runs."
         }
       ],
@@ -8975,7 +9132,7 @@
     {
       "service_id": "render",
       "last_verified": "2026-12-25",
-      "summary": "Every web service has its own monthly price, from $7 for 512 MB. The Hobby workspace has no fee and holds 25 services.",
+      "summary": "Every web service has its own monthly price, from $7 for 512 MB. You choose the plan for each service, so free and paid ones can run side by side. The Hobby workspace has no fee and holds 25 services.",
       "watch_out": "Free web services share 750 hours a month, sleep after 15 idle minutes and take about a minute to wake. Render says not to run production apps on them.",
       "plans": [
         {
@@ -8993,6 +9150,7 @@
           "hours_total": 750.0,
           "always_sleeps": true,
           "egress_shared": true,
+          "beside_paid": true,
           "note": "Sleeps after 15 idle minutes and takes about a minute to wake."
         },
         {
@@ -9010,6 +9168,7 @@
           "hours_total": 0.0,
           "always_sleeps": false,
           "egress_shared": true,
+          "beside_paid": false,
           "note": ""
         },
         {
@@ -9027,6 +9186,7 @@
           "hours_total": 0.0,
           "always_sleeps": false,
           "egress_shared": true,
+          "beside_paid": false,
           "note": ""
         }
       ],
@@ -9038,13 +9198,13 @@
     {
       "service_id": "heroku",
       "last_verified": "2026-12-25",
-      "summary": "Eco is a flat $5 for all your apps together, which share 1,000 hours a month. On Basic every app costs $7.",
+      "summary": "Eco is a flat $5 for all your apps together, which share 1,000 hours a month. On Basic every app costs $7. You can move single apps to Basic and leave the rest on Eco.",
       "watch_out": "When the Eco hours are used up, all Eco apps sleep until the next month, and you cannot buy more hours. An app with only a worker process never sleeps.",
       "plans": [
         {
           "tier_id": "eco",
-          "billing": "pooled",
-          "fee_usd": 0.0,
+          "billing": "each",
+          "fee_usd": 5.0,
           "credit_usd": 0.0,
           "credit_is_cap": false,
           "hour_usd": 0.0,
@@ -9055,7 +9215,8 @@
           "hours_each": 0.0,
           "hours_total": 1000.0,
           "always_sleeps": true,
-          "egress_shared": true,
+          "egress_shared": false,
+          "beside_paid": true,
           "note": "Sleeps after 30 idle minutes."
         },
         {
@@ -9073,6 +9234,7 @@
           "hours_total": 0.0,
           "always_sleeps": false,
           "egress_shared": false,
+          "beside_paid": false,
           "note": ""
         }
       ],
@@ -9102,6 +9264,7 @@
           "hours_total": 0.0,
           "always_sleeps": false,
           "egress_shared": true,
+          "beside_paid": false,
           "note": "0.5 GB of memory per project and 0.5 GB for the system are our estimate."
         },
         {
@@ -9119,6 +9282,7 @@
           "hours_total": 0.0,
           "always_sleeps": false,
           "egress_shared": true,
+          "beside_paid": false,
           "note": "0.5 GB of memory per project and 0.5 GB for the system are our estimate."
         },
         {
@@ -9136,6 +9300,7 @@
           "hours_total": 0.0,
           "always_sleeps": false,
           "egress_shared": true,
+          "beside_paid": false,
           "note": "0.5 GB of memory per project and 0.5 GB for the system are our estimate."
         },
         {
@@ -9153,6 +9318,7 @@
           "hours_total": 0.0,
           "always_sleeps": false,
           "egress_shared": true,
+          "beside_paid": false,
           "note": "0.5 GB of memory per project and 0.5 GB for the system are our estimate."
         },
         {
@@ -9170,6 +9336,7 @@
           "hours_total": 0.0,
           "always_sleeps": false,
           "egress_shared": true,
+          "beside_paid": false,
           "note": "0.5 GB of memory per project and 0.5 GB for the system are our estimate."
         },
         {
@@ -9187,6 +9354,7 @@
           "hours_total": 0.0,
           "always_sleeps": false,
           "egress_shared": true,
+          "beside_paid": false,
           "note": "0.5 GB of memory per project and 0.5 GB for the system are our estimate."
         }
       ],
@@ -9215,6 +9383,7 @@
           "hours_total": 0.0,
           "always_sleeps": false,
           "egress_shared": true,
+          "beside_paid": false,
           "note": "0.5 GB of memory per project and 0.5 GB for the system are our estimate."
         },
         {
@@ -9232,6 +9401,7 @@
           "hours_total": 0.0,
           "always_sleeps": false,
           "egress_shared": true,
+          "beside_paid": false,
           "note": "0.5 GB of memory per project and 0.5 GB for the system are our estimate."
         },
         {
@@ -9249,6 +9419,7 @@
           "hours_total": 0.0,
           "always_sleeps": false,
           "egress_shared": true,
+          "beside_paid": false,
           "note": "0.5 GB of memory per project and 0.5 GB for the system are our estimate."
         },
         {
@@ -9266,6 +9437,7 @@
           "hours_total": 0.0,
           "always_sleeps": false,
           "egress_shared": true,
+          "beside_paid": false,
           "note": "0.5 GB of memory per project and 0.5 GB for the system are our estimate."
         },
         {
@@ -9283,6 +9455,7 @@
           "hours_total": 0.0,
           "always_sleeps": false,
           "egress_shared": true,
+          "beside_paid": false,
           "note": "0.5 GB of memory per project and 0.5 GB for the system are our estimate."
         },
         {
@@ -9300,6 +9473,7 @@
           "hours_total": 0.0,
           "always_sleeps": false,
           "egress_shared": true,
+          "beside_paid": false,
           "note": "0.5 GB of memory per project and 0.5 GB for the system are our estimate."
         },
         {
@@ -9317,6 +9491,7 @@
           "hours_total": 0.0,
           "always_sleeps": false,
           "egress_shared": true,
+          "beside_paid": false,
           "note": "0.5 GB of memory per project and 0.5 GB for the system are our estimate."
         }
       ],
@@ -9376,13 +9551,22 @@
         "note": "Credits are pooled across all seats."
       },
       {
+        "id": "cloud-access",
+        "name": "Copilot access",
+        "sold_to": "seat",
+        "price_usd": 0.0,
+        "credits": 0.0,
+        "flex_credits": 0.0,
+        "note": "Only for people with a GitHub Enterprise Cloud license."
+      },
+      {
         "id": "standalone",
         "name": "Copilot access (Standalone)",
         "sold_to": "seat",
         "price_usd": 10.0,
         "credits": 0.0,
         "flex_credits": 0.0,
-        "note": "For eligible enterprises."
+        "note": "For eligible enterprises without that license."
       }
     ],
     "reviews": [
@@ -9420,6 +9604,7 @@
           "max",
           "business",
           "enterprise",
+          "cloud-access",
           "standalone"
         ],
         "input_per_1m_usd": 1.75,
@@ -9444,6 +9629,7 @@
           "max",
           "business",
           "enterprise",
+          "cloud-access",
           "standalone"
         ],
         "input_per_1m_usd": 0.2,
@@ -9467,6 +9653,7 @@
           "max",
           "business",
           "enterprise",
+          "cloud-access",
           "standalone"
         ],
         "input_per_1m_usd": 4.0,
@@ -9490,6 +9677,7 @@
           "max",
           "business",
           "enterprise",
+          "cloud-access",
           "standalone"
         ],
         "input_per_1m_usd": 10.0,
@@ -9514,6 +9702,7 @@
           "max",
           "business",
           "enterprise",
+          "cloud-access",
           "standalone"
         ],
         "input_per_1m_usd": 0.1,
@@ -9537,6 +9726,7 @@
           "max",
           "business",
           "enterprise",
+          "cloud-access",
           "standalone"
         ],
         "input_per_1m_usd": 2.0,
@@ -9560,6 +9750,7 @@
           "max",
           "business",
           "enterprise",
+          "cloud-access",
           "standalone"
         ],
         "input_per_1m_usd": 2.0,
@@ -9584,6 +9775,7 @@
           "max",
           "business",
           "enterprise",
+          "cloud-access",
           "standalone"
         ],
         "input_per_1m_usd": 1.0,
@@ -9607,6 +9799,7 @@
           "max",
           "business",
           "enterprise",
+          "cloud-access",
           "standalone"
         ],
         "input_per_1m_usd": 8.0,
@@ -9630,6 +9823,7 @@
           "max",
           "business",
           "enterprise",
+          "cloud-access",
           "standalone"
         ],
         "input_per_1m_usd": 2.0,
@@ -9653,6 +9847,7 @@
           "max",
           "business",
           "enterprise",
+          "cloud-access",
           "standalone"
         ],
         "input_per_1m_usd": 8.0,
@@ -9677,6 +9872,7 @@
           "max",
           "business",
           "enterprise",
+          "cloud-access",
           "standalone"
         ],
         "input_per_1m_usd": 0.1,
@@ -9700,6 +9896,7 @@
           "max",
           "business",
           "enterprise",
+          "cloud-access",
           "standalone"
         ],
         "input_per_1m_usd": 4.0,
@@ -9723,6 +9920,7 @@
           "max",
           "business",
           "enterprise",
+          "cloud-access",
           "standalone"
         ],
         "input_per_1m_usd": 4.0,
@@ -9747,6 +9945,7 @@
           "max",
           "business",
           "enterprise",
+          "cloud-access",
           "standalone"
         ],
         "input_per_1m_usd": 2.0,
@@ -9771,6 +9970,7 @@
           "max",
           "business",
           "enterprise",
+          "cloud-access",
           "standalone"
         ],
         "input_per_1m_usd": 2.0,
@@ -9795,6 +9995,7 @@
           "max",
           "business",
           "enterprise",
+          "cloud-access",
           "standalone"
         ],
         "input_per_1m_usd": 2.0,
@@ -9818,6 +10019,7 @@
           "max",
           "business",
           "enterprise",
+          "cloud-access",
           "standalone"
         ],
         "input_per_1m_usd": 10.0,
@@ -9841,6 +10043,7 @@
           "max",
           "business",
           "enterprise",
+          "cloud-access",
           "standalone"
         ],
         "input_per_1m_usd": 8.0,
@@ -9864,6 +10067,7 @@
           "max",
           "business",
           "enterprise",
+          "cloud-access",
           "standalone"
         ],
         "input_per_1m_usd": 4.0,
@@ -9888,6 +10092,7 @@
           "max",
           "business",
           "enterprise",
+          "cloud-access",
           "standalone"
         ],
         "input_per_1m_usd": 1.5,
@@ -9912,6 +10117,7 @@
           "max",
           "business",
           "enterprise",
+          "cloud-access",
           "standalone"
         ],
         "input_per_1m_usd": 1.5,
@@ -9935,6 +10141,7 @@
           "max",
           "business",
           "enterprise",
+          "cloud-access",
           "standalone"
         ],
         "input_per_1m_usd": 3.0,
@@ -9959,6 +10166,7 @@
           "max",
           "business",
           "enterprise",
+          "cloud-access",
           "standalone"
         ],
         "input_per_1m_usd": 0.5,
@@ -9983,6 +10191,7 @@
           "max",
           "business",
           "enterprise",
+          "cloud-access",
           "standalone"
         ],
         "input_per_1m_usd": 0.05,
@@ -10007,6 +10216,7 @@
           "max",
           "business",
           "enterprise",
+          "cloud-access",
           "standalone"
         ],
         "input_per_1m_usd": 2.0,
@@ -10031,6 +10241,7 @@
           "max",
           "business",
           "enterprise",
+          "cloud-access",
           "standalone"
         ],
         "input_per_1m_usd": 2.0,
@@ -10055,6 +10266,7 @@
           "max",
           "business",
           "enterprise",
+          "cloud-access",
           "standalone"
         ],
         "input_per_1m_usd": 2.0,
@@ -10078,6 +10290,411 @@
       "review_default": "https://github.com/orgs/community/discussions/215301"
     }
   },
+  "log_costs": [
+    {
+      "id": "cloudflare",
+      "name": "Cloudflare Workers",
+      "service_id": "cloudflare",
+      "kind": "platform",
+      "last_verified": "2026-12-25",
+      "plans": [
+        {
+          "name": "Workers Paid",
+          "base_usd": 0.0,
+          "gb_steps": [
+            {
+              "up_to": 50,
+              "usd": 0.0
+            },
+            {
+              "up_to": 0,
+              "usd": 0.25
+            }
+          ],
+          "kept_days": 7.0,
+          "gb_month_steps": [
+            {
+              "up_to": 10,
+              "usd": 0.0
+            },
+            {
+              "up_to": 0,
+              "usd": 0.1
+            }
+          ],
+          "usd_per_1m_events": 0.0,
+          "error_steps": [],
+          "stops_at_included": false
+        }
+      ],
+      "not_yet": null,
+      "kept": "7 days",
+      "summary": "Since December 1, 2026, Cloudflare bills Workers logs by volume. Workers Paid includes 50 GB of new data and 10 GB kept for a month. Beyond that each GB costs $0.25 to receive and $0.10 a month to keep. Workers Logs, traces, Containers, AI Gateway and R2 access logs share the same allowance.",
+      "pay_less": "Set head_sampling_rate below 1, so that only a share of the requests is logged. The free plan takes 0.5 GB a day, then stops logging until midnight UTC and charges nothing.",
+      "sources": [
+        "https://developers.cloudflare.com/observability/pricing/",
+        "https://developers.cloudflare.com/workers/observability/logs/workers-logs/"
+      ]
+    },
+    {
+      "id": "vercel-plus",
+      "name": "Vercel with Observability Plus",
+      "service_id": "vercel",
+      "kind": "platform",
+      "last_verified": "2026-12-25",
+      "plans": [
+        {
+          "name": "Pro",
+          "base_usd": 0.0,
+          "gb_steps": [],
+          "kept_days": 0.0,
+          "gb_month_steps": [],
+          "usd_per_1m_events": 1.2,
+          "error_steps": [],
+          "stops_at_included": false
+        }
+      ],
+      "not_yet": null,
+      "kept": "30 days",
+      "summary": "Observability Plus costs $1.20 per million events. Vercel switches it on by default for teams created or upgraded to Pro on or after April 3, 2026. A cached request or a static file is one event. A page that runs middleware, a function and two calls to other APIs is five.",
+      "pay_less": "Turn Observability Plus off under Billing in the team settings, or exclude single projects there. The logs of the last day stay available without it.",
+      "sources": [
+        "https://vercel.com/docs/observability/observability-plus",
+        "https://vercel.com/docs/observability"
+      ]
+    },
+    {
+      "id": "vercel",
+      "name": "Vercel without the add-on",
+      "service_id": "vercel",
+      "kind": "platform",
+      "last_verified": "2026-12-25",
+      "plans": [
+        {
+          "name": "Pro",
+          "base_usd": 0.0,
+          "gb_steps": [],
+          "kept_days": 0.0,
+          "gb_month_steps": [],
+          "usd_per_1m_events": 0.0,
+          "error_steps": [],
+          "stops_at_included": false
+        }
+      ],
+      "not_yet": null,
+      "kept": "1 hour on Hobby, 1 day on Pro",
+      "summary": "Runtime logs are part of every plan. Hobby keeps them for one hour and Pro for one day.",
+      "pay_less": "Nothing to do. If you send logs to another tool, Vercel charges $0.50 per GB for it on Pro.",
+      "sources": [
+        "https://vercel.com/docs/logs/runtime",
+        "https://vercel.com/docs/pricing"
+      ]
+    },
+    {
+      "id": "supabase",
+      "name": "Supabase",
+      "service_id": "supabase",
+      "kind": "platform",
+      "last_verified": "2026-12-25",
+      "plans": [
+        {
+          "name": "Pro",
+          "base_usd": 0.0,
+          "gb_steps": [
+            {
+              "up_to": 20,
+              "usd": 0.0
+            },
+            {
+              "up_to": 0,
+              "usd": 0.5
+            }
+          ],
+          "kept_days": 0.0,
+          "gb_month_steps": [],
+          "usd_per_1m_events": 0.0,
+          "error_steps": [],
+          "stops_at_included": false
+        }
+      ],
+      "not_yet": "Not billed before 2027",
+      "kept": "1 day on Free, 7 days on Pro, 28 days on Team",
+      "summary": "Pro and Team include 20 GB of new logs a month, then each GB costs $0.50. Supabase does not bill this yet: a grace period runs through the start of 2027. Postgres, the API gateway, Auth, Storage and Edge Functions all count.",
+      "pay_less": "Set log_statement to none and raise log_min_duration_statement: Supabase names these two as the biggest levers. A setting in beta keeps only errors. Sending logs elsewhere does not lower this charge. It adds $60 a month for each log drain and $0.20 per million events.",
+      "sources": [
+        "https://supabase.com/docs/guides/platform/manage-your-usage/logs-ingest",
+        "https://supabase.com/docs/guides/platform/manage-your-usage/log-drains",
+        "https://supabase.com/docs/guides/observability/logs"
+      ]
+    },
+    {
+      "id": "render",
+      "name": "Render",
+      "service_id": "render",
+      "kind": "platform",
+      "last_verified": "2026-12-25",
+      "plans": [
+        {
+          "name": "Hobby",
+          "base_usd": 0.0,
+          "gb_steps": [],
+          "kept_days": 0.0,
+          "gb_month_steps": [],
+          "usd_per_1m_events": 0.0,
+          "error_steps": [],
+          "stops_at_included": false
+        }
+      ],
+      "not_yet": null,
+      "kept": "7 days on Hobby, 14 on Pro, 30 on Scale",
+      "summary": "Logs are part of the plan. Render keeps up to 6,000 lines a minute from each running instance and drops the rest.",
+      "pay_less": "Nothing to do. A busy app has to log less than 100 lines a second for each instance to lose none.",
+      "sources": [
+        "https://render.com/docs/logging"
+      ]
+    },
+    {
+      "id": "railway",
+      "name": "Railway",
+      "service_id": "railway",
+      "kind": "platform",
+      "last_verified": "2026-12-25",
+      "plans": [
+        {
+          "name": "Hobby",
+          "base_usd": 0.0,
+          "gb_steps": [],
+          "kept_days": 0.0,
+          "gb_month_steps": [],
+          "usd_per_1m_events": 0.0,
+          "error_steps": [],
+          "stops_at_included": false
+        }
+      ],
+      "not_yet": null,
+      "kept": "3 days on Free, 7 on Hobby, 30 on Pro",
+      "summary": "Logs are part of the plan. Railway keeps up to 500 lines a second from each replica and drops the rest.",
+      "pay_less": "Nothing to do. Railway has no setting to send logs elsewhere; the app or a log forwarder has to do it.",
+      "sources": [
+        "https://docs.railway.com/observability/logs"
+      ]
+    },
+    {
+      "id": "netlify",
+      "name": "Netlify",
+      "service_id": "netlify",
+      "kind": "platform",
+      "last_verified": "2026-12-25",
+      "plans": [
+        {
+          "name": "Personal",
+          "base_usd": 0.0,
+          "gb_steps": [],
+          "kept_days": 0.0,
+          "gb_month_steps": [],
+          "usd_per_1m_events": 0.0,
+          "error_steps": [],
+          "stops_at_included": false
+        }
+      ],
+      "not_yet": null,
+      "kept": "24 hours on Free, 7 days on Personal and Pro",
+      "summary": "Logs of functions and edge functions are part of the plan.",
+      "pay_less": "Nothing to do.",
+      "sources": [
+        "https://www.netlify.com/pricing/"
+      ]
+    },
+    {
+      "id": "heroku",
+      "name": "Heroku",
+      "service_id": "heroku",
+      "kind": "platform",
+      "last_verified": "2026-12-25",
+      "plans": [
+        {
+          "name": "All plans",
+          "base_usd": 0.0,
+          "gb_steps": [],
+          "kept_days": 0.0,
+          "gb_month_steps": [],
+          "usd_per_1m_events": 0.0,
+          "error_steps": [],
+          "stops_at_included": false
+        }
+      ],
+      "not_yet": null,
+      "kept": "The last 1,500 lines, for a week",
+      "summary": "Heroku passes logs on, it does not store them. You can look back at the last 1,500 lines, for one week at most, and on the Fir generation there is no history. To keep more you send them elsewhere.",
+      "pay_less": "Send the logs to a tool with a free amount, such as Sentry or PostHog.",
+      "sources": [
+        "https://devcenter.heroku.com/articles/logging"
+      ]
+    },
+    {
+      "id": "neon",
+      "name": "Neon",
+      "service_id": "neon",
+      "kind": "platform",
+      "last_verified": "2026-12-25",
+      "plans": [
+        {
+          "name": "All plans",
+          "base_usd": 0.0,
+          "gb_steps": [],
+          "kept_days": 0.0,
+          "gb_month_steps": [],
+          "usd_per_1m_events": 0.0,
+          "error_steps": [],
+          "stops_at_included": false
+        }
+      ],
+      "not_yet": "Free during the beta",
+      "kept": null,
+      "summary": "The Logs page, with the Postgres logs, is in beta and free for now. Neon plans to charge for this data after the beta and will announce the price before it does.",
+      "pay_less": "Nothing to do yet.",
+      "sources": [
+        "https://neon.com/pricing"
+      ]
+    },
+    {
+      "id": "sentry",
+      "name": "Sentry",
+      "service_id": null,
+      "kind": "tool",
+      "last_verified": "2026-12-25",
+      "plans": [
+        {
+          "name": "Developer",
+          "base_usd": 0.0,
+          "gb_steps": [
+            {
+              "up_to": 5,
+              "usd": 0.0
+            }
+          ],
+          "kept_days": 0.0,
+          "gb_month_steps": [],
+          "usd_per_1m_events": 0.0,
+          "error_steps": [
+            {
+              "up_to": 5000,
+              "usd": 0.0
+            }
+          ],
+          "stops_at_included": true
+        },
+        {
+          "name": "Team",
+          "base_usd": 29.0,
+          "gb_steps": [
+            {
+              "up_to": 5,
+              "usd": 0.0
+            },
+            {
+              "up_to": 0,
+              "usd": 0.5
+            }
+          ],
+          "kept_days": 0.0,
+          "gb_month_steps": [],
+          "usd_per_1m_events": 0.0,
+          "error_steps": [
+            {
+              "up_to": 50000,
+              "usd": 0.0
+            },
+            {
+              "up_to": 100000,
+              "usd": 0.0003625
+            },
+            {
+              "up_to": 500000,
+              "usd": 0.0002188
+            },
+            {
+              "up_to": 10000000,
+              "usd": 0.0001875
+            },
+            {
+              "up_to": 20000000,
+              "usd": 0.0001625
+            },
+            {
+              "up_to": 0,
+              "usd": 0.00015
+            }
+          ],
+          "stops_at_included": false
+        }
+      ],
+      "not_yet": null,
+      "kept": null,
+      "summary": "The free Developer plan is for one person and stops at 5 GB of logs and 5,000 errors a month. Team costs $29 a month, or $26 when paid yearly, for any number of people, with 50,000 errors and 5 GB of logs. More logs cost $0.50 per GB, and more errors get cheaper with volume.",
+      "pay_less": "Filter known noise before it is sent. You pay for every error, also for the same one a thousand times.",
+      "sources": [
+        "https://sentry.io/pricing/"
+      ]
+    },
+    {
+      "id": "posthog",
+      "name": "PostHog",
+      "service_id": null,
+      "kind": "tool",
+      "last_verified": "2026-12-25",
+      "plans": [
+        {
+          "name": "Pay as you go",
+          "base_usd": 0.0,
+          "gb_steps": [
+            {
+              "up_to": 10,
+              "usd": 0.0
+            },
+            {
+              "up_to": 300,
+              "usd": 0.25
+            },
+            {
+              "up_to": 0,
+              "usd": 0.15
+            }
+          ],
+          "kept_days": 0.0,
+          "gb_month_steps": [],
+          "usd_per_1m_events": 0.0,
+          "error_steps": [
+            {
+              "up_to": 100000,
+              "usd": 0.0
+            },
+            {
+              "up_to": 325000,
+              "usd": 0.00037
+            },
+            {
+              "up_to": 10000000,
+              "usd": 0.00014
+            },
+            {
+              "up_to": 0,
+              "usd": 0.000115
+            }
+          ],
+          "stops_at_included": false
+        }
+      ],
+      "not_yet": null,
+      "kept": "14 days for logs, longer for $0.05 per GB and month",
+      "summary": "No monthly fee. The first 10 GB of logs and 100,000 errors each month are free, on the free plan and on the paid one. Then logs cost $0.25 per GB and $0.15 above 300 GB.",
+      "pay_less": "Set a billing limit: new data is dropped when you reach it. It does not cover logs you chose to keep longer. Lines removed by a drop rule are not billed.",
+      "sources": [
+        "https://posthog.com/pricing",
+        "https://posthog.com/docs/logs/pricing"
+      ]
+    }
+  ],
   "credits": [
     {
       "id": "anthropic-startup-program",

@@ -1,10 +1,11 @@
 import rawBundle from '../data/bundle.json';
 import { apiNote, COPILOT_FIELDS, COPILOT_TASKS, copilotStart, describeMonth, modelRows, planRows } from '../lib/copilot';
 import { esc } from '../lib/display';
+import { applyScheduledPrices } from '../lib/pricing';
 import type { CopilotPlan, Dataset } from '../lib/types';
 import { announce, bindNumberInputs } from './numberInputs';
 
-const ds = rawBundle as unknown as Dataset;
+const ds = applyScheduledPrices(rawBundle as unknown as Dataset, new Date().toISOString().slice(0, 10));
 const rules = ds.copilot;
 const state = copilotStart(rules);
 const el = (id: string) => document.getElementById(id)!;

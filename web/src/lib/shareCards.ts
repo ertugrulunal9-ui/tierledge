@@ -6,6 +6,7 @@ import { BUILD_DATE, freeTierKind, isPeakPriced, latestOf, modelSlug, monthYear,
 import { describeApp, HEROKU_START, priceMove } from './heroku';
 import { describeSales, PAYMENT_START, rankPayments } from './payments';
 import { count as creditCount, COPILOT_TASKS, copilotStart, modelRows } from './copilot';
+import { billsLogs, describeLogs, LOG_START, rankLogs } from './logs';
 import { describeProjects, plainName, PROJECT_START, rankProjects } from './projects';
 import { describeUsage, onSuccessor, rankModels, WORKLOADS } from './llm';
 import { LLM_BRANDS } from './llmBrands';
@@ -200,6 +201,15 @@ cards.set('/github-copilot-credits/', {
   note: `Small fixes a month on Copilot Pro. One fix: ${copilotFix.calls} calls with ${creditCount(copilotFix.input_tokens)} tokens each.`,
   checked: month(ds.copilot.last_verified),
   rows: ['gpt-6-luna', 'gemini-helium', 'claude-sonnet-5.6', 'grok-4.7'].map((id) => onPro.find((r) => r.model.id === id)!).map((r) => ({ label: r.model.name, values: [r.tasks[0]] })),
+});
+
+const logBills = [...rankLogs(ds, 'platform', LOG_START), ...rankLogs(ds, 'tool', LOG_START)].filter((r) => billsLogs(r.rule));
+cards.set('/log-pricing/', {
+  section: 'Log pricing',
+  title: 'What do your logs cost?',
+  note: `${describeLogs(LOG_START).split('. ')[0]}.`,
+  checked: month(latestOf(...ds.log_costs.map((r) => r.last_verified))),
+  rows: ['cloudflare', 'supabase', 'vercel-plus', 'sentry'].map((id) => logBills.find((r) => r.rule.id === id)!).map((r) => ({ label: r.rule.name, values: [`${usd(r.est.monthly_usd)}/mo`] })),
 });
 
 const many = rankProjects(ds, 'database', PROJECT_START).filter((r) => r.est);

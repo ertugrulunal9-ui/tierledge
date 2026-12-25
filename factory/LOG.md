@@ -10,6 +10,11 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
   Kurallar `data/project_rules.json` içinde, hesap iki motorda (`estimate_projects`). Servis sayfalarında da kısa hâli var. Hepsini tek veritabanında toplamanın fiyatı da görünüyor.
 - `/github-copilot-credits/`: Copilot'un bir sentlik kredileri 28 modelde ne kadar iş görür, hangi plan hangi kullanımda ucuz, bir kod incelemesi ne tutar. Hepsi GitHub'ın kendi tablolarından
   (`data/copilot.json`), hesap iki motorda (`estimate_copilot`). Çapraz doğrulama: fiyatını izlediğimiz modellerin biri dışında hepsi Copilot'ta satıcının API fiyatıyla aynı çıktı.
+- `/log-pricing/`: kayıt (log) ve hata izleme faturası. 8 barındırma ve veritabanı satıcısının kayıt için ücret alıp almadığı, Sentry ve PostHog'un kayıt ve hata başına ne kestiği,
+  nasıl az ödeneceği. Rakamlar `data/log_costs.json` içinde, hesap iki motorda (`estimate_logs`); Cloudflare'in ve Supabase'in kendi fatura örnekleri teste yazıldı.
+- Gözden geçirme on hata buldu, hepsi satıcı metninde doğrulanıp düzeltildi. En önemlisi: proje hesabı bütün projeleri tek plana koyuyordu. Oysa Render, Heroku ve Supabase'de ücretsiz ve ücretli
+  plan yan yana durabiliyor; Hetzner ve DigitalOcean'da da farklı boyda sunucular birlikte alınabiliyor. "Bir proje daha" artık 91 dolar değil 7 dolar gösteriyor.
+  Ders: "uyan en ucuz plan" sorusunda önce planların karıştırılıp karıştırılamadığına bak ve artış sütununu kaba kuvvet hesabıyla karşılaştır.
 - Seçim kutuları adreste artık sıra numarası yerine ad taşıyabiliyor (`data-name`); liste değişince eski bağlantı başka bir seçeneğe kaymıyor.
 - Turso'yu Supabase satın alıyor (2 Ekim 2026, Turso'nun blogu). Kayda ve karşılaştırma sayfasına yazıldı. Ders: satıcı değişikliklerini yalnızca fiyat sayfasından izlemek yetmiyor.
 

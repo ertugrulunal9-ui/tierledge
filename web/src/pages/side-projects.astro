@@ -23,6 +23,12 @@ const freeHosts = cheapestOf(hosts);
 const freeDatabases = cheapestOf(databases);
 if (freeHosts.monthly_usd + freeDatabases.monthly_usd > 0) throw new Error('The side project answer says free, but no free plan holds the projects');
 const pair = estimateProjects(row('supabase').svc, row('supabase').rule, start)!.monthly_usd + estimateProjects(row('render').svc, row('render').rule, { ...start, awake_hours: 24 })!.monthly_usd;
+/** All of them in one paid organization, as in Supabase's own invoice example. */
+const paidSupabase = (projects: number) => {
+  const r = row('supabase');
+  return estimateProjects(r.svc, { ...r.rule, plans: r.rule.plans.filter((p) => p.tier_id === 'pro') }, { ...start, projects })!.monthly_usd;
+};
+if (paidSupabase(3) !== 45) throw new Error("Supabase's own example of three projects for $45 no longer adds up");
 const checked = ds.project_rules.map((r) => r.last_verified);
 
 const COUNTS = [1, 2, 3, 5, 10, 20, 50];
@@ -35,14 +41,14 @@ const GRIDS = [
 
 /** Vendors that charge for every database, where one shared database saves the most. */
 const shared = databases
-  .map((r) => ({ r, one: inOneDatabase(r, start) }))
+  .map((r) => ({ r, one: inOneDatabase(ds, r, start) }))
   .filter((x): x is { r: ProjectRow; one: NonNullable<ReturnType<typeof inOneDatabase>> } => x.r.est !== undefined && x.one !== undefined && x.r.est.monthly_usd - x.one.monthly_usd > 0)
   .sort((a, b) => b.r.est!.monthly_usd - b.one.monthly_usd - (a.r.est!.monthly_usd - a.one.monthly_usd));
 
 const faqs = [
   {
     q: 'How much does Supabase charge for each additional project?',
-    a: `About $10 a month for each project on the smallest server, on top of the $25 Pro plan, which includes a $10 credit for one of them. So 2 paid projects cost $35, 3 cost ${price('supabase', { ...start, projects: 3 })} and 10 cost ${price('supabase', { ...start, projects: 10 })}. The spend cap does not cover servers. On the free plan you get two active projects.`,
+    a: `About $10 a month for each project on the smallest server, on top of the $25 Pro plan, which includes a $10 credit for one of them. So 2 paid projects cost ${usd(paidSupabase(2))}, 3 cost ${usd(paidSupabase(3))} and 10 cost ${usd(paidSupabase(10))}. You can keep two more free in an organization of their own: 10 small projects then cost ${price('supabase', { ...start, projects: 10 })}. The spend cap does not cover servers.`,
   },
   {
     q: 'Which database has the most free projects?',
@@ -54,7 +60,7 @@ const faqs = [
   },
   {
     q: 'Is it cheaper to keep all side projects in one database?',
-    a: `Where every database has its own price, yes. ${N} small projects cost ${price('supabase')} on Supabase as separate projects and ${usd(inOneDatabase(row('supabase'), start)!.monthly_usd)} inside one. The price is that they share memory, connections, backups and, on Supabase, the list of signed-in users, and that one slow query slows them all.`,
+    a: `Where every database has its own price, yes. ${N} small projects cost ${price('supabase')} on Supabase as separate projects and ${usd(inOneDatabase(ds, row('supabase'), start)!.monthly_usd)} inside one. The price is that they share memory, connections, backups and, on Supabase, the list of signed-in users, and that one slow query slows them all.`,
   },
   {
     q: 'Is one cheap server better than a platform?',
@@ -115,7 +121,7 @@ const jsonLd = [
         <thead><tr><th>Database</th><th class="num">All projects, a month</th><th class="num">One more adds</th><th class="num">All data in one database</th></tr></thead>
         <tbody id="pj-db">
           {databases.map((r) => {
-            const c = projectCells(r, start);
+            const c = projectCells(ds, r, start);
             return (
               <tr>
                 <td><a href={`#${r.svc.id}`}><strong>{plainName(r.svc)}</strong></a><div class="field-note"><strong>{c.plan}.</strong> {c.detail}</div></td>
@@ -134,7 +140,7 @@ const jsonLd = [
         <thead><tr><th>Host</th><th class="num">All projects, a month</th><th class="num">One more adds</th></tr></thead>
         <tbody id="pj-host">
           {hosts.map((r) => {
-            const c = projectCells(r, start);
+            const c = projectCells(ds, r, start);
             return (
               <tr>
                 <td><a href={`#${r.svc.id}`}><strong>{plainName(r.svc)}</strong></a><div class="field-note"><strong>{c.plan}.</strong> {c.detail}</div></td>
@@ -146,7 +152,7 @@ const jsonLd = [
         </tbody>
       </table>
     </div>
-    <p class="field-note" style="margin:10px 0;">For one person, with a small app of up to 0.5 GB of memory in every project. Each one makes 100 requests per user a month. Traffic is counted at the host, not between the app and its database. Vercel, Netlify and Cloudflare run your code as functions, so they have no awake hours. Build minutes, domains and backups you pay extra for are not in the totals. Read the notes under each name: some free plans pause projects nobody uses.</p>
+    <p class="field-note" style="margin:10px 0;">For one person, with a small app of up to 0.5 GB of memory in every project. Each one makes 100 requests per user a month. Traffic is counted at the host, not between the app and its database. Vercel, Netlify and Cloudflare run your code as functions, so they have no awake hours. Build minutes, domains and backups you pay extra for are not in the totals. Where a vendor lets you keep some projects free and pay for the others, we do that. Read the notes under each name: some free plans pause projects nobody uses.</p>
     <button type="button" class="btn" id="pj-copy">Copy link to this estimate</button>
   </div>
 

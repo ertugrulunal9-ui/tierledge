@@ -7,13 +7,18 @@ import type {
   PaymentEstimate,
   PaymentService,
   PaymentUse,
+  PriceStep,
   ProjectEstimate,
+  ProjectPlan,
   ProjectRule,
   ProjectUse,
   Dataset,
   ExpiryPoint,
   LayerEstimate,
   LlmModel,
+  LogEstimate,
+  LogRule,
+  LogUse,
   ScalingPoint,
   Service,
   SimulationOutput,
@@ -641,17 +646,46 @@ export function estimateSso(svc: Service, customers: number, usersPerCustomer: n
   return best;
 }
 
-function steppedUsd(gb: number, steps: StorageStep[]): number {
+/** Each step is where it ends (0 for no end) and the price of a unit in it. */
+function stepped(units: number, steps: PriceStep[]): number {
   let total = 0;
   let priced = 0;
   for (const step of steps) {
-    const end = step.up_to_gb === 0 ? gb : Math.min(gb, step.up_to_gb);
+    const end = step.up_to === 0 ? units : Math.min(units, step.up_to);
     if (end > priced) {
-      total += (end - priced) * step.usd_per_gb;
+      total += (end - priced) * step.usd;
       priced = end;
     }
   }
   return total;
+}
+
+const steppedUsd = (gb: number, steps: StorageStep[]): number => stepped(gb, steps.map((s) => ({ up_to: s.up_to_gb, usd: s.usd_per_gb })));
+
+export const logGb = (u: LogUse): number => (u.requests * u.kb_per_request) / 1_000_000;
+
+/** The cheapest plan for one month of logs and errors. Undefined when no plan takes them. */
+export function estimateLogs(rule: Pick<LogRule, 'plans'>, u: LogUse): LogEstimate | undefined {
+  const gb = logGb(u);
+  const priced = (units: number, steps: PriceStep[]) => round2(stepped(units, steps));
+  let best: LogEstimate | undefined;
+  for (const p of rule.plans) {
+    const beyond = (units: number, steps: PriceStep[]) => steps.length > 0 && steps[steps.length - 1].up_to > 0 && units > steps[steps.length - 1].up_to;
+    if (p.stops_at_included && (beyond(gb, p.gb_steps) || beyond(u.errors, p.error_steps))) continue;
+    const events = (u.requests * u.events_per_request) / 1_000_000;
+    const costs: [string, number][] = [
+      ['plan', p.base_usd],
+      ['logs received', priced(gb, p.gb_steps)],
+      ['logs kept', priced((gb * p.kept_days) / 30, p.gb_month_steps)],
+      ['events', round2(events * p.usd_per_1m_events)],
+      ['errors', priced(u.errors, p.error_steps)],
+    ];
+    const monthly_usd = round2(costs.reduce((sum, [, usd]) => sum + usd, 0));
+    if (!best || monthly_usd < best.monthly_usd) {
+      best = { plan: p.name, monthly_usd, formula: costs.filter(([, usd]) => usd > 0).map(([name, usd]) => `${name} $${fixed(usd, 2)}`).join(' + ') };
+    }
+  }
+  return best;
 }
 
 function priceStoragePlan(p: StoragePlan, u: StorageUse): StorageEstimate | undefined {
@@ -693,63 +727,125 @@ function priceStoragePlan(p: StoragePlan, u: StorageUse): StorageEstimate | unde
 /** An average month of 730 hours, as the vendors count it. */
 const DAYS_PER_MONTH = 730 / 24;
 
-/** The cheapest plan for one month of several projects of the same size. Undefined when no plan takes them. */
-export function estimateProjects(svc: Service, rule: ProjectRule, use: ProjectUse): ProjectEstimate | undefined {
-  const n = use.projects;
+/**
+ * The part of the projects a plan takes. The paid plan next to a free one carries the traffic of all of them.
+ */
+interface ProjectShare { count: number; total: number; traffic: boolean }
+interface ProjectCost { usd: number; parts: string[] }
+
+const projectInput = (use: ProjectUse, mau: number, db_gb: number, egress_gb: number): StackInput => ({
+  hosting_id: '', database_id: '', auth_id: '', email_id: '', llm_model_id: '',
+  mau, seats: 1, db_gb, db_memory_gb: 0, requests_per_user: REQUESTS_PER_USER, egress_gb, emails_per_month: 0,
+  ai_requests_per_day: 0, avg_input_tokens: 0, avg_output_tokens: 0, cache_hit_pct: 0, commercial: use.commercial > 0, need_soc2: false,
+});
+
+/**
+ * Traffic above what is included. Undefined where an included amount without a rate is a limit;
+ * a plan that names neither does not meter traffic.
+ */
+function projectTraffic(tier: Tier, included: number, egressGb: number): { over: number; usd: number } | undefined {
+  const over = Math.max(0, egressGb - included);
+  if (over > 0 && tier.included_egress_gb > 0 && tier.overage_egress_per_gb_usd === 0) return undefined;
+  return { over, usd: over * tier.overage_egress_per_gb_usd };
+}
+
+const trafficPart = (tier: Tier, t: { over: number; usd: number }): string =>
+  `${fixed(t.over, 1)} GB egress x $${exact(tier.overage_egress_per_gb_usd)} = $${fixed(t.usd, 2)}`;
+
+/** One plan for its share of the projects. Undefined when they do not fit. */
+function priceProjectPlan(svc: Service, tier: Tier, p: ProjectPlan, use: ProjectUse, share: ProjectShare): ProjectCost | undefined {
+  const n = share.count;
   const hours = use.awake_hours * DAYS_PER_MONTH;
   // The traffic a visitor causes leaves the host. The app reads its database within the same cloud.
-  const egressGb = svc.category === 'hosting' ? n * use.egress_gb : 0;
-  const sized = soldByMemory(svc);
+  const egressGb = share.traffic && svc.category === 'hosting' ? share.total * use.egress_gb : 0;
+  // A paid plan counts the free projects next to it: they are in the same account.
+  if (p.max_projects > 0 && (share.traffic ? share.total : n) > p.max_projects) return undefined;
+  if (p.always_sleeps && use.awake_hours >= 24) return undefined;
+  if ((p.hours_each > 0 && hours > p.hours_each) || (p.hours_total > 0 && n * hours > p.hours_total)) return undefined;
+  if (p.max_total_db_gb > 0 && n * use.db_gb > p.max_total_db_gb) return undefined;
+  const pooled = p.billing === 'pooled';
+  // A plan that limits awake hours already limits what the users can do.
+  const mau = pooled ? use.mau * n : p.hours_each > 0 ? 0 : use.mau;
+  const inp = projectInput(use, mau, pooled ? n * use.db_gb : use.db_gb, pooled ? egressGb : 0);
+  if (!tierFits(tier, inp, svc.category, 0, soldByMemory(svc))) return undefined;
+  if (pooled) {
+    const cost = priceTier(tier, inp, svc.category, svc.bills_requests);
+    return { usd: cost.total, parts: cost.parts };
+  }
+  if (p.billing === 'hourly') {
+    const used = [`${n} x ${fixed(hours, 0)} awake hours x $${fixed(p.hour_usd, 4)}`];
+    if (p.storage_per_gb_usd > 0) used.push(`${fixed(n * use.db_gb, 1)} GB x $${fixed(p.storage_per_gb_usd, 2)}`);
+    if (egressGb > 0 && p.egress_per_gb_usd > 0) used.push(`${fixed(egressGb, 1)} GB egress x $${exact(p.egress_per_gb_usd)}`);
+    const usage = n * (hours * p.hour_usd + use.db_gb * p.storage_per_gb_usd) + egressGb * p.egress_per_gb_usd;
+    if (p.credit_is_cap && usage > p.credit_usd + 1e-9) return undefined;
+    const extra = Math.max(0, usage - p.credit_usd);
+    const parts = p.credit_usd > 0
+      ? [`${tier.name} $${p.fee_usd.toFixed(2)} + $${fixed(extra, 2)} above the $${p.credit_usd.toFixed(2)} usage credit (${used.join(' + ')} = $${fixed(usage, 2)})`]
+      : used;
+    return { usd: p.fee_usd + extra, parts };
+  }
+  const traffic = projectTraffic(tier, tier.included_egress_gb * (p.egress_shared ? 1 : share.total), egressGb);
+  if (!traffic) return undefined;
+  const each = priceTier(tier, inp, svc.category, svc.bills_requests).total - p.fee_usd;
+  const parts: string[] = [];
+  if (p.fee_usd > 0) parts.push(`${tier.name} $${fixed(p.fee_usd, 2)} once`);
+  if (each > 0) parts.push(`${countOf(n, 'project')} x $${fixed(each, 2)}`);
+  if (traffic.usd > 0) parts.push(trafficPart(tier, traffic));
+  return { usd: p.fee_usd + n * each + traffic.usd, parts };
+}
+
+/** The cheapest servers that hold all projects. They can have different sizes. */
+function priceProjectServers(svc: Service, sizes: { p: ProjectPlan; tier: Tier }[], use: ProjectUse): ProjectEstimate | undefined {
+  const prices = sizes.map(({ p, tier }) => {
+    const inp = projectInput(use, use.mau * Math.min(use.projects, p.max_projects), use.db_gb, 0);
+    return tierFits(tier, inp, svc.category, 0, soldByMemory(svc)) ? priceTier(tier, inp, svc.category, svc.bills_requests).total : undefined;
+  });
+  // The cheapest way to hold 1, 2, 3 and more projects, each built on the smaller ones.
+  const best: { usd: number; servers: number[] }[] = [{ usd: 0, servers: sizes.map(() => 0) }];
+  for (let held = 1; held <= use.projects; held++) {
+    let low: { usd: number; servers: number[] } | undefined;
+    prices.forEach((usd, i) => {
+      if (usd === undefined) return;
+      const before = best[Math.max(0, held - sizes[i].p.max_projects)];
+      if (!low || before.usd + usd < low.usd) low = { usd: before.usd + usd, servers: before.servers.map((n, k) => (k === i ? n + 1 : n)) };
+    });
+    if (!low) return undefined;
+    best.push(low);
+  }
+  const { usd, servers } = best[use.projects];
+  const used = sizes.map((_, i) => i).filter((i) => servers[i] > 0).reverse();
+  const traffic = projectTraffic(sizes[used[0]].tier, used.reduce((sum, i) => sum + servers[i] * sizes[i].tier.included_egress_gb, 0), use.projects * use.egress_gb);
+  if (!traffic) return undefined;
+  const count = servers.reduce((sum, n) => sum + n, 0);
+  const parts = used.map((i) => `${count === 1 ? '' : `${sizes[i].tier.name} `}${servers[i] > 1 ? `${servers[i]} x ` : ''}$${fixed(prices[i]!, 2)}`);
+  if (traffic.usd > 0) parts.push(trafficPart(sizes[used[0]].tier, traffic));
+  return { tier_ids: used.map((i) => sizes[i].tier.id), plan: count === 1 ? sizes[used[0]].tier.name : countOf(count, 'server'), monthly_usd: round2(usd + traffic.usd), formula: parts.join(' + ') };
+}
+
+/** The cheapest way to run several projects of the same size for one month. Undefined when no plan takes them. */
+export function estimateProjects(svc: Service, rule: ProjectRule, use: ProjectUse): ProjectEstimate | undefined {
+  const plans = rule.plans.map((p) => ({ p, tier: svc.tiers.find((t) => t.id === p.tier_id)! }));
+  if (rule.plans.every((p) => p.billing === 'server')) return priceProjectServers(svc, plans, use);
+  const total = use.projects;
   let best: ProjectEstimate | undefined;
-  for (const p of rule.plans) {
-    const tier = svc.tiers.find((t) => t.id === p.tier_id)!;
-    const server = p.billing === 'server';
-    const pooled = p.billing === 'pooled';
-    if (!server && p.max_projects > 0 && n > p.max_projects) continue;
-    if (p.always_sleeps && use.awake_hours >= 24) continue;
-    if ((p.hours_each > 0 && hours > p.hours_each) || (p.hours_total > 0 && n * hours > p.hours_total)) continue;
-    if (p.max_total_db_gb > 0 && n * use.db_gb > p.max_total_db_gb) continue;
-    const servers = server ? Math.ceil(n / p.max_projects) : 1;
-    // A plan that limits awake hours already limits what the users can do.
-    const mau = pooled ? use.mau * n : server ? use.mau * Math.min(n, p.max_projects) : p.hours_each > 0 ? 0 : use.mau;
-    const inp: StackInput = {
-      hosting_id: '', database_id: '', auth_id: '', email_id: '', llm_model_id: '',
-      mau, seats: 1, db_gb: pooled ? n * use.db_gb : use.db_gb, db_memory_gb: 0, requests_per_user: REQUESTS_PER_USER,
-      egress_gb: pooled ? egressGb : 0, emails_per_month: 0, ai_requests_per_day: 0, avg_input_tokens: 0, avg_output_tokens: 0,
-      cache_hit_pct: 0, commercial: use.commercial > 0, need_soc2: false,
-    };
-    if (!tierFits(tier, inp, svc.category, 0, sized)) continue;
-    let monthly_usd: number;
-    let formula: string;
-    if (pooled) {
-      const cost = priceTier(tier, inp, svc.category, svc.bills_requests);
-      monthly_usd = round2(cost.total);
-      formula = cost.parts.join(' + ');
-    } else if (p.billing === 'hourly') {
-      const used = [`${n} x ${fixed(hours, 0)} awake hours x $${fixed(p.hour_usd, 4)}`];
-      if (p.storage_per_gb_usd > 0) used.push(`${fixed(n * use.db_gb, 1)} GB x $${fixed(p.storage_per_gb_usd, 2)}`);
-      if (egressGb > 0 && p.egress_per_gb_usd > 0) used.push(`${fixed(egressGb, 1)} GB egress x $${exact(p.egress_per_gb_usd)}`);
-      const usage = n * (hours * p.hour_usd + use.db_gb * p.storage_per_gb_usd) + egressGb * p.egress_per_gb_usd;
-      if (p.credit_is_cap && usage > p.credit_usd + 1e-9) continue;
-      const extra = Math.max(0, usage - p.credit_usd);
-      formula = p.credit_usd > 0
-        ? `${tier.name} $${p.fee_usd.toFixed(2)} + $${fixed(extra, 2)} above the $${p.credit_usd.toFixed(2)} usage credit (${used.join(' + ')} = $${fixed(usage, 2)})`
-        : used.join(' + ');
-      monthly_usd = round2(p.fee_usd + extra);
-    } else {
-      const over = Math.max(0, egressGb - tier.included_egress_gb * (p.egress_shared ? servers : n));
-      // Without a rate, an included amount is a limit and none at all means traffic is not metered.
-      if (over > 0 && tier.included_egress_gb > 0 && tier.overage_egress_per_gb_usd === 0) continue;
-      const traffic = over * tier.overage_egress_per_gb_usd;
-      const each = priceTier(tier, inp, svc.category, svc.bills_requests).total - p.fee_usd;
-      const count = server ? servers : n;
-      const parts = [`${countOf(count, server ? 'server' : 'project')} x $${fixed(each, 2)}`];
-      if (p.fee_usd > 0) parts.unshift(`${tier.name} $${fixed(p.fee_usd, 2)} once`);
-      if (traffic > 0) parts.push(`${fixed(over, 1)} GB egress x $${exact(tier.overage_egress_per_gb_usd)} = $${fixed(traffic, 2)}`);
-      monthly_usd = round2(p.fee_usd + count * each + traffic);
-      formula = parts.join(' + ');
+  const offer = (tiers: Tier[], usd: number, parts: string[]) => {
+    const monthly_usd = round2(usd);
+    if (!best || monthly_usd < best.monthly_usd) best = { tier_ids: tiers.map((t) => t.id), plan: tiers.map((t) => t.name).join(' and '), monthly_usd, formula: parts.join(' + ') };
+  };
+  for (const { p, tier } of plans) {
+    const cost = priceProjectPlan(svc, tier, p, use, { count: total, total, traffic: true });
+    if (cost) offer([tier], cost.usd, cost.parts);
+  }
+  // As many projects as fit on the small plan, the others on a paid one.
+  for (const small of plans.filter((x) => x.p.beside_paid)) {
+    let count = total - 1;
+    let first: ProjectCost | undefined;
+    while (count > 0 && !(first = priceProjectPlan(svc, small.tier, small.p, use, { count, total, traffic: false }))) count--;
+    if (!first) continue;
+    for (const { p, tier } of plans.filter((x) => !x.p.beside_paid)) {
+      const cost = priceProjectPlan(svc, tier, p, use, { count: total - count, total, traffic: true });
+      if (cost) offer([small.tier, tier], first.usd + cost.usd, [...(first.usd > 0 ? first.parts : [`${countOf(count, 'project')} free`]), ...cost.parts]);
     }
-    if (!best || monthly_usd < best.monthly_usd) best = { tier_id: tier.id, plan: tier.name, monthly_usd, formula };
   }
   return best;
 }

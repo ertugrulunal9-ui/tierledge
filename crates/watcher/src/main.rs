@@ -26,6 +26,12 @@ struct CopilotEntry {
     sources: std::collections::BTreeMap<String, String>,
 }
 
+#[derive(Debug, Deserialize)]
+struct LogEntry {
+    id: String,
+    sources: Vec<String>,
+}
+
 fn arg_val(args: &[String], flag: &str) -> Option<String> {
     args.windows(2).find(|w| w[0] == flag).map(|w| w[1].clone())
 }
@@ -55,6 +61,13 @@ fn load_targets(data_dir: &PathBuf) -> Result<Vec<TargetEntry>, String> {
     // Announcements on the community board draw comments, which change the page every day.
     for (name, url) in copilot.sources.into_iter().filter(|(name, _)| name != "review_default") {
         out.push(TargetEntry { id: format!("copilot-{}", name), official_url: url, rss_url: None });
+    }
+    let raw = fs::read_to_string(data_dir.join("log_costs.json")).map_err(|e| e.to_string())?;
+    for rule in serde_json::from_str::<Vec<LogEntry>>(&raw).map_err(|e| e.to_string())? {
+        // The first source carries the price. A host's pricing page may be watched already.
+        if let Some(url) = rule.sources.into_iter().next().filter(|url| !out.iter().any(|t| t.official_url == *url)) {
+            out.push(TargetEntry { id: format!("logs-{}", rule.id), official_url: url, rss_url: None });
+        }
     }
     out.sort_by(|a, b| a.id.cmp(&b.id));
     Ok(out)

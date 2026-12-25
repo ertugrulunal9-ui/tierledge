@@ -15,7 +15,7 @@ fs.mkdirSync(tmpDir, { recursive: true });
 fs.writeFileSync(path.join(tmpDir, 'pricing.ts'), tsPricing);
 fs.writeFileSync(path.join(tmpDir, 'credits.ts'), tsCredits);
 
-const { applyScheduledPrices, estimateCopilot, estimateSso, estimatePayments, estimateProjects, estimateStorage, simulateStack } = await import(path.join(tmpDir, 'pricing.ts'));
+const { applyScheduledPrices, estimateCopilot, estimateLogs, estimateSso, estimatePayments, estimateProjects, estimateStorage, simulateStack } = await import(path.join(tmpDir, 'pricing.ts'));
 const { evaluateCredits } = await import(path.join(tmpDir, 'credits.ts'));
 
 function runRust(args) {
@@ -309,7 +309,7 @@ for (const [sales, price_usd, international_pct, subscription_pct, moving] of [[
   if (failed === failedBefore) console.log(`PARITY OK: payments ${sales} sales of $${price_usd}`);
 }
 
-for (const [projects, mau, db_gb, egress_gb, awake_hours, commercial] of [[1, 500, 0.3, 1, 2, 0], [2, 0, 0, 0, 1, 1], [3, 500, 0.5, 1, 24, 0], [3, 500, 0.3, 1, 24, 1], [5, 1000, 1, 5, 8, 0], [10, 500, 0.3, 1, 2, 0], [10, 500, 0.3, 1, 2, 1], [10, 5000, 5, 20, 24, 1], [20, 500, 1.1, 1, 4, 0], [25, 2000, 0.5, 100, 2, 0], [50, 100, 0.1, 0.5, 1, 1], [100, 500, 0.2, 1, 2, 0], [100, 5000, 10, 100, 24, 1]]) {
+for (const [projects, mau, db_gb, egress_gb, awake_hours, commercial] of [[1, 500, 0.3, 1, 2, 0], [2, 0, 0, 0, 1, 1], [3, 500, 0.5, 1, 24, 0], [3, 500, 0.3, 1, 24, 1], [5, 1000, 1, 5, 8, 0], [10, 500, 0.3, 1, 2, 0], [10, 500, 0.3, 1, 2, 1], [10, 5000, 5, 20, 24, 1], [20, 500, 1.1, 1, 4, 0], [25, 2000, 0.5, 100, 2, 0], [50, 100, 0.1, 0.5, 1, 1], [100, 500, 0.2, 1, 2, 0], [100, 5000, 10, 100, 24, 1], [13, 500, 0.3, 1, 2, 0], [16, 500, 0.3, 1, 2, 0], [17, 500, 0.3, 1, 2, 0], [26, 300, 0.4, 3, 2, 0], [47, 5000, 0.2, 100, 1, 0], [60, 500, 0.3, 1, 4, 0], [101, 500, 0.2, 40, 2, 0], [101, 5000, 10, 100, 24, 1]]) {
   const rust = runRust(['projects', '--data', 'data', '--count', String(projects), '--mau', String(mau), '--db', String(db_gb), '--egress', String(egress_gb), '--hours', String(awake_hours), '--commercial', String(commercial)]);
   const failedBefore = failed;
   for (const rule of bundle.project_rules) {
@@ -336,6 +336,19 @@ for (const [tasks, calls, input_tokens, cached_pct, output_tokens, lite, balance
     }
   }
   if (failed === failedBefore) console.log(`PARITY OK: Copilot, ${tasks} tasks of ${calls} calls with ${input_tokens} tokens`);
+}
+
+for (const [requests, kb_per_request, events_per_request, errors] of [[10_000_000, 4, 2, 20_000], [1_000_000, 0.1, 1, 0], [1_000_000, 5, 1, 5000], [1_000_000, 5.001, 1, 5001], [30_000_000, 1.7, 5, 333_333], [0, 0, 0, 0], [987_654_321, 3.3, 6, 25_000_001], [12_345_678, 27.5, 3, 100_001], [1_000_000_000, 100, 20, 100_000_000]]) {
+  const rust = runRust(['logs', '--data', 'data', '--requests', String(requests), '--kb', String(kb_per_request), '--events', String(events_per_request), '--errors', String(errors)]);
+  const failedBefore = failed;
+  for (const rule of bundle.log_costs) {
+    const [rv, tv] = [rust[rule.id], estimateLogs(rule, { requests, kb_per_request, events_per_request, errors }) ?? null].map((e) => JSON.stringify(e));
+    if (rv !== tv) {
+      console.error(`MISMATCH logs ${rule.id}: rust=${rv} ts=${tv}`);
+      failed++;
+    }
+  }
+  if (failed === failedBefore) console.log(`PARITY OK: logs of ${requests} requests with ${kb_per_request} KB each`);
 }
 
 fs.rmSync(tmpDir, { recursive: true, force: true });

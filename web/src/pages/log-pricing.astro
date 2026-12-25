@@ -1,0 +1,206 @@
+---
+import NeedsScript from '../components/NeedsScript.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import rawBundle from '../data/bundle.json';
+import { checkedSpan, latestOf, listNames, monthYear, pageTitle, usd } from '../lib/display';
+import { amount, billsLogs, count, describeLogs, freeGb, gb, LOG_LIMITS, LOG_START, logCells, rankLogs } from '../lib/logs';
+import { estimateLogs, logGb } from '../lib/pricing';
+import { buildBreadcrumbSchema, buildFaqSchema } from '../lib/seo';
+import type { Dataset, LogUse } from '../lib/types';
+
+const ds = rawBundle as unknown as Dataset;
+const start = LOG_START;
+const rule = (id: string) => ds.log_costs.find((r) => r.id === id)!;
+const bill = (id: string, use: Partial<LogUse>) => estimateLogs(rule(id), { ...start, errors: 0, ...use })!.monthly_usd;
+const price = (id: string, use: Partial<LogUse> = {}) => usd(bill(id, use));
+const planFee = (id: string, tier: string) => usd(ds.services.find((s) => s.id === id)!.tiers.find((t) => t.id === tier)!.base_usd);
+
+const platforms = rankLogs(ds, 'platform', start);
+const tools = rankLogs(ds, 'tool', start);
+const checked = ds.log_costs.map((r) => r.last_verified);
+/** Neon is named on its own: free for now, with a price to come. */
+const unbilled = platforms.filter((r) => !billsLogs(r.rule) && !r.rule.not_yet && r.rule.id !== 'vercel').map((r) => r.rule.name);
+const billed = [...platforms, ...tools].filter((r) => billsLogs(r.rule));
+
+const VOLUMES = [1_000_000, 10_000_000, 50_000_000, 100_000_000, 500_000_000];
+const byVolume = billed
+  .map(({ rule: r }) => ({ r, cells: VOLUMES.map((requests) => estimateLogs(r, { ...start, requests, errors: 0 })!.monthly_usd) }))
+  .sort((a, b) => a.cells[3] - b.cells[3]);
+const ERRORS = [5_000, 50_000, 100_000, 500_000, 1_000_000, 10_000_000];
+const byErrors = tools.map(({ rule: r }) => ({ r, cells: ERRORS.map((errors) => estimateLogs(r, { ...start, requests: 0, errors })!.monthly_usd) }));
+const cell = (n: number) => (n === 0 ? 'Free' : `$${count(Math.round(n))}`);
+
+const big = 100_000_000;
+/** Vercel's price for each GB it sends to another tool, as in the record. */
+const DRAIN_PER_GB = 0.5;
+if (!rule('vercel').pay_less.includes(`$${DRAIN_PER_GB.toFixed(2)} per GB`)) throw new Error('The price of a Vercel drain is not the one in data/log_costs.json');
+const drained = logGb(start) * DRAIN_PER_GB;
+
+const faqs = [
+  {
+    q: 'Does Cloudflare charge for Workers logs?',
+    a: `On Workers Paid, yes, since December 1, 2026. You get 50 GB of new logs and 10 GB kept for a month, then pay $0.25 for each GB received and $0.10 for each GB kept for a month. Logs are kept for 7 days, so the storage part starts to cost first, at about ${gb(freeGb(rule('cloudflare'))!)} a month. ${amount(big)} requests with ${start.kb_per_request} KB of logs each cost ${price('cloudflare', { requests: big })}. Enterprise contracts change at their next renewal.`,
+  },
+  {
+    q: 'Why is Observability Plus on my Vercel bill?',
+    a: `Teams created or upgraded to Pro on or after April 3, 2026 have it switched on by default. It costs $1.20 per million events, and one page view can be several events. ${amount(start.requests)} requests with ${start.events_per_request} events each cost ${price('vercel-plus')} a month. An owner of the team can turn it off in the billing settings. You then see the logs of the last day in place of the last 30.`,
+  },
+  {
+    q: 'When does Supabase start to charge for logs?',
+    a: `Not yet. Supabase announced $0.50 for each GB above 20 GB a month on Pro and Team, with a grace period that runs through the start of 2027. At that price ${gb(logGb(start))} would cost ${price('supabase')} a month. The usage page of your organization already shows how much you log.`,
+  },
+  {
+    q: 'Is it cheaper to send logs to another tool?',
+    a: `On Supabase no: a log drain costs $60 a month and the logs still count. On Vercel it depends on their size. Sending ${gb(logGb(start))} out costs ${usd(drained)}, and PostHog takes them for ${price('posthog')}, so ${usd(drained + bill('posthog', {}))} together against ${price('vercel-plus')} for Observability Plus. With shorter logs the drain wins, with longer ones the add-on does.`,
+  },
+  {
+    q: 'Is Sentry or PostHog cheaper for errors?',
+    a: `PostHog, at every volume we price here. It takes 100,000 errors a month for free, where Sentry's Team plan costs ${price('sentry', { requests: 0, errors: 100_000 })}. A million cost ${price('posthog', { requests: 0, errors: 1_000_000 })} on PostHog and ${price('sentry', { requests: 0, errors: 1_000_000 })} on Sentry. Sentry has a free plan too, for one person and up to 5,000 errors. Price is one part: compare what each shows you about an error.`,
+  },
+];
+if (byErrors.find((x) => x.r.id === 'posthog')!.cells.some((n, i) => n > byErrors.find((x) => x.r.id === 'sentry')!.cells[i])) throw new Error('The log page says PostHog is cheaper for errors at every volume, but it is not');
+
+const title = pageTitle(`Log Pricing: Cloudflare, Vercel, Sentry (${monthYear(latestOf(...checked))})`);
+const desc = `Cloudflare has billed Workers logs since December 2026, and Vercel's add-on is on by default. Price your log volume on ${ds.log_costs.length - 1} platforms and tools.`;
+const jsonLd = [
+  buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Log pricing', path: '/log-pricing/' }]),
+  buildFaqSchema(faqs),
+];
+const TABLES = [
+  { title: 'Where your app runs', head: 'Host or database', price: 'Logs, a month', id: 'lg-host', rows: platforms },
+  { title: 'Tools you send logs and errors to', head: 'Tool', price: 'Logs and errors, a month', id: 'lg-tool', rows: tools },
+];
+---
+<BaseLayout title={title} description={desc} active="none" canonicalPath="/log-pricing/" jsonLd={jsonLd}>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / Log pricing</nav>
+  <h1>What do your logs cost?</h1>
+  <p class="subtitle">Which hosts and databases charge for logs, what they include, and what Sentry and PostHog take for logs and errors. Last checked {checkedSpan(checked)}.</p>
+
+  <div class="answer-box">
+    <strong>Direct answer:</strong> Logs are part of the plan on {listNames(unbilled)}. Cloudflare has billed Workers logs since December 1, 2026, above about {gb(freeGb(rule('cloudflare'))!)} a month. Vercel charges $1.20 per million events for Observability Plus, which is on by default for teams that started or moved to Pro since April 3, 2026. Supabase will charge $0.50 per GB above 20 GB, but not before 2027.
+  </div>
+
+  <div class="panel stack-gap" id="calculator">
+    <h2>Your logs, cheapest first</h2>
+    <NeedsScript />
+    <div class="calc-controls">
+      <div class="control-group">
+        <label for="lg-requests">Requests a month</label>
+        <input id="lg-requests" type="number" min="0" max={LOG_LIMITS.requests} step="1" value={start.requests} />
+      </div>
+      <div class="control-group">
+        <label for="lg-kb">Logs for each request (KB)</label>
+        <input id="lg-kb" type="number" min="0" max={LOG_LIMITS.kb_per_request} step="0.1" value={start.kb_per_request} />
+      </div>
+      <div class="control-group">
+        <label for="lg-events">Vercel events for each request</label>
+        <input id="lg-events" type="number" min="1" max={LOG_LIMITS.events_per_request} step="1" value={start.events_per_request} />
+      </div>
+      <div class="control-group">
+        <label for="lg-errors">Errors a month</label>
+        <input id="lg-errors" type="number" min="0" max={LOG_LIMITS.errors} step="1" value={start.errors} />
+      </div>
+    </div>
+    <p class="visually-hidden" role="status" id="lg-status"></p>
+    <p class="field-note" id="lg-usage" style="margin:10px 0;">{describeLogs(start)}</p>
+    {TABLES.map((t) => (
+      <Fragment>
+        <h3 style="margin:14px 0 6px;">{t.title}</h3>
+        <div class="table-scroll">
+          <table class="ledger versus">
+            <thead><tr><th>{t.head}</th><th class="num">{t.price}</th><th class="num">Free each month</th></tr></thead>
+            <tbody id={t.id}>
+              {t.rows.map((r) => {
+                const c = logCells(r);
+                return (
+                  <tr>
+                    <td><a href={`#${r.rule.id}`}><strong>{r.rule.name}</strong></a><div class="field-note"><strong>{c.plan}.</strong> {c.detail}</div></td>
+                    <td class="num"><strong>{c.price}</strong></td>
+                    <td class="num">{c.free}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </Fragment>
+    ))}
+    <p class="field-note" style="margin:10px 0;">For hosts and databases this is what logs add to the plan. The plan itself is not in it: Workers Paid costs {planFee('cloudflare', 'paid')}, Vercel Pro {planFee('vercel', 'pro')} for each person and Supabase Pro {planFee('supabase', 'pro')} a month. For Sentry and PostHog it is the whole bill for logs and errors, without session replays, traces and product analytics.</p>
+    <button type="button" class="btn" id="lg-copy">Copy link to this estimate</button>
+  </div>
+
+  <div class="panel">
+    <h2>Which numbers to type</h2>
+    <ul style="margin:0; padding-left:20px;">
+      <li><strong>KB for each request:</strong> everything your code prints, plus the fields the platform adds by itself. One character is about one byte, so five lines with 200 characters are 1 KB. Once you have real numbers, divide the logged GB by the requests: Cloudflare shows them under Billable Usage, Supabase on the usage page of the organization.</li>
+      <li><strong>Vercel events:</strong> one for the request itself, one more for middleware, for the function, for every call to another API and for an AI Gateway request. A static file is one event.</li>
+      <li><strong>Supabase:</strong> count the requests that reach Supabase, not the visits to your app. The logs of Postgres and the other Supabase services count too.</li>
+    </ul>
+  </div>
+
+  <div class="panel">
+    <h2>From 1 million requests to 500 million</h2>
+    <p class="field-note panel-note">Monthly price with {start.kb_per_request} KB of logs and {start.events_per_request} Vercel events for each request, without errors. Only the vendors that charge.</p>
+    <div class="table-scroll">
+      <table class="ledger versus">
+        <thead><tr><th>Requests</th>{VOLUMES.map((n) => <th class="num">{amount(n)}</th>)}</tr></thead>
+        <tbody>
+          <tr><td>Log volume</td>{VOLUMES.map((requests) => <td class="num">{gb(logGb({ ...start, requests }))}</td>)}</tr>
+          {byVolume.map(({ r, cells }) => (
+            <tr>
+              <td><strong>{r.name}</strong>{r.not_yet && <div class="field-note">{r.not_yet}</div>}</td>
+              {cells.map((n) => <td class:list={['num', { cheapest: n === 0 }]}>{cell(n)}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="field-note" style="margin:10px 0 0;">Rounded to whole dollars.</p>
+  </div>
+
+  <div class="panel">
+    <h2>What errors cost on Sentry and PostHog</h2>
+    <p class="field-note panel-note">Monthly price for errors alone. Sentry's free plan is for one person, so a team starts at {usd(rule('sentry').plans.find((p) => p.name === 'Team')!.base_usd)}.</p>
+    <div class="table-scroll">
+      <table class="ledger versus">
+        <thead><tr><th>Errors a month</th>{ERRORS.map((n) => <th class="num">{amount(n)}</th>)}</tr></thead>
+        <tbody>
+          {byErrors.map(({ r, cells }) => (
+            <tr>
+              <td><strong>{r.name}</strong></td>
+              {cells.map((n) => <td class:list={['num', { cheapest: n === 0 }]}>{cell(n)}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>The rule at each vendor, and how to pay less</h2>
+    <div class="faq-list">
+      {[...platforms.filter((r) => billsLogs(r.rule)), ...tools, ...platforms.filter((r) => !billsLogs(r.rule))].map(({ rule: r }) => (
+        <div class="faq-item" id={r.id}>
+          <h3>{r.name}</h3>
+          <p>{r.summary} <strong>To pay less:</strong> {r.pay_less} <a href={r.sources[0]} target="_blank" rel="noopener noreferrer">Source</a>{r.service_id && <Fragment> · <a href={`/services/${r.service_id}/`}>All plans</a></Fragment>}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Questions about log costs</h2>
+    <div class="faq-list">
+      {faqs.map((f) => (<div class="faq-item"><h3>{f.q}</h3><p>{f.a}</p></div>))}
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>The rest of the bill</h2>
+    <p style="margin:0;">Price the host, database and other services together in <a href="/">the simulator</a>, see what <a href="/bandwidth/">traffic costs on each host</a>, or check <a href="/spending-limits/">which vendors stop at your budget</a>.</p>
+  </div>
+
+  <script>
+    import '../scripts/logCalculator';
+  </script>
+</BaseLayout>

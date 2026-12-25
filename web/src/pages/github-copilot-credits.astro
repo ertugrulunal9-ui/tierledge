@@ -2,13 +2,13 @@
 import NeedsScript from '../components/NeedsScript.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import rawBundle from '../data/bundle.json';
-import { apiModel, apiNote, billAt, COPILOT_FIELDS, COPILOT_TASKS, copilotStart, count, credits, describeMonth, fits, modelRows, personPlans, planRows, planSwitches } from '../lib/copilot';
-import { listNames, modelSlug, monthYear, pageTitle, planPrice, rate, usd } from '../lib/display';
-import { copilotTaskUsd } from '../lib/pricing';
+import { apiModel, apiNote, billAt, COPILOT_FIELDS, COPILOT_TASKS, copilotStart, count, credits, describeMonth, fits, modelRows, personPlans, planRows, planSwitches, rateGap } from '../lib/copilot';
+import { BUILD_DATE, listNames, modelSlug, monthYear, pageTitle, planPrice, rate, usd } from '../lib/display';
+import { applyScheduledPrices, copilotTaskUsd } from '../lib/pricing';
 import { buildBreadcrumbSchema, buildFaqSchema } from '../lib/seo';
 import type { Dataset } from '../lib/types';
 
-const ds = rawBundle as unknown as Dataset;
+const ds = applyScheduledPrices(rawBundle as unknown as Dataset, BUILD_DATE);
 const rules = ds.copilot;
 const start = copilotStart(rules);
 const plan = (id: string) => rules.plans.find((p) => p.id === id)!;
@@ -19,18 +19,24 @@ const model = (id: string) => rules.models.find((m) => m.id === id)!;
 const fix = COPILOT_TASKS[1];
 const inPro = (id: string, t = fix) => count(fits(pro.credits, copilotTaskUsd(model(id), t) / rules.credit_usd));
 const missing = rules.models.filter((m) => !m.plans.includes('pro')).map((m) => m.name);
-const LARGE = /Opus|Fable|Sol|Astra|Carbon/;
-if (rules.models.some((m) => LARGE.test(m.name) === m.plans.includes('pro') && m.name !== 'Gemini 4 Neon')) throw new Error('The Copilot page says Pro has no Opus, Fable, Sol, Astra or Carbon model');
+const LARGE = /Opus|Fable|Sol|Astra|Carbon|Gemini 4 Neon/;
+if (rules.models.some((m) => LARGE.test(m.name) === m.plans.includes('pro'))) throw new Error('The Copilot page says Pro lacks Opus, Fable, Sol, Astra, Gemini 4 Carbon and Gemini 4 Neon, and nothing else');
 const tracked = rules.models.filter((m) => apiModel(ds, m));
-const RATES = ['input_per_1m_usd', 'cached_input_per_1m_usd', 'output_per_1m_usd'] as const;
-const other = tracked.filter((m) => RATES.some((k) => apiModel(ds, m)![k] !== m[k]));
-if (other.length !== 1 || !other[0].name.startsWith('GPT-5.6 Sol')) throw new Error('The Copilot page names GPT-5.6 Sol as the only model with another price');
-const sol = { copilot: other[0], api: apiModel(ds, other[0])! };
-const seats = { business: plan('business'), enterprise: plan('enterprise'), standalone: plan('standalone') };
+const gaps = tracked.map((m) => ({ m, api: apiModel(ds, m)!, gap: rateGap(m, apiModel(ds, m)!) }));
+const sameRates = gaps.filter((g) => !g.gap).length;
+const [cheaper, ...others] = gaps.filter((g) => g.gap === 'rates');
+if (others.length > 0 || cheaper.m.name !== 'GPT-5.6 Sol' || cheaper.m.input_per_1m_usd >= cheaper.api.input_per_1m_usd) throw new Error('The Copilot page names GPT-5.6 Sol as the only model with other rates, and as cheaper');
+const longer = gaps.filter((g) => g.gap === 'long');
+if (longer.some((g) => !(g.m.long_context_threshold_tokens! < g.api.long_context_threshold_tokens!))) throw new Error('The Copilot page says GitHub starts the long-context price earlier');
+/** Google starts to charge for cache writes on a date, and GitHub lists no such rate for its models. */
+const writeCharged = tracked.map((m) => ({ m, raw: apiModel(rawBundle as unknown as Dataset, m)! })).filter((x) => x.raw.scheduled_cache_write);
+const writeDate = writeCharged[0]?.raw.scheduled_cache_write!.effective_date;
+if (writeCharged.some((x) => x.raw.scheduled_cache_write!.effective_date !== writeDate || x.m.cache_write_per_1m_usd !== null)) throw new Error('The Copilot page gives one date for all new cache write charges');
+const seats = { business: plan('business'), enterprise: plan('enterprise'), cloud: plan('cloud-access'), standalone: plan('standalone') };
 const seatGap = seats.enterprise.price_usd - seats.business.price_usd;
 if (seatGap / rules.credit_usd !== seats.enterprise.credits - seats.business.credits) throw new Error('Enterprise no longer charges the plain price for its extra credits');
 /** Below this, paying for every credit is cheaper than a Business seat. */
-const standaloneUntil = (seats.business.price_usd - seats.standalone.price_usd) / rules.credit_usd;
+const accessUntil = (p: { price_usd: number }) => count((seats.business.price_usd - p.price_usd) / rules.credit_usd);
 
 const AMOUNTS = [500, 1500, 3000, toPlus.credits, 7000, toMax.credits, 20000, 30000];
 const COLUMNS = ['pro', 'pro-plus', 'max', 'business', 'enterprise'];
@@ -60,7 +66,7 @@ const faqs = [
   },
   {
     q: 'Is Copilot cheaper than an API key?',
-    a: `If you use the credits, yes. ${planPrice(pro.price_usd)} on Pro buys ${planPrice(pro.credits * rules.credit_usd)} of tokens, ${planPrice(plus.price_usd)} on Pro+ buys ${planPrice(plus.credits * rules.credit_usd)} and ${planPrice(max.price_usd)} on Max buys ${planPrice(max.credits * rules.credit_usd)}. For ${tracked.length - 1} of the ${tracked.length} models we track, GitHub's rates per token are the vendor's own API prices. Beyond the included credits there is no discount.`,
+    a: `If you use the credits, yes. ${planPrice(pro.price_usd)} on Pro buys ${planPrice(pro.credits * rules.credit_usd)} of tokens, ${planPrice(plus.price_usd)} on Pro+ buys ${planPrice(plus.credits * rules.credit_usd)} and ${planPrice(max.price_usd)} on Max buys ${planPrice(max.credits * rules.credit_usd)}. For ${sameRates} of the ${tracked.length} models we track, GitHub's rates per token are the vendor's own API prices. Beyond the included credits there is no discount.`,
   },
   {
     q: 'How do I make sure Copilot never bills more than the plan?',
@@ -81,10 +87,10 @@ const GROUPS = [
 <BaseLayout title={title} description={desc} active="none" canonicalPath="/github-copilot-credits/" jsonLd={jsonLd}>
   <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / GitHub Copilot credits</nav>
   <h1>How far do GitHub Copilot credits go?</h1>
-  <p class="subtitle">Copilot bills tokens as AI credits of one cent. {rules.models.length} models, {rules.plans.length} plans and code reviews, checked on GitHub's own pages on {rules.last_verified}.</p>
+  <p class="subtitle">Copilot bills tokens as AI credits of one cent. {rules.models.length} models, every paid plan and code reviews, checked on GitHub's own pages on {rules.last_verified}.</p>
 
   <div class="answer-box">
-    <strong>Direct answer:</strong> Pro is the cheapest plan up to {count(toPlus.credits)} credits a month ({planPrice(toPlus.credits * rules.credit_usd)} of tokens), Pro+ up to {count(toMax.credits)}, and Max above that. The exception is the model: Pro has no Claude Opus or Fable, no GPT Sol or Astra and no Gemini 4 Carbon. For companies, Enterprise is never cheaper than Business on credits alone.
+    <strong>Direct answer:</strong> Pro is the cheapest plan up to {count(toPlus.credits)} credits a month ({planPrice(toPlus.credits * rules.credit_usd)} of tokens), Pro+ up to {count(toMax.credits)}, and Max above that. The exception is the model: Pro has no Claude Opus or Fable, no GPT Sol or Astra and no Gemini 4 Carbon or Neon. For companies, Enterprise is never cheaper than Business on credits alone.
   </div>
 
   <div class="panel stack-gap" id="calculator">
@@ -173,7 +179,7 @@ const GROUPS = [
       </table>
     </div>
     <p style="margin:10px 0 0;">At {count(toPlus.credits)} credits Pro and Pro+ cost the same {planPrice(plus.price_usd)}, and at {count(toMax.credits)} Pro+ and Max both cost {planPrice(max.price_usd)}. Only the part GitHub calls the flex allotment makes the bigger plans worth it: {count(pro.flex_credits)} of Pro's credits, {count(plus.flex_credits)} of Pro+ and {count(max.flex_credits)} of Max. GitHub can change that part; the rest always equals the price of the plan.</p>
-    <p style="margin:10px 0 0;">Business and Enterprise give back exactly what the seat costs: {planPrice(seats.business.price_usd)} for {count(seats.business.credits)} credits, {planPrice(seats.enterprise.price_usd)} for {count(seats.enterprise.credits)}. So Enterprise is worth its extra {planPrice(seatGap)} for its features and priority access, not for the credits. Seats share one pool, so a colleague who hardly uses Copilot leaves credits for the others. Copilot access without a GitHub Enterprise Cloud license costs {planPrice(seats.standalone.price_usd)} with no credits, which is cheaper than Business only below {count(standaloneUntil)} credits a person.</p>
+    <p style="margin:10px 0 0;">Business and Enterprise give back exactly what the seat costs: {planPrice(seats.business.price_usd)} for {count(seats.business.credits)} credits, {planPrice(seats.enterprise.price_usd)} for {count(seats.enterprise.credits)}. So Enterprise is worth its extra {planPrice(seatGap)} for its features and priority access, not for the credits. Seats share one pool, so a colleague who hardly uses Copilot leaves credits for the others. Copilot access has no credits, so every one is billed. For people with a GitHub Enterprise Cloud license the seat is free, which beats Business below {accessUntil(seats.cloud)} credits a person. Without that license it costs {planPrice(seats.standalone.price_usd)} and beats Business only below {accessUntil(seats.standalone)}.</p>
   </div>
 
   <div class="panel" id="reviews">
@@ -201,7 +207,7 @@ const GROUPS = [
 
   <div class="panel">
     <h2>GitHub's rates per 1M tokens</h2>
-    <p class="field-note panel-note">Of the {tracked.length} models whose vendor price we track, {tracked.length - 1} cost the same here as through the vendor's API. {sol.copilot.name} is cheaper in Copilot: {rate(sol.copilot.input_per_1m_usd)} in and {rate(sol.copilot.output_per_1m_usd)} out, where {sol.api.provider} lists {rate(sol.api.input_per_1m_usd)} and {rate(sol.api.output_per_1m_usd)}.</p>
+    <p class="field-note panel-note">Of the {tracked.length} models whose vendor price we track, {sameRates} cost the same here as through the vendor's API. {cheaper.m.name} is cheaper in Copilot: {rate(cheaper.m.input_per_1m_usd)} in and {rate(cheaper.m.output_per_1m_usd)} out, where {cheaper.api.provider} lists {rate(cheaper.api.input_per_1m_usd)} and {rate(cheaper.api.output_per_1m_usd)}.{longer.map((g) => ` ${g.m.name} has the same rates, but GitHub charges its higher long-context price above ${count(g.m.long_context_threshold_tokens!)} input tokens and ${g.api.provider} above ${count(g.api.long_context_threshold_tokens!)}.`)}{writeDate && ` ${BUILD_DATE < writeDate ? 'From' : 'Since'} ${writeDate} Google also charges for cache writes on ${listNames(writeCharged.map((x) => x.m.name))}. GitHub lists no such rate for them.`}</p>
     <div class="table-scroll">
       <table class="ledger versus">
         <thead><tr><th>Model</th><th class="num">Input</th><th class="num">Cached</th><th class="num">Output</th></tr></thead>
@@ -225,7 +231,7 @@ const GROUPS = [
         </tbody>
       </table>
     </div>
-    <p class="field-note" style="margin:10px 0 0;">Sources: <a href={S.models} target="_blank" rel="noopener noreferrer">model rates and reviews</a>, <a href={S.plans} target="_blank" rel="noopener noreferrer">plans and their models</a>, <a href={S.individuals} target="_blank" rel="noopener noreferrer">credits for individuals</a>, <a href={S.organizations} target="_blank" rel="noopener noreferrer">for organizations</a>. Copilot Free also has some credits, but GitHub does not publish how many. Not listed: models that only older annual subscriptions still offer.</p>
+    <p class="field-note" style="margin:10px 0 0;">Sources: <a href={S.models} target="_blank" rel="noopener noreferrer">model rates and reviews</a>, <a href={S.plans} target="_blank" rel="noopener noreferrer">plans and their models</a>, <a href={S.individuals} target="_blank" rel="noopener noreferrer">credits for individuals</a>, <a href={S.organizations} target="_blank" rel="noopener noreferrer">for organizations</a>. Copilot Free also has some credits, but GitHub does not publish how many. Not listed: models that only older annual subscriptions still offer, and GPT-5.4 nano, which works only in the Codex extension for VS Code.</p>
   </div>
 
   <div class="panel">
