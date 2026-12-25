@@ -16,6 +16,8 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
 
 - `/heroku-migration/`: ziyaretçi dyno sayısını ve Heroku Postgres planını giriyor, aynı bellek ve veritabanının Fly.io, Railway, Render, DigitalOcean ve Hetzner'de ne tuttuğunu görüyor.
   Yanında Heroku ve Heroku Postgres kayıtları (26 servis), iki alternatif sayfası ve beş karşılaştırma. Alternatif sayfaları artık sürekli çalışan sunucular arasındaki en ucuzu da söylüyor.
+- `/payment-fees/`: Lemon Squeezy 31 Mart 2027'de kapanıyor. Ziyaretçi satış sayısını, fiyatını, yabancı kart ve abonelik payını giriyor; Stripe Managed Payments, Paddle, Polar,
+  Creem, Dodo Payments ve yalın Stripe'ın ay sonunda ne kestiğini, listede yazmayan ek ücretlerle birlikte görüyor. Kimin kayıtlı kartları taşıyabildiği de yazıyor. Kayıtlar `data/payments/` içinde.
 
 **Fiyatlar:** Yedi kayıt satıcı sayfasında doğrulandı, değişen fiyat yok. Hetzner uyarısı yanlış alarmdı: kayıt başka sayfaya geçince iki farklı sayfa karşılaştırılmıştı.
 İzleyici artık adres değişince baştan başlıyor, yer değiştiren satırı değişiklik saymıyor ve beş LLM fiyat sayfasına da bakıyor.
@@ -23,6 +25,8 @@ Aynı tutar bir sayfada birkaç kez geçse bile değişen fiyatı görüyor; ilk
 
 **Öğrenilen:**
 - İş listesindeki Heroku notu eskimişti: şirket 4 Aralık'ta duyurusunu güncelledi, yeni müşteri almaya ve ürünü geliştirmeye devam ettiğini yazıyor. Bir işe başlarken gerekçesi de kaynağından yeniden okunmalı.
+- Ödeme servislerinde başlıktaki oran tek başına yanıltıyor: Stripe Managed Payments'ın %3,5'i normal kart ücretinin üstüne ekleniyor ve yurt dışı kartlı abonelikte toplam %8,6'ya çıkıyor.
+- Bir hesaplayıcı girilen düzenin mümkün olmadığını söylüyorsa onunla fark da göstermemeli. Heroku sayfasındaki bu hatayı gözden geçirme buldu.
 - Aynı satıcının iki modeli bile aynı metni farklı sayıda token sayabiliyor. Eski ve yeni model karşılaştırılırken önce satıcının token notu okunmalı.
 - LLM satıcılarında ön ödeme de bir sınırdır: bakiye bitince istekler durur, otomatik yükleme açıksa durmaz. Harcama sınırı yazılırken ikisi birlikte sorulmalı.
 - Bir satıcının belgesi "sınır" derken çoğu zaman yalnızca bazı ürünleri kastediyor. Kayda cümleyi değil, neyi kapsamadığını da yazmak gerekiyor.

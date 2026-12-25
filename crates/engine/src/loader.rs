@@ -2,13 +2,15 @@ use std::collections::HashSet;
 use std::fs;
 use std::path::Path;
 
-use crate::schema::{ChangelogEntry, CreditProgram, Dataset, LlmModel, Preset, Service, SpendControl, SpendLimit, StorageService};
+use crate::schema::{ChangelogEntry, CreditProgram, Dataset, LlmModel, PaymentService, Preset, Service, SpendControl, SpendLimit, StorageService};
 
 pub fn load_dataset(data_dir: &Path) -> Result<Dataset, String> {
     let mut services: Vec<Service> = load_dir(&data_dir.join("services"))?;
     services.sort_by(|a, b| a.id.cmp(&b.id));
     let mut storage: Vec<StorageService> = load_dir(&data_dir.join("storage"))?;
     storage.sort_by(|a, b| a.id.cmp(&b.id));
+    let mut payments: Vec<PaymentService> = load_dir(&data_dir.join("payments"))?;
+    payments.sort_by(|a, b| a.id.cmp(&b.id));
     let mut credits: Vec<CreditProgram> = load_dir(&data_dir.join("credits"))?;
     credits.sort_by(|a, b| a.id.cmp(&b.id));
     let models: Vec<LlmModel> = load_file(&data_dir.join("models.json"))?;
@@ -16,7 +18,7 @@ pub fn load_dataset(data_dir: &Path) -> Result<Dataset, String> {
     let spend_limits: Vec<SpendLimit> = load_file(&data_dir.join("spend_limits.json"))?;
     let presets: Vec<Preset> = load_file(&data_dir.join("presets.json"))?;
     let changelog: Vec<ChangelogEntry> = load_file(&data_dir.join("changelog.json"))?;
-    let ds = Dataset { services, storage, models, older_models, spend_limits, credits, presets, changelog };
+    let ds = Dataset { services, storage, payments, models, older_models, spend_limits, credits, presets, changelog };
     validate_dataset(&ds)?;
     Ok(ds)
 }
@@ -168,6 +170,23 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
             if p.stored_steps.is_empty() != p.stops_at_included || p.cached_pct > 100 || p.base_usd < 0.0 || p.usage_credit_usd < 0.0 {
                 return Err(format!("storage {} plan {} has no storage price, or a value out of range", s.id, p.name));
             }
+        }
+    }
+    let mut payment_ids = HashSet::new();
+    for s in &ds.payments {
+        validate_date(&s.last_verified, &s.id)?;
+        if !payment_ids.insert(s.id.as_str()) {
+            return Err(format!("duplicate payment service {}", s.id));
+        }
+        if s.sources.is_empty() || s.sources.iter().chain([&s.official_url]).any(|u| !u.starts_with("https://")) {
+            return Err(format!("payment service {} needs https:// sources", s.id));
+        }
+        let off = s.moving_offer.as_ref().map_or(0.0, |o| o.pct_off);
+        if s.plans.is_empty() || s.plans.iter().any(|p| p.pct <= off || p.pct >= 100.0 || p.fixed_usd < 0.0 || p.monthly_usd < 0.0) {
+            return Err(format!("payment service {} has no plan, or a rate out of range", s.id));
+        }
+        for d in s.closes_on.iter().chain(s.moving_offer.iter().map(|o| &o.until)) {
+            validate_date(d, &s.id)?;
         }
     }
     let mut model_ids = HashSet::new();

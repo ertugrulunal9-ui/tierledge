@@ -445,10 +445,104 @@ pub struct SpendLimit {
     pub last_verified: String,
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct PaymentPlan {
+    pub name: String,
+    pub monthly_usd: f64,
+    /// Percent of what the customer pays.
+    pub pct: f64,
+    pub fixed_usd: f64,
+}
+
+/// What the vendor takes when it sends one payout to a US bank account.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct PayoutFee {
+    pub fixed_usd: f64,
+    pub pct: f64,
+    /// The least a payout costs.
+    pub min_usd: f64,
+    /// A payout under this amount costs `small_usd` more. 0 when there is no such rule.
+    pub small_below_usd: f64,
+    pub small_usd: f64,
+    pub note: String,
+}
+
+/// A lower rate for stores that leave Lemon Squeezy.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct MovingOffer {
+    pub pct_off: f64,
+    pub until: String,
+    pub detail: String,
+}
+
+/// What a seller of digital products gets besides payments, in a few words each.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct PaymentFeatures {
+    pub license_keys: String,
+    pub files: String,
+    pub paypal: String,
+    pub affiliates: String,
+}
+
+/// A service that takes card payments for digital products, at its US prices.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct PaymentService {
+    pub id: String,
+    pub name: String,
+    pub official_url: String,
+    pub last_verified: String,
+    /// The vendor is the seller on paper, so it files the sales tax.
+    pub merchant_of_record: bool,
+    /// Last day it processes payments.
+    pub closes_on: Option<String>,
+    pub plans: Vec<PaymentPlan>,
+    /// Added for cards issued outside the US.
+    pub international_pct: f64,
+    /// Added for subscription payments.
+    pub subscription_pct: f64,
+    pub payout: PayoutFee,
+    pub moving_offer: Option<MovingOffer>,
+    /// The most one dispute costs.
+    pub dispute_usd: f64,
+    pub refund_usd: f64,
+    pub features: Option<PaymentFeatures>,
+    /// What can move over from a Lemon Squeezy store.
+    pub moves: Option<String>,
+    pub note: String,
+    pub sources: Vec<String>,
+}
+
+/// One month of sales. Amounts are what customers pay.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct PaymentUse {
+    pub sales: u32,
+    pub price_usd: f64,
+    /// Share of sales paid with a card from outside the US.
+    pub international_pct: f64,
+    pub subscription_pct: f64,
+    pub from_lemon_squeezy: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct PaymentEstimate {
+    pub plan: String,
+    pub fees_usd: f64,
+    /// One payout a month to a US bank.
+    pub payout_usd: f64,
+    pub monthly_usd: f64,
+    pub formula: String,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Dataset {
     pub services: Vec<Service>,
     pub storage: Vec<StorageService>,
+    pub payments: Vec<PaymentService>,
     pub models: Vec<LlmModel>,
     /// Models that a newer one replaced and that the vendor still serves. Rankings and the simulator leave them out.
     pub older_models: Vec<LlmModel>,

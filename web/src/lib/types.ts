@@ -204,6 +204,63 @@ export interface ChangelogEntry {
 }
 
 /** Object storage, priced for one region and the standard storage class. `note` names both. */
+export interface PaymentPlan {
+  name: string;
+  monthly_usd: number;
+  /** Percent of what the customer pays. */
+  pct: number;
+  fixed_usd: number;
+}
+
+/** A service that takes card payments for digital products, at its US prices. */
+export interface PaymentService {
+  id: string;
+  name: string;
+  official_url: string;
+  last_verified: string;
+  /** The vendor is the seller on paper, so it files the sales tax. */
+  merchant_of_record: boolean;
+  /** Last day it processes payments. */
+  closes_on: string | null;
+  plans: PaymentPlan[];
+  /** Added for cards issued outside the US. */
+  international_pct: number;
+  /** Added for subscription payments. */
+  subscription_pct: number;
+  /** One payout to a US bank account. */
+  payout: { fixed_usd: number; pct: number; min_usd: number; small_below_usd: number; small_usd: number; note: string };
+  /** A lower rate for stores that leave Lemon Squeezy. */
+  moving_offer: { pct_off: number; until: string; detail: string } | null;
+  /** The most one dispute costs. */
+  dispute_usd: number;
+  refund_usd: number;
+  features: { license_keys: string; files: string; paypal: string; affiliates: string } | null;
+  /** What can move over from a Lemon Squeezy store. */
+  moves: string | null;
+  note: string;
+  sources: string[];
+}
+
+/** One month of sales. Every value is a number, so it fits in the page address. */
+export interface PaymentUse {
+  sales: number;
+  /** What the customer pays. */
+  price_usd: number;
+  /** Share of sales paid with a card from outside the US. */
+  international_pct: number;
+  subscription_pct: number;
+  /** 1 for a store that leaves Lemon Squeezy. */
+  moving: number;
+}
+
+export interface PaymentEstimate {
+  plan: string;
+  fees_usd: number;
+  payout_usd: number;
+  monthly_usd: number;
+  formula: string;
+}
+
 export type SpendControl = 'stops' | 'prepaid' | 'free' | 'partly' | 'traffic' | 'alerts' | 'none';
 
 /** Whether a vendor stops at your budget (data/spend_limits.json). */
@@ -302,6 +359,7 @@ export interface StorageEstimate {
 export interface Dataset {
   services: Service[];
   storage: StorageService[];
+  payments: PaymentService[];
   models: LlmModel[];
   /** Models that a newer one replaced and that the vendor still serves. Rankings and the simulator leave them out. */
   older_models: LlmModel[];

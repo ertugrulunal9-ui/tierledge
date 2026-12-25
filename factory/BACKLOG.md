@@ -11,17 +11,15 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
    - 12 Ocak 2027: Gemini 4 modellerinde önbelleğe yazma 1,25 kat. Sayfalar bunu tarihiyle söylüyor. O gün doğrula, `scheduled_cache_write` değerini `cache_write_*` alanlarına taşı
      (Gemini Hydrogen dahil). Google, Helium'u Gemini 4 modelleri arasında sayıyor ama duyuruda adını vermiyor: ücret alınıyorsa ekle, notunu düzelt.
    - 15 Mart 2027: Cloudflare R2'nin eski abonelikleri de GB başına 0,0185 dolara geçiyor. `cloudflare-r2` notundaki "Older ones pay" cümlesini ve `web/src/lib/shareCards.ts` içindeki `r2Price` notunu kaldır.
+   - 31 Mart 2027: Lemon Squeezy kapanıyor. O günden sonra `/payment-fees/` metinlerini geçmiş zamana çevir. 1 Aralık 2027'de Stripe'ın geçiş indirimi bitiyor.
    - 1 Şubat 2027'ye kadar: MongoDB Atlas artışı bitiyor; kayıtta yeni fiyatlar var, artış cümlesini kaldır.
 2. **Hetzner CX serisi.** 24 Aralık'ta satışta değildi, bu yüzden CPX fiyatlanıyor. Her vardiyada bak; geri gelirse
    CX23 ve CX33'ü geri ekle.
 3. **Auth0 50.000 kullanıcı üstü.** Auth0 bu sınırın üstünde fiyat yayınlamıyor (30.000 üstü yalnızca auth0.com/pricing.md içinde),
    hesap "uyan plan yok" diyor. Sayfa değişirse ekle. Firebase'in ücretli Identity Platform eki (MFA, SAML) de hesapta seçilemiyor.
 4. **Mistral 5 Flash ve Nano.** Fiyatları yayınlandı ama ikisi de önizlemede. Önizleme bitince ekle.
-5. **Ödeme altyapısı ücretleri.** Lemon Squeezy 31 Mart 2027'de ödeme almayı bırakıyor ([geçiş sayfası](https://docs.lemonsqueezy.com/migration)).
-   Stripe, Stripe Managed Payments, Paddle, Polar, Creem ve Dodo'nun kesintisi tek hesaplayıcıda. Yeni bir kategori ve rakipleri var;
-   15 Ocak'a kadar yayınlanabilirse değerli, yetişmezse listeden çıkar.
-6. Supabase Pro'da ek proje başına işlem ücreti (ayda 10 dolardan) metinde var, hesapta yok.
-7. **Scaleway kredi programı.** Sayfası otomatik okumayı reddediyor (403), kayıt 20 Aralık'tan kalma. Arama sonuçları
+5. Supabase Pro'da ek proje başına işlem ücreti (ayda 10 dolardan) metinde var, hesapta yok.
+6. **Scaleway kredi programı.** Sayfası otomatik okumayı reddediyor (403), kayıt 20 Aralık'tan kalma. Arama sonuçları
    Founders için 1.000 avro, Early için 9.000 avro ve Growth için 36.000 avroya kadar gösteriyor. Sayfa bir tarayıcıda okunmadan kayıt değişmez.
 
 ## Sonra
@@ -42,5 +40,7 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
 - Hata izleme ve kayıt saklama (Sentry, Better Stack, Axiom, Grafana Cloud, PostHog, Datadog): talep var, birimleri farklı olduğu için iş büyük.
 - Heroku Postgres Advanced'ın ek depolaması faturalama belgesinde GB başına 0,30 dolar, eklenti sayfasında 0,20 dolar. Kayıt 0,30 kullanıyor; satıcı düzeltince güncelle.
   Heroku Performance dyno'ları taşınma hesaplayıcısında yok: kendi işlemcileri var, bellekle karşılaştırılamaz.
+- `/payment-fees/`: Creem kayıtlı kart taşımayı geliştiriyor, Dodo'nun fiyat sayfası ile soru sayfası PayPal konusunda çelişiyor. Kayıtlar kontrol edilirken ikisine de bak.
+  ABD dışındaki satıcının ödeme alma kesintisi (Paddle 15 dolar, Lemon Squeezy %1, Polar en çok %1,25) metinde var, hesapta seçilemiyor.
 - Redis (Upstash, Redis Cloud, sabit boy sunucular): talep kanıtı zayıf, çoğu tartışma 2023'ten eski.
 - Astro 5'ten güncel sürüme geçiş. Bilinen açıklar sunucu ve geliştirme tarafında, sitemiz yalnızca hazır dosya yayınlıyor; yine de geride kalmayalım.

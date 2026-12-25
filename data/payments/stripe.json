@@ -1,0 +1,36 @@
+{
+  "id": "stripe",
+  "name": "Stripe with Stripe Tax",
+  "official_url": "https://stripe.com/pricing",
+  "last_verified": "2026-12-25",
+  "merchant_of_record": false,
+  "closes_on": null,
+  "plans": [
+    {
+      "name": "2.9% card fee + 0.5% Stripe Tax",
+      "monthly_usd": 0,
+      "pct": 3.4,
+      "fixed_usd": 0.3
+    }
+  ],
+  "international_pct": 1.5,
+  "subscription_pct": 0.7,
+  "payout": {
+    "fixed_usd": 0,
+    "pct": 0,
+    "min_usd": 0,
+    "small_below_usd": 0,
+    "small_usd": 0,
+    "note": "No fee listed for normal payouts."
+  },
+  "moving_offer": null,
+  "dispute_usd": 15,
+  "refund_usd": 0,
+  "features": null,
+  "moves": null,
+  "note": "Not a merchant of record: you stay the seller and owe the sales tax and VAT. Stripe Tax calculates it and helps with filing, but paying it to each tax office and answering disputes is your job.",
+  "sources": [
+    "https://stripe.com/pricing",
+    "https://stripe.com/payments/pricing"
+  ]
+}

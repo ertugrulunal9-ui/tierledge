@@ -3,6 +3,7 @@ import { lastDayBefore } from '../lib/pricing';
 import { SITE_NAME, SITE_URL } from '../lib/siteConfig';
 import { growth, growthFaq } from '../lib/serviceCalculator';
 import { CONTROL, switchedOn } from '../lib/spendLimits';
+import { rateLabel } from '../lib/payments';
 import { planLine } from '../lib/storage';
 import type { Dataset, Service } from '../lib/types';
 
@@ -40,6 +41,13 @@ export async function GET(): Promise<Response> {
   lines.push(`## Object Storage (${bundle.storage.length})`, '', 'Price steps count the GB after the included ones.', '');
   for (const s of bundle.storage) {
     lines.push(`- **${s.name}** (\`${s.id}\`): ${s.plans.map(planLine).join(' | ')}. Verified ${s.last_verified} at ${s.official_url}. ${s.note}`);
+  }
+  lines.push('');
+
+  lines.push(`## Payment Fees (${bundle.payments.length})`, '', 'Percent of what the customer pays, sales tax included, plus a fixed fee per sale.', '');
+  for (const s of bundle.payments) {
+    const extra = [s.international_pct > 0 && `+${s.international_pct}% cards from outside the US`, s.subscription_pct > 0 && `+${s.subscription_pct}% subscriptions`].filter(Boolean).join(', ');
+    lines.push(`- **${s.name}** (\`${s.id}\`): ${rateLabel(s)}${extra ? `, ${extra}` : ''}. Payout: ${s.payout.note} Verified ${s.last_verified} at ${s.official_url}. ${s.note}${s.moving_offer ? ` ${s.moving_offer.detail}` : ''}`);
   }
   lines.push('');
 

@@ -1,4 +1,7 @@
 import type {
+  PaymentEstimate,
+  PaymentService,
+  PaymentUse,
   Dataset,
   ExpiryPoint,
   LayerEstimate,
@@ -676,6 +679,32 @@ function priceStoragePlan(p: StoragePlan, u: StorageUse): StorageEstimate | unde
     formula += `, raised to the $${fixed(total, 2)} minimum`;
   }
   return { plan: p.name, monthly_usd: total, formula };
+}
+
+/** The cheapest plan for one month of sales, with one payout to a US bank account. */
+export function estimatePayments(svc: PaymentService, use: PaymentUse): PaymentEstimate {
+  const volume = use.sales * use.price_usd;
+  const off = use.moving > 0 ? svc.moving_offer?.pct_off ?? 0 : 0;
+  const abroad = round2(((volume * use.international_pct) / 100) * svc.international_pct / 100);
+  const subscriptions = round2(((volume * use.subscription_pct) / 100) * svc.subscription_pct / 100);
+  let best: PaymentEstimate | undefined;
+  for (const p of svc.plans) {
+    const pct = round2(p.pct - off);
+    const rate = round2((volume * pct) / 100);
+    const fees = round2(rate + abroad + subscriptions + use.sales * p.fixed_usd + p.monthly_usd);
+    const sent = volume - fees;
+    const small = sent < svc.payout.small_below_usd ? svc.payout.small_usd : 0;
+    const payout = sent > 0 ? round2(Math.max(svc.payout.fixed_usd + (sent * svc.payout.pct) / 100, svc.payout.min_usd) + small) : 0;
+    const extras: [number, string][] = [[abroad, 'foreign cards'], [subscriptions, 'subscriptions'], [p.monthly_usd, 'plan'], [payout, 'payout']];
+    const formula = [
+      `${pct}% $${rate.toFixed(2)}`,
+      `${use.sales} x $${p.fixed_usd.toFixed(2)}`,
+      ...extras.filter(([usd]) => usd > 0).map(([usd, what]) => `${what} $${usd.toFixed(2)}`),
+    ].join(' + ');
+    const monthly_usd = round2(fees + payout);
+    if (!best || monthly_usd < best.monthly_usd) best = { plan: p.name, fees_usd: fees, payout_usd: payout, monthly_usd, formula };
+  }
+  return best!;
 }
 
 /**

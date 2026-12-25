@@ -10,6 +10,7 @@ const bundle = rawBundle as Dataset;
 
 const rows = [
   ...bundle.services.map((s) => ({ kind: 'service', id: s.id, name: s.name, verified: s.last_verified, url: s.official_url, detailUrl: `/services/${s.id}/` })),
+  ...bundle.payments.map((s) => ({ kind: 'payments', id: s.id, name: s.name, verified: s.last_verified, url: s.official_url, detailUrl: '/payment-fees/' })),
   ...bundle.storage.map((s) => ({ kind: 'storage', id: s.id, name: s.name, verified: s.last_verified, url: s.official_url, detailUrl: '/storage-pricing/' })),
   ...[...bundle.models, ...bundle.older_models].map((m) => ({ kind: 'model', id: m.id, name: m.name, verified: m.last_verified, url: m.official_url, detailUrl: `/llm/${modelSlug(m)}/` })),
   ...bundle.credits.map((c) => ({ kind: 'credit', id: c.id, name: `${c.name} (${c.status})`, verified: c.last_verified, url: c.official_url, detailUrl: `/credits/${c.id}/` })),
@@ -56,6 +57,7 @@ const jsonLd = [
       <li><strong>Hosting compute:</strong> {hostComputeNote(bundle.services)} Where a plan fee pays for the first dollars of usage, traffic and compute draw on that same credit.</li>
       <li><strong>Object storage:</strong> the <a href="/storage-pricing/">storage page</a> prices the standard class in one US region (Hetzner: Europe) and counts all downloads as internet traffic. Hourly storage prices are counted for 730 hours a month. Where the vendor's own CDN serves the files (CloudFront, Vercel, Supabase), {cachedShare}% of downloads are cache hits. The simulator's totals leave object storage out.</li>
       <li><strong>SSO:</strong> the <a href="/sso-pricing/">SSO page</a> counts one connection per business customer and prices each step of a vendor's list separately. Every person who signs in through SSO counts once a month. The simulator's totals leave SSO out.</li>
+      <li><strong>Payment fees:</strong> the <a href="/payment-fees/">payment page</a> takes each percentage from what the customer pays, tax included, and counts one payout a month to a US bank account. Disputes, refunds, currency conversion and optional add-ons are left out.</li>
       <li><strong>Services sold inside another plan:</strong> Supabase Auth needs a paid Supabase plan above 50K users or for SOC2. We add that plan to its price unless Supabase is also the database, which then already pays for it.</li>
       <li><strong>Off-peak rates:</strong> DeepSeek models are priced at peak rates all day. Off-peak requests cost half, so real bills can be lower.</li>
       <li><strong>Batch prices:</strong> the <a href="/llm/">LLM calculator</a> can switch to batch rates. Models whose vendor publishes none keep their standard rate and are marked.</li>

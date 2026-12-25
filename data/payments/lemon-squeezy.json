@@ -1,0 +1,42 @@
+{
+  "id": "lemon-squeezy",
+  "name": "Lemon Squeezy",
+  "official_url": "https://docs.lemonsqueezy.com/help/getting-started/fees",
+  "last_verified": "2026-12-25",
+  "merchant_of_record": true,
+  "closes_on": "2027-03-31",
+  "plans": [
+    {
+      "name": "Platform fee",
+      "monthly_usd": 0,
+      "pct": 5,
+      "fixed_usd": 0.5
+    }
+  ],
+  "international_pct": 1.5,
+  "subscription_pct": 0.5,
+  "payout": {
+    "fixed_usd": 0,
+    "pct": 0,
+    "min_usd": 0,
+    "small_below_usd": 0,
+    "small_usd": 0,
+    "note": "Free to a US bank, 1% to a bank outside the US."
+  },
+  "moving_offer": null,
+  "dispute_usd": 15,
+  "refund_usd": 0,
+  "features": {
+    "license_keys": "Yes",
+    "files": "Yes",
+    "paypal": "Yes, +1.5%",
+    "affiliates": "Built in, +3%"
+  },
+  "moves": null,
+  "note": "Closed to new stores since November 16, 2026. It stops processing payments, renewals included, on March 31, 2027.",
+  "sources": [
+    "https://docs.lemonsqueezy.com/help/getting-started/fees",
+    "https://docs.lemonsqueezy.com/help/payments/refunds-chargebacks",
+    "https://docs.lemonsqueezy.com/migration"
+  ]
+}

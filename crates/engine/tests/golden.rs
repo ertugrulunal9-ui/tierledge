@@ -2,8 +2,8 @@ use std::path::Path;
 
 use tierledge_engine::credits::evaluate_credits;
 use tierledge_engine::loader::{load_dataset, validate_dataset};
-use tierledge_engine::pricing::{apply_scheduled_prices, estimate_layer, estimate_llm, estimate_service, peak_daily_emails, simulate_stack, estimate_sso, estimate_storage, round2};
-use tierledge_engine::schema::{CreditProfile, ScheduledCacheWrite, ScheduledPrice, StackInput, StorageService, StorageUse};
+use tierledge_engine::pricing::{apply_scheduled_prices, estimate_layer, estimate_llm, estimate_payments, estimate_service, estimate_sso, estimate_storage, peak_daily_emails, round2, simulate_stack};
+use tierledge_engine::schema::{CreditProfile, PaymentUse, ScheduledCacheWrite, ScheduledPrice, StackInput, StorageService, StorageUse};
 
 fn ds() -> tierledge_engine::schema::Dataset {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data");
@@ -1128,4 +1128,26 @@ fn spending_limits_must_be_complete_and_sourced() {
     assert!(check(&|l| l.sources.clear()).is_err());
     assert!(check(&|l| l.group = "other".into()).is_err());
     assert!(check(&|l| l.covers = vec!["no-such-service".into()]).is_err());
+}
+
+#[test]
+fn payment_fees_count_surcharges_payouts_and_the_cheapest_plan() {
+    let d = ds();
+    let fees = |id: &str, sales: u32, price_usd: f64, from_lemon_squeezy: bool| {
+        let svc = d.payments.iter().find(|s| s.id == id).unwrap();
+        let est = estimate_payments(svc, PaymentUse { sales, price_usd, international_pct: 40.0, subscription_pct: 100.0, from_lemon_squeezy });
+        (est.plan, est.fees_usd, est.payout_usd, est.monthly_usd)
+    };
+    // $2,900 of sales, $1,160 of it with foreign cards.
+    let (_, own, payout, _) = fees("lemon-squeezy", 100, 29.0, false);
+    assert_eq!((own, payout), (226.9, 0.0)); // 145 + 50 + 17.40 + 14.50
+    assert_eq!(fees("stripe-managed-payments", 100, 29.0, false).3, 253.3); // 185.60 + 30 + 17.40 + 20.30
+    assert_eq!(fees("stripe-managed-payments", 100, 29.0, true).3, 195.3); // 1.5% instead of 3.5%
+    assert_eq!(fees("paddle", 100, 29.0, true).3, 195.0);
+    let (plan, own, payout, _) = fees("polar", 100, 29.0, false);
+    assert_eq!((plan.as_str(), own, payout), ("Pro", 187.6, 9.03)); // 20 + 110.20 + 40 + 17.40; 2.25 + 0.25% of 2,712.40
+    assert_eq!(fees("polar", 10, 29.0, false).0, "Starter");
+    assert_eq!(fees("creem", 100, 29.0, false).2, 27.47); // 1% of 2,746.90
+    assert_eq!(fees("creem", 10, 29.0, false).2, 7.0); // the least a payout costs
+    assert_eq!((fees("dodo-payments", 100, 29.0, false).2, fees("dodo-payments", 10, 29.0, false).2), (0.0, 5.0));
 }

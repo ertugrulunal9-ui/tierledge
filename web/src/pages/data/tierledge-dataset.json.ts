@@ -12,6 +12,7 @@ export async function GET(): Promise<Response> {
     counts: {
       services: bundle.services.length,
       storage: bundle.storage.length,
+      payments: bundle.payments.length,
       models: bundle.models.length,
       older_models: bundle.older_models.length,
       spend_limits: bundle.spend_limits.length,

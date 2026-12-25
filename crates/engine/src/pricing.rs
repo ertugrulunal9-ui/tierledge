@@ -1,7 +1,7 @@
 use crate::schema::{
-    AlternativeSummary, Dataset, ExpiryPoint, LayerEstimate, LlmModel, ScalingPoint, Service,
-    SimulationOutput, StackInput, SwapPair, Tier, TriggeredCliff, REQUESTS_PER_USER, SsoEstimate, SsoPlan,
-    StorageEstimate, StoragePlan, StorageService, StorageStep, StorageUse,
+    AlternativeSummary, Dataset, ExpiryPoint, LayerEstimate, LlmModel, PaymentEstimate, PaymentService, PaymentUse,
+    REQUESTS_PER_USER, ScalingPoint, Service, SimulationOutput, SsoEstimate, SsoPlan, StackInput, StorageEstimate,
+    StoragePlan, StorageService, StorageStep, StorageUse, SwapPair, Tier, TriggeredCliff,
 };
 
 /// Lifts a half that has no exact binary form (27.175) back to a half, so it rounds up as on an invoice.
@@ -671,6 +671,34 @@ pub fn estimate_sso(svc: &Service, customers: u32, users_per_customer: u64) -> O
         }
     }
     best
+}
+
+/// The cheapest plan for one month of sales, with one payout to a US bank account.
+pub fn estimate_payments(svc: &PaymentService, u: PaymentUse) -> PaymentEstimate {
+    let volume = f64::from(u.sales) * u.price_usd;
+    let off = if u.from_lemon_squeezy { svc.moving_offer.as_ref().map_or(0.0, |o| o.pct_off) } else { 0.0 };
+    let abroad = round2(volume * u.international_pct / 100.0 * svc.international_pct / 100.0);
+    let subscriptions = round2(volume * u.subscription_pct / 100.0 * svc.subscription_pct / 100.0);
+    let mut best: Option<PaymentEstimate> = None;
+    for p in &svc.plans {
+        let pct = round2(p.pct - off);
+        let rate = round2(volume * pct / 100.0);
+        let fees = round2(rate + abroad + subscriptions + f64::from(u.sales) * p.fixed_usd + p.monthly_usd);
+        let sent = volume - fees;
+        let small = if sent < svc.payout.small_below_usd { svc.payout.small_usd } else { 0.0 };
+        let payout = if sent > 0.0 { round2((svc.payout.fixed_usd + sent * svc.payout.pct / 100.0).max(svc.payout.min_usd) + small) } else { 0.0 };
+        let mut parts = vec![format!("{}% ${:.2}", pct, rate), format!("{} x ${:.2}", u.sales, p.fixed_usd)];
+        for (usd, what) in [(abroad, "foreign cards"), (subscriptions, "subscriptions"), (p.monthly_usd, "plan"), (payout, "payout")] {
+            if usd > 0.0 {
+                parts.push(format!("{} ${:.2}", what, usd));
+            }
+        }
+        let monthly_usd = round2(fees + payout);
+        if best.as_ref().is_none_or(|b| monthly_usd < b.monthly_usd) {
+            best = Some(PaymentEstimate { plan: p.name.clone(), fees_usd: fees, payout_usd: payout, monthly_usd, formula: parts.join(" + ") });
+        }
+    }
+    best.expect("a payment service has a plan")
 }
 
 fn stepped_usd(gb: f64, steps: &[StorageStep]) -> f64 {

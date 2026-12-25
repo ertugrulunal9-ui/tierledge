@@ -1,0 +1,42 @@
+{
+  "id": "dodo-payments",
+  "name": "Dodo Payments",
+  "official_url": "https://dodopayments.com/pricing",
+  "last_verified": "2026-12-25",
+  "merchant_of_record": true,
+  "closes_on": null,
+  "plans": [
+    {
+      "name": "Standard",
+      "monthly_usd": 0,
+      "pct": 4,
+      "fixed_usd": 0.4
+    }
+  ],
+  "international_pct": 1.5,
+  "subscription_pct": 0.5,
+  "payout": {
+    "fixed_usd": 0,
+    "pct": 0,
+    "min_usd": 0,
+    "small_below_usd": 1000,
+    "small_usd": 5,
+    "note": "Free from $1,000, $5 below that. Your bank can charge for a wire outside the US."
+  },
+  "moving_offer": null,
+  "dispute_usd": 30,
+  "refund_usd": 1,
+  "features": {
+    "license_keys": "Yes",
+    "files": "Yes",
+    "paypal": "Paused",
+    "affiliates": "Through partner tools"
+  },
+  "moves": "Moves saved cards with their subscriptions through an encrypted card export. A tool moves products, customers and license keys.",
+  "note": "License keys, file delivery and a storefront are in the price. Each refund costs $1. Its price page lists PayPal at 3% extra, but its FAQ says PayPal is paused.",
+  "sources": [
+    "https://dodopayments.com/pricing",
+    "https://docs.dodopayments.com/miscellaneous/faq",
+    "https://docs.dodopayments.com/miscellaneous/subscription-migration"
+  ]
+}

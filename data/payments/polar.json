@@ -1,0 +1,60 @@
+{
+  "id": "polar",
+  "name": "Polar",
+  "official_url": "https://polar.sh/docs/merchant-of-record/fees",
+  "last_verified": "2026-12-25",
+  "merchant_of_record": true,
+  "closes_on": null,
+  "plans": [
+    {
+      "name": "Starter",
+      "monthly_usd": 0,
+      "pct": 5,
+      "fixed_usd": 0.5
+    },
+    {
+      "name": "Pro",
+      "monthly_usd": 20,
+      "pct": 3.8,
+      "fixed_usd": 0.4
+    },
+    {
+      "name": "Growth",
+      "monthly_usd": 100,
+      "pct": 3.6,
+      "fixed_usd": 0.35
+    },
+    {
+      "name": "Scale",
+      "monthly_usd": 400,
+      "pct": 3.4,
+      "fixed_usd": 0.3
+    }
+  ],
+  "international_pct": 1.5,
+  "subscription_pct": 0,
+  "payout": {
+    "fixed_usd": 2.25,
+    "pct": 0.25,
+    "min_usd": 0,
+    "small_below_usd": 0,
+    "small_usd": 0,
+    "note": "0.25% + $0.25, and $2 if there was no other payout in 30 days. Up to 1.25% more outside the US."
+  },
+  "moving_offer": null,
+  "dispute_usd": 15,
+  "refund_usd": 0,
+  "features": {
+    "license_keys": "Yes",
+    "files": "Yes",
+    "paypal": "No",
+    "affiliates": "Through partner tools"
+  },
+  "moves": "Moves customers, card subscriptions, license keys and files. Most customers do not enter their card again.",
+  "note": "Four plans: a higher monthly fee buys a lower rate. We show the plan that is cheapest for your numbers. Organizations created before May 27, 2026 can keep an older rate of 4% + $0.40.",
+  "sources": [
+    "https://polar.sh/docs/merchant-of-record/fees",
+    "https://polar.sh/docs/features/finance/payouts",
+    "https://polar.sh/docs/migrate-lemon-squeezy"
+  ]
+}

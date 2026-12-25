@@ -85,6 +85,7 @@ pub fn check_freshness(data_dir: &Path, today: &str, max_age_days: i64) -> Resul
     let mut rows = Vec::new();
     scan_dir(&data_dir.join("services"), "service", today_days, max_age_days, &mut rows)?;
     scan_dir(&data_dir.join("storage"), "storage", today_days, max_age_days, &mut rows)?;
+    scan_dir(&data_dir.join("payments"), "payment service", today_days, max_age_days, &mut rows)?;
     scan_dir(&data_dir.join("credits"), "credit", today_days, max_age_days, &mut rows)?;
     let mut models: Vec<Stamp> = Vec::new();
     for file in ["models.json", "older_models.json"] {

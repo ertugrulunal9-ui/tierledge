@@ -6114,6 +6114,319 @@
       ]
     }
   ],
+  "payments": [
+    {
+      "id": "creem",
+      "name": "Creem",
+      "official_url": "https://www.creem.io/pricing",
+      "last_verified": "2026-12-25",
+      "merchant_of_record": true,
+      "closes_on": null,
+      "plans": [
+        {
+          "name": "Standard",
+          "monthly_usd": 0.0,
+          "pct": 3.9,
+          "fixed_usd": 0.4
+        }
+      ],
+      "international_pct": 0.0,
+      "subscription_pct": 0.0,
+      "payout": {
+        "fixed_usd": 0.0,
+        "pct": 1.0,
+        "min_usd": 7.0,
+        "small_below_usd": 0.0,
+        "small_usd": 0.0,
+        "note": "1% of the payout, at least $7. 2% in USDC."
+      },
+      "moving_offer": null,
+      "dispute_usd": 25.0,
+      "refund_usd": 0.0,
+      "features": {
+        "license_keys": "Yes",
+        "files": "Yes",
+        "paypal": "No",
+        "affiliates": "Built in, +2%"
+      },
+      "moves": "Moves products, customers and license keys. Saved cards do not move yet; Creem says that is in development.",
+      "note": "The lowest rate without a monthly fee among the merchants of record here, and no surcharge listed for foreign cards or subscriptions. In return each payout costs at least $7.",
+      "sources": [
+        "https://www.creem.io/pricing",
+        "https://docs.creem.io/merchant-of-record/finance/payouts",
+        "https://docs.creem.io/getting-started/migrate/lemon-squeezy"
+      ]
+    },
+    {
+      "id": "dodo-payments",
+      "name": "Dodo Payments",
+      "official_url": "https://dodopayments.com/pricing",
+      "last_verified": "2026-12-25",
+      "merchant_of_record": true,
+      "closes_on": null,
+      "plans": [
+        {
+          "name": "Standard",
+          "monthly_usd": 0.0,
+          "pct": 4.0,
+          "fixed_usd": 0.4
+        }
+      ],
+      "international_pct": 1.5,
+      "subscription_pct": 0.5,
+      "payout": {
+        "fixed_usd": 0.0,
+        "pct": 0.0,
+        "min_usd": 0.0,
+        "small_below_usd": 1000.0,
+        "small_usd": 5.0,
+        "note": "Free from $1,000, $5 below that. Your bank can charge for a wire outside the US."
+      },
+      "moving_offer": null,
+      "dispute_usd": 30.0,
+      "refund_usd": 1.0,
+      "features": {
+        "license_keys": "Yes",
+        "files": "Yes",
+        "paypal": "Paused",
+        "affiliates": "Through partner tools"
+      },
+      "moves": "Moves saved cards with their subscriptions through an encrypted card export. A tool moves products, customers and license keys.",
+      "note": "License keys, file delivery and a storefront are in the price. Each refund costs $1. Its price page lists PayPal at 3% extra, but its FAQ says PayPal is paused.",
+      "sources": [
+        "https://dodopayments.com/pricing",
+        "https://docs.dodopayments.com/miscellaneous/faq",
+        "https://docs.dodopayments.com/miscellaneous/subscription-migration"
+      ]
+    },
+    {
+      "id": "lemon-squeezy",
+      "name": "Lemon Squeezy",
+      "official_url": "https://docs.lemonsqueezy.com/help/getting-started/fees",
+      "last_verified": "2026-12-25",
+      "merchant_of_record": true,
+      "closes_on": "2027-03-31",
+      "plans": [
+        {
+          "name": "Platform fee",
+          "monthly_usd": 0.0,
+          "pct": 5.0,
+          "fixed_usd": 0.5
+        }
+      ],
+      "international_pct": 1.5,
+      "subscription_pct": 0.5,
+      "payout": {
+        "fixed_usd": 0.0,
+        "pct": 0.0,
+        "min_usd": 0.0,
+        "small_below_usd": 0.0,
+        "small_usd": 0.0,
+        "note": "Free to a US bank, 1% to a bank outside the US."
+      },
+      "moving_offer": null,
+      "dispute_usd": 15.0,
+      "refund_usd": 0.0,
+      "features": {
+        "license_keys": "Yes",
+        "files": "Yes",
+        "paypal": "Yes, +1.5%",
+        "affiliates": "Built in, +3%"
+      },
+      "moves": null,
+      "note": "Closed to new stores since November 16, 2026. It stops processing payments, renewals included, on March 31, 2027.",
+      "sources": [
+        "https://docs.lemonsqueezy.com/help/getting-started/fees",
+        "https://docs.lemonsqueezy.com/help/payments/refunds-chargebacks",
+        "https://docs.lemonsqueezy.com/migration"
+      ]
+    },
+    {
+      "id": "paddle",
+      "name": "Paddle",
+      "official_url": "https://www.paddle.com/pricing",
+      "last_verified": "2026-12-25",
+      "merchant_of_record": true,
+      "closes_on": null,
+      "plans": [
+        {
+          "name": "Pay-as-you-go",
+          "monthly_usd": 0.0,
+          "pct": 5.0,
+          "fixed_usd": 0.5
+        }
+      ],
+      "international_pct": 0.0,
+      "subscription_pct": 0.0,
+      "payout": {
+        "fixed_usd": 0.0,
+        "pct": 0.0,
+        "min_usd": 0.0,
+        "small_below_usd": 0.0,
+        "small_usd": 0.0,
+        "note": "Free by local transfer, $15 for each international bank transfer."
+      },
+      "moving_offer": null,
+      "dispute_usd": 20.0,
+      "refund_usd": 0.0,
+      "features": {
+        "license_keys": "No",
+        "files": "No",
+        "paypal": "Yes",
+        "affiliates": "Through partner tools"
+      },
+      "moves": "Moves card subscriptions after Lemon Squeezy exports the payment tokens, which can take 2 to 4 weeks.",
+      "note": "One rate for every card, country and subscription, with PayPal included. Its terms allow a fee of up to $20 for each dispute. It offers custom pricing for many sales at a low price.",
+      "sources": [
+        "https://www.paddle.com/pricing",
+        "https://www.paddle.com/legal/terms",
+        "https://www.paddle.com/compare/lemon-squeezy"
+      ]
+    },
+    {
+      "id": "polar",
+      "name": "Polar",
+      "official_url": "https://polar.sh/docs/merchant-of-record/fees",
+      "last_verified": "2026-12-25",
+      "merchant_of_record": true,
+      "closes_on": null,
+      "plans": [
+        {
+          "name": "Starter",
+          "monthly_usd": 0.0,
+          "pct": 5.0,
+          "fixed_usd": 0.5
+        },
+        {
+          "name": "Pro",
+          "monthly_usd": 20.0,
+          "pct": 3.8,
+          "fixed_usd": 0.4
+        },
+        {
+          "name": "Growth",
+          "monthly_usd": 100.0,
+          "pct": 3.6,
+          "fixed_usd": 0.35
+        },
+        {
+          "name": "Scale",
+          "monthly_usd": 400.0,
+          "pct": 3.4,
+          "fixed_usd": 0.3
+        }
+      ],
+      "international_pct": 1.5,
+      "subscription_pct": 0.0,
+      "payout": {
+        "fixed_usd": 2.25,
+        "pct": 0.25,
+        "min_usd": 0.0,
+        "small_below_usd": 0.0,
+        "small_usd": 0.0,
+        "note": "0.25% + $0.25, and $2 if there was no other payout in 30 days. Up to 1.25% more outside the US."
+      },
+      "moving_offer": null,
+      "dispute_usd": 15.0,
+      "refund_usd": 0.0,
+      "features": {
+        "license_keys": "Yes",
+        "files": "Yes",
+        "paypal": "No",
+        "affiliates": "Through partner tools"
+      },
+      "moves": "Moves customers, card subscriptions, license keys and files. Most customers do not enter their card again.",
+      "note": "Four plans: a higher monthly fee buys a lower rate. We show the plan that is cheapest for your numbers. Organizations created before May 27, 2026 can keep an older rate of 4% + $0.40.",
+      "sources": [
+        "https://polar.sh/docs/merchant-of-record/fees",
+        "https://polar.sh/docs/features/finance/payouts",
+        "https://polar.sh/docs/migrate-lemon-squeezy"
+      ]
+    },
+    {
+      "id": "stripe",
+      "name": "Stripe with Stripe Tax",
+      "official_url": "https://stripe.com/pricing",
+      "last_verified": "2026-12-25",
+      "merchant_of_record": false,
+      "closes_on": null,
+      "plans": [
+        {
+          "name": "2.9% card fee + 0.5% Stripe Tax",
+          "monthly_usd": 0.0,
+          "pct": 3.4,
+          "fixed_usd": 0.3
+        }
+      ],
+      "international_pct": 1.5,
+      "subscription_pct": 0.7,
+      "payout": {
+        "fixed_usd": 0.0,
+        "pct": 0.0,
+        "min_usd": 0.0,
+        "small_below_usd": 0.0,
+        "small_usd": 0.0,
+        "note": "No fee listed for normal payouts."
+      },
+      "moving_offer": null,
+      "dispute_usd": 15.0,
+      "refund_usd": 0.0,
+      "features": null,
+      "moves": null,
+      "note": "Not a merchant of record: you stay the seller and owe the sales tax and VAT. Stripe Tax calculates it and helps with filing, but paying it to each tax office and answering disputes is your job.",
+      "sources": [
+        "https://stripe.com/pricing",
+        "https://stripe.com/payments/pricing"
+      ]
+    },
+    {
+      "id": "stripe-managed-payments",
+      "name": "Stripe Managed Payments",
+      "official_url": "https://stripe.com/managed-payments",
+      "last_verified": "2026-12-25",
+      "merchant_of_record": true,
+      "closes_on": null,
+      "plans": [
+        {
+          "name": "2.9% card fee + 3.5% Managed Payments",
+          "monthly_usd": 0.0,
+          "pct": 6.4,
+          "fixed_usd": 0.3
+        }
+      ],
+      "international_pct": 1.5,
+      "subscription_pct": 0.7,
+      "payout": {
+        "fixed_usd": 0.0,
+        "pct": 0.0,
+        "min_usd": 0.0,
+        "small_below_usd": 0.0,
+        "small_usd": 0.0,
+        "note": "No fee listed for normal payouts."
+      },
+      "moving_offer": {
+        "pct_off": 2.0,
+        "until": "2027-12-01",
+        "detail": "Lemon Squeezy stores that migrate pay 1.5% instead of 3.5% through December 1, 2027."
+      },
+      "dispute_usd": 15.0,
+      "refund_usd": 0.0,
+      "features": {
+        "license_keys": "No",
+        "files": "No",
+        "paypal": "No",
+        "affiliates": "No"
+      },
+      "moves": "Lemon Squeezy's own tool moves products, customers and most card subscriptions.",
+      "note": "The 3.5% comes on top of Stripe's normal card fee. Subscriptions also use Stripe Billing at 0.7%. Open to businesses in the US, Canada, 31 European countries, Australia, Hong Kong, Japan and Singapore that sell digital products.",
+      "sources": [
+        "https://stripe.com/managed-payments",
+        "https://stripe.com/payments/pricing",
+        "https://stripe.com/pricing",
+        "https://docs.stripe.com/payments/managed-payments/eligibility"
+      ]
+    }
+  ],
   "models": [
     {
       "id": "openai/gpt-6.3-astra",

@@ -15,7 +15,7 @@ fs.mkdirSync(tmpDir, { recursive: true });
 fs.writeFileSync(path.join(tmpDir, 'pricing.ts'), tsPricing);
 fs.writeFileSync(path.join(tmpDir, 'credits.ts'), tsCredits);
 
-const { applyScheduledPrices, estimateSso, estimateStorage, simulateStack } = await import(path.join(tmpDir, 'pricing.ts'));
+const { applyScheduledPrices, estimateSso, estimatePayments, estimateStorage, simulateStack } = await import(path.join(tmpDir, 'pricing.ts'));
 const { evaluateCredits } = await import(path.join(tmpDir, 'credits.ts'));
 
 function runRust(args) {
@@ -294,6 +294,19 @@ for (let i = 0; i < 40; i++) {
     }
   }
   if (failed === failedBefore) console.log(`PARITY OK: storage ${Object.values(use).join(' / ')}`);
+}
+
+for (const [sales, price_usd, international_pct, subscription_pct, moving] of [[0, 29, 40, 100, 0], [1, 5, 0, 0, 0], [1, 0.5, 100, 100, 1], [40, 9.99, 33, 50, 1], [100, 29, 40, 100, 0], [100, 29, 40, 100, 1], [37, 27.03, 0, 100, 0], [200, 99, 65, 0, 0], [1000, 19, 12, 88, 1], [2500, 49.5, 100, 7, 0], [100000, 499, 1, 99, 0]]) {
+  const rust = runRust(['payments', '--data', 'data', '--sales', String(sales), '--price', String(price_usd), '--international', String(international_pct), '--subscriptions', String(subscription_pct), '--moving', String(moving)]);
+  const failedBefore = failed;
+  for (const svc of bundle.payments) {
+    const [rv, tv] = [rust[svc.id], estimatePayments(svc, { sales, price_usd, international_pct, subscription_pct, moving })].map((e) => JSON.stringify(e));
+    if (rv !== tv) {
+      console.error(`MISMATCH payments ${svc.id} ${sales}x${price_usd}: rust=${rv} ts=${tv}`);
+      failed++;
+    }
+  }
+  if (failed === failedBefore) console.log(`PARITY OK: payments ${sales} sales of $${price_usd}`);
 }
 
 fs.rmSync(tmpDir, { recursive: true, force: true });

@@ -1,0 +1,42 @@
+{
+  "id": "paddle",
+  "name": "Paddle",
+  "official_url": "https://www.paddle.com/pricing",
+  "last_verified": "2026-12-25",
+  "merchant_of_record": true,
+  "closes_on": null,
+  "plans": [
+    {
+      "name": "Pay-as-you-go",
+      "monthly_usd": 0,
+      "pct": 5,
+      "fixed_usd": 0.5
+    }
+  ],
+  "international_pct": 0,
+  "subscription_pct": 0,
+  "payout": {
+    "fixed_usd": 0,
+    "pct": 0,
+    "min_usd": 0,
+    "small_below_usd": 0,
+    "small_usd": 0,
+    "note": "Free by local transfer, $15 for each international bank transfer."
+  },
+  "moving_offer": null,
+  "dispute_usd": 20,
+  "refund_usd": 0,
+  "features": {
+    "license_keys": "No",
+    "files": "No",
+    "paypal": "Yes",
+    "affiliates": "Through partner tools"
+  },
+  "moves": "Moves card subscriptions after Lemon Squeezy exports the payment tokens, which can take 2 to 4 weeks.",
+  "note": "One rate for every card, country and subscription, with PayPal included. Its terms allow a fee of up to $20 for each dispute. It offers custom pricing for many sales at a low price.",
+  "sources": [
+    "https://www.paddle.com/pricing",
+    "https://www.paddle.com/legal/terms",
+    "https://www.paddle.com/compare/lemon-squeezy"
+  ]
+}

@@ -31,8 +31,8 @@ export function latestOf(...dates: string[]): string {
 }
 
 /** Every record was checked on or after `oldest`; the most recent check was on `newest`. */
-export function verifiedRange(ds: Pick<Dataset, 'services' | 'storage' | 'models' | 'older_models' | 'credits'>): { oldest: string; newest: string } {
-  const dates = [...ds.services, ...ds.storage, ...ds.models, ...ds.older_models, ...ds.credits].map((r) => r.last_verified).sort();
+export function verifiedRange(ds: Pick<Dataset, 'services' | 'storage' | 'payments' | 'models' | 'older_models' | 'credits'>): { oldest: string; newest: string } {
+  const dates = [...ds.services, ...ds.storage, ...ds.payments, ...ds.models, ...ds.older_models, ...ds.credits].map((r) => r.last_verified).sort();
   return { oldest: dates[0], newest: dates[dates.length - 1] };
 }
 

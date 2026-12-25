@@ -4,6 +4,7 @@ import { buildScenarioInputs, COMPARISONS } from './comparisons';
 import { evaluateCredits } from './credits';
 import { BUILD_DATE, freeTierKind, isPeakPriced, latestOf, modelSlug, monthYear, rate, shortName, usd } from './display';
 import { describeApp, HEROKU_START, priceMove } from './heroku';
+import { describeSales, PAYMENT_START, rankPayments } from './payments';
 import { describeUsage, onSuccessor, rankModels, WORKLOADS } from './llm';
 import { LLM_BRANDS } from './llmBrands';
 import { llmPairs } from './llmCompare';
@@ -189,6 +190,14 @@ cards.set('/sso-pricing/', {
   rows: spread(sso).map((r) => ({ label: shortName(r.svc.name), values: [`${usd(r.est!.monthly_usd)}/mo`] })),
 });
 
+const fees = rankPayments(ds, PAYMENT_START).filter((r) => r.svc.merchant_of_record);
+cards.set('/payment-fees/', {
+  section: 'Payment fees',
+  title: 'Lemon Squeezy alternatives',
+  note: `Monthly fees for ${describeSales(PAYMENT_START)}`,
+  checked: month(...ds.payments.map((s) => s.last_verified)),
+  rows: spread(fees).map((r) => ({ label: r.svc.name, values: [`${usd(r.est.monthly_usd)}/mo`] })),
+});
 const move = priceMove(ds, HEROKU_START);
 cards.set('/heroku-migration/', {
   section: 'Heroku migration',
