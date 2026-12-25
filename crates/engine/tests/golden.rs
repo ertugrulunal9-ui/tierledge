@@ -1153,3 +1153,47 @@ fn payment_fees_count_surcharges_payouts_and_the_cheapest_plan() {
     assert_eq!((fees("creem", 10, 5.0, false).2, fees("dodo-payments", 10, 5.0, false).2), (3.5, 1.67));
     assert_eq!((fees("dodo-payments", 100, 29.0, false).2, fees("dodo-payments", 10, 29.0, false).2), (0.0, 5.0));
 }
+
+#[test]
+fn several_projects_follow_each_vendors_rule() {
+    use tierledge_engine::pricing::estimate_projects;
+    use tierledge_engine::schema::{ProjectBilling, ProjectUse};
+    let data = ds();
+    let price = |id: &str, u: ProjectUse| {
+        let rule = data.project_rules.iter().find(|r| r.service_id == id).expect("rule");
+        let svc = data.services.iter().find(|s| s.id == id).expect("service");
+        estimate_projects(svc, rule, u).map(|e| (e.tier_id, e.monthly_usd))
+    };
+    let at = |projects: u32| ProjectUse { projects, mau: 500, db_gb: 0.3, egress_gb: 1.0, awake_hours: 2.0, commercial: false };
+    let got = |id: &str, u: ProjectUse| price(id, u).expect("fits");
+    // Supabase's own invoice example: 3 projects on Micro are $25 + $30 - $10 = $45.
+    assert_eq!(got("supabase", at(2)), ("free".into(), 0.0));
+    assert_eq!(got("supabase", at(3)), ("pro".into(), 45.0));
+    // Neon: 100 free projects and 20 GB for all of them; at 24 hours a day the free hours do not last.
+    assert_eq!(got("neon", at(66)).1, 0.0);
+    assert_eq!(got("neon", at(67)).0, "launch");
+    assert_eq!(got("neon", ProjectUse { awake_hours: 24.0, ..at(1) }), ("launch".into(), 19.45));
+    assert!(price("neon", at(101)).is_none());
+    // Fly.io stops the free plan at 3 machines, Railway at 1 project.
+    assert_eq!((got("flyio", at(3)).0, got("flyio", at(4)).0), ("free".into(), "developer".into()));
+    assert_eq!((got("railway", at(1)).0, got("railway", at(2)).0), ("free".into(), "hobby".into()));
+    // Commercial projects cannot stay on Vercel Hobby, and one that must not sleep cannot use Eco.
+    assert_eq!(got("vercel", ProjectUse { commercial: true, ..at(5) }), ("pro".into(), 20.0));
+    assert_eq!((got("heroku", at(16)).0, got("heroku", at(17)).0), ("eco".into(), "basic".into()));
+    assert_eq!(got("heroku", ProjectUse { awake_hours: 24.0, ..at(4) }).1, 28.0);
+    // Traffic above what one workspace includes is billed once: 10 GB less 5 GB at $0.15.
+    assert_eq!(got("render", ProjectUse { commercial: true, ..at(10) }).1, 70.75);
+    // 15 apps fit on 8 GB, the 16th needs more memory.
+    assert_eq!((got("hetzner", at(15)).1, got("hetzner", at(16)).1 > 36.09), (36.09, true));
+
+    let broken = |edit: &dyn Fn(&mut tierledge_engine::schema::ProjectRule)| {
+        let mut d = ds();
+        edit(&mut d.project_rules[0]);
+        validate_dataset(&d).is_err()
+    };
+    assert!(!broken(&|_| {}));
+    assert!(broken(&|r| r.service_id = "nobody".into()));
+    assert!(broken(&|r| r.plans[0].tier_id = "nobody".into()));
+    assert!(broken(&|r| r.plans[0].billing = ProjectBilling::Hourly));
+    assert!(broken(&|r| r.sources.clear()));
+}

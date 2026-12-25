@@ -15,7 +15,7 @@ fs.mkdirSync(tmpDir, { recursive: true });
 fs.writeFileSync(path.join(tmpDir, 'pricing.ts'), tsPricing);
 fs.writeFileSync(path.join(tmpDir, 'credits.ts'), tsCredits);
 
-const { applyScheduledPrices, estimateSso, estimatePayments, estimateStorage, simulateStack } = await import(path.join(tmpDir, 'pricing.ts'));
+const { applyScheduledPrices, estimateSso, estimatePayments, estimateProjects, estimateStorage, simulateStack } = await import(path.join(tmpDir, 'pricing.ts'));
 const { evaluateCredits } = await import(path.join(tmpDir, 'credits.ts'));
 
 function runRust(args) {
@@ -307,6 +307,20 @@ for (const [sales, price_usd, international_pct, subscription_pct, moving] of [[
     }
   }
   if (failed === failedBefore) console.log(`PARITY OK: payments ${sales} sales of $${price_usd}`);
+}
+
+for (const [projects, mau, db_gb, egress_gb, awake_hours, commercial] of [[1, 500, 0.3, 1, 2, 0], [2, 0, 0, 0, 1, 1], [3, 500, 0.5, 1, 24, 0], [3, 500, 0.3, 1, 24, 1], [5, 1000, 1, 5, 8, 0], [10, 500, 0.3, 1, 2, 0], [10, 500, 0.3, 1, 2, 1], [10, 5000, 5, 20, 24, 1], [20, 500, 1.1, 1, 4, 0], [25, 2000, 0.5, 100, 2, 0], [50, 100, 0.1, 0.5, 1, 1], [100, 500, 0.2, 1, 2, 0], [100, 5000, 10, 100, 24, 1]]) {
+  const rust = runRust(['projects', '--data', 'data', '--count', String(projects), '--mau', String(mau), '--db', String(db_gb), '--egress', String(egress_gb), '--hours', String(awake_hours), '--commercial', String(commercial)]);
+  const failedBefore = failed;
+  for (const rule of bundle.project_rules) {
+    const svc = bundle.services.find((s) => s.id === rule.service_id);
+    const [rv, tv] = [rust[svc.id], estimateProjects(svc, rule, { projects, mau, db_gb, egress_gb, awake_hours, commercial }) ?? null].map((e) => JSON.stringify(e));
+    if (rv !== tv) {
+      console.error(`MISMATCH projects ${svc.id} x${projects}: rust=${rv} ts=${tv}`);
+      failed++;
+    }
+  }
+  if (failed === failedBefore) console.log(`PARITY OK: ${projects} projects of ${db_gb} GB, awake ${awake_hours} h a day`);
 }
 
 fs.rmSync(tmpDir, { recursive: true, force: true });

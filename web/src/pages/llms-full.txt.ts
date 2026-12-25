@@ -65,6 +65,13 @@ export async function GET(): Promise<Response> {
   }
   lines.push('');
 
+  lines.push(`## Cost of Several Projects (${bundle.project_rules.length} services)`, '', 'Does the vendor charge for the account or for every project?', '');
+  for (const r of bundle.project_rules) {
+    const name = bundle.services.find((s) => s.id === r.service_id)!.name;
+    lines.push(`- **${name}**: ${r.summary} ${r.watch_out} Checked ${r.last_verified} at ${r.sources[0]}`);
+  }
+  lines.push('');
+
   lines.push(`## Spending Limits (${bundle.spend_limits.length} services)`, '', 'Can it stop at your budget?', '');
   for (const l of (bundle as Dataset).spend_limits) {
     const facts = [switchedOn(l), l.still_billed && `Still billed: ${l.still_billed}`, l.delay && `Delay: ${l.delay}`, l.free_plan && `Free plan: ${l.free_plan}`, l.setup && `Where to set it: ${l.setup}`, l.promise && `Attacks and refunds: ${l.promise}`];

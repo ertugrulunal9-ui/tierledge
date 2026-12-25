@@ -2,6 +2,9 @@ import type {
   PaymentEstimate,
   PaymentService,
   PaymentUse,
+  ProjectEstimate,
+  ProjectRule,
+  ProjectUse,
   Dataset,
   ExpiryPoint,
   LayerEstimate,
@@ -679,6 +682,70 @@ function priceStoragePlan(p: StoragePlan, u: StorageUse): StorageEstimate | unde
     formula += `, raised to the $${fixed(total, 2)} minimum`;
   }
   return { plan: p.name, monthly_usd: total, formula };
+}
+
+/** An average month of 730 hours, as the vendors count it. */
+const DAYS_PER_MONTH = 730 / 24;
+
+/** The cheapest plan for one month of several projects of the same size. Undefined when no plan takes them. */
+export function estimateProjects(svc: Service, rule: ProjectRule, use: ProjectUse): ProjectEstimate | undefined {
+  const n = use.projects;
+  const hours = use.awake_hours * DAYS_PER_MONTH;
+  // The traffic a visitor causes leaves the host. The app reads its database within the same cloud.
+  const egressGb = svc.category === 'hosting' ? n * use.egress_gb : 0;
+  const sized = soldByMemory(svc);
+  let best: ProjectEstimate | undefined;
+  for (const p of rule.plans) {
+    const tier = svc.tiers.find((t) => t.id === p.tier_id)!;
+    const server = p.billing === 'server';
+    const pooled = p.billing === 'pooled';
+    if (!server && p.max_projects > 0 && n > p.max_projects) continue;
+    if (p.always_sleeps && use.awake_hours >= 24) continue;
+    if ((p.hours_each > 0 && hours > p.hours_each) || (p.hours_total > 0 && n * hours > p.hours_total)) continue;
+    if (p.max_total_db_gb > 0 && n * use.db_gb > p.max_total_db_gb) continue;
+    const servers = server ? Math.ceil(n / p.max_projects) : 1;
+    // A plan that limits awake hours already limits what the users can do.
+    const mau = pooled ? use.mau * n : server ? use.mau * Math.min(n, p.max_projects) : p.hours_each > 0 ? 0 : use.mau;
+    const inp: StackInput = {
+      hosting_id: '', database_id: '', auth_id: '', email_id: '', llm_model_id: '',
+      mau, seats: 1, db_gb: pooled ? n * use.db_gb : use.db_gb, db_memory_gb: 0, requests_per_user: REQUESTS_PER_USER,
+      egress_gb: pooled ? egressGb : 0, emails_per_month: 0, ai_requests_per_day: 0, avg_input_tokens: 0, avg_output_tokens: 0,
+      cache_hit_pct: 0, commercial: use.commercial > 0, need_soc2: false,
+    };
+    if (!tierFits(tier, inp, svc.category, 0, sized)) continue;
+    let monthly_usd: number;
+    let formula: string;
+    if (pooled) {
+      const cost = priceTier(tier, inp, svc.category, svc.bills_requests);
+      monthly_usd = round2(cost.total);
+      formula = cost.parts.join(' + ');
+    } else if (p.billing === 'hourly') {
+      const used = [`${n} x ${fixed(hours, 0)} awake hours x $${fixed(p.hour_usd, 4)}`];
+      if (p.storage_per_gb_usd > 0) used.push(`${fixed(n * use.db_gb, 1)} GB x $${fixed(p.storage_per_gb_usd, 2)}`);
+      if (egressGb > 0 && p.egress_per_gb_usd > 0) used.push(`${fixed(egressGb, 1)} GB egress x $${exact(p.egress_per_gb_usd)}`);
+      const usage = n * (hours * p.hour_usd + use.db_gb * p.storage_per_gb_usd) + egressGb * p.egress_per_gb_usd;
+      if (p.credit_is_cap && usage > p.credit_usd + 1e-9) continue;
+      const extra = Math.max(0, usage - p.credit_usd);
+      formula = p.credit_usd > 0
+        ? `${tier.name} $${p.fee_usd.toFixed(2)} + $${fixed(extra, 2)} above the $${p.credit_usd.toFixed(2)} usage credit (${used.join(' + ')} = $${fixed(usage, 2)})`
+        : used.join(' + ');
+      monthly_usd = round2(p.fee_usd + extra);
+    } else {
+      const over = Math.max(0, egressGb - tier.included_egress_gb * (p.egress_shared ? servers : n));
+      // Without a rate, an included amount is a limit and none at all means traffic is not metered.
+      if (over > 0 && tier.included_egress_gb > 0 && tier.overage_egress_per_gb_usd === 0) continue;
+      const traffic = over * tier.overage_egress_per_gb_usd;
+      const each = priceTier(tier, inp, svc.category, svc.bills_requests).total - p.fee_usd;
+      const count = server ? servers : n;
+      const parts = [`${countOf(count, server ? 'server' : 'project')} x $${fixed(each, 2)}`];
+      if (p.fee_usd > 0) parts.unshift(`${tier.name} $${fixed(p.fee_usd, 2)} once`);
+      if (traffic > 0) parts.push(`${fixed(over, 1)} GB egress x $${exact(tier.overage_egress_per_gb_usd)} = $${fixed(traffic, 2)}`);
+      monthly_usd = round2(p.fee_usd + count * each + traffic);
+      formula = parts.join(' + ');
+    }
+    if (!best || monthly_usd < best.monthly_usd) best = { tier_id: tier.id, plan: tier.name, monthly_usd, formula };
+  }
+  return best;
 }
 
 /** The cheapest plan for one month of sales, with at most one payout a month to a US bank account. */

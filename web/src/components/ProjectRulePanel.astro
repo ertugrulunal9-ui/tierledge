@@ -1,0 +1,11 @@
+---
+import type { ProjectRule } from '../lib/types';
+
+interface Props { name: string; rule: ProjectRule; }
+const { name, rule } = Astro.props;
+---
+<div class="panel" id="more-projects">
+  <h2>What does a second project cost on {name}?</h2>
+  <p style="margin:0 0 8px;">{rule.summary}</p>
+  <p class="field-note" style="margin:0;">{rule.watch_out} Checked {rule.last_verified}. <a href="/side-projects/">Price 3, 10 or 50 projects on every host and database</a></p>
+</div>

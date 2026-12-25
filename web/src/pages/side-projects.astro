@@ -1,0 +1,217 @@
+---
+import NeedsScript from '../components/NeedsScript.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import rawBundle from '../data/bundle.json';
+import { checkedSpan, latestOf, listNames, monthYear, pageTitle, usd } from '../lib/display';
+import { estimateProjects } from '../lib/pricing';
+import { AWAKE, cheapestOf, describeProjects, inOneDatabase, plainName, PROJECT_LIMITS, PROJECT_START, projectCells, rankProjects } from '../lib/projects';
+import type { ProjectKind, ProjectRow } from '../lib/projects';
+import { buildBreadcrumbSchema, buildFaqSchema } from '../lib/seo';
+import type { Dataset } from '../lib/types';
+
+const ds = rawBundle as unknown as Dataset;
+const start = PROJECT_START;
+const N = start.projects;
+const databases = rankProjects(ds, 'database', start);
+const hosts = rankProjects(ds, 'hosting', start);
+const row = (id: string) => [...databases, ...hosts].find((r) => r.svc.id === id)!;
+const price = (id: string, use = start) => {
+  const r = row(id);
+  return usd(estimateProjects(r.svc, r.rule, use)!.monthly_usd);
+};
+const freeHosts = cheapestOf(hosts);
+const freeDatabases = cheapestOf(databases);
+if (freeHosts.monthly_usd + freeDatabases.monthly_usd > 0) throw new Error('The side project answer says free, but no free plan holds the projects');
+const pair = estimateProjects(row('supabase').svc, row('supabase').rule, start)!.monthly_usd + estimateProjects(row('render').svc, row('render').rule, { ...start, awake_hours: 24 })!.monthly_usd;
+const checked = ds.project_rules.map((r) => r.last_verified);
+
+const COUNTS = [1, 2, 3, 5, 10, 20, 50];
+const grid = (kind: ProjectKind) =>
+  rankProjects(ds, kind, start).map((r) => ({ r, cells: COUNTS.map((projects) => estimateProjects(r.svc, r.rule, { ...start, projects })) }));
+const GRIDS = [
+  { title: 'Databases', rows: grid('database') },
+  { title: 'Hosts', rows: grid('hosting') },
+];
+
+/** Vendors that charge for every database, where one shared database saves the most. */
+const shared = databases
+  .map((r) => ({ r, one: inOneDatabase(r, start) }))
+  .filter((x): x is { r: ProjectRow; one: NonNullable<ReturnType<typeof inOneDatabase>> } => x.r.est !== undefined && x.one !== undefined && x.r.est.monthly_usd - x.one.monthly_usd > 0)
+  .sort((a, b) => b.r.est!.monthly_usd - b.one.monthly_usd - (a.r.est!.monthly_usd - a.one.monthly_usd));
+
+const faqs = [
+  {
+    q: 'How much does Supabase charge for each additional project?',
+    a: `About $10 a month for each project on the smallest server, on top of the $25 Pro plan, which includes a $10 credit for one of them. So 2 paid projects cost $35, 3 cost ${price('supabase', { ...start, projects: 3 })} and 10 cost ${price('supabase', { ...start, projects: 10 })}. The spend cap does not cover servers. On the free plan you get two active projects.`,
+  },
+  {
+    q: 'Which database has the most free projects?',
+    a: 'MongoDB Atlas allows one free cluster in each of up to 250 projects, with 512 MB each. Neon allows 100 free Postgres projects with 1 GB each and 20 GB together. Turso allows 100 free SQLite databases that share 5 GB. Supabase allows two.',
+  },
+  {
+    q: 'Can I run several commercial projects on Vercel Hobby?',
+    a: `No. Hobby is for non-commercial use only. Pro costs $20 a month for one person and has no limit on projects, so a second or tenth project adds nothing until you go past the shared usage limits.`,
+  },
+  {
+    q: 'Is it cheaper to keep all side projects in one database?',
+    a: `Where every database has its own price, yes. ${N} small projects cost ${price('supabase')} on Supabase as separate projects and ${usd(inOneDatabase(row('supabase'), start)!.monthly_usd)} inside one. The price is that they share memory, connections, backups and, on Supabase, the list of signed-in users, and that one slow query slows them all.`,
+  },
+  {
+    q: 'Is one cheap server better than a platform?',
+    a: `For apps that must never sleep, often. A server with 8 GB of memory holds about 15 small apps by our count and costs ${price('hetzner', { ...start, projects: 15 })} a month at Hetzner. ${N} apps that never sleep cost ${price('render', { ...start, awake_hours: 24, commercial: 1 })} on Render. On the server you do the updates, backups and repairs yourself.`,
+  },
+];
+const title = pageTitle(`Multiple Projects: What Each Extra One Costs (${monthYear(latestOf(...checked))})`);
+const desc = `Supabase adds $10 a month for every project, Neon gives you 100 for free. Price 3, 10 or 50 side projects on ${databases.length} databases and ${hosts.length} hosts.`;
+const jsonLd = [
+  buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Side projects', path: '/side-projects/' }]),
+  buildFaqSchema(faqs),
+];
+---
+<BaseLayout title={title} description={desc} active="none" canonicalPath="/side-projects/" jsonLd={jsonLd}>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / Side projects</nav>
+  <h1>What does each extra side project cost?</h1>
+  <p class="subtitle">Some vendors charge for the account, others for every project. The rules of {databases.length} databases and {hosts.length} hosts, last checked {checkedSpan(checked)}.</p>
+
+  <div class="answer-box">
+    <strong>Direct answer:</strong> {N} small side projects that make no money can run for free. The free plans of {freeHosts.names.join(' or ')} hold all {N} apps, and those of {listNames(freeDatabases.names)} each hold all {N} databases. The same {N} cost {usd(pair)} a month on Supabase and always-on Render services, because both charge for every project.
+  </div>
+
+  <div class="panel stack-gap" id="calculator">
+    <h2>Your projects, cheapest first</h2>
+    <NeedsScript />
+    <div class="calc-controls">
+      <div class="control-group">
+        <label for="pj-count">Projects</label>
+        <input id="pj-count" type="number" min="1" max={PROJECT_LIMITS.projects} step="1" value={start.projects} />
+      </div>
+      <div class="control-group">
+        <label for="pj-awake">Awake</label>
+        <select id="pj-awake">
+          {AWAKE.map(([hours, label]) => <option value={hours} selected={hours === start.awake_hours}>{label}</option>)}
+        </select>
+      </div>
+      <div class="control-group">
+        <label for="pj-users">Monthly users, each</label>
+        <input id="pj-users" type="number" min="0" max={PROJECT_LIMITS.mau} step="1" value={start.mau} />
+      </div>
+      <div class="control-group">
+        <label for="pj-data">Database size, each (GB)</label>
+        <input id="pj-data" type="number" min="0" max={PROJECT_LIMITS.db_gb} step="0.1" value={start.db_gb} />
+      </div>
+      <div class="control-group">
+        <label for="pj-traffic">Traffic a month, each (GB)</label>
+        <input id="pj-traffic" type="number" min="0" max={PROJECT_LIMITS.egress_gb} step="0.1" value={start.egress_gb} />
+      </div>
+    </div>
+    <div class="toggle-row" style="margin-top:10px;">
+      <label class="toggle"><input id="pj-money" type="checkbox" checked={start.commercial === 1} /> At least one of them makes money</label>
+    </div>
+    <p class="visually-hidden" role="status" id="pj-status"></p>
+    <p class="field-note" id="pj-usage" style="margin:10px 0;">{describeProjects(start)}</p>
+    <h3 style="margin:14px 0 6px;">Databases</h3>
+    <div class="table-scroll">
+      <table class="ledger versus">
+        <thead><tr><th>Database</th><th class="num">All projects, a month</th><th class="num">One more adds</th><th class="num">All data in one database</th></tr></thead>
+        <tbody id="pj-db">
+          {databases.map((r) => {
+            const c = projectCells(r, start);
+            return (
+              <tr>
+                <td><a href={`#${r.svc.id}`}><strong>{plainName(r.svc)}</strong></a><div class="field-note"><strong>{c.plan}.</strong> {c.detail}</div></td>
+                <td class="num"><strong>{c.price}</strong></td>
+                <td class="num">{c.next}</td>
+                <td class="num">{c.shared}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+    <h3 style="margin:18px 0 6px;">Hosts</h3>
+    <div class="table-scroll">
+      <table class="ledger versus">
+        <thead><tr><th>Host</th><th class="num">All projects, a month</th><th class="num">One more adds</th></tr></thead>
+        <tbody id="pj-host">
+          {hosts.map((r) => {
+            const c = projectCells(r, start);
+            return (
+              <tr>
+                <td><a href={`#${r.svc.id}`}><strong>{plainName(r.svc)}</strong></a><div class="field-note"><strong>{c.plan}.</strong> {c.detail}</div></td>
+                <td class="num"><strong>{c.price}</strong></td>
+                <td class="num">{c.next}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+    <p class="field-note" style="margin:10px 0;">For one person, with a small app of up to 0.5 GB of memory in every project. Each one makes 100 requests per user a month. Traffic is counted at the host, not between the app and its database. Vercel, Netlify and Cloudflare run your code as functions, so they have no awake hours. Build minutes, domains and backups you pay extra for are not in the totals. Read the notes under each name: some free plans pause projects nobody uses.</p>
+    <button type="button" class="btn" id="pj-copy">Copy link to this estimate</button>
+  </div>
+
+  <div class="panel">
+    <h2>From 1 project to 50</h2>
+    <p class="field-note panel-note">Monthly price for projects like the ones above: {start.mau} users, {start.db_gb} GB of data, {start.egress_gb} GB of traffic, awake about {start.awake_hours} hours a day, none of them commercial.</p>
+    {GRIDS.map((g) => (
+      <div class="table-scroll" style="margin-bottom:14px;">
+        <table class="ledger versus">
+          <thead><tr><th>{g.title}</th>{COUNTS.map((n) => <th class="num">{n}</th>)}</tr></thead>
+          <tbody>
+            {g.rows.map(({ r, cells }) => (
+              <tr>
+                <td><strong>{plainName(r.svc)}</strong></td>
+                {cells.map((e) => <td class:list={['num', { cheapest: e?.monthly_usd === 0 }]}>{e ? (e.monthly_usd === 0 ? 'Free' : `$${Math.round(e.monthly_usd).toLocaleString('en-US')}`) : '—'}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    ))}
+    <p class="field-note" style="margin:0;">Rounded to whole dollars.</p>
+  </div>
+
+  <div class="panel">
+    <h2>One database for all of them?</h2>
+    <p style="margin:0 0 10px;">Where you pay for every database, small projects can share one: a schema or a set of tables for each app. This is what it saves for {N} projects with {start.db_gb} GB each.</p>
+    <div class="table-scroll">
+      <table class="ledger versus">
+        <thead><tr><th>Database</th><th class="num">{N} databases</th><th class="num">One database</th></tr></thead>
+        <tbody>
+          {shared.map(({ r, one }) => (
+            <tr><td><strong>{plainName(r.svc)}</strong><div class="field-note">{one.plan}</div></td><td class="num">{usd(r.est!.monthly_usd)}</td><td class="num"><strong>{usd(one.monthly_usd)}</strong></td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="field-note" style="margin:10px 0 0;">A shared database is awake whenever one of the apps is, so where hours are billed we add them up. The apps then share memory, connections and backups. Restoring yesterday's backup for one app takes all of them back, and moving one out later is work. Keep an app that earns money in its own database.</p>
+  </div>
+
+  <div class="panel">
+    <h2>The rule at each vendor</h2>
+    <div class="faq-list">
+      {[...databases, ...hosts].map((r) => (
+        <div class="faq-item" id={r.svc.id}>
+          <h3>{plainName(r.svc)}</h3>
+          <p>{r.rule.summary} <strong>Watch out:</strong> {r.rule.watch_out} <a href={r.rule.sources[0]} target="_blank" rel="noopener noreferrer">Source</a> · <a href={`/services/${r.svc.id}/`}>All plans</a></p>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Questions about several projects</h2>
+    <div class="faq-list">
+      {faqs.map((f) => (<div class="faq-item"><h3>{f.q}</h3><p>{f.a}</p></div>))}
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>When one of them grows</h2>
+    <p style="margin:0;">Price that one alone in <a href="/">the simulator</a>, compare the <a href="/free-tiers/">free tiers</a> it can stay on, or see <a href="/spending-limits/">which vendors stop at your budget</a>.</p>
+  </div>
+
+  <script>
+    import '../scripts/projectCalculator';
+  </script>
+</BaseLayout>

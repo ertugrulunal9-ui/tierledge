@@ -6,6 +6,9 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
 
 - Fiyat verisi CC BY 4.0 ile lisanslandı (sahibinin kararı): kaynak ve bağlantı göstererek herkes kullanabilir. Google'ın veri kümesi işaretlemesinde istediği `license` alanı,
   JSON dosyası, `llms.txt`, metodoloji sayfası ve `data/LICENSE.md` aynı koşulu söylüyor. Yayın denetimi lisanssız veri kümesi işaretlemesini artık geçirmiyor.
+- `/side-projects/`: "bir yan proje daha açsam ayda ne eklenir?" 7 veritabanı ve 9 barındırma için, satıcının kendi kuralından: kim hesap başına, kim proje başına ücret alıyor.
+  Kurallar `data/project_rules.json` içinde, hesap iki motorda (`estimate_projects`). Servis sayfalarında da kısa hâli var. Hepsini tek veritabanında toplamanın fiyatı da görünüyor.
+- Turso'yu Supabase satın alıyor (2 Ekim 2026, Turso'nun blogu). Kayda ve karşılaştırma sayfasına yazıldı. Ders: satıcı değişikliklerini yalnızca fiyat sayfasından izlemek yetmiyor.
 
 ## Vardiya: 25 Aralık 2026 (aynı gün yayınlandı)
 

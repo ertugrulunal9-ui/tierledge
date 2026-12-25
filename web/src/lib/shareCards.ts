@@ -5,6 +5,7 @@ import { evaluateCredits } from './credits';
 import { BUILD_DATE, freeTierKind, isPeakPriced, latestOf, modelSlug, monthYear, rate, shortName, usd } from './display';
 import { describeApp, HEROKU_START, priceMove } from './heroku';
 import { describeSales, PAYMENT_START, rankPayments } from './payments';
+import { describeProjects, plainName, PROJECT_START, rankProjects } from './projects';
 import { describeUsage, onSuccessor, rankModels, WORKLOADS } from './llm';
 import { LLM_BRANDS } from './llmBrands';
 import { llmPairs } from './llmCompare';
@@ -188,6 +189,15 @@ cards.set('/sso-pricing/', {
   note: sentence(`${describeSso(SSO_START.customers, SSO_START.users)}.`, ofMany(sso.map((r) => r.est!.monthly_usd), 'services')),
   checked: month(...sso.map((r) => r.svc.last_verified)),
   rows: spread(sso).map((r) => ({ label: shortName(r.svc.name), values: [`${usd(r.est!.monthly_usd)}/mo`] })),
+});
+
+const many = rankProjects(ds, 'database', PROJECT_START).filter((r) => r.est);
+cards.set('/side-projects/', {
+  section: 'Side projects',
+  title: `The database bill for ${PROJECT_START.projects} projects`,
+  note: describeProjects(PROJECT_START),
+  checked: month(...ds.project_rules.map((r) => r.last_verified)),
+  rows: spread(many).map((r) => ({ label: plainName(r.svc), values: [`${usd(r.est!.monthly_usd)}/mo`] })),
 });
 
 const fees = rankPayments(ds, { ...PAYMENT_START, moving: 0 }).filter((r) => r.svc.merchant_of_record);

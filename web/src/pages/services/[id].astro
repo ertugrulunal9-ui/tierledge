@@ -1,5 +1,6 @@
 ---
 import ServiceCalculator from '../../components/ServiceCalculator.astro';
+import ProjectRulePanel from '../../components/ProjectRulePanel.astro';
 import SpendLimitPanel from '../../components/SpendLimitPanel.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import rawBundle from '../../data/bundle.json';
@@ -10,6 +11,7 @@ import { estimateLayer, priceLabel } from '../../lib/pricing';
 import { buildBreadcrumbSchema, buildFaqSchema, buildTechArticleSchema } from '../../lib/seo';
 import { growth, growthFaq } from '../../lib/serviceCalculator';
 import { reportIssueUrl } from '../../lib/siteConfig';
+import { projectRule } from '../../lib/projects';
 import { limitOf } from '../../lib/spendLimits';
 import { paidPlan } from '../../lib/storage';
 import type { Dataset, Service } from '../../lib/types';
@@ -40,6 +42,7 @@ const coveringCredits = ds.credits.filter((c) => c.covers_service_ids.includes(s
 
 const grown = growth(ds, svc);
 const limit = limitOf(ds, svc.id);
+const rule = projectRule(ds, svc.id);
 
 const answerSummary = `${name} starts with ${first.name} (${planPrice(first.base_usd)}/mo)${first.testing_only ? ', which is for testing and not for production' : first.commercial_allowed ? ', which allows commercial projects' : ', which does NOT allow commercial projects'}. ${nextPaid ? `${nextPaid.optional ? 'An optional extra is the' : 'The next paid tier is'} ${nextPaid.name}${nextPaid.optional ? ':' : ' at'} ${nextPaid.price}${nextPaid.tier.per_seat_usd > 0 ? ` plus $${nextPaid.tier.per_seat_usd}/extra seat` : ''}.` : 'No fixed paid tier jump is required beyond usage or self-hosting.'} Verified against official pricing docs on ${svc.last_verified}.`;
 
@@ -134,6 +137,7 @@ const issueUrl = reportIssueUrl(`Outdated price: ${svc.id}`, `Source: ${svc.offi
   </div>
 
   {limit && <SpendLimitPanel name={name} limit={limit} />}
+  {rule && <ProjectRulePanel name={name} rule={rule} />}
 
   <div class="panel">
     <h2>Documented Pricing Cliffs ({svc.cliffs.length})</h2>

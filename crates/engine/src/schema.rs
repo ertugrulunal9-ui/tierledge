@@ -492,6 +492,84 @@ pub struct PaymentFeatures {
     pub saved_cards: String,
 }
 
+/// How a plan charges for several projects.
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "snake_case")]
+pub enum ProjectBilling {
+    /// All projects share the plan, its price and its limits.
+    Pooled,
+    /// Every project pays the plan price, less the part that is paid once.
+    Each,
+    /// Every project pays for the hours it is awake.
+    Hourly,
+    /// Projects share servers of a fixed size.
+    Server,
+}
+
+/// What a plan of a tracked service charges and allows for several small projects.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ProjectPlan {
+    pub tier_id: String,
+    pub billing: ProjectBilling,
+    /// Paid once however many projects there are.
+    pub fee_usd: f64,
+    /// Hourly plans: usage the fee pays for.
+    pub credit_usd: f64,
+    /// The projects stop when the credit is used up.
+    pub credit_is_cap: bool,
+    /// Hourly plans: one project awake for one hour.
+    pub hour_usd: f64,
+    /// Hourly plans: each GB in a database for a month.
+    pub storage_per_gb_usd: f64,
+    /// Hourly plans: traffic, from the first GB. The other plans use the rate of their tier.
+    pub egress_per_gb_usd: f64,
+    /// 0 when the vendor names no limit. On a server, how many we count as fitting.
+    pub max_projects: u32,
+    /// Storage of all projects together. 0 when there is no such limit.
+    pub max_total_db_gb: f64,
+    /// Awake hours a month, for each project and for all together. 0 when not limited.
+    pub hours_each: f64,
+    pub hours_total: f64,
+    /// Goes to sleep when idle, and that cannot be switched off.
+    pub always_sleeps: bool,
+    /// Whether the traffic a plan includes is for all projects together.
+    pub egress_shared: bool,
+    pub note: String,
+}
+
+/// How a tracked service charges for more than one project (data/project_rules.json).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ProjectRule {
+    pub service_id: String,
+    pub last_verified: String,
+    pub summary: String,
+    pub watch_out: String,
+    pub plans: Vec<ProjectPlan>,
+    pub sources: Vec<String>,
+}
+
+/// Several small projects of the same size, for one person. Everything but `projects` is per project.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct ProjectUse {
+    pub projects: u32,
+    pub mau: u64,
+    pub db_gb: f64,
+    pub egress_gb: f64,
+    /// Hours a day it is awake. 24 means it must never sleep.
+    pub awake_hours: f64,
+    pub commercial: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct ProjectEstimate {
+    pub tier_id: String,
+    pub plan: String,
+    pub monthly_usd: f64,
+    pub formula: String,
+}
+
 /// A service that takes card payments for digital products, at its US prices.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]
@@ -550,6 +628,7 @@ pub struct Dataset {
     /// Models that a newer one replaced and that the vendor still serves. Rankings and the simulator leave them out.
     pub older_models: Vec<LlmModel>,
     pub spend_limits: Vec<SpendLimit>,
+    pub project_rules: Vec<ProjectRule>,
     pub credits: Vec<CreditProgram>,
     pub presets: Vec<Preset>,
     pub changelog: Vec<ChangelogEntry>,

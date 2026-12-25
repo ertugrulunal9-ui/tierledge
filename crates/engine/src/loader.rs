@@ -2,7 +2,7 @@ use std::collections::HashSet;
 use std::fs;
 use std::path::Path;
 
-use crate::schema::{ChangelogEntry, CreditProgram, Dataset, LlmModel, PaymentService, Preset, Service, SpendControl, SpendLimit, StorageService};
+use crate::schema::{ChangelogEntry, CreditProgram, Dataset, LlmModel, PaymentService, Preset, ProjectBilling, ProjectRule, Service, SpendControl, SpendLimit, StorageService};
 
 pub fn load_dataset(data_dir: &Path) -> Result<Dataset, String> {
     let mut services: Vec<Service> = load_dir(&data_dir.join("services"))?;
@@ -16,9 +16,10 @@ pub fn load_dataset(data_dir: &Path) -> Result<Dataset, String> {
     let models: Vec<LlmModel> = load_file(&data_dir.join("models.json"))?;
     let older_models: Vec<LlmModel> = load_file(&data_dir.join("older_models.json"))?;
     let spend_limits: Vec<SpendLimit> = load_file(&data_dir.join("spend_limits.json"))?;
+    let project_rules: Vec<ProjectRule> = load_file(&data_dir.join("project_rules.json"))?;
     let presets: Vec<Preset> = load_file(&data_dir.join("presets.json"))?;
     let changelog: Vec<ChangelogEntry> = load_file(&data_dir.join("changelog.json"))?;
-    let ds = Dataset { services, storage, payments, models, older_models, spend_limits, credits, presets, changelog };
+    let ds = Dataset { services, storage, payments, models, older_models, spend_limits, project_rules, credits, presets, changelog };
     validate_dataset(&ds)?;
     Ok(ds)
 }
@@ -113,6 +114,30 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
         for t in &s.tiers {
             if t.workspace_fee_usd < 0.0 || t.workspace_fee_usd > t.base_usd || (t.workspace_fee_usd > 0.0 && host.is_none()) {
                 return Err(format!("tier {} of {} has a workspace fee that is not part of a shared base price", t.id, s.id));
+            }
+        }
+    }
+    let mut rule_ids = HashSet::new();
+    for r in &ds.project_rules {
+        validate_date(&r.last_verified, &r.service_id)?;
+        let Some(svc) = ds.services.iter().find(|s| s.id == r.service_id) else {
+            return Err(format!("project rule for unknown service {}", r.service_id));
+        };
+        if !rule_ids.insert(r.service_id.as_str()) || r.plans.is_empty() || r.sources.is_empty() || r.sources.iter().any(|u| !u.starts_with("https://")) {
+            return Err(format!("project rule {} is a duplicate, or has no plan or no https:// source", r.service_id));
+        }
+        for p in &r.plans {
+            let Some(tier) = svc.tiers.iter().find(|t| t.id == p.tier_id) else {
+                return Err(format!("project rule {} names unknown plan {}", r.service_id, p.tier_id));
+            };
+            let ok = match p.billing {
+                ProjectBilling::Pooled => p.fee_usd == 0.0 && p.hour_usd == 0.0,
+                ProjectBilling::Each => p.fee_usd <= tier.base_usd && p.hour_usd == 0.0,
+                ProjectBilling::Hourly => p.hour_usd > 0.0,
+                ProjectBilling::Server => p.max_projects > 0 && p.fee_usd == 0.0,
+            };
+            if !ok || p.fee_usd < 0.0 || p.credit_usd < 0.0 || p.storage_per_gb_usd < 0.0 {
+                return Err(format!("project rule {} plan {} has a value that does not go with its billing", r.service_id, p.tier_id));
             }
         }
     }

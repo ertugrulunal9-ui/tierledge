@@ -1,5 +1,5 @@
 use crate::schema::{
-    AlternativeSummary, Dataset, ExpiryPoint, LayerEstimate, LlmModel, PaymentEstimate, PaymentService, PaymentUse,
+    AlternativeSummary, Dataset, ExpiryPoint, LayerEstimate, LlmModel, PaymentEstimate, PaymentService, PaymentUse, ProjectBilling, ProjectEstimate, ProjectRule, ProjectUse,
     REQUESTS_PER_USER, ScalingPoint, Service, SimulationOutput, SsoEstimate, SsoPlan, StackInput, StorageEstimate,
     StoragePlan, StorageService, StorageStep, StorageUse, SwapPair, Tier, TriggeredCliff,
 };
@@ -668,6 +668,105 @@ pub fn estimate_sso(svc: &Service, customers: u32, users_per_customer: u64) -> O
     for e in svc.sso.iter().flat_map(|x| &x.plans).filter_map(|p| price_sso_plan(p, customers, users)) {
         if best.as_ref().is_none_or(|b| e.monthly_usd < b.monthly_usd) {
             best = Some(e);
+        }
+    }
+    best
+}
+
+/// An average month of 730 hours, as the vendors count it.
+const DAYS_PER_MONTH: f64 = 730.0 / 24.0;
+
+/// The cheapest plan for one month of several projects of the same size. None when no plan takes them.
+pub fn estimate_projects(svc: &Service, rule: &ProjectRule, u: ProjectUse) -> Option<ProjectEstimate> {
+    let n = f64::from(u.projects);
+    let hours = u.awake_hours * DAYS_PER_MONTH;
+    // The traffic a visitor causes leaves the host. The app reads its database within the same cloud.
+    let egress_gb = if svc.category == "hosting" { n * u.egress_gb } else { 0.0 };
+    let sized = sold_by_memory(svc);
+    let mut best: Option<ProjectEstimate> = None;
+    for p in &rule.plans {
+        let tier = svc.tiers.iter().find(|t| t.id == p.tier_id)?;
+        let full = p.billing != ProjectBilling::Server && p.max_projects > 0 && u.projects > p.max_projects;
+        let sleeps = p.always_sleeps && u.awake_hours >= 24.0;
+        let awake = (p.hours_each > 0.0 && hours > p.hours_each) || (p.hours_total > 0.0 && n * hours > p.hours_total);
+        if full || sleeps || awake || (p.max_total_db_gb > 0.0 && n * u.db_gb > p.max_total_db_gb) {
+            continue;
+        }
+        let servers = if p.billing == ProjectBilling::Server { (n / f64::from(p.max_projects)).ceil() } else { 1.0 };
+        let pooled = p.billing == ProjectBilling::Pooled;
+        let inp = StackInput {
+            hosting_id: String::new(),
+            database_id: String::new(),
+            auth_id: String::new(),
+            email_id: String::new(),
+            llm_model_id: String::new(),
+            // A plan that limits awake hours already limits what the users can do.
+            mau: match p.billing {
+                ProjectBilling::Pooled => u.mau * u64::from(u.projects),
+                ProjectBilling::Server => u.mau * u64::from(u.projects.min(p.max_projects)),
+                _ if p.hours_each > 0.0 => 0,
+                _ => u.mau,
+            },
+            seats: 1,
+            db_gb: if pooled { n * u.db_gb } else { u.db_gb },
+            db_memory_gb: 0.0,
+            requests_per_user: REQUESTS_PER_USER,
+            egress_gb: if pooled { egress_gb } else { 0.0 },
+            emails_per_month: 0,
+            ai_requests_per_day: 0,
+            avg_input_tokens: 0,
+            avg_output_tokens: 0,
+            cache_hit_pct: 0.0,
+            commercial: u.commercial,
+            need_soc2: false,
+        };
+        if !tier_fits(tier, &inp, &svc.category, 0, sized) {
+            continue;
+        }
+        let (monthly_usd, formula) = if pooled {
+            let cost = price_tier(tier, &inp, &svc.category, svc.bills_requests);
+            (round2(cost.total), cost.parts.join(" + "))
+        } else if p.billing == ProjectBilling::Hourly {
+            let mut used = vec![format!("{} x {} awake hours x ${}", u.projects, fixed(hours, 0), fixed(p.hour_usd, 4))];
+            if p.storage_per_gb_usd > 0.0 {
+                used.push(format!("{} GB x ${}", fixed(n * u.db_gb, 1), fixed(p.storage_per_gb_usd, 2)));
+            }
+            if egress_gb > 0.0 && p.egress_per_gb_usd > 0.0 {
+                used.push(format!("{} GB egress x ${}", fixed(egress_gb, 1), exact(p.egress_per_gb_usd)));
+            }
+            let usage = n * (hours * p.hour_usd + u.db_gb * p.storage_per_gb_usd) + egress_gb * p.egress_per_gb_usd;
+            if p.credit_is_cap && usage > p.credit_usd + 1e-9 {
+                continue;
+            }
+            let extra = (usage - p.credit_usd).max(0.0);
+            let formula = if p.credit_usd > 0.0 {
+                format!("{} ${:.2} + ${} above the ${:.2} usage credit ({} = ${})", tier.name, p.fee_usd, fixed(extra, 2), p.credit_usd, used.join(" + "), fixed(usage, 2))
+            } else {
+                used.join(" + ")
+            };
+            (round2(p.fee_usd + extra), formula)
+        } else {
+            let included = tier.included_egress_gb * if p.egress_shared { servers } else { n };
+            let over = (egress_gb - included).max(0.0);
+            // Without a rate, an included amount is a limit and none at all means traffic is not metered.
+            if over > 0.0 && tier.included_egress_gb > 0.0 && tier.overage_egress_per_gb_usd == 0.0 {
+                continue;
+            }
+            let traffic = over * tier.overage_egress_per_gb_usd;
+            let each = price_tier(tier, &inp, &svc.category, svc.bills_requests).total - p.fee_usd;
+            let (count, label) = if p.billing == ProjectBilling::Server { (servers, "server") } else { (n, "project") };
+            let mut parts = Vec::new();
+            if p.fee_usd > 0.0 {
+                parts.push(format!("{} ${} once", tier.name, fixed(p.fee_usd, 2)));
+            }
+            parts.push(format!("{} x ${}", count_of(fixed(count, 0), label), fixed(each, 2)));
+            if traffic > 0.0 {
+                parts.push(format!("{} GB egress x ${} = ${}", fixed(over, 1), exact(tier.overage_egress_per_gb_usd), fixed(traffic, 2)));
+            }
+            (round2(p.fee_usd + count * each + traffic), parts.join(" + "))
+        };
+        if best.as_ref().is_none_or(|b| monthly_usd < b.monthly_usd) {
+            best = Some(ProjectEstimate { tier_id: tier.id.clone(), plan: tier.name.clone(), monthly_usd, formula });
         }
     }
     best

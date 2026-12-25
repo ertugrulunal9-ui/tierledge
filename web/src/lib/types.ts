@@ -269,6 +269,57 @@ export interface PaymentEstimate {
 
 export type SpendControl = 'stops' | 'prepaid' | 'free' | 'partly' | 'traffic' | 'alerts' | 'none';
 
+/** What a plan of a tracked service charges and allows for several small projects. */
+export interface ProjectPlan {
+  tier_id: string;
+  /** pooled: all share the plan. each: every project pays, less `fee_usd` once. hourly: per awake hour. server: shared machines. */
+  billing: 'pooled' | 'each' | 'hourly' | 'server';
+  fee_usd: number;
+  /** Hourly plans: usage the fee pays for. */
+  credit_usd: number;
+  credit_is_cap: boolean;
+  hour_usd: number;
+  storage_per_gb_usd: number;
+  egress_per_gb_usd: number;
+  /** 0 when the vendor names no limit. On a server, how many we count as fitting. */
+  max_projects: number;
+  max_total_db_gb: number;
+  hours_each: number;
+  hours_total: number;
+  always_sleeps: boolean;
+  egress_shared: boolean;
+  note: string;
+}
+
+/** How a tracked service charges for more than one project (data/project_rules.json). */
+export interface ProjectRule {
+  service_id: string;
+  last_verified: string;
+  summary: string;
+  watch_out: string;
+  plans: ProjectPlan[];
+  sources: string[];
+}
+
+/** Several small projects of the same size, for one person. Everything but `projects` is per project. */
+export interface ProjectUse {
+  projects: number;
+  mau: number;
+  db_gb: number;
+  egress_gb: number;
+  /** Hours a day it is awake. 24 means it must never sleep. */
+  awake_hours: number;
+  /** 1 when at least one project makes money, else 0. */
+  commercial: number;
+}
+
+export interface ProjectEstimate {
+  tier_id: string;
+  plan: string;
+  monthly_usd: number;
+  formula: string;
+}
+
 /** Whether a vendor stops at your budget (data/spend_limits.json). */
 export interface SpendLimit {
   id: string;
@@ -370,6 +421,7 @@ export interface Dataset {
   /** Models that a newer one replaced and that the vendor still serves. Rankings and the simulator leave them out. */
   older_models: LlmModel[];
   spend_limits: SpendLimit[];
+  project_rules: ProjectRule[];
   credits: CreditProgram[];
   presets: Preset[];
   changelog: ChangelogEntry[];
