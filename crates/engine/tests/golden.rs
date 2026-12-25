@@ -1197,3 +1197,40 @@ fn several_projects_follow_each_vendors_rule() {
     assert!(broken(&|r| r.plans[0].billing = ProjectBilling::Hourly));
     assert!(broken(&|r| r.sources.clear()));
 }
+
+#[test]
+fn copilot_credits_follow_githubs_tables() {
+    use tierledge_engine::pricing::{copilot_task_usd, estimate_copilot};
+    use tierledge_engine::schema::CopilotUse;
+    let data = ds();
+    let c = &data.copilot;
+    let model = |id: &str| c.models.iter().find(|m| m.id == id).expect("model");
+    let on = |plan: &str, m: &str, u: CopilotUse| estimate_copilot(c, model(m), c.plans.iter().find(|p| p.id == plan).expect("plan"), u);
+    // 15 calls with 40,000 tokens, 85% of them cached: 6,000 written, 34,000 read, 600 out.
+    let fix = CopilotUse { tasks: 30, calls: 15, input_tokens: 40_000, cached_pct: 85.0, output_tokens: 600, lite: 0, balanced: 4, max: 0 };
+    assert!((copilot_task_usd(model("claude-opus-5.6"), fix) - 0.732).abs() < 1e-9);
+    // 30 x $0.732 + 4 x $1.50 = $27.96, which is 2,796 credits.
+    let business = on("business", "claude-opus-5.6", fix).expect("offered");
+    assert_eq!((business.credits_used, business.credits_extra, business.monthly_usd), (2796.0, 896.0, 27.96));
+    assert_eq!(on("max", "claude-opus-5.6", fix).expect("offered").monthly_usd, 100.0);
+    // Pro does not offer Opus.
+    assert!(on("pro", "claude-opus-5.6", fix).is_none());
+    // One call without a cache pays the input rate. Haiku 5.5 costs five times as much above 100,000 tokens.
+    let one = |input_tokens: u64| CopilotUse { tasks: 1, calls: 1, input_tokens, cached_pct: 0.0, output_tokens: 0, lite: 0, balanced: 0, max: 0 };
+    assert!((copilot_task_usd(model("claude-haiku-5.5"), one(100_000)) - 0.01).abs() < 1e-12);
+    assert!((copilot_task_usd(model("claude-haiku-5.5"), one(100_001)) - 0.0500005).abs() < 1e-12);
+    // Without tasks only the reviews count: 60 Lite reviews use up Pro's 1,500 credits.
+    let reviews = CopilotUse { tasks: 0, lite: 61, ..one(0) };
+    assert_eq!(on("pro", "gpt-6-luna", reviews).expect("offered").monthly_usd, 10.25);
+
+    let broken = |edit: &dyn Fn(&mut tierledge_engine::schema::CopilotRules)| {
+        let mut d = ds();
+        edit(&mut d.copilot);
+        validate_dataset(&d).is_err()
+    };
+    assert!(!broken(&|_| {}));
+    assert!(broken(&|c| c.models[0].plans = vec!["nobody".into()]));
+    assert!(broken(&|c| c.models[0].model_id = Some("nobody".into())));
+    assert!(broken(&|c| c.reviews[0].average_usd = 90.0));
+    assert!(broken(&|c| c.models[1].long_context_output_per_1m_usd = None));
+}

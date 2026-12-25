@@ -5,6 +5,7 @@ import { evaluateCredits } from './credits';
 import { BUILD_DATE, freeTierKind, isPeakPriced, latestOf, modelSlug, monthYear, rate, shortName, usd } from './display';
 import { describeApp, HEROKU_START, priceMove } from './heroku';
 import { describeSales, PAYMENT_START, rankPayments } from './payments';
+import { count as creditCount, COPILOT_TASKS, copilotStart, modelRows } from './copilot';
 import { describeProjects, plainName, PROJECT_START, rankProjects } from './projects';
 import { describeUsage, onSuccessor, rankModels, WORKLOADS } from './llm';
 import { LLM_BRANDS } from './llmBrands';
@@ -189,6 +190,16 @@ cards.set('/sso-pricing/', {
   note: sentence(`${describeSso(SSO_START.customers, SSO_START.users)}.`, ofMany(sso.map((r) => r.est!.monthly_usd), 'services')),
   checked: month(...sso.map((r) => r.svc.last_verified)),
   rows: spread(sso).map((r) => ({ label: shortName(r.svc.name), values: [`${usd(r.est!.monthly_usd)}/mo`] })),
+});
+
+const copilotFix = COPILOT_TASKS[1];
+const onPro = modelRows(ds.copilot, copilotStart(ds.copilot)).filter((r) => r.model.plans.includes('pro'));
+cards.set('/github-copilot-credits/', {
+  section: 'GitHub Copilot',
+  title: `What ${creditCount(ds.copilot.plans[0].credits)} Copilot credits buy`,
+  note: `Small fixes a month on Copilot Pro. One fix: ${copilotFix.calls} calls with ${creditCount(copilotFix.input_tokens)} tokens each.`,
+  checked: month(ds.copilot.last_verified),
+  rows: ['gpt-6-luna', 'gemini-helium', 'claude-sonnet-5.6', 'grok-4.7'].map((id) => onPro.find((r) => r.model.id === id)!).map((r) => ({ label: r.model.name, values: [r.tasks[0]] })),
 });
 
 const many = rankProjects(ds, 'database', PROJECT_START).filter((r) => r.est);

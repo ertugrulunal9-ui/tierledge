@@ -550,6 +550,102 @@ pub struct ProjectRule {
     pub sources: Vec<String>,
 }
 
+/// A GitHub Copilot plan and the AI credits in it.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CopilotPlan {
+    pub id: String,
+    pub name: String,
+    /// "person" for a plan someone buys for themselves, "seat" for one an organization buys.
+    pub sold_to: String,
+    pub price_usd: f64,
+    /// All credits of a month, with the flex part that GitHub can change.
+    pub credits: f64,
+    pub flex_credits: f64,
+    pub note: String,
+}
+
+/// What one Copilot code review costs on average, by GitHub's own estimate.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CopilotReview {
+    pub id: String,
+    pub name: String,
+    pub average_usd: f64,
+    pub low_usd: f64,
+    pub high_usd: f64,
+}
+
+/// The token rates GitHub turns into credits. They can differ from the vendor's own API prices.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CopilotModel {
+    pub id: String,
+    pub vendor: String,
+    pub name: String,
+    /// The same model in models.json or older_models.json, where we track it.
+    pub model_id: Option<String>,
+    /// Ids of the plans that offer it.
+    pub plans: Vec<String>,
+    pub input_per_1m_usd: f64,
+    pub cached_input_per_1m_usd: f64,
+    pub cache_write_per_1m_usd: Option<f64>,
+    pub output_per_1m_usd: f64,
+    pub long_context_threshold_tokens: Option<u64>,
+    pub long_context_input_per_1m_usd: Option<f64>,
+    pub long_context_cached_input_per_1m_usd: Option<f64>,
+    pub long_context_cache_write_per_1m_usd: Option<f64>,
+    pub long_context_output_per_1m_usd: Option<f64>,
+    pub note: String,
+}
+
+/// Where each part of the Copilot record was read.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CopilotSources {
+    pub models: String,
+    pub plans: String,
+    pub individuals: String,
+    pub organizations: String,
+    pub reviews: String,
+    pub review_default: String,
+}
+
+/// GitHub Copilot's billing in AI credits (data/copilot.json).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CopilotRules {
+    pub last_verified: String,
+    pub credit_usd: f64,
+    /// Off the model rates on paid plans when Copilot picks the model itself. Not in our totals.
+    pub auto_discount_pct: f64,
+    pub plans: Vec<CopilotPlan>,
+    pub reviews: Vec<CopilotReview>,
+    pub models: Vec<CopilotModel>,
+    pub sources: CopilotSources,
+}
+
+/// One person's month. A task is a series of model calls that each send the whole context again.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct CopilotUse {
+    pub tasks: u32,
+    pub calls: u32,
+    pub input_tokens: u64,
+    pub cached_pct: f64,
+    pub output_tokens: u64,
+    pub lite: u32,
+    pub balanced: u32,
+    pub max: u32,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct CopilotEstimate {
+    pub credits_used: f64,
+    /// Used beyond what the plan includes.
+    pub credits_extra: f64,
+    pub monthly_usd: f64,
+}
+
 /// Several small projects of the same size, for one person. Everything but `projects` is per project.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct ProjectUse {
@@ -629,6 +725,7 @@ pub struct Dataset {
     pub older_models: Vec<LlmModel>,
     pub spend_limits: Vec<SpendLimit>,
     pub project_rules: Vec<ProjectRule>,
+    pub copilot: CopilotRules,
     pub credits: Vec<CreditProgram>,
     pub presets: Vec<Preset>,
     pub changelog: Vec<ChangelogEntry>,

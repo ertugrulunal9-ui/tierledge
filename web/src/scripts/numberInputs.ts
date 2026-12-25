@@ -47,9 +47,23 @@ export function afterPress(draw: () => void): void {
   for (const type of RELEASES) window.addEventListener(type, done);
 }
 
+/**
+ * How a value is written in the address. A choice from a list that changes goes by its `data-name`,
+ * so an old link still means the same choice.
+ */
+function urlText(id: string, n: number): string {
+  const input = document.getElementById(id);
+  const option = input instanceof HTMLSelectElement ? [...input.options].find((o) => o.value === String(n)) : undefined;
+  return option?.dataset.name ?? String(n);
+}
+
+/** The number behind such a name. Anything else is returned as it is. */
+const fromUrl = (input: Control, raw: string): string =>
+  (input instanceof HTMLSelectElement ? [...input.options].find((o) => o.dataset.name === raw)?.value : undefined) ?? raw;
+
 /** The state as it appears in the page address. */
 export const numbersQuery = <K extends string>(state: Record<K, number>, fields: NumberField<K>[]): string =>
-  new URLSearchParams(fields.map((f) => [f.param, String(state[f.key])])).toString();
+  new URLSearchParams(fields.map((f) => [f.param, urlText(f.id, state[f.key])])).toString();
 
 /**
  * Makes links inside `box` take the numbers along when someone follows them. In the page they stay plain,
@@ -78,7 +92,7 @@ export function bindNumberInputs<K extends string>(state: Record<K, number>, fie
   };
   for (const f of fields) {
     const input = document.getElementById(f.id) as Control;
-    state[f.key] = parse(input, params.get(f.param) ?? '') ?? state[f.key];
+    state[f.key] = parse(input, fromUrl(input, params.get(f.param) ?? '')) ?? state[f.key];
     write(input, state[f.key]);
     const apply = (n: number, draw?: () => void) => {
       if (n === state[f.key]) return;
@@ -100,7 +114,7 @@ export function bindNumberInputs<K extends string>(state: Record<K, number>, fie
   // Back and Forward between parts of this page show an older address: the numbers on screen win.
   window.addEventListener('popstate', () => {
     const address = new URLSearchParams(window.location.search);
-    if (fields.some((f) => Number(address.get(f.param) ?? start[f.key]) !== state[f.key])) window.history.replaceState({}, '', `${shareUrl()}${window.location.hash}`);
+    if (fields.some((f) => (address.get(f.param) ?? urlText(f.id, start[f.key])) !== urlText(f.id, state[f.key]))) window.history.replaceState({}, '', `${shareUrl()}${window.location.hash}`);
   });
 
   const copy = document.getElementById(copyId)!;

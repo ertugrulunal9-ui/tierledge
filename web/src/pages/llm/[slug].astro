@@ -49,6 +49,8 @@ const longIn = m.long_context_input_per_1m_usd ?? m.input_per_1m_usd;
 const longOut = m.long_context_output_per_1m_usd ?? m.output_per_1m_usd;
 const longCached = m.long_context_cached_input_per_1m_usd ?? m.cached_input_per_1m_usd;
 
+const inCopilot = ds.copilot.models.find((x) => x.model_id === m.id);
+const sameInCopilot = inCopilot && inCopilot.input_per_1m_usd === m.input_per_1m_usd && inCopilot.cached_input_per_1m_usd === m.cached_input_per_1m_usd && inCopilot.output_per_1m_usd === m.output_per_1m_usd;
 const pairs = llmPairs(ds.models).filter((p) => p.left.id === m.id || p.right.id === m.id);
 const agent = WORKLOADS.find((w) => w.id === 'agent')!;
 
@@ -182,6 +184,11 @@ const jsonLd = [
       <p class="field-note" style="margin:10px 0 0;">
         Input written to the cache costs {rate(m.cache_write_per_1m_usd)} per 1M tokens instead of {rate(m.input_per_1m_usd)} (default {m.cache_write_ttl_minutes}-minute cache).
         The totals below leave that out. For the {agent.label.toLowerCase()} it adds at most {usd(cacheWriteCeiling(m, agent))}/mo.
+      </p>
+    )}
+    {inCopilot && (
+      <p class="field-note" style="margin:10px 0 0;">
+        Inside GitHub Copilot, {m.name} is billed at {sameInCopilot ? 'these same rates' : `${rate(inCopilot.input_per_1m_usd)} in and ${rate(inCopilot.output_per_1m_usd)} out`}, paid with AI credits{!inCopilot.plans.includes('pro') && ', and it needs Pro+ or a bigger plan'}. <a href="/github-copilot-credits/">See what your credits buy</a>.
       </p>
     )}
     {m.scheduled_cache_write && <p class="field-note" style="margin:10px 0 0;">{scheduledWriteNote(m)} The totals below leave that out.</p>}

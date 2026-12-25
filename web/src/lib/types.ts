@@ -301,6 +301,69 @@ export interface ProjectRule {
   sources: string[];
 }
 
+/** Token rates per 1M, as an API vendor or GitHub lists them. */
+export type TokenRates = Pick<
+  LlmModel,
+  | 'input_per_1m_usd' | 'cached_input_per_1m_usd' | 'cache_write_per_1m_usd' | 'output_per_1m_usd' | 'long_context_threshold_tokens'
+  | 'long_context_input_per_1m_usd' | 'long_context_cached_input_per_1m_usd' | 'long_context_cache_write_per_1m_usd' | 'long_context_output_per_1m_usd'
+>;
+
+/** The token rates GitHub turns into credits. They can differ from the vendor's own API prices. */
+export interface CopilotModel extends TokenRates {
+  id: string;
+  vendor: string;
+  name: string;
+  /** The same model in our own lists, where we track it. */
+  model_id: string | null;
+  /** Ids of the plans that offer it. */
+  plans: string[];
+  note: string;
+}
+
+export interface CopilotPlan {
+  id: string;
+  name: string;
+  /** Bought by one person for themselves, or by an organization for each seat. */
+  sold_to: 'person' | 'seat';
+  price_usd: number;
+  /** All credits of a month, with the flex part that GitHub can change. */
+  credits: number;
+  flex_credits: number;
+  note: string;
+}
+
+/** GitHub Copilot's billing in AI credits (data/copilot.json). */
+export interface CopilotRules {
+  last_verified: string;
+  credit_usd: number;
+  /** Off the model rates on paid plans when Copilot picks the model itself. Not in our totals. */
+  auto_discount_pct: number;
+  plans: CopilotPlan[];
+  /** What one code review costs on average, by GitHub's own estimate. */
+  reviews: { id: 'lite' | 'balanced' | 'max'; name: string; average_usd: number; low_usd: number; high_usd: number }[];
+  models: CopilotModel[];
+  sources: Record<'models' | 'plans' | 'individuals' | 'organizations' | 'reviews' | 'review_default', string>;
+}
+
+/** One person's month. A task is a series of model calls that each send the whole context again. */
+export interface CopilotUse {
+  tasks: number;
+  calls: number;
+  input_tokens: number;
+  cached_pct: number;
+  output_tokens: number;
+  lite: number;
+  balanced: number;
+  max: number;
+}
+
+export interface CopilotEstimate {
+  credits_used: number;
+  /** Used beyond what the plan includes. */
+  credits_extra: number;
+  monthly_usd: number;
+}
+
 /** Several small projects of the same size, for one person. Everything but `projects` is per project. */
 export interface ProjectUse {
   projects: number;
@@ -422,6 +485,7 @@ export interface Dataset {
   older_models: LlmModel[];
   spend_limits: SpendLimit[];
   project_rules: ProjectRule[];
+  copilot: CopilotRules;
   credits: CreditProgram[];
   presets: Preset[];
   changelog: ChangelogEntry[];

@@ -46,6 +46,7 @@ export async function GET(): Promise<Response> {
     `- [Object Storage Pricing](${SITE_URL}/storage-pricing/): Monthly cost of stored files, traffic and requests on ${bundle.storage.map((s) => s.name).join(', ')}.`,
     `- [SSO Pricing](${SITE_URL}/sso-pricing/): Monthly cost of SAML sign-in for business customers on ${bundle.services.filter((s) => s.sso).length} auth services.`,
     `- [Cost per Project](${SITE_URL}/side-projects/): What 1 to 100 small projects cost on ${bundle.project_rules.length} hosts and databases. Supabase, Render, PlanetScale and Heroku Postgres charge for every project; Vercel, Cloudflare, Netlify and Turso for the account; Neon has 100 free projects.`,
+    `- [GitHub Copilot Credits](${SITE_URL}/github-copilot-credits/): What Copilot's AI credits buy on ${bundle.copilot.models.length} models, the cheapest plan for a usage, and the cost of a code review.`,
     `- [Payment Fees](${SITE_URL}/payment-fees/): What Lemon Squeezy, which closes on March 31, 2027, and its alternatives take from each sale: Stripe Managed Payments, Paddle, Polar, Creem and Dodo Payments.`,
     `- [Heroku Migration Costs](${SITE_URL}/heroku-migration/): The same dyno memory and Postgres database priced on Railway, Render, Fly.io, DigitalOcean and Hetzner.`,
     `- [Spending Limits](${SITE_URL}/spending-limits/): Which of ${bundle.spend_limits.length} hosting, database, LLM, auth and email services can stop at a budget.`,

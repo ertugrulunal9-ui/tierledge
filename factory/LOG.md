@@ -8,6 +8,9 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
   JSON dosyası, `llms.txt`, metodoloji sayfası ve `data/LICENSE.md` aynı koşulu söylüyor. Yayın denetimi lisanssız veri kümesi işaretlemesini artık geçirmiyor.
 - `/side-projects/`: "bir yan proje daha açsam ayda ne eklenir?" 7 veritabanı ve 9 barındırma için, satıcının kendi kuralından: kim hesap başına, kim proje başına ücret alıyor.
   Kurallar `data/project_rules.json` içinde, hesap iki motorda (`estimate_projects`). Servis sayfalarında da kısa hâli var. Hepsini tek veritabanında toplamanın fiyatı da görünüyor.
+- `/github-copilot-credits/`: Copilot'un bir sentlik kredileri 28 modelde ne kadar iş görür, hangi plan hangi kullanımda ucuz, bir kod incelemesi ne tutar. Hepsi GitHub'ın kendi tablolarından
+  (`data/copilot.json`), hesap iki motorda (`estimate_copilot`). Çapraz doğrulama: fiyatını izlediğimiz modellerin biri dışında hepsi Copilot'ta satıcının API fiyatıyla aynı çıktı.
+- Seçim kutuları adreste artık sıra numarası yerine ad taşıyabiliyor (`data-name`); liste değişince eski bağlantı başka bir seçeneğe kaymıyor.
 - Turso'yu Supabase satın alıyor (2 Ekim 2026, Turso'nun blogu). Kayda ve karşılaştırma sayfasına yazıldı. Ders: satıcı değişikliklerini yalnızca fiyat sayfasından izlemek yetmiyor.
 
 ## Vardiya: 25 Aralık 2026 (aynı gün yayınlandı)

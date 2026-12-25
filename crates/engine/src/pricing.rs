@@ -1,5 +1,5 @@
 use crate::schema::{
-    AlternativeSummary, Dataset, ExpiryPoint, LayerEstimate, LlmModel, PaymentEstimate, PaymentService, PaymentUse, ProjectBilling, ProjectEstimate, ProjectRule, ProjectUse,
+    AlternativeSummary, CopilotEstimate, CopilotModel, CopilotPlan, CopilotRules, CopilotUse, Dataset, ExpiryPoint, LayerEstimate, LlmModel, PaymentEstimate, PaymentService, PaymentUse, ProjectBilling, ProjectEstimate, ProjectRule, ProjectUse,
     REQUESTS_PER_USER, ScalingPoint, Service, SimulationOutput, SsoEstimate, SsoPlan, StackInput, StorageEstimate,
     StoragePlan, StorageService, StorageStep, StorageUse, SwapPair, Tier, TriggeredCliff,
 };
@@ -770,6 +770,32 @@ pub fn estimate_projects(svc: &Service, rule: &ProjectRule, u: ProjectUse) -> Op
         }
     }
     best
+}
+
+/// What one Copilot task costs before rounding. With a warm cache, new input is billed as a cache write
+/// where GitHub lists that rate: the next call reads it back.
+pub fn copilot_task_usd(m: &CopilotModel, u: CopilotUse) -> f64 {
+    let long = m.long_context_threshold_tokens.is_some_and(|t| u.input_tokens > t);
+    let at = |standard: f64, above: Option<f64>| if long { above.unwrap_or(standard) } else { standard };
+    let input = at(m.input_per_1m_usd, m.long_context_input_per_1m_usd);
+    let write = if long { m.long_context_cache_write_per_1m_usd.or(m.cache_write_per_1m_usd) } else { m.cache_write_per_1m_usd };
+    let fresh = if u.cached_pct > 0.0 { write.unwrap_or(input) } else { input };
+    let cached = u.cached_pct / 100.0;
+    let per_call = u.input_tokens as f64 * ((1.0 - cached) * fresh + cached * at(m.cached_input_per_1m_usd, m.long_context_cached_input_per_1m_usd))
+        + u.output_tokens as f64 * at(m.output_per_1m_usd, m.long_context_output_per_1m_usd);
+    f64::from(u.calls) * per_call / 1_000_000.0
+}
+
+/// One person's month on a Copilot plan: the plan, and every credit above the included ones.
+/// `None` when the plan does not offer the model.
+pub fn estimate_copilot(rules: &CopilotRules, m: &CopilotModel, plan: &CopilotPlan, u: CopilotUse) -> Option<CopilotEstimate> {
+    if !m.plans.contains(&plan.id) {
+        return None;
+    }
+    let reviews: f64 = rules.reviews.iter().zip([u.lite, u.balanced, u.max]).map(|(r, n)| f64::from(n) * r.average_usd).sum();
+    let credits_used = round2((f64::from(u.tasks) * copilot_task_usd(m, u) + reviews) / rules.credit_usd);
+    let credits_extra = round2((credits_used - plan.credits).max(0.0));
+    Some(CopilotEstimate { credits_used, credits_extra, monthly_usd: round2(plan.price_usd + credits_extra * rules.credit_usd) })
 }
 
 /// The cheapest plan for one month of sales, with at most one payout a month to a US bank account.

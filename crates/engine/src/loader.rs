@@ -2,7 +2,7 @@ use std::collections::HashSet;
 use std::fs;
 use std::path::Path;
 
-use crate::schema::{ChangelogEntry, CreditProgram, Dataset, LlmModel, PaymentService, Preset, ProjectBilling, ProjectRule, Service, SpendControl, SpendLimit, StorageService};
+use crate::schema::{ChangelogEntry, CopilotRules, CreditProgram, Dataset, LlmModel, PaymentService, Preset, ProjectBilling, ProjectRule, Service, SpendControl, SpendLimit, StorageService};
 
 pub fn load_dataset(data_dir: &Path) -> Result<Dataset, String> {
     let mut services: Vec<Service> = load_dir(&data_dir.join("services"))?;
@@ -17,9 +17,10 @@ pub fn load_dataset(data_dir: &Path) -> Result<Dataset, String> {
     let older_models: Vec<LlmModel> = load_file(&data_dir.join("older_models.json"))?;
     let spend_limits: Vec<SpendLimit> = load_file(&data_dir.join("spend_limits.json"))?;
     let project_rules: Vec<ProjectRule> = load_file(&data_dir.join("project_rules.json"))?;
+    let copilot: CopilotRules = load_file(&data_dir.join("copilot.json"))?;
     let presets: Vec<Preset> = load_file(&data_dir.join("presets.json"))?;
     let changelog: Vec<ChangelogEntry> = load_file(&data_dir.join("changelog.json"))?;
-    let ds = Dataset { services, storage, payments, models, older_models, spend_limits, project_rules, credits, presets, changelog };
+    let ds = Dataset { services, storage, payments, models, older_models, spend_limits, project_rules, copilot, credits, presets, changelog };
     validate_dataset(&ds)?;
     Ok(ds)
 }
@@ -117,6 +118,36 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
             }
         }
     }
+    let c = &ds.copilot;
+    validate_date(&c.last_verified, "copilot")?;
+    if c.credit_usd <= 0.0 || c.plans.is_empty() || c.models.is_empty() {
+        return Err("copilot needs a credit price, plans and models".into());
+    }
+    let s = &c.sources;
+    if [&s.models, &s.plans, &s.individuals, &s.organizations, &s.reviews, &s.review_default].iter().any(|u| !u.starts_with("https://")) {
+        return Err("copilot has a source that is not https://".into());
+    }
+    if c.reviews.iter().map(|r| r.id.as_str()).ne(["lite", "balanced", "max"]) || c.reviews.iter().any(|r| r.low_usd > r.average_usd || r.average_usd > r.high_usd) {
+        return Err("copilot reviews must be lite, balanced and max, each with its average inside its range".into());
+    }
+    if let Some(p) = c.plans.iter().find(|p| p.price_usd <= 0.0 || p.flex_credits > p.credits || !matches!(p.sold_to.as_str(), "person" | "seat")) {
+        return Err(format!("copilot plan {} has an invalid price, credits or buyer", p.id));
+    }
+    let mut copilot_ids = HashSet::new();
+    for m in &c.models {
+        let long = [m.long_context_input_per_1m_usd, m.long_context_cached_input_per_1m_usd, m.long_context_output_per_1m_usd];
+        let rates = m.cached_input_per_1m_usd > 0.0 && m.cached_input_per_1m_usd < m.input_per_1m_usd && m.input_per_1m_usd < m.output_per_1m_usd;
+        if !copilot_ids.insert(m.id.as_str()) || !rates || long.iter().any(|r| r.is_some() != m.long_context_threshold_tokens.is_some()) {
+            return Err(format!("copilot model {} is a duplicate or has inconsistent rates", m.id));
+        }
+        if m.plans.is_empty() || m.plans.iter().any(|id| !c.plans.iter().any(|p| p.id == *id)) {
+            return Err(format!("copilot model {} has no plan or an unknown one", m.id));
+        }
+        if m.model_id.as_ref().is_some_and(|id| !ds.models.iter().chain(&ds.older_models).any(|x| x.id == *id)) {
+            return Err(format!("copilot model {} names an unknown model", m.id));
+        }
+    }
+
     let mut rule_ids = HashSet::new();
     for r in &ds.project_rules {
         validate_date(&r.last_verified, &r.service_id)?;

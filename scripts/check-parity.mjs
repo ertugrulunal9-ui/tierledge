@@ -15,7 +15,7 @@ fs.mkdirSync(tmpDir, { recursive: true });
 fs.writeFileSync(path.join(tmpDir, 'pricing.ts'), tsPricing);
 fs.writeFileSync(path.join(tmpDir, 'credits.ts'), tsCredits);
 
-const { applyScheduledPrices, estimateSso, estimatePayments, estimateProjects, estimateStorage, simulateStack } = await import(path.join(tmpDir, 'pricing.ts'));
+const { applyScheduledPrices, estimateCopilot, estimateSso, estimatePayments, estimateProjects, estimateStorage, simulateStack } = await import(path.join(tmpDir, 'pricing.ts'));
 const { evaluateCredits } = await import(path.join(tmpDir, 'credits.ts'));
 
 function runRust(args) {
@@ -321,6 +321,21 @@ for (const [projects, mau, db_gb, egress_gb, awake_hours, commercial] of [[1, 50
     }
   }
   if (failed === failedBefore) console.log(`PARITY OK: ${projects} projects of ${db_gb} GB, awake ${awake_hours} h a day`);
+}
+
+for (const [tasks, calls, input_tokens, cached_pct, output_tokens, lite, balanced, max] of [[60, 15, 40000, 85, 600, 0, 8, 0], [200, 1, 6000, 0, 600, 0, 0, 0], [10, 80, 120000, 92, 900, 0, 0, 2], [0, 1, 1, 0, 0, 10, 3, 1], [1, 1, 1, 0, 1, 0, 0, 0], [333, 7, 272000, 50, 1234, 5, 0, 0], [333, 7, 272001, 50, 1234, 5, 0, 0], [1000, 200, 900000, 99, 20000, 1000, 1000, 1000], [31, 13, 100001, 33, 777, 3, 7, 1]]) {
+  const rust = runRust(['copilot', '--data', 'data', '--tasks', String(tasks), '--calls', String(calls), '--input', String(input_tokens), '--cached', String(cached_pct), '--output', String(output_tokens), '--lite', String(lite), '--balanced', String(balanced), '--max', String(max)]);
+  const failedBefore = failed;
+  for (const m of bundle.copilot.models) {
+    for (const plan of bundle.copilot.plans) {
+      const [rv, tv] = [rust[m.id][plan.id], estimateCopilot(bundle.copilot, m, plan, { tasks, calls, input_tokens, cached_pct, output_tokens, lite, balanced, max }) ?? null].map((e) => JSON.stringify(e));
+      if (rv !== tv) {
+        console.error(`MISMATCH copilot ${m.id} on ${plan.id}: rust=${rv} ts=${tv}`);
+        failed++;
+      }
+    }
+  }
+  if (failed === failedBefore) console.log(`PARITY OK: Copilot, ${tasks} tasks of ${calls} calls with ${input_tokens} tokens`);
 }
 
 fs.rmSync(tmpDir, { recursive: true, force: true });

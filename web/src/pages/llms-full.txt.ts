@@ -72,6 +72,13 @@ export async function GET(): Promise<Response> {
   }
   lines.push('');
 
+  const copilot = (bundle as unknown as Dataset).copilot;
+  lines.push(`## GitHub Copilot Credits (${copilot.models.length} models)`, '', `1 AI credit = $${copilot.credit_usd}. Tokens are counted at the rates below. Checked ${copilot.last_verified} at ${copilot.sources.models}`, '');
+  for (const p of copilot.plans) lines.push(`- **${p.name}**: $${p.price_usd} a month${p.sold_to === 'seat' ? ' for each seat' : ''}, ${p.credits} credits. ${p.note}`.trim());
+  for (const r of copilot.reviews) lines.push(`- **${r.name} code review**: $${r.average_usd} on average, usually $${r.low_usd} to $${r.high_usd}, plus GitHub Actions minutes`);
+  for (const m of copilot.models) lines.push(`- **${m.name}** in Copilot: $${m.input_per_1m_usd} in / $${m.output_per_1m_usd} out / $${m.cached_input_per_1m_usd} cached per 1M. Plans: ${m.plans.map((id) => copilot.plans.find((p) => p.id === id)!.name.replace('Copilot ', '')).join(', ')}`);
+  lines.push('');
+
   lines.push(`## Spending Limits (${bundle.spend_limits.length} services)`, '', 'Can it stop at your budget?', '');
   for (const l of (bundle as Dataset).spend_limits) {
     const facts = [switchedOn(l), l.still_billed && `Still billed: ${l.still_billed}`, l.delay && `Delay: ${l.delay}`, l.free_plan && `Free plan: ${l.free_plan}`, l.setup && `Where to set it: ${l.setup}`, l.promise && `Attacks and refunds: ${l.promise}`];

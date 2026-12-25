@@ -1,4 +1,9 @@
 import type {
+  CopilotEstimate,
+  CopilotModel,
+  CopilotPlan,
+  CopilotRules,
+  CopilotUse,
   PaymentEstimate,
   PaymentService,
   PaymentUse,
@@ -23,6 +28,7 @@ import type {
   SwapPair,
   Tier,
   TriggeredCliff,
+  TokenRates,
 } from './types';
 
 /** Lifts a half that has no exact binary form (27.175) back to a half, so it rounds up as on an invoice. */
@@ -747,6 +753,38 @@ export function estimateProjects(svc: Service, rule: ProjectRule, use: ProjectUs
   }
   return best;
 }
+
+/**
+ * What one Copilot task costs before rounding. With a warm cache, new input is billed as a cache write
+ * where that rate is listed: the next call reads it back.
+ */
+export function copilotTaskUsd(m: TokenRates, use: Pick<CopilotUse, 'calls' | 'input_tokens' | 'cached_pct' | 'output_tokens'>): number {
+  const long = m.long_context_threshold_tokens !== null && use.input_tokens > m.long_context_threshold_tokens;
+  const at = (standard: number, above: number | null) => (long ? (above ?? standard) : standard);
+  const input = at(m.input_per_1m_usd, m.long_context_input_per_1m_usd);
+  const write = long ? (m.long_context_cache_write_per_1m_usd ?? m.cache_write_per_1m_usd) : m.cache_write_per_1m_usd;
+  const fresh = use.cached_pct > 0 ? (write ?? input) : input;
+  const cached = use.cached_pct / 100;
+  const perCall = use.input_tokens * ((1 - cached) * fresh + cached * at(m.cached_input_per_1m_usd, m.long_context_cached_input_per_1m_usd))
+    + use.output_tokens * at(m.output_per_1m_usd, m.long_context_output_per_1m_usd);
+  return (use.calls * perCall) / 1_000_000;
+}
+
+/** A Copilot plan for someone who uses this many credits a month: the plan, and every credit above the included ones. */
+export function copilotBill(rules: CopilotRules, plan: CopilotPlan, credits: number): CopilotEstimate {
+  const credits_extra = round2(Math.max(0, credits - plan.credits));
+  return { credits_used: credits, credits_extra, monthly_usd: round2(plan.price_usd + credits_extra * rules.credit_usd) };
+}
+
+/** The credits of one person's month, tasks and code reviews together. */
+export function copilotCredits(rules: CopilotRules, m: TokenRates, use: CopilotUse): number {
+  const reviews = rules.reviews.reduce((sum, r) => sum + use[r.id] * r.average_usd, 0);
+  return round2((use.tasks * copilotTaskUsd(m, use) + reviews) / rules.credit_usd);
+}
+
+/** One person's month on a Copilot plan. Undefined when the plan does not offer the model. */
+export const estimateCopilot = (rules: CopilotRules, m: CopilotModel, plan: CopilotPlan, use: CopilotUse): CopilotEstimate | undefined =>
+  (m.plans.includes(plan.id) ? copilotBill(rules, plan, copilotCredits(rules, m, use)) : undefined);
 
 /** The cheapest plan for one month of sales, with at most one payout a month to a US bank account. */
 export function estimatePayments(svc: PaymentService, use: PaymentUse): PaymentEstimate {
