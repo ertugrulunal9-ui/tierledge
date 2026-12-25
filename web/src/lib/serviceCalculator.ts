@@ -53,7 +53,7 @@ export function calcFields(svc: Pick<Service, 'category'>): CalcField[] {
 export function ignoredNote(ds: Pick<Dataset, 'services'>, svc: Service): string {
   const name = shortName(svc.name);
   if (svc.category === 'hosting' && !svc.bills_requests) {
-    return `${name} does not bill requests. They change the prices of ${listNames(ds.services.filter((s) => s.bills_requests).map((s) => shortName(s.name)))}.`;
+    return `Requests do not change the price of ${name}. They change the prices of ${listNames(ds.services.filter((s) => s.bills_requests).map((s) => shortName(s.name)))}.`;
   }
   if (svc.category === 'database' && !soldByMemory(svc)) return `${name} bills rows read and written, not server size. The memory setting changes the other prices.`;
   return '';

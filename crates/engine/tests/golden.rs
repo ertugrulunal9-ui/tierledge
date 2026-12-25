@@ -3,7 +3,7 @@ use std::path::Path;
 use tierledge_engine::credits::evaluate_credits;
 use tierledge_engine::loader::load_dataset;
 use tierledge_engine::pricing::{apply_scheduled_prices, estimate_layer, estimate_llm, estimate_service, peak_daily_emails, simulate_stack, estimate_sso, estimate_storage, round2};
-use tierledge_engine::schema::{CreditProfile, StackInput, StorageService, StorageUse};
+use tierledge_engine::schema::{CreditProfile, ScheduledCacheWrite, StackInput, StorageService, StorageUse};
 
 fn ds() -> tierledge_engine::schema::Dataset {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data");
@@ -251,6 +251,30 @@ fn announced_price_change_applies_on_its_effective_date() {
     };
     assert_eq!(gemini("2026-12-31"), 236.25);
     assert_eq!(gemini("2027-01-01"), 472.5);
+}
+
+#[test]
+fn announced_cache_write_charge_applies_on_its_effective_date() {
+    let write_rate = |today: &str| {
+        let mut d = ds();
+        d.models[0].cache_write_per_1m_usd = None;
+        d.models[0].scheduled_cache_write = Some(ScheduledCacheWrite { effective_date: "2030-01-12".into(), cache_write_per_1m_usd: 5.0, cache_write_ttl_minutes: 5 });
+        apply_scheduled_prices(&mut d, today);
+        d.models[0].cache_write_per_1m_usd
+    };
+    assert_eq!(write_rate("2030-01-11"), None);
+    assert_eq!(write_rate("2030-01-12"), Some(5.0));
+}
+
+/// The rates in the formula have to give the price next to them: $0.375, not $0.38.
+#[test]
+fn model_formula_keeps_small_rates_exact() {
+    let mut m = ds().models[0].clone();
+    m.input_per_1m_usd = 0.375;
+    m.cached_input_per_1m_usd = 0.0375;
+    m.output_per_1m_usd = 2.0;
+    let est = estimate_llm(&m, &llm_input(10_000, 50.0));
+    assert_eq!(est.formula, "300.00M in (50% cached @ $0.0375, uncached @ $0.375) + 30.00M out @ $2.00 => $121.88/mo");
 }
 
 #[test]

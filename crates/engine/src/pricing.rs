@@ -17,6 +17,13 @@ fn fixed(v: f64, digits: usize) -> String {
     format!("{:.*}", digits, (v * p + HALF_SLACK).round() / p)
 }
 
+/// Like `fixed`, with a third and fourth decimal when they are not zero: $0.10, but $0.0375.
+fn exact(v: f64) -> String {
+    let s = fixed(v, 4);
+    let cents = s.len() - 2;
+    format!("{}{}", &s[..cents], s[cents..].trim_end_matches('0'))
+}
+
 pub fn peak_daily_emails(emails_per_month: u64) -> u64 {
     ((emails_per_month as f64 / 30.0) * 2.5).ceil() as u64
 }
@@ -345,6 +352,10 @@ pub fn apply_scheduled_prices(ds: &mut Dataset, today: &str) {
             m.output_per_1m_usd = p.output_per_1m_usd;
             m.cached_input_per_1m_usd = p.cached_input_per_1m_usd;
         }
+        if let Some(w) = m.scheduled_cache_write.take_if(|w| w.effective_date.as_str() <= today) {
+            m.cache_write_per_1m_usd = Some(w.cache_write_per_1m_usd);
+            m.cache_write_ttl_minutes = Some(w.cache_write_ttl_minutes);
+        }
     }
 }
 
@@ -364,7 +375,7 @@ pub fn estimate_llm(model: &LlmModel, inp: &StackInput) -> LayerEstimate {
             service_id: model.id.clone(),
             severity: "critical".into(),
             headline: format!("{} long-context rate cliff triggered", model.name),
-            detail: format!("Avg input exceeds {} tokens; rates jumped to ${}/${} per 1M.", model.long_context_threshold_tokens.unwrap_or(0), fixed(in_rate, 2), fixed(out_rate, 2)),
+            detail: format!("Avg input exceeds {} tokens; rates jumped to ${}/${} per 1M.", model.long_context_threshold_tokens.unwrap_or(0), exact(in_rate), exact(out_rate)),
             official_url: model.official_url.clone(),
         });
     }
@@ -375,7 +386,7 @@ pub fn estimate_llm(model: &LlmModel, inp: &StackInput) -> LayerEstimate {
         selected_tier: if is_long { "Long Context".into() } else { "Standard API".into() },
         fits: true,
         monthly_usd: round2(cost),
-        formula: format!("{}M in ({}% cached @ ${}, uncached @ ${}) + {}M out @ ${} => ${:.2}/mo", fixed(in_m, 2), fixed(cache_frac * 100.0, 0), fixed(cached_rate, 3), fixed(in_rate, 2), fixed(out_m, 2), fixed(out_rate, 2), round2(cost)),
+        formula: format!("{}M in ({}% cached @ ${}, uncached @ ${}) + {}M out @ ${} => ${:.2}/mo", exact(in_m), fixed(cache_frac * 100.0, 0), exact(cached_rate), exact(in_rate), exact(out_m), exact(out_rate), round2(cost)),
         caveat: "Modeled as 30 days x daily requests; retries not added.".into(),
         field_note: model.field_note.clone(),
         last_verified: model.last_verified.clone(),

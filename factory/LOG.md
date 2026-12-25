@@ -47,6 +47,9 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
   yarım sentler bazen aşağı yuvarlanıyordu.
 - 18 model sayfasının her birinde de hesaplayıcı var: günlük çağrı ve token sayısı yazılınca o modelin aylık faturası, 1.000 istek başına fiyatı ve
   öteki 17 modelle farkı çıkıyor. Modelden modele geçince girilen sayılar korunuyor. `/llm/` ile aynı kodu kullanıyor.
+  Bağımsız denetimde fiyatlar doğru çıktı (18 model, 16 kullanım). Düzeltilenler: formül toplu iş fiyatını yuvarlayarak yazıyordu (0,375 yerine 0,38),
+  sayı kutusu düzeltilirken basılan bağlantı ilk tıklamada açılmıyordu, geri tuşundan sonra adres ile sayılar farklı kalıyordu,
+  12 Ocak'ta başlayan önbelleğe yazma ücreti o günden sonra hesaplayıcıda görünmeyecekti.
 - Telefonda sağa taşan tablolar (yaklaşık 65 sayfa) kart görünümüne geçti; her hücre sütun adını kendi taşıyor. Etiketsiz hücre kalırsa `check-site.mjs` yayını durduruyor.
 - `/free-tiers/` sayfasında ücretsiz dosya saklama tablosu, her sayfanın altında trafik, depolama ve SSO sayfalarına bağlantı var.
 - Hesaplayıcıda kullanıcı başına aylık istek sayısı ayarlanabiliyor (varsayılan 100). Vercel, Netlify ve Cloudflare fiyatı buna göre değişiyor, formülde kullanıcı yerine istek sayısı yazıyor.

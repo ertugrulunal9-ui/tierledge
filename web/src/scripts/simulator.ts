@@ -8,6 +8,7 @@ import { reportIssueUrl } from '../lib/siteConfig';
 import type { Dataset, StackInput, SwapPair } from '../lib/types';
 import { buildStackUrl, LIMITS, parseField, readStackFromUrl, writeStackToUrl, type NumericField } from '../lib/urlState';
 import { renderExpirySvg, renderScalingSvg } from './chart';
+import { afterPress } from './numberInputs';
 
 const ds = applyScheduledPrices(rawBundle as Dataset, new Date().toISOString().slice(0, 10));
 const defaultPreset = ds.presets[0];
@@ -260,8 +261,7 @@ function bind(): void {
       const changed = n !== state[field];
       state[field] = n;
       syncControls();
-      // Skip the redundant redraw: it would replace a button the user is clicking right now.
-      if (changed) render();
+      if (changed) afterPress(render);
     });
   };
   bindVal('sel-hosting', (v) => (state.hosting_id = v));
@@ -283,6 +283,9 @@ function bind(): void {
   bindVal('sel-credit-offset', parseCreditOption);
   el<HTMLInputElement>('chk-commercial').addEventListener('change', (e) => { state.commercial = (e.target as HTMLInputElement).checked; render(); });
   el<HTMLInputElement>('chk-soc2').addEventListener('change', (e) => { state.need_soc2 = (e.target as HTMLInputElement).checked; render(); });
+
+  // Back from another part of this page shows an older address: the stack on screen wins.
+  window.addEventListener('popstate', () => writeStackToUrl(state));
 
   el('btn-copy-url').addEventListener('click', async () => {
     const btn = el('btn-copy-url');

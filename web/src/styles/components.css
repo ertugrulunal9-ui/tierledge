@@ -488,12 +488,13 @@ a.btn { text-decoration: none; }
     padding: 10px 12px;
     border-bottom: 1px solid var(--border);
   }
-  .ledger.stack.three tr { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ledger.stack.three tr { grid-template-columns: minmax(0, 4fr) repeat(2, minmax(0, 3fr)); }
   .ledger.stack tr:last-child { border-bottom: 0; }
   .ledger.stack tr.is-subject { background: var(--accent-soft); }
   .ledger.stack td, .ledger.stack td.num { display: block; padding: 0; border: 0; text-align: left; white-space: normal; overflow-wrap: anywhere; }
   .ledger.stack td { min-width: 0; font-size: 13px; }
   .ledger.stack td:first-child, .ledger.stack td.full { grid-column: 1 / -1; }
+  .ledger.stack.three td.num { font-size: 12px; }
   .ledger.stack td[data-label]::before {
     content: attr(data-label);
     display: block;

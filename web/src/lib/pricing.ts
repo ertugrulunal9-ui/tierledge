@@ -32,6 +32,9 @@ function fixed(v: number, digits: number): string {
   return (Math.round(v * p + HALF_SLACK) / p).toFixed(digits);
 }
 
+/** Like `fixed`, with a third and fourth decimal when they are not zero: $0.10, but $0.0375. */
+const exact = (v: number): string => fixed(v, 4).replace(/0{1,2}$/, '');
+
 export function peakDailyEmails(emailsPerMonth: number): number {
   return Math.ceil((emailsPerMonth / 30) * 2.5);
 }
@@ -315,9 +318,14 @@ export function applyScheduledPrices(ds: Dataset, today: string): Dataset {
   return {
     ...ds,
     models: ds.models.map((m) => {
-      if (!m.scheduled_price || m.scheduled_price.effective_date > today) return m;
-      const { effective_date: _, ...prices } = m.scheduled_price;
-      return { ...m, ...prices, scheduled_price: null };
+      let now = m;
+      for (const key of ['scheduled_price', 'scheduled_cache_write'] as const) {
+        const next = m[key];
+        if (!next || next.effective_date > today) continue;
+        const { effective_date: _, ...prices } = next;
+        now = { ...now, ...prices, [key]: null };
+      }
+      return now;
     }),
   };
 }
@@ -346,7 +354,7 @@ export function estimateLlm(model: LlmModel, inp: LlmVolume): LayerEstimate {
         service_id: model.id,
         severity: 'critical',
         headline: `${model.name} long-context rate cliff triggered`,
-        detail: `Avg input exceeds ${model.long_context_threshold_tokens ?? 0} tokens; rates jumped to $${fixed(inRate, 2)}/$${fixed(outRate, 2)} per 1M.`,
+        detail: `Avg input exceeds ${model.long_context_threshold_tokens ?? 0} tokens; rates jumped to $${exact(inRate)}/$${exact(outRate)} per 1M.`,
         official_url: model.official_url,
       }]
     : [];
@@ -357,7 +365,7 @@ export function estimateLlm(model: LlmModel, inp: LlmVolume): LayerEstimate {
     selected_tier: isLong ? 'Long Context' : 'Standard API',
     fits: true,
     monthly_usd: rounded,
-    formula: `${fixed(inM, 2)}M in (${fixed(cacheFrac * 100, 0)}% cached @ $${fixed(cachedRate, 3)}, uncached @ $${fixed(inRate, 2)}) + ${fixed(outM, 2)}M out @ $${fixed(outRate, 2)} => $${fixed(rounded, 2)}/mo`,
+    formula: `${exact(inM)}M in (${fixed(cacheFrac * 100, 0)}% cached @ $${exact(cachedRate)}, uncached @ $${exact(inRate)}) + ${exact(outM)}M out @ $${exact(outRate)} => $${fixed(rounded, 2)}/mo`,
     caveat: 'Modeled as 30 days x daily requests; retries not added.',
     field_note: model.field_note,
     last_verified: model.last_verified,

@@ -26,6 +26,27 @@ function parse(input: Control, raw: string): number | undefined {
   return Math.min(Number(input.max), Math.max(Number(input.min), Number.isInteger(Number(input.step)) ? Math.round(n) : n));
 }
 
+let pressed = false;
+for (const type of ['pointerdown', 'pointerup', 'pointercancel']) window.addEventListener(type, () => { pressed = type === 'pointerdown'; }, true);
+
+/**
+ * Runs `draw` once no press is under way. Leaving a number box by pressing a link redraws the page, and
+ * a link or button that is replaced while it is pressed never gets its click.
+ */
+export function afterPress(draw: () => void): void {
+  if (!pressed) {
+    setTimeout(draw);
+    return;
+  }
+  const done = () => {
+    window.removeEventListener('pointerup', done);
+    window.removeEventListener('pointercancel', done);
+    setTimeout(draw);
+  };
+  window.addEventListener('pointerup', done);
+  window.addEventListener('pointercancel', done);
+}
+
 /** The state as it appears in the page address. */
 export const numbersQuery = <K extends string>(state: Record<K, number>, fields: NumberField<K>[]): string =>
   new URLSearchParams(fields.map((f) => [f.param, String(state[f.key])])).toString();
@@ -50,18 +71,19 @@ export function carryNumbers<K extends string>(box: HTMLElement, state: Record<K
 export function bindNumberInputs<K extends string>(state: Record<K, number>, fields: NumberField<K>[], path: string, copyId: string, render: () => void): () => void {
   const shareUrl = () => `${window.location.origin}${path}?${numbersQuery(state, fields)}`;
   const params = new URLSearchParams(window.location.search);
-  const changed = () => {
+  const start = { ...state };
+  const changed = (draw = render) => {
     window.history.replaceState({}, '', shareUrl());
-    render();
+    draw();
   };
   for (const f of fields) {
     const input = document.getElementById(f.id) as Control;
     state[f.key] = parse(input, params.get(f.param) ?? '') ?? state[f.key];
     write(input, state[f.key]);
-    const apply = (n: number) => {
+    const apply = (n: number, draw?: () => void) => {
       if (n === state[f.key]) return;
       state[f.key] = n;
-      changed();
+      changed(draw);
     };
     // The box itself is tidied on blur, not while typing.
     input.addEventListener('input', () => {
@@ -70,10 +92,16 @@ export function bindNumberInputs<K extends string>(state: Record<K, number>, fie
       if (n !== undefined && (n === Number(read(input)) || (input instanceof HTMLInputElement && n === Number(input.max)))) apply(n);
     });
     input.addEventListener('change', () => {
-      apply(parse(input, read(input)) ?? state[f.key]);
+      apply(parse(input, read(input)) ?? state[f.key], () => afterPress(render));
       write(input, state[f.key]);
     });
   }
+
+  // Back and Forward between parts of this page show an older address: the numbers on screen win.
+  window.addEventListener('popstate', () => {
+    const address = new URLSearchParams(window.location.search);
+    if (fields.some((f) => Number(address.get(f.param) ?? start[f.key]) !== state[f.key])) window.history.replaceState({}, '', `${shareUrl()}${window.location.hash}`);
+  });
 
   const copy = document.getElementById(copyId)!;
   copy.addEventListener('click', async () => {

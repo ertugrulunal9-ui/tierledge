@@ -105,8 +105,11 @@ export function cacheWriteCeiling(model: LlmModel, u: LlmUsage): number {
   if (u.cachePct === 0 || model.cache_write_per_1m_usd === null) return 0;
   const { isLong, inRate, inM, cacheFrac } = llmCost(model, { ai_requests_per_day: u.requestsPerDay, avg_input_tokens: u.inputTokens, avg_output_tokens: u.outputTokens, cache_hit_pct: u.cachePct });
   const writeRate = (isLong ? model.long_context_cache_write_per_1m_usd : null) ?? model.cache_write_per_1m_usd;
-  return inM * (1 - cacheFrac) * (writeRate - inRate);
+  return Math.max(0, inM * (1 - cacheFrac) * (writeRate - inRate));
 }
+
+/** Models take prompts up to a limit that is not in the dataset. */
+export const longPromptNote = (u: LlmUsage): string => (u.inputTokens > 128_000 ? 'Check that the model accepts prompts this long. We do not track that limit.' : '');
 
 export interface ModelBill {
   price: string;
@@ -125,19 +128,22 @@ export function modelBill(models: LlmModel[], id: string, s: LlmState): ModelBil
   const { model: m, est, cost } = ranked.find((r) => r.model.id === id)!;
   const writes = cacheWriteCeiling(m, s);
   const difference = (other: number) => {
-    const diff = round2(round2(other) - round2(cost));
-    return diff === 0 ? 'Same price' : diff < 0 ? `${usd(-diff)} less` : `${usd(diff)} more`;
+    if (Math.abs(other - cost) < 1e-9 * cost) return 'Same price';
+    // The gap between the two prices as shown, or "under $0.01" when they round to the same cent.
+    const gap = Math.abs(round2(other) - round2(cost)) || Math.min(Math.abs(other - cost), 0.004);
+    return `${usd(gap)} ${other < cost ? 'less' : 'more'}`;
   };
   return {
     price: `${usd(cost)}/mo`,
     perThousand: `${rate((cost / (s.requestsPerDay * 30)) * 1000)} per 1,000 requests`,
-    formula: est.formula,
+    formula: `${est.formula.split(' => ')[0]} => ${usd(cost)}/mo`,
     notes: [
       est.cliffs.length > 0 && `Prompts above ${(m.long_context_threshold_tokens ?? 0).toLocaleString('en-US')} tokens are billed at the long-context rate.`,
       writes > 0 && `Writing the rest of the input to the cache can add up to ${usd(writes)}/mo.`,
       batch && m.batch_discount_pct === null && `${m.provider} publishes no batch price for this model, so this is the standard price.`,
+      longPromptNote(s),
       isPeakPriced(m) && 'This is the peak rate. Off-peak requests cost half.',
-    ].filter((n) => n !== false),
+    ].filter((n): n is string => !!n),
     rows: ranked.map((r) => ({
       slug: modelSlug(r.model),
       name: r.model.name,
