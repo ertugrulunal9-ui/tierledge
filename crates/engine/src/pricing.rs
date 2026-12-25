@@ -673,7 +673,7 @@ pub fn estimate_sso(svc: &Service, customers: u32, users_per_customer: u64) -> O
     best
 }
 
-/// The cheapest plan for one month of sales, with one payout to a US bank account.
+/// The cheapest plan for one month of sales, with at most one payout a month to a US bank account.
 pub fn estimate_payments(svc: &PaymentService, u: PaymentUse) -> PaymentEstimate {
     let volume = f64::from(u.sales) * u.price_usd;
     let off = if u.from_lemon_squeezy { svc.moving_offer.as_ref().map_or(0.0, |o| o.pct_off) } else { 0.0 };
@@ -685,10 +685,15 @@ pub fn estimate_payments(svc: &PaymentService, u: PaymentUse) -> PaymentEstimate
         let rate = round2(volume * pct / 100.0);
         let fees = round2(rate + abroad + subscriptions + f64::from(u.sales) * p.fixed_usd + p.monthly_usd);
         let sent = volume - fees;
-        let small = if sent < svc.payout.small_below_usd { svc.payout.small_usd } else { 0.0 };
-        let payout = if sent > 0.0 { round2((svc.payout.fixed_usd + sent * svc.payout.pct / 100.0).max(svc.payout.min_usd) + small) } else { 0.0 };
+        // A balance under the minimum waits, so one payout then covers several months.
+        let months = if sent > 0.0 { (svc.payout.min_balance_usd / sent).ceil().max(1.0) } else { 1.0 };
+        let balance = sent * months;
+        let small = if balance < svc.payout.small_below_usd { svc.payout.small_usd } else { 0.0 };
+        let one = (svc.payout.fixed_usd + balance * svc.payout.pct / 100.0).max(svc.payout.min_usd) + small;
+        let payout = if sent > 0.0 { round2(one / months) } else { 0.0 };
+        let payout_label = if months > 1.0 { format!("payout every {} months", months) } else { "payout".to_string() };
         let mut parts = vec![format!("{}% ${:.2}", pct, rate), format!("{} x ${:.2}", u.sales, p.fixed_usd)];
-        for (usd, what) in [(abroad, "foreign cards"), (subscriptions, "subscriptions"), (p.monthly_usd, "plan"), (payout, "payout")] {
+        for (usd, what) in [(abroad, "foreign cards"), (subscriptions, "subscriptions"), (p.monthly_usd, "plan"), (payout, payout_label.as_str())] {
             if usd > 0.0 {
                 parts.push(format!("{} ${:.2}", what, usd));
             }

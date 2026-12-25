@@ -21,6 +21,7 @@
     "min_usd": 0,
     "small_below_usd": 0,
     "small_usd": 0,
+    "min_balance_usd": 0,
     "note": "No fee listed for normal payouts."
   },
   "moving_offer": {
@@ -28,13 +29,12 @@
     "until": "2027-12-01",
     "detail": "Lemon Squeezy stores that migrate pay 1.5% instead of 3.5% through December 1, 2027."
   },
-  "dispute_usd": 15,
-  "refund_usd": 0,
+  "dispute": "$15",
   "features": {
-    "license_keys": "No",
-    "files": "No",
+    "license_keys": "Through other tools",
+    "files": "Through other tools",
     "paypal": "No",
-    "affiliates": "No"
+    "affiliates": "Through other tools"
   },
   "moves": "Lemon Squeezy's own tool moves products, customers and most card subscriptions.",
   "note": "The 3.5% comes on top of Stripe's normal card fee. Subscriptions also use Stripe Billing at 0.7%. Open to businesses in the US, Canada, 31 European countries, Australia, Hong Kong, Japan and Singapore that sell digital products.",

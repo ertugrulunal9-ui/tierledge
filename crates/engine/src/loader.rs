@@ -185,7 +185,7 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
         if s.plans.is_empty() || s.plans.iter().any(|p| p.pct <= off || p.pct >= 100.0 || p.fixed_usd < 0.0 || p.monthly_usd < 0.0) {
             return Err(format!("payment service {} has no plan, or a rate out of range", s.id));
         }
-        for d in s.closes_on.iter().chain(s.moving_offer.iter().map(|o| &o.until)) {
+        for d in s.closes_on.iter().chain(s.moving_offer.iter().filter_map(|o| o.until.as_ref())) {
             validate_date(d, &s.id)?;
         }
     }

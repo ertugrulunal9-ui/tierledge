@@ -21,18 +21,18 @@
     "min_usd": 0,
     "small_below_usd": 1000,
     "small_usd": 5,
-    "note": "Free from $1,000, $5 below that. Your bank can charge for a wire outside the US."
+    "min_balance_usd": 100,
+    "note": "Free from $1,000, $5 below that. You can lower the minimum balance to $50. Your bank can charge for a wire outside the US."
   },
   "moving_offer": null,
-  "dispute_usd": 30,
-  "refund_usd": 1,
+  "dispute": "$30",
   "features": {
     "license_keys": "Yes",
     "files": "Yes",
     "paypal": "Paused",
-    "affiliates": "Through partner tools"
+    "affiliates": "Through other tools"
   },
-  "moves": "Moves saved cards with their subscriptions through an encrypted card export. A tool moves products, customers and license keys.",
+  "moves": "Moves saved cards with their subscriptions through an encrypted card export. A tool moves products, customers and license keys, but customers have to activate their keys again.",
   "note": "License keys, file delivery and a storefront are in the price. Each refund costs $1. Its price page lists PayPal at 3% extra, but its FAQ says PayPal is paused.",
   "sources": [
     "https://dodopayments.com/pricing",

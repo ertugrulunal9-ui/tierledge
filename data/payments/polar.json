@@ -39,19 +39,19 @@
     "min_usd": 0,
     "small_below_usd": 0,
     "small_usd": 0,
+    "min_balance_usd": 10,
     "note": "0.25% + $0.25, and $2 if there was no other payout in 30 days. Up to 1.25% more outside the US."
   },
   "moving_offer": null,
-  "dispute_usd": 15,
-  "refund_usd": 0,
+  "dispute": "$15",
   "features": {
     "license_keys": "Yes",
     "files": "Yes",
     "paypal": "No",
-    "affiliates": "Through partner tools"
+    "affiliates": "Through other tools"
   },
   "moves": "Moves customers, card subscriptions, license keys and files. Most customers do not enter their card again.",
-  "note": "Four plans: a higher monthly fee buys a lower rate. We show the plan that is cheapest for your numbers. Organizations created before May 27, 2026 can keep an older rate of 4% + $0.40.",
+  "note": "Four plans: a higher monthly fee buys a lower rate. We show the plan that is cheapest for your numbers. Organizations created before May 27, 2026 can keep an older rate of 4% + $0.40, plus 0.5% on subscriptions.",
   "sources": [
     "https://polar.sh/docs/merchant-of-record/fees",
     "https://polar.sh/docs/features/finance/payouts",

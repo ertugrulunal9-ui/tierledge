@@ -3,7 +3,7 @@ import NeedsScript from '../components/NeedsScript.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import rawBundle from '../data/bundle.json';
 import { checkedSpan, latestOf, listNames, monthYear, pageTitle, usd } from '../lib/display';
-import { describeSales, lemonSqueezy, PAYMENT_LIMITS, PAYMENT_START, paymentCells, rankPayments, rateLabel, shareOf } from '../lib/payments';
+import { describeSales, formulaText, lemonSqueezy, PAYMENT_LIMITS, PAYMENT_START, paymentCells, rankPayments, rateLabel, shareOf } from '../lib/payments';
 import { estimatePayments } from '../lib/pricing';
 import { buildBreadcrumbSchema, buildFaqSchema } from '../lib/seo';
 import type { Dataset } from '../lib/types';
@@ -21,12 +21,13 @@ const alone = svc('stripe');
 const offer = stripe.moving_offer!;
 const checked = ds.payments.map((s) => s.last_verified);
 const [cheapest] = sellers;
-const dearest = sellers[sellers.length - 1];
+const stripeNow = estimatePayments(stripe, PAYMENT_START);
+const stripeLater = estimatePayments(stripe, { ...PAYMENT_START, moving: 0 });
 
 const PRICES = [5, 10, 29, 99];
 const SALES = 200;
 const byPrice = PRICES.map((price_usd) => {
-  const use = { ...PAYMENT_START, sales: SALES, price_usd };
+  const use = { ...PAYMENT_START, sales: SALES, price_usd, moving: 0 };
   return { use, of: new Map(services.map((s) => [s.id, estimatePayments(s, use)])) };
 });
 /** The green mark is for services that take new stores. */
@@ -47,15 +48,15 @@ const faqs = [
   },
   {
     q: 'Can I move my subscribers without asking for their cards again?',
-    a: 'Mostly, if they pay by card. Stripe, Paddle, Polar and Dodo Payments describe a way to take over saved cards. Creem says saved cards do not move yet. PayPal subscriptions cannot move to any provider, so those customers have to subscribe again.',
+    a: 'Mostly, if they pay by card. Stripe, Paddle, Polar and Dodo Payments describe a way to take over saved cards. Creem says saved cards do not move yet. PayPal subscriptions cannot move to any provider, so those customers have to subscribe again. Subscribers with a card issued in India may have to as well.',
   },
   {
     q: 'Which alternatives deliver license keys and files?',
-    a: `${listNames(both)}. Stripe Managed Payments and Paddle do neither, so you need a separate tool for that.`,
+    a: `${listNames(both)}. Stripe Managed Payments and Paddle do neither themselves, so you need another tool for that.`,
   },
   {
     q: 'What is a merchant of record?',
-    a: `The company that sells to your customer on paper. It charges sales tax and VAT, files them in each country and handles disputes. With plain Stripe you stay the seller: the fees are lower, but the tax is your job. With Stripe Tax it costs ${rateLabel(alone)} before surcharges.`,
+    a: `The company that sells to your customer on paper. It charges sales tax and VAT, files them in the countries it covers and handles disputes. With plain Stripe you stay the seller: the fees are lower, but filing the tax is your job. With Tax Basic, which calculates and collects the tax, it costs ${rateLabel(alone)} before surcharges.`,
   },
 ];
 const title = pageTitle(`Lemon Squeezy Alternatives: Fees Compared (${monthYear(latestOf(...checked))})`);
@@ -71,7 +72,7 @@ const jsonLd = [
   <p class="subtitle">Lemon Squeezy stops processing payments on March 31, 2027. These are the fees of the other merchants of record, last checked {checkedSpan(checked)}.</p>
 
   <div class="answer-box">
-    <strong>Direct answer:</strong> for {PAYMENT_START.sales} subscriptions of ${PAYMENT_START.price_usd} a month, {PAYMENT_START.international_pct}% of them paid with foreign cards, the fees run from {usd(cheapest.est.monthly_usd)} on {cheapest.svc.name} to {usd(dearest.est.monthly_usd)} on {dearest.svc.name}. Lemon Squeezy takes {usd(own.monthly_usd)}.
+    <strong>Direct answer:</strong> Lemon Squeezy takes {usd(own.monthly_usd)} a month from {PAYMENT_START.sales} subscriptions of ${PAYMENT_START.price_usd}, {PAYMENT_START.international_pct}% of them paid with foreign cards. The cheapest other merchant of record is {cheapest.svc.name} at {usd(cheapest.est.monthly_usd)}. Stripe Managed Payments costs stores that move {usd(stripeNow.monthly_usd)} through December 1, 2027, then {usd(stripeLater.monthly_usd)}.
   </div>
 
   <div class="panel stack-gap" id="calculator">
@@ -96,7 +97,7 @@ const jsonLd = [
       </div>
     </div>
     <div class="toggle-row" style="margin-top:10px;">
-      <label class="toggle"><input id="pay-moving" type="checkbox" /> I am moving a store from Lemon Squeezy</label>
+      <label class="toggle"><input id="pay-moving" type="checkbox" checked={PAYMENT_START.moving === 1} /> I am moving a store from Lemon Squeezy</label>
     </div>
     <p class="visually-hidden" role="status" id="pay-status"></p>
     <p class="field-note" id="pay-usage" style="margin:10px 0;">{describeSales(PAYMENT_START)}</p>
@@ -105,7 +106,7 @@ const jsonLd = [
         <thead><tr><th>Service</th><th class="num">Fees a month</th><th class="num">Against Lemon Squeezy</th></tr></thead>
         <tbody>
           <tr class="is-subject">
-            <td><a href="#lemon-squeezy"><strong>Lemon Squeezy</strong></a> <span class="badge badge-cliff">Until March 31</span><div class="field-note" id="pay-own">{own.formula}.</div></td>
+            <td><a href="#lemon-squeezy"><strong>Lemon Squeezy</strong></a> <span class="badge badge-cliff">Until March 31</span><div class="field-note" id="pay-own">{formulaText(own)}.</div></td>
             <td class="num"><strong id="pay-total">{usd(own.monthly_usd)}</strong><div class="field-note" id="pay-share">{shareOf(own, PAYMENT_START)}</div></td>
             <td class="num"></td>
           </tr>
@@ -124,13 +125,13 @@ const jsonLd = [
         </tbody>
       </table>
     </div>
-    <p class="field-note" style="margin:10px 0;">The price is what the customer pays, sales tax included, because the vendors take their percentage from that. We count card payments and one payout a month to a US bank. Disputes, refunds, currency conversion and optional add-ons are not in the totals.</p>
+    <p class="field-note" style="margin:10px 0;">The price is what the customer pays, sales tax included, because the vendors take their percentage from that. Fees are for a seller in the US who takes card payments and gets one payout a month to a US bank. A balance under the vendor's minimum waits until it is reached. We count payout fees on the whole amount, so sales tax in your price can change them by a few dollars. Disputes, refunds, currency conversion and optional add-ons are not in the totals. Stripe with Tax Basic is listed last because it leaves the filing to you.</p>
     <button type="button" class="btn" id="pay-copy">Copy link to this estimate</button>
   </div>
 
   <div class="panel">
     <h2>The cheaper your product, the more the fixed fee hurts</h2>
-    <p class="field-note panel-note">Share of each sale that goes to fees, for {SALES} subscriptions a month with {PAYMENT_START.international_pct}% foreign cards.</p>
+    <p class="field-note panel-note">Share of each sale that goes to fees, for {SALES} subscriptions a month with {PAYMENT_START.international_pct}% foreign cards. These are the regular rates, without the offers for stores that move.</p>
     <div class="table-scroll">
       <table class="ledger versus">
         <thead><tr><th>Price</th>{PRICES.map((p) => <th class="num">${p}</th>)}</tr></thead>
@@ -162,8 +163,8 @@ const jsonLd = [
               <td data-label="Rate">{rateLabel(s)}</td>
               <td data-label="Foreign card">{add(s.international_pct)}</td>
               <td data-label="Subscription">{add(s.subscription_pct)}</td>
-              <td data-label="Dispute">{s.id === 'paddle' ? 'Up to ' : ''}${s.dispute_usd}</td>
-              <td class="full wide-text" data-label="Payout">{s.payout.note}</td>
+              <td data-label="Dispute">{s.dispute}</td>
+              <td class="full wide-text" data-label="Payout">{s.payout.min_balance_usd > 0 && `Paid out from a balance of $${s.payout.min_balance_usd}. `}{s.payout.note}</td>
             </tr>
           ))}
         </tbody>
@@ -198,7 +199,7 @@ const jsonLd = [
       {everyone.map((s) => (
         <div class="faq-item" id={s.id}>
           <h3>{s.name}</h3>
-          <p>{s.note}{s.moves && <> <strong>Moving from Lemon Squeezy:</strong> {s.moves}</>}{s.moving_offer && <> {s.moving_offer.detail}</>} <a href={s.official_url} target="_blank" rel="noopener noreferrer">Official fees</a></p>
+          <p>{s.note}{s.moves && <> <strong>Moving from Lemon Squeezy:</strong> {s.moves}</>}{s.moving_offer && ` ${s.moving_offer.detail}`} <a href={s.official_url} target="_blank" rel="noopener noreferrer">Official fees</a></p>
         </div>
       ))}
     </div>

@@ -466,15 +466,17 @@ pub struct PayoutFee {
     /// A payout under this amount costs `small_usd` more. 0 when there is no such rule.
     pub small_below_usd: f64,
     pub small_usd: f64,
+    /// The smallest balance it pays out. 0 when it names none.
+    pub min_balance_usd: f64,
     pub note: String,
 }
 
-/// A lower rate for stores that leave Lemon Squeezy.
+/// An offer for stores that leave Lemon Squeezy. `pct_off` is 0 when it is not a lower rate.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]
 pub struct MovingOffer {
     pub pct_off: f64,
-    pub until: String,
+    pub until: Option<String>,
     pub detail: String,
 }
 
@@ -507,9 +509,8 @@ pub struct PaymentService {
     pub subscription_pct: f64,
     pub payout: PayoutFee,
     pub moving_offer: Option<MovingOffer>,
-    /// The most one dispute costs.
-    pub dispute_usd: f64,
-    pub refund_usd: f64,
+    /// What one dispute costs.
+    pub dispute: String,
     pub features: Option<PaymentFeatures>,
     /// What can move over from a Lemon Squeezy store.
     pub moves: Option<String>,

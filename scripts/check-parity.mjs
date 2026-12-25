@@ -296,7 +296,7 @@ for (let i = 0; i < 40; i++) {
   if (failed === failedBefore) console.log(`PARITY OK: storage ${Object.values(use).join(' / ')}`);
 }
 
-for (const [sales, price_usd, international_pct, subscription_pct, moving] of [[0, 29, 40, 100, 0], [1, 5, 0, 0, 0], [1, 0.5, 100, 100, 1], [40, 9.99, 33, 50, 1], [100, 29, 40, 100, 0], [100, 29, 40, 100, 1], [37, 27.03, 0, 100, 0], [200, 99, 65, 0, 0], [1000, 19, 12, 88, 1], [2500, 49.5, 100, 7, 0], [100000, 499, 1, 99, 0]]) {
+for (const [sales, price_usd, international_pct, subscription_pct, moving] of [[0, 29, 40, 100, 0], [1, 1, 0, 0, 0], [10, 5, 40, 100, 1], [1, 5, 0, 0, 0], [1, 0.5, 100, 100, 1], [40, 9.99, 33, 50, 1], [100, 29, 40, 100, 0], [100, 29, 40, 100, 1], [37, 27.03, 0, 100, 0], [200, 99, 65, 0, 0], [1000, 19, 12, 88, 1], [2500, 49.5, 100, 7, 0], [100000, 499, 1, 99, 0]]) {
   const rust = runRust(['payments', '--data', 'data', '--sales', String(sales), '--price', String(price_usd), '--international', String(international_pct), '--subscriptions', String(subscription_pct), '--moving', String(moving)]);
   const failedBefore = failed;
   for (const svc of bundle.payments) {

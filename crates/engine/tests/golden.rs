@@ -1149,5 +1149,7 @@ fn payment_fees_count_surcharges_payouts_and_the_cheapest_plan() {
     assert_eq!(fees("polar", 10, 29.0, false).0, "Starter");
     assert_eq!(fees("creem", 100, 29.0, false).2, 27.47); // 1% of 2,746.90
     assert_eq!(fees("creem", 10, 29.0, false).2, 7.0); // the least a payout costs
+    // A balance of $44.05 a month waits for Creem's $50 minimum, $43.45 for Dodo's $100.
+    assert_eq!((fees("creem", 10, 5.0, false).2, fees("dodo-payments", 10, 5.0, false).2), (3.5, 1.67));
     assert_eq!((fees("dodo-payments", 100, 29.0, false).2, fees("dodo-payments", 10, 29.0, false).2), (0.0, 5.0));
 }

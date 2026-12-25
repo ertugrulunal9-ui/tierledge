@@ -228,12 +228,11 @@ export interface PaymentService {
   /** Added for subscription payments. */
   subscription_pct: number;
   /** One payout to a US bank account. */
-  payout: { fixed_usd: number; pct: number; min_usd: number; small_below_usd: number; small_usd: number; note: string };
-  /** A lower rate for stores that leave Lemon Squeezy. */
-  moving_offer: { pct_off: number; until: string; detail: string } | null;
-  /** The most one dispute costs. */
-  dispute_usd: number;
-  refund_usd: number;
+  payout: { fixed_usd: number; pct: number; min_usd: number; small_below_usd: number; small_usd: number; min_balance_usd: number; note: string };
+  /** An offer for stores that leave Lemon Squeezy. `pct_off` is 0 when it is not a lower rate. */
+  moving_offer: { pct_off: number; until: string | null; detail: string } | null;
+  /** What one dispute costs. */
+  dispute: string;
   features: { license_keys: string; files: string; paypal: string; affiliates: string } | null;
   /** What can move over from a Lemon Squeezy store. */
   moves: string | null;

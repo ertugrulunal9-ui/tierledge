@@ -681,7 +681,7 @@ function priceStoragePlan(p: StoragePlan, u: StorageUse): StorageEstimate | unde
   return { plan: p.name, monthly_usd: total, formula };
 }
 
-/** The cheapest plan for one month of sales, with one payout to a US bank account. */
+/** The cheapest plan for one month of sales, with at most one payout a month to a US bank account. */
 export function estimatePayments(svc: PaymentService, use: PaymentUse): PaymentEstimate {
   const volume = use.sales * use.price_usd;
   const off = use.moving > 0 ? svc.moving_offer?.pct_off ?? 0 : 0;
@@ -693,9 +693,13 @@ export function estimatePayments(svc: PaymentService, use: PaymentUse): PaymentE
     const rate = round2((volume * pct) / 100);
     const fees = round2(rate + abroad + subscriptions + use.sales * p.fixed_usd + p.monthly_usd);
     const sent = volume - fees;
-    const small = sent < svc.payout.small_below_usd ? svc.payout.small_usd : 0;
-    const payout = sent > 0 ? round2(Math.max(svc.payout.fixed_usd + (sent * svc.payout.pct) / 100, svc.payout.min_usd) + small) : 0;
-    const extras: [number, string][] = [[abroad, 'foreign cards'], [subscriptions, 'subscriptions'], [p.monthly_usd, 'plan'], [payout, 'payout']];
+    // A balance under the minimum waits, so one payout then covers several months.
+    const months = sent > 0 ? Math.max(Math.ceil(svc.payout.min_balance_usd / sent), 1) : 1;
+    const balance = sent * months;
+    const small = balance < svc.payout.small_below_usd ? svc.payout.small_usd : 0;
+    const one = Math.max(svc.payout.fixed_usd + (balance * svc.payout.pct) / 100, svc.payout.min_usd) + small;
+    const payout = sent > 0 ? round2(one / months) : 0;
+    const extras: [number, string][] = [[abroad, 'foreign cards'], [subscriptions, 'subscriptions'], [p.monthly_usd, 'plan'], [payout, months > 1 ? `payout every ${months} months` : 'payout']];
     const formula = [
       `${pct}% $${rate.toFixed(2)}`,
       `${use.sales} x $${p.fixed_usd.toFixed(2)}`,

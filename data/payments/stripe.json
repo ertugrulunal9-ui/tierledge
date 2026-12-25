@@ -1,6 +1,6 @@
 {
   "id": "stripe",
-  "name": "Stripe with Stripe Tax",
+  "name": "Stripe with Tax Basic",
   "official_url": "https://stripe.com/pricing",
   "last_verified": "2026-12-25",
   "merchant_of_record": false,
@@ -21,14 +21,14 @@
     "min_usd": 0,
     "small_below_usd": 0,
     "small_usd": 0,
+    "min_balance_usd": 0,
     "note": "No fee listed for normal payouts."
   },
   "moving_offer": null,
-  "dispute_usd": 15,
-  "refund_usd": 0,
+  "dispute": "$15, and $15 more if you contest it and lose",
   "features": null,
   "moves": null,
-  "note": "Not a merchant of record: you stay the seller and owe the sales tax and VAT. Stripe Tax calculates it and helps with filing, but paying it to each tax office and answering disputes is your job.",
+  "note": "Not a merchant of record: you stay the seller, owe the sales tax and VAT, and answer disputes. Stripe Tax Basic calculates and collects the tax for 0.5%, charged only on sales in places where you are registered. We count it on every sale. Filing is your job, or part of Tax Complete from $90 a month with a one-year contract.",
   "sources": [
     "https://stripe.com/pricing",
     "https://stripe.com/payments/pricing"

@@ -190,11 +190,11 @@ cards.set('/sso-pricing/', {
   rows: spread(sso).map((r) => ({ label: shortName(r.svc.name), values: [`${usd(r.est!.monthly_usd)}/mo`] })),
 });
 
-const fees = rankPayments(ds, PAYMENT_START).filter((r) => r.svc.merchant_of_record);
+const fees = rankPayments(ds, { ...PAYMENT_START, moving: 0 }).filter((r) => r.svc.merchant_of_record);
 cards.set('/payment-fees/', {
   section: 'Payment fees',
   title: 'Lemon Squeezy alternatives',
-  note: `Monthly fees for ${describeSales(PAYMENT_START)}`,
+  note: `Regular monthly fees for ${describeSales(PAYMENT_START)}`,
   checked: month(...ds.payments.map((s) => s.last_verified)),
   rows: spread(fees).map((r) => ({ label: r.svc.name, values: [`${usd(r.est.monthly_usd)}/mo`] })),
 });

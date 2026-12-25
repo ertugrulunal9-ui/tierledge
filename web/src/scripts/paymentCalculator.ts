@@ -1,6 +1,6 @@
 import rawBundle from '../data/bundle.json';
 import { esc, usd } from '../lib/display';
-import { describeSales, lemonSqueezy, PAYMENT_START, paymentCells, rankPayments, shareOf } from '../lib/payments';
+import { describeSales, formulaText, lemonSqueezy, PAYMENT_START, paymentCells, rankPayments, shareOf } from '../lib/payments';
 import { estimatePayments } from '../lib/pricing';
 import type { Dataset } from '../lib/types';
 import { announce, bindNumberInputs } from './numberInputs';
@@ -13,7 +13,7 @@ function render(): void {
   const own = estimatePayments(lemonSqueezy(ds), state);
   const rows = rankPayments(ds, state);
   el('pay-usage').textContent = describeSales(state);
-  el('pay-own').textContent = `${own.formula}.`;
+  el('pay-own').textContent = `${formulaText(own)}.`;
   el('pay-total').textContent = usd(own.monthly_usd);
   el('pay-share').textContent = shareOf(own, state);
   el('pay-body').innerHTML = rows.map((r) => {
