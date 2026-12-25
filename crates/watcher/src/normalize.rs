@@ -1,4 +1,4 @@
-use sha2::{Digest, Sha256};
+use serde::{Deserialize, Serialize};
 
 pub fn html_to_lines(html: &str) -> Vec<String> {
     let mut out = String::with_capacity(html.len() / 2);
@@ -38,11 +38,8 @@ pub fn html_to_lines(html: &str) -> Vec<String> {
         .collect()
 }
 
-pub fn sha256_hex(lines: &[String]) -> String {
-    let mut hasher = Sha256::new();
-    hasher.update(lines.join("\n").as_bytes());
-    format!("{:x}", hasher.finalize())
-}
+/// Enough for the longest price list we watch. A lower cap would hide changes further down the page.
+const MAX_SIGNALS: usize = 400;
 
 pub fn extract_price_signals(lines: &[String]) -> Vec<String> {
     const TERMS: &[&str] = &[
@@ -54,7 +51,7 @@ pub fn extract_price_signals(lines: &[String]) -> Vec<String> {
             let low = line.to_ascii_lowercase();
             TERMS.iter().any(|k| low.contains(k)) && line.len() <= 180
         })
-        .take(40)
+        .take(MAX_SIGNALS)
         .cloned()
         .collect()
 }
@@ -63,4 +60,28 @@ pub fn diff_signals(old_lines: &[String], new_lines: &[String]) -> (Vec<String>,
     let removed = old_lines.iter().filter(|l| !new_lines.contains(l)).cloned().collect();
     let added = new_lines.iter().filter(|l| !old_lines.contains(l)).cloned().collect();
     (removed, added)
+}
+
+/// The price lines of one page as last seen.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Snapshot {
+    /// Missing in snapshots of older versions, which are recorded anew.
+    #[serde(default)]
+    pub url: String,
+    pub signals: Vec<String>,
+}
+
+/// Lines that went and lines that came, or nothing when the prices are the same. A record that moved to
+/// another page starts over, because two pages always differ. Lines that only changed places are no change.
+pub fn compare(prev: Option<&Snapshot>, next: &Snapshot) -> Comparison {
+    let Some(prev) = prev.filter(|p| p.url == next.url) else { return Comparison::Baseline };
+    let (removed, added) = diff_signals(&prev.signals, &next.signals);
+    if removed.is_empty() && added.is_empty() { Comparison::Same } else { Comparison::Changed { removed, added } }
+}
+
+#[derive(Debug, PartialEq)]
+pub enum Comparison {
+    Baseline,
+    Same,
+    Changed { removed: Vec<String>, added: Vec<String> },
 }

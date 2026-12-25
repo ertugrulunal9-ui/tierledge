@@ -1,7 +1,7 @@
 use std::path::Path;
 
 use tierledge_watcher::freshness::{check_freshness, parse_date_days, unix_days_to_ymd};
-use tierledge_watcher::normalize::{diff_signals, extract_price_signals, html_to_lines, sha256_hex};
+use tierledge_watcher::normalize::{compare, extract_price_signals, html_to_lines, Comparison, Snapshot};
 use tierledge_watcher::rss::scan_feed;
 
 #[test]
@@ -10,10 +10,20 @@ fn html_normalizer_strips_scripts_and_diffs_price() {
     let new_html = "<html><script>var x=2;</script><body><h1>Pricing</h1><p>Pro Plan $35/mo</p></body></html>";
     let old_sig = extract_price_signals(&html_to_lines(old_html));
     let new_sig = extract_price_signals(&html_to_lines(new_html));
-    assert_ne!(sha256_hex(&old_sig), sha256_hex(&new_sig));
-    let (rem, add) = diff_signals(&old_sig, &new_sig);
-    assert_eq!(rem, vec!["Pro Plan $25/mo"]);
-    assert_eq!(add, vec!["Pro Plan $35/mo"]);
+    let seen = |url: &str, signals: &[String]| Snapshot { url: url.into(), signals: signals.to_vec() };
+    let changed = compare(Some(&seen("https://x.test/pricing", &old_sig)), &seen("https://x.test/pricing", &new_sig));
+    assert_eq!(changed, Comparison::Changed { removed: vec!["Pro Plan $25/mo".into()], added: vec!["Pro Plan $35/mo".into()] });
+}
+
+#[test]
+fn a_moved_record_or_reordered_lines_are_not_a_price_change() {
+    let seen = |url: &str, signals: &[&str]| Snapshot { url: url.into(), signals: signals.iter().map(|s| s.to_string()).collect() };
+    let before = seen("https://x.test/cost-optimized", &["CX23 $7.09", "CX33 $10.59"]);
+    assert_eq!(compare(Some(&before), &seen("https://x.test/regular", &["CPX02 $6.59"])), Comparison::Baseline);
+    assert_eq!(compare(Some(&before), &seen("https://x.test/cost-optimized", &["CX33 $10.59", "CX23 $7.09", "CX23 $7.09"])), Comparison::Same);
+    assert_eq!(compare(None, &before), Comparison::Baseline);
+    let old_format: Snapshot = serde_json::from_str(r#"{"sha256": "x", "signals": ["CX23 $7.09"]}"#).unwrap();
+    assert_eq!(compare(Some(&old_format), &before), Comparison::Baseline);
 }
 
 #[test]

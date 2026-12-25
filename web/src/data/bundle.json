@@ -1530,7 +1530,7 @@
       "category": "hosting",
       "official_url": "https://www.hetzner.com/cloud/regular-performance/",
       "rss_url": null,
-      "last_verified": "2026-12-24",
+      "last_verified": "2026-12-25",
       "cheaper_alternative_id": null,
       "static_only": false,
       "bundled_with_id": null,
@@ -1539,7 +1539,7 @@
       "database_engine": null,
       "sso": null,
       "free_trial": null,
-      "field_note": "CX23 ($7.09/mo for 4 GB) and CX33 ($10.59/mo for 8 GB) are the better deal but were marked not available on Dec 24, 2026, so we price the CPX line you can order. It still includes 20 TB of traffic if you run your own server.",
+      "field_note": "CX23 ($7.09/mo for 4 GB) and CX33 ($10.59/mo for 8 GB) are the better deal but were marked not available on Dec 25, 2026, so we price the CPX line you can order. It still includes 20 TB of traffic if you run your own server.",
       "tiers": [
         {
           "id": "cpx02",
@@ -4045,7 +4045,7 @@
       "database_engine": "Postgres",
       "sso": null,
       "free_trial": null,
-      "field_note": "Free projects pause after 7 days of inactivity and lack daily backups. Production apps hit the $25 Pro floor fast; SOC2 forces Team at $599/mo.",
+      "field_note": "Free projects pause after 7 days of inactivity and lack daily backups. Production apps hit the $25 Pro floor fast; SOC2 forces Team at $599/mo. Logs above 20 GB a month will cost $0.50 per GB on Pro and Team; on Dec 25, 2026 Supabase did not bill them yet.",
       "tiers": [
         {
           "id": "free",
@@ -5367,7 +5367,7 @@
       "vendor": "Hetzner",
       "service_id": "hetzner",
       "official_url": "https://www.hetzner.com/storage/object-storage/",
-      "last_verified": "2026-12-24",
+      "last_verified": "2026-12-25",
       "advises_cdn": true,
       "note": "Stored in Germany or Finland only. The $7.99/mo base price includes 1 TB of storage and 1 TB of traffic. More storage is billed at $0.0123 per TB and hour, about $8.98 per TB a month, and more traffic at $1.20 per TB. Requests are free. Hetzner says the service is not designed to serve files directly to thousands of visitors and recommends a CDN in front of it. Files under 64 kB are billed as 64 kB. Prices exclude VAT.",
       "plans": [
@@ -6743,7 +6743,7 @@
         "Anthropic weighs traction, investment and funding, and use of Claude."
       ],
       "official_url": "https://claude.com/programs/startups",
-      "last_verified": "2026-12-24",
+      "last_verified": "2026-12-25",
       "field_note": "Also called Claude Startups. The cohort is full and new applications are closed. If a VC in Anthropic's partner network backs you, ask them about credits: the program page says up to $100,000."
     },
     {
@@ -6839,7 +6839,7 @@
         "Already accepted into the program before, or incorporated more than 10 years ago."
       ],
       "official_url": "https://www.cloudflare.com/startups/",
-      "last_verified": "2026-12-24",
+      "last_verified": "2026-12-25",
       "field_note": "Self-funded startups get $10,000 for a year. The page also asks for funding \"within the last 12 months\", which contradicts its own self-funded tier, so ask before you count on it."
     },
     {
@@ -6870,7 +6870,7 @@
         "A service business, such as a consultancy, web development shop or marketing agency."
       ],
       "official_url": "https://www.digitalocean.com/startups",
-      "last_verified": "2026-12-24",
+      "last_verified": "2026-12-25",
       "field_note": "Many directories still list Hatch as open with up to $100,000. DigitalOcean's page gives no amount and says applications are paused."
     },
     {
@@ -6929,7 +6929,7 @@
         "No document that proves your current student status."
       ],
       "official_url": "https://education.github.com/pack",
-      "last_verified": "2026-12-24",
+      "last_verified": "2026-12-25",
       "field_note": "The free developer tools in the pack come on top of the $487. GitHub for Startups is a separate program that this record does not cover."
     },
     {

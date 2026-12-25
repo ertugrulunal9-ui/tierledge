@@ -4,9 +4,9 @@
   "category": "hosting",
   "official_url": "https://www.hetzner.com/cloud/regular-performance/",
   "rss_url": null,
-  "last_verified": "2026-12-24",
+  "last_verified": "2026-12-25",
   "cheaper_alternative_id": null,
-  "field_note": "CX23 ($7.09/mo for 4 GB) and CX33 ($10.59/mo for 8 GB) are the better deal but were marked not available on Dec 24, 2026, so we price the CPX line you can order. It still includes 20 TB of traffic if you run your own server.",
+  "field_note": "CX23 ($7.09/mo for 4 GB) and CX33 ($10.59/mo for 8 GB) are the better deal but were marked not available on Dec 25, 2026, so we price the CPX line you can order. It still includes 20 TB of traffic if you run your own server.",
   "tiers": [
     {
       "id": "cpx02",
