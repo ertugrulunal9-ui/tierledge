@@ -6,7 +6,7 @@
   "rss_url": "https://devcenter.heroku.com/changelog/feed",
   "last_verified": "2026-12-25",
   "cheaper_alternative_id": "railway",
-  "field_note": "You pay for each dyno, a container with 512 MB of memory on the small plans. Prices are for a full month, billed by the second. Teams of up to 25 members are free. Traffic is soft-limited at 2 TB a month per app, and Heroku's docs name no price above that. SOC 2 covers every plan; you ask support for the report.",
+  "field_note": "You pay for each dyno, a container with 512 MB of memory on the small plans. On the $5 Eco plan dynos sleep after 30 minutes without traffic; from Basic at $7 up they never sleep. Prices are for a full month, billed by the second. Teams of up to 25 members are free. Traffic is soft-limited at 2 TB a month per app, and Heroku's docs name no price above that. SOC 2 covers every plan; you ask support for the report.",
   "tiers": [
     {
       "id": "eco",
@@ -27,7 +27,7 @@
       "mau_overage_after": 0,
       "mau_overage_usd": 0,
       "db_overage_per_gb_usd": 0,
-      "caveat": "A flat $5 for 1,000 dyno hours a month, shared by all your Eco apps. A 512 MB web dyno sleeps after 30 minutes without traffic, and everything sleeps once the hours are used up. For personal apps only, not for teams."
+      "caveat": "A flat $5 for 1,000 dyno hours a month, shared by all your Eco apps. A 512 MB web dyno sleeps after 30 minutes without traffic, and everything sleeps once the hours are used up. Only for apps owned by one account, not by a Heroku Team."
     },
     {
       "id": "basic",

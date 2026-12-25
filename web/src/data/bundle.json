@@ -1539,7 +1539,7 @@
       "database_engine": null,
       "sso": null,
       "free_trial": null,
-      "field_note": "You pay for each dyno, a container with 512 MB of memory on the small plans. Prices are for a full month, billed by the second. Teams of up to 25 members are free. Traffic is soft-limited at 2 TB a month per app, and Heroku's docs name no price above that. SOC 2 covers every plan; you ask support for the report.",
+      "field_note": "You pay for each dyno, a container with 512 MB of memory on the small plans. On the $5 Eco plan dynos sleep after 30 minutes without traffic; from Basic at $7 up they never sleep. Prices are for a full month, billed by the second. Teams of up to 25 members are free. Traffic is soft-limited at 2 TB a month per app, and Heroku's docs name no price above that. SOC 2 covers every plan; you ask support for the report.",
       "tiers": [
         {
           "id": "eco",
@@ -1568,7 +1568,7 @@
           "db_sizes": [],
           "db_step_gb": 0.0,
           "workspace_fee_usd": 0.0,
-          "caveat": "A flat $5 for 1,000 dyno hours a month, shared by all your Eco apps. A 512 MB web dyno sleeps after 30 minutes without traffic, and everything sleeps once the hours are used up. For personal apps only, not for teams."
+          "caveat": "A flat $5 for 1,000 dyno hours a month, shared by all your Eco apps. A 512 MB web dyno sleeps after 30 minutes without traffic, and everything sleeps once the hours are used up. Only for apps owned by one account, not by a Heroku Team."
         },
         {
           "id": "basic",
@@ -7459,10 +7459,10 @@
       "covers": [
         "heroku"
       ],
-      "control": "free",
+      "control": "none",
       "on_by_default": null,
-      "summary": "A dyno never costs more than its monthly price, and Heroku's docs name no charge for traffic. The bill grows only when more dynos run: added by you, by autoscaling on Performance dynos, in review apps or in one-off jobs. We found no spending limit.",
-      "free_plan": "There is none. Eco apps sleep for the rest of the month when the 1,000 hours of the $5 plan are used up.",
+      "summary": "We found no spending limit, and no spending alert, in Heroku's docs. A dyno never costs more than its monthly price, and the docs name no charge for traffic. The bill grows when more dynos run: added by you, by autoscaling on Performance dynos, in review apps or in one-off jobs.",
+      "free_plan": "There is none. On the $5 Eco plan Heroku emails you when 80% and 100% of the 1,000 hours are used. Then your Eco apps sleep for the rest of the month.",
       "still_billed": "Every dyno you add, add-ons, and storage above 100 GB on Postgres Advanced.",
       "delay": null,
       "resume": null,

@@ -11,15 +11,16 @@ const el = (id: string) => document.getElementById(id)!;
 function render(): void {
   const move = priceMove(ds, state);
   const rows = moveRows(move, BY_SERVER);
-  el('hk-usage').textContent = [describeApp(ds, state), move.problem].filter(Boolean).join(' ');
-  el('hk-own').textContent = `App ${usd(move.heroku.app)}.${state.plan > 0 ? ` Database ${usd(move.heroku.database)}.` : ''}`;
-  el('hk-total').textContent = usd(move.heroku.total);
+  const own = move.problem ? 'Does not fit' : usd(move.heroku.total);
+  el('hk-usage').textContent = [describeApp(ds, state), move.problem, move.caution].filter(Boolean).join(' ');
+  el('hk-own').textContent = move.problem ? 'These numbers do not fit the plans you chose.' : `App ${usd(move.heroku.app)}.${state.plan > 0 ? ` Database ${usd(move.heroku.database)}.` : ''}`;
+  el('hk-total').textContent = own;
   el('hk-body').innerHTML = rows.map((r) => `<tr>
     <td><strong>${esc(r.name)}</strong><div class="field-note">${esc(r.detail)}</div></td>
     <td class="num"><strong>${r.price}</strong></td>
     <td class="num">${r.difference}</td>
   </tr>`).join('');
-  announce('hk-status', `${usd(move.heroku.total)} on Heroku. Cheapest elsewhere: ${rows[0].name}, ${rows[0].price}.`);
+  announce('hk-status', `${move.problem || `${own} on Heroku.`} Cheapest elsewhere: ${rows[0].name}, ${rows[0].price}.`);
 }
 
 bindNumberInputs(state, [

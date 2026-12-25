@@ -33,7 +33,7 @@ const latest = latestOf(...hosts.map((s) => s.last_verified));
 const planOf = (id: string, gb: number): Tier => hosts.find((s) => s.id === id)!.tiers.find((t) => t.name === estOf(id, gb).selected_tier)!;
 function trafficRule(s: Service, t: Tier): string {
   const included = `${t.included_egress_gb.toLocaleString('en-US')} GB included`;
-  if (t.overage_egress_per_gb_usd === 0 && t.included_egress_gb > 0 && !s.tiers.some((x) => x.overage_egress_per_gb_usd > 0 || x.included_egress_gb > t.included_egress_gb)) return `${included}, no published price above`;
+  if (t.overage_egress_per_gb_usd === 0 && t.included_egress_gb > 0 && !s.tiers.some((x) => x.overage_egress_per_gb_usd > 0 || x.included_egress_gb > t.included_egress_gb)) return `Soft limit of ${t.included_egress_gb.toLocaleString('en-US')} GB, no published price above`;
   if (t.overage_egress_per_gb_usd === 0) return t.included_egress_gb === 0 ? 'Traffic is not charged' : `${included}, then a bigger plan`;
   const rate = `$${Number(t.overage_egress_per_gb_usd.toPrecision(3))}/GB`;
   const further = t.usage_pack_usd > 0 ? `$${t.usage_pack_usd} for each further ${Math.round(t.usage_pack_usd / t.overage_egress_per_gb_usd)} GB` : rate;

@@ -127,7 +127,7 @@ export const COMPARISONS: ComparisonDef[] = [
     leftId: 'heroku',
     rightId: 'render',
     category: 'hosting',
-    angle: 'Compares the same 512 MB container: $7/mo for one on both, then $25/mo each on Heroku and $7/mo each on Render, which adds a $25/mo fee for teams.',
+    angle: 'Compares the same 512 MB container: $7/mo for one that never sleeps on both, then $25/mo each on Heroku and $7/mo each on Render, plus $25/mo for teams.',
   },
   {
     slug: 'heroku-vs-railway',

@@ -210,10 +210,10 @@
     "covers": [
       "heroku"
     ],
-    "control": "free",
+    "control": "none",
     "on_by_default": null,
-    "summary": "A dyno never costs more than its monthly price, and Heroku's docs name no charge for traffic. The bill grows only when more dynos run: added by you, by autoscaling on Performance dynos, in review apps or in one-off jobs. We found no spending limit.",
-    "free_plan": "There is none. Eco apps sleep for the rest of the month when the 1,000 hours of the $5 plan are used up.",
+    "summary": "We found no spending limit, and no spending alert, in Heroku's docs. A dyno never costs more than its monthly price, and the docs name no charge for traffic. The bill grows when more dynos run: added by you, by autoscaling on Performance dynos, in review apps or in one-off jobs.",
+    "free_plan": "There is none. On the $5 Eco plan Heroku emails you when 80% and 100% of the 1,000 hours are used. Then your Eco apps sleep for the rest of the month.",
     "still_billed": "Every dyno you add, add-ons, and storage above 100 GB on Postgres Advanced.",
     "delay": null,
     "resume": null,

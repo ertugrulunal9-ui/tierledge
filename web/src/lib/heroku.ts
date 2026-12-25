@@ -49,11 +49,16 @@ export const databasePlans = (ds: Services): Tier[] =>
 
 /** Essential plans are counted up to this many users on every page. */
 const ESSENTIAL_USERS = 10_000;
+/** Process types on heroku.com/pricing. Both plans run one dyno for each. */
+const ECO_PROCESSES = 2;
+const BASIC_PROCESSES = 10;
 /** The other pages count 0.5 GB of memory for this many users, so memory turns into users the same way. */
 const USERS_PER_HALF_GB = 10_000;
 
 export interface Move {
   host: Service;
+  /** Memory asked of the database, or 0 when Heroku states none for the plan. */
+  databaseGb: number;
   app: LayerEstimate;
   database?: { svc: Service; est: LayerEstimate };
   total: number;
@@ -63,8 +68,10 @@ export interface Move {
 export interface HerokuMove {
   heroku: { app: number; database: number; total: number };
   memoryGb: number;
-  /** Why the numbers cannot run on the chosen Heroku plan, or "". */
+  /** Why the numbers cannot run on the chosen Heroku plans, or "". */
   problem: string;
+  /** What the prices do not show about the chosen dynos, or "". */
+  caution: string;
   moves: Move[];
   /** Postgres services with at least the memory of the Heroku plan, for an app that runs on another vendor. */
   databases: { svc: Service; est: LayerEstimate }[];
@@ -78,8 +85,9 @@ export function priceMove(ds: Services, app: HerokuApp): HerokuMove {
   const plan = app.plan > 0 ? databasePlans(ds)[app.plan - 1] : undefined;
   const memoryGb = dyno.memoryGb * app.dynos;
   const base: StackInput = { ...buildScenarioInputs()[1].input, seats: app.seats, egress_gb: app.egress_gb, db_gb: app.db_gb };
+  // Heroku names no charge for traffic between app and database, so none is counted elsewhere either.
   const server: StackInput = { ...base, mau: (memoryGb / 0.5) * USERS_PER_HALF_GB };
-  const store: StackInput = { ...base, mau: ESSENTIAL_USERS, db_memory_gb: plan && plan.db_memory_gb > 0 ? DB_MEMORY_GB.find((gb) => gb >= plan.db_memory_gb)! : 0 };
+  const store: StackInput = { ...base, egress_gb: 0, mau: ESSENTIAL_USERS, db_memory_gb: plan && plan.db_memory_gb > 0 ? DB_MEMORY_GB.find((gb) => gb >= plan.db_memory_gb)! : 0 };
 
   const postgres = ds.services.filter((s) => s.database_engine === 'Postgres' && s.id !== 'heroku-postgres');
   const databasesFor = (hostId: string) => postgres.map((svc) => ({ svc, est: estimateLayer(ds, svc, { ...store, hosting_id: hostId }) })).sort(byPrice);
@@ -88,18 +96,23 @@ export function priceMove(ds: Services, app: HerokuApp): HerokuMove {
     .map((host): Move => {
       const est = estimateLayer(ds, host, server);
       const database = plan && databasesFor(host.id)[0];
-      return { host, app: est, database, total: est.monthly_usd + (database?.est.monthly_usd ?? 0), fits: est.fits && (database?.est.fits ?? true) };
+      return { host, databaseGb: store.db_memory_gb, app: est, database, total: est.monthly_usd + (database?.est.monthly_usd ?? 0), fits: est.fits && (database?.est.fits ?? true) };
     })
     .sort((a, b) => Number(b.fits) - Number(a.fits) || a.total - b.total || a.host.name.localeCompare(b.host.name));
 
   const herokuApp = dyno.flat ? dyno.usd : dyno.usd * app.dynos;
   const herokuDb = plan?.base_usd ?? 0;
   const problem = [
-    dyno.name === 'Eco' && app.seats > 1 && 'Eco dynos are for personal apps. An app owned by a team starts on Basic.',
-    dyno.name === 'Eco' && app.dynos > 2 && 'An Eco app runs at most two dynos at once.',
+    dyno.name === 'Eco' && app.seats > 1 && 'Apps owned by a team cannot use Eco dynos, so a team starts on Basic.',
+    dyno.name === 'Eco' && app.dynos > ECO_PROCESSES && 'An Eco app has at most two process types with one dyno each.',
+    dyno.name === 'Basic' && app.dynos > BASIC_PROCESSES && 'A Basic app has at most ten process types with one dyno each, so this many dynos need Standard-1X.',
     plan && app.db_gb > plan.max_db_gb && `${plan.name} holds ${plan.max_db_gb} GB, so this database needs a bigger Heroku plan.`,
   ].filter(Boolean).join(' ');
-  return { heroku: { app: herokuApp, database: herokuDb, total: herokuApp + herokuDb }, memoryGb, problem, moves, databases: plan ? databasesFor('') : [] };
+  const caution = [
+    dyno.name === 'Eco' && 'Eco dynos sleep after 30 minutes without traffic and share 1,000 hours a month, which is less than two dynos use when they never sleep. The other hosts are priced as always on.',
+    dyno.name === 'Basic' && app.dynos > 1 && !problem && 'Basic runs one dyno per process type, so each of these dynos has to do a different job.',
+  ].filter(Boolean).join(' ');
+  return { heroku: { app: herokuApp, database: herokuDb, total: herokuApp + herokuDb }, memoryGb, problem, caution, moves, databases: plan ? databasesFor('') : [] };
 }
 
 const count = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString('en-US')} ${n === 1 ? one : many}`;
@@ -125,11 +138,11 @@ export function moveRows(m: HerokuMove, serversToRun: string[]): MoveRow[] {
     detail: x.fits
       ? [
         `App ${usd(x.app.monthly_usd)} on ${x.app.selected_tier}.`,
-        x.database && `Database ${usd(x.database.est.monthly_usd)} on ${x.database.est.selected_tier}.`,
+        x.database && `Database ${usd(x.database.est.monthly_usd)} on ${x.database.est.selected_tier}${x.databaseGb > 0 ? `, ${x.databaseGb} GB of memory` : ''}.`,
         serversToRun.includes(x.host.id) && 'You maintain the server.',
       ].filter(Boolean).join(' ')
-      : x.app.fits ? 'No Postgres plan fits these numbers.' : `No ${shortName(x.host.name)} plan fits these numbers.`,
+      : x.app.fits ? 'No Postgres plan fits these numbers.' : serversToRun.includes(x.host.id) ? 'No single server is big enough.' : `No ${shortName(x.host.name)} plan fits these numbers.`,
     price: x.fits ? usd(x.total) : 'No plan fits',
-    difference: x.fits ? priceGap(m.heroku.total, x.total) || 'same price' : '',
+    difference: x.fits && !m.problem ? priceGap(m.heroku.total, x.total) || 'same price' : '',
   }));
 }
