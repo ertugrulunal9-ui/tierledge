@@ -1,4 +1,5 @@
 ---
+import { brandOf } from '../../../lib/llmBrands';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import CheaperCell from '../../../components/CheaperCell.astro';
 import rawBundle from '../../../data/bundle.json';
@@ -156,6 +157,7 @@ const jsonLd = [
   buildFaqSchema(faqs),
 ];
 const calc = (w: (typeof WORKLOADS)[number]) => `/llm/?req=${w.requestsPerDay}&in=${w.inputTokens}&out=${w.outputTokens}&cache=${w.cachePct}`;
+const brands = [...new Set(both.flatMap((m) => brandOf(m) ?? []))];
 const related = llmPairs((rawBundle as Dataset).models).filter((p) => p.slug !== pair.slug && [p.left.id, p.right.id].some((id) => id === left.id || id === right.id));
 const RATE_ROWS: { label: string; note?: string; value: (m: LlmModel) => number | null }[] = [
   { label: 'Input', value: (m) => m.input_per_1m_usd },
@@ -287,6 +289,7 @@ const RATE_ROWS: { label: string; note?: string; value: (m: LlmModel) => number 
     <div class="panel">
       <h2>Related comparisons</h2>
       <div class="link-grid">
+        {brands.map((b) => <a class="link-card" href={b.path}><strong>{b.name} API pricing</strong></a>)}
         {related.map((p) => <a class="link-card" href={p.path}><strong>{p.title}</strong></a>)}
       </div>
     </div>

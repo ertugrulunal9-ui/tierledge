@@ -1,10 +1,9 @@
 import rawBundle from '../data/bundle.json';
-import { modelSlug } from '../lib/display';
+import { esc, modelSlug } from '../lib/display';
 import { modelBill } from '../lib/llm';
 import { applyScheduledPrices } from '../lib/pricing';
 import type { Dataset } from '../lib/types';
 import { bindLlm } from './llmControls';
-import { esc } from './numberInputs';
 
 const { models } = applyScheduledPrices(rawBundle as Dataset, new Date().toISOString().slice(0, 10));
 const m = models.find((x) => x.id === document.getElementById('calculator')!.dataset.model)!;

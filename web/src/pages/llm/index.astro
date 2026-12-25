@@ -2,8 +2,9 @@
 import LlmControls from '../../components/LlmControls.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import rawBundle from '../../data/bundle.json';
-import { BUILD_DATE, cacheWriteNote, checkedSpan, latestOf, listNames, modelSlug, monthYear, pageTitle, peakRateNote, rate, usd } from '../../lib/display';
+import { BUILD_DATE, cacheWriteNote, checkedSpan, latestOf, listNames, modelSlug, monthYear, pageTitle, peakRateNote, rate, shortName, usd } from '../../lib/display';
 import { describeUsage, rankModels, tiedModels, WORKLOADS, type RankedModel } from '../../lib/llm';
+import { LLM_BRANDS } from '../../lib/llmBrands';
 import { llmPairs } from '../../lib/llmCompare';
 import { applyScheduledPrices, lastDayBefore } from '../../lib/pricing';
 import { buildBreadcrumbSchema, buildFaqSchema } from '../../lib/seo';
@@ -123,6 +124,18 @@ const jsonLd = [
           ))}
         </tbody>
       </table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>One vendor at a time</h2>
+    <div class="link-grid">
+      {LLM_BRANDS.map((b) => (
+        <a class="link-card" href={b.path}>
+          <strong>{b.name} API pricing</strong>
+          <div class="field-note">{listNames(ds.models.filter((m) => m.provider === b.provider).map((m) => shortName(m.name)))}</div>
+        </a>
+      ))}
     </div>
   </div>
 

@@ -44,6 +44,9 @@ export function checkedSpan(dates: string[]): string {
   return oldest === newest ? `on ${oldest}` : `between ${oldest} and ${newest}`;
 }
 
+/** Text that is safe inside HTML and attributes. */
+export const esc = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
 export function usd(n: number): string {
   if (n > 0 && n < 0.005) return 'under $0.01';
   // Rounded the way the engines round, so a page and the calculator never differ by a cent.

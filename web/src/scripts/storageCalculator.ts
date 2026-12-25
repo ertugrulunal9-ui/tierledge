@@ -1,8 +1,8 @@
 import rawBundle from '../data/bundle.json';
-import { usd } from '../lib/display';
+import { esc, usd } from '../lib/display';
 import { describeStorage, rankStorage, storageDetail, STORAGE_START } from '../lib/storage';
 import type { Dataset } from '../lib/types';
-import { announce, bindNumberInputs, esc } from './numberInputs';
+import { announce, bindNumberInputs } from './numberInputs';
 
 const ds = rawBundle as Dataset;
 const state = { ...STORAGE_START };

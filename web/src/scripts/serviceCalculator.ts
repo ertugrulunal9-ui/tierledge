@@ -1,8 +1,8 @@
 import rawBundle from '../data/bundle.json';
-import { shortName } from '../lib/display';
+import { esc, shortName } from '../lib/display';
 import { calcFields, calcStackUrl, calcStart, calculate } from '../lib/serviceCalculator';
 import type { Dataset } from '../lib/types';
-import { announce, bindNumberInputs, carryNumbers, esc } from './numberInputs';
+import { announce, bindNumberInputs, carryNumbers } from './numberInputs';
 
 const ds = rawBundle as Dataset;
 const svc = ds.services.find((s) => s.id === document.getElementById('calculator')!.dataset.service)!;

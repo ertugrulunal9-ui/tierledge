@@ -50,6 +50,9 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
   Bağımsız denetimde fiyatlar doğru çıktı (18 model, 16 kullanım). Düzeltilenler: formül toplu iş fiyatını yuvarlayarak yazıyordu (0,375 yerine 0,38),
   sayı kutusu düzeltilirken basılan bağlantı ilk tıklamada açılmıyordu, geri tuşundan sonra adres ile sayılar farklı kalıyordu,
   12 Ocak'ta başlayan önbelleğe yazma ücreti o günden sonra hesaplayıcıda görünmeyecekti.
+- `/llm/claude/`, `/llm/openai/`, `/llm/gemini/` ve `/llm/deepseek/`: "Claude API pricing" gibi üretici adıyla arayanlar için birer hesaplayıcı.
+  Aynı kullanımın o üreticinin her modelinde ve öteki üreticilerin en ucuz modelinde aylık fiyatı, bütün token fiyatları (önbelleğe yazma, toplu iş, uzun metin, yoğun olmayan saat)
+  ve altı sorunun cevabı. Satıcıların kendi sayfaları yalnızca token başına fiyat veriyor. Dört sayfaya her sayfanın altından bağlantı var.
 - Telefonda sağa taşan tablolar (yaklaşık 65 sayfa) kart görünümüne geçti; her hücre sütun adını kendi taşıyor. Etiketsiz hücre kalırsa `check-site.mjs` yayını durduruyor.
 - `/free-tiers/` sayfasında ücretsiz dosya saklama tablosu, her sayfanın altında trafik, depolama ve SSO sayfalarına bağlantı var.
 - Hesaplayıcıda kullanıcı başına aylık istek sayısı ayarlanabiliyor (varsayılan 100). Vercel, Netlify ve Cloudflare fiyatı buna göre değişiyor, formülde kullanıcı yerine istek sayısı yazıyor.

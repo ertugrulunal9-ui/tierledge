@@ -1,3 +1,4 @@
+import { esc } from '../lib/display';
 import rawBundle from '../data/bundle.json';
 import { evaluateCredits } from '../lib/credits';
 import { loadCreditProfile, saveCreditProfile } from '../lib/profileStore';
@@ -7,7 +8,6 @@ import type { CreditProfile, Dataset } from '../lib/types';
 const ds = rawBundle as Dataset;
 const profile: CreditProfile = loadCreditProfile();
 
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const usd = (n: number) => `$${n.toLocaleString('en-US')}`;
 
 const fltCompany = document.getElementById('flt-company') as HTMLSelectElement;

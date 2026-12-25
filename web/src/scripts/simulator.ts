@@ -1,6 +1,6 @@
 import rawBundle from '../data/bundle.json';
 import { evaluateCredits } from '../lib/credits';
-import { listNames, modelSlug, peakRateNote, shortName } from '../lib/display';
+import { esc, listNames, modelSlug, peakRateNote, shortName } from '../lib/display';
 import { applyScheduledPrices, estimateLlm, MIN_ENGINE_SWAP_SAVING_USD, MIN_SWAP_SAVING_USD, priceLabel, simulateStack, soldByMemory } from '../lib/pricing';
 import { rankCategory } from '../lib/ranking';
 import { formatProfileSummary, loadCreditProfile } from '../lib/profileStore';
@@ -19,7 +19,6 @@ let creditExpiryMonths = 12;
 let announceTimer: number | undefined;
 let drawn = false;
 
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const fmt = (n: number) => `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const el = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 

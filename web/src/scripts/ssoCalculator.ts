@@ -1,8 +1,8 @@
 import rawBundle from '../data/bundle.json';
-import { shortName, usd } from '../lib/display';
+import { esc, shortName, usd } from '../lib/display';
 import { describeSso, rankSso, SSO_START } from '../lib/sso';
 import type { Dataset } from '../lib/types';
-import { announce, bindNumberInputs, esc } from './numberInputs';
+import { announce, bindNumberInputs } from './numberInputs';
 
 const ds = rawBundle as Dataset;
 const state = { ...SSO_START };
