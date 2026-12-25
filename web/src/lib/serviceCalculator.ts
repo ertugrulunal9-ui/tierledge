@@ -1,5 +1,5 @@
 import { buildScenarioInputs } from './comparisons';
-import { planPrice, shortName, usd } from './display';
+import { listNames, planPrice, shortName, usd } from './display';
 import { estimateLayer, priceLabel, soldByMemory } from './pricing';
 import { rankCategory, scaledTeamInput } from './ranking';
 import type { Dataset, LayerEstimate, Service, StackInput } from './types';
@@ -29,20 +29,34 @@ const other = (key: CalcKey, param: string, label: string, kind: 'memory' | 'che
 const USERS = number('mau', 'mau', 'Monthly active users');
 const REQUESTS = number('requests_per_user', 'rpu', 'Requests per user a month');
 const TRAFFIC = number('egress_gb', 'egress_gb', 'Traffic a month (GB)');
-const SEATS = number('seats', 'seats', 'People on the team');
 const DATA = number('db_gb', 'db_gb', 'Database size (GB)', 0.1);
 const MEMORY = other('db_memory_gb', 'db_mem', 'Database server memory', 'memory');
 const EMAILS = number('emails_per_month', 'emails', 'Emails a month');
 const CHECKS = [other('commercial', 'commercial', 'Commercial app', 'check'), other('need_soc2', 'soc2', 'Need SOC2', 'check')];
 
-/** What a visitor can fill in for this service. */
-export function calcFields(svc: Service): CalcField[] {
+const seats = (label: string) => number('seats', 'seats', label);
+
+/**
+ * What a visitor can fill in. It is the same for every service of a kind, also where one of them ignores
+ * a number, because the numbers price the others too and go along to their pages.
+ */
+export function calcFields(svc: Pick<Service, 'category'>): CalcField[] {
   switch (svc.category) {
-    case 'hosting': return [USERS, TRAFFIC, SEATS, ...(svc.bills_requests ? [REQUESTS] : []), ...CHECKS];
-    case 'database': return [USERS, DATA, TRAFFIC, SEATS, ...(soldByMemory(svc) ? [MEMORY] : []), ...CHECKS];
-    case 'email': return [EMAILS, SEATS, ...CHECKS];
-    default: return [USERS, SEATS, ...CHECKS];
+    case 'hosting': return [USERS, TRAFFIC, seats('People who deploy'), REQUESTS, ...CHECKS];
+    case 'database': return [USERS, DATA, TRAFFIC, seats('People with an account'), MEMORY, ...CHECKS];
+    case 'email': return [EMAILS, seats('People with an account'), ...CHECKS];
+    default: return [USERS, seats('People with dashboard access'), ...CHECKS];
   }
+}
+
+/** Says which of the numbers above this service does not charge for. */
+export function ignoredNote(ds: Pick<Dataset, 'services'>, svc: Service): string {
+  const name = shortName(svc.name);
+  if (svc.category === 'hosting' && !svc.bills_requests) {
+    return `${name} does not bill requests. They change the prices of ${listNames(ds.services.filter((s) => s.bills_requests).map((s) => shortName(s.name)))}.`;
+  }
+  if (svc.category === 'database' && !soldByMemory(svc)) return `${name} bills rows read and written, not server size. The memory setting changes the other prices.`;
+  return '';
 }
 
 export type CalcState = Record<CalcKey, number>;
@@ -81,6 +95,8 @@ export interface CalcResult {
   est: LayerEstimate;
   price: string;
   plan: string;
+  /** What the plan includes and leaves out. */
+  caveat: string;
   /** Every tracked service of the same kind at this usage, cheapest first. */
   rows: CalcRow[];
   warnings: string[];
@@ -102,7 +118,7 @@ export function calculate(ds: Pick<Dataset, 'services'>, svc: Service, state: Ca
     price: priceLabel(r.est),
     own: r.svc.id === svc.id,
   }));
-  return { est, price: priceLabel(est), plan: est.fits ? est.selected_tier : est.cliffs[0].headline, rows, warnings: est.fits ? est.cliffs.map((c) => c.headline) : [] };
+  return { est, price: priceLabel(est), plan: est.fits ? est.selected_tier : est.cliffs[0].headline, caveat: est.fits ? est.caveat : '', rows, warnings: est.fits ? est.cliffs.map((c) => c.headline) : [] };
 }
 
 const STACK_KEY: Record<string, 'hosting_id' | 'database_id' | 'auth_id' | 'email_id'> = {
@@ -169,9 +185,9 @@ export function growthFaq(svc: Service, g: Growth): { q: string; a: string } {
   const price = (r: GrowthRow) => (r.est.monthly_usd === 0 ? 'nothing' : usd(r.est.monthly_usd));
   if (!main.est.fits) {
     const last = g.rows.filter((r) => r.est.fits).pop();
-    return { q, a: `No published plan covers that size.${last ? ` The largest size in our table with a price is ${count(last.size)} ${g.unit}: ${last.est.monthly_usd > 0 ? `${usd(last.est.monthly_usd)} a month` : 'free'} for ${g.who}.` : ''}` };
+    return { q, a: `No published plan covers that size${main.usage && ` with ${main.usage}`}.${last ? ` The largest size in our table with a price is ${count(last.size)} ${g.unit}: ${last.est.monthly_usd > 0 ? `${usd(last.est.monthly_usd)} a month` : 'free'} for ${g.who}.` : ''}` };
   }
   const bill = main.est.monthly_usd === 0 ? 'Nothing' : `${usd(main.est.monthly_usd)} a month`;
   const big = large.est.fits ? `${count(large.size)} cost ${price(large)}` : `no published plan covers ${count(large.size)}`;
-  return { q, a: `${bill} on ${main.est.selected_tier}, for ${g.who}${main.usage && `${main.usage.includes(' and ') ? ',' : ' and'} ${main.usage}`}. ${count(small.size)} ${g.unit} cost ${price(small)}, and ${big}.` };
+  return { q, a: `${bill} on ${main.est.selected_tier.endsWith(' plan') ? 'the ' : ''}${main.est.selected_tier}, for ${g.who}${main.usage && `${main.usage.includes(' and ') ? ',' : ' and'} ${main.usage}`}. ${count(small.size)} ${g.unit} cost ${price(small)}, and ${big}. ${main.est.caveat}` };
 }

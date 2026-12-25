@@ -48,7 +48,7 @@
       "mau_overage_after": 0,
       "mau_overage_usd": 0,
       "db_overage_per_gb_usd": 0,
-      "caveat": "$0.10 per 1,000 emails plus $0.12/GB of attachments, no monthly fee. New accounts start on Essentials and can switch to it at any time."
+      "caveat": "$0.10 per 1,000 emails plus $0.12/GB of attachments, no monthly fee. New accounts start on Essentials ($0.16 per 1,000) and can switch to it at any time."
     }
   ],
   "cliffs": []

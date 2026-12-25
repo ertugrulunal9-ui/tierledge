@@ -1,6 +1,6 @@
 ---
 import { bundleNote, pricingNotes, shortName, usd, workspaceNote } from '../lib/display';
-import { calcFields, calcStackUrl, calcStart, calculate, flatPrice, type Growth } from '../lib/serviceCalculator';
+import { calcFields, calcStackUrl, calcStart, calculate, flatPrice, ignoredNote, type Growth } from '../lib/serviceCalculator';
 import type { Dataset, Service } from '../lib/types';
 import { DB_MEMORY_GB } from '../lib/urlState';
 
@@ -14,7 +14,7 @@ const flat = flatPrice(grown);
 const KIND: Record<string, string> = { hosting: 'hosting services', database: 'databases', auth: 'authentication services', email: 'email services' };
 // The table below prices the others too, so a fee they share with another service needs its note here.
 const others = ds.services.filter((s) => s.category === svc.category && s.id !== svc.id);
-const notes = [...pricingNotes(ds, [svc]), ...others.flatMap((s) => [bundleNote(ds, s), workspaceNote(ds, s)])].filter(Boolean);
+const notes = [ignoredNote(ds, svc), ...pricingNotes(ds, [svc]), ...others.flatMap((s) => [bundleNote(ds, s), workspaceNote(ds, s)])].filter(Boolean);
 const count = (n: number) => n.toLocaleString('en-US');
 ---
 <div class="panel" id="calculator" data-service={svc.id}>
@@ -36,6 +36,7 @@ const count = (n: number) => n.toLocaleString('en-US');
   <div class="calc-result">
     <div class="kpi-value" id="calc-price">{res.price}</div>
     <div id="calc-plan">{res.plan}</div>
+    <div class="field-note" id="calc-caveat">{res.caveat}</div>
     <div class="formula-line" id="calc-formula">{res.est.fits ? res.est.formula : ''}</div>
     <ul class="field-note" id="calc-warnings">{res.warnings.map((w) => <li>{w}</li>)}</ul>
   </div>
@@ -45,7 +46,7 @@ const count = (n: number) => n.toLocaleString('en-US');
     <tbody id="calc-body">
       {res.rows.map((r) => (
         <tr class:list={[{ 'is-subject': r.own }]}>
-          <td>{r.own ? <strong>{r.name}</strong> : <a href={`/services/${r.id}/`}><strong>{r.name}</strong></a>}<div class="field-note">{r.plan}</div></td>
+          <td>{r.own ? <strong>{r.name}</strong> : <a href={`/services/${r.id}/#calculator`}><strong>{r.name}</strong></a>}<div class="field-note">{r.plan}</div></td>
           <td class="num">{r.price}</td>
         </tr>
       ))}
@@ -63,8 +64,8 @@ const count = (n: number) => n.toLocaleString('en-US');
 </div>
 
 <div class="panel">
-  <h2>What {name} costs as you grow</h2>
-  {flat ? <p style="margin:0;">{flat} a month at every size from {count(grown.rows[0].size)} to {count(grown.rows[grown.rows.length - 1].size)} {grown.unit}, for {grown.who}.</p> : (
+  <h2>{name} costs as you grow</h2>
+  {flat ? <p style="margin:0;">{flat} a month at every size from {count(grown.rows[0].size)} to {count(grown.rows[grown.rows.length - 1].size)} {grown.unit}, for {grown.who}. {grown.rows[0].est.caveat}</p> : (
     <>
       <p class="field-note panel-note">For {grown.who}.{grown.rows[0].usage && ` ${svc.category === 'database' ? 'Data and traffic grow' : 'Traffic grows'} in proportion to users.`}</p>
       <table class="ledger versus">

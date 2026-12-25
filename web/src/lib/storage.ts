@@ -57,7 +57,8 @@ export const perMillion = (n: number) => `$${n.toFixed(Number.isInteger(n) ? 0 :
 export const uploadPrice = (p: StoragePlan) => (p.write_usd_per_1m === 0 ? 'No fee' : perMillion(p.write_usd_per_1m));
 export function downloadPrice(p: StoragePlan): string {
   if (p.cdn_request_usd_per_1m > 0) return `${perMillion(p.cdn_request_usd_per_1m)}, plus ${perMillion(p.read_usd_per_1m)} on a cache miss`;
-  return p.read_usd_per_1m === 0 ? 'No fee' : perMillion(p.read_usd_per_1m);
+  if (p.read_usd_per_1m === 0) return 'No fee';
+  return p.cached_pct > 0 ? `${perMillion(p.read_usd_per_1m)} on a cache miss` : perMillion(p.read_usd_per_1m);
 }
 export function firstAmounts(p: StoragePlan): string {
   const parts = includedAmounts(p).concat(p.usage_credit_usd > 0 ? `$${p.usage_credit_usd} of usage` : []).join(', ');
@@ -104,7 +105,7 @@ export function freeStorage(ds: Pick<Dataset, 'storage'>): FreeStorage[] {
       if (plan.max_egress_gb > 0) parts.push(`${amount(plan.max_egress_gb)} GB traffic`, `${amount(plan.max_reads)} downloads`);
       if (plan.included_egress_x_stored > 0) parts.push(`traffic up to ${plan.included_egress_x_stored}x what you store`);
       if (!capped && plan.egress_steps.length === 0) parts.push('all traffic');
-      return { svc, plan, amounts: parts.join(', '), beyond: plan.stops_at_included ? 'Needs a paid plan' : 'Billed by use' };
+      return { svc, plan, amounts: parts.join(', '), beyond: plan.stops_at_included ? 'Needs a paid plan' : plan.max_egress_gb > 0 ? 'Storage billed by use; more traffic needs another plan' : 'Billed by use' };
     }))
     .sort((a, b) => b.plan.included_stored_gb - a.plan.included_stored_gb || a.svc.name.localeCompare(b.svc.name));
 }

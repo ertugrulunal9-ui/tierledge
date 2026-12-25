@@ -42,6 +42,9 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
 - Her hizmet sayfasında kendi hesaplayıcısı var: kullanım yazılınca o hizmetin faturası, formülü ve aynı kullanımın türündeki öteki hizmetlerde fiyatı çıkıyor.
   Altında 1.000'den 200.000 kullanıcıya kadar maliyet tablosu ve "100.000 kullanıcı için ne kadar?" sorusunun cevabı duruyor.
   Karşılaştırma ve alternatif sayfalarındaki ana düğme buraya götürüyor.
+  Bağımsız denetimde fiyatlar doğru çıktı; düzeltilenler: hizmetten hizmete geçince girilen istek sayısı ve sunucu belleği kayboluyordu,
+  planın dışarıda bıraktığı masraflar (Firebase'de SMS, Railway'de uyuyan servis) fiyatın yanında yazmıyordu, GitHub Pages cevabı sınırın trafikten geldiğini söylemiyordu,
+  yarım sentler bazen aşağı yuvarlanıyordu.
 - `/free-tiers/` sayfasında ücretsiz dosya saklama tablosu, her sayfanın altında trafik, depolama ve SSO sayfalarına bağlantı var.
 - Hesaplayıcıda kullanıcı başına aylık istek sayısı ayarlanabiliyor (varsayılan 100). Vercel, Netlify ve Cloudflare fiyatı buna göre değişiyor, formülde kullanıcı yerine istek sayısı yazıyor.
 - Tasarruf önerileri yeniden yazıldı: ayda en az 1 dolar, veritabanı motoru değişiyorsa en az 5 dolar kazandırmayan değişiklik önerilmiyor.

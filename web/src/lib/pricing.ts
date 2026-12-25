@@ -19,14 +19,17 @@ import type {
   TriggeredCliff,
 } from './types';
 
+/** Lifts a half that has no exact binary form (27.175) back to a half, so it rounds up as on an invoice. */
+const HALF_SLACK = 1e-7;
+
 export function round2(v: number): number {
-  return Math.round(v * 100) / 100;
+  return Math.round(v * 100 + HALF_SLACK) / 100;
 }
 
 /** A number for a formula. The Rust engine rounds the same way, so both print the same text. */
 function fixed(v: number, digits: number): string {
   const p = 10 ** digits;
-  return (Math.round(v * p) / p).toFixed(digits);
+  return (Math.round(v * p + HALF_SLACK) / p).toFixed(digits);
 }
 
 export function peakDailyEmails(emailsPerMonth: number): number {
@@ -647,12 +650,10 @@ function priceStoragePlan(p: StoragePlan, u: StorageUse): StorageEstimate | unde
   const writes = over(u.writes, p.included_writes);
   const reads = over(u.reads - cached(u.reads), p.included_reads);
   if (p.stops_at_included && stored + fromStorage + fromCdn > 0) return undefined;
-  // Half a cent rounds up, as on the vendors' invoices, also when it has no exact binary form.
-  const cents = (v: number) => round2(v + 1e-9);
   const usage: [string, number][] = [
-    ['storage', cents(steppedUsd(stored, p.stored_steps))],
-    ['traffic', cents(steppedUsd(fromStorage, p.egress_steps) + fromCdn * (p.cached_usd_per_gb ?? 0))],
-    ['requests', cents(
+    ['storage', round2(steppedUsd(stored, p.stored_steps))],
+    ['traffic', round2(steppedUsd(fromStorage, p.egress_steps) + fromCdn * (p.cached_usd_per_gb ?? 0))],
+    ['requests', round2(
       millions(writes) * p.write_usd_per_1m + millions(reads) * p.read_usd_per_1m
         + millions(over(u.reads, p.included_cdn_requests)) * p.cdn_request_usd_per_1m,
     )],

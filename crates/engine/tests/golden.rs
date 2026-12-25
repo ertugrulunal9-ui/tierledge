@@ -279,6 +279,16 @@ fn neon_free_tier_covers_one_gb() {
     assert_eq!(estimate_service(service(&d, "neon"), &inp).monthly_usd, 24.54);
 }
 
+/// $20.49 plus 19.1 GB at $0.35 is $27.175, which has no exact binary form and must not end up a cent low.
+#[test]
+fn half_a_cent_rounds_up() {
+    let d = ds();
+    let inp = StackInput { mau: 25_000, db_gb: 20.1, ..base_input() };
+    let est = estimate_service(service(&d, "neon"), &inp);
+    assert_eq!(est.monthly_usd, 27.18);
+    assert!(est.formula.ends_with("=> $27.18/mo"), "{}", est.formula);
+}
+
 /// The "Lakebase Postgres" line of the example apps on neon.com/pricing.
 #[test]
 fn neon_estimates_match_the_vendors_own_example_apps() {

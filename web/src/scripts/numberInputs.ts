@@ -26,9 +26,13 @@ function parse(input: Control, raw: string): number | undefined {
   return Math.min(Number(input.max), Math.max(Number(input.min), Number.isInteger(Number(input.step)) ? Math.round(n) : n));
 }
 
+/** The state as it appears in the page address. */
+export const numbersQuery = <K extends string>(state: Record<K, number>, fields: NumberField<K>[]): string =>
+  new URLSearchParams(fields.map((f) => [f.param, String(state[f.key])])).toString();
+
 /** Reads the address once, then calls `render` after every change. */
 export function bindNumberInputs<K extends string>(state: Record<K, number>, fields: NumberField<K>[], path: string, copyId: string, render: () => void): void {
-  const shareUrl = () => `${window.location.origin}${path}?${new URLSearchParams(fields.map((f) => [f.param, String(state[f.key])]))}`;
+  const shareUrl = () => `${window.location.origin}${path}?${numbersQuery(state, fields)}`;
   const params = new URLSearchParams(window.location.search);
   for (const f of fields) {
     const input = document.getElementById(f.id) as Control;

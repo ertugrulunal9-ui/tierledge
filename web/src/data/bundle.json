@@ -637,7 +637,7 @@
           "db_sizes": [],
           "db_step_gb": 0.0,
           "workspace_fee_usd": 0.0,
-          "caveat": "$0.10 per 1,000 emails plus $0.12/GB of attachments, no monthly fee. New accounts start on Essentials and can switch to it at any time."
+          "caveat": "$0.10 per 1,000 emails plus $0.12/GB of attachments, no monthly fee. New accounts start on Essentials ($0.16 per 1,000) and can switch to it at any time."
         }
       ],
       "cliffs": []

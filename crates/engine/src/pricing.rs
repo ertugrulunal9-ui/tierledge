@@ -4,14 +4,17 @@ use crate::schema::{
     StorageEstimate, StoragePlan, StorageService, StorageStep, StorageUse,
 };
 
+/// Lifts a half that has no exact binary form (27.175) back to a half, so it rounds up as on an invoice.
+const HALF_SLACK: f64 = 1e-7;
+
 pub fn round2(v: f64) -> f64 {
-    (v * 100.0).round() / 100.0
+    (v * 100.0 + HALF_SLACK).round() / 100.0
 }
 
 /// A number for a formula. Rounds halves up, as the web engine does; `{:.2}` alone rounds them to even.
 fn fixed(v: f64, digits: usize) -> String {
     let p = 10f64.powi(digits as i32);
-    format!("{:.*}", digits, (v * p).round() / p)
+    format!("{:.*}", digits, (v * p + HALF_SLACK).round() / p)
 }
 
 pub fn peak_daily_emails(emails_per_month: u64) -> u64 {
@@ -692,12 +695,10 @@ fn price_storage_plan(p: &StoragePlan, u: StorageUse) -> Option<StorageEstimate>
     if p.stops_at_included && stored + from_storage + from_cdn > 0.0 {
         return None;
     }
-    // Half a cent rounds up, as on the vendors' invoices, also when it has no exact binary form.
-    let cents = |v: f64| round2(v + 1e-9);
     let usage = [
-        ("storage", cents(stepped_usd(stored, &p.stored_steps))),
-        ("traffic", cents(stepped_usd(from_storage, &p.egress_steps) + from_cdn * p.cached_usd_per_gb.unwrap_or(0.0))),
-        ("requests", cents(
+        ("storage", round2(stepped_usd(stored, &p.stored_steps))),
+        ("traffic", round2(stepped_usd(from_storage, &p.egress_steps) + from_cdn * p.cached_usd_per_gb.unwrap_or(0.0))),
+        ("requests", round2(
             millions(writes) * p.write_usd_per_1m + millions(reads) * p.read_usd_per_1m
                 + millions(over(u.reads as f64, p.included_cdn_requests)) * p.cdn_request_usd_per_1m,
         )),

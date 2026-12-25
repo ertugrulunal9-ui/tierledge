@@ -135,7 +135,7 @@ export function hostComputeNote(svcs: Service[]): string {
   return [
     byMemory && `Prices for ${byMemory} include compute, counted as 0.5 GB of memory per 10,000 users.`,
     byServer && `Prices for ${byServer} are for one server that you maintain, with 0.5 GB of memory for the system and 0.5 GB per 10,000 users.`,
-    byRequest && `Prices for ${byRequest} count ${REQUESTS_PER_USER} requests per user a month, which you can change in the calculators.`,
+    byRequest && `Our examples for ${byRequest} count ${REQUESTS_PER_USER} requests per user a month; the calculators take your own number.`,
     has('vercel') && 'Vercel counts every file a page loads as a request, images and scripts included. A million requests there use 4 CPU-hours and 360 GB-hours, the proportions of its Hobby allowance, and cost $4.93 at its lowest US rates.',
     has('netlify') && 'On Netlify a million requests use 700 credits: 200 for the requests and 500 for 50 GB-hours of functions, the proportions its price calculator starts with. Extra credits are counted in whole packs.',
     has('cloudflare') && 'On Cloudflare a request uses 7 ms of CPU time, as in its own examples; up to $0.80/mo of it is left out.',

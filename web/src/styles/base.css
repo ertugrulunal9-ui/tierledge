@@ -35,6 +35,9 @@ a:hover {
   padding: 0 20px;
 }
 
+/* Keeps the target of a link clear of the header fixed to the top edge. */
+html { scroll-padding-top: 72px; }
+
 .site-header {
   background: var(--bg-surface);
   border-bottom: 1px solid var(--border);
@@ -206,6 +209,7 @@ summary:focus-visible {
 
 @media (max-width: 780px) {
   .container { padding: 0 14px; }
+  html { scroll-padding-top: 0; }
   .site-header { position: static; }
   .header-inner { gap: 6px; padding-top: 10px; padding-bottom: 6px; }
 }
