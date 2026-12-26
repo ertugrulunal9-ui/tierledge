@@ -1557,3 +1557,121 @@ fn image_bills_match_the_vendors_own_numbers() {
     assert!(broken(&|m| m[0].batch_discount_pct = Some(100.0)));
     assert!(broken(&|m| m[0].closes = Some("2027-02-10".into())));
 }
+
+#[test]
+fn embedding_bills_match_the_vendors_own_numbers() {
+    use tierledge_engine::pricing::estimate_embeddings;
+    use tierledge_engine::schema::{EmbeddingModel, EmbeddingUse};
+    let data = ds();
+    let model = |id: &str| data.embeddings.iter().find(|m| m.id == id).unwrap_or_else(|| panic!("no model {id}"));
+    let bill = |id: &str, tokens_once: f64, tokens_per_month: f64, batch: bool| {
+        let e = estimate_embeddings(model(id), EmbeddingUse { tokens_once, tokens_per_month, batch });
+        (e.once_usd, e.monthly_usd)
+    };
+
+    // OpenAI's embedding guide: pages of 800 tokens for a dollar.
+    for (id, pages) in [("openai-3-small", 62_500.0), ("openai-3-large", 9_615.0), ("openai-ada-002", 12_500.0)] {
+        assert_eq!((1e6 / model(id).usd_per_1m_tokens / 800.0_f64).floor(), pages, "{id}");
+    }
+    assert_eq!(bill("openai-3-small", 5e8, 5e6, false), (10.0, 0.1));
+    // Batch halves the first load only. Cloudflare has no such price.
+    assert_eq!((bill("openai-3-small", 5e8, 5e6, true), bill("cloudflare-bge-m3", 5e8, 0.0, true)), ((5.0, 0.1), bill("cloudflare-bge-m3", 5e8, 0.0, false)));
+    // Cloudflare: 1,075 Neurons for a million tokens, 10,000 Neurons a day free, then the $5 plan.
+    assert_eq!(bill("cloudflare-bge-m3", 9_302_325.0, 279_069_767.0, false), (0.0, 0.0));
+    assert_eq!(bill("cloudflare-bge-m3", 109_302_326.0, 379_069_768.0, false), (6.18, 6.18));
+    // Voyage: 200 million tokens free once. The batch price is 33% lower and leaves them out, so it can cost more.
+    assert_eq!((bill("voyage-4", 2e8, 1e6, false), bill("voyage-4", 2e8, 1e6, true)), ((0.0, 0.06), (0.0, 0.06)));
+    assert_eq!((bill("voyage-4-large", 1e9, 0.0, false).0, bill("voyage-4-large", 1e9, 0.0, true).0), (96.0, 80.4));
+
+    let broken = |edit: &dyn Fn(&mut Vec<EmbeddingModel>)| {
+        let mut d = ds();
+        edit(&mut d.embeddings);
+        validate_dataset(&d).is_err()
+    };
+    assert!(!broken(&|_| {}));
+    assert!(broken(&|m| m[1].id = m[0].id.clone()));
+    assert!(broken(&|m| m[0].usd_per_1m_tokens = 0.0));
+    assert!(broken(&|m| m[0].dimensions = 0));
+    assert!(broken(&|m| m[0].plan_usd = 5.0));
+    assert!(broken(&|m| m[0].batch_discount_pct = Some(0.0)));
+    assert!(broken(&|m| m[0].free_tokens_once = -1.0));
+    assert!(broken(&|m| m[0].closes = Some("2028-05-14".into())));
+}
+
+#[test]
+fn vector_bills_match_the_vendors_own_numbers() {
+    use tierledge_engine::pricing::estimate_vectors;
+    use tierledge_engine::schema::{VectorPlan, VectorStore, VectorUnit, VectorUse};
+    let data = ds();
+    let store = |id: &str| data.vector_stores.iter().find(|s| s.id == id).unwrap_or_else(|| panic!("no store {id}"));
+    let index = |vectors: f64, dimensions: u32, searches: f64| VectorUse { vectors, dimensions, text_bytes: 0.0, searches, new_vectors: 0.0 };
+    let bill = |id: &str, u: VectorUse| estimate_vectors(store(id), u);
+    let usd = |id: &str, u: VectorUse| bill(id, u).map(|e| e.monthly_usd);
+    let plan = |id: &str, u: VectorUse| bill(id, u).map(|e| e.plan);
+
+    // Cloudflare's own examples, which leave out the plan and what it includes ($0.50 for searches, $0.005 for storage).
+    let mut bare = store("cloudflare-vectorize").clone();
+    bare.plans.remove(0);
+    bare.plans[0].base_usd = 0.0;
+    for m in &mut bare.plans[0].meters {
+        m.steps.remove(0);
+    }
+    for (vectors, dimensions, searches, expected) in [(5_000.0, 384, 10_000.0, 0.06), (25_000.0, 768, 50_000.0, 0.59), (50_000.0, 768, 200_000.0, 1.94), (250_000.0, 768, 500_000.0, 5.86), (500_000.0, 1536, 1_000_000.0, 23.42)] {
+        assert_eq!(estimate_vectors(&bare, index(vectors, dimensions, searches)).unwrap().monthly_usd, expected);
+    }
+    assert_eq!(usd("cloudflare-vectorize", index(500_000.0, 1536, 1_000_000.0)), Some(27.92));
+    assert_eq!((plan("cloudflare-vectorize", index(3_255.0, 1536, 1_000.0)), usd("cloudflare-vectorize", index(3_256.0, 1536, 1_000.0))), (Some("Workers Free".into()), Some(5.0)));
+    assert_eq!(plan("cloudflare-vectorize", index(10.0, 3072, 1.0)), None);
+
+    // AWS, first example: 40 indexes of 250,000 vectors, 5.17 KB each for a search, a million searches: $2.50 + $1.93 + $1.44.
+    let aws = VectorUse { text_bytes: 1.17 * 1024.0, ..index(250_000.0, 1024, 1_000_000.0) };
+    assert!(bill("aws-s3-vectors", aws).unwrap().formula.ends_with("searches $5.87"));
+    // Second example, one index: 10 million searches of 12.5 million vectors, $19.26 + $953.36 + $48.15 + $25.00. AWS prints $48.26 for the third.
+    let aws = VectorUse { text_bytes: 1.17 * 1024.0, ..index(12_500_000.0, 1024, 10_000_000.0) };
+    assert!(bill("aws-s3-vectors", aws).unwrap().formula.ends_with("searches $1045.77"));
+
+    // Turbopuffer: a search counts at least 1.28 GB. Of 200 GB it counts 32 + 0.2 x 96 + 0.04 x 72 = 54.08.
+    let mut open = store("turbopuffer").clone();
+    open.plans[0].minimum_usd = 0.0;
+    let search = |vectors: f64| estimate_vectors(&open, index(vectors, 1000, 1e9)).unwrap().formula;
+    assert!(search(10.0).ends_with("searches $1280.00"));
+    assert!(search(50_000_000.0).ends_with("searches $54080.00"));
+    assert_eq!((usd("turbopuffer", index(10.0, 1000, 1.0)), bill("turbopuffer", index(10.0, 1000, 1.0)).unwrap().formula), (Some(16.0), "minimum $16.00".into()));
+
+    // Pinecone: a search uses a read unit for each GB, at least 0.25. A million fit into Starter, so 4 million small searches do.
+    assert_eq!((plan("pinecone", index(1_000.0, 1000, 4e6)), plan("pinecone", index(1_000.0, 1000, 4.1e6))), (Some("Starter".into()), Some("Builder".into())));
+    assert_eq!(bill("pinecone", index(5_000_000.0, 1000, 1e6)).unwrap().formula, "storage $6.60 + searches $320.00");
+    assert_eq!(usd("pinecone", index(3_000_000.0, 1000, 1e5)), Some(50.0));
+
+    // Upstash: $0.40 for 100,000 requests and $0.25 a GB, or $60 for up to a million requests a day.
+    assert_eq!((plan("upstash-vector", index(130_208.0, 1536, 300_000.0)), usd("upstash-vector", index(1_000_000.0, 1000, 100_000.0))), (Some("Free".into()), Some(1.4)));
+    assert_eq!((plan("upstash-vector", index(1_000_000.0, 1000, 2e7)), plan("upstash-vector", index(2_000_001.0, 1000, 1.0))), (Some("Fixed".into()), None));
+
+    // Supabase: the servers cost what the service record says, and longer vectors need the row of the next length.
+    let pro = data.services.iter().find(|s| s.id == "supabase").unwrap().tiers.iter().find(|t| t.name == "Pro").unwrap();
+    let supabase = &store("supabase-pgvector").plans[0];
+    assert_eq!(supabase.base_usd, pro.base_usd);
+    let sizes: Vec<(f64, f64)> = [(pro.db_memory_gb, 0.0)].into_iter().chain(pro.db_sizes.iter().map(|d| (d.memory_gb, d.extra_usd))).collect();
+    assert_eq!(supabase.servers.iter().map(|s| (s.memory_gb, s.extra_usd)).collect::<Vec<_>>(), sizes);
+    let server = |vectors: f64, dimensions: u32| plan("supabase-pgvector", index(vectors, dimensions, 1.0));
+    assert_eq!((server(100_000.0, 384), server(100_000.0, 768), server(100_000.0, 1024)), (Some("Pro, Micro server".into()), Some("Pro, Small server".into()), Some("Pro, Medium server".into())));
+    assert_eq!((usd("supabase-pgvector", index(1_000_000.0, 1536, 1.0)), server(1_000_001.0, 384), server(1.0, 3072)), (Some(425.0), None, None));
+
+    let broken = |edit: &dyn Fn(&mut Vec<VectorStore>)| {
+        let mut d = ds();
+        edit(&mut d.vector_stores);
+        validate_dataset(&d).is_err()
+    };
+    let paid = |edit: &dyn Fn(&mut VectorPlan)| broken(&|s| edit(&mut s[0].plans[1]));
+    assert!(!broken(&|_| {}));
+    assert!(broken(&|s| s[1].id = s[0].id.clone()));
+    assert!(broken(&|s| s[0].sources.clear()));
+    assert!(broken(&|s| s[2].scan.steps.swap(0, 1)));
+    assert!(broken(&|s| s[2].scan.steps[0].share = 2.0));
+    assert!(paid(&|p| p.base_usd = -1.0));
+    assert!(paid(&|p| p.meters[0].steps.reverse()));
+    assert!(paid(&|p| p.meters[0].limit = Some(0.0)));
+    assert!(broken(&|s| s[5].plans[0].servers.swap(0, 1)));
+    assert!(broken(&|s| s[5].plans[0].servers[0].holds.reverse()));
+    assert_eq!(supabase.meters[0].unit, VectorUnit::StoredGb);
+}

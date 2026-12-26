@@ -17,6 +17,8 @@ export const CALCULATOR_GROUPS: { name: string; items: Calculator[] }[] = [
       { path: '/image-generation-pricing/', name: 'Image generation prices', note: 'What an image costs on GPT Image, Nano Banana and FLUX.' },
       { path: '/speech-to-text-pricing/', name: 'Speech-to-text prices', note: 'What an hour of audio costs, and what replaces whisper-1.' },
       { path: '/text-to-speech-pricing/', name: 'Text-to-speech prices', note: 'What a million characters cost, and where tts-1 code can go.' },
+      { path: '/embedding-pricing/', name: 'Embedding prices', note: 'What a million chunks cost on OpenAI, Gemini, Voyage and others.' },
+      { path: '/vector-database-pricing/', name: 'Vector database prices', note: 'The same million vectors on Pinecone, S3 Vectors and pgvector.' },
       { path: '/github-copilot-credits/', name: 'GitHub Copilot credits', note: 'What they buy, and what a code review costs.' },
     ],
   },

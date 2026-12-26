@@ -1,0 +1,216 @@
+---
+import NeedsScript from '../components/NeedsScript.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import rawBundle from '../data/bundle.json';
+import { checkedSpan, datedTitle, latestOf, planPrice, usd } from '../lib/display';
+import { estimateVectors } from '../lib/pricing';
+import { buildBreadcrumbSchema, buildFaqSchema } from '../lib/seo';
+import type { Dataset, VectorStore } from '../lib/types';
+import { freeVectors, MAX_TEXT_BYTES, MAX_VECTORS, rankVectors, VECTOR_EXAMPLES, VECTOR_LENGTHS, vectorCells, vectorHeadline, vectorSize, vectorUse, type VectorState } from '../lib/vectors';
+
+const ds = rawBundle as unknown as Dataset;
+const store = (id: string) => ds.vector_stores.find((s) => s.id === id)!;
+const start = VECTOR_EXAMPLES[0].state;
+const rows = rankVectors(ds, start);
+const checked = ds.vector_stores.map((s) => s.last_verified);
+
+const [s3, upstash, turbopuffer, pinecone, vectorize, supabase] = ['aws-s3-vectors', 'upstash-vector', 'turbopuffer', 'pinecone', 'cloudflare-vectorize', 'supabase-pgvector'].map(store);
+const month = (s: VectorStore, change: Partial<VectorState> = {}) => estimateVectors(s, vectorUse({ ...start, ...change }))?.monthly_usd;
+const price = (s: VectorStore, change: Partial<VectorState> = {}) => usd(month(s, change)!);
+/** The name without the part that a narrow table has no room for. */
+const short = (s: VectorStore) => (s === supabase ? 'Supabase' : s === upstash ? 'Upstash' : s.name);
+const columns = rows.map((r) => r.store);
+const cell = (s: VectorStore, change: Partial<VectorState>) => {
+  const usdMonth = month(s, change);
+  return usdMonth === undefined ? '–' : usd(usdMonth);
+};
+const cheapest = (change: Partial<VectorState>) => Math.min(...columns.map((s) => month(s, change) ?? Infinity));
+const searchSteps = [100_000, 1_000_000, 10_000_000];
+const words = (n: number) => (n >= 1e6 ? `${n / 1e6} million` : n.toLocaleString('en-US'));
+
+const plan = (s: VectorStore, name: string) => s.plans.find((p) => p.name === name)!;
+const [builder, standard] = ['Builder', 'Standard'].map((n) => plan(pinecone, n));
+const limit = (s: VectorStore, name: string, unit: string) => plan(s, name).meters.find((m) => m.unit === unit)!.limit!;
+const freeRows = [
+  { s: pinecone, plan: 'Starter', stop: `${limit(pinecone, 'Starter', 'stored_gb')} GB, and a million read units a month` },
+  { s: upstash, plan: 'Free', stop: `${limit(upstash, 'Free', 'stored_numbers')} million numbers or ${limit(upstash, 'Free', 'stored_gb')} GB, and 10,000 requests a day` },
+  { s: vectorize, plan: 'Workers Free', stop: `${limit(vectorize, 'Workers Free', 'stored_numbers')} million numbers, and ${limit(vectorize, 'Workers Free', 'searched_numbers')} million searched ones a month` },
+];
+const free = (s: VectorStore, length: number) => freeVectors(s, length, start.text).toLocaleString('en-US');
+
+// The text below names these relations, so the data has to agree with them.
+if (rows.map((r) => r.store).join() !== [s3, upstash, turbopuffer, pinecone, vectorize, supabase].join() || rows.some((r, i) => i > 0 && r.est!.monthly_usd < rows[i - 1].est!.monthly_usd)) throw new Error('The vector page lists the vendors from cheap to dear');
+if (rows[3].est!.plan !== 'Builder' || rows[2].est!.formula !== `minimum $${turbopuffer.plans[0].minimum_usd.toFixed(2)}`) throw new Error('The vector page names the plans of its first example');
+const busy = { searches: 10_000_000 };
+if (month(supabase, busy) !== month(supabase) || month(pinecone, busy)! < 2 * month(supabase)! || columns.some((s) => s !== turbopuffer && s !== supabase && s !== pinecone && month(s, busy)! > month(supabase)!) || cheapest(busy) !== month(upstash, busy)) throw new Error('The vector page says what ten million searches do');
+
+const faqs = [
+  {
+    q: 'How much does Pinecone cost?',
+    a: `Starter is free up to 2 GB. Builder costs a flat ${planPrice(builder.base_usd)} a month up to 10 GB. Standard starts at ${planPrice(standard.minimum_usd)} a month, and your usage counts towards that: $0.33 a GB stored, from $16 for a million read units and from $4 for a million write units. A search uses one read unit for each GB of the namespace it looks through, so the same search costs more when the index grows.`,
+  },
+  {
+    q: 'What is the cheapest vector database?',
+    a: `It depends on the number of searches. For a million vectors of 1,536 numbers and 100,000 searches a month, Amazon S3 Vectors (${price(s3)}) and Upstash Vector (${price(upstash)}) cost the least. With 10 million searches it is Upstash (${price(upstash, busy)}). Small collections are free on Pinecone, Upstash and Cloudflare Vectorize.`,
+  },
+  {
+    q: 'Is pgvector free?',
+    a: `The extension is free and open source. You pay for the Postgres server, and a fast search wants the index in its memory. In Supabase's own benchmark a million vectors of 1,536 numbers run on a server with 32 GB, which is ${price(supabase)} a month with the plan. The same million with 384 numbers fits a server with 8 GB, ${price(supabase, { length: 384 })}.`,
+  },
+  {
+    q: 'How much space do a million vectors take?',
+    a: `Each number takes 4 bytes. A million vectors of 1,536 numbers are ${vectorSize({ ...start, text: 0 })}, of 768 numbers ${vectorSize({ ...start, text: 0, length: 768 })} and of 3,072 numbers ${vectorSize({ ...start, text: 0, length: 3072 })}. The text next to them comes on top: 1,000 characters of plain English for each vector add 1 GB.`,
+  },
+  {
+    q: 'Is Cloudflare Vectorize free?',
+    a: `Up to 5 million stored numbers and 30 million searched numbers a month, yes. That is ${free(vectorize, 1536)} vectors of 1,536 numbers, but ${free(vectorize, 384)} of 384. Beyond that you need the ${planPrice(plan(vectorize, 'Workers Paid').base_usd)} Workers plan. It takes vectors up to 1,536 numbers, so text-embedding-3-large fits only when you ask OpenAI for shorter vectors.`,
+  },
+  {
+    q: 'What does Qdrant Cloud cost?',
+    a: `Qdrant bills the processor, memory and disk of your cluster and shows prices only in its calculator, so it is not in our table. There is a free cluster with 1 GB of memory and 4 GB of disk. It is suspended after a week without use and deleted three weeks later.`,
+  },
+];
+
+const title = datedTitle('Vector Database Pricing', latestOf(...checked));
+const desc = `The same million vectors cost ${price(s3)} or ${price(supabase)} a month. Pinecone, Upstash, Turbopuffer, Vectorize, S3 Vectors and pgvector on your own numbers.`;
+const jsonLd = [
+  buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Calculators', path: '/calculators/' }, { name: 'Vector database pricing', path: '/vector-database-pricing/' }]),
+  buildFaqSchema(faqs),
+];
+---
+<BaseLayout title={title} description={desc} active="calculators" canonicalPath="/vector-database-pricing/" jsonLd={jsonLd}>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/calculators/">Calculators</a> / Vector database pricing</nav>
+  <h1>What does a vector database cost?</h1>
+  <p class="subtitle">Every vendor counts something else: GB, numbers, read units, requests or servers. Here is one monthly price for your own collection. Last checked {checkedSpan(checked)}.</p>
+
+  <div class="answer-box">
+    <strong>Direct answer:</strong> A million vectors of 1,536 numbers with 100,000 searches a month cost {price(s3)} on Amazon S3 Vectors, {price(upstash)} on Upstash Vector, {price(turbopuffer)} on Turbopuffer (its minimum), {price(pinecone)} on Pinecone Builder, {price(vectorize)} on Cloudflare Vectorize and {price(supabase)} in Supabase with pgvector. Supabase rents you a server that is big enough for the whole index, however often you search. The others bill what you store and search.
+  </div>
+
+  <div class="panel stack-gap" id="calculator">
+    <h2>Your collection for a month, cheapest first</h2>
+    <NeedsScript />
+    <div class="action-row" role="group" aria-label="Examples">
+      {VECTOR_EXAMPLES.map((e, i) => <button type="button" class:list={['preset-btn', { active: i === 0 }]} aria-pressed={i === 0 ? 'true' : 'false'} data-example={e.id}>{e.label}</button>)}
+    </div>
+    <div class="calc-controls">
+      <div class="control-group">
+        <label for="ve-vectors">Vectors</label>
+        <input id="ve-vectors" type="number" min="0" max={MAX_VECTORS} step="1" value={start.vectors} />
+      </div>
+      <div class="control-group">
+        <label for="ve-length">Numbers in each</label>
+        <select id="ve-length">
+          {VECTOR_LENGTHS.map((l) => <option value={l.value} selected={l.value === start.length}>{l.label}</option>)}
+        </select>
+      </div>
+      <div class="control-group">
+        <label for="ve-text">Text with each (bytes)</label>
+        <input id="ve-text" type="number" min="0" max={MAX_TEXT_BYTES} step="1" value={start.text} />
+      </div>
+      <div class="control-group">
+        <label for="ve-searches">Searches a month</label>
+        <input id="ve-searches" type="number" min="0" max={MAX_VECTORS} step="1" value={start.searches} />
+      </div>
+      <div class="control-group">
+        <label for="ve-fresh">New vectors a month</label>
+        <input id="ve-fresh" type="number" min="0" max={MAX_VECTORS} step="1" value={start.fresh} />
+      </div>
+    </div>
+    <p class="visually-hidden" role="status" id="ve-status"></p>
+    <div class="calc-result"><strong id="ve-headline">{vectorHeadline(rows, start)}</strong><div class="field-note">Price only. Speed differs a lot: test with your own searches before you move.</div></div>
+    <div class="table-scroll">
+      <table class="ledger versus">
+        <thead><tr><th>Vendor and plan</th><th class="num">Your month</th></tr></thead>
+        <tbody id="ve-rows">
+          {rows.map((r) => {
+            const c = vectorCells(r, start);
+            return (
+              <tr>
+                <td><strong>{r.store.name}</strong>{c.plan && ` · ${c.plan}`}<div class="field-note">{c.detail}</div></td>
+                <td class:list={['num', { words: !r.est }]}>{r.est ? <strong>{c.month}</strong> : c.month}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+    <p class="field-note" style="margin:10px 0;">List prices without tax, for all vectors in one index (Pinecone and Turbopuffer call it a namespace). Each search returns 10 results with their text. A number takes 4 bytes and a character of plain English 1 byte. Loading the collection the first time is not in the price: see the note of each vendor. S3 Vectors is the price in US East, and Pinecone Standard the lowest of its regions. Turbopuffer's bigger plans and Pinecone Enterprise start at $256 and $500 a month.</p>
+    <button type="button" class="btn" id="ve-copy">Copy link to this estimate</button>
+  </div>
+
+  <div class="panel" id="searches">
+    <h2>More searches change the order</h2>
+    <p class="field-note panel-note">The same million vectors of 1,536 numbers, with more and more searches a month.</p>
+    <div class="table-scroll">
+      <table class="ledger stack three">
+        <thead><tr><th>Vendor</th>{searchSteps.map((n) => <th class="num">{words(n)}</th>)}</tr></thead>
+        <tbody>
+          {columns.map((s) => (
+            <tr>
+              <td><strong>{s.name}</strong></td>
+              {searchSteps.map((n) => <td class="num" data-label={words(n)}>{month(s, { searches: n }) === cheapest({ searches: n }) ? <strong>{cell(s, { searches: n })}</strong> : cell(s, { searches: n })}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p style="margin:10px 0 0;">A search costs more the bigger the index is, because most vendors bill the whole index each time. Pinecone counts one read unit for each GB, Turbopuffer at least 1.28 GB and Vectorize every number in every stored vector once a month. Only the server at Supabase costs the same: 10 million searches a month are about 4 a second, and its benchmark reached hundreds. <strong>If every customer searches only their own data, split the collection.</strong> With a namespace for each customer on Pinecone and Turbopuffer, or an index for each on S3 Vectors, a search is billed for that part alone.</p>
+  </div>
+
+  <div class="panel" id="length">
+    <h2>What the length of the vector does</h2>
+    <p class="field-note panel-note">A million vectors, 100,000 searches a month. The length comes from the <a href="/embedding-pricing/">embedding model</a> you choose.</p>
+    <div class="table-scroll">
+      <table class="ledger stack">
+        <thead><tr><th>Numbers in each</th><th class="num">Size with text</th>{columns.map((s) => <th class="num">{short(s)}</th>)}</tr></thead>
+        <tbody>
+          {VECTOR_LENGTHS.map((l) => (
+            <tr>
+              <td><strong>{l.label}</strong></td>
+              <td class="num" data-label="Size with text">{vectorSize({ ...start, length: l.value })}</td>
+              {columns.map((s) => <td class="num" data-label={short(s)}>{cell(s, { length: l.value })}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p style="margin:10px 0 0;">A dash means that no plan takes it. Vectorize ends at 1,536 numbers and Upstash at 2 billion numbers in one index. For Supabase the benchmark ends at 1,536. Postgres itself can go further: pgvector builds an index up to 2,000 numbers, or 4,000 with its <code>halfvec</code> type, which takes half the space.</p>
+  </div>
+
+  <div class="panel" id="free">
+    <h2>How many vectors are free?</h2>
+    <div class="table-scroll">
+      <table class="ledger stack three">
+        <thead><tr><th>Free plan</th><th class="num">384 numbers</th><th class="num">1,536 numbers</th><th>Where it stops</th></tr></thead>
+        <tbody>
+          {freeRows.map((f) => (
+            <tr>
+              <td><strong>{f.s.name} {f.plan}</strong></td>
+              <td class="num" data-label="384 numbers">{free(f.s, 384)}</td>
+              <td class="num" data-label="1,536 numbers">{free(f.s, 1536)}</td>
+              <td class="full" data-label="Where it stops">{f.stop}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p style="margin:10px 0 0;">With 1,000 bytes of text next to each vector. If your data already lives in Postgres, start there: a few thousand vectors with pgvector need no other service, also on the free plans of Supabase and Neon. Those limits are on <a href="/free-tiers/">free tiers compared</a>.</p>
+  </div>
+
+  <div class="panel">
+    <h2>Questions about vector database prices</h2>
+    <div class="faq-list">
+      {faqs.map((f) => (<div class="faq-item"><h3>{f.q}</h3><p>{f.a}</p></div>))}
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Sources and the next step</h2>
+    <p style="margin:0;">Prices: {ds.vector_stores.flatMap((s) => s.sources.map((url, i) => ({ url, name: i === 0 ? s.name : s === supabase ? 'Supabase compute prices' : `${s.name} limits` }))).map((x, i) => <>{i > 0 && ', '}<a href={x.url} target="_blank" rel="noopener noreferrer">{x.name}</a></>)}. Also: <a href="https://qdrant.tech/pricing/" target="_blank" rel="noopener noreferrer">Qdrant Cloud</a>, <a href="https://neon.com/docs/extensions/pgvector" target="_blank" rel="noopener noreferrer">pgvector limits</a>. Next: <a href="/embedding-pricing/">what making the vectors costs</a>, <a href="/llm/">what the LLM that answers costs</a>, and <a href="/">the price of the whole stack</a>.</p>
+  </div>
+
+  <script>
+    import '../scripts/vectorCalculator';
+  </script>
+</BaseLayout>

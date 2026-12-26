@@ -23,6 +23,7 @@ import { describeStorage, rankStorage, STORAGE_START, STORAGE_USES } from './sto
 import { cheaperStorage, storagePairs } from './storageCompare';
 import { millionPrice } from './speech';
 import { imageLabel } from './images';
+import { rankVectors, VECTOR_EXAMPLES } from './vectors';
 import { hourPrice } from './transcription';
 import type { Dataset, LlmModel } from './types';
 
@@ -256,6 +257,24 @@ cards.set('/image-generation-pricing/', {
   note: 'List price of one image of 1024 × 1024, without the prompt.',
   checked: month(...pictures.map((m) => m.last_verified)),
   rows: ['openai-2.6-medium', 'openai-2.5-low', 'google-nano-banana-3', 'cloudflare-flux-2-klein-4b'].map((id) => pictures.find((m) => m.id === id)!).map((m) => ({ label: `${imageLabel(m)} (${m.provider})`, values: [rate(m.usd_1k!)] })),
+});
+
+const embeddings = ds.embeddings;
+cards.set('/embedding-pricing/', {
+  section: 'Embeddings',
+  title: 'What does it cost to embed your texts?',
+  note: 'List price for a million tokens, about 1,250 pages of text.',
+  checked: month(...embeddings.map((m) => m.last_verified)),
+  rows: ['openai-3-small', 'openai-3-large', 'google-embedding-2', 'voyage-4', 'cloudflare-bge-m3'].map((id) => embeddings.find((m) => m.id === id)!).map((m) => ({ label: `${m.name} (${m.provider})`, values: [rate(m.usd_per_1m_tokens)] })),
+});
+
+const vectorBills = rankVectors(ds, VECTOR_EXAMPLES[0].state);
+cards.set('/vector-database-pricing/', {
+  section: 'Vector databases',
+  title: 'What do a million vectors cost?',
+  note: 'A month with vectors of 1,536 numbers and 100,000 searches.',
+  checked: month(...ds.vector_stores.map((s) => s.last_verified)),
+  rows: ['aws-s3-vectors', 'turbopuffer', 'pinecone', 'cloudflare-vectorize', 'supabase-pgvector'].map((id) => vectorBills.find((r) => r.store.id === id)!).map((r) => ({ label: r.store.name, values: [`${usd(r.est!.monthly_usd)}/mo`] })),
 });
 
 const logBills = [...rankLogs(ds, 'platform', LOG_START), ...rankLogs(ds, 'tool', LOG_START)].filter((r) => billsLogs(r.rule));

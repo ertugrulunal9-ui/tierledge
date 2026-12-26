@@ -840,6 +840,8 @@ pub struct Dataset {
     pub transcription: Vec<TranscriptionModel>,
     pub text_to_speech: Vec<SpeechModel>,
     pub image_generation: Vec<ImageModel>,
+    pub embeddings: Vec<EmbeddingModel>,
+    pub vector_stores: Vec<VectorStore>,
     pub credits: Vec<CreditProgram>,
     pub presets: Vec<Preset>,
     pub changelog: Vec<ChangelogEntry>,
@@ -957,6 +959,168 @@ pub struct ImageModel {
     pub free: Option<String>,
     pub source_url: String,
     pub last_verified: String,
+}
+
+/// What a model charges for turning text into a vector that can be searched (data/embeddings.json).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct EmbeddingModel {
+    pub id: String,
+    pub provider: String,
+    pub name: String,
+    pub api_name: String,
+    pub usd_per_1m_tokens: f64,
+    /// Taken off when the vectors may take up to a day. Null when there is no such price.
+    pub batch_discount_pct: Option<f64>,
+    /// How many numbers a vector has when you ask for nothing else.
+    pub dimensions: u32,
+    /// The API can return vectors with fewer numbers.
+    pub shorter_vectors: bool,
+    /// The longest text for one vector. Null when the vendor's own pages disagree.
+    pub max_input_tokens: Option<u32>,
+    /// What each day is free, in dollars at the price above.
+    pub free_usd_per_day: f64,
+    /// Tokens that each account gets for nothing one time. They do not count for the batch price.
+    pub free_tokens_once: f64,
+    /// Monthly plan that is needed once the free tokens are used up.
+    pub plan_usd: f64,
+    /// The day the vendor shuts it down.
+    pub closes: Option<String>,
+    pub note: String,
+    pub free: Option<String>,
+    pub source_url: String,
+    pub last_verified: String,
+}
+
+/// Text that is turned into vectors: all of it once, on one day, and then some every month.
+#[derive(Debug, Clone, Copy, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct EmbeddingUse {
+    pub tokens_once: f64,
+    pub tokens_per_month: f64,
+    /// The first load may take up to a day. New texts and searches do not wait.
+    pub batch: bool,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Serialize)]
+pub struct EmbeddingEstimate {
+    pub once_usd: f64,
+    pub monthly_usd: f64,
+}
+
+/// What a vector database bills. A search looks through the whole index, so its price grows with the index.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum VectorUnit {
+    /// Vectors at 4 bytes a number, with the text next to them.
+    StoredGb,
+    /// Millions of numbers in the stored vectors.
+    StoredNumbers,
+    /// Millions of numbers in the stored vectors and in the search vectors of the month, counted once a month.
+    SearchedNumbers,
+    /// What all searches of the month look through together (see `ScanRule`).
+    ScannedGb,
+    Searches,
+    /// Searches and new vectors.
+    Requests,
+    WrittenGb,
+    /// The text of 10 results for each search.
+    ReturnedGb,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct VectorMeter {
+    pub unit: VectorUnit,
+    pub steps: Vec<PriceStep>,
+    /// The plan takes no more than this in a month.
+    pub limit: Option<f64>,
+}
+
+/// How much of the index counts for one search: all of it, at least `minimum_gb`, and less of what is beyond a step.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ScanRule {
+    pub minimum_gb: f64,
+    /// The steps count vectors instead of GB.
+    pub steps_in_vectors: bool,
+    pub steps: Vec<ScanStep>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ScanStep {
+    /// 0 for no end.
+    pub up_to: u64,
+    pub share: f64,
+}
+
+/// A database server and the vectors that the vendor's own benchmark keeps in it.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct VectorServer {
+    pub name: String,
+    pub memory_gb: f64,
+    /// On top of the plan.
+    pub extra_usd: f64,
+    pub holds: Vec<ServerRoom>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ServerRoom {
+    pub dimensions: u32,
+    pub vectors: u64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct VectorPlan {
+    pub name: String,
+    pub base_usd: f64,
+    /// The least a month costs. Usage counts towards it.
+    pub minimum_usd: f64,
+    pub max_dimensions: Option<u32>,
+    /// The most vectors in one index.
+    pub max_vectors: Option<u64>,
+    pub meters: Vec<VectorMeter>,
+    /// Empty when the vendor does not sell servers. From small to large.
+    pub servers: Vec<VectorServer>,
+}
+
+/// What a vector database charges for keeping and searching vectors (data/vector_stores.json).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct VectorStore {
+    pub id: String,
+    pub provider: String,
+    pub name: String,
+    /// The vendor counts 1,024 bytes as a kilobyte.
+    pub binary_gb: bool,
+    pub scan: ScanRule,
+    pub plans: Vec<VectorPlan>,
+    pub note: String,
+    pub sources: Vec<String>,
+    pub last_verified: String,
+}
+
+/// A collection of vectors in one index and a month of work on it.
+#[derive(Debug, Clone, Copy, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct VectorUse {
+    pub vectors: f64,
+    pub dimensions: u32,
+    /// Text and other fields stored next to each vector.
+    pub text_bytes: f64,
+    pub searches: f64,
+    pub new_vectors: f64,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct VectorEstimate {
+    pub plan: String,
+    pub monthly_usd: f64,
+    pub formula: String,
 }
 
 /// One month of pictures.

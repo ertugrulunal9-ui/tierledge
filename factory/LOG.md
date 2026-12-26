@@ -36,7 +36,10 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
   OpenAI'ın tablosunda olmayan boylar kendi hesaplayıcısının kuralıyla hesaplanıyor (kılavuz sayfasındaki betik). Tablodaki 13 fiyatın hepsi bu kuralla birebir çıkıyor.
 - Yedinci gözden geçirme fiyatları doğru buldu, on düzeltme yaptırdı: FLUX 3.1 için 4096 × 4096'nın fiyatı 3840 × 2160 diye gösteriliyordu, bir modelin özelliği bütün Google modelleri için yazılmıştı.
   Ders: satıcının "4K" adını değil, kaç piksele o fiyatı verdiğini oku.
-- `/calculators/`: 18 hesaplayıcının hepsi, her birinin kısa cevabıyla tek sayfada. Menüde yeri var. Eskiden bu sayfalara menüden gidilemiyordu, ana sayfada da telefonda 6.500 piksel aşağıdaydılar.
+- `/embedding-pricing/` ve `/vector-database-pricing/`: metni vektöre çevirmenin (17 model, `data/embeddings.json`, hesap `estimate_embeddings`) ve vektörleri saklayıp aramanın (6 satıcı, `data/vector_stores.json`, hesap `estimate_vectors`) aylık fiyatı.
+  Satıcıların her biri başka bir şeyi sayıyor (GB, sayı, okuma birimi, istek, sunucu); sayfa hepsini aynı koleksiyon için tek fiyata çeviriyor. Aynı milyon vektör ayda 2 dolar da tutuyor 425 dolar da.
+  Amazon'un ve Cloudflare'in kendi örnekleri teste yazıldı. Amazon'un ikinci örneğinde son kalem 11 sent farklı yuvarlanmış.
+- `/calculators/`: 20 hesaplayıcının hepsi, her birinin kısa cevabıyla tek sayfada. Menüde yeri var. Eskiden bu sayfalara menüden gidilemiyordu, ana sayfada da telefonda 6.500 piksel aşağıdaydılar.
   Menü, ana sayfa, alt bilgi ve site haritası artık aynı listeyi okuyor (`web/src/lib/calculators.ts`): yeni hesaplayıcı oraya ve `shareCards.ts` dosyasına eklenince her yerde çıkıyor.
 - Altıncı gözden geçirme de yanlış fiyat bulmadı, beş metni düzelttirdi: önizleme modelleri her yerde "preview" diye geçiyor (`preview` alanı), doğrulanamayan özelliğe "yok" denmiyor, özet kartları neyi dışarıda bıraktığını söylüyor.
   Ders: bir listeyi kısaltan her özet, kaç satıcıdan kaçını gösterdiğini yazmalı.

@@ -1,3 +1,5 @@
+import { embeddingBadge, embeddingPrice } from '../lib/embeddings';
+import { rankVectors, VECTOR_EXAMPLES } from '../lib/vectors';
 import bundle from '../data/bundle.json';
 import { rate, shutdownDay } from '../lib/display';
 import { lastDayBefore } from '../lib/pricing';
@@ -94,6 +96,16 @@ export async function GET(): Promise<Response> {
   const pictures = (bundle as unknown as Dataset).image_generation;
   lines.push(`## Image Generation (${pictures.length} prices)`, '', 'Price of one image, without the prompt, thinking and images sent along.', '');
   for (const m of pictures) lines.push(`- **${imageLabel(m)} (${m.provider})**: ${IMAGE_SIZES.filter((s) => pictureUsd(m, s.value) !== undefined).map((s) => `${s.short} ${rate(pictureUsd(m, s.value)!)}`).join(', ')}. ${m.note}${m.free ? ` Free: ${m.free}` : ''}${m.batch_discount_pct ? ` ${m.batch_discount_pct}% less as a batch.` : ''}${m.closes ? ` ${imageBadge(m)}.` : ''} Checked ${m.last_verified} at ${m.source_url}`);
+  lines.push('');
+
+  const embeddings = (bundle as unknown as Dataset).embeddings;
+  lines.push(`## Embeddings (${embeddings.length} models)`, '', 'Price for a million tokens of text.', '');
+  for (const m of embeddings) lines.push(`- **${m.name} (${m.provider})**: ${embeddingPrice(m)}. ${m.dimensions} numbers per vector. ${m.note}${m.free ? ` Free: ${m.free}` : ''}${m.batch_discount_pct ? ` ${m.batch_discount_pct}% less as a batch.` : ''}${m.closes ? ` ${embeddingBadge(m)}.` : ''} Checked ${m.last_verified} at ${m.source_url}`);
+  lines.push('');
+
+  const vectors = rankVectors(bundle as unknown as Dataset, VECTOR_EXAMPLES[0].state);
+  lines.push(`## Vector Databases (${vectors.length} vendors)`, '', 'A month with a million vectors of 1,536 numbers, 1,000 bytes of text next to each, 100,000 searches and 10,000 new vectors.', '');
+  for (const { store: s, est } of vectors) lines.push(`- **${s.name}**: $${est!.monthly_usd.toFixed(2)} on ${est!.plan} (${est!.formula}). ${s.note} Checked ${s.last_verified} at ${s.sources[0]}`);
   lines.push('');
 
   const logs = (bundle as unknown as Dataset).log_costs;

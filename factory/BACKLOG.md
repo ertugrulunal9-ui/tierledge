@@ -53,6 +53,9 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
 - SSO müşteri sayısı ana hesaplayıcıda da seçilebilsin; şimdilik yalnızca `/sso-pricing/` sayfasında. O sayfaya AWS Cognito gibi yeni kimlik servisleri eklenebilir.
 - DeepSeek için yoğun olmayan saat payı: şu an bütün gün yoğun saat fiyatı kullanılıyor.
 - Kodlama aboneliği mi API mi: Copilot artık kredisini token fiyatıyla yayınlıyor ve sayfası var (`/github-copilot-credits/`). Claude Code ve Codex kotalarını token olarak yazmıyor, onlar için başa baş noktası verilemez.
+- Vektör sayfalarında olmayanlar: Cohere (fiyat sayfası çağrı başına fiyat göstermiyor), Jina (sitesi otomatik okumayı reddediyor), Qdrant Cloud (fiyat yalnızca hesaplayıcısında),
+  Amazon'un gömme modelleri (fiyatlar sayfaya ayrıca yükleniyor). Eklenebilecekler: Neon ve başka Postgres sunucuları (kendi ölçümleri gerekir), MongoDB Atlas Vector Search.
+- 14 Mayıs 2028: gemini-embedding-001 kapanıyor. `/embedding-pricing/` hesaplayıcısı onu o gün bırakıyor.
 - Yapay zekâ ajanları için geçici sunucu (sandbox) fiyatları: Vercel, Cloudflare, Render, Railway, Fly.io. Bekleme süresi çok olan işte yalnızca çalışan işlemciyi faturalayan ucuz.
 - Doğrulanacak ipuçları: Tigris'i Dropbox aldı, Better Auth Vercel'e katılıyor (kayıtların notlarına), MongoDB Atlas ocakta ücretsiz geliştirici desteği ekliyor.
 - Vercel Cron Jobs yerini Schedules'a bırakıyor (beta; 30 Haziran 2027'den sonra kendiliğinden geçiş): Hobby ayda 5.000 çalıştırma, Pro milyonda 5 dolardan başlıyor. Zamanlanmış iş fiyatları sayfası olabilir.

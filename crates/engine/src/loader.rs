@@ -2,7 +2,7 @@ use std::collections::HashSet;
 use std::fs;
 use std::path::Path;
 
-use crate::schema::{ActionsRules, ChangelogEntry, ClosingModel, CopilotRules, CreditProgram, Dataset, ImageModel, LlmModel, LogRule, PaymentService, Preset, PriceStep, ProjectBilling, ProjectRule, Service, SpeechModel, SpendControl, SpendLimit, StorageService, TranscriptionModel};
+use crate::schema::{ActionsRules, ChangelogEntry, ClosingModel, CopilotRules, CreditProgram, Dataset, EmbeddingModel, ImageModel, LlmModel, LogRule, PaymentService, Preset, PriceStep, ProjectBilling, ProjectRule, Service, SpeechModel, SpendControl, SpendLimit, StorageService, TranscriptionModel, VectorStore};
 
 pub fn load_dataset(data_dir: &Path) -> Result<Dataset, String> {
     let mut services: Vec<Service> = load_dir(&data_dir.join("services"))?;
@@ -24,9 +24,11 @@ pub fn load_dataset(data_dir: &Path) -> Result<Dataset, String> {
     let transcription: Vec<TranscriptionModel> = load_file(&data_dir.join("transcription.json"))?;
     let text_to_speech: Vec<SpeechModel> = load_file(&data_dir.join("text_to_speech.json"))?;
     let image_generation: Vec<ImageModel> = load_file(&data_dir.join("image_generation.json"))?;
+    let embeddings: Vec<EmbeddingModel> = load_file(&data_dir.join("embeddings.json"))?;
+    let vector_stores: Vec<VectorStore> = load_file(&data_dir.join("vector_stores.json"))?;
     let presets: Vec<Preset> = load_file(&data_dir.join("presets.json"))?;
     let changelog: Vec<ChangelogEntry> = load_file(&data_dir.join("changelog.json"))?;
-    let ds = Dataset { services, storage, payments, models, older_models, closing_models, spend_limits, project_rules, copilot, github_actions, log_costs, transcription, text_to_speech, image_generation, credits, presets, changelog };
+    let ds = Dataset { services, storage, payments, models, older_models, closing_models, spend_limits, project_rules, copilot, github_actions, log_costs, transcription, text_to_speech, image_generation, embeddings, vector_stores, credits, presets, changelog };
     validate_dataset(&ds)?;
     Ok(ds)
 }
@@ -258,6 +260,49 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
         }
         if let Some(day) = &m.closes {
             validate_closing(ds, day, &m.id, &m.api_names[0])?;
+        }
+    }
+
+    let mut embedding_ids = HashSet::new();
+    for m in &ds.embeddings {
+        validate_date(&m.last_verified, &m.id)?;
+        if !embedding_ids.insert(m.id.as_str()) || !m.source_url.starts_with("https://") || m.api_name.is_empty() {
+            return Err(format!("embedding model {} is a duplicate or has no API name or https:// source", m.id));
+        }
+        if m.usd_per_1m_tokens <= 0.0 || m.dimensions == 0 || m.max_input_tokens == Some(0) {
+            return Err(format!("embedding model {} needs a price, a vector length and an input limit above zero", m.id));
+        }
+        if m.free_usd_per_day < 0.0 || m.free_tokens_once < 0.0 || m.plan_usd < 0.0 || (m.plan_usd > 0.0 && m.free_usd_per_day == 0.0) || m.batch_discount_pct.is_some_and(|pct| !(pct > 0.0 && pct < 100.0)) {
+            return Err(format!("embedding model {} has a plan without free tokens, or a discount outside 0 to 100", m.id));
+        }
+        if let Some(day) = &m.closes {
+            validate_closing(ds, day, &m.id, &m.api_name)?;
+        }
+    }
+
+    let mut store_ids = HashSet::new();
+    for s in &ds.vector_stores {
+        validate_date(&s.last_verified, &s.id)?;
+        if !store_ids.insert(s.id.as_str()) || s.plans.is_empty() || s.sources.is_empty() || s.sources.iter().any(|url| !url.starts_with("https://")) {
+            return Err(format!("vector database {} is a duplicate or has no plans or https:// source", s.id));
+        }
+        let ordered = |ends: &[u64]| ends.last() == Some(&0) && ends[..ends.len() - 1].iter().all(|end| *end > 0) && ends[..ends.len() - 1].windows(2).all(|w| w[0] < w[1]);
+        let scan: Vec<u64> = s.scan.steps.iter().map(|step| step.up_to).collect();
+        if !ordered(&scan) || s.scan.minimum_gb < 0.0 || s.scan.steps.iter().any(|step| !(step.share > 0.0 && step.share <= 1.0)) {
+            return Err(format!("vector database {} needs search steps in order, the last one without an end, with shares up to 1", s.id));
+        }
+        for p in &s.plans {
+            if p.base_usd < 0.0 || p.minimum_usd < 0.0 || p.meters.iter().any(|m| !ordered(&m.steps.iter().map(|step| step.up_to).collect::<Vec<_>>()) || m.steps.iter().any(|step| step.usd < 0.0) || m.limit.is_some_and(|most| most <= 0.0)) {
+                return Err(format!("plan {} of {} has a negative price, a limit of zero, or price steps out of order", p.name, s.id));
+            }
+            for server in &p.servers {
+                if server.extra_usd < 0.0 || server.holds.is_empty() || server.holds.windows(2).any(|w| w[0].dimensions >= w[1].dimensions || w[0].vectors < w[1].vectors) {
+                    return Err(format!("server {} of {} needs vector lengths in order, longer ones with no more vectors", server.name, s.id));
+                }
+            }
+            if p.servers.windows(2).any(|w| w[0].extra_usd >= w[1].extra_usd) {
+                return Err(format!("servers of {} are not in order of price", s.id));
+            }
         }
     }
 

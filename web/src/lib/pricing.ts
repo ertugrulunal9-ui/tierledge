@@ -17,6 +17,9 @@ import type {
   ProjectRule,
   ProjectUse,
   Dataset,
+  EmbeddingEstimate,
+  EmbeddingModel,
+  EmbeddingUse,
   ExpiryPoint,
   ImageModel,
   ImageUse,
@@ -46,6 +49,11 @@ import type {
   TranscriptionUse,
   TriggeredCliff,
   TokenRates,
+  VectorEstimate,
+  VectorServer,
+  VectorStore,
+  VectorUnit,
+  VectorUse,
 } from './types';
 
 /** Lifts a half that has no exact binary form (27.175) back to a half, so it rounds up as on an invoice. */
@@ -717,6 +725,69 @@ export function estimateImages(m: ImageModel, u: ImageUse): number | undefined {
   const paid = Math.max(0, u.images - freePictures(m, u.size_k));
   const discount = u.batch ? (m.batch_discount_pct ?? 0) : 0;
   return round2(paid * price * (1 - discount / 100) + (paid > 0 ? m.plan_usd : 0));
+}
+
+/** Tokens that cost nothing on that many days, in millions. */
+export const freeEmbeddingTokens = (m: EmbeddingModel, days: number): number => (m.free_usd_per_day * days) / m.usd_per_1m_tokens;
+
+/** Dollars for turning a collection into vectors on one day, and for each month after that. */
+export function estimateEmbeddings(m: EmbeddingModel, u: EmbeddingUse): EmbeddingEstimate {
+  const bill = (tokens: number, freeDays: number, discount: number): number => {
+    const paid = Math.max(0, tokens / 1e6 - freeEmbeddingTokens(m, freeDays));
+    return round2(paid * m.usd_per_1m_tokens * (1 - discount / 100) + (paid > 0 ? m.plan_usd : 0));
+  };
+  const now = bill(u.tokens_once - m.free_tokens_once, 1, 0);
+  const once_usd = u.batch && m.batch_discount_pct !== null ? Math.min(now, bill(u.tokens_once, 1, m.batch_discount_pct)) : now;
+  return { once_usd, monthly_usd: bill(u.tokens_per_month, 30, 0) };
+}
+
+/** Results that each search returns. */
+export const RESULTS_PER_SEARCH = 10;
+
+/** What one vector takes up, with the text next to it. */
+export const vectorBytes = (u: Pick<VectorUse, 'dimensions' | 'text_bytes'>): number => u.dimensions * 4 + u.text_bytes;
+
+/** The cheapest plan for a collection of vectors and one month of searches. Undefined when no plan takes them. */
+export function estimateVectors(store: VectorStore, u: VectorUse): VectorEstimate | undefined {
+  const gb = store.binary_gb ? 1_073_741_824 : 1e9;
+  const bytes = vectorBytes(u);
+  const size = (u.vectors * bytes) / gb;
+  const steps = store.scan.steps.map((s) => ({ up_to: s.up_to, usd: s.share }));
+  const seen = store.scan.steps_in_vectors ? (stepped(u.vectors, steps) * bytes) / gb : stepped(Math.max(size, store.scan.minimum_gb), steps);
+  const amounts: Record<VectorUnit, [string, number]> = {
+    stored_gb: ['storage', size],
+    stored_numbers: ['storage', (u.vectors * u.dimensions) / 1e6],
+    searched_numbers: ['searches', u.searches > 0 ? ((u.vectors + u.searches) * u.dimensions) / 1e6 : 0],
+    scanned_gb: ['searches', u.searches * seen],
+    searches: ['searches', u.searches],
+    requests: ['requests', u.searches + u.new_vectors],
+    written_gb: ['new vectors', (u.new_vectors * bytes) / gb],
+    returned_gb: ['results', (u.searches * RESULTS_PER_SEARCH * u.text_bytes) / gb],
+  };
+  const holds = (s: VectorServer) => u.vectors <= (s.holds.find((h) => h.dimensions >= u.dimensions)?.vectors ?? -1);
+  let best: VectorEstimate | undefined;
+  for (const p of store.plans) {
+    if (u.dimensions > (p.max_dimensions ?? Infinity) || u.vectors > (p.max_vectors ?? Infinity)) continue;
+    if (p.meters.some((m) => amounts[m.unit][1] > (m.limit ?? Infinity))) continue;
+    const server = p.servers.find(holds);
+    if (p.servers.length > 0 && !server) continue;
+    const parts: [string, number][] = [['plan', p.base_usd]];
+    if (server) parts.push([`${server.name} server`, server.extra_usd]);
+    const used = new Map<string, number>();
+    for (const m of p.meters) {
+      const [what, units] = amounts[m.unit];
+      used.set(what, (used.get(what) ?? 0) + stepped(units, m.steps));
+    }
+    const usage = [...used].map(([what, usd]): [string, number] => [what, round2(usd)]);
+    if (p.minimum_usd > usage.reduce((sum, [, usd]) => sum + usd, 0)) parts.push(['minimum', p.minimum_usd]);
+    else parts.push(...usage);
+    const monthly_usd = round2(parts.reduce((sum, [, usd]) => sum + usd, 0));
+    if (!best || monthly_usd < best.monthly_usd) {
+      const formula = parts.filter(([, usd]) => usd > 0).map(([name, usd]) => `${name} $${fixed(usd, 2)}`).join(' + ');
+      best = { plan: server ? `${p.name}, ${server.name} server` : p.name, monthly_usd, formula };
+    }
+  }
+  return best;
 }
 
 /** From the least exact to the most exact. */

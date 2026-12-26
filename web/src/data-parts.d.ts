@@ -7,6 +7,10 @@ declare module 'virtual:data/credits' {
   const part: import('./lib/types').Dataset['credits'];
   export default part;
 }
+declare module 'virtual:data/embeddings' {
+  const part: import('./lib/types').Dataset['embeddings'];
+  export default part;
+}
 declare module 'virtual:data/github_actions' {
   const part: import('./lib/types').Dataset['github_actions'];
   export default part;
@@ -53,5 +57,9 @@ declare module 'virtual:data/text_to_speech' {
 }
 declare module 'virtual:data/transcription' {
   const part: import('./lib/types').Dataset['transcription'];
+  export default part;
+}
+declare module 'virtual:data/vector_stores' {
+  const part: import('./lib/types').Dataset['vector_stores'];
   export default part;
 }

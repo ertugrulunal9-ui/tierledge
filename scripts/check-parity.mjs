@@ -15,7 +15,7 @@ fs.mkdirSync(tmpDir, { recursive: true });
 fs.writeFileSync(path.join(tmpDir, 'pricing.ts'), tsPricing);
 fs.writeFileSync(path.join(tmpDir, 'credits.ts'), tsCredits);
 
-const { applyScheduledPrices, estimateActions, estimateCopilot, estimateImages, estimateLogs, estimateSpeech, estimateSso, estimatePayments, estimateProjects, estimateStorage, estimateTranscription, simulateStack } = await import(path.join(tmpDir, 'pricing.ts'));
+const { applyScheduledPrices, estimateActions, estimateCopilot, estimateEmbeddings, estimateImages, estimateLogs, estimateSpeech, estimateSso, estimatePayments, estimateProjects, estimateStorage, estimateTranscription, estimateVectors, simulateStack } = await import(path.join(tmpDir, 'pricing.ts'));
 const { evaluateCredits } = await import(path.join(tmpDir, 'credits.ts'));
 
 function runRust(args) {
@@ -417,6 +417,42 @@ for (const images of [0, 1, 60, 2850, 2851, 10_000, 1_234_567]) {
     }
   }
   if (failed === failedBefore) console.log(`PARITY OK: ${images} generated images`);
+}
+
+for (const tokens_once of [0, 1, 9_302_325, 9_302_326, 50_000_000, 200_000_001, 5e9]) {
+  const failedBefore = failed;
+  for (const tokens_per_month of [0, 4_500_000, 279_069_767, 279_069_768, 1_234_567_890]) {
+    for (const batch of [false, true]) {
+      const use = { tokens_once, tokens_per_month, batch };
+      const rust = runRust(['embeddings', '--data', 'data', '--use', JSON.stringify(use)]);
+      for (const m of bundle.embeddings) {
+        const tv = estimateEmbeddings(m, use);
+        if (rust[m.id].once_usd !== tv.once_usd || rust[m.id].monthly_usd !== tv.monthly_usd) {
+          console.error(`MISMATCH embeddings ${m.id}: rust=${JSON.stringify(rust[m.id])} ts=${JSON.stringify(tv)}`);
+          failed++;
+        }
+      }
+    }
+  }
+  if (failed === failedBefore) console.log(`PARITY OK: ${tokens_once} tokens into vectors`);
+}
+
+for (const vectors of [0, 3255, 15_001, 130_209, 999_999, 1_000_000, 12_345_678, 1e9]) {
+  const failedBefore = failed;
+  for (const [dimensions, text_bytes] of [[384, 0], [768, 1000], [1536, 1000], [3072, 333]]) {
+    for (const [searches, new_vectors] of [[0, 0], [100_000, 10_000], [7_654_321, 1_234_567]]) {
+      const use = { vectors, dimensions, text_bytes, searches, new_vectors };
+      const rust = runRust(['vectors', '--data', 'data', '--use', JSON.stringify(use)]);
+      for (const s of bundle.vector_stores) {
+        const [a, b] = [JSON.stringify(rust[s.id]), JSON.stringify(estimateVectors(s, use) ?? null)];
+        if (a !== b) {
+          console.error(`MISMATCH vectors ${s.id} ${JSON.stringify(use)}: rust=${a} ts=${b}`);
+          failed++;
+        }
+      }
+    }
+  }
+  if (failed === failedBefore) console.log(`PARITY OK: ${vectors} stored vectors`);
 }
 
 for (const hours of [0, 0.5, 100, 107, 107.1, 8333.3, 8334, 50_000, 123_456.7]) {

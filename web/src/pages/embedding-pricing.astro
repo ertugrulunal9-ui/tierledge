@@ -1,0 +1,170 @@
+---
+import NeedsScript from '../components/NeedsScript.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import rawBundle from '../data/bundle.json';
+import { checkedSpan, datedTitle, latestOf, listNames, longDate, planPrice, rate, usd } from '../lib/display';
+import { EMBEDDING_EXAMPLES, embeddingBadge, embeddingCells, embeddingHeadline, embeddingPrice, MAX_CHUNK_TOKENS, MAX_CHUNKS, rankEmbeddings, SEARCH_TOKENS } from '../lib/embeddings';
+import { estimateEmbeddings, freeEmbeddingTokens } from '../lib/pricing';
+import { buildBreadcrumbSchema, buildFaqSchema } from '../lib/seo';
+import type { Dataset, EmbeddingModel } from '../lib/types';
+import { rankVectors, VECTOR_EXAMPLES } from '../lib/vectors';
+
+const ds = rawBundle as unknown as Dataset;
+const all = ds.embeddings;
+const model = (id: string) => all.find((m) => m.id === id)!;
+const start = EMBEDDING_EXAMPLES[0].state;
+const rows = rankEmbeddings(ds, start);
+const checked = all.map((m) => m.last_verified);
+
+const [small, large, ada, gemini, geminiOld, voyageLarge, voyage, voyageLite, gemma, bge, qwen] = ['openai-3-small', 'openai-3-large', 'openai-ada-002', 'google-embedding-2', 'google-embedding-001', 'voyage-4-large', 'voyage-4', 'voyage-4-lite', 'cloudflare-embeddinggemma-2', 'cloudflare-bge-m3', 'cloudflare-qwen3-embedding'].map(model);
+const once = (m: EmbeddingModel, batch = false) => estimateEmbeddings(m, { tokens_once: start.chunks * start.tokens, tokens_per_month: 0, batch }).once_usd;
+const closing = longDate(geminiOld.closes!);
+const batchPrice = (m: EmbeddingModel) => rate(m.usd_per_1m_tokens * (1 - m.batch_discount_pct! / 100));
+/** "9.3 million" free tokens a day */
+const freeDay = (m: EmbeddingModel) => `${Number(freeEmbeddingTokens(m, 1).toPrecision(2))} million`;
+const freeOnce = `${voyage.free_tokens_once / 1e6} million`;
+const lengths = (m: EmbeddingModel) => m.dimensions.toLocaleString('en-US');
+
+const stored = rankVectors(ds, VECTOR_EXAMPLES[0].state).filter((r) => r.est);
+const [cheapStore, dearStore] = [stored[0], stored[stored.length - 1]];
+
+// The text below names these relations, so the data has to agree with them.
+const byPrice = [...all].sort((a, b) => a.usd_per_1m_tokens - b.usd_per_1m_tokens);
+if (byPrice[0] !== gemma || bge.usd_per_1m_tokens !== qwen.usd_per_1m_tokens || byPrice[3].usd_per_1m_tokens !== small.usd_per_1m_tokens || small.usd_per_1m_tokens !== voyageLite.usd_per_1m_tokens) throw new Error('The embedding page names the cheapest models');
+if (all.some((m) => m.provider === 'OpenAI' && m.closes) || all.filter((m) => m.closes).length !== 1 || ada.usd_per_1m_tokens !== small.usd_per_1m_tokens * 5) throw new Error('The embedding page says which models close and what ada-002 costs');
+/** Below this many tokens a new Voyage account pays less without the batch price. */
+const batchPays = voyage.free_tokens_once / (voyage.batch_discount_pct! / 100);
+if (once(voyageLarge) !== once(voyageLarge, true) || start.chunks !== VECTOR_EXAMPLES[0].state.vectors) throw new Error('The embedding page compares the first loads of its first example');
+
+const faqs = [
+  {
+    q: 'How much does text-embedding-3-small cost?',
+    a: `${embeddingPrice(small)} for a million tokens, or ${batchPrice(small)} through the Batch API. OpenAI counts a page as about 800 tokens, so one dollar turns 62,500 pages into vectors. text-embedding-3-large costs ${embeddingPrice(large)} and makes vectors that are twice as long.`,
+  },
+  {
+    q: 'Is text-embedding-ada-002 deprecated?',
+    a: `OpenAI's list of shutdown dates does not name it (${checkedSpan(checked)}), and it still has a price: ${embeddingPrice(ada)} for a million tokens. That is five times the price of text-embedding-3-small. Both make vectors of 1,536 numbers, but you cannot mix them: a switch means embedding all texts again.`,
+  },
+  {
+    q: 'What is the cheapest embedding API?',
+    a: `In our list, EmbeddingGemma 2 on Cloudflare Workers AI with ${embeddingPrice(gemma)} for a million tokens, then BGE-M3 and Qwen3 Embedding 0.6B there with ${embeddingPrice(bge)}. OpenAI's text-embedding-3-small and Voyage 4 Lite follow at ${embeddingPrice(small)}. These are different models: test them with your own questions before you choose by price.`,
+  },
+  {
+    q: 'Is there a free embedding API?',
+    a: `Voyage AI gives each account ${freeOnce} tokens once. Cloudflare gives 10,000 Neurons a day, enough for about ${freeDay(bge)} tokens on BGE-M3 or ${freeDay(gemma)} on EmbeddingGemma 2. Google has a free tier with lower rate limits, where it may use your text to improve its products. Supabase Edge Functions can run the small English model gte-small without another API.`,
+  },
+  {
+    q: 'How much does Gemini Embedding cost?',
+    a: `Gemini Embedding 2 costs ${embeddingPrice(gemini)} for a million tokens of text, the older gemini-embedding-001 ${embeddingPrice(geminiOld)}. Both cost half through the Batch API. Images, sound and video have their own prices on Gemini Embedding 2. Google shuts down gemini-embedding-001 on ${closing}.`,
+  },
+  {
+    q: 'Does Claude have an embedding model?',
+    a: `No. Anthropic writes that it does not offer one and shows its examples with Voyage AI. Voyage 4 Large costs ${embeddingPrice(voyageLarge)}, Voyage 4 ${embeddingPrice(voyage)} and Voyage 4 Lite ${embeddingPrice(voyageLite)} for a million tokens.`,
+  },
+];
+
+const title = datedTitle('Embedding API Pricing', latestOf(...checked));
+const desc = `What OpenAI, Gemini, Voyage, Mistral and Cloudflare charge for embeddings. A million chunks cost ${planPrice(once(small))} on text-embedding-3-small. With calculator.`;
+const jsonLd = [
+  buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Calculators', path: '/calculators/' }, { name: 'Embedding pricing', path: '/embedding-pricing/' }]),
+  buildFaqSchema(faqs),
+];
+const sources = [...new Map(all.map((m) => [m.provider, m.source_url] as const))];
+---
+<BaseLayout title={title} description={desc} active="calculators" canonicalPath="/embedding-pricing/" jsonLd={jsonLd}>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/calculators/">Calculators</a> / Embedding pricing</nav>
+  <h1>What does it cost to embed your texts?</h1>
+  <p class="subtitle">An embedding model turns a piece of text into a vector, a list of numbers that a search can compare. Here is the price of {all.length} models on your own texts. Last checked {checkedSpan(checked)}.</p>
+
+  <div class="answer-box">
+    <strong>Direct answer:</strong> A million chunks of {start.tokens} tokens cost {usd(once(small))} once on OpenAI's text-embedding-3-small, {usd(once(voyage))} on Voyage 4 with its free tokens, {usd(once(large))} on text-embedding-3-large and {usd(once(gemini))} on Gemini Embedding 2. The searches after that cost cents. Keeping the vectors can cost far more: {usd(cheapStore.est!.monthly_usd)} to {usd(dearStore.est!.monthly_usd)} a month for the same million, see <a href="/vector-database-pricing/">vector database pricing</a>.
+  </div>
+
+  <div class="panel stack-gap" id="calculator">
+    <h2>Your texts, cheapest first year first</h2>
+    <NeedsScript />
+    <div class="action-row" role="group" aria-label="Examples">
+      {EMBEDDING_EXAMPLES.map((e, i) => <button type="button" class:list={['preset-btn', { active: i === 0 }]} aria-pressed={i === 0 ? 'true' : 'false'} data-example={e.id}>{e.label}</button>)}
+    </div>
+    <div class="calc-controls">
+      <div class="control-group">
+        <label for="em-chunks">Chunks to embed now</label>
+        <input id="em-chunks" type="number" min="0" max={MAX_CHUNKS} step="1" value={start.chunks} />
+      </div>
+      <div class="control-group">
+        <label for="em-tokens">Tokens in each chunk</label>
+        <input id="em-tokens" type="number" min="1" max={MAX_CHUNK_TOKENS} step="1" value={start.tokens} />
+      </div>
+      <div class="control-group">
+        <label for="em-fresh">New or changed a month</label>
+        <input id="em-fresh" type="number" min="0" max={MAX_CHUNKS} step="1" value={start.fresh} />
+      </div>
+      <div class="control-group">
+        <label for="em-searches">Searches a month</label>
+        <input id="em-searches" type="number" min="0" max={MAX_CHUNKS} step="1" value={start.searches} />
+      </div>
+    </div>
+    <div class="toggle-row" style="margin-top:10px;">
+      <label class="toggle"><input id="em-batch" type="checkbox" checked={start.batch === 1} /> The first load can wait up to a day (batch prices)</label>
+    </div>
+    <p class="visually-hidden" role="status" id="em-status"></p>
+    <div class="calc-result"><strong id="em-headline">{embeddingHeadline(rows, start)}</strong><div class="field-note">Price only. A better model can need fewer results to find the right answer, and that saves more on the LLM than you pay here.</div></div>
+    <div class="table-scroll">
+      <table class="ledger stack three">
+        <thead><tr><th>Model</th><th class="num">1M tokens</th><th class="num">Load once</th><th class="num">Each month</th></tr></thead>
+        <tbody id="em-rows">
+          {rows.map((r) => {
+            const c = embeddingCells(r, start);
+            return (
+              <tr>
+                <td><strong>{r.m.name}</strong> · {r.m.provider}{r.m.closes && <> <span class="badge badge-cliff">{embeddingBadge(r.m)}</span></>}<div class="field-note">{c.detail}</div></td>
+                <td class="num" data-label="1M tokens">{embeddingPrice(r.m)}</td>
+                <td class="num" data-label="Load once"><strong>{c.once}</strong></td>
+                <td class="num" data-label="Each month">{c.month}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+    <p class="field-note" style="margin:10px 0;">List prices without tax. A search counts {SEARCH_TOKENS} tokens, about 15 words. Every vendor cuts text into tokens in its own way, so the same page can be a few percent more or less elsewhere. "Load once" is made on one day: it has one day of Cloudflare's free Neurons and Voyage's free tokens in it. "Each month" has 30 days of free Neurons, and Voyage at its full price. Beyond the free Neurons both columns have Cloudflare's {planPrice(bge.plan_usd)} plan in them. Cohere is missing because its price page shows no price for a call to Embed.</p>
+    <button type="button" class="btn" id="em-copy">Copy link to this estimate</button>
+  </div>
+
+  <div class="panel">
+    <h2>Changing the model means embedding everything again</h2>
+    <p style="margin:0 0 10px;">Vectors of two models do not work together, even when they have the same length. So the real price of a switch is the "Load once" column plus the work of swapping all vectors at once.</p>
+    <ul style="margin:0; padding-left:20px;">
+      <li><strong>gemini-embedding-001 closes on {closing}.</strong> Google writes that its vectors and those of gemini-embedding-2 are incompatible and that you must embed all data again. A million chunks cost {usd(once(gemini))} on the new model, or {usd(once(gemini, true))} through the Batch API. All dates are in our <a href="/llm/shutdown-dates/">list of closing models</a>.</li>
+      <li><strong>OpenAI has no date for its three models.</strong> If you still use text-embedding-ada-002, a million chunks cost {usd(once(small))} on text-embedding-3-small, and every new text costs a fifth after that.</li>
+      <li><strong>Voyage's 4 series is the exception.</strong> {listNames([voyageLarge, voyage, voyageLite].map((m) => m.name))} make vectors that work together. You can embed your texts with the best one and the searches with the cheapest one.</li>
+    </ul>
+  </div>
+
+  <div class="panel">
+    <h2>What makes the bill bigger or smaller</h2>
+    <ul style="margin:0; padding-left:20px;">
+      <li><strong>Overlap.</strong> Chunks that repeat 100 of their 500 tokens need a quarter more tokens and a quarter more vectors for the same texts.</li>
+      <li><strong>Batch.</strong> OpenAI, Google and Mistral take half when the first load can wait up to a day. Voyage takes a third less, but its free tokens do not count there. For a new account the normal price is lower up to about {Math.round(batchPays / 1e7) * 10} million tokens. Our calculator takes the cheaper one.</li>
+      <li><strong>The length of the vector.</strong> It does not change this bill, but it does change the next one. text-embedding-3-large makes {lengths(large)} numbers for each chunk, the small one {lengths(small)}. OpenAI, Google, Voyage and Codestral Embed can return shorter vectors when you ask for them.</li>
+      <li><strong>The longest text.</strong> The BGE models with "Small", "Base" and "Large" in the name read 512 tokens. Longer chunks need another model.</li>
+      <li><strong>Reranking.</strong> A second model that sorts the results has its own price. Voyage takes $0.05 for a million tokens on rerank-3.</li>
+    </ul>
+  </div>
+
+  <div class="panel">
+    <h2>Questions about embedding prices</h2>
+    <div class="faq-list">
+      {faqs.map((f) => (<div class="faq-item"><h3>{f.q}</h3><p>{f.a}</p></div>))}
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Sources and the next step</h2>
+    <p style="margin:0;">Prices: {sources.map(([provider, url], i) => <>{i > 0 && ', '}<a href={url} target="_blank" rel="noopener noreferrer">{provider}</a></>)}. Also: <a href="https://developers.openai.com/api/docs/guides/embeddings" target="_blank" rel="noopener noreferrer">OpenAI's guide</a>, <a href="https://ai.google.dev/gemini-api/docs/embeddings" target="_blank" rel="noopener noreferrer">Google's guide</a>, <a href="https://docs.voyageai.com/docs/embeddings" target="_blank" rel="noopener noreferrer">Voyage's models</a>, <a href="https://platform.claude.com/docs/en/build-with-claude/embeddings" target="_blank" rel="noopener noreferrer">Anthropic on embeddings</a>, <a href="https://supabase.com/docs/guides/functions/ai-models" target="_blank" rel="noopener noreferrer">gte-small on Supabase</a>. Next: <a href="/vector-database-pricing/">where to keep the vectors</a> and <a href="/llm/">what the LLM that answers costs</a>.</p>
+  </div>
+
+  <script>
+    import '../scripts/embeddingCalculator';
+  </script>
+</BaseLayout>

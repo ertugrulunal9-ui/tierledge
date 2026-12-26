@@ -1,9 +1,9 @@
 use crate::schema::{
     ActionsEstimate, ActionsPlan, ActionsRules, ActionsUse, AlternativeSummary, CopilotEstimate, CopilotModel, CopilotPlan, CopilotRules, CopilotUse,
-    Dataset, ExpiryPoint, ImageModel, ImageUse, LayerEstimate, LlmModel, LogEstimate, LogRule, LogUse, PaymentEstimate, PaymentService, PaymentUse,
+    Dataset, EmbeddingEstimate, EmbeddingModel, EmbeddingUse, ExpiryPoint, ImageModel, ImageUse, LayerEstimate, LlmModel, LogEstimate, LogRule, LogUse, PaymentEstimate, PaymentService, PaymentUse,
     PriceStep, ProjectBilling, ProjectEstimate, ProjectPlan, ProjectRule, ProjectUse, REQUESTS_PER_USER, ScalingPoint, Service, SimulationOutput,
     SsoEstimate, SsoPlan, StackInput, StorageEstimate, SpeechModel, SpeechUse, StoragePlan, StorageService, StorageStep, StorageUse, SwapPair, Tier,
-    Timestamps, TranscriptionModel, TranscriptionUse, TriggeredCliff,
+    Timestamps, TranscriptionModel, TranscriptionUse, TriggeredCliff, VectorEstimate, VectorServer, VectorStore, VectorUnit, VectorUse,
 };
 
 /// Lifts a half that has no exact binary form (27.175) back to a half, so it rounds up as on an invoice.
@@ -1000,6 +1000,81 @@ pub fn estimate_images(m: &ImageModel, u: ImageUse) -> Option<f64> {
     let paid = (u.images - (m.free_usd_per_day / price).floor() * 30.0).max(0.0);
     let discount = if u.batch { m.batch_discount_pct.unwrap_or(0.0) } else { 0.0 };
     Some(round2(paid * price * (1.0 - discount / 100.0) + if paid > 0.0 { m.plan_usd } else { 0.0 }))
+}
+
+/// Dollars for turning a collection into vectors, and for each month after that. The first load happens on one day, so one
+/// day of free tokens counts for it. The free tokens of a month are spread evenly over 30 days.
+pub fn estimate_embeddings(m: &EmbeddingModel, u: EmbeddingUse) -> EmbeddingEstimate {
+    let bill = |tokens: f64, free_days: f64, discount: f64| {
+        let paid = (tokens / 1e6 - m.free_usd_per_day * free_days / m.usd_per_1m_tokens).max(0.0);
+        round2(paid * m.usd_per_1m_tokens * (1.0 - discount / 100.0) + if paid > 0.0 { m.plan_usd } else { 0.0 })
+    };
+    let now = bill(u.tokens_once - m.free_tokens_once, 1.0, 0.0);
+    let once_usd = match m.batch_discount_pct {
+        Some(discount) if u.batch => now.min(bill(u.tokens_once, 1.0, discount)),
+        _ => now,
+    };
+    EmbeddingEstimate { once_usd, monthly_usd: bill(u.tokens_per_month, 30.0, 0.0) }
+}
+
+/// Results that each search returns.
+const RESULTS_PER_SEARCH: f64 = 10.0;
+
+/// The cheapest plan for a collection of vectors and one month of searches. `None` when no plan takes them.
+pub fn estimate_vectors(store: &VectorStore, u: VectorUse) -> Option<VectorEstimate> {
+    let dimensions = f64::from(u.dimensions);
+    let gb = if store.binary_gb { 1_073_741_824.0 } else { 1e9 };
+    let bytes = dimensions * 4.0 + u.text_bytes;
+    let size = u.vectors * bytes / gb;
+    let steps = store.scan.steps.iter().map(|s| (s.up_to, s.share));
+    let seen = if store.scan.steps_in_vectors { stepped(u.vectors, steps) * bytes / gb } else { stepped(size.max(store.scan.minimum_gb), steps) };
+    let amount = |unit: VectorUnit| match unit {
+        VectorUnit::StoredGb => ("storage", size),
+        VectorUnit::StoredNumbers => ("storage", u.vectors * dimensions / 1e6),
+        VectorUnit::SearchedNumbers => ("searches", if u.searches > 0.0 { (u.vectors + u.searches) * dimensions / 1e6 } else { 0.0 }),
+        VectorUnit::ScannedGb => ("searches", u.searches * seen),
+        VectorUnit::Searches => ("searches", u.searches),
+        VectorUnit::Requests => ("requests", u.searches + u.new_vectors),
+        VectorUnit::WrittenGb => ("new vectors", u.new_vectors * bytes / gb),
+        VectorUnit::ReturnedGb => ("results", u.searches * RESULTS_PER_SEARCH * u.text_bytes / gb),
+    };
+    let mut best: Option<VectorEstimate> = None;
+    for p in &store.plans {
+        if p.max_dimensions.is_some_and(|most| u.dimensions > most) || p.max_vectors.is_some_and(|most| u.vectors > most as f64) {
+            continue;
+        }
+        if p.meters.iter().any(|m| m.limit.is_some_and(|most| amount(m.unit).1 > most)) {
+            continue;
+        }
+        let mut parts = vec![("plan".to_string(), p.base_usd)];
+        let mut plan = p.name.clone();
+        if !p.servers.is_empty() {
+            let holds = |s: &VectorServer| s.holds.iter().find(|h| h.dimensions >= u.dimensions).is_some_and(|h| u.vectors <= h.vectors as f64);
+            let Some(server) = p.servers.iter().find(|s| holds(s)) else { continue };
+            parts.push((format!("{} server", server.name), server.extra_usd));
+            plan = format!("{}, {} server", plan, server.name);
+        }
+        let mut used: Vec<(&str, f64)> = Vec::new();
+        for m in &p.meters {
+            let (what, units) = amount(m.unit);
+            let usd = stepped(units, m.steps.iter().map(|s| (s.up_to, s.usd)));
+            match used.iter_mut().find(|(name, _)| *name == what) {
+                Some(part) => part.1 += usd,
+                None => used.push((what, usd)),
+            }
+        }
+        if p.minimum_usd > used.iter().map(|(_, usd)| round2(*usd)).sum() {
+            parts.push(("minimum".to_string(), p.minimum_usd));
+        } else {
+            parts.extend(used.iter().map(|(what, usd)| (what.to_string(), round2(*usd))));
+        }
+        let monthly_usd = round2(parts.iter().map(|(_, usd)| usd).sum());
+        if best.as_ref().is_none_or(|b| monthly_usd < b.monthly_usd) {
+            let formula = parts.iter().filter(|(_, usd)| *usd > 0.0).map(|(name, usd)| format!("{} ${}", name, fixed(*usd, 2))).collect::<Vec<_>>().join(" + ");
+            best = Some(VectorEstimate { plan, monthly_usd, formula });
+        }
+    }
+    best
 }
 
 /// Dollars for a month of audio. `None` when the model lacks something that is asked for.

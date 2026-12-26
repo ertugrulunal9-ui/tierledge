@@ -27,6 +27,8 @@ export async function GET(): Promise<Response> {
       speech_to_text_models: bundle.transcription.length,
       text_to_speech_models: bundle.text_to_speech.length,
       image_generation_prices: bundle.image_generation.length,
+      embedding_models: bundle.embeddings.length,
+      vector_stores: bundle.vector_stores.length,
       credits: bundle.credits.length,
       presets: bundle.presets.length,
       changelog: bundle.changelog.length,

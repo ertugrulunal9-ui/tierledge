@@ -569,6 +569,110 @@ export interface ImageModel {
   last_verified: string;
 }
 
+/** What a model charges for turning text into a vector that can be searched (data/embeddings.json). */
+export interface EmbeddingModel {
+  id: string;
+  provider: string;
+  name: string;
+  api_name: string;
+  usd_per_1m_tokens: number;
+  /** Taken off when the vectors may take up to a day. Null when there is no such price. */
+  batch_discount_pct: number | null;
+  /** How many numbers a vector has when you ask for nothing else. */
+  dimensions: number;
+  /** The API can return vectors with fewer numbers. */
+  shorter_vectors: boolean;
+  /** The longest text for one vector. Null when the vendor's own pages disagree. */
+  max_input_tokens: number | null;
+  /** What each day is free, in dollars at the price above. */
+  free_usd_per_day: number;
+  /** Tokens that each account gets for nothing one time. They do not count for the batch price. */
+  free_tokens_once: number;
+  /** Monthly plan that is needed once the free tokens are used up. */
+  plan_usd: number;
+  /** The day the vendor shuts it down. */
+  closes: string | null;
+  note: string;
+  free: string | null;
+  source_url: string;
+  last_verified: string;
+}
+
+/** Text that is turned into vectors: all of it once, on one day, and then some every month. */
+export interface EmbeddingUse {
+  tokens_once: number;
+  tokens_per_month: number;
+  /** The first load may take up to a day. New texts and searches do not wait. */
+  batch: boolean;
+}
+
+export interface EmbeddingEstimate {
+  once_usd: number;
+  monthly_usd: number;
+}
+
+/** What a vector database bills. The Rust schema says what each unit counts. */
+export type VectorUnit = 'stored_gb' | 'stored_numbers' | 'searched_numbers' | 'scanned_gb' | 'searches' | 'requests' | 'written_gb' | 'returned_gb';
+
+export interface VectorMeter {
+  unit: VectorUnit;
+  steps: PriceStep[];
+  /** The plan takes no more than this in a month. */
+  limit: number | null;
+}
+
+/** A database server and the vectors that the vendor's own benchmark keeps in it. */
+export interface VectorServer {
+  name: string;
+  memory_gb: number;
+  /** On top of the plan. */
+  extra_usd: number;
+  holds: { dimensions: number; vectors: number }[];
+}
+
+export interface VectorPlan {
+  name: string;
+  base_usd: number;
+  /** The least a month costs. Usage counts towards it. */
+  minimum_usd: number;
+  max_dimensions: number | null;
+  /** The most vectors in one index. */
+  max_vectors: number | null;
+  meters: VectorMeter[];
+  servers: VectorServer[];
+}
+
+/** What a vector database charges for keeping and searching vectors (data/vector_stores.json). */
+export interface VectorStore {
+  id: string;
+  provider: string;
+  name: string;
+  /** The vendor counts 1,024 bytes as a kilobyte. */
+  binary_gb: boolean;
+  /** How much of the index counts for one search. */
+  scan: { minimum_gb: number; steps_in_vectors: boolean; steps: { up_to: number; share: number }[] };
+  plans: VectorPlan[];
+  note: string;
+  sources: string[];
+  last_verified: string;
+}
+
+/** A collection of vectors in one index and a month of work on it. */
+export interface VectorUse {
+  vectors: number;
+  dimensions: number;
+  /** Text and other fields stored next to each vector. */
+  text_bytes: number;
+  searches: number;
+  new_vectors: number;
+}
+
+export interface VectorEstimate {
+  plan: string;
+  monthly_usd: number;
+  formula: string;
+}
+
 /** One month of pictures. */
 export interface ImageUse {
   images: number;
@@ -755,6 +859,8 @@ export interface Dataset {
   transcription: TranscriptionModel[];
   text_to_speech: SpeechModel[];
   image_generation: ImageModel[];
+  embeddings: EmbeddingModel[];
+  vector_stores: VectorStore[];
   credits: CreditProgram[];
   presets: Preset[];
   changelog: ChangelogEntry[];

@@ -235,5 +235,18 @@
     "note": "",
     "source_url": "https://developers.openai.com/api/docs/deprecations",
     "last_verified": "2026-12-25"
+  },
+  {
+    "id": "google-embedding-001",
+    "provider": "Google",
+    "kind": "Embeddings",
+    "api_names": [
+      "gemini-embedding-001"
+    ],
+    "date": "2028-05-14",
+    "replacement": "gemini-embedding-2",
+    "note": "The vectors of the two do not work together, so all texts have to be embedded again.",
+    "source_url": "https://ai.google.dev/gemini-api/docs/deprecations",
+    "last_verified": "2026-12-26"
   }
 ]

@@ -75,14 +75,16 @@ fn load_targets(data_dir: &PathBuf) -> Result<Vec<TargetEntry>, String> {
     for (name, url) in actions.sources {
         out.push(TargetEntry { id: format!("actions-{}", name), official_url: url, rss_url: None });
     }
-    let raw = fs::read_to_string(data_dir.join("log_costs.json")).map_err(|e| e.to_string())?;
-    for rule in serde_json::from_str::<Vec<LogEntry>>(&raw).map_err(|e| e.to_string())? {
-        // The first source carries the price. A host's pricing page may be watched already.
-        if let Some(url) = rule.sources.into_iter().next().filter(|url| !out.iter().any(|t| t.official_url == *url)) {
-            out.push(TargetEntry { id: format!("logs-{}", rule.id), official_url: url, rss_url: None });
+    for (file, kind) in [("log_costs.json", "logs"), ("vector_stores.json", "vectors")] {
+        let raw = fs::read_to_string(data_dir.join(file)).map_err(|e| e.to_string())?;
+        for rule in serde_json::from_str::<Vec<LogEntry>>(&raw).map_err(|e| format!("{file}: {e}"))? {
+            // The first source carries the price. A host's pricing page may be watched already.
+            if let Some(url) = rule.sources.into_iter().next().filter(|url| !out.iter().any(|t| t.official_url == *url)) {
+                out.push(TargetEntry { id: format!("{kind}-{}", rule.id), official_url: url, rss_url: None });
+            }
         }
     }
-    for file in ["transcription.json", "text_to_speech.json", "image_generation.json"] {
+    for file in ["transcription.json", "text_to_speech.json", "image_generation.json", "embeddings.json"] {
         let raw = fs::read_to_string(data_dir.join(file)).map_err(|e| e.to_string())?;
         for model in serde_json::from_str::<Vec<SpeechEntry>>(&raw).map_err(|e| format!("{file}: {e}"))? {
             if !out.iter().any(|t| t.official_url == model.source_url) {
