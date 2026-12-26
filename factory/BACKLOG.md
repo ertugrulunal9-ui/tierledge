@@ -15,6 +15,8 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
    - 31 Mart 2027: Lemon Squeezy kapanıyor. O günden sonra `/payment-fees/` metinlerini geçmiş zamana çevir. 1 Aralık 2027'de Stripe'ın geçiş indirimi bitiyor.
    - 20 Ocak 2027: Vercel, Flat Rate CDN'deki ekiplerde de ISR yazmalarını Observability Plus olayı olarak faturalıyor. `/log-pricing/` içindeki "free until January 19, 2027" ayracını kaldır.
    - 14 Ocak, 22 Ocak ve 1 Nisan 2027: `/llm/shutdown-dates/` tarihlerini kaynak sayfalarda yeniden oku (`older_models.json` `shutdown`, `closing_models.json`). Metinler tarihten sonra da doğru kalacak biçimde yazıldı. Kapanan modelin fiyatı satıcının sayfasından silinirse kaydı olduğu gibi bırak, `last_verified` değişmez.
+   - 1 Ocak'tan sonra: Azure MAI-Transcribe-2'nin saati 31 Aralık'a kadar kampanyayla $0.10. Yeni fiyatı oku ve modeli `data/transcription.json`'a ekle, kampanya bitmeden ekleme.
+   - 13 Şubat 2027: Deepgram'ın canlı ses kampanyası bitiyor (Nova-3 $0.0048, öncesi $0.0077). Fiyatı ve notu yeniden oku.
    - 26 Şubat 2027: whisper-1 ve üç gpt-4o yazıya dökme modeli kapanıyor. `/speech-to-text-pricing/` hesaplayıcısı onları o gün kendiliğinden bırakıyor. Yazıları yeniden oku: tablo ve sorular geçmiş zamana, açıklamadaki whisper-1 fiyatı çıkmalı, paylaşım kartına yeni bir satır gelmeli.
    - 5 ve 17 Şubat 2027: Anthropic, Claude Opus 4.6 ve Sonnet 4.6 için en erken bu günleri veriyor. Kesin tarih duyurulduysa `shutdown` ekle.
    - 14 Ocak 2027: Copilot kod incelemesinde varsayılan Balanced yerine Adaptive oluyor. GitHub'ın belgesinde doğrula, `/github-copilot-credits/` cümlesini şimdiki zamana çevir.
@@ -44,7 +46,6 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
 - SSO müşteri sayısı ana hesaplayıcıda da seçilebilsin; şimdilik yalnızca `/sso-pricing/` sayfasında. O sayfaya AWS Cognito gibi yeni kimlik servisleri eklenebilir.
 - DeepSeek için yoğun olmayan saat payı: şu an bütün gün yoğun saat fiyatı kullanılıyor.
 - Kodlama aboneliği mi API mi: Copilot artık kredisini token fiyatıyla yayınlıyor ve sayfası var (`/github-copilot-credits/`). Claude Code ve Codex kotalarını token olarak yazmıyor, onlar için başa baş noktası verilemez.
-- `/speech-to-text-pricing/`: Deepgram, AssemblyAI, Groq, Azure Speech ve Speechmatics eksik, fiyat sayfaları bu ortamdan açılmıyordu. Google Cloud V2'nin kelime zamanı verip vermediği de okunamadı (`timestamps: null`).
 - Yapay zekâ ajanları için geçici sunucu (sandbox) fiyatları: Vercel, Cloudflare, Render, Railway, Fly.io. Bekleme süresi çok olan işte yalnızca çalışan işlemciyi faturalayan ucuz.
 - Doğrulanacak ipuçları: Tigris'i Dropbox aldı, Better Auth Vercel'e katılıyor (kayıtların notlarına), MongoDB Atlas ocakta ücretsiz geliştirici desteği ekliyor.
 - Vercel Cron Jobs yerini Schedules'a bırakıyor (beta; 30 Haziran 2027'den sonra kendiliğinden geçiş): Hobby ayda 5.000 çalıştırma, Pro milyonda 5 dolardan başlıyor. Zamanlanmış iş fiyatları sayfası olabilir.

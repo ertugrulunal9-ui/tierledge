@@ -877,8 +877,8 @@ pub struct TranscriptionModel {
     pub speaker_labels_usd_per_minute: Option<f64>,
     /// Null when the vendor's pages we read do not say.
     pub timestamps: Option<Timestamps>,
-    /// Turns speech in another language into English text.
-    pub translates: bool,
+    /// Speech in another language into English text: 0 when the price stays the same, null when the model cannot.
+    pub translation_usd_per_minute: Option<f64>,
     /// The day the vendor shuts it down.
     pub closes: Option<String>,
     pub note: String,

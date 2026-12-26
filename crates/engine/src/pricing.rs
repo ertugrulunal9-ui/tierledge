@@ -979,13 +979,14 @@ pub fn estimate_actions(rules: &ActionsRules, plan: &ActionsPlan, u: &ActionsUse
 
 /// Dollars for a month of audio. `None` when the model lacks something that is asked for.
 pub fn estimate_transcription(m: &TranscriptionModel, u: TranscriptionUse) -> Option<f64> {
-    if m.mode != u.mode || m.timestamps.unwrap_or(Timestamps::None) < u.timestamps || (u.translate && !m.translates) {
+    if m.mode != u.mode || m.timestamps.unwrap_or(Timestamps::None) < u.timestamps {
         return None;
     }
     let labels = if u.speaker_labels { m.speaker_labels_usd_per_minute? } else { 0.0 };
+    let translation = if u.translate { m.translation_usd_per_minute? } else { 0.0 };
     let minutes = u.hours * 60.0;
     let audio = stepped(minutes, m.minute_steps.iter().map(|s| (s.up_to, s.usd)));
-    Some(round2(audio + minutes * labels + if audio > 0.0 { m.plan_usd } else { 0.0 }))
+    Some(round2(audio + minutes * labels + minutes * translation + if audio > 0.0 { m.plan_usd } else { 0.0 }))
 }
 
 /// The cheapest plan for one month of logs and errors. `None` when no plan takes them.

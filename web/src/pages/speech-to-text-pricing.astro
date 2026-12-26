@@ -14,7 +14,7 @@ const start = AUDIO_EXAMPLES[0].state;
 const rows = rankAudio(ds, audioUse(start));
 const checked = all.map((m) => m.last_verified);
 
-const [next, live, whisper, mini, diarize, openWhisper] = ['openai-gpt-transcribe', 'openai-live', 'openai-whisper', 'openai-gpt-4o-mini-transcribe', 'openai-gpt-4o-transcribe-diarize', 'cloudflare-whisper-turbo'].map(model);
+const [next, live, whisper, mini, diarize, openWhisper, groqWhisper] = ['openai-gpt-transcribe', 'openai-live', 'openai-whisper', 'openai-gpt-4o-mini-transcribe', 'openai-gpt-4o-transcribe-diarize', 'cloudflare-whisper-turbo', 'groq-whisper-turbo'].map(model);
 const closing = all.filter((m) => m.closes);
 // The text below speaks about these models by name, so the data has to agree with it.
 if (closing.length !== 4 || closing.some((m) => m.provider !== 'OpenAI' || m.closes !== whisper.closes)) throw new Error('The speech-to-text page says four OpenAI models close on one day');
@@ -36,15 +36,24 @@ const lost: Record<string, string> = {
 const byHour = (list: TranscriptionModel[]) => list.filter((m) => !m.closes).sort((a, b) => hourly(a) - hourly(b));
 const recorded = byHour(openModels(ds, 'recorded'));
 const streams = byHour(openModels(ds, 'live'));
-/** The three lowest prices, one for each vendor. */
-const cheapest = (list: TranscriptionModel[]) => list.filter((m, i) => list.findIndex((x) => x.provider === m.provider) === i).slice(0, 3);
-const say = (list: TranscriptionModel[]) => listNames(cheapest(list).map((m) => `${fullName(m)} at ${hourPrice(m)}`));
+type Extra = (m: TranscriptionModel) => number | null;
+/** The three lowest prices with a feature in them, one for each vendor. */
+const say = (list: TranscriptionModel[], extra: Extra = () => 0) => {
+  const able = list.filter((m) => extra(m) !== null).sort((a, b) => hourly(a) + extra(a)! * 60 - hourly(b) - extra(b)! * 60);
+  return listNames(able.filter((m, i) => able.findIndex((x) => x.provider === m.provider) === i).slice(0, 3).map((m) => `${fullName(m)} at ${hourPrice(m, extra(m)!)}`));
+};
+const labels: Extra = (m) => m.speaker_labels_usd_per_minute;
+const translation: Extra = (m) => m.translation_usd_per_minute;
 const needs = [
-  { what: 'Times for each word', why: 'to build subtitles or jump to a word', models: recorded.filter((m) => m.timestamps === 'word') },
-  { what: 'Speaker labels', why: 'to see who said what', models: recorded.filter((m) => m.speaker_labels_usd_per_minute !== null) },
-  { what: 'Translation into English', why: 'from a recording in another language', models: recorded.filter((m) => m.translates) },
+  { what: 'Times for each word', why: 'to build subtitles or jump to a word', extra: ((m) => (m.timestamps === 'word' ? 0 : null)) as Extra },
+  { what: 'Speaker labels', why: 'to see who said what', extra: labels },
+  { what: 'Translation into English', why: 'from a recording in another language', extra: translation },
 ];
+const PROMO_END = '2027-02-13';
+if (!model('deepgram-nova-live').note.includes(longDate(PROMO_END))) throw new Error('The speech-to-text page says when the price of Deepgram for live audio ends');
+const promo = PROMO_END >= BUILD_DATE ? ` Deepgram's is a promotional price until ${longDate(PROMO_END)}.` : '';
 const freeOf = (id: string) => model(id).free!;
+const credit = (id: string) => freeOf(id).match(/^\$\d+(?= of credit once)/)![0];
 const sources = [...new Map(all.map((m) => [m.provider, m.source_url] as const))];
 
 const faqs = [
@@ -54,7 +63,7 @@ const faqs = [
   },
   {
     q: 'When does whisper-1 shut down?',
-    a: `OpenAI closes whisper-1 in its API on ${day}, together with gpt-4o-transcribe, gpt-4o-mini-transcribe, gpt-4o-transcribe-diarize and the endpoint /v1/audio/translations. The open Whisper models are not affected: you can run them yourself or on a host, such as whisper-large-v3-turbo on Cloudflare Workers AI at ${hourPrice(openWhisper)} an hour.`,
+    a: `OpenAI closes whisper-1 in its API on ${day}, together with gpt-4o-transcribe, gpt-4o-mini-transcribe, gpt-4o-transcribe-diarize and the endpoint /v1/audio/translations. The open Whisper models are not affected: you can run them yourself or on a host, such as whisper-large-v3-turbo on Cloudflare Workers AI at ${hourPrice(openWhisper)} an hour or on Groq at ${hourPrice(groqWhisper)}.`,
   },
   {
     q: 'Does gpt-transcribe return timestamps or speaker labels?',
@@ -62,15 +71,15 @@ const faqs = [
   },
   {
     q: 'What is the cheapest speech-to-text API?',
-    a: `By list price for recordings, the lowest in our list are ${say(recorded)} an hour. For live audio they are ${say(streams)}. The price says nothing about how many words come out right, so try each one with your own audio.`,
+    a: `By list price for recordings, the lowest in our list are ${say(recorded)} an hour. For live audio they are ${say(streams)}.${promo} The price says nothing about how many words come out right, so try each one with your own audio.`,
   },
   {
     q: 'Is there a free speech-to-text API?',
-    a: `Within limits, yes. Cloudflare gives 10,000 Neurons a day, which is ${openWhisper.minute_steps[0].up_to / 30} minutes of audio on whisper-large-v3-turbo. ElevenLabs: ${freeOf('elevenlabs')} Amazon Transcribe: ${freeOf('amazon')} Gemini API: ${freeOf('gemini-transcribe')}`,
+    a: `Within limits, yes. Cloudflare gives 10,000 Neurons a day, which is ${openWhisper.minute_steps[0].up_to / 30} minutes of audio on whisper-large-v3-turbo. Groq: ${freeOf('groq-whisper-turbo')} ElevenLabs: ${freeOf('elevenlabs')} Azure, live audio only: ${freeOf('azure-live')} Amazon Transcribe: ${freeOf('amazon')} Gemini API: ${freeOf('gemini-transcribe')} New accounts also get credit once: ${credit('deepgram-nova')} at Deepgram, ${credit('speechmatics-melia')} at Speechmatics and ${credit('assemblyai')} at AssemblyAI.`,
   },
   {
     q: 'How much does live transcription cost?',
-    a: `From ${hourPrice(streams[0])} to ${hourPrice(streams[streams.length - 1])} an hour in our list. Pauses can cost money too: ElevenLabs bills every second you send. OpenAI charges almost four times as much for live audio as for a file, Google Cloud the same for both.`,
+    a: `From ${hourPrice(streams[0])} to ${hourPrice(streams[streams.length - 1])} an hour in our list. Pauses cost money too: ElevenLabs bills every second you send, and AssemblyAI every second the connection is open. OpenAI charges almost four times as much for live audio as for a file, Google Cloud the same for both.`,
   },
 ];
 if (Math.round((hourly(live) / hourly(next)) * 10) / 10 !== 3.8 || hourly(model('google-cloud')) !== hourly(model('google-cloud-live'))) throw new Error('The speech-to-text page compares live and file prices of OpenAI and Google Cloud');
@@ -134,7 +143,7 @@ const jsonLd = [
         </tbody>
       </table>
     </div>
-    <p class="field-note" style="margin:10px 0;">List prices without tax or contract discounts. "An hour" is the price before free minutes and volume discounts, "Your month" has Google Cloud's volume steps, Cloudflare's daily free Neurons (used evenly over 30 days, on nothing else) and its $5 plan in it. Other free amounts are named but not taken off.</p>
+    <p class="field-note" style="margin:10px 0;">List prices without tax or contract discounts. "An hour" is the price before free minutes and volume discounts, "Your month" has Google Cloud's volume steps, Cloudflare's daily free Neurons (used evenly over 30 days, on nothing else) and its $5 plan in it. Other free amounts are named but not taken off. Speaker labels and translation are added where they cost extra. Whisper models and Azure return the translation in place of the original text.</p>
     <button type="button" class="btn" id="st-copy">Copy link to this estimate</button>
   </div>
 
@@ -158,7 +167,7 @@ const jsonLd = [
     </div>
     <h3>If you need what goes away</h3>
     <ul style="margin:0; padding-left:20px;">
-      {needs.map((n) => <li><strong>{n.what}</strong> ({n.why}): {say(n.models)} an hour.</li>)}
+      {needs.map((n) => <li><strong>{n.what}</strong> ({n.why}): {say(recorded, n.extra)} an hour.</li>)}
     </ul>
     <p class="field-note" style="margin:10px 0 0;">For translation OpenAI itself points to gpt-realtime-translate. It costs {usd(TRANSLATE_USD * 60)} an hour and takes a live stream, not a file, so changing the model name is not enough. All dates are in our <a href="/llm/shutdown-dates/">list of closing models</a>.</p>
   </div>
@@ -166,10 +175,14 @@ const jsonLd = [
   <div class="panel">
     <h2>What the price of an hour leaves out</h2>
     <ul style="margin:0; padding-left:20px;">
-      <li><strong>Stereo.</strong> Google Cloud bills every channel by itself, so a phone call with one person on each side costs twice the price. Amazon bills up to two channels as one.</li>
+      <li><strong>Stereo.</strong> Google Cloud and Deepgram bill every channel by itself, so a phone call with one person on each side costs twice the price. Amazon bills up to two channels as one.</li>
       <li><strong>Silence.</strong> ElevenLabs bills every second you send, pauses too. Google Cloud also bills audio in which it finds no words. Cutting long pauses first makes any of them cheaper.</li>
+      <li><strong>Open connections.</strong> AssemblyAI bills live audio for as long as the connection is open, sound or not. One that you forget to close runs for 3 hours and costs {usd(hourly(model('assemblyai-live')) * 3)}.</li>
+      <li><strong>Short clips.</strong> Groq bills every request as at least 10 seconds, so a voice command of two seconds costs five times its length.</li>
       <li><strong>Long recordings.</strong> OpenAI takes files of up to 25 MB, about 26 minutes of MP3 at 128 kbps, so longer ones must be cut. One request can hold 8 hours on Amazon and on Gemini, or 15 hours on ElevenLabs. Gemini labels speakers only up to 15 minutes.</li>
-      <li><strong>Waiting.</strong> Google Cloud's dynamic batch costs {hourPrice(model('google-cloud-batch'))} an hour in place of {hourPrice(model('google-cloud'))}, because Google works on those files with less urgency.</li>
+      <li><strong>Waiting.</strong> Work that has no hurry is cheaper: {hourPrice(model('google-cloud-batch'))} an hour in place of {hourPrice(model('google-cloud'))} with Google Cloud's dynamic batch, and {hourPrice(model('azure-batch'))} in place of {hourPrice(model('azure'))} with Azure's batch transcription.</li>
+      <li><strong>Your audio as payment.</strong> Speechmatics shows $0.16 an hour first. That price is for customers who let it train its models on their audio. Without that permission the same model costs {hourPrice(model('speechmatics-melia'))}.</li>
+      <li><strong>Speaker labels on live audio.</strong> {listNames(['azure-live', 'deepgram-nova-live', 'assemblyai-live'].map((id) => `${model(id).provider} adds ${usd(labels(model(id))! * 60)}`))} an hour. On recordings they are free or cost a few cents.</li>
       <li><strong>Mistakes.</strong> No price here says how well a model hears. Run ten minutes of your own audio through two or three of them before you choose.</li>
     </ul>
   </div>

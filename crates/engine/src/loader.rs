@@ -200,7 +200,7 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
         if ends.last() != Some(&u64::MAX) || ends.windows(2).any(|w| w[0] >= w[1]) || m.minute_steps.last().is_some_and(|s| s.usd <= 0.0) {
             return Err(format!("speech-to-text model {} needs price steps in order, the last one paid and without an end", m.id));
         }
-        if m.plan_usd < 0.0 || (m.plan_usd > 0.0 && m.minute_steps[0].usd > 0.0) || m.speaker_labels_usd_per_minute.is_some_and(|usd| usd < 0.0) {
+        if m.plan_usd < 0.0 || (m.plan_usd > 0.0 && m.minute_steps[0].usd > 0.0) || [m.speaker_labels_usd_per_minute, m.translation_usd_per_minute].iter().flatten().any(|usd| *usd < 0.0) {
             return Err(format!("speech-to-text model {} has a negative price, or a plan without free minutes", m.id));
         }
         if let Some(day) = &m.closes {

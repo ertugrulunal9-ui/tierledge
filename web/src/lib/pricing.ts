@@ -696,12 +696,13 @@ export const TIMESTAMPS: Timestamps[] = ['none', 'segment', 'word'];
 
 /** Dollars for a month of audio. Undefined when the model lacks something that is asked for. */
 export function estimateTranscription(m: TranscriptionModel, u: TranscriptionUse): number | undefined {
-  if (m.mode !== u.mode || TIMESTAMPS.indexOf(m.timestamps ?? 'none') < TIMESTAMPS.indexOf(u.timestamps) || (u.translate && !m.translates)) return undefined;
+  if (m.mode !== u.mode || TIMESTAMPS.indexOf(m.timestamps ?? 'none') < TIMESTAMPS.indexOf(u.timestamps)) return undefined;
   const labels = u.speaker_labels ? m.speaker_labels_usd_per_minute : 0;
-  if (labels === null) return undefined;
+  const translation = u.translate ? m.translation_usd_per_minute : 0;
+  if (labels === null || translation === null) return undefined;
   const minutes = u.hours * 60;
   const audio = stepped(minutes, m.minute_steps);
-  return round2(audio + minutes * labels + (audio > 0 ? m.plan_usd : 0));
+  return round2(audio + minutes * labels + minutes * translation + (audio > 0 ? m.plan_usd : 0));
 }
 
 /** The cheapest plan for one month of logs and errors. Undefined when no plan takes them. */

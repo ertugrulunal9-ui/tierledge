@@ -31,8 +31,11 @@ export const audioUse = (s: AudioState): TranscriptionUse => ({
 export const fullName = (m: TranscriptionModel): string => `${m.name} (${m.provider})`;
 /** Dollars for an hour of audio, before free minutes and volume prices. */
 export const hourly = (m: TranscriptionModel): number => m.minute_steps.find((s) => s.usd > 0)!.usd * 60;
-/** "$0.27", but "$0.031" where cents alone would hide the difference. */
-export const hourPrice = (m: TranscriptionModel): string => `${m.estimated ? 'about ' : ''}${hourly(m) < 0.1 ? `$${hourly(m).toFixed(3)}` : usd(hourly(m))}`;
+/** "$0.27", but "$0.031" where cents alone would hide the difference. `extra` is a paid add-on, in dollars per minute. */
+export const hourPrice = (m: TranscriptionModel, extra = 0): string => {
+  const price = hourly(m) + extra * 60;
+  return `${m.estimated ? 'about ' : ''}${price < 0.0995 ? `$${price.toFixed(3)}` : usd(price)}`;
+};
 
 /** Models that still answer today, for one kind of audio. */
 export const openModels = (ds: Data, mode: AudioMode): TranscriptionModel[] => ds.transcription.filter((m) => m.mode === mode && (!m.closes || m.closes > BUILD_DATE));
@@ -50,7 +53,7 @@ function missing(m: TranscriptionModel, u: TranscriptionUse): string[] {
   if (TIMESTAMPS.indexOf(m.timestamps ?? 'none') < TIMESTAMPS.indexOf(u.timestamps)) {
     out.push(m.timestamps === null ? 'times not confirmed' : m.timestamps === 'segment' ? 'times for sentences only' : 'no times');
   }
-  if (u.translate && !m.translates) out.push('no translation');
+  if (u.translate && m.translation_usd_per_minute === null) out.push('no translation');
   return out;
 }
 
@@ -65,12 +68,13 @@ const capital = (s: string): string => `${s[0].toUpperCase()}${s.slice(1)}`;
 
 /** What comes back besides the text. */
 export function features(m: TranscriptionModel): string {
-  const extra = m.speaker_labels_usd_per_minute;
+  const extra = (what: string, perMinute: number) => `${what}${perMinute > 0 ? ` (+${usd(perMinute * 60)} an hour)` : ''}`;
+  const { speaker_labels_usd_per_minute: labels, translation_usd_per_minute: translation } = m;
   const parts: string[] = [];
-  if (extra !== null) parts.push(`speaker labels${extra > 0 ? ` (+${usd(extra * 60)} an hour)` : ''}`);
+  if (labels !== null) parts.push(extra('speaker labels', labels));
   if (m.timestamps === 'word') parts.push('word times');
   if (m.timestamps === 'segment') parts.push('sentence times');
-  if (m.translates) parts.push('translation into English');
+  if (translation !== null) parts.push(extra('translation into English', translation));
   return `${parts.length > 0 ? capital(listNames(parts)) : 'Text only'}.`;
 }
 

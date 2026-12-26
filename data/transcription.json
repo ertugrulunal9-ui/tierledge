@@ -14,7 +14,7 @@
     "plan_usd": 0,
     "speaker_labels_usd_per_minute": null,
     "timestamps": "none",
-    "translates": false,
+    "translation_usd_per_minute": null,
     "closes": null,
     "note": "Files up to 25 MB.",
     "free": null,
@@ -36,7 +36,7 @@
     "plan_usd": 0,
     "speaker_labels_usd_per_minute": null,
     "timestamps": "word",
-    "translates": true,
+    "translation_usd_per_minute": 0,
     "closes": "2027-02-26",
     "note": "Files up to 25 MB. Also returns SRT and VTT subtitles. For translation OpenAI points to gpt-realtime-translate, which takes live audio only and costs $0.034 a minute.",
     "free": null,
@@ -58,7 +58,7 @@
     "plan_usd": 0,
     "speaker_labels_usd_per_minute": null,
     "timestamps": "none",
-    "translates": false,
+    "translation_usd_per_minute": null,
     "closes": "2027-02-26",
     "note": "Files up to 25 MB.",
     "free": null,
@@ -80,7 +80,7 @@
     "plan_usd": 0,
     "speaker_labels_usd_per_minute": null,
     "timestamps": "none",
-    "translates": false,
+    "translation_usd_per_minute": null,
     "closes": "2027-02-26",
     "note": "Files up to 25 MB.",
     "free": null,
@@ -102,7 +102,7 @@
     "plan_usd": 0,
     "speaker_labels_usd_per_minute": 0,
     "timestamps": "segment",
-    "translates": false,
+    "translation_usd_per_minute": null,
     "closes": "2027-02-26",
     "note": "Files up to 25 MB.",
     "free": null,
@@ -124,7 +124,7 @@
     "plan_usd": 0,
     "speaker_labels_usd_per_minute": 0,
     "timestamps": "word",
-    "translates": false,
+    "translation_usd_per_minute": null,
     "closes": null,
     "note": "Billed in tokens: $1.25 per million in and $7.50 out. Google counts 25 tokens a second in and 175 a minute out. Speaker labels work on recordings of up to 15 minutes.",
     "free": "on the free tier, within its rate limits. Google uses what you send there to improve its products.",
@@ -134,7 +134,7 @@
   {
     "id": "google-cloud",
     "provider": "Google Cloud",
-    "name": "Speech-to-Text V2",
+    "name": "Chirp 3",
     "mode": "recorded",
     "minute_steps": [
       {
@@ -157,10 +157,10 @@
     "estimated": false,
     "plan_usd": 0,
     "speaker_labels_usd_per_minute": 0,
-    "timestamps": null,
-    "translates": false,
+    "timestamps": "word",
+    "translation_usd_per_minute": null,
     "closes": null,
-    "note": "Each audio channel is billed by itself, so stereo costs double.",
+    "note": "With word times a file can last up to 20 minutes, without them about an hour. Each audio channel is billed by itself, so stereo costs double.",
     "free": null,
     "source_url": "https://cloud.google.com/speech-to-text/pricing",
     "last_verified": "2026-12-26"
@@ -168,7 +168,7 @@
   {
     "id": "google-cloud-batch",
     "provider": "Google Cloud",
-    "name": "Speech-to-Text V2, dynamic batch",
+    "name": "Chirp 3, dynamic batch",
     "mode": "recorded",
     "minute_steps": [
       {
@@ -179,10 +179,10 @@
     "estimated": false,
     "plan_usd": 0,
     "speaker_labels_usd_per_minute": 0,
-    "timestamps": null,
-    "translates": false,
+    "timestamps": "word",
+    "translation_usd_per_minute": null,
     "closes": null,
-    "note": "For work that can wait. Each audio channel is billed by itself, so stereo costs double.",
+    "note": "For work that can wait. With word times a file can last up to 20 minutes, without them about an hour. Each audio channel is billed by itself, so stereo costs double.",
     "free": null,
     "source_url": "https://cloud.google.com/speech-to-text/pricing",
     "last_verified": "2026-12-26"
@@ -190,7 +190,7 @@
   {
     "id": "google-cloud-live",
     "provider": "Google Cloud",
-    "name": "Speech-to-Text V2 streaming",
+    "name": "Chirp 3 streaming",
     "mode": "live",
     "minute_steps": [
       {
@@ -212,9 +212,9 @@
     ],
     "estimated": false,
     "plan_usd": 0,
-    "speaker_labels_usd_per_minute": 0,
-    "timestamps": null,
-    "translates": false,
+    "speaker_labels_usd_per_minute": null,
+    "timestamps": "segment",
+    "translation_usd_per_minute": null,
     "closes": null,
     "note": "Each audio channel is billed by itself, so stereo costs double.",
     "free": null,
@@ -236,7 +236,7 @@
     "plan_usd": 0,
     "speaker_labels_usd_per_minute": 0,
     "timestamps": "word",
-    "translates": false,
+    "translation_usd_per_minute": null,
     "closes": null,
     "note": "Price in US East (N. Virginia). Two channels are billed as one.",
     "free": "60 minutes a month in the first 12 months.",
@@ -258,7 +258,7 @@
     "plan_usd": 0,
     "speaker_labels_usd_per_minute": 0,
     "timestamps": "word",
-    "translates": false,
+    "translation_usd_per_minute": null,
     "closes": null,
     "note": "Price in US East (N. Virginia). Two channels are billed as one.",
     "free": "60 minutes a month in the first 12 months.",
@@ -284,7 +284,7 @@
     "plan_usd": 5,
     "speaker_labels_usd_per_minute": null,
     "timestamps": "word",
-    "translates": true,
+    "translation_usd_per_minute": 0,
     "closes": null,
     "note": "Also returns VTT subtitles. Beyond the free minutes you need Workers Paid at $5 a month.",
     "free": "10,000 Neurons a day, 214 minutes on this model.",
@@ -310,7 +310,7 @@
     "plan_usd": 5,
     "speaker_labels_usd_per_minute": null,
     "timestamps": "word",
-    "translates": false,
+    "translation_usd_per_minute": null,
     "closes": null,
     "note": "An older model than whisper-large-v3-turbo. Beyond the free minutes you need Workers Paid at $5 a month.",
     "free": "10,000 Neurons a day, 243 minutes on this model.",
@@ -336,7 +336,7 @@
     "plan_usd": 5,
     "speaker_labels_usd_per_minute": 0,
     "timestamps": "word",
-    "translates": false,
+    "translation_usd_per_minute": null,
     "closes": null,
     "note": "Beyond the free minutes you need Workers Paid at $5 a month.",
     "free": "10,000 Neurons a day, 21 minutes on this model.",
@@ -362,7 +362,7 @@
     "plan_usd": 5,
     "speaker_labels_usd_per_minute": 0,
     "timestamps": "word",
-    "translates": false,
+    "translation_usd_per_minute": null,
     "closes": null,
     "note": "Beyond the free minutes you need Workers Paid at $5 a month.",
     "free": "10,000 Neurons a day, 11 minutes on this model.",
@@ -388,7 +388,7 @@
     "plan_usd": 5,
     "speaker_labels_usd_per_minute": null,
     "timestamps": "none",
-    "translates": false,
+    "translation_usd_per_minute": null,
     "closes": null,
     "note": "Made for voice agents: it reports when someone has finished speaking. Beyond the free minutes you need Workers Paid at $5 a month.",
     "free": "10,000 Neurons a day, 14 minutes on this model.",
@@ -410,7 +410,7 @@
     "plan_usd": 0,
     "speaker_labels_usd_per_minute": 0,
     "timestamps": "word",
-    "translates": false,
+    "translation_usd_per_minute": null,
     "closes": null,
     "note": "Scribe v2 costs the same. Keyterm prompting adds $0.05 an hour. Silence is billed.",
     "free": "at least 4.5 hours a month on the Free plan.",
@@ -432,7 +432,7 @@
     "plan_usd": 0,
     "speaker_labels_usd_per_minute": 0,
     "timestamps": "word",
-    "translates": false,
+    "translation_usd_per_minute": null,
     "closes": null,
     "note": "Scribe v2 Realtime costs the same. Keyterm prompting adds $0.05 an hour. Silence is billed.",
     "free": "at least 2.5 hours a month on the Free plan.",
@@ -454,7 +454,7 @@
     "plan_usd": 0,
     "speaker_labels_usd_per_minute": 0,
     "timestamps": "segment",
-    "translates": false,
+    "translation_usd_per_minute": null,
     "closes": null,
     "note": "In public preview. Voxtral Mini Transcribe 3.1 costs the same. A regional endpoint adds 10%.",
     "free": null,
@@ -476,7 +476,7 @@
     "plan_usd": 0,
     "speaker_labels_usd_per_minute": 0,
     "timestamps": "segment",
-    "translates": false,
+    "translation_usd_per_minute": null,
     "closes": null,
     "note": "In public preview. Voxtral Small Transcribe 3.1 costs the same. A regional endpoint adds 10%.",
     "free": null,
@@ -498,7 +498,7 @@
     "plan_usd": 0,
     "speaker_labels_usd_per_minute": 0,
     "timestamps": "none",
-    "translates": false,
+    "translation_usd_per_minute": null,
     "closes": null,
     "note": "In public preview. Voxtral Mini Transcribe Realtime 3.1 costs the same. A regional endpoint adds 10%.",
     "free": null,
@@ -520,7 +520,7 @@
     "plan_usd": 0,
     "speaker_labels_usd_per_minute": null,
     "timestamps": "none",
-    "translates": false,
+    "translation_usd_per_minute": null,
     "closes": null,
     "note": "gpt-realtime-whisper costs the same.",
     "free": null,
@@ -542,11 +542,341 @@
     "plan_usd": 0,
     "speaker_labels_usd_per_minute": null,
     "timestamps": "none",
-    "translates": false,
+    "translation_usd_per_minute": null,
     "closes": null,
     "note": "Billed in tokens: $2.50 per million in and $15.00 out. Google counts 25 tokens a second in and 175 a minute out. A session lasts up to 10 minutes.",
     "free": "on the free tier, within its rate limits. Google uses what you send there to improve its products.",
     "source_url": "https://ai.google.dev/gemini-api/docs/pricing",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "groq-whisper-turbo",
+    "provider": "Groq",
+    "name": "whisper-large-v3-turbo",
+    "mode": "recorded",
+    "minute_steps": [
+      {
+        "up_to": 0,
+        "usd": 0.0006666666666666666
+      }
+    ],
+    "estimated": false,
+    "plan_usd": 0,
+    "speaker_labels_usd_per_minute": null,
+    "timestamps": "word",
+    "translation_usd_per_minute": null,
+    "closes": null,
+    "note": "Every request is billed as at least 10 seconds. Files up to 100 MB, or 25 MB on the Free plan.",
+    "free": "2 hours of audio a day on the Free plan, in up to 100 requests.",
+    "source_url": "https://console.groq.com/docs/speech-to-text",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "groq-whisper",
+    "provider": "Groq",
+    "name": "whisper-large-v3",
+    "mode": "recorded",
+    "minute_steps": [
+      {
+        "up_to": 0,
+        "usd": 0.00185
+      }
+    ],
+    "estimated": false,
+    "plan_usd": 0,
+    "speaker_labels_usd_per_minute": null,
+    "timestamps": "word",
+    "translation_usd_per_minute": 0,
+    "closes": null,
+    "note": "Every request is billed as at least 10 seconds. Files up to 100 MB, or 25 MB on the Free plan.",
+    "free": "2 hours of audio a day on the Free plan, in up to 100 requests.",
+    "source_url": "https://console.groq.com/docs/speech-to-text",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "deepgram-nova",
+    "provider": "Deepgram",
+    "name": "Nova-3 Monolingual",
+    "mode": "recorded",
+    "minute_steps": [
+      {
+        "up_to": 0,
+        "usd": 0.0043
+      }
+    ],
+    "estimated": false,
+    "plan_usd": 0,
+    "speaker_labels_usd_per_minute": 0,
+    "timestamps": "word",
+    "translation_usd_per_minute": null,
+    "closes": null,
+    "note": "For recordings in several languages Nova-3 Multilingual costs $0.0052 a minute. Each audio channel is billed by itself.",
+    "free": "$200 of credit once, which does not expire.",
+    "source_url": "https://deepgram.com/pricing",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "deepgram-nova-live",
+    "provider": "Deepgram",
+    "name": "Nova-3 Monolingual streaming",
+    "mode": "live",
+    "minute_steps": [
+      {
+        "up_to": 0,
+        "usd": 0.0048
+      }
+    ],
+    "estimated": false,
+    "plan_usd": 0,
+    "speaker_labels_usd_per_minute": 0.002,
+    "timestamps": "word",
+    "translation_usd_per_minute": null,
+    "closes": null,
+    "note": "A promotional price until February 13, 2027: it was $0.0077 a minute before. Nova-3 Multilingual costs $0.0058. Each audio channel is billed by itself.",
+    "free": "$200 of credit once, which does not expire.",
+    "source_url": "https://deepgram.com/pricing",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "assemblyai-universal-2",
+    "provider": "AssemblyAI",
+    "name": "Universal-2",
+    "mode": "recorded",
+    "minute_steps": [
+      {
+        "up_to": 0,
+        "usd": 0.0025
+      }
+    ],
+    "estimated": false,
+    "plan_usd": 0,
+    "speaker_labels_usd_per_minute": 0.0003333333333333333,
+    "timestamps": "word",
+    "translation_usd_per_minute": 0.001,
+    "closes": null,
+    "note": "99 languages. With multichannel on, each channel is billed by itself.",
+    "free": "$50 of credit once, which does not expire.",
+    "source_url": "https://www.assemblyai.com/pricing",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "assemblyai",
+    "provider": "AssemblyAI",
+    "name": "AssemblyAI-STT-3.7",
+    "mode": "recorded",
+    "minute_steps": [
+      {
+        "up_to": 0,
+        "usd": 0.0035
+      }
+    ],
+    "estimated": false,
+    "plan_usd": 0,
+    "speaker_labels_usd_per_minute": 0.0003333333333333333,
+    "timestamps": "word",
+    "translation_usd_per_minute": 0.001,
+    "closes": null,
+    "note": "32 languages. With multichannel on, each channel is billed by itself.",
+    "free": "$50 of credit once, which does not expire.",
+    "source_url": "https://www.assemblyai.com/pricing",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "assemblyai-live",
+    "provider": "AssemblyAI",
+    "name": "AssemblyAI-STT-3.7-Realtime",
+    "mode": "live",
+    "minute_steps": [
+      {
+        "up_to": 0,
+        "usd": 0.005
+      }
+    ],
+    "estimated": false,
+    "plan_usd": 0,
+    "speaker_labels_usd_per_minute": 0.002,
+    "timestamps": "word",
+    "translation_usd_per_minute": null,
+    "closes": null,
+    "note": "Billed for as long as the connection is open, also when no audio is sent.",
+    "free": "$50 of credit once, which does not expire.",
+    "source_url": "https://www.assemblyai.com/pricing",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "azure",
+    "provider": "Microsoft Azure",
+    "name": "Fast Transcription",
+    "mode": "recorded",
+    "minute_steps": [
+      {
+        "up_to": 0,
+        "usd": 0.006
+      }
+    ],
+    "estimated": false,
+    "plan_usd": 0,
+    "speaker_labels_usd_per_minute": 0,
+    "timestamps": "word",
+    "translation_usd_per_minute": null,
+    "closes": null,
+    "note": "Price in US East. LLM Speech costs the same.",
+    "free": null,
+    "source_url": "https://azure.microsoft.com/en-us/pricing/details/speech/",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "azure-translation",
+    "provider": "Microsoft Azure",
+    "name": "LLM Speech translation",
+    "mode": "recorded",
+    "minute_steps": [
+      {
+        "up_to": 0,
+        "usd": 0.006
+      }
+    ],
+    "estimated": false,
+    "plan_usd": 0,
+    "speaker_labels_usd_per_minute": null,
+    "timestamps": "segment",
+    "translation_usd_per_minute": 0,
+    "closes": null,
+    "note": "Price in US East. Returns the translation only.",
+    "free": null,
+    "source_url": "https://azure.microsoft.com/en-us/pricing/details/speech/",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "azure-batch",
+    "provider": "Microsoft Azure",
+    "name": "Batch Transcription",
+    "mode": "recorded",
+    "minute_steps": [
+      {
+        "up_to": 0,
+        "usd": 0.003
+      }
+    ],
+    "estimated": false,
+    "plan_usd": 0,
+    "speaker_labels_usd_per_minute": 0,
+    "timestamps": "word",
+    "translation_usd_per_minute": null,
+    "closes": null,
+    "note": "For work that can wait. Price in US East.",
+    "free": null,
+    "source_url": "https://azure.microsoft.com/en-us/pricing/details/speech/",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "azure-live",
+    "provider": "Microsoft Azure",
+    "name": "Real-time Transcription",
+    "mode": "live",
+    "minute_steps": [
+      {
+        "up_to": 0,
+        "usd": 0.016666666666666666
+      }
+    ],
+    "estimated": false,
+    "plan_usd": 0,
+    "speaker_labels_usd_per_minute": 0.005,
+    "timestamps": "word",
+    "translation_usd_per_minute": null,
+    "closes": null,
+    "note": "Price in US East.",
+    "free": "5 hours a month on the Free tier.",
+    "source_url": "https://azure.microsoft.com/en-us/pricing/details/speech/",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "speechmatics-melia",
+    "provider": "Speechmatics",
+    "name": "Melia 1",
+    "mode": "recorded",
+    "minute_steps": [
+      {
+        "up_to": 0,
+        "usd": 0.004
+      }
+    ],
+    "estimated": false,
+    "plan_usd": 0,
+    "speaker_labels_usd_per_minute": 0,
+    "timestamps": "word",
+    "translation_usd_per_minute": null,
+    "closes": null,
+    "note": "33% less if Speechmatics may train its models on your audio: its price page shows that lower price first.",
+    "free": "$100 of credit once, good for 12 months.",
+    "source_url": "https://www.speechmatics.com/pricing",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "speechmatics-enhanced",
+    "provider": "Speechmatics",
+    "name": "Enhanced",
+    "mode": "recorded",
+    "minute_steps": [
+      {
+        "up_to": 0,
+        "usd": 0.0125
+      }
+    ],
+    "estimated": false,
+    "plan_usd": 0,
+    "speaker_labels_usd_per_minute": 0,
+    "timestamps": "word",
+    "translation_usd_per_minute": 0.010833333333333334,
+    "closes": null,
+    "note": "33% less if Speechmatics may train its models on your audio: its price page shows that lower price first.",
+    "free": "$100 of credit once, good for 12 months.",
+    "source_url": "https://www.speechmatics.com/pricing",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "speechmatics-melia-live",
+    "provider": "Speechmatics",
+    "name": "Melia 1 real-time",
+    "mode": "live",
+    "minute_steps": [
+      {
+        "up_to": 0,
+        "usd": 0.006666666666666667
+      }
+    ],
+    "estimated": false,
+    "plan_usd": 0,
+    "speaker_labels_usd_per_minute": 0,
+    "timestamps": "word",
+    "translation_usd_per_minute": null,
+    "closes": null,
+    "note": "33% less if Speechmatics may train its models on your audio: its price page shows that lower price first.",
+    "free": "$100 of credit once, good for 12 months.",
+    "source_url": "https://www.speechmatics.com/pricing",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "speechmatics-enhanced-live",
+    "provider": "Speechmatics",
+    "name": "Enhanced real-time",
+    "mode": "live",
+    "minute_steps": [
+      {
+        "up_to": 0,
+        "usd": 0.013333333333333334
+      }
+    ],
+    "estimated": false,
+    "plan_usd": 0,
+    "speaker_labels_usd_per_minute": 0,
+    "timestamps": "word",
+    "translation_usd_per_minute": 0.010833333333333334,
+    "closes": null,
+    "note": "33% less if Speechmatics may train its models on your audio: its price page shows that lower price first.",
+    "free": "$100 of credit once, good for 12 months.",
+    "source_url": "https://www.speechmatics.com/pricing",
     "last_verified": "2026-12-26"
   }
 ]

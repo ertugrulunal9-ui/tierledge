@@ -495,8 +495,8 @@ export interface TranscriptionModel {
   speaker_labels_usd_per_minute: number | null;
   /** Null when the vendor's pages we read do not say. */
   timestamps: Timestamps | null;
-  /** Turns speech in another language into English text. */
-  translates: boolean;
+  /** Speech in another language into English text: 0 when the price stays the same, null when the model cannot. */
+  translation_usd_per_minute: number | null;
   /** The day the vendor shuts it down. */
   closes: string | null;
   note: string;
