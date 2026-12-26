@@ -838,6 +838,7 @@ pub struct Dataset {
     pub github_actions: ActionsRules,
     pub log_costs: Vec<LogRule>,
     pub transcription: Vec<TranscriptionModel>,
+    pub text_to_speech: Vec<SpeechModel>,
     pub credits: Vec<CreditProgram>,
     pub presets: Vec<Preset>,
     pub changelog: Vec<ChangelogEntry>,
@@ -888,6 +889,43 @@ pub struct TranscriptionModel {
     pub free: Option<String>,
     pub source_url: String,
     pub last_verified: String,
+}
+
+/// What a text-to-speech model charges for reading text aloud (data/text_to_speech.json).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SpeechModel {
+    pub id: String,
+    pub provider: String,
+    pub name: String,
+    /// Dollars for a million characters. `up_to` is in characters, with the free ones of a month as a first step at $0.
+    pub million_character_steps: Vec<PriceStep>,
+    /// Dollars for each minute of audio, for models that bill it in tokens. 0 for the others.
+    pub usd_per_audio_minute: f64,
+    /// Monthly plan that is needed once the free characters are used up.
+    pub plan_usd: f64,
+    /// Answers the request of OpenAI's /v1/audio/speech, so only the address, key, model and voice change.
+    pub openai_request: bool,
+    /// Null when the vendor's pages we read do not say.
+    pub english_only: Option<bool>,
+    /// The day the vendor shuts it down.
+    pub closes: Option<String>,
+    pub note: String,
+    /// What costs nothing, as the end of a sentence. Only monthly amounts without an end are in `million_character_steps`.
+    pub free: Option<String>,
+    pub source_url: String,
+    pub last_verified: String,
+}
+
+/// One month of text and what the model must do.
+#[derive(Debug, Clone, Copy, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SpeechUse {
+    pub characters: f64,
+    /// How fast the voice speaks. It decides how much audio the text makes.
+    pub characters_per_minute: f64,
+    pub openai_request: bool,
+    pub other_language: bool,
 }
 
 /// One month of audio and what the transcripts must have.

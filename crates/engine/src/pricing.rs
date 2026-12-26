@@ -1,7 +1,7 @@
 use crate::schema::{
     ActionsEstimate, ActionsPlan, ActionsRules, ActionsUse, AlternativeSummary, CopilotEstimate, CopilotModel, CopilotPlan, CopilotRules, CopilotUse, Dataset, ExpiryPoint, LayerEstimate, LlmModel, LogEstimate, LogRule, LogUse, PaymentEstimate, PaymentService, PaymentUse, PriceStep, ProjectBilling, ProjectEstimate, ProjectPlan, ProjectRule, ProjectUse,
     REQUESTS_PER_USER, ScalingPoint, Service, SimulationOutput, SsoEstimate, SsoPlan, StackInput, StorageEstimate,
-    StoragePlan, StorageService, StorageStep, StorageUse, SwapPair, Tier, Timestamps, TranscriptionModel, TranscriptionUse, TriggeredCliff,
+    SpeechModel, SpeechUse, StoragePlan, StorageService, StorageStep, StorageUse, SwapPair, Tier, Timestamps, TranscriptionModel, TranscriptionUse, TriggeredCliff,
 };
 
 /// Lifts a half that has no exact binary form (27.175) back to a half, so it rounds up as on an invoice.
@@ -975,6 +975,16 @@ pub fn estimate_actions(rules: &ActionsRules, plan: &ActionsPlan, u: &ActionsUse
     let compute_extra_usd = round2((compute_usd - plan.included_usd).max(0.0));
     let storage_extra_usd = round2((storage_mb - f64::from(plan.storage_mb)).max(0.0) / 1024.0 * rules.storage_usd_per_gb_month);
     Some(ActionsEstimate { billed_minutes, compute_usd, compute_extra_usd, storage_mb, storage_extra_usd, monthly_usd: round2(compute_extra_usd + storage_extra_usd) })
+}
+
+/// Dollars for a month of text read aloud. `None` when the model does not do what is asked for.
+pub fn estimate_speech(m: &SpeechModel, u: SpeechUse) -> Option<f64> {
+    if (u.openai_request && !m.openai_request) || (u.other_language && m.english_only != Some(false)) {
+        return None;
+    }
+    let text = stepped(u.characters, m.million_character_steps.iter().map(|s| (s.up_to, s.usd))) / 1e6;
+    let usage = text + u.characters / u.characters_per_minute * m.usd_per_audio_minute;
+    Some(round2(usage + if usage > 0.0 { m.plan_usd } else { 0.0 }))
 }
 
 /// Dollars for a month of audio. `None` when the model lacks something that is asked for.

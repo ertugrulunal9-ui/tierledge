@@ -21,6 +21,7 @@ import { billOn, closingLlms, evenAt } from './shutdowns';
 import { describeSso, rankSso, SSO_START } from './sso';
 import { describeStorage, rankStorage, STORAGE_START, STORAGE_USES } from './storage';
 import { cheaperStorage, storagePairs } from './storageCompare';
+import { millionPrice } from './speech';
 import { hourPrice } from './transcription';
 import type { Dataset, LlmModel } from './types';
 
@@ -236,6 +237,15 @@ cards.set('/speech-to-text-pricing/', {
   note: 'List price of speech-to-text APIs for an hour of recorded audio.',
   checked: month(...speech.map((m) => m.last_verified)),
   rows: ['openai-whisper', 'openai-gpt-transcribe', 'elevenlabs', 'gemini-transcribe'].map((id) => speech.find((m) => m.id === id)!).map((m) => ({ label: m.closes ? `${m.name} (until ${longDate(m.closes)})` : m.name, values: [hourPrice(m)] })),
+});
+
+const voices = ds.text_to_speech;
+cards.set('/text-to-speech-pricing/', {
+  section: 'Text to speech',
+  title: 'What do a million characters cost?',
+  note: 'List price of text-to-speech APIs for a million characters, about 21 hours of speech.',
+  checked: month(...voices.map((m) => m.last_verified)),
+  rows: ['openai-tts-1', 'openai-realtime-mini', 'assemblyai-tts', 'google-chirp'].map((id) => voices.find((m) => m.id === id)!).map((m) => ({ label: m.closes ? `${m.name} (until ${longDate(m.closes)})` : m.name, values: [millionPrice(m)] })),
 });
 
 const logBills = [...rankLogs(ds, 'platform', LOG_START), ...rankLogs(ds, 'tool', LOG_START)].filter((r) => billsLogs(r.rule));

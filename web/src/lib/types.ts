@@ -508,6 +508,39 @@ export interface TranscriptionModel {
   last_verified: string;
 }
 
+/** What a text-to-speech model charges for reading text aloud (data/text_to_speech.json). */
+export interface SpeechModel {
+  id: string;
+  provider: string;
+  name: string;
+  /** Dollars for a million characters. `up_to` is in characters, with the free ones of a month as a first step at $0. */
+  million_character_steps: PriceStep[];
+  /** Dollars for each minute of audio, for models that bill it in tokens. 0 for the others. */
+  usd_per_audio_minute: number;
+  /** Monthly plan that is needed once the free characters are used up. */
+  plan_usd: number;
+  /** Answers the request of OpenAI's /v1/audio/speech, so only the address, key, model and voice change. */
+  openai_request: boolean;
+  /** Null when the vendor's pages we read do not say. */
+  english_only: boolean | null;
+  /** The day the vendor shuts it down. */
+  closes: string | null;
+  note: string;
+  /** What costs nothing, as the end of a sentence. Only monthly amounts without an end are in `million_character_steps`. */
+  free: string | null;
+  source_url: string;
+  last_verified: string;
+}
+
+/** One month of text and what the model must do. */
+export interface SpeechUse {
+  characters: number;
+  /** How fast the voice speaks. It decides how much audio the text makes. */
+  characters_per_minute: number;
+  openai_request: boolean;
+  other_language: boolean;
+}
+
 /** One month of audio and what the transcripts must have. */
 export interface TranscriptionUse {
   mode: AudioMode;
@@ -684,6 +717,7 @@ export interface Dataset {
   github_actions: ActionsRules;
   log_costs: LogRule[];
   transcription: TranscriptionModel[];
+  text_to_speech: SpeechModel[];
   credits: CreditProgram[];
   presets: Preset[];
   changelog: ChangelogEntry[];

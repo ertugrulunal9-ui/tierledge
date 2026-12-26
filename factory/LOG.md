@@ -27,6 +27,9 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
   Satıcı sayfalarında iki tuzak vardı: Speechmatics önce sesin eğitimde kullanılmasına izin verenlerin fiyatını gösteriyor, AssemblyAI canlı seste bağlantının açık kaldığı süreyi faturalıyor.
 - Dördüncü gözden geçirme de yanlış fiyat bulmadı, altı düzeltme yaptırdı: whisper-1 ve Groq çeviride kelime zamanı vermiyor, Speechmatics'in çevirebilen iki ucuz modeli eksikti.
   Ders: iki özelliği ayrı ayrı doğrulamak yetmiyor, ikisinin birlikte verilip verilmediğini de oku.
+- `/text-to-speech-pricing/`: OpenAI 6 Ocak'ta tts-1, tts-1-hd ve gpt-4o-mini-tts'i kapatıyor, önerdiği gpt-realtime-2.1-mini ise aynı uç noktada çalışmıyor ve aynı metin için yaklaşık iki kat tutuyor.
+  Sayfa 12 satıcının 26 modelini milyon karakter başına tek tabloya koyuyor (`data/text_to_speech.json`, hesap `estimate_speech`) ve tts-1 ile aynı isteği kabul eden iki satıcıyı gösteriyor.
+  Sese göre faturalayan modellerin fiyatı konuşma hızına bağlı; hız hesapta değiştirilebiliyor. Amazon'un kendi örnekleri teste yazıldı.
 - İki yeni girişim kredisi programı: Deepgram for Startups ($100.000 yazıyor, kendi başına başvuran $1.000 ile başlıyor) ve AssemblyAI ($1.500 × 12 ay, tutar yalnız faturalama belgesinde).
 - Üçüncü gözden geçirme yanlış fiyat bulmadı, Actions sayfasında altı düzeltme yaptırdı. En önemlisi: "8 çekirdekte 2,7 dakikada bitmeli" öğüdü sayfanın kendi anlattığı tam dakikaya yuvarlamayı unutuyordu, doğrusu 2 dakika.
   Ders: bir kuralı anlatan sayfada her öğüdü o kuralla yeniden hesapla.

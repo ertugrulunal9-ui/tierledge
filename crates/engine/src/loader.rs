@@ -2,7 +2,7 @@ use std::collections::HashSet;
 use std::fs;
 use std::path::Path;
 
-use crate::schema::{ActionsRules, ChangelogEntry, ClosingModel, CopilotRules, CreditProgram, Dataset, LlmModel, LogRule, PaymentService, Preset, ProjectBilling, ProjectRule, Service, SpendControl, SpendLimit, StorageService, TranscriptionModel};
+use crate::schema::{ActionsRules, ChangelogEntry, ClosingModel, CopilotRules, CreditProgram, Dataset, LlmModel, LogRule, PaymentService, Preset, PriceStep, ProjectBilling, ProjectRule, Service, SpeechModel, SpendControl, SpendLimit, StorageService, TranscriptionModel};
 
 pub fn load_dataset(data_dir: &Path) -> Result<Dataset, String> {
     let mut services: Vec<Service> = load_dir(&data_dir.join("services"))?;
@@ -22,9 +22,10 @@ pub fn load_dataset(data_dir: &Path) -> Result<Dataset, String> {
     let github_actions: ActionsRules = load_file(&data_dir.join("github_actions.json"))?;
     let log_costs: Vec<LogRule> = load_file(&data_dir.join("log_costs.json"))?;
     let transcription: Vec<TranscriptionModel> = load_file(&data_dir.join("transcription.json"))?;
+    let text_to_speech: Vec<SpeechModel> = load_file(&data_dir.join("text_to_speech.json"))?;
     let presets: Vec<Preset> = load_file(&data_dir.join("presets.json"))?;
     let changelog: Vec<ChangelogEntry> = load_file(&data_dir.join("changelog.json"))?;
-    let ds = Dataset { services, storage, payments, models, older_models, closing_models, spend_limits, project_rules, copilot, github_actions, log_costs, transcription, credits, presets, changelog };
+    let ds = Dataset { services, storage, payments, models, older_models, closing_models, spend_limits, project_rules, copilot, github_actions, log_costs, transcription, text_to_speech, credits, presets, changelog };
     validate_dataset(&ds)?;
     Ok(ds)
 }
@@ -56,6 +57,20 @@ pub fn validate_date(s: &str, ctx: &str) -> Result<(), String> {
         && b.iter().enumerate().all(|(i, c)| i == 4 || i == 7 || c.is_ascii_digit());
     if !ok {
         return Err(format!("invalid YYYY-MM-DD date '{}' in {}", s, ctx));
+    }
+    Ok(())
+}
+
+/// Steps in order, where the last one costs something and has no end.
+fn paid_to_the_end(steps: &[PriceStep]) -> bool {
+    let ends: Vec<u64> = steps.iter().map(|s| if s.up_to == 0 { u64::MAX } else { s.up_to }).collect();
+    ends.last() == Some(&u64::MAX) && ends.windows(2).all(|w| w[0] < w[1]) && steps.last().is_some_and(|s| s.usd > 0.0)
+}
+
+fn validate_closing(ds: &Dataset, day: &str, id: &str, api_name: &str) -> Result<(), String> {
+    validate_date(day, id)?;
+    if !ds.closing_models.iter().any(|c| c.date == day && c.api_names.iter().any(|n| n == api_name)) {
+        return Err(format!("model {id} closes on a day that closing_models.json does not have"));
     }
     Ok(())
 }
@@ -196,18 +211,31 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
         if !transcription_ids.insert(m.id.as_str()) || !m.source_url.starts_with("https://") {
             return Err(format!("speech-to-text model {} is a duplicate or has no https:// source", m.id));
         }
-        let ends: Vec<u64> = m.minute_steps.iter().map(|s| if s.up_to == 0 { u64::MAX } else { s.up_to }).collect();
-        if ends.last() != Some(&u64::MAX) || ends.windows(2).any(|w| w[0] >= w[1]) || m.minute_steps.last().is_some_and(|s| s.usd <= 0.0) {
+        if !paid_to_the_end(&m.minute_steps) {
             return Err(format!("speech-to-text model {} needs price steps in order, the last one paid and without an end", m.id));
         }
         if m.plan_usd < 0.0 || (m.plan_usd > 0.0 && m.minute_steps[0].usd > 0.0) || [m.speaker_labels_usd_per_minute, m.translation_usd_per_minute].iter().flatten().any(|usd| *usd < 0.0) {
             return Err(format!("speech-to-text model {} has a negative price, or a plan without free minutes", m.id));
         }
         if let Some(day) = &m.closes {
-            validate_date(day, &m.id)?;
-            if !ds.closing_models.iter().any(|c| c.date == *day && c.api_names.contains(&m.name)) {
-                return Err(format!("speech-to-text model {} closes on a day that closing_models.json does not have", m.id));
-            }
+            validate_closing(ds, day, &m.id, &m.name)?;
+        }
+    }
+
+    let mut speech_ids = HashSet::new();
+    for m in &ds.text_to_speech {
+        validate_date(&m.last_verified, &m.id)?;
+        if !speech_ids.insert(m.id.as_str()) || !m.source_url.starts_with("https://") {
+            return Err(format!("text-to-speech model {} is a duplicate or has no https:// source", m.id));
+        }
+        if !paid_to_the_end(&m.million_character_steps) {
+            return Err(format!("text-to-speech model {} needs price steps in order, the last one paid and without an end", m.id));
+        }
+        if m.usd_per_audio_minute < 0.0 || m.plan_usd < 0.0 || (m.plan_usd > 0.0 && m.million_character_steps[0].usd > 0.0) {
+            return Err(format!("text-to-speech model {} has a negative price, or a plan without free characters", m.id));
+        }
+        if let Some(day) = &m.closes {
+            validate_closing(ds, day, &m.id, &m.name)?;
         }
     }
 

@@ -1441,3 +1441,57 @@ fn transcription_bills_match_the_vendors_own_numbers() {
     assert!(broken(&|m| m[1].closes = Some("2027-02-27".into())));
     assert!(broken(&|m| m[0].closes = Some("2027-02-26".into())));
 }
+
+#[test]
+fn speech_bills_match_the_vendors_own_numbers() {
+    use tierledge_engine::pricing::estimate_speech;
+    use tierledge_engine::schema::{SpeechModel, SpeechUse};
+    let data = ds();
+    let model = |id: &str| data.text_to_speech.iter().find(|m| m.id == id).unwrap_or_else(|| panic!("no model {id}"));
+    let read = |characters: f64| SpeechUse { characters, characters_per_minute: 800.0, openai_request: false, other_language: false };
+    let bill = |id: &str, u| estimate_speech(model(id), u);
+
+    // Amazon's own examples, without its free characters: "A Christmas Carol" has 165,000 and "Huckleberry Finn" 600,000.
+    let amazon = |characters| ["polly-standard", "polly-neural", "polly-long-form", "polly-generative"].map(|id| bill(id, read(characters)).unwrap());
+    assert_eq!(amazon(165_000.0), [0.66, 2.64, 16.5, 4.95]);
+    assert_eq!(amazon(600_000.0), [2.4, 9.6, 60.0, 18.0]);
+    // Google gives $0.0045 and $0.003 for 10 seconds of audio, OpenAI a token for every 50 ms. Four characters are a token of text.
+    assert!((model("gemini-flash-tts").usd_per_audio_minute - 0.0045 * 6.0).abs() < 1e-12 && (0.0045 * 6.0 - 1500.0 * 18.0 / 1e6_f64).abs() < 1e-12);
+    assert!((model("gemini-flash-lite-tts").usd_per_audio_minute - 0.003 * 6.0).abs() < 1e-12);
+    assert!((model("openai-realtime-mini").usd_per_audio_minute - 1200.0 * 20.0 / 1e6).abs() < 1e-12);
+    assert_eq!((model("gemini-flash-tts").million_character_steps[0].usd, model("openai-realtime-mini").million_character_steps[0].usd), (1.0 / 4.0, (0.6 + 2.4) / 4.0));
+    // A million characters at 800 a minute are 1,250 minutes. At half the speed the audio costs twice as much, the text the same.
+    let million = read(1e6);
+    assert_eq!((bill("openai-realtime-mini", million), bill("gemini-flash-tts", million), bill("gemini-flash-lite-tts", million)), (Some(30.75), Some(34.0), Some(22.75)));
+    let slow = SpeechUse { characters_per_minute: 400.0, ..million };
+    assert_eq!((bill("openai-realtime-mini", slow), bill("openai-tts-1", slow), bill("openai-tts-1-hd", million)), (Some(60.75), Some(15.0), Some(30.0)));
+    // Free characters every month at Google Cloud.
+    assert_eq!((bill("google-chirp", million), bill("google-chirp", read(1.5e6)), bill("google-wavenet", read(4e6)), bill("google-wavenet", read(5e6))), (Some(0.0), Some(15.0), Some(0.0), Some(4.0)));
+    // $0.011 per 1,000 Neurons, 10,000 of them free each day.
+    for (id, neurons) in [("cloudflare-aura-1", 1363.64), ("cloudflare-aura-2", 2727.27)] {
+        let m = model(id);
+        let free_a_day = (10_000.0 * 1000.0 / neurons as f64).floor() as u64;
+        assert_eq!(m.million_character_steps[0].up_to, free_a_day * 30, "{id}");
+        assert!((m.million_character_steps[1].usd - neurons * 0.011).abs() < 1e-3 && m.plan_usd == 5.0, "{id}");
+    }
+    assert_eq!((bill("cloudflare-aura-1", read(219_990.0)), bill("cloudflare-aura-1", read(1_219_990.0))), (Some(0.0), Some(20.0)));
+
+    // Nothing that a model does not do gets a price.
+    let fits = |u| -> Vec<&str> { data.text_to_speech.iter().filter(|m| estimate_speech(m, u).is_some()).map(|m| m.id.as_str()).collect() };
+    assert_eq!(fits(SpeechUse { openai_request: true, ..million }), ["openai-tts-1", "openai-tts-1-hd", "assemblyai-tts", "groq-orpheus"]);
+    assert_eq!(fits(SpeechUse { openai_request: true, other_language: true, ..million }), ["openai-tts-1", "openai-tts-1-hd", "assemblyai-tts"]);
+    assert_eq!(bill("deepgram-aura-1", SpeechUse { other_language: true, ..million }), None);
+
+    let broken = |edit: &dyn Fn(&mut Vec<SpeechModel>)| {
+        let mut d = ds();
+        edit(&mut d.text_to_speech);
+        validate_dataset(&d).is_err()
+    };
+    assert!(!broken(&|_| {}));
+    assert!(broken(&|m| m[1].id = m[0].id.clone()));
+    assert!(broken(&|m| m[0].million_character_steps[0].up_to = 60));
+    assert!(broken(&|m| m[0].million_character_steps[0].usd = 0.0));
+    assert!(broken(&|m| m[0].usd_per_audio_minute = -0.1));
+    assert!(broken(&|m| m[0].plan_usd = 5.0));
+    assert!(broken(&|m| m[0].closes = Some("2027-01-07".into())));
+}

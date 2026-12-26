@@ -36,6 +36,8 @@ import type {
   StorageUse,
   SwapPair,
   Tier,
+  SpeechModel,
+  SpeechUse,
   Timestamps,
   TranscriptionModel,
   TranscriptionUse,
@@ -689,6 +691,14 @@ export function estimateActions(rules: ActionsRules, plan: ActionsPlan, u: Actio
   const compute_extra_usd = round2(Math.max(0, compute_usd - plan.included_usd));
   const storage_extra_usd = round2((Math.max(0, storage_mb - plan.storage_mb) / 1024) * rules.storage_usd_per_gb_month);
   return { billed_minutes, compute_usd, compute_extra_usd, storage_mb, storage_extra_usd, monthly_usd: round2(compute_extra_usd + storage_extra_usd) };
+}
+
+/** Dollars for a month of text read aloud. Undefined when the model does not do what is asked for. */
+export function estimateSpeech(m: SpeechModel, u: SpeechUse): number | undefined {
+  if ((u.openai_request && !m.openai_request) || (u.other_language && m.english_only !== false)) return undefined;
+  const text = stepped(u.characters, m.million_character_steps) / 1e6;
+  const usage = text + (u.characters / u.characters_per_minute) * m.usd_per_audio_minute;
+  return round2(usage + (usage > 0 ? m.plan_usd : 0));
 }
 
 /** From the least exact to the most exact. */

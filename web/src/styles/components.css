@@ -508,3 +508,6 @@ a.btn { text-decoration: none; }
     color: var(--ink-muted);
   }
 }
+
+.toggle-row { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.toggle { display: inline-flex; align-items: baseline; gap: 6px; }

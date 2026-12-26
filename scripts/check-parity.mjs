@@ -15,7 +15,7 @@ fs.mkdirSync(tmpDir, { recursive: true });
 fs.writeFileSync(path.join(tmpDir, 'pricing.ts'), tsPricing);
 fs.writeFileSync(path.join(tmpDir, 'credits.ts'), tsCredits);
 
-const { applyScheduledPrices, estimateActions, estimateCopilot, estimateLogs, estimateSso, estimatePayments, estimateProjects, estimateStorage, estimateTranscription, simulateStack } = await import(path.join(tmpDir, 'pricing.ts'));
+const { applyScheduledPrices, estimateActions, estimateCopilot, estimateLogs, estimateSpeech, estimateSso, estimatePayments, estimateProjects, estimateStorage, estimateTranscription, simulateStack } = await import(path.join(tmpDir, 'pricing.ts'));
 const { evaluateCredits } = await import(path.join(tmpDir, 'credits.ts'));
 
 function runRust(args) {
@@ -383,6 +383,22 @@ for (const [requests, kb_per_request, events_per_request, errors] of [[10_000_00
     }
   }
   if (failed === failedBefore) console.log(`PARITY OK: logs of ${requests} requests with ${kb_per_request} KB each`);
+}
+
+for (const characters of [0, 1, 219_990, 219_991, 1_000_000, 4_000_001, 1_234_567_890]) {
+  const failedBefore = failed;
+  for (const [characters_per_minute, openai_request, other_language] of [[800, false, false], [333, false, true], [1000, true, false], [777.7, true, true]]) {
+    const use = { characters, characters_per_minute, openai_request, other_language };
+    const rust = runRust(['speech', '--data', 'data', '--use', JSON.stringify(use)]);
+    for (const m of bundle.text_to_speech) {
+      const tv = estimateSpeech(m, use) ?? null;
+      if (rust[m.id] !== tv) {
+        console.error(`MISMATCH text to speech ${m.id}: rust=${rust[m.id]} ts=${tv}`);
+        failed++;
+      }
+    }
+  }
+  if (failed === failedBefore) console.log(`PARITY OK: ${characters} characters to speech`);
 }
 
 for (const hours of [0, 0.5, 100, 107, 107.1, 8333.3, 8334, 50_000, 123_456.7]) {

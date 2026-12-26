@@ -6,6 +6,7 @@ import { growth, growthFaq } from '../lib/serviceCalculator';
 import { CONTROL, switchedOn } from '../lib/spendLimits';
 import { rateLabel } from '../lib/payments';
 import { planLine } from '../lib/storage';
+import { closingBadge, millionPrice, speechDetail, speechName, SPEED } from '../lib/speech';
 import { audioDetail, closeBadge, fullName, hourPrice } from '../lib/transcription';
 import type { Dataset, Service } from '../lib/types';
 
@@ -81,6 +82,11 @@ export async function GET(): Promise<Response> {
   const speech = (bundle as unknown as Dataset).transcription;
   lines.push(`## Speech to Text (${speech.length} models)`, '', 'Price for an hour of audio, before free minutes and volume discounts.', '');
   for (const m of speech) lines.push(`- **${fullName(m)}**, ${m.mode === 'live' ? 'live audio' : 'recorded files'}: ${hourPrice(m)}. ${audioDetail(m)}${m.closes ? ` ${closeBadge(m)}.` : ''} Checked ${m.last_verified} at ${m.source_url}`);
+  lines.push('');
+
+  const voices = (bundle as unknown as Dataset).text_to_speech;
+  lines.push(`## Text to Speech (${voices.length} models)`, '', `Price for a million characters, before free ones. "About" marks models that bill audio: at ${SPEED} characters spoken in a minute.`, '');
+  for (const m of voices) lines.push(`- **${speechName(m)}**: ${millionPrice(m)}. ${speechDetail(m)}${m.closes ? ` ${closingBadge(m)}.` : ''} Checked ${m.last_verified} at ${m.source_url}`);
   lines.push('');
 
   const logs = (bundle as unknown as Dataset).log_costs;
