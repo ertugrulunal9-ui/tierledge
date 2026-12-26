@@ -1537,6 +1537,8 @@ fn image_bills_match_the_vendors_own_numbers() {
     // Cloudflare: 10,000 Neurons a day make 95 pictures of 104.2 Neurons, 2,850 in 30 days. Then the $5 plan.
     assert_eq!((bill("cloudflare-flux-2-klein-4b", make(2850.0)), bill("cloudflare-flux-2-klein-4b", make(12_850.0))), (Some(0.0), Some(16.46)));
 
+    // 3840 x 2160 is about 8 megapixels, which FLUX 3.1 bills as its 2.5K size and FLUX 3 as 4K.
+    assert_eq!((model("bfl-flux-3.1-fast").usd_4k, model("bfl-flux-3.1-quality").usd_4k, model("bfl-flux-3").usd_4k), (Some(0.066), Some(0.13), Some(0.607)));
     // Black Forest Labs adds each further megapixel to the first one. Recraft's Pro model makes nothing below 2K.
     assert!(same(model("bfl-flux-2-klein-4b").usd_2k, 0.017));
     assert_eq!((bill("recraft-4.1-pro", thousand), bill("recraft-4.1-pro", ImageUse { size_k: 2, ..thousand })), (None, Some(210.0)));

@@ -5,7 +5,7 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
 ## Sıradaki
 
 1. **Tarihi belli fiyat değişiklikleri.** Her birini satıcının sayfasında doğrula, sonra kaydı güncelle:
-   - 1 Ocak sürümünden önce: `release-reviewer` ajanı `abaa6ae..HEAD` aralığını incelesin (`/image-generation-pricing/` ve altıncı incelemenin düzeltmeleri). Öncesi incelendi.
+   - 1 Ocak sürümünden önce: `release-reviewer` ajanı `3182c2b..HEAD` aralığını incelesin (yedinci incelemenin düzeltmeleri ve sonrası). Öncesi incelendi.
    - 1 Ocak 2027: Gemini 3.8 Flash iki katına çıkıyor. Yeni fiyatı ana fiyat yap, `scheduled_price` alanını kaldır,
      `data/older_models.json` içindeki Gemini 3.6 Flash için de aynısını yap. Gemini 3.8 Flash ve Gemini Helium notlarındaki "From Jan 1" cümlesini geçmişe çevir, yayınla.
      `data/text_to_speech.json` içindeki iki Gemini 3.8 TTS kaydı şimdiden yeni fiyatla yazıldı ("since January 1, 2027"): yayından önce Google'ın sayfasında doğrula, değişmediyse düzelt. Bu yüzden 1 Ocak'tan önce yayınlama.
@@ -22,7 +22,7 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
    - 1 Ocak sürümünden önce: FLUX 3.1 Image'ın %25 tanıtım indirimi 31 Aralık'ta bitiyor. `data/image_generation.json` şimdiden indirimsiz fiyatla yazıldı: bfl.ai/pricing sayfasında doğrula.
    - 1 Ocak'tan sonra: Azure MAI-Transcribe-2'nin saati 31 Aralık'a kadar kampanyayla $0.10. Yeni fiyatı oku ve modeli `data/transcription.json`'a ekle, kampanya bitmeden ekleme.
    - 13 Şubat 2027: Deepgram'ın canlı ses kampanyası bitiyor (Nova-3 $0.0048, öncesi $0.0077). Fiyatı ve notu yeniden oku.
-   - 10 Şubat 2027: gpt-image-2 kapanıyor. `/image-generation-pricing/` hesaplayıcısı onu o gün bırakıyor. Sonraki yayında cevap kutusunu, taşınma tablosunu, soruları ve açıklamayı geçmiş zamana çevir. 15 Mart'ta (en erken) Gemini 2.5 Flash Image için de.
+   - 10 Şubat 2027: gpt-image-2 kapanıyor. `/image-generation-pricing/` hesaplayıcısı onu o gün bırakıyor. Sonraki yayında cevap kutusunu, taşınma tablosunu, soruları ve açıklamayı geçmiş zamana çevir. 15 Mart'ta Gemini 2.5 Flash Image için de.
    - Görsel üretme: GPT-Image-2.6'nın model sayfası Batch'i desteklenmiyor diyor, fiyat listesinde Batch fiyatı var. Model sayfası değişince `batch_discount_pct` değerini 50 yap ve sayfadaki cümleyi kaldır.
    - 26 Şubat 2027: whisper-1 ve üç gpt-4o yazıya dökme modeli kapanıyor. `/speech-to-text-pricing/` hesaplayıcısı onları o gün kendiliğinden bırakıyor. Yazıları yeniden oku: tablo ve sorular geçmiş zamana, açıklamadaki whisper-1 fiyatı çıkmalı, paylaşım kartına yeni bir satır gelmeli.
    - 5 ve 17 Şubat 2027: Anthropic, Claude Opus 4.6 ve Sonnet 4.6 için en erken bu günleri veriyor. Kesin tarih duyurulduysa `shutdown` ekle.

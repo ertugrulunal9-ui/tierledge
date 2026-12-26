@@ -19,7 +19,7 @@ function render(): void {
   const headline = speechHeadline(rows, state);
   el('ts-headline').textContent = headline;
   el('ts-rows').innerHTML = rows.map((r) => {
-    const c = speechCells(r);
+    const c = speechCells(r, state.characters);
     const badge = closingBadge(r.m);
     const fits = r.cost !== undefined;
     return `<tr>

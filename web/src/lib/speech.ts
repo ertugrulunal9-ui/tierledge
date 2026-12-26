@@ -63,8 +63,8 @@ export function rankSpeech(ds: Data, u: SpeechUse): SpeechRow[] {
 export const speechDetail = (m: SpeechModel): string => `${m.english_only ? 'English only. ' : ''}${m.note}${m.free ? ` Free: ${m.free}` : ''}`;
 
 const capital = (s: string): string => `${s[0].toUpperCase()}${s.slice(1)}`;
-export const speechCells = (r: SpeechRow): { price: string; detail: string } => ({
-  price: r.cost === undefined ? capital(listNames(r.missing)) : usd(r.cost),
+export const speechCells = (r: SpeechRow, characters: number): { price: string; detail: string } => ({
+  price: r.cost === undefined ? capital(listNames(r.missing)) : r.cost === 0 && !isFree(r.m, characters) ? 'under $0.01' : usd(r.cost),
   detail: speechDetail(r.m),
 });
 

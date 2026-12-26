@@ -82,8 +82,8 @@ export function features(m: TranscriptionModel): string {
 
 export const audioDetail = (m: TranscriptionModel): string => `${features(m)} ${m.note}${m.free ? ` Free: ${m.free}` : ''}`;
 
-export const audioCells = (r: AudioRow): { price: string; detail: string } => ({
-  price: r.cost === undefined ? capital(listNames(r.missing)) : usd(r.cost),
+export const audioCells = (r: AudioRow, hours: number): { price: string; detail: string } => ({
+  price: r.cost === undefined ? capital(listNames(r.missing)) : r.cost === 0 && hours > 0 && r.m.minute_steps[0].usd > 0 ? 'under $0.01' : usd(r.cost),
   detail: audioDetail(r.m),
 });
 

@@ -255,7 +255,7 @@ cards.set('/image-generation-pricing/', {
   title: 'What does a generated image cost?',
   note: 'List price of one image of 1024 × 1024, without the prompt.',
   checked: month(...pictures.map((m) => m.last_verified)),
-  rows: ['openai-2.6-medium', 'openai-2.5-low', 'google-nano-banana-3', 'cloudflare-flux-2-klein-4b'].map((id) => pictures.find((m) => m.id === id)!).map((m) => ({ label: imageLabel(m), values: [rate(m.usd_1k!)] })),
+  rows: ['openai-2.6-medium', 'openai-2.5-low', 'google-nano-banana-3', 'cloudflare-flux-2-klein-4b'].map((id) => pictures.find((m) => m.id === id)!).map((m) => ({ label: `${imageLabel(m)} (${m.provider})`, values: [rate(m.usd_1k!)] })),
 });
 
 const logBills = [...rankLogs(ds, 'platform', LOG_START), ...rankLogs(ds, 'tool', LOG_START)].filter((r) => billsLogs(r.rule));

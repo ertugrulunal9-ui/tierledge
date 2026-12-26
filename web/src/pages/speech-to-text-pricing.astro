@@ -131,7 +131,7 @@ const jsonLd = [
         <thead><tr><th>Model</th><th class="num">An hour</th><th class="num">Your month</th></tr></thead>
         <tbody id="st-rows">
           {rows.map((r) => {
-            const c = audioCells(r);
+            const c = audioCells(r, start.hours);
             return (
               <tr>
                 <td><strong>{r.m.name}</strong> · {r.m.provider}{r.m.closes && <> <span class="badge badge-cliff">{closeBadge(r.m)}</span></>}<div class="field-note">{c.detail}</div></td>

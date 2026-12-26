@@ -19,7 +19,7 @@ function render(): void {
   const headline = audioHeadline(rows, state);
   el('st-headline').textContent = headline;
   el('st-rows').innerHTML = rows.map((r) => {
-    const c = audioCells(r);
+    const c = audioCells(r, state.hours);
     const badge = closeBadge(r.m);
     const fits = r.cost !== undefined;
     return `<tr>

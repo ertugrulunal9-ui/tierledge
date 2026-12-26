@@ -32,8 +32,10 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
   Sese göre faturalayan modellerin fiyatı konuşma hızına bağlı; hız hesapta değiştirilebiliyor. Amazon'un kendi örnekleri teste yazıldı.
 - Beşinci gözden geçirme 26 fiyatın hepsini doğru buldu, öğütleri düzelttirdi: Groq'un modeli önizleme ve üretim için değil, AssemblyAI dil gönderilmezse metni İngilizce okuyor, AssemblyAI'ın çevirisinde kelime zamanı yok.
   Hesaplayıcılar artık bir model kapandıktan sonra açılan eski sayfada da onu göstermiyor. Ders: "şuraya geç" demeden önce o modelin satıcıda önizleme sayılıp sayılmadığına bak.
-- `/image-generation-pricing/`: 7 satıcının görsel modelleri (44 fiyat, `data/image_generation.json`, hesap `estimate_images`), görsel başına ve aylık, 1K, 2K ve 4K için. gpt-image-2 10 Şubat'ta kapanıyor; yerine geçen GPT-Image-2.6'da "low" ayarı 4,2 kat pahalı, "high" yüzde 75 ucuz. Bunu başka sayfada görmedik.
+- `/image-generation-pricing/`: 7 satıcının görsel modelleri (46 fiyat, `data/image_generation.json`, hesap `estimate_images`), görsel başına ve aylık, 1K, 2K ve 4K için. gpt-image-2 10 Şubat'ta kapanıyor; yerine geçen GPT-Image-2.6'da "low" ayarı 4,2 kat pahalı, "high" yüzde 75 ucuz. Bunu başka sayfada görmedik.
   OpenAI'ın tablosunda olmayan boylar kendi hesaplayıcısının kuralıyla hesaplanıyor (kılavuz sayfasındaki betik). Tablodaki 13 fiyatın hepsi bu kuralla birebir çıkıyor.
+- Yedinci gözden geçirme fiyatları doğru buldu, on düzeltme yaptırdı: FLUX 3.1 için 4096 × 4096'nın fiyatı 3840 × 2160 diye gösteriliyordu, bir modelin özelliği bütün Google modelleri için yazılmıştı.
+  Ders: satıcının "4K" adını değil, kaç piksele o fiyatı verdiğini oku.
 - `/calculators/`: 18 hesaplayıcının hepsi, her birinin kısa cevabıyla tek sayfada. Menüde yeri var. Eskiden bu sayfalara menüden gidilemiyordu, ana sayfada da telefonda 6.500 piksel aşağıdaydılar.
   Menü, ana sayfa, alt bilgi ve site haritası artık aynı listeyi okuyor (`web/src/lib/calculators.ts`): yeni hesaplayıcı oraya ve `shareCards.ts` dosyasına eklenince her yerde çıkıyor.
 - Altıncı gözden geçirme de yanlış fiyat bulmadı, beş metni düzelttirdi: önizleme modelleri her yerde "preview" diye geçiyor (`preview` alanı), doğrulanamayan özelliğe "yok" denmiyor, özet kartları neyi dışarıda bıraktığını söylüyor.

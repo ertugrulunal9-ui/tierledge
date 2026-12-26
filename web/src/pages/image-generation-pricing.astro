@@ -2,7 +2,7 @@
 import NeedsScript from '../components/NeedsScript.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import rawBundle from '../data/bundle.json';
-import { checkedSpan, datedTitle, latestOf, longDate, rate, usd } from '../lib/display';
+import { checkedSpan, datedTitle, latestOf, longDate, planPrice, rate, usd } from '../lib/display';
 import { IMAGE_EXAMPLE_NOTE, IMAGE_EXAMPLES, IMAGE_SIZES, imageBadge, imageCells, imageHeadline, imageLabel, imageVendors, MAX_IMAGES, rankImages } from '../lib/images';
 import { freePictures } from '../lib/pricing';
 import { buildBreadcrumbSchema, buildFaqSchema } from '../lib/seo';
@@ -36,8 +36,8 @@ const slug = (vendor: string) => vendor.toLowerCase().replace(/ /g, '-');
 
 const moves = [
   { from: openai('2', 'low'), to: low, know: `The quality names moved. "low" on GPT-Image-2.6 uses four times the tokens. GPT-Image-2.5 still has it at ${each(openai('2.5', 'low'))} and has no shutdown date.` },
-  { from: openai('2', 'medium'), to: medium, know: `"high" on GPT-Image-2.6 costs exactly what "medium" costs now.` },
-  { from: openai('2', 'high'), to: high, know: `"max" on GPT-Image-2.6 costs exactly what "high" costs now, ${each(openai('2.6', 'max'))}. Try "high" first.` },
+  { from: openai('2', 'medium'), to: medium, know: `"high" on GPT-Image-2.6 costs the same as "medium" on gpt-image-2.` },
+  { from: openai('2', 'high'), to: high, know: `"max" on GPT-Image-2.6 costs the same as "high" on gpt-image-2. "high" makes the picture from a quarter of the tokens: compare the two before you pay for "max".` },
   { from: oldBanana, to: lite, know: `Google names this one as the replacement. Its thinking is billed too, at $1.50 for a million tokens, and it also stops at 1024 × 1024.` },
 ];
 
@@ -48,7 +48,7 @@ const faqs = [
   },
   {
     q: 'How much does Nano Banana cost?',
-    a: `Nano Banana 3 and 2.1 cost ${rate(banana.usd_1k!)} for a 1K image, ${rate(banana.usd_2k!)} for 2K and ${rate(banana.usd_4k!)} for 4K, plus a little for thinking. Nano Banana Pro (Gemini 3 Pro Image) costs ${rate(pro.usd_1k!)} for 1K or 2K and ${rate(pro.usd_4k!)} for 4K. If your images can wait up to a day, Nano Banana 3 and 2.1 cost half through the Batch API. The Pro model has no batch price.`,
+    a: `Nano Banana 3 and 2.1 cost ${rate(banana.usd_1k!)} for a 1K image, ${rate(banana.usd_2k!)} for 2K and ${rate(banana.usd_4k!)} for 4K, plus $7.50 for a million tokens of thinking. Nano Banana Pro (Gemini 3 Pro Image) costs ${rate(pro.usd_1k!)} for 1K or 2K and ${rate(pro.usd_4k!)} for 4K. If your images can wait up to a day, Nano Banana 3 and 2.1 cost half through the Batch API. The Pro model has no batch price.`,
   },
   {
     q: 'When does gpt-image-2 shut down?',
@@ -86,7 +86,7 @@ const sources = [...new Map(all.map((m) => [m.provider, m.source_url] as const))
   <p class="subtitle">OpenAI and Google bill images in tokens, Cloudflare in Neurons, others by size. Here is everything per image. Last checked {checkedSpan(checked)}.</p>
 
   <div class="answer-box">
-    <strong>Direct answer:</strong> 1,000 images of 1024 × 1024 cost {thousand(medium)} on GPT-Image-2.6 at medium quality, {thousand(banana)} on Nano Banana 3 and {thousand(klein)} on FLUX.2 klein 4B at Cloudflare, where the first {freePictures(klein, 1) / 30} a day are free. OpenAI shuts down gpt-image-2 on {day}. On its replacement the low setting costs {against(low, openai('2', 'low'))}, the high setting {against(high, openai('2', 'high'))}.
+    <strong>Direct answer:</strong> 1,000 images of 1024 × 1024 cost {thousand(medium)} on GPT-Image-2.6 at medium quality, {thousand(banana)} on Nano Banana 3 and nothing on FLUX.2 klein 4B at Cloudflare if you spread them over the month: {freePictures(klein, 1) / 30} a day are free. Beyond that you need the {planPrice(klein.plan_usd)} plan and each costs {each(klein)}. OpenAI shuts down gpt-image-2 on {day}. On its replacement the low setting costs {against(low, openai('2', 'low'))}, the high setting {against(high, openai('2', 'high'))}.
   </div>
 
   <div class="panel stack-gap" id="calculator">
@@ -136,7 +136,7 @@ const sources = [...new Map(all.map((m) => [m.provider, m.source_url] as const))
         </tbody>
       </table>
     </div>
-    <p class="field-note" style="margin:10px 0;">List prices of the finished image, without tax. The prompt, Google's thinking and images you send along come on top (see below). OpenAI's 2K and 4K prices follow the calculator in its image guide, with 4K as 3840 × 2160. Google charges the same for every shape of a size. Most older versions that vendors still sell are left out. Stability AI is missing because its API price page lists only audio now. "Your month" has Cloudflare's daily free Neurons (used evenly over 30 days, on nothing else) and its $5 plan in it. {IMAGE_EXAMPLE_NOTE}</p>
+    <p class="field-note" style="margin:10px 0;">List prices of the finished image, without tax. The prompt, Google's thinking and images you send along come on top (see below). OpenAI's 2K and 4K prices follow the calculator in its image guide. Google charges the same for every shape of a size. Most older versions that vendors still sell are left out. Stability AI is missing because its API price page lists only audio now. "Your month" has Cloudflare's daily free Neurons (used evenly over 30 days, on nothing else) and its $5 plan in it. {IMAGE_EXAMPLE_NOTE}</p>
     <button type="button" class="btn" id="im-copy">Copy link to this estimate</button>
   </div>
 
@@ -145,29 +145,29 @@ const sources = [...new Map(all.map((m) => [m.provider, m.source_url] as const))
     <p class="field-note panel-note">gpt-image-2 closes on {day}, Gemini 2.5 Flash Image on {bananaDay}. If you only change the model name and keep your quality setting, this happens to the price of a 1024 × 1024 image.</p>
     <div class="table-scroll">
       <table class="ledger stack">
-        <thead><tr><th>You use</th><th class="num">Now</th><th>Replacement</th><th class="num">Then</th><th>Good to know</th></tr></thead>
+        <thead><tr><th>Old model</th><th class="num">Before</th><th>Replacement</th><th class="num">After</th><th>Good to know</th></tr></thead>
         <tbody>
           {moves.map(({ from, to, know }) => (
             <tr>
               <td><strong>{from.quality ? `${from.api_names[0]}, ${from.quality}` : from.api_names[0]}</strong></td>
-              <td class="num" data-label="Now">{each(from)}</td>
+              <td class="num" data-label="Before">{each(from)}</td>
               <td data-label="Replacement">{imageLabel(to)}</td>
-              <td class="num" data-label="Then">{each(to)}<div class="field-note">{against(to, from)}</div></td>
+              <td class="num" data-label="After">{each(to)}<div class="field-note">{against(to, from)}</div></td>
               <td class="full" data-label="Good to know">{know}</td>
             </tr>
           ))}
         </tbody>
       </table>
     </div>
-    <p style="margin:10px 0 0;">Two more things change on GPT-Image-2.6. OpenAI's price list has a Batch price for it, but its model page says that Batch does not take it yet, so we show no batch price. And if you leave the quality out, the model picks one itself, and the price with it: always send quality and size. All dates are in our <a href="/llm/shutdown-dates/">list of closing models</a>.</p>
+    <p style="margin:10px 0 0;">One more thing changes. OpenAI's price list has a Batch price for GPT-Image-2.6, but the model page says that Batch does not take it yet, so we show none. A tip for all GPT Image models: always send quality and size. If you leave them out, the model picks them, and the price with them. All dates are in our <a href="/llm/shutdown-dates/">list of closing models</a>.</p>
   </div>
 
   <div class="panel">
     <h2>What the price of an image leaves out</h2>
     <ul style="margin:0; padding-left:20px;">
       <li><strong>Your prompt.</strong> OpenAI takes $5 for a million tokens of text. A prompt of 100 tokens adds $0.50 to 1,000 images. That is little at high quality and {Math.round((0.0005 / openai('2.5', 'low').usd_1k!) * 100)}% at the cheapest setting.</li>
-      <li><strong>Thinking.</strong> Google's image models think before they draw, and you pay for it even when you do not see it. On Nano Banana 3 every 100 tokens of it add $0.75 to 1,000 images. The level is medium unless you set another one.</li>
-      <li><strong>Images you send along.</strong> An edit also bills the picture that goes in. Google counts 1,120 tokens for one, which is $0.0017 on Nano Banana 3. OpenAI takes $8 for a million tokens but does not publish how many a picture has: look at the usage field of your first answers. xAI adds $0.01 for each picture on Grok Imagine Image 2.0. Ideogram 4.6 at high goes from $0.10 to $0.22. FLUX 3.1 Image costs the same with or without them.</li>
+      <li><strong>Thinking.</strong> Google's image models think before they draw, and you pay for it even when you do not see it. Nano Banana 3 takes $7.50 for a million tokens of it, so 100 tokens add $0.75 to 1,000 images. Nano Banana 3 and 2.1 think at the level medium unless you set another one, Gemini 3.1 Flash Image and Flash Lite Image at minimal.</li>
+      <li><strong>Images you send along.</strong> An edit also bills the picture that goes in. That is $0.0017 on Nano Banana 3 and $0.0011 on Gemini 3 Pro Image. OpenAI takes $8 for a million tokens but does not publish how many a picture has: look at the usage field of your first answers. Grok Imagine Image 2.0 adds $0.01 for each, and edits at medium quality unless you ask for low. Ideogram 4.6 at high goes from $0.10 to $0.22. FLUX 3.1 Image costs the same with or without them.</li>
       <li><strong>The shape.</strong> A landscape image of 1536 × 1024 costs less than a square one on OpenAI: $0.03396 instead of {`$${medium.usd_1k}`} on GPT-Image-2.6 at medium.</li>
       <li><strong>Bigger for the same money.</strong> 2K costs the same as 1K on Gemini 3 Pro Image ({rate(pro.usd_1k!)}), Grok Imagine Image ({rate(grok.usd_1k!)}) and Ideogram 4.6 (from {rate(ideogram.usd_1k!)}).</li>
       <li><strong>Previews.</strong> Showing an OpenAI image while it is still being made costs 100 tokens for each step, $0.003.</li>

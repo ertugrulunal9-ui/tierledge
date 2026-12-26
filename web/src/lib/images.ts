@@ -10,9 +10,9 @@ export type ImageState = Record<'images' | 'size' | 'vendor' | 'batch', number>;
 export const IMAGE_FIELDS: NumberField<keyof ImageState>[] = (['images', 'size', 'vendor', 'batch'] as const).map((key) => ({ key, id: `im-${key}`, param: key }));
 export const MAX_IMAGES = 100_000_000;
 export const IMAGE_SIZES: { value: number; label: string; short: string }[] = [
-  { value: 1, label: '1K square, 1024 × 1024', short: '1K' },
-  { value: 2, label: '2K square, 2048 × 2048', short: '2K' },
-  { value: 4, label: '4K, 3840 × 2160 or more', short: '4K' },
+  { value: 1, label: '1K, 1024 × 1024', short: '1K' },
+  { value: 2, label: '2K, 2048 × 2048', short: '2K' },
+  { value: 4, label: '4K, 3840 × 2160', short: '4K' },
 ];
 
 export const IMAGE_EXAMPLES: { id: string; label: string; state: ImageState }[] = [
@@ -55,7 +55,7 @@ const sizeName = (size: number): string => IMAGE_SIZES.find((s) => s.value === s
 export function imageCells(r: ImageRow, s: ImageState): { each: string; month: string; detail: string; noBatch: boolean } {
   return {
     each: r.each === undefined ? '–' : rate(r.each),
-    month: r.cost === undefined ? `No ${sizeName(s.size)}` : usd(r.cost),
+    month: r.cost === undefined ? `No ${sizeName(s.size)}` : r.cost === 0 && s.images > freePictures(r.m, s.size) ? 'under $0.01' : usd(r.cost),
     detail: `${r.m.api_names.join(' or ')}. ${r.m.note}${r.m.free ? ` Free: ${r.m.free}` : ''}`,
     noBatch: s.batch === 1 && r.cost !== undefined && r.m.batch_discount_pct === null,
   };
