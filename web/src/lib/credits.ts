@@ -61,7 +61,7 @@ export function evaluateOneCredit(prog: CreditProgram, profile: CreditProfile): 
   };
 }
 
-export function evaluateCredits(ds: Dataset, profile: CreditProfile): CreditsReport {
+export function evaluateCredits(ds: Pick<Dataset, 'credits'>, profile: CreditProfile): CreditsReport {
   const items = ds.credits
     .filter((c) => profile.category === 'all' || c.category === profile.category)
     .map((c) => evaluateOneCredit(c, profile));

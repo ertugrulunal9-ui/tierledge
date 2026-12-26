@@ -57,12 +57,12 @@ const faqs = [
 const title = pageTitle(`SSO Pricing Compared: SAML Cost (${monthYear(latest)})`);
 const desc = `What SAML SSO costs per business customer on ${listNames(services.map((s) => shortName(s.name).replace(' Authentication', '').replace(' AuthKit', '')))}. Enter your own numbers.`;
 const jsonLd = [
-  buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'SSO pricing', path: '/sso-pricing/' }]),
+  buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Calculators', path: '/calculators/' }, { name: 'SSO pricing', path: '/sso-pricing/' }]),
   buildFaqSchema(faqs),
 ];
 ---
-<BaseLayout title={title} description={desc} active="none" canonicalPath="/sso-pricing/" jsonLd={jsonLd}>
-  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / SSO pricing</nav>
+<BaseLayout title={title} description={desc} active="calculators" canonicalPath="/sso-pricing/" jsonLd={jsonLd}>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/calculators/">Calculators</a> / SSO pricing</nav>
   <h1>SSO pricing: what SAML costs per customer</h1>
   <p class="subtitle">Business customers often ask to sign in through their own identity provider. Prices were last checked {checkedSpan(services.map((s) => s.last_verified))}.</p>
 

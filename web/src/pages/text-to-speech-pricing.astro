@@ -84,12 +84,12 @@ const faqs = [
 const title = datedTitle('Text-to-Speech API Pricing After tts-1', latestOf(...checked));
 const desc = `tts-1 is ${usd(perMillion(tts))} per million characters until ${day}. Compare ${all.filter((m) => !m.closes).length} other text-to-speech models by price and see which ones keep your code.`;
 const jsonLd = [
-  buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Text-to-speech pricing', path: '/text-to-speech-pricing/' }]),
+  buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Calculators', path: '/calculators/' }, { name: 'Text-to-speech pricing', path: '/text-to-speech-pricing/' }]),
   buildFaqSchema(faqs),
 ];
 ---
-<BaseLayout title={title} description={desc} active="none" canonicalPath="/text-to-speech-pricing/" jsonLd={jsonLd}>
-  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / Text-to-speech pricing</nav>
+<BaseLayout title={title} description={desc} active="calculators" canonicalPath="/text-to-speech-pricing/" jsonLd={jsonLd}>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/calculators/">Calculators</a> / Text-to-speech pricing</nav>
   <h1>What does a million characters of speech cost?</h1>
   <p class="subtitle">Some vendors bill the text you send, others the audio you get back. Here is everything per million characters. Last checked {checkedSpan(checked)}.</p>
 

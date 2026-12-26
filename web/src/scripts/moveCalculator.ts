@@ -1,12 +1,12 @@
-import rawBundle from '../data/bundle.json';
+import models from 'virtual:data/models';
+import olderModels from 'virtual:data/older_models';
 import { esc, shutdownDay } from '../lib/display';
 import { WORKLOADS } from '../lib/llm';
 import { applyScheduledPrices } from '../lib/pricing';
 import { closingLlms, MOVE_FIELDS, moveBill, moveStart } from '../lib/shutdowns';
-import type { Dataset } from '../lib/types';
 import { announce, bindNumberInputs } from './numberInputs';
 
-const ds = applyScheduledPrices(rawBundle as unknown as Dataset, new Date().toISOString().slice(0, 10));
+const ds = applyScheduledPrices({ models, older_models: olderModels }, new Date().toISOString().slice(0, 10));
 const closing = closingLlms(ds);
 const state = moveStart(closing);
 const el = (id: string) => document.getElementById(id)!;

@@ -1,5 +1,5 @@
 import { REQUESTS_PER_USER } from './pricing';
-import type { Dataset, StackInput } from './types';
+import type { StackData, StackInput } from './types';
 
 export type NumericField =
   | 'mau' | 'requests_per_user' | 'seats' | 'db_gb' | 'egress_gb' | 'emails_per_month'
@@ -34,20 +34,20 @@ function readNum(params: URLSearchParams, key: string, field: NumericField, fall
   return parseField(field, params.get(key) ?? '') ?? fallback[field];
 }
 
-function validServiceId(ds: Dataset | undefined, id: string | null, category: string, fallback: string): string {
+function validServiceId(ds: StackData | undefined, id: string | null, category: string, fallback: string): string {
   if (!id) return fallback;
   if (!ds) return id;
   return ds.services.some((s) => s.id === id && s.category === category) ? id : fallback;
 }
 
-function validModelId(ds: Dataset | undefined, id: string | null, fallback: string): string {
+function validModelId(ds: StackData | undefined, id: string | null, fallback: string): string {
   if (!id) return fallback;
   if (id === 'none') return 'none';
   if (!ds) return id;
   return ds.models.some((m) => m.id === id) ? id : fallback;
 }
 
-export function readStackFromUrl(fallback: StackInput, ds?: Dataset): StackInput {
+export function readStackFromUrl(fallback: StackInput, ds?: StackData): StackInput {
   const p = new URLSearchParams(window.location.search);
   if (!p.toString()) return { ...fallback };
   return {

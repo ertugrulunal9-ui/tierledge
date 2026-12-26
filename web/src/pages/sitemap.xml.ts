@@ -1,5 +1,6 @@
 import rawBundle from '../data/bundle.json';
 import { ALTERNATIVE_PAGE_IDS } from '../lib/alternatives';
+import { CALCULATORS } from '../lib/calculators';
 import { COMPARISONS } from '../lib/comparisons';
 import { LLM_BRANDS } from '../lib/llmBrands';
 import { llmPairs } from '../lib/llmCompare';
@@ -23,7 +24,7 @@ export async function GET(): Promise<Response> {
     return ds.services.filter((s) => s.category === category).map((s) => s.last_verified);
   };
   const urls = [
-    ...['/', '/llm/', '/llm/shutdown-dates/', '/free-tiers/', '/bandwidth/', '/storage-pricing/', '/sso-pricing/', '/spending-limits/', '/side-projects/', '/github-copilot-credits/', '/github-actions-pricing/', '/speech-to-text-pricing/', '/text-to-speech-pricing/', '/log-pricing/', '/heroku-migration/', '/payment-fees/', '/services/', '/compare/', '/credits/', '/methodology/'].map((path) => ({ path, lastmod: newest })),
+    ...['/', '/calculators/', ...CALCULATORS.map((c) => c.path), '/services/', '/methodology/'].map((path) => ({ path, lastmod: newest })),
     ...LLM_BRANDS.map((b) => ({ path: b.path, lastmod: latestOf(...ds.models.filter((m) => m.provider === b.provider).map((m) => m.last_verified)) })),
     ...[...ds.models, ...ds.older_models].map((m) => ({ path: `/llm/${modelSlug(m)}/`, lastmod: m.last_verified })),
     ...llmPairs(ds.models).map((p) => ({ path: p.path, lastmod: latestOf(p.left.last_verified, p.right.last_verified) })),

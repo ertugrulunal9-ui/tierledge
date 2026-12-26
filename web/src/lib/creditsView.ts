@@ -13,7 +13,7 @@ export interface CreditsView {
 }
 
 /** Everything the credits page prints for one profile. The build and the browser draw the page from the same strings. */
-export function creditsView(ds: Dataset, profile: CreditProfile): CreditsView {
+export function creditsView(ds: Pick<Dataset, 'credits'>, profile: CreditProfile): CreditsView {
   const report = evaluateCredits(ds, profile);
   const sorted = [...report.items].sort((a, b) => {
     const rank = (e: string) => (e === 'eligible' ? 0 : e === 'conditional_or_paused' ? 1 : 2);

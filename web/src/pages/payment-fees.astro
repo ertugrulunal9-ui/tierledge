@@ -63,12 +63,12 @@ const faqs = [
 const title = pageTitle(`Lemon Squeezy Alternatives: Fees Compared (${monthYear(latestOf(...checked))})`);
 const desc = `Enter your sales to see what Lemon Squeezy, ${listNames(sellers.map((r) => r.svc.name.replace(' Payments', '').replace('Stripe Managed', 'Stripe')))} take each month, surcharges and payouts included.`;
 const jsonLd = [
-  buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Payment fees', path: '/payment-fees/' }]),
+  buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Calculators', path: '/calculators/' }, { name: 'Payment fees', path: '/payment-fees/' }]),
   buildFaqSchema(faqs),
 ];
 ---
-<BaseLayout title={title} description={desc} active="none" canonicalPath="/payment-fees/" jsonLd={jsonLd}>
-  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / Payment fees</nav>
+<BaseLayout title={title} description={desc} active="calculators" canonicalPath="/payment-fees/" jsonLd={jsonLd}>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/calculators/">Calculators</a> / Payment fees</nav>
   <h1>Lemon Squeezy alternatives: what each one takes from your sales</h1>
   <p class="subtitle">Lemon Squeezy stops processing payments on March 31, 2027. These are the fees of the other merchants of record, last checked {checkedSpan(checked)}.</p>
 

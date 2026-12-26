@@ -87,12 +87,12 @@ if (Math.round((hourly(live) / hourly(next)) * 10) / 10 !== 3.8 || hourly(model(
 const title = datedTitle('Speech-to-Text API Pricing per Hour', latestOf(...checked));
 const desc = `gpt-transcribe costs ${usd(hourly(next))} an hour, whisper-1 ${usd(hourly(whisper))} until it closes on ${day}. Compare ${all.length} speech-to-text models by hour, speaker labels and word times.`;
 const jsonLd = [
-  buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Speech-to-text pricing', path: '/speech-to-text-pricing/' }]),
+  buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Calculators', path: '/calculators/' }, { name: 'Speech-to-text pricing', path: '/speech-to-text-pricing/' }]),
   buildFaqSchema(faqs),
 ];
 ---
-<BaseLayout title={title} description={desc} active="none" canonicalPath="/speech-to-text-pricing/" jsonLd={jsonLd}>
-  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / Speech-to-text pricing</nav>
+<BaseLayout title={title} description={desc} active="calculators" canonicalPath="/speech-to-text-pricing/" jsonLd={jsonLd}>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/calculators/">Calculators</a> / Speech-to-text pricing</nav>
   <h1>What does an hour of speech-to-text cost?</h1>
   <p class="subtitle">Vendors charge by the minute, by the hour, in tokens or in Neurons. Here is everything per hour of audio. Last checked {checkedSpan(checked)}.</p>
 

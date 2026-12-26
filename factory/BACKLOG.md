@@ -5,7 +5,7 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
 ## Sıradaki
 
 1. **Tarihi belli fiyat değişiklikleri.** Her birini satıcının sayfasında doğrula, sonra kaydı güncelle:
-   - 1 Ocak sürümünden önce: `release-reviewer` ajanı `defa272..HEAD` aralığını incelesin (beşinci incelemenin düzeltmeleri). Öncesi incelendi.
+   - 1 Ocak sürümünden önce: `release-reviewer` ajanı `defa272..HEAD` aralığını incelesin (beşinci incelemenin düzeltmeleri, `/calculators/`, menü ve alt bilgi, verinin parçalara bölünmesi). Öncesi incelendi.
    - 1 Ocak 2027: Gemini 3.8 Flash iki katına çıkıyor. Yeni fiyatı ana fiyat yap, `scheduled_price` alanını kaldır,
      `data/older_models.json` içindeki Gemini 3.6 Flash için de aynısını yap. Gemini 3.8 Flash ve Gemini Helium notlarındaki "From Jan 1" cümlesini geçmişe çevir, yayınla.
      `data/text_to_speech.json` içindeki iki Gemini 3.8 TTS kaydı şimdiden yeni fiyatla yazıldı ("since January 1, 2027"): yayından önce Google'ın sayfasında doğrula, değişmediyse düzelt. Bu yüzden 1 Ocak'tan önce yayınlama.

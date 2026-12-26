@@ -1,10 +1,8 @@
-import rawBundle from '../data/bundle.json';
+import rules from 'virtual:data/github_actions';
 import { ACTIONS_FIELDS, actionsBill, actionsExamples, type ActionsState } from '../lib/actions';
 import { esc } from '../lib/display';
-import type { Dataset } from '../lib/types';
 import { announce, bindNumberInputs } from './numberInputs';
 
-const rules = (rawBundle as unknown as Dataset).github_actions;
 const examples = actionsExamples(rules);
 const state: ActionsState = { ...examples[0].state };
 const el = (id: string) => document.getElementById(id)!;

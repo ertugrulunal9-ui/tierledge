@@ -1,10 +1,9 @@
-import rawBundle from '../data/bundle.json';
+import transcription from 'virtual:data/transcription';
 import { esc } from '../lib/display';
 import { AUDIO_EXAMPLES, AUDIO_FIELDS, audioCells, audioHeadline, audioUse, closeBadge, hourPrice, rankAudio, type AudioState } from '../lib/transcription';
-import type { Dataset } from '../lib/types';
 import { announce, bindNumberInputs } from './numberInputs';
 
-const ds = rawBundle as unknown as Dataset;
+const ds = { transcription };
 const state: AudioState = { ...AUDIO_EXAMPLES[0].state };
 const el = (id: string) => document.getElementById(id)!;
 const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-example]')];

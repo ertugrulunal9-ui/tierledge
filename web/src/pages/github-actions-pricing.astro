@@ -75,12 +75,12 @@ const faqs = [
 const title = pageTitle(`GitHub Actions Pricing Calculator (${monthYear(rules.last_verified)})`);
 const desc = `GitHub Free includes ${planPrice(free.included_usd)} of runner time: ${buys(free.included_usd)} Linux minutes or ${buys(free.included_usd, macos)} on macOS. Price your own jobs with GitHub's rounding and artifact storage.`;
 const jsonLd = [
-  buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'GitHub Actions pricing', path: '/github-actions-pricing/' }]),
+  buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Calculators', path: '/calculators/' }, { name: 'GitHub Actions pricing', path: '/github-actions-pricing/' }]),
   buildFaqSchema(faqs),
 ];
 ---
-<BaseLayout title={title} description={desc} active="none" canonicalPath="/github-actions-pricing/" jsonLd={jsonLd}>
-  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / GitHub Actions pricing</nav>
+<BaseLayout title={title} description={desc} active="calculators" canonicalPath="/github-actions-pricing/" jsonLd={jsonLd}>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/calculators/">Calculators</a> / GitHub Actions pricing</nav>
   <h1>How many GitHub Actions minutes do you really get?</h1>
   <p class="subtitle">What your workflows cost in private repositories, with GitHub's rounding. Last checked {rules.last_verified}.</p>
 

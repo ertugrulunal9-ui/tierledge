@@ -64,7 +64,7 @@ if (posthogErrors.some((n, i) => (i === 0 ? n > 0 || sentryErrors[i] > 0 : n >= 
 const title = pageTitle(`Log Pricing: Cloudflare, Vercel, Sentry (${monthYear(latestOf(...checked))})`);
 const desc = `Cloudflare has billed Workers logs since December 2026. Vercel's add-on is on by default for new Pro teams. Price your logs on ${ds.log_costs.length - 1} platforms and tools.`;
 const jsonLd = [
-  buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Log pricing', path: '/log-pricing/' }]),
+  buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Calculators', path: '/calculators/' }, { name: 'Log pricing', path: '/log-pricing/' }]),
   buildFaqSchema(faqs),
 ];
 const TABLES = [
@@ -72,8 +72,8 @@ const TABLES = [
   { title: 'Tools you send logs and errors to', head: 'Tool', price: 'Logs and errors, a month', id: 'lg-tool', rows: tools },
 ];
 ---
-<BaseLayout title={title} description={desc} active="none" canonicalPath="/log-pricing/" jsonLd={jsonLd}>
-  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / Log pricing</nav>
+<BaseLayout title={title} description={desc} active="calculators" canonicalPath="/log-pricing/" jsonLd={jsonLd}>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/calculators/">Calculators</a> / Log pricing</nav>
   <h1>What do your logs cost?</h1>
   <p class="subtitle">Which hosts and databases charge for logs, what they include, and what Sentry and PostHog take for logs and errors. Last checked {checkedSpan(checked)}.</p>
 

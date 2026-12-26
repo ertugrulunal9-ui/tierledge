@@ -2,11 +2,12 @@
 // Release gate for the built site (web/dist). Run after `npm run build`.
 // Fails on anything a visitor or a search engine would trip over: dead internal links,
 // missing or duplicate titles, wrong canonicals, broken JSON-LD, pages missing from the sitemap, unlabelled table cells,
-// parts that stay empty without scripts, share images that are missing or show other amounts than their page,
+// parts that stay empty without scripts, pages that send too much script, share images that are missing or show other amounts than their page,
 // and prices quoted in text that no longer match the dataset.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { gzipSync } from 'node:zlib';
 
 const dist = join(fileURLToPath(new URL('.', import.meta.url)), '..', 'web', 'dist');
 const origin = 'https://tierledge.com';
@@ -106,6 +107,25 @@ for (const p of pages) {
 }
 if (new Set(indexable.map((p) => attr(p.html, /<meta property="og:image" content="([^"]*)"/))).size < indexable.length - 1) fail('/', 'pages share one image: give each page a card in lib/shareCards.ts');
 
+// A calculator needs a part of the dataset (`virtual:data/...`). One import of the whole bundle reaches every page through shared files.
+const SCRIPT_LIMIT_KB = 55;
+const scripts = new Map();
+function script(name) {
+  if (!scripts.has(name)) {
+    const code = readFileSync(join(dist, '_astro', name), 'utf8');
+    scripts.set(name, { kb: gzipSync(code).length / 1000, uses: [...code.matchAll(/["']\.\/([\w.-]+\.js)["']/g)].map((m) => m[1]) });
+  }
+  return scripts.get(name);
+}
+let heaviest = 0;
+for (const p of pages) {
+  const loaded = new Set([...p.html.matchAll(/_astro\/([\w.-]+\.js)/g)].map((m) => m[1]));
+  for (const name of loaded) for (const next of script(name).uses) loaded.add(next);
+  const kb = [...loaded].reduce((sum, name) => sum + script(name).kb, 0);
+  heaviest = Math.max(heaviest, kb);
+  if (kb > SCRIPT_LIMIT_KB) fail(p.url, `sends ${kb.toFixed(0)} kB of script (limit ${SCRIPT_LIMIT_KB}): does a script import data/bundle.json?`);
+}
+
 let links = 0;
 for (const p of pages) {
   for (const [, block] of p.html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
@@ -170,4 +190,4 @@ if (errors.length > 0) {
   console.error(`\nSITE CHECK FAILED: ${errors.length} problem(s) on ${pages.length} pages.`);
   process.exit(1);
 }
-console.log(`SITE CHECK PASSED: ${pages.length} pages, ${links} internal links, ${listed.size} sitemap URLs, ${quoted} quoted prices, ${images} share images.`);
+console.log(`SITE CHECK PASSED: ${pages.length} pages, ${links} internal links, ${listed.size} sitemap URLs, ${quoted} quoted prices, ${images} share images, at most ${heaviest.toFixed(0)} kB of script on a page.`);

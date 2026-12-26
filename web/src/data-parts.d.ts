@@ -1,0 +1,53 @@
+/** One part of data/bundle.json each. astro.config.mjs builds them. */
+declare module 'virtual:data/copilot' {
+  const part: import('./lib/types').Dataset['copilot'];
+  export default part;
+}
+declare module 'virtual:data/credits' {
+  const part: import('./lib/types').Dataset['credits'];
+  export default part;
+}
+declare module 'virtual:data/github_actions' {
+  const part: import('./lib/types').Dataset['github_actions'];
+  export default part;
+}
+declare module 'virtual:data/log_costs' {
+  const part: import('./lib/types').Dataset['log_costs'];
+  export default part;
+}
+declare module 'virtual:data/models' {
+  const part: import('./lib/types').Dataset['models'];
+  export default part;
+}
+declare module 'virtual:data/older_models' {
+  const part: import('./lib/types').Dataset['older_models'];
+  export default part;
+}
+declare module 'virtual:data/payments' {
+  const part: import('./lib/types').Dataset['payments'];
+  export default part;
+}
+declare module 'virtual:data/presets' {
+  const part: import('./lib/types').Dataset['presets'];
+  export default part;
+}
+declare module 'virtual:data/project_rules' {
+  const part: import('./lib/types').Dataset['project_rules'];
+  export default part;
+}
+declare module 'virtual:data/services' {
+  const part: import('./lib/types').Dataset['services'];
+  export default part;
+}
+declare module 'virtual:data/storage' {
+  const part: import('./lib/types').Dataset['storage'];
+  export default part;
+}
+declare module 'virtual:data/text_to_speech' {
+  const part: import('./lib/types').Dataset['text_to_speech'];
+  export default part;
+}
+declare module 'virtual:data/transcription' {
+  const part: import('./lib/types').Dataset['transcription'];
+  export default part;
+}

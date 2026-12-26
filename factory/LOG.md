@@ -32,6 +32,10 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
   Sese göre faturalayan modellerin fiyatı konuşma hızına bağlı; hız hesapta değiştirilebiliyor. Amazon'un kendi örnekleri teste yazıldı.
 - Beşinci gözden geçirme 26 fiyatın hepsini doğru buldu, öğütleri düzelttirdi: Groq'un modeli önizleme ve üretim için değil, AssemblyAI dil gönderilmezse metni İngilizce okuyor, AssemblyAI'ın çevirisinde kelime zamanı yok.
   Hesaplayıcılar artık bir model kapandıktan sonra açılan eski sayfada da onu göstermiyor. Ders: "şuraya geç" demeden önce o modelin satıcıda önizleme sayılıp sayılmadığına bak.
+- `/calculators/`: 17 hesaplayıcının hepsi, her birinin kısa cevabıyla tek sayfada. Menüde yeri var. Eskiden bu sayfalara menüden gidilemiyordu, ana sayfada da telefonda 6.500 piksel aşağıdaydılar.
+  Menü, ana sayfa, alt bilgi ve site haritası artık aynı listeyi okuyor (`web/src/lib/calculators.ts`): yeni hesaplayıcı oraya ve `shareCards.ts` dosyasına eklenince her yerde çıkıyor.
+- Hesaplayıcılar yalnız kendi verisini indiriyor (`virtual:data/<parça>`, `astro.config.mjs`). Önceden her sayfa bütün veri kümesini alıyordu ve her yeni sayfa öbürlerini de ağırlaştırıyordu:
+  çoğu sayfada betik 65 kB'den 14-19 kB'ye indi. Yayın denetimi sayfa başına 55 kB'yi geçirmiyor. Ders: yeni sayfa eklerken eski sayfaların ağırlığına da bak.
 - İki yeni girişim kredisi programı: Deepgram for Startups ($100.000 yazıyor, kendi başına başvuran $1.000 ile başlıyor) ve AssemblyAI ($1.500 × 12 ay, tutar yalnız faturalama belgesinde).
 - Üçüncü gözden geçirme yanlış fiyat bulmadı, Actions sayfasında altı düzeltme yaptırdı. En önemlisi: "8 çekirdekte 2,7 dakikada bitmeli" öğüdü sayfanın kendi anlattığı tam dakikaya yuvarlamayı unutuyordu, doğrusu 2 dakika.
   Ders: bir kuralı anlatan sayfada her öğüdü o kuralla yeniden hesapla.

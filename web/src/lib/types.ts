@@ -723,6 +723,9 @@ export interface Dataset {
   changelog: ChangelogEntry[];
 }
 
+/** What the bill of a whole stack is made from. */
+export type StackData = Pick<Dataset, 'services' | 'models'>;
+
 export interface TriggeredCliff {
   service_id: string;
   severity: string;

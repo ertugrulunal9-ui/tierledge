@@ -1,10 +1,9 @@
-import rawBundle from '../data/bundle.json';
+import textToSpeech from 'virtual:data/text_to_speech';
 import { esc } from '../lib/display';
 import { closingBadge, millionPrice, rankSpeech, SPEECH_EXAMPLES, SPEECH_FIELDS, speechCells, speechHeadline, speechUse, type SpeechState } from '../lib/speech';
-import type { Dataset } from '../lib/types';
 import { announce, bindNumberInputs } from './numberInputs';
 
-const ds = rawBundle as unknown as Dataset;
+const ds = { text_to_speech: textToSpeech };
 const state: SpeechState = { ...SPEECH_EXAMPLES[0].state };
 const el = (id: string) => document.getElementById(id)!;
 const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-example]')];

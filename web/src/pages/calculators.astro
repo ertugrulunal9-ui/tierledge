@@ -1,0 +1,64 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { CALCULATOR_GROUPS, CALCULATORS } from '../lib/calculators';
+import { pageTitle } from '../lib/display';
+import { buildBreadcrumbSchema } from '../lib/seo';
+import { SHARE_CARDS } from '../lib/shareCards';
+import { canonicalUrl } from '../lib/siteConfig';
+
+const groups = CALCULATOR_GROUPS.map((g) => ({
+  ...g,
+  items: g.items.map((c) => {
+    const card = SHARE_CARDS.get(c.path);
+    if (!card) throw new Error(`${c.path} has no share card, so /calculators/ has no short answer for it`);
+    return { ...c, card };
+  }),
+}));
+
+const anchor = (name: string) => name.toLowerCase().replace(/ /g, '-');
+
+const jsonLd = [
+  buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Calculators', path: '/calculators/' }]),
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    itemListElement: CALCULATORS.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, url: canonicalUrl(c.path) })),
+  },
+];
+---
+<BaseLayout
+  title={pageTitle('Developer Cost Calculators: LLM, Traffic, CI')}
+  description="Short answers and calculators for one cost at a time: LLM APIs, speech, bandwidth, file storage, logs, GitHub Actions, SSO, payment fees and startup credits."
+  active="calculators"
+  canonicalPath="/calculators/"
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / Calculators</nav>
+  <h1>One question, one calculator</h1>
+  <p class="subtitle">
+    A short answer to each question, from the prices we checked. Open one to use your own numbers.
+    For hosting, database, sign-in, email and LLM in one bill, use <a href="/">the stack simulator</a>.
+  </p>
+  <p class="quick-links">Jump to {groups.map((g) => <a href={`#${anchor(g.name)}`}>{g.name}</a>)}</p>
+
+  {groups.map((g) => (
+    <section class="fact-group" id={anchor(g.name)}>
+      <h2>{g.name}</h2>
+      <div class="compare-grid">
+        {g.items.map(({ path, name, card }) => (
+          <article class="fact-card">
+            <h3><a href={path}>{name}</a></h3>
+            <p class="fact-question">{card.title}</p>
+            <p class="field-note">{card.note}</p>
+            <table class="facts">
+              {card.columns && <thead><tr><td></td>{card.columns.map((c) => <th scope="col">{c}</th>)}</tr></thead>}
+              <tbody>
+                {card.rows.map((r) => <tr><th scope="row">{r.label}</th>{r.values.map((v) => <td>{v}</td>)}</tr>)}
+              </tbody>
+            </table>
+          </article>
+        ))}
+      </div>
+    </section>
+  ))}
+</BaseLayout>

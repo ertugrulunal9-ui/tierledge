@@ -28,6 +28,7 @@ import type {
   SimulationOutput,
   SsoEstimate,
   SsoPlan,
+  StackData,
   StackInput,
   StorageEstimate,
   StoragePlan,
@@ -342,7 +343,7 @@ export function lastDayBefore(effectiveDate: string): string {
 }
 
 /** Switches models to vendor-announced prices that are in effect on `today` (YYYY-MM-DD, UTC). */
-export function applyScheduledPrices(ds: Dataset, today: string): Dataset {
+export function applyScheduledPrices<T extends Partial<Pick<Dataset, 'models' | 'older_models'>>>(ds: T, today: string): T {
   const onDate = (m: LlmModel): LlmModel => {
     let now = m;
     for (const key of ['scheduled_price', 'scheduled_cache_write'] as const) {
@@ -353,7 +354,7 @@ export function applyScheduledPrices(ds: Dataset, today: string): Dataset {
     }
     return now;
   };
-  return { ...ds, models: ds.models.map(onDate), older_models: ds.older_models.map(onDate) };
+  return { ...ds, ...(ds.models && { models: ds.models.map(onDate) }), ...(ds.older_models && { older_models: ds.older_models.map(onDate) }) };
 }
 
 type LlmVolume = Pick<StackInput, 'ai_requests_per_day' | 'avg_input_tokens' | 'avg_output_tokens' | 'cache_hit_pct'>;
@@ -409,7 +410,7 @@ const withService = (inp: StackInput, svc: Service): StackInput => ({ ...inp, [L
  * What the four service layers cost together. Some prices depend on another layer: Supabase Auth
  * comes with the Supabase plan, and Render Postgres shares a workspace fee with Render hosting.
  */
-function servicesUsd(ds: Dataset, inp: StackInput): number {
+function servicesUsd(ds: StackData, inp: StackInput): number {
   return round2(Object.values(LAYER_FIELD).reduce((sum, field) => {
     const svc = ds.services.find((s) => s.id === inp[field]);
     return sum + (svc ? estimateLayer(ds, svc, inp).monthly_usd : 0);
@@ -432,7 +433,7 @@ const countOf = (n: number, one: string): string => `${n} ${one}${n === 1 ? '' :
  * cannot replace a server runtime. When a server size is asked for, a database that does not sell
  * one is not a like-for-like swap.
  */
-function canReplace(ds: Dataset, from: Service, to: Service, moved: StackInput): boolean {
+function canReplace(ds: StackData, from: Service, to: Service, moved: StackInput): boolean {
   return to.category === from.category && to.id !== from.id && !to.static_only
     && (to.category !== 'database' || moved.db_memory_gb <= 0 || soldByMemory(to))
     && estimateLayer(ds, to, moved).fits;
@@ -442,7 +443,7 @@ function canReplace(ds: Dataset, from: Service, to: Service, moved: StackInput):
  * The replacement that saves the most and meets the requirements. A database on the same engine
  * comes first, because moving to another one means rewriting queries.
  */
-function cheaperService(ds: Dataset, svc: Service, inp: StackInput): { svc: Service; saved: number } | undefined {
+function cheaperService(ds: StackData, svc: Service, inp: StackInput): { svc: Service; saved: number } | undefined {
   const currentUsd = servicesUsd(ds, inp);
   const saving = (s: Service): { svc: Service; saved: number } | undefined => {
     const moved = withService(inp, s);
@@ -462,7 +463,7 @@ function cheaperService(ds: Dataset, svc: Service, inp: StackInput): { svc: Serv
  * Services of the stack whose prices depend on each other: a host and its database in one workspace,
  * and an auth service sold inside a database plan with whichever database is used.
  */
-function linkedServices(ds: Dataset, inp: StackInput): Service[] {
+function linkedServices(ds: StackData, inp: StackInput): Service[] {
   const [host, db, auth] = [inp.hosting_id, inp.database_id, inp.auth_id].map((id) => ds.services.find((s) => s.id === id));
   if (!host || !db || !auth) return [];
   const withHost = db.shares_workspace_with_id === host.id;
@@ -475,7 +476,7 @@ function linkedServices(ds: Dataset, inp: StackInput): Service[] {
  * by one can miss the cheapest result. Each extra move has to beat the best result with fewer.
  * `joint` says that the savings depend on each other: the first entry then carries all of it.
  */
-function groupSwaps(ds: Dataset, group: Service[], inp: StackInput): { swaps: { from: Service; to: Service; saved: number }[]; joint: boolean } {
+function groupSwaps(ds: StackData, group: Service[], inp: StackInput): { swaps: { from: Service; to: Service; saved: number }[]; joint: boolean } {
   const currentUsd = servicesUsd(ds, inp);
   const apply = (to: Service[]) => to.reduce(withService, inp);
   const savedBy = (to: Service[]) => round2(currentUsd - servicesUsd(ds, apply(to)));
@@ -518,7 +519,7 @@ function groupSwaps(ds: Dataset, group: Service[], inp: StackInput): { swaps: { 
   return { swaps, joint };
 }
 
-export function simulateStack(ds: Dataset, inp: StackInput, creditOffsetUsd = 1000, expiryMonths = 12): SimulationOutput {
+export function simulateStack(ds: StackData, inp: StackInput, creditOffsetUsd = 1000, expiryMonths = 12): SimulationOutput {
   const findSvc = (id: string) => ds.services.find((s) => s.id === id);
   const layers: LayerEstimate[] = [];
   for (const id of [inp.hosting_id, inp.database_id, inp.auth_id, inp.email_id]) {

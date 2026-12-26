@@ -70,12 +70,12 @@ const faqs = [
 const title = pageTitle(`Multiple Projects: What Each Extra One Costs (${monthYear(latestOf(...checked))})`);
 const desc = `Supabase adds $10 a month for every project, Neon gives you 100 for free. Price 3, 10 or 50 side projects on ${databases.length} databases and ${hosts.length} hosts.`;
 const jsonLd = [
-  buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Side projects', path: '/side-projects/' }]),
+  buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Calculators', path: '/calculators/' }, { name: 'Side projects', path: '/side-projects/' }]),
   buildFaqSchema(faqs),
 ];
 ---
-<BaseLayout title={title} description={desc} active="none" canonicalPath="/side-projects/" jsonLd={jsonLd}>
-  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / Side projects</nav>
+<BaseLayout title={title} description={desc} active="calculators" canonicalPath="/side-projects/" jsonLd={jsonLd}>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/calculators/">Calculators</a> / Side projects</nav>
   <h1>What does each extra side project cost?</h1>
   <p class="subtitle">Some vendors charge for the account, others for every project. The rules of {databases.length} databases and {hosts.length} hosts, last checked {checkedSpan(checked)}.</p>
 

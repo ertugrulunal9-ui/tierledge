@@ -1,12 +1,15 @@
-import rawBundle from '../data/bundle.json';
+import credits from 'virtual:data/credits';
+import models from 'virtual:data/models';
+import presets from 'virtual:data/presets';
+import services from 'virtual:data/services';
 import { applyScheduledPrices } from '../lib/pricing';
 import { loadCreditProfile } from '../lib/profileStore';
 import { RANK_GROUPS, stackView, withSwaps } from '../lib/stackView';
-import type { Dataset, StackInput } from '../lib/types';
+import type { StackInput } from '../lib/types';
 import { buildStackUrl, LIMITS, parseField, readStackFromUrl, writeStackToUrl, type NumericField } from '../lib/urlState';
 import { afterPress } from './numberInputs';
 
-const ds = applyScheduledPrices(rawBundle as Dataset, new Date().toISOString().slice(0, 10));
+const ds = applyScheduledPrices({ credits, models, presets, services }, new Date().toISOString().slice(0, 10));
 const defaultPreset = ds.presets[0];
 const state: StackInput = readStackFromUrl({ ...defaultPreset }, ds);
 const openMath = new Set<string>();

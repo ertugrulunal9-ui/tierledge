@@ -1,10 +1,10 @@
-import rawBundle from '../data/bundle.json';
+import projectRules from 'virtual:data/project_rules';
+import services from 'virtual:data/services';
 import { esc, listNames, usd } from '../lib/display';
 import { cheapestOf, describeProjects, plainName, PROJECT_START, projectCells, rankProjects, type ProjectKind } from '../lib/projects';
-import type { Dataset } from '../lib/types';
 import { announce, bindNumberInputs } from './numberInputs';
 
-const ds = rawBundle as unknown as Dataset;
+const ds = { project_rules: projectRules, services };
 const state = { ...PROJECT_START };
 const el = (id: string) => document.getElementById(id)!;
 

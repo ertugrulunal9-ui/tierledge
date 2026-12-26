@@ -1,10 +1,10 @@
-import rawBundle from '../data/bundle.json';
+import logCosts from 'virtual:data/log_costs';
 import { esc, usd } from '../lib/display';
 import { describeLogs, LOG_START, logCells, rankLogs, type LogRow } from '../lib/logs';
-import type { Dataset, LogRule } from '../lib/types';
+import type { LogRule } from '../lib/types';
 import { announce, bindNumberInputs } from './numberInputs';
 
-const ds = rawBundle as unknown as Dataset;
+const ds = { log_costs: logCosts };
 const state = { ...LOG_START };
 const el = (id: string) => document.getElementById(id)!;
 

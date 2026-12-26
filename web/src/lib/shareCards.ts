@@ -340,6 +340,24 @@ cards.set('/methodology/', {
   ],
 });
 
+// The list of calculators: how far the prices of one example are apart.
+const apart = (path: string) => {
+  const { rows } = cards.get(path)!;
+  return [`${rows[0].values[0].replace('/mo', '')} to ${rows[rows.length - 1].values[0].replace('/mo', '')}`];
+};
+cards.set('/calculators/', {
+  section: 'Calculators',
+  title: 'One question, one calculator',
+  note: 'Cheapest to dearest vendor, a month, for one example each.',
+  checked: servicesChecked,
+  rows: [
+    { label: `${TRAFFIC_GB / 1000} TB of traffic`, values: apart('/bandwidth/') },
+    { label: `${STORAGE_START.stored_gb} GB of files, ${STORAGE_START.egress_gb} GB downloaded`, values: apart('/storage-pricing/') },
+    { label: `SAML sign-in for ${SSO_START.customers} business customers`, values: apart('/sso-pricing/') },
+    { label: `Fees on ${PAYMENT_START.sales} sales of ${usd(PAYMENT_START.price_usd)}`, values: apart('/payment-fees/') },
+  ],
+});
+
 // Startup credits.
 const programs = evaluateCredits(ds, DEFAULT_PROFILE).items.filter((i) => i.eligibility === 'eligible' && i.realistic_value_usd > 0).sort((a, b) => b.realistic_value_usd - a.realistic_value_usd);
 const dollars = (n: number) => `$${count(n)}`;

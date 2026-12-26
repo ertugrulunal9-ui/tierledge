@@ -76,7 +76,7 @@ const faqs = [
 const title = pageTitle(`GitHub Copilot Credits Calculator (${monthYear(rules.last_verified)})`);
 const desc = `What ${count(pro.credits)} Copilot credits buy on ${rules.models.length} models, which plan is cheapest for your usage, and what a code review costs. 1 credit = $${rules.credit_usd}.`;
 const jsonLd = [
-  buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'GitHub Copilot credits', path: '/github-copilot-credits/' }]),
+  buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Calculators', path: '/calculators/' }, { name: 'GitHub Copilot credits', path: '/github-copilot-credits/' }]),
   buildFaqSchema(faqs),
 ];
 const GROUPS = [
@@ -84,8 +84,8 @@ const GROUPS = [
   { title: 'Plans a company buys, for each seat', id: 'cp-seat', rows: planRows(rules, 'seat', start) },
 ];
 ---
-<BaseLayout title={title} description={desc} active="none" canonicalPath="/github-copilot-credits/" jsonLd={jsonLd}>
-  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / GitHub Copilot credits</nav>
+<BaseLayout title={title} description={desc} active="calculators" canonicalPath="/github-copilot-credits/" jsonLd={jsonLd}>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/calculators/">Calculators</a> / GitHub Copilot credits</nav>
   <h1>How far do GitHub Copilot credits go?</h1>
   <p class="subtitle">Copilot bills tokens as AI credits of one cent. {rules.models.length} models, every paid plan and code reviews, checked on GitHub's own pages on {rules.last_verified}.</p>
 
