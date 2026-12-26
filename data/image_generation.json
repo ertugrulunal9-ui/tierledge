@@ -488,5 +488,405 @@
     "free": "10,000 Neurons a day, 4 pictures of 1024 × 1024 on this model.",
     "source_url": "https://developers.cloudflare.com/workers-ai/platform/pricing/",
     "last_verified": "2026-12-26"
+  },
+  {
+    "id": "xai-imagine-2-low",
+    "provider": "xAI",
+    "name": "Grok Imagine Image 2.0",
+    "quality": "low",
+    "api_names": [
+      "grok-imagine-image-2.0"
+    ],
+    "usd_1k": 0.04,
+    "usd_2k": 0.06,
+    "usd_4k": null,
+    "batch_discount_pct": null,
+    "free_usd_per_day": 0,
+    "plan_usd": 0,
+    "closes": null,
+    "note": "Every picture you send along adds $0.01.",
+    "free": null,
+    "source_url": "https://docs.grok.com/developers/pricing",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "xai-imagine-2-medium",
+    "provider": "xAI",
+    "name": "Grok Imagine Image 2.0",
+    "quality": "medium",
+    "api_names": [
+      "grok-imagine-image-2.0"
+    ],
+    "usd_1k": 0.06,
+    "usd_2k": 0.08,
+    "usd_4k": null,
+    "batch_discount_pct": null,
+    "free_usd_per_day": 0,
+    "plan_usd": 0,
+    "closes": null,
+    "note": "Every picture you send along adds $0.01.",
+    "free": null,
+    "source_url": "https://docs.grok.com/developers/pricing",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "xai-imagine",
+    "provider": "xAI",
+    "name": "Grok Imagine Image",
+    "quality": null,
+    "api_names": [
+      "grok-imagine-image"
+    ],
+    "usd_1k": 0.02,
+    "usd_2k": 0.02,
+    "usd_4k": null,
+    "batch_discount_pct": null,
+    "free_usd_per_day": 0,
+    "plan_usd": 0,
+    "closes": null,
+    "note": "2K costs the same as 1K. Every picture you send along adds $0.002.",
+    "free": null,
+    "source_url": "https://docs.grok.com/developers/pricing",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "bfl-flux-3.1-fast",
+    "provider": "Black Forest Labs",
+    "name": "FLUX 3.1 Image",
+    "quality": "fast",
+    "api_names": [
+      "flux-3.1-image"
+    ],
+    "usd_1k": 0.015,
+    "usd_2k": 0.04,
+    "usd_4k": 0.11,
+    "batch_discount_pct": null,
+    "free_usd_per_day": 0,
+    "plan_usd": 0,
+    "closes": null,
+    "note": "Editing costs the same. 4K here is up to 4096 × 4096.",
+    "free": null,
+    "source_url": "https://bfl.ai/pricing",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "bfl-flux-3.1-quality",
+    "provider": "Black Forest Labs",
+    "name": "FLUX 3.1 Image",
+    "quality": "quality",
+    "api_names": [
+      "flux-3.1-image"
+    ],
+    "usd_1k": 0.03,
+    "usd_2k": 0.06,
+    "usd_4k": 0.28,
+    "batch_discount_pct": null,
+    "free_usd_per_day": 0,
+    "plan_usd": 0,
+    "closes": null,
+    "note": "Editing costs the same. 4K here is up to 4096 × 4096. This mode is the default.",
+    "free": null,
+    "source_url": "https://bfl.ai/pricing",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "bfl-flux-3",
+    "provider": "Black Forest Labs",
+    "name": "FLUX 3 Image",
+    "quality": null,
+    "api_names": [
+      "flux-3-image"
+    ],
+    "usd_1k": 0.048,
+    "usd_2k": 0.1,
+    "usd_4k": 0.607,
+    "batch_discount_pct": null,
+    "free_usd_per_day": 0,
+    "plan_usd": 0,
+    "closes": null,
+    "note": "4K here is up to 4096 × 4096.",
+    "free": null,
+    "source_url": "https://bfl.ai/pricing",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "bfl-flux-3-klein",
+    "provider": "Black Forest Labs",
+    "name": "FLUX 3 Image Klein",
+    "quality": null,
+    "api_names": [
+      "flux-3-image-klein"
+    ],
+    "usd_1k": 0.009,
+    "usd_2k": 0.014,
+    "usd_4k": 0.036,
+    "batch_discount_pct": null,
+    "free_usd_per_day": 0,
+    "plan_usd": 0,
+    "closes": null,
+    "note": "Editing costs the same. 4K here is up to 4096 × 4096.",
+    "free": null,
+    "source_url": "https://bfl.ai/pricing",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "bfl-flux-2-klein-4b",
+    "provider": "Black Forest Labs",
+    "name": "FLUX.2 klein 4B",
+    "quality": null,
+    "api_names": [
+      "flux-2-klein-4b"
+    ],
+    "usd_1k": 0.014,
+    "usd_2k": 0.017,
+    "usd_4k": null,
+    "batch_discount_pct": null,
+    "free_usd_per_day": 0,
+    "plan_usd": 0,
+    "closes": null,
+    "note": "The price of its maker. Cloudflare serves the same open model for less.",
+    "free": null,
+    "source_url": "https://bfl.ai/pricing",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "ideogram-4.6-very-low",
+    "provider": "Ideogram",
+    "name": "Ideogram 4.6",
+    "quality": "very low",
+    "api_names": [
+      "ideogram-4-6"
+    ],
+    "usd_1k": 0.008,
+    "usd_2k": 0.008,
+    "usd_4k": null,
+    "batch_discount_pct": null,
+    "free_usd_per_day": 0,
+    "plan_usd": 0,
+    "closes": null,
+    "note": "2K costs the same as 1K.",
+    "free": null,
+    "source_url": "https://ideogram.ai/pricing/api/",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "ideogram-4.6-low",
+    "provider": "Ideogram",
+    "name": "Ideogram 4.6",
+    "quality": "low",
+    "api_names": [
+      "ideogram-4-6"
+    ],
+    "usd_1k": 0.03,
+    "usd_2k": 0.03,
+    "usd_4k": 0.06,
+    "batch_discount_pct": null,
+    "free_usd_per_day": 0,
+    "plan_usd": 0,
+    "closes": null,
+    "note": "2K costs the same as 1K.",
+    "free": null,
+    "source_url": "https://ideogram.ai/pricing/api/",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "ideogram-4.6-medium",
+    "provider": "Ideogram",
+    "name": "Ideogram 4.6",
+    "quality": "medium",
+    "api_names": [
+      "ideogram-4-6"
+    ],
+    "usd_1k": 0.06,
+    "usd_2k": 0.06,
+    "usd_4k": 0.12,
+    "batch_discount_pct": null,
+    "free_usd_per_day": 0,
+    "plan_usd": 0,
+    "closes": null,
+    "note": "2K costs the same as 1K. With pictures you send along, 4K costs $0.20.",
+    "free": null,
+    "source_url": "https://ideogram.ai/pricing/api/",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "ideogram-4.6-high",
+    "provider": "Ideogram",
+    "name": "Ideogram 4.6",
+    "quality": "high",
+    "api_names": [
+      "ideogram-4-6"
+    ],
+    "usd_1k": 0.1,
+    "usd_2k": 0.1,
+    "usd_4k": 0.2,
+    "batch_discount_pct": null,
+    "free_usd_per_day": 0,
+    "plan_usd": 0,
+    "closes": null,
+    "note": "2K costs the same as 1K. With pictures you send along: $0.22, in 4K $0.60.",
+    "free": null,
+    "source_url": "https://ideogram.ai/pricing/api/",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "ideogram-p-image-very-low",
+    "provider": "Ideogram",
+    "name": "P-Image Ideogram",
+    "quality": "very low",
+    "api_names": [
+      "p-image-ideogram"
+    ],
+    "usd_1k": 0.003,
+    "usd_2k": 0.006,
+    "usd_4k": null,
+    "batch_discount_pct": null,
+    "free_usd_per_day": 0,
+    "plan_usd": 0,
+    "closes": null,
+    "note": "A fast model for large volumes.",
+    "free": null,
+    "source_url": "https://ideogram.ai/pricing/api/",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "ideogram-p-image-low",
+    "provider": "Ideogram",
+    "name": "P-Image Ideogram",
+    "quality": "low",
+    "api_names": [
+      "p-image-ideogram"
+    ],
+    "usd_1k": 0.0075,
+    "usd_2k": 0.015,
+    "usd_4k": null,
+    "batch_discount_pct": null,
+    "free_usd_per_day": 0,
+    "plan_usd": 0,
+    "closes": null,
+    "note": "A fast model for large volumes.",
+    "free": null,
+    "source_url": "https://ideogram.ai/pricing/api/",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "ideogram-p-image-medium",
+    "provider": "Ideogram",
+    "name": "P-Image Ideogram",
+    "quality": "medium",
+    "api_names": [
+      "p-image-ideogram"
+    ],
+    "usd_1k": 0.01,
+    "usd_2k": 0.02,
+    "usd_4k": null,
+    "batch_discount_pct": null,
+    "free_usd_per_day": 0,
+    "plan_usd": 0,
+    "closes": null,
+    "note": "A fast model for large volumes.",
+    "free": null,
+    "source_url": "https://ideogram.ai/pricing/api/",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "ideogram-p-image-high",
+    "provider": "Ideogram",
+    "name": "P-Image Ideogram",
+    "quality": "high",
+    "api_names": [
+      "p-image-ideogram"
+    ],
+    "usd_1k": 0.015,
+    "usd_2k": 0.03,
+    "usd_4k": null,
+    "batch_discount_pct": null,
+    "free_usd_per_day": 0,
+    "plan_usd": 0,
+    "closes": null,
+    "note": "A fast model for large volumes.",
+    "free": null,
+    "source_url": "https://ideogram.ai/pricing/api/",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "ideogram-p-image-very-high",
+    "provider": "Ideogram",
+    "name": "P-Image Ideogram",
+    "quality": "very high",
+    "api_names": [
+      "p-image-ideogram"
+    ],
+    "usd_1k": 0.033,
+    "usd_2k": 0.066,
+    "usd_4k": null,
+    "batch_discount_pct": null,
+    "free_usd_per_day": 0,
+    "plan_usd": 0,
+    "closes": null,
+    "note": "A fast model for large volumes.",
+    "free": null,
+    "source_url": "https://ideogram.ai/pricing/api/",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "recraft-4.1-flash-v2",
+    "provider": "Recraft",
+    "name": "Recraft V4.1 Flash V2",
+    "quality": null,
+    "api_names": [
+      "recraftv4_1_flash_v2"
+    ],
+    "usd_1k": 0.007,
+    "usd_2k": null,
+    "usd_4k": null,
+    "batch_discount_pct": null,
+    "free_usd_per_day": 0,
+    "plan_usd": 0,
+    "closes": null,
+    "note": "1K only, and without your own styles.",
+    "free": null,
+    "source_url": "https://www.recraft.ai/docs/api-reference/pricing",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "recraft-4.1",
+    "provider": "Recraft",
+    "name": "Recraft V4.1",
+    "quality": null,
+    "api_names": [
+      "recraftv4_1"
+    ],
+    "usd_1k": 0.035,
+    "usd_2k": null,
+    "usd_4k": null,
+    "batch_discount_pct": null,
+    "free_usd_per_day": 0,
+    "plan_usd": 0,
+    "closes": null,
+    "note": "1K only. As a vector file (SVG) $0.08.",
+    "free": null,
+    "source_url": "https://www.recraft.ai/docs/api-reference/pricing",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "recraft-4.1-pro",
+    "provider": "Recraft",
+    "name": "Recraft V4.1 Pro",
+    "quality": null,
+    "api_names": [
+      "recraftv4_1_pro"
+    ],
+    "usd_1k": null,
+    "usd_2k": 0.21,
+    "usd_4k": null,
+    "batch_discount_pct": null,
+    "free_usd_per_day": 0,
+    "plan_usd": 0,
+    "closes": null,
+    "note": "2K only. As a vector file (SVG) $0.30.",
+    "free": null,
+    "source_url": "https://www.recraft.ai/docs/api-reference/pricing",
+    "last_verified": "2026-12-26"
   }
 ]

@@ -19,6 +19,7 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
    - 31 Mart 2027: Lemon Squeezy kapanıyor. O günden sonra `/payment-fees/` metinlerini geçmiş zamana çevir. 1 Aralık 2027'de Stripe'ın geçiş indirimi bitiyor.
    - 20 Ocak 2027: Vercel, Flat Rate CDN'deki ekiplerde de ISR yazmalarını Observability Plus olayı olarak faturalıyor. `/log-pricing/` içindeki "free until January 19, 2027" ayracını kaldır.
    - 14 Ocak, 22 Ocak ve 1 Nisan 2027: `/llm/shutdown-dates/` tarihlerini kaynak sayfalarda yeniden oku (`older_models.json` `shutdown`, `closing_models.json`). Metinler tarihten sonra da doğru kalacak biçimde yazıldı. Kapanan modelin fiyatı satıcının sayfasından silinirse kaydı olduğu gibi bırak, `last_verified` değişmez.
+   - 1 Ocak sürümünden önce: FLUX 3.1 Image'ın %25 tanıtım indirimi 31 Aralık'ta bitiyor. `data/image_generation.json` şimdiden indirimsiz fiyatla yazıldı: bfl.ai/pricing sayfasında doğrula.
    - 1 Ocak'tan sonra: Azure MAI-Transcribe-2'nin saati 31 Aralık'a kadar kampanyayla $0.10. Yeni fiyatı oku ve modeli `data/transcription.json`'a ekle, kampanya bitmeden ekleme.
    - 13 Şubat 2027: Deepgram'ın canlı ses kampanyası bitiyor (Nova-3 $0.0048, öncesi $0.0077). Fiyatı ve notu yeniden oku.
    - 10 Şubat 2027: gpt-image-2 kapanıyor. `/image-generation-pricing/` hesaplayıcısı onu o gün bırakıyor. Sonraki yayında cevap kutusunu, taşınma tablosunu, soruları ve açıklamayı geçmiş zamana çevir. 15 Mart'ta (en erken) Gemini 2.5 Flash Image için de.

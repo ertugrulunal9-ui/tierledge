@@ -249,8 +249,9 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
         if !image_ids.insert(m.id.as_str()) || !m.source_url.starts_with("https://") || m.api_names.is_empty() {
             return Err(format!("image model {} is a duplicate or has no API name or https:// source", m.id));
         }
-        if m.usd_1k.is_none() || [m.usd_1k, m.usd_2k, m.usd_4k].iter().flatten().any(|usd| *usd <= 0.0) {
-            return Err(format!("image model {} needs a price for 1K and only prices above zero", m.id));
+        let prices: Vec<f64> = [m.usd_1k, m.usd_2k, m.usd_4k].into_iter().flatten().collect();
+        if prices.is_empty() || prices.iter().any(|usd| *usd <= 0.0) {
+            return Err(format!("image model {} needs a price for one size, and only prices above zero", m.id));
         }
         if m.free_usd_per_day < 0.0 || m.plan_usd < 0.0 || (m.plan_usd > 0.0 && m.free_usd_per_day == 0.0) || m.batch_discount_pct.is_some_and(|pct| !(pct > 0.0 && pct < 100.0)) {
             return Err(format!("image model {} has a plan without free pictures, or a discount outside 0 to 100", m.id));

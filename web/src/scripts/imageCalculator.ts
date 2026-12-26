@@ -1,6 +1,6 @@
 import imageGeneration from 'virtual:data/image_generation';
 import { esc } from '../lib/display';
-import { IMAGE_EXAMPLES, IMAGE_FIELDS, imageBadge, imageCells, imageHeadline, imageLabel, imageUse, rankImages, type ImageState } from '../lib/images';
+import { IMAGE_EXAMPLES, IMAGE_FIELDS, imageBadge, imageCells, imageHeadline, imageLabel, rankImages, type ImageState } from '../lib/images';
 import { announce, bindNumberInputs } from './numberInputs';
 
 const ds = { image_generation: imageGeneration };
@@ -15,7 +15,7 @@ function render(): void {
     b.classList.toggle('active', active);
     b.setAttribute('aria-pressed', String(active));
   }
-  const rows = rankImages(ds, imageUse(state));
+  const rows = rankImages(ds, state);
   const headline = imageHeadline(rows, state);
   el('im-headline').textContent = headline;
   el('im-rows').innerHTML = rows.map((r) => {
@@ -39,4 +39,4 @@ for (const b of buttons) {
   });
 }
 // The page was built before a model in it closed.
-if (el('im-rows').children.length !== rankImages(ds, imageUse(state)).length) render();
+if (el('im-rows').children.length !== rankImages(ds, state).length) render();

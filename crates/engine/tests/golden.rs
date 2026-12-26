@@ -1537,6 +1537,10 @@ fn image_bills_match_the_vendors_own_numbers() {
     // Cloudflare: 10,000 Neurons a day make 95 pictures of 104.2 Neurons, 2,850 in 30 days. Then the $5 plan.
     assert_eq!((bill("cloudflare-flux-2-klein-4b", make(2850.0)), bill("cloudflare-flux-2-klein-4b", make(12_850.0))), (Some(0.0), Some(16.46)));
 
+    // Black Forest Labs adds each further megapixel to the first one. Recraft's Pro model makes nothing below 2K.
+    assert!(same(model("bfl-flux-2-klein-4b").usd_2k, 0.017));
+    assert_eq!((bill("recraft-4.1-pro", thousand), bill("recraft-4.1-pro", ImageUse { size_k: 2, ..thousand })), (None, Some(210.0)));
+
     let broken = |edit: &dyn Fn(&mut Vec<ImageModel>)| {
         let mut d = ds();
         edit(&mut d.image_generation);
@@ -1545,7 +1549,7 @@ fn image_bills_match_the_vendors_own_numbers() {
     assert!(!broken(&|_| {}));
     assert!(broken(&|m| m[1].id = m[0].id.clone()));
     assert!(broken(&|m| m[0].api_names.clear()));
-    assert!(broken(&|m| m[0].usd_1k = None));
+    assert!(broken(&|m| (m[0].usd_1k, m[0].usd_2k, m[0].usd_4k) = (None, None, None)));
     assert!(broken(&|m| m[0].usd_2k = Some(0.0)));
     assert!(broken(&|m| m[0].plan_usd = 5.0));
     assert!(broken(&|m| m[0].batch_discount_pct = Some(100.0)));
