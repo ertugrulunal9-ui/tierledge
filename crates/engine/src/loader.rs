@@ -2,7 +2,7 @@ use std::collections::HashSet;
 use std::fs;
 use std::path::Path;
 
-use crate::schema::{ActionsRules, ChangelogEntry, ClosingModel, CopilotRules, CreditProgram, Dataset, LlmModel, LogRule, PaymentService, Preset, PriceStep, ProjectBilling, ProjectRule, Service, SpeechModel, SpendControl, SpendLimit, StorageService, TranscriptionModel};
+use crate::schema::{ActionsRules, ChangelogEntry, ClosingModel, CopilotRules, CreditProgram, Dataset, ImageModel, LlmModel, LogRule, PaymentService, Preset, PriceStep, ProjectBilling, ProjectRule, Service, SpeechModel, SpendControl, SpendLimit, StorageService, TranscriptionModel};
 
 pub fn load_dataset(data_dir: &Path) -> Result<Dataset, String> {
     let mut services: Vec<Service> = load_dir(&data_dir.join("services"))?;
@@ -23,9 +23,10 @@ pub fn load_dataset(data_dir: &Path) -> Result<Dataset, String> {
     let log_costs: Vec<LogRule> = load_file(&data_dir.join("log_costs.json"))?;
     let transcription: Vec<TranscriptionModel> = load_file(&data_dir.join("transcription.json"))?;
     let text_to_speech: Vec<SpeechModel> = load_file(&data_dir.join("text_to_speech.json"))?;
+    let image_generation: Vec<ImageModel> = load_file(&data_dir.join("image_generation.json"))?;
     let presets: Vec<Preset> = load_file(&data_dir.join("presets.json"))?;
     let changelog: Vec<ChangelogEntry> = load_file(&data_dir.join("changelog.json"))?;
-    let ds = Dataset { services, storage, payments, models, older_models, closing_models, spend_limits, project_rules, copilot, github_actions, log_costs, transcription, text_to_speech, credits, presets, changelog };
+    let ds = Dataset { services, storage, payments, models, older_models, closing_models, spend_limits, project_rules, copilot, github_actions, log_costs, transcription, text_to_speech, image_generation, credits, presets, changelog };
     validate_dataset(&ds)?;
     Ok(ds)
 }
@@ -239,6 +240,23 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
         }
         if let Some(day) = &m.closes {
             validate_closing(ds, day, &m.id, &m.name)?;
+        }
+    }
+
+    let mut image_ids = HashSet::new();
+    for m in &ds.image_generation {
+        validate_date(&m.last_verified, &m.id)?;
+        if !image_ids.insert(m.id.as_str()) || !m.source_url.starts_with("https://") || m.api_names.is_empty() {
+            return Err(format!("image model {} is a duplicate or has no API name or https:// source", m.id));
+        }
+        if m.usd_1k.is_none() || [m.usd_1k, m.usd_2k, m.usd_4k].iter().flatten().any(|usd| *usd <= 0.0) {
+            return Err(format!("image model {} needs a price for 1K and only prices above zero", m.id));
+        }
+        if m.free_usd_per_day < 0.0 || m.plan_usd < 0.0 || (m.plan_usd > 0.0 && m.free_usd_per_day == 0.0) || m.batch_discount_pct.is_some_and(|pct| !(pct > 0.0 && pct < 100.0)) {
+            return Err(format!("image model {} has a plan without free pictures, or a discount outside 0 to 100", m.id));
+        }
+        if let Some(day) = &m.closes {
+            validate_closing(ds, day, &m.id, &m.api_names[0])?;
         }
     }
 

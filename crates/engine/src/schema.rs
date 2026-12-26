@@ -839,6 +839,7 @@ pub struct Dataset {
     pub log_costs: Vec<LogRule>,
     pub transcription: Vec<TranscriptionModel>,
     pub text_to_speech: Vec<SpeechModel>,
+    pub image_generation: Vec<ImageModel>,
     pub credits: Vec<CreditProgram>,
     pub presets: Vec<Preset>,
     pub changelog: Vec<ChangelogEntry>,
@@ -926,6 +927,44 @@ pub struct SpeechUse {
     pub characters_per_minute: f64,
     pub openai_request: bool,
     pub other_language: bool,
+}
+
+/// What an image model charges for one picture at one quality setting (data/image_generation.json).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ImageModel {
+    pub id: String,
+    pub provider: String,
+    pub name: String,
+    /// The quality setting this price is for. Null when the model has none.
+    pub quality: Option<String>,
+    pub api_names: Vec<String>,
+    /// Dollars for a picture of 1024 x 1024, of 2048 x 2048 and of 4K. Null when the model does not make that size.
+    pub usd_1k: Option<f64>,
+    pub usd_2k: Option<f64>,
+    pub usd_4k: Option<f64>,
+    /// Taken off when the pictures may take up to a day. Null when there is no such price.
+    pub batch_discount_pct: Option<f64>,
+    /// What each day is free, in dollars at the prices above. Only whole pictures count.
+    pub free_usd_per_day: f64,
+    /// Monthly plan that is needed once the free pictures are used up.
+    pub plan_usd: f64,
+    /// The day the vendor shuts it down.
+    pub closes: Option<String>,
+    pub note: String,
+    pub free: Option<String>,
+    pub source_url: String,
+    pub last_verified: String,
+}
+
+/// One month of pictures.
+#[derive(Debug, Clone, Copy, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ImageUse {
+    pub images: f64,
+    /// 1, 2 or 4 for 1K, 2K and 4K.
+    pub size_k: u8,
+    pub batch: bool,
 }
 
 /// One month of audio and what the transcripts must have.

@@ -14,6 +14,7 @@ export const CALCULATOR_GROUPS: { name: string; items: Calculator[] }[] = [
     items: [
       { path: '/llm/', name: 'LLM API prices', note: `${bundle.models.length} models on your own token volume.` },
       { path: '/llm/shutdown-dates/', name: 'LLM shutdown dates', note: 'When GPT-4o closes, and what its replacement costs.' },
+      { path: '/image-generation-pricing/', name: 'Image generation prices', note: 'What an image costs on GPT Image, Nano Banana and FLUX.' },
       { path: '/speech-to-text-pricing/', name: 'Speech-to-text prices', note: 'What an hour of audio costs, and what replaces whisper-1.' },
       { path: '/text-to-speech-pricing/', name: 'Text-to-speech prices', note: 'What a million characters cost, and where tts-1 code can go.' },
       { path: '/github-copilot-credits/', name: 'GitHub Copilot credits', note: 'What they buy, and what a code review costs.' },

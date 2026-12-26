@@ -11,6 +11,10 @@ declare module 'virtual:data/github_actions' {
   const part: import('./lib/types').Dataset['github_actions'];
   export default part;
 }
+declare module 'virtual:data/image_generation' {
+  const part: import('./lib/types').Dataset['image_generation'];
+  export default part;
+}
 declare module 'virtual:data/log_costs' {
   const part: import('./lib/types').Dataset['log_costs'];
   export default part;

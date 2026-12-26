@@ -22,6 +22,7 @@ import { describeSso, rankSso, SSO_START } from './sso';
 import { describeStorage, rankStorage, STORAGE_START, STORAGE_USES } from './storage';
 import { cheaperStorage, storagePairs } from './storageCompare';
 import { millionPrice } from './speech';
+import { imageLabel } from './images';
 import { hourPrice } from './transcription';
 import type { Dataset, LlmModel } from './types';
 
@@ -246,6 +247,15 @@ cards.set('/text-to-speech-pricing/', {
   note: 'List price of text-to-speech APIs for a million characters, about 21 hours of speech.',
   checked: month(...voices.map((m) => m.last_verified)),
   rows: ['openai-tts-1', 'openai-realtime-mini', 'assemblyai-tts', 'google-chirp'].map((id) => voices.find((m) => m.id === id)!).map((m) => ({ label: m.closes ? `${m.name} (until ${longDate(m.closes)})` : m.name, values: [millionPrice(m)] })),
+});
+
+const pictures = ds.image_generation;
+cards.set('/image-generation-pricing/', {
+  section: 'Image generation',
+  title: 'What does a generated image cost?',
+  note: 'List price of one image of 1024 × 1024, without the prompt.',
+  checked: month(...pictures.map((m) => m.last_verified)),
+  rows: ['openai-2.6-medium', 'openai-2.5-low', 'google-nano-banana-3', 'cloudflare-flux-2-klein-4b'].map((id) => pictures.find((m) => m.id === id)!).map((m) => ({ label: imageLabel(m), values: [rate(m.usd_1k!)] })),
 });
 
 const logBills = [...rankLogs(ds, 'platform', LOG_START), ...rankLogs(ds, 'tool', LOG_START)].filter((r) => billsLogs(r.rule));

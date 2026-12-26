@@ -1497,3 +1497,57 @@ fn speech_bills_match_the_vendors_own_numbers() {
     assert!(broken(&|m| m[0].plan_usd = 5.0));
     assert!(broken(&|m| m[0].closes = Some("2027-01-07".into())));
 }
+
+#[test]
+fn image_bills_match_the_vendors_own_numbers() {
+    use tierledge_engine::pricing::estimate_images;
+    use tierledge_engine::schema::{ImageModel, ImageUse};
+    let data = ds();
+    let model = |id: &str| data.image_generation.iter().find(|m| m.id == id).unwrap_or_else(|| panic!("no model {id}"));
+    let make = |images: f64| ImageUse { images, size_k: 1, batch: false };
+    let bill = |id: &str, u| estimate_images(model(id), u);
+    let same = |a: Option<f64>, b: f64| (a.unwrap() - b).abs() < 1e-9;
+
+    // The table in OpenAI's image guide, for 1024 x 1024.
+    for (family, prices) in [
+        ("2", vec![("low", 0.00588), ("medium", 0.05268), ("high", 0.21072)]),
+        ("2.5", vec![("low", 0.00588), ("medium", 0.01317), ("high", 0.05268), ("xhigh", 0.09366), ("max", 0.21072)]),
+        ("2.6", vec![("low", 0.02472), ("medium", 0.04347), ("high", 0.05268), ("xhigh", 0.09366), ("max", 0.21072)]),
+    ] {
+        for (quality, usd) in prices {
+            assert!(same(model(&format!("openai-{family}-{quality}")).usd_1k, usd), "{family} {quality}");
+        }
+    }
+    // Google's price page names these amounts, rounded, for 1K, 2K and 4K.
+    let google = |id: &str| { let m = model(id); [m.usd_1k, m.usd_2k, m.usd_4k].map(|p| p.map(|usd| (usd * 1000.0).round() / 1000.0)) };
+    assert_eq!(google("google-nano-banana-3"), [Some(0.034), Some(0.05), Some(0.113)]);
+    assert_eq!(google("google-3.1-flash-image"), [Some(0.067), Some(0.101), Some(0.151)]);
+    assert_eq!(google("google-3-pro-image"), [Some(0.134), Some(0.134), Some(0.24)]);
+    assert_eq!(google("google-2.5-flash-image"), [Some(0.039), None, None]);
+
+    let thousand = make(1000.0);
+    let batch = ImageUse { batch: true, ..thousand };
+    assert_eq!((bill("openai-2.6-medium", thousand), bill("openai-2.5-low", thousand), bill("google-nano-banana-3", thousand)), (Some(43.47), Some(5.88), Some(33.6)));
+    // Half price for waiting, and the full price where nobody sells it for less.
+    assert_eq!((bill("google-nano-banana-3", batch), bill("openai-2.5-low", batch), bill("openai-2.6-medium", batch)), (Some(16.8), Some(2.94), Some(43.47)));
+    // Nothing for a size that the model does not make.
+    let wide = ImageUse { size_k: 4, ..thousand };
+    assert_eq!((bill("google-3.1-flash-lite-image", wide), bill("cloudflare-flux-2-klein-4b", wide), bill("google-nano-banana-3", wide)), (None, None, Some(113.4)));
+    assert_eq!(bill("google-nano-banana-3", ImageUse { size_k: 3, ..thousand }), None);
+    // Cloudflare: 10,000 Neurons a day make 95 pictures of 104.2 Neurons, 2,850 in 30 days. Then the $5 plan.
+    assert_eq!((bill("cloudflare-flux-2-klein-4b", make(2850.0)), bill("cloudflare-flux-2-klein-4b", make(12_850.0))), (Some(0.0), Some(16.46)));
+
+    let broken = |edit: &dyn Fn(&mut Vec<ImageModel>)| {
+        let mut d = ds();
+        edit(&mut d.image_generation);
+        validate_dataset(&d).is_err()
+    };
+    assert!(!broken(&|_| {}));
+    assert!(broken(&|m| m[1].id = m[0].id.clone()));
+    assert!(broken(&|m| m[0].api_names.clear()));
+    assert!(broken(&|m| m[0].usd_1k = None));
+    assert!(broken(&|m| m[0].usd_2k = Some(0.0)));
+    assert!(broken(&|m| m[0].plan_usd = 5.0));
+    assert!(broken(&|m| m[0].batch_discount_pct = Some(100.0)));
+    assert!(broken(&|m| m[0].closes = Some("2027-02-10".into())));
+}

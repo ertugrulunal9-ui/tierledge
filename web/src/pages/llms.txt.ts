@@ -6,6 +6,7 @@ import { LLM_BRANDS } from '../lib/llmBrands';
 import { llmPairs } from '../lib/llmCompare';
 import { storagePairs } from '../lib/storageCompare';
 import { applyScheduledPrices } from '../lib/pricing';
+import { openImageModels } from '../lib/images';
 import { openVoices } from '../lib/speech';
 import { DATA_LICENSE, SITE_NAME, SITE_URL } from '../lib/siteConfig';
 import type { Dataset } from '../lib/types';
@@ -53,6 +54,7 @@ export async function GET(): Promise<Response> {
     `- [GitHub Actions Pricing](${SITE_URL}/github-actions-pricing/): Monthly cost of GitHub Actions in private repositories, with every job rounded up to a whole minute, the amount each plan includes, artifact storage and ${bundle.github_actions.runners.length} runner prices.`,
     `- [Speech-to-Text Pricing](${SITE_URL}/speech-to-text-pricing/): Price of an hour of audio on ${bundle.transcription.length} speech-to-text models, recorded and live, with speaker labels, word times and what replaces whisper-1 after February 26, 2027.`,
     `- [Text-to-Speech Pricing](${SITE_URL}/text-to-speech-pricing/): Price of a million characters on ${openVoices(bundle as unknown as Dataset).length} text-to-speech models, which ones take the same request as tts-1, and what replaces tts-1 after January 6, 2027.`,
+    `- [Image Generation Pricing](${SITE_URL}/image-generation-pricing/): Price of an image on ${new Set(openImageModels(bundle as unknown as Dataset).map((m) => m.name)).size} models of OpenAI, Google and Cloudflare at each quality and size, and what replaces gpt-image-2 after February 10, 2027.`,
     `- [Log Pricing](${SITE_URL}/log-pricing/): What logs cost on Cloudflare Workers, Vercel, Supabase and other hosts, and what Sentry and PostHog charge for logs and errors, for your own volume.`,
     `- [Payment Fees](${SITE_URL}/payment-fees/): What Lemon Squeezy, which closes on March 31, 2027, and its alternatives take from each sale: Stripe Managed Payments, Paddle, Polar, Creem and Dodo Payments.`,
     `- [Heroku Migration Costs](${SITE_URL}/heroku-migration/): The same dyno memory and Postgres database priced on Railway, Render, Fly.io, DigitalOcean and Hetzner.`,

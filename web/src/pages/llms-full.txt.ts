@@ -1,11 +1,13 @@
 import bundle from '../data/bundle.json';
-import { shutdownDay } from '../lib/display';
+import { rate, shutdownDay } from '../lib/display';
 import { lastDayBefore } from '../lib/pricing';
 import { DATA_LICENSE, SITE_NAME, SITE_URL } from '../lib/siteConfig';
 import { growth, growthFaq } from '../lib/serviceCalculator';
 import { CONTROL, switchedOn } from '../lib/spendLimits';
 import { rateLabel } from '../lib/payments';
 import { planLine } from '../lib/storage';
+import { IMAGE_SIZES, imageBadge, imageLabel } from '../lib/images';
+import { pictureUsd } from '../lib/pricing';
 import { closingBadge, millionPrice, speechDetail, speechName, SPEED } from '../lib/speech';
 import { audioDetail, closeBadge, fullName, hourPrice } from '../lib/transcription';
 import type { Dataset, Service } from '../lib/types';
@@ -87,6 +89,11 @@ export async function GET(): Promise<Response> {
   const voices = (bundle as unknown as Dataset).text_to_speech;
   lines.push(`## Text to Speech (${voices.length} models)`, '', `Price for a million characters, before free ones. "About" marks models that bill audio: at ${SPEED} characters spoken in a minute.`, '');
   for (const m of voices) lines.push(`- **${speechName(m)}**: ${millionPrice(m)}. ${speechDetail(m)}${m.closes ? ` ${closingBadge(m)}.` : ''} Checked ${m.last_verified} at ${m.source_url}`);
+  lines.push('');
+
+  const pictures = (bundle as unknown as Dataset).image_generation;
+  lines.push(`## Image Generation (${pictures.length} prices)`, '', 'Price of one image, without the prompt, thinking and images sent along.', '');
+  for (const m of pictures) lines.push(`- **${imageLabel(m)} (${m.provider})**: ${IMAGE_SIZES.filter((s) => pictureUsd(m, s.value) !== undefined).map((s) => `${s.short} ${rate(pictureUsd(m, s.value)!)}`).join(', ')}. ${m.note}${m.free ? ` Free: ${m.free}` : ''}${m.batch_discount_pct ? ` ${m.batch_discount_pct}% less as a batch.` : ''}${m.closes ? ` ${imageBadge(m)}.` : ''} Checked ${m.last_verified} at ${m.source_url}`);
   lines.push('');
 
   const logs = (bundle as unknown as Dataset).log_costs;

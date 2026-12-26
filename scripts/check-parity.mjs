@@ -15,7 +15,7 @@ fs.mkdirSync(tmpDir, { recursive: true });
 fs.writeFileSync(path.join(tmpDir, 'pricing.ts'), tsPricing);
 fs.writeFileSync(path.join(tmpDir, 'credits.ts'), tsCredits);
 
-const { applyScheduledPrices, estimateActions, estimateCopilot, estimateLogs, estimateSpeech, estimateSso, estimatePayments, estimateProjects, estimateStorage, estimateTranscription, simulateStack } = await import(path.join(tmpDir, 'pricing.ts'));
+const { applyScheduledPrices, estimateActions, estimateCopilot, estimateImages, estimateLogs, estimateSpeech, estimateSso, estimatePayments, estimateProjects, estimateStorage, estimateTranscription, simulateStack } = await import(path.join(tmpDir, 'pricing.ts'));
 const { evaluateCredits } = await import(path.join(tmpDir, 'credits.ts'));
 
 function runRust(args) {
@@ -399,6 +399,24 @@ for (const characters of [0, 1, 219_990, 219_991, 1_000_000, 4_000_001, 1_234_56
     }
   }
   if (failed === failedBefore) console.log(`PARITY OK: ${characters} characters to speech`);
+}
+
+for (const images of [0, 1, 60, 2850, 2851, 10_000, 1_234_567]) {
+  const failedBefore = failed;
+  for (const size_k of [1, 2, 4]) {
+    for (const batch of [false, true]) {
+      const use = { images, size_k, batch };
+      const rust = runRust(['images', '--data', 'data', '--use', JSON.stringify(use)]);
+      for (const m of bundle.image_generation) {
+        const tv = estimateImages(m, use) ?? null;
+        if (rust[m.id] !== tv) {
+          console.error(`MISMATCH images ${m.id}: rust=${rust[m.id]} ts=${tv}`);
+          failed++;
+        }
+      }
+    }
+  }
+  if (failed === failedBefore) console.log(`PARITY OK: ${images} generated images`);
 }
 
 for (const hours of [0, 0.5, 100, 107, 107.1, 8333.3, 8334, 50_000, 123_456.7]) {

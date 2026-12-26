@@ -1,7 +1,9 @@
 use crate::schema::{
-    ActionsEstimate, ActionsPlan, ActionsRules, ActionsUse, AlternativeSummary, CopilotEstimate, CopilotModel, CopilotPlan, CopilotRules, CopilotUse, Dataset, ExpiryPoint, LayerEstimate, LlmModel, LogEstimate, LogRule, LogUse, PaymentEstimate, PaymentService, PaymentUse, PriceStep, ProjectBilling, ProjectEstimate, ProjectPlan, ProjectRule, ProjectUse,
-    REQUESTS_PER_USER, ScalingPoint, Service, SimulationOutput, SsoEstimate, SsoPlan, StackInput, StorageEstimate,
-    SpeechModel, SpeechUse, StoragePlan, StorageService, StorageStep, StorageUse, SwapPair, Tier, Timestamps, TranscriptionModel, TranscriptionUse, TriggeredCliff,
+    ActionsEstimate, ActionsPlan, ActionsRules, ActionsUse, AlternativeSummary, CopilotEstimate, CopilotModel, CopilotPlan, CopilotRules, CopilotUse,
+    Dataset, ExpiryPoint, ImageModel, ImageUse, LayerEstimate, LlmModel, LogEstimate, LogRule, LogUse, PaymentEstimate, PaymentService, PaymentUse,
+    PriceStep, ProjectBilling, ProjectEstimate, ProjectPlan, ProjectRule, ProjectUse, REQUESTS_PER_USER, ScalingPoint, Service, SimulationOutput,
+    SsoEstimate, SsoPlan, StackInput, StorageEstimate, SpeechModel, SpeechUse, StoragePlan, StorageService, StorageStep, StorageUse, SwapPair, Tier,
+    Timestamps, TranscriptionModel, TranscriptionUse, TriggeredCliff,
 };
 
 /// Lifts a half that has no exact binary form (27.175) back to a half, so it rounds up as on an invoice.
@@ -985,6 +987,19 @@ pub fn estimate_speech(m: &SpeechModel, u: SpeechUse) -> Option<f64> {
     let text = stepped(u.characters, m.million_character_steps.iter().map(|s| (s.up_to, s.usd))) / 1e6;
     let usage = text + u.characters / u.characters_per_minute * m.usd_per_audio_minute;
     Some(round2(usage + if usage > 0.0 { m.plan_usd } else { 0.0 }))
+}
+
+/// Dollars for a month of pictures. `None` when the model does not make that size. Free pictures are spread evenly over 30 days.
+pub fn estimate_images(m: &ImageModel, u: ImageUse) -> Option<f64> {
+    let price = match u.size_k {
+        1 => m.usd_1k,
+        2 => m.usd_2k,
+        4 => m.usd_4k,
+        _ => None,
+    }?;
+    let paid = (u.images - (m.free_usd_per_day / price).floor() * 30.0).max(0.0);
+    let discount = if u.batch { m.batch_discount_pct.unwrap_or(0.0) } else { 0.0 };
+    Some(round2(paid * price * (1.0 - discount / 100.0) + if paid > 0.0 { m.plan_usd } else { 0.0 }))
 }
 
 /// Dollars for a month of audio. `None` when the model lacks something that is asked for.

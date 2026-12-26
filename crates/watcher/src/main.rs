@@ -82,11 +82,11 @@ fn load_targets(data_dir: &PathBuf) -> Result<Vec<TargetEntry>, String> {
             out.push(TargetEntry { id: format!("logs-{}", rule.id), official_url: url, rss_url: None });
         }
     }
-    for file in ["transcription.json", "text_to_speech.json"] {
+    for file in ["transcription.json", "text_to_speech.json", "image_generation.json"] {
         let raw = fs::read_to_string(data_dir.join(file)).map_err(|e| e.to_string())?;
         for model in serde_json::from_str::<Vec<SpeechEntry>>(&raw).map_err(|e| format!("{file}: {e}"))? {
             if !out.iter().any(|t| t.official_url == model.source_url) {
-                out.push(TargetEntry { id: format!("speech-{}", model.id), official_url: model.source_url, rss_url: None });
+                out.push(TargetEntry { id: format!("media-{}", model.id), official_url: model.source_url, rss_url: None });
             }
         }
     }

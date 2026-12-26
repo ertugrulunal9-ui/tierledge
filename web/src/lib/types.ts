@@ -541,6 +541,40 @@ export interface SpeechUse {
   other_language: boolean;
 }
 
+/** What an image model charges for one picture at one quality setting (data/image_generation.json). */
+export interface ImageModel {
+  id: string;
+  provider: string;
+  name: string;
+  /** The quality setting this price is for. Null when the model has none. */
+  quality: string | null;
+  api_names: string[];
+  /** Dollars for a picture of 1024 x 1024, of 2048 x 2048 and of 4K. Null when the model does not make that size. */
+  usd_1k: number | null;
+  usd_2k: number | null;
+  usd_4k: number | null;
+  /** Taken off when the pictures may take up to a day. Null when there is no such price. */
+  batch_discount_pct: number | null;
+  /** What each day is free, in dollars at the prices above. Only whole pictures count. */
+  free_usd_per_day: number;
+  /** Monthly plan that is needed once the free pictures are used up. */
+  plan_usd: number;
+  /** The day the vendor shuts it down. */
+  closes: string | null;
+  note: string;
+  free: string | null;
+  source_url: string;
+  last_verified: string;
+}
+
+/** One month of pictures. */
+export interface ImageUse {
+  images: number;
+  /** 1, 2 or 4 for 1K, 2K and 4K. */
+  size_k: number;
+  batch: boolean;
+}
+
 /** One month of audio and what the transcripts must have. */
 export interface TranscriptionUse {
   mode: AudioMode;
@@ -718,6 +752,7 @@ export interface Dataset {
   log_costs: LogRule[];
   transcription: TranscriptionModel[];
   text_to_speech: SpeechModel[];
+  image_generation: ImageModel[];
   credits: CreditProgram[];
   presets: Preset[];
   changelog: ChangelogEntry[];

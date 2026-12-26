@@ -18,6 +18,8 @@ import type {
   ProjectUse,
   Dataset,
   ExpiryPoint,
+  ImageModel,
+  ImageUse,
   LayerEstimate,
   LlmModel,
   LogEstimate,
@@ -700,6 +702,21 @@ export function estimateSpeech(m: SpeechModel, u: SpeechUse): number | undefined
   const text = stepped(u.characters, m.million_character_steps) / 1e6;
   const usage = text + (u.characters / u.characters_per_minute) * m.usd_per_audio_minute;
   return round2(usage + (usage > 0 ? m.plan_usd : 0));
+}
+
+/** Dollars for one picture of that size. Undefined when the model does not make it. */
+export const pictureUsd = (m: ImageModel, size_k: number): number | undefined => (size_k === 1 ? m.usd_1k : size_k === 2 ? m.usd_2k : size_k === 4 ? m.usd_4k : null) ?? undefined;
+
+/** Pictures that cost nothing in 30 days of even use. */
+export const freePictures = (m: ImageModel, size_k: number): number => Math.floor(m.free_usd_per_day / (pictureUsd(m, size_k) ?? Infinity)) * 30;
+
+/** Dollars for a month of pictures. Undefined when the model does not make that size. */
+export function estimateImages(m: ImageModel, u: ImageUse): number | undefined {
+  const price = pictureUsd(m, u.size_k);
+  if (price === undefined) return undefined;
+  const paid = Math.max(0, u.images - freePictures(m, u.size_k));
+  const discount = u.batch ? (m.batch_discount_pct ?? 0) : 0;
+  return round2(paid * price * (1 - discount / 100) + (paid > 0 ? m.plan_usd : 0));
 }
 
 /** From the least exact to the most exact. */
