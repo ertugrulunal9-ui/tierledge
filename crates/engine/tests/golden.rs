@@ -1682,3 +1682,102 @@ fn vector_bills_match_the_vendors_own_numbers() {
     assert!(broken(&|s| s[5].plans[0].servers[0].holds.reverse()));
     assert_eq!(supabase.meters[0].unit, VectorUnit::StoredGb);
 }
+
+#[test]
+fn sandbox_bills_match_the_vendors_own_examples() {
+    use tierledge_engine::pricing::estimate_sandbox;
+    use tierledge_engine::schema::{Sandbox, SandboxUse};
+    let data = ds();
+    let vendor = |id: &str| data.sandboxes.iter().find(|b| b.id == id).unwrap_or_else(|| panic!("no sandbox {id}"));
+    let runs = |sessions: f64, minutes: f64, vcpu: f64, memory_gb: f64, cpu_pct: f64, memory_pct: f64| SandboxUse { sessions, minutes, vcpu, memory_gb, cpu_pct, memory_pct, open: 1.0 };
+    let bill = |b: &Sandbox, u: SandboxUse| estimate_sandbox(b, u).unwrap();
+    let near = |a: f64, b: f64| assert!((a - b).abs() < 0.00006, "{a} is not {b}");
+
+    // Vercel's four examples, each with the CPU at work 10% of the time.
+    for (minutes, vcpu, expected) in [(2.0, 1.0, 0.0018), (5.0, 2.0, 0.0092), (30.0, 4.0, 0.1104), (120.0, 8.0, 0.8832)] {
+        let hour = bill(vendor("vercel-sandbox"), runs(10_000.0, minutes, vcpu, vcpu * 2.0, 10.0, 50.0)).hour_usd;
+        near(hour * minutes / 60.0, expected);
+    }
+    // Hobby ends at 5 CPU hours, at 45 minutes a run, and with the 11th sandbox at a time.
+    let hobby = |u: SandboxUse| bill(vendor("vercel-sandbox"), u).plan;
+    let small = runs(300.0, 10.0, 1.0, 2.0, 10.0, 50.0);
+    assert_eq!((hobby(small), hobby(SandboxUse { sessions: 301.0, ..small }), hobby(SandboxUse { sessions: 1.0, minutes: 46.0, ..small }), hobby(SandboxUse { open: 11.0, ..small })), ("Hobby".into(), "Pro".into(), "Pro".into(), "Pro".into()));
+
+    // Fly.io: a 4-hour session with 30% of 2 CPUs and 1.5 GB is $0.09 + $0.13, and 5 GB of hot storage $0.01.
+    let mut sprites = vendor("fly-sprites").clone();
+    assert_eq!(bill(&sprites, runs(1.0, 240.0, 2.0, 8.0, 30.0, 18.75)).plan, "Free");
+    sprites.plans.retain(|p| p.name == "Developer");
+    assert_eq!(bill(&sprites, runs(1.0, 240.0, 2.0, 8.0, 30.0, 18.75)).formula, "CPU $0.09 + memory $0.13 + disk $0.01");
+    // 30 hours with 10% of 2 CPUs and 1 GB: $0.23 + $0.66.
+    assert!(bill(&sprites, runs(1.0, 1800.0, 2.0, 4.0, 10.0, 25.0)).formula.starts_with("CPU $0.23 + memory $0.66"));
+
+    // Railway: 50 tasks of 20 minutes with 1 GB and 30% of one vCPU cost "about 75 cents".
+    let railway = bill(vendor("railway-sandboxes"), runs(50.0, 20.0, 1.0, 2.0, 30.0, 50.0));
+    assert_eq!((railway.plan.as_str(), railway.monthly_usd, railway.formula.as_str()), ("Free", 0.0, "CPU $0.28 + memory $0.46, less $0.74 included"));
+
+    // AWS, 100 developers with 2.5 hours on 20 days: $1,103.38 for the compute and $6.20 for the starts. A quarter of the time at the peak.
+    let aws = bill(vendor("aws-lambda-microvms"), runs(2_000.0, 150.0, 4.0, 8.0, 25.0, 43.75));
+    assert_eq!((aws.monthly_usd, aws.formula.ends_with("starts $6.20")), (1109.58, true));
+    // 10,000 jobs of 10 minutes, a tenth of it at 16 vCPU and 32 GB: $1,092.87 and $31.
+    assert_eq!(bill(vendor("aws-lambda-microvms"), runs(10_000.0, 10.0, 16.0, 32.0, 10.0, 32.5)).monthly_usd, 1123.87);
+    // AgentCore: 30,000 runs of 2 minutes that wait 60% of the time.
+    assert_eq!(bill(vendor("aws-agentcore"), runs(30_000.0, 2.0, 2.0, 4.0, 40.0, 100.0)).monthly_usd, 109.40);
+
+    // DigitalOcean's own hourly prices, without the disk.
+    let bare = |id: &str| {
+        let mut b = vendor(id).clone();
+        b.disk.usd_per_gb = 0.0;
+        b
+    };
+    for (vcpu, memory_gb, expected) in [(1.0, 2.0, 0.039), (2.0, 4.0, 0.078), (4.0, 8.0, 0.312), (16.0, 32.0, 0.624)] {
+        near(bill(&bare("do-microvms"), runs(1.0, 60.0, vcpu, memory_gb, 0.0, 0.0)).hour_usd, expected);
+    }
+    for (vcpu, memory_gb, expected) in [(1.0, 1.0, 0.0535), (2.0, 4.0, 0.126), (4.0, 8.0, 0.252), (16.0, 32.0, 1.008)] {
+        near(bill(&bare("do-harness-runtime"), runs(1.0, 60.0, vcpu, memory_gb, 100.0, 0.0)).hour_usd, expected);
+    }
+
+    // Upstash: 100% of 2 cores for an hour is $0.20, 10% of one core $0.01.
+    let mut upstash = bare("upstash-box");
+    upstash.plans.retain(|p| p.name == "Pay as you go");
+    near(bill(&upstash, runs(1.0, 60.0, 2.0, 4.0, 100.0, 50.0)).hour_usd, 0.2);
+    near(bill(&upstash, runs(1.0, 60.0, 1.0, 1.0, 10.0, 50.0)).hour_usd, 0.01);
+    assert_eq!(bill(vendor("upstash-box"), runs(1.0, 43_800.0, 2.0, 4.0, 100.0, 100.0)).monthly_usd, 8.10);
+
+    // Modal: a default sandbox that does nothing costs $0.0207 an hour.
+    near(bill(vendor("modal"), runs(1.0, 60.0, 2.0, 4.0, 0.0, 0.0)).hour_usd, 0.0207);
+    // Cloudflare Workers Paid: the first 375 vCPU-minutes, 25 GiB-hours and 200 GB-hours are in the $5.
+    assert_eq!(bill(vendor("cloudflare-sandbox"), runs(25.0, 15.0, 1.0, 4.0, 100.0, 50.0)).monthly_usd, 5.0);
+
+    // E2B and Daytona bill the whole size at the same rates. What differs is how many may run.
+    let whole = runs(1_000.0, 10.0, 2.0, 4.0, 0.0, 0.0);
+    assert_eq!((bill(vendor("e2b"), whole).monthly_usd, bill(vendor("daytona"), whole).monthly_usd), (27.6, 27.6));
+    assert_eq!((bill(vendor("daytona"), SandboxUse { open: 2.0, ..whole }).plan, bill(vendor("daytona"), SandboxUse { open: 3.0, ..whole }).plan), ("Tier 1".into(), "Tier 2".into()));
+    assert_eq!((bill(vendor("e2b"), SandboxUse { open: 11.0, ..whole }).monthly_usd, bill(vendor("e2b"), SandboxUse { minutes: 61.0, ..whole }).plan), (177.6, "Pro".into()));
+    assert!(estimate_sandbox(vendor("e2b"), SandboxUse { open: 1101.0, ..whole }).is_none());
+    // 10,000 runs of a day each are 329 at the same time, whatever was asked for.
+    assert_eq!(bill(vendor("e2b"), SandboxUse { sessions: 10_000.0, minutes: 1440.0, ..whole }).plan, "Pro+");
+
+    // OpenAI: 20 minutes with 4 GB are $0.12, a single minute counts as five. Anthropic: 1,550 hours are free, then $0.05.
+    let tool = |id: &str, sessions: f64, minutes: f64, memory_gb: f64| bill(vendor(id), runs(sessions, minutes, 1.0, memory_gb, 20.0, 50.0)).monthly_usd;
+    assert_eq!((tool("openai-containers", 1.0, 20.0, 4.0), tool("openai-containers", 1.0, 1.0, 4.0), tool("openai-containers", 1.0, 20.0, 5.0)), (0.12, 0.03, 0.48));
+    assert_eq!((tool("claude-code-execution", 1_550.0, 60.0, 4.0), tool("claude-code-execution", 1_551.0, 60.0, 4.0), tool("claude-code-execution", 18_612.0, 1.0, 4.0)), (0.0, 0.05, 0.05));
+    assert!(estimate_sandbox(vendor("claude-code-execution"), runs(1.0, 5.0, 2.0, 4.0, 0.0, 0.0)).is_none());
+}
+
+#[test]
+fn sandbox_records_are_checked() {
+    use tierledge_engine::loader::validate_dataset;
+    use tierledge_engine::schema::Sandbox;
+    let broken = |change: &dyn Fn(&mut Vec<Sandbox>)| {
+        let mut data = ds();
+        change(&mut data.sandboxes);
+        validate_dataset(&data).is_err()
+    };
+    assert!(!broken(&|_| {}));
+    assert!(broken(&|b| b[1].id = b[0].id.clone()));
+    assert!(broken(&|b| b[0].cpu.kept_share = 1.5));
+    assert!(broken(&|b| b[0].cpu.usd_per_hour = 0.0));
+    assert!(broken(&|b| b[0].disk.hours = 0.0));
+    assert!(broken(&|b| b[0].plans[0].max_open = Some(0.0)));
+    assert!(broken(&|b| b.iter_mut().find(|b| b.id == "upstash-box").unwrap().plans[2].sizes.reverse()));
+}

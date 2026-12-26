@@ -1,7 +1,7 @@
 use crate::schema::{
     ActionsEstimate, ActionsPlan, ActionsRules, ActionsUse, AlternativeSummary, CopilotEstimate, CopilotModel, CopilotPlan, CopilotRules, CopilotUse,
     Dataset, EmbeddingEstimate, EmbeddingModel, EmbeddingUse, ExpiryPoint, ImageModel, ImageUse, LayerEstimate, LlmModel, LogEstimate, LogRule, LogUse, PaymentEstimate, PaymentService, PaymentUse,
-    PriceStep, ProjectBilling, ProjectEstimate, ProjectPlan, ProjectRule, ProjectUse, REQUESTS_PER_USER, ScalingPoint, Service, SimulationOutput,
+    PriceStep, ProjectBilling, ProjectEstimate, ProjectPlan, ProjectRule, ProjectUse, REQUESTS_PER_USER, Sandbox, SandboxEstimate, SandboxSize, SandboxUse, ScalingPoint, Service, SimulationOutput,
     SsoEstimate, SsoPlan, StackInput, StorageEstimate, SpeechModel, SpeechUse, StoragePlan, StorageService, StorageStep, StorageUse, SwapPair, Tier,
     Timestamps, TranscriptionModel, TranscriptionUse, TriggeredCliff, VectorEstimate, VectorServer, VectorStore, VectorUnit, VectorUse,
 };
@@ -1074,6 +1074,65 @@ pub fn estimate_vectors(store: &VectorStore, u: VectorUse) -> Option<VectorEstim
         if best.as_ref().is_none_or(|b| monthly_usd < b.monthly_usd) {
             let formula = parts.iter().filter(|(_, usd)| *usd > 0.0).map(|(name, usd)| format!("{} ${}", name, fixed(*usd, 2))).collect::<Vec<_>>().join(" + ");
             best = Some(VectorEstimate { plan, monthly_usd, formula });
+        }
+    }
+    best
+}
+
+/// Files that each sandbox keeps on its disk while it runs.
+const SANDBOX_DISK_GB: f64 = 5.0;
+
+const MINUTES_PER_MONTH: f64 = 730.0 * 60.0;
+
+/// The cheapest plan for a month of sandboxes. `None` when no plan takes them.
+pub fn estimate_sandbox(b: &Sandbox, u: SandboxUse) -> Option<SandboxEstimate> {
+    // A full month needs some of them side by side.
+    let open = u.open.max((u.sessions * u.minutes / MINUTES_PER_MONTH).ceil());
+    let over = |most: Option<f64>, n: f64| most.is_some_and(|most| n > most);
+    let mut best: Option<SandboxEstimate> = None;
+    for p in &b.plans {
+        let any = [SandboxSize { vcpu: Some(u.vcpu), memory_gb: u.memory_gb, usd_per_hour: None, cpu_usd_per_hour: None }];
+        let sizes = if p.sizes.is_empty() { &any[..] } else { &p.sizes[..] };
+        let Some(size) = sizes.iter().find(|s| s.vcpu.is_none_or(|v| v >= u.vcpu) && s.memory_gb >= u.memory_gb) else { continue };
+        let vcpu = size.vcpu.unwrap_or(u.vcpu);
+        if over(p.max_vcpu, vcpu) || over(p.max_memory_gb, size.memory_gb) || over(p.max_minutes, u.minutes) || over(p.max_open, open) || over(p.pool_vcpu, open * vcpu) || over(p.pool_memory_gb, open * size.memory_gb) {
+            continue;
+        }
+        let kept = (b.cpu.kept_share * vcpu).max(b.cpu.kept_min).min(vcpu);
+        let cpu = kept + (u.vcpu - kept).max(0.0) * u.cpu_pct / 100.0;
+        let memory = (b.memory.kept_share * size.memory_gb).max(b.memory.kept_min).max(u.memory_gb * u.memory_pct / 100.0).min(size.memory_gb);
+        let disk = (SANDBOX_DISK_GB - b.disk.free_gb).max(0.0);
+        // What an hour uses, what the plan includes in a month, and the price of one unit.
+        let meters = match size.usd_per_hour {
+            Some(usd) => vec![("hours", 1.0, p.included.hours, usd)],
+            None => vec![
+                ("CPU", cpu, p.included.cpu_hours, size.cpu_usd_per_hour.unwrap_or(b.cpu.usd_per_hour / b.cpu.vcpus)),
+                ("memory", memory, p.included.memory_gb_hours, b.memory.usd_per_hour),
+                ("disk", disk, p.included.disk_gb_hours, b.disk.usd_per_gb / b.disk.hours),
+            ],
+        };
+        let hours = u.sessions * u.minutes.max(p.min_minutes) / 60.0;
+        let mut parts: Vec<(&str, f64)> = meters.iter().map(|(name, each, included, usd)| (*name, (hours * each - included).max(0.0) * usd)).collect();
+        parts.push(("starts", (u.sessions - p.included.starts).max(0.0) * b.start_usd));
+        // A plan that stops has no room for a tenth of a cent either.
+        if p.hard_stop && parts.iter().map(|(_, usd)| usd).sum::<f64>() > p.credit_usd + 1e-9 {
+            continue;
+        }
+        for part in &mut parts {
+            part.1 = round2(part.1);
+        }
+        let usage = round2(parts.iter().map(|(_, usd)| usd).sum());
+        let credit = usage.min(p.credit_usd);
+        let monthly_usd = round2(p.base_usd + usage - credit);
+        if best.as_ref().is_none_or(|b| monthly_usd < b.monthly_usd) {
+            parts.insert(0, ("plan", p.base_usd));
+            let label = |name: &str| if name == "hours" { format!("{} hours", fixed(hours, 0)) } else { name.to_string() };
+            let mut formula = parts.iter().filter(|(_, usd)| *usd > 0.0).map(|(name, usd)| format!("{} ${}", label(name), fixed(*usd, 2))).collect::<Vec<_>>().join(" + ");
+            if credit > 0.0 {
+                formula.push_str(&format!(", less ${} included", fixed(credit, 2)));
+            }
+            let hour = meters.iter().map(|(_, each, _, usd)| each * usd).sum::<f64>();
+            best = Some(SandboxEstimate { plan: p.name.clone(), monthly_usd, hour_usd: (hour * 1e4 + HALF_SLACK).round() / 1e4, vcpu: size.vcpu, memory_gb: size.memory_gb, formula });
         }
     }
     best

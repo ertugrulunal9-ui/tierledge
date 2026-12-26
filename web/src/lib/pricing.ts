@@ -28,6 +28,11 @@ import type {
   LogEstimate,
   LogRule,
   LogUse,
+  Sandbox,
+  SandboxEstimate,
+  SandboxPlan,
+  SandboxSize,
+  SandboxUse,
   ScalingPoint,
   Service,
   SimulationOutput,
@@ -787,6 +792,63 @@ export function estimateVectors(store: VectorStore, u: VectorUse): VectorEstimat
     if (!best || monthly_usd < best.monthly_usd) {
       const formula = parts.filter(([, usd]) => usd > 0).map(([name, usd]) => `${name} $${fixed(usd, 2)}`).join(' + ');
       best = { plan: server ? `${p.name}, ${server.name} server` : p.name, monthly_usd, formula };
+    }
+  }
+  return best;
+}
+
+/** Files that each sandbox keeps on its disk while it runs. */
+export const SANDBOX_DISK_GB = 5;
+
+const MINUTES_PER_MONTH = 730 * 60;
+
+/** How many sandboxes are open at the same time. A full month needs some of them side by side. */
+export const sandboxesOpen = (u: Pick<SandboxUse, 'sessions' | 'minutes' | 'open'>): number => Math.max(u.open, Math.ceil((u.sessions * u.minutes) / MINUTES_PER_MONTH));
+
+/** The size that a plan bills, or undefined when it has none that is big enough. */
+export function sandboxSize(p: SandboxPlan, u: Pick<SandboxUse, 'vcpu' | 'memory_gb'>): SandboxSize | undefined {
+  if (p.sizes.length > 0) return p.sizes.find((s) => (s.vcpu ?? Infinity) >= u.vcpu && s.memory_gb >= u.memory_gb);
+  return { vcpu: u.vcpu, memory_gb: u.memory_gb, usd_per_hour: null, cpu_usd_per_hour: null };
+}
+
+/** What an hour uses, what the plan includes in a month, and the price of one unit. */
+export function sandboxMeters(b: Sandbox, p: SandboxPlan, size: SandboxSize, u: SandboxUse): [name: string, each: number, included: number, usd: number][] {
+  if (size.usd_per_hour !== null) return [['hours', 1, p.included.hours, size.usd_per_hour]];
+  const vcpu = size.vcpu ?? u.vcpu;
+  const kept = Math.min(Math.max(b.cpu.kept_share * vcpu, b.cpu.kept_min), vcpu);
+  const cpu = kept + (Math.max(u.vcpu - kept, 0) * u.cpu_pct) / 100;
+  const memory = Math.min(Math.max(b.memory.kept_share * size.memory_gb, b.memory.kept_min, (u.memory_gb * u.memory_pct) / 100), size.memory_gb);
+  return [
+    ['CPU', cpu, p.included.cpu_hours, size.cpu_usd_per_hour ?? b.cpu.usd_per_hour / b.cpu.vcpus],
+    ['memory', memory, p.included.memory_gb_hours, b.memory.usd_per_hour],
+    ['disk', Math.max(SANDBOX_DISK_GB - b.disk.free_gb, 0), p.included.disk_gb_hours, b.disk.usd_per_gb / b.disk.hours],
+  ];
+}
+
+/** The cheapest plan for a month of sandboxes. Undefined when no plan takes them. */
+export function estimateSandbox(b: Sandbox, u: SandboxUse): SandboxEstimate | undefined {
+  const open = sandboxesOpen(u);
+  const over = (most: number | null, n: number) => n > (most ?? Infinity);
+  let best: SandboxEstimate | undefined;
+  for (const p of b.plans) {
+    const size = sandboxSize(p, u);
+    if (!size) continue;
+    const vcpu = size.vcpu ?? u.vcpu;
+    if (over(p.max_vcpu, vcpu) || over(p.max_memory_gb, size.memory_gb) || over(p.max_minutes, u.minutes) || over(p.max_open, open) || over(p.pool_vcpu, open * vcpu) || over(p.pool_memory_gb, open * size.memory_gb)) continue;
+    const meters = sandboxMeters(b, p, size, u);
+    const hours = (u.sessions * Math.max(u.minutes, p.min_minutes)) / 60;
+    const exactParts = meters.map(([name, each, included, usd]): [string, number] => [name, Math.max(hours * each - included, 0) * usd]);
+    exactParts.push(['starts', Math.max(u.sessions - p.included.starts, 0) * b.start_usd]);
+    // A plan that stops has no room for a tenth of a cent either.
+    if (p.hard_stop && exactParts.reduce((sum, [, usd]) => sum + usd, 0) > p.credit_usd + 1e-9) continue;
+    const parts = exactParts.map(([name, usd]): [string, number] => [name, round2(usd)]);
+    const usage = round2(parts.reduce((sum, [, usd]) => sum + usd, 0));
+    const credit = Math.min(usage, p.credit_usd);
+    const monthly_usd = round2(p.base_usd + usage - credit);
+    if (!best || monthly_usd < best.monthly_usd) {
+      const formula = [['plan', p.base_usd] as [string, number], ...parts].filter(([, usd]) => usd > 0).map(([name, usd]) => `${name === 'hours' ? `${fixed(hours, 0)} hours` : name} $${fixed(usd, 2)}`).join(' + ');
+      const hour = meters.reduce((sum, [, each, , usd]) => sum + each * usd, 0);
+      best = { plan: p.name, monthly_usd, hour_usd: Math.round(hour * 1e4 + HALF_SLACK) / 1e4, vcpu: size.vcpu, memory_gb: size.memory_gb, formula: credit > 0 ? `${formula}, less $${fixed(credit, 2)} included` : formula };
     }
   }
   return best;

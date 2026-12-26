@@ -23,6 +23,7 @@ import { describeStorage, rankStorage, STORAGE_START, STORAGE_USES } from './sto
 import { cheaperStorage, storagePairs } from './storageCompare';
 import { millionPrice } from './speech';
 import { imageLabel } from './images';
+import { rankSandboxes, SANDBOX_EXAMPLES } from './sandboxes';
 import { rankVectors, VECTOR_EXAMPLES } from './vectors';
 import { hourPrice } from './transcription';
 import type { Dataset, LlmModel } from './types';
@@ -275,6 +276,15 @@ cards.set('/vector-database-pricing/', {
   note: sentence('A month with vectors of 1,536 numbers and 100,000 searches.', ofMany(vectorBills.map((r) => r.est!.monthly_usd), 'vendors')),
   checked: month(...ds.vector_stores.map((s) => s.last_verified)),
   rows: spread(vectorBills).map((r) => ({ label: r.store.name, values: [`${usd(r.est!.monthly_usd)}/mo`] })),
+});
+
+const sandboxBills = rankSandboxes(ds, SANDBOX_EXAMPLES[0].state).filter((r) => r.est);
+cards.set('/sandbox-pricing/', {
+  section: 'AI sandboxes',
+  title: 'What does a sandbox for AI agents cost?',
+  note: sentence('A month with 1,000 runs of 10 minutes, 2 vCPU and 4 GB.', ofMany(sandboxBills.map((r) => r.est!.monthly_usd), 'vendors')),
+  checked: month(...ds.sandboxes.map((b) => b.last_verified)),
+  rows: spread(sandboxBills).map((r) => ({ label: r.box.name, values: [`${usd(r.est!.monthly_usd)}/mo`] })),
 });
 
 const logBills = [...rankLogs(ds, 'platform', LOG_START), ...rankLogs(ds, 'tool', LOG_START)].filter((r) => billsLogs(r.rule));

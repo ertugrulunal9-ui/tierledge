@@ -66,7 +66,7 @@ fn rss_scanner_flags_policy_and_credit_updates() {
 fn freshness_checker_flags_stale_records() {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data");
     let fresh = check_freshness(&dir, "2026-12-20", 30).unwrap();
-    assert_eq!(fresh.len(), 331); // 7 payment services + 27 services + 12 storage services + 22 credits + 18 models + 31 older models + 17 other closing models + 32 spending limits + 16 project rules + the GitHub Actions record + the Copilot record + 11 log rules + 41 speech-to-text models + 26 text-to-speech models + 46 image prices + 17 embedding models + 6 vector databases
+    assert_eq!(fresh.len(), 345); // 7 payment services + 27 services + 12 storage services + 22 credits + 18 models + 31 older models + 17 other closing models + 32 spending limits + 16 project rules + the GitHub Actions record + the Copilot record + 11 log rules + 41 speech-to-text models + 26 text-to-speech models + 46 image prices + 17 embedding models + 6 vector databases + 14 sandboxes
     assert!(fresh.iter().all(|r| !r.stale));
 
     let later = check_freshness(&dir, "2027-02-01", 30).unwrap();

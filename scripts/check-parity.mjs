@@ -15,7 +15,7 @@ fs.mkdirSync(tmpDir, { recursive: true });
 fs.writeFileSync(path.join(tmpDir, 'pricing.ts'), tsPricing);
 fs.writeFileSync(path.join(tmpDir, 'credits.ts'), tsCredits);
 
-const { applyScheduledPrices, estimateActions, estimateCopilot, estimateEmbeddings, estimateImages, estimateLogs, estimateSpeech, estimateSso, estimatePayments, estimateProjects, estimateStorage, estimateTranscription, estimateVectors, simulateStack } = await import(path.join(tmpDir, 'pricing.ts'));
+const { applyScheduledPrices, estimateActions, estimateCopilot, estimateEmbeddings, estimateImages, estimateLogs, estimateSpeech, estimateSso, estimatePayments, estimateProjects, estimateSandbox, estimateStorage, estimateTranscription, estimateVectors, simulateStack } = await import(path.join(tmpDir, 'pricing.ts'));
 const { evaluateCredits } = await import(path.join(tmpDir, 'credits.ts'));
 
 function runRust(args) {
@@ -453,6 +453,24 @@ for (const vectors of [0, 3255, 15_001, 130_209, 999_999, 1_000_000, 12_345_678,
     }
   }
   if (failed === failedBefore) console.log(`PARITY OK: ${vectors} stored vectors`);
+}
+
+for (const [vcpu, memory_gb] of [[1, 1], [1, 2], [2, 4], [2, 16], [4, 8], [8, 16], [16, 32]]) {
+  const failedBefore = failed;
+  for (const [sessions, minutes, open] of [[0, 10, 1], [7, 1, 1], [1000, 10, 5], [333, 45, 10], [5001, 47, 101], [200, 1441, 3], [123_456, 3, 1], [40, 43_200, 1]]) {
+    for (const [cpu_pct, memory_pct] of [[0, 0], [20, 50], [7, 33], [100, 100]]) {
+      const use = { sessions, minutes, vcpu, memory_gb, cpu_pct, memory_pct, open };
+      const rust = runRust(['sandboxes', '--data', 'data', '--use', JSON.stringify(use)]);
+      for (const b of bundle.sandboxes) {
+        const [a, c] = [JSON.stringify(rust[b.id]), JSON.stringify(estimateSandbox(b, use) ?? null)];
+        if (a !== c) {
+          console.error(`MISMATCH sandboxes ${b.id} ${JSON.stringify(use)}: rust=${a} ts=${c}`);
+          failed++;
+        }
+      }
+    }
+  }
+  if (failed === failedBefore) console.log(`PARITY OK: sandboxes with ${vcpu} vCPU and ${memory_gb} GB`);
 }
 
 for (const hours of [0, 0.5, 100, 107, 107.1, 8333.3, 8334, 50_000, 123_456.7]) {

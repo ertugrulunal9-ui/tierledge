@@ -842,6 +842,7 @@ pub struct Dataset {
     pub image_generation: Vec<ImageModel>,
     pub embeddings: Vec<EmbeddingModel>,
     pub vector_stores: Vec<VectorStore>,
+    pub sandboxes: Vec<Sandbox>,
     pub credits: Vec<CreditProgram>,
     pub presets: Vec<Preset>,
     pub changelog: Vec<ChangelogEntry>,
@@ -1126,6 +1127,141 @@ pub struct VectorUse {
 pub struct VectorEstimate {
     pub plan: String,
     pub monthly_usd: f64,
+    pub formula: String,
+}
+
+/// What an hour of one vCPU or one GB of memory costs in a sandbox.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SandboxRate {
+    pub usd_per_hour: f64,
+    /// The part of the size that is billed even when nothing uses it: 1 when the vendor bills the size, 0 when it bills the use.
+    pub kept_share: f64,
+    /// The least that is billed, in vCPU or GB.
+    pub kept_min: f64,
+}
+
+/// The same for the processor, which some vendors sell by the core of two vCPU.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SandboxCpu {
+    pub usd_per_hour: f64,
+    pub kept_share: f64,
+    pub kept_min: f64,
+    /// How many vCPU the price is for.
+    pub vcpus: f64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SandboxDisk {
+    pub usd_per_gb: f64,
+    /// The price is for this many hours: 1, or 730 for a month.
+    pub hours: f64,
+    /// Free in each sandbox.
+    pub free_gb: f64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SandboxSize {
+    /// Null when the vendor does not say it.
+    pub vcpu: Option<f64>,
+    pub memory_gb: f64,
+    /// One price for everything, however hard the sandbox works.
+    pub usd_per_hour: Option<f64>,
+    /// When a vCPU-hour costs something else in this size.
+    pub cpu_usd_per_hour: Option<f64>,
+}
+
+/// What a plan includes each month.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SandboxIncluded {
+    pub cpu_hours: f64,
+    pub memory_gb_hours: f64,
+    pub disk_gb_hours: f64,
+    /// Hours of a sandbox with one price for everything.
+    pub hours: f64,
+    pub starts: f64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SandboxPlan {
+    pub name: String,
+    pub base_usd: f64,
+    /// Usage that the plan includes each month, in dollars.
+    pub credit_usd: f64,
+    /// The plan ends when the included usage is gone, and the whole month is on another plan.
+    pub hard_stop: bool,
+    pub max_vcpu: Option<f64>,
+    pub max_memory_gb: Option<f64>,
+    /// The longest run without a pause.
+    pub max_minutes: Option<f64>,
+    /// Sandboxes at the same time.
+    pub max_open: Option<f64>,
+    /// vCPU and memory of all sandboxes that are open at the same time.
+    pub pool_vcpu: Option<f64>,
+    pub pool_memory_gb: Option<f64>,
+    /// Shorter runs are billed as this many minutes.
+    pub min_minutes: f64,
+    /// From small to big. Empty when every size up to the maximum can be had.
+    pub sizes: Vec<SandboxSize>,
+    pub included: SandboxIncluded,
+}
+
+/// A vendor of temporary machines in which an agent runs code (data/sandboxes.json).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Sandbox {
+    pub id: String,
+    pub provider: String,
+    pub name: String,
+    /// Set for a tool inside a model API: "Claude models".
+    pub only_with: Option<String>,
+    /// The vendor's price page does not say how big a sandbox can be.
+    pub size_unconfirmed: bool,
+    pub cpu: SandboxCpu,
+    pub memory: SandboxRate,
+    pub disk: SandboxDisk,
+    /// For each sandbox that is started.
+    pub start_usd: f64,
+    /// Free usage that a new account gets one time.
+    pub once_usd: f64,
+    pub plans: Vec<SandboxPlan>,
+    /// When a forgotten sandbox closes, as the end of a sentence. Null when the vendor's pages do not say it.
+    pub closes: Option<String>,
+    pub note: String,
+    pub sources: Vec<String>,
+    pub last_verified: String,
+}
+
+/// One month of sandboxes that all have the same size.
+#[derive(Debug, Clone, Copy, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SandboxUse {
+    pub sessions: f64,
+    pub minutes: f64,
+    pub vcpu: f64,
+    pub memory_gb: f64,
+    /// The part of the time in which all vCPU work, in percent. The program waits for the rest.
+    pub cpu_pct: f64,
+    /// The part of the memory that is in use on average, in percent.
+    pub memory_pct: f64,
+    /// The most sandboxes at the same time.
+    pub open: f64,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct SandboxEstimate {
+    pub plan: String,
+    pub monthly_usd: f64,
+    /// One hour of one sandbox at the plan's rates, without the fee and without what is included.
+    pub hour_usd: f64,
+    /// The size that is billed. The vendor may have no size as small as asked for.
+    pub vcpu: Option<f64>,
+    pub memory_gb: f64,
     pub formula: String,
 }
 

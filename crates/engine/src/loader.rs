@@ -2,7 +2,7 @@ use std::collections::HashSet;
 use std::fs;
 use std::path::Path;
 
-use crate::schema::{ActionsRules, ChangelogEntry, ClosingModel, CopilotRules, CreditProgram, Dataset, EmbeddingModel, ImageModel, LlmModel, LogRule, PaymentService, Preset, PriceStep, ProjectBilling, ProjectRule, Service, SpeechModel, SpendControl, SpendLimit, StorageService, TranscriptionModel, VectorStore};
+use crate::schema::{ActionsRules, ChangelogEntry, ClosingModel, CopilotRules, CreditProgram, Dataset, EmbeddingModel, ImageModel, LlmModel, LogRule, PaymentService, Preset, PriceStep, ProjectBilling, ProjectRule, Sandbox, SandboxSize, Service, SpeechModel, SpendControl, SpendLimit, StorageService, TranscriptionModel, VectorStore};
 
 pub fn load_dataset(data_dir: &Path) -> Result<Dataset, String> {
     let mut services: Vec<Service> = load_dir(&data_dir.join("services"))?;
@@ -26,9 +26,10 @@ pub fn load_dataset(data_dir: &Path) -> Result<Dataset, String> {
     let image_generation: Vec<ImageModel> = load_file(&data_dir.join("image_generation.json"))?;
     let embeddings: Vec<EmbeddingModel> = load_file(&data_dir.join("embeddings.json"))?;
     let vector_stores: Vec<VectorStore> = load_file(&data_dir.join("vector_stores.json"))?;
+    let sandboxes: Vec<Sandbox> = load_file(&data_dir.join("sandboxes.json"))?;
     let presets: Vec<Preset> = load_file(&data_dir.join("presets.json"))?;
     let changelog: Vec<ChangelogEntry> = load_file(&data_dir.join("changelog.json"))?;
-    let ds = Dataset { services, storage, payments, models, older_models, closing_models, spend_limits, project_rules, copilot, github_actions, log_costs, transcription, text_to_speech, image_generation, embeddings, vector_stores, credits, presets, changelog };
+    let ds = Dataset { services, storage, payments, models, older_models, closing_models, spend_limits, project_rules, copilot, github_actions, log_costs, transcription, text_to_speech, image_generation, embeddings, vector_stores, sandboxes, credits, presets, changelog };
     validate_dataset(&ds)?;
     Ok(ds)
 }
@@ -302,6 +303,34 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
             }
             if p.servers.windows(2).any(|w| w[0].extra_usd >= w[1].extra_usd) {
                 return Err(format!("servers of {} are not in order of price", s.id));
+            }
+        }
+    }
+
+    let mut sandbox_ids = HashSet::new();
+    for b in &ds.sandboxes {
+        validate_date(&b.last_verified, &b.id)?;
+        if !sandbox_ids.insert(b.id.as_str()) || b.plans.is_empty() || b.sources.is_empty() || b.sources.iter().any(|url| !url.starts_with("https://")) {
+            return Err(format!("sandbox {} is a duplicate or has no plans or https:// source", b.id));
+        }
+        let share = |s: f64| (0.0..=1.0).contains(&s);
+        let prices = [b.cpu.usd_per_hour, b.cpu.kept_min, b.memory.usd_per_hour, b.memory.kept_min, b.disk.usd_per_gb, b.disk.free_gb, b.start_usd, b.once_usd];
+        if prices.iter().any(|n| *n < 0.0) || !share(b.cpu.kept_share) || !share(b.memory.kept_share) || b.cpu.vcpus <= 0.0 || b.disk.hours <= 0.0 {
+            return Err(format!("sandbox {} has a negative price, a share outside 0 to 1, or a price for no vCPU or no time", b.id));
+        }
+        for p in &b.plans {
+            let limits = [p.max_vcpu, p.max_memory_gb, p.max_minutes, p.max_open, p.pool_vcpu, p.pool_memory_gb];
+            if p.name.is_empty() || p.base_usd < 0.0 || p.credit_usd < 0.0 || p.min_minutes < 0.0 || limits.iter().flatten().any(|most| *most <= 0.0) {
+                return Err(format!("plan {} of {} has no name, a negative price or a limit of zero", p.name, b.id));
+            }
+            // The first size that is big enough has to be the cheapest one.
+            let bigger = |w: &[SandboxSize]| w[1].memory_gb >= w[0].memory_gb && w[1].vcpu >= w[0].vcpu && w[1].usd_per_hour >= w[0].usd_per_hour && w[1].cpu_usd_per_hour >= w[0].cpu_usd_per_hour;
+            if p.sizes.windows(2).any(|w| !bigger(w)) {
+                return Err(format!("sizes of {} on {} are not in order", b.id, p.name));
+            }
+            // Without a price for an hour or for the processor, a sandbox would look free.
+            if p.sizes.iter().any(|s| s.usd_per_hour.is_none() && s.cpu_usd_per_hour.is_none() && b.cpu.usd_per_hour == 0.0) || (p.sizes.is_empty() && b.cpu.usd_per_hour == 0.0) {
+                return Err(format!("a size of {} on {} has no price", b.id, p.name));
             }
         }
     }

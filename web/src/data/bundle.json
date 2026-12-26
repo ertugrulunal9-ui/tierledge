@@ -15371,6 +15371,1258 @@
       "last_verified": "2026-12-26"
     }
   ],
+  "sandboxes": [
+    {
+      "id": "e2b",
+      "provider": "E2B",
+      "name": "E2B",
+      "only_with": null,
+      "size_unconfirmed": false,
+      "cpu": {
+        "usd_per_hour": 0.0504,
+        "kept_share": 1.0,
+        "kept_min": 0.0,
+        "vcpus": 1.0
+      },
+      "memory": {
+        "usd_per_hour": 0.0162,
+        "kept_share": 1.0,
+        "kept_min": 0.0
+      },
+      "disk": {
+        "usd_per_gb": 0.0,
+        "hours": 1.0,
+        "free_gb": 0.0
+      },
+      "start_usd": 0.0,
+      "once_usd": 100.0,
+      "plans": [
+        {
+          "name": "Hobby",
+          "base_usd": 0.0,
+          "credit_usd": 0.0,
+          "hard_stop": false,
+          "max_vcpu": 8.0,
+          "max_memory_gb": 8.0,
+          "max_minutes": 60.0,
+          "max_open": 10.0,
+          "pool_vcpu": null,
+          "pool_memory_gb": null,
+          "min_minutes": 0.0,
+          "sizes": [],
+          "included": {
+            "cpu_hours": 0.0,
+            "memory_gb_hours": 0.0,
+            "disk_gb_hours": 0.0,
+            "hours": 0.0,
+            "starts": 0.0
+          }
+        },
+        {
+          "name": "Pro",
+          "base_usd": 150.0,
+          "credit_usd": 0.0,
+          "hard_stop": false,
+          "max_vcpu": 8.0,
+          "max_memory_gb": 8.0,
+          "max_minutes": 1440.0,
+          "max_open": 100.0,
+          "pool_vcpu": null,
+          "pool_memory_gb": null,
+          "min_minutes": 0.0,
+          "sizes": [],
+          "included": {
+            "cpu_hours": 0.0,
+            "memory_gb_hours": 0.0,
+            "disk_gb_hours": 0.0,
+            "hours": 0.0,
+            "starts": 0.0
+          }
+        },
+        {
+          "name": "Pro+",
+          "base_usd": 650.0,
+          "credit_usd": 0.0,
+          "hard_stop": false,
+          "max_vcpu": 8.0,
+          "max_memory_gb": 8.0,
+          "max_minutes": 1440.0,
+          "max_open": 600.0,
+          "pool_vcpu": null,
+          "pool_memory_gb": null,
+          "min_minutes": 0.0,
+          "sizes": [],
+          "included": {
+            "cpu_hours": 0.0,
+            "memory_gb_hours": 0.0,
+            "disk_gb_hours": 0.0,
+            "hours": 0.0,
+            "starts": 0.0
+          }
+        },
+        {
+          "name": "Pro++",
+          "base_usd": 1150.0,
+          "credit_usd": 0.0,
+          "hard_stop": false,
+          "max_vcpu": 8.0,
+          "max_memory_gb": 8.0,
+          "max_minutes": 1440.0,
+          "max_open": 1100.0,
+          "pool_vcpu": null,
+          "pool_memory_gb": null,
+          "min_minutes": 0.0,
+          "sizes": [],
+          "included": {
+            "cpu_hours": 0.0,
+            "memory_gb_hours": 0.0,
+            "disk_gb_hours": 0.0,
+            "hours": 0.0,
+            "starts": 0.0
+          }
+        }
+      ],
+      "closes": "after 5 minutes, unless you ask for more",
+      "note": "You pay for the whole size while it runs. New accounts get $100 once. Pro buys longer runs and more sandboxes at a time, not usage.",
+      "sources": [
+        "https://e2b.dev/pricing",
+        "https://e2b.dev/docs/billing"
+      ],
+      "last_verified": "2026-12-26"
+    },
+    {
+      "id": "daytona",
+      "provider": "Daytona",
+      "name": "Daytona",
+      "only_with": null,
+      "size_unconfirmed": false,
+      "cpu": {
+        "usd_per_hour": 0.0504,
+        "kept_share": 1.0,
+        "kept_min": 0.0,
+        "vcpus": 1.0
+      },
+      "memory": {
+        "usd_per_hour": 0.0162,
+        "kept_share": 1.0,
+        "kept_min": 0.0
+      },
+      "disk": {
+        "usd_per_gb": 0.000108,
+        "hours": 1.0,
+        "free_gb": 5.0
+      },
+      "start_usd": 0.0,
+      "once_usd": 200.0,
+      "plans": [
+        {
+          "name": "Tier 1",
+          "base_usd": 0.0,
+          "credit_usd": 0.0,
+          "hard_stop": false,
+          "max_vcpu": 4.0,
+          "max_memory_gb": 8.0,
+          "max_minutes": null,
+          "max_open": null,
+          "pool_vcpu": 10.0,
+          "pool_memory_gb": 10.0,
+          "min_minutes": 0.0,
+          "sizes": [],
+          "included": {
+            "cpu_hours": 0.0,
+            "memory_gb_hours": 0.0,
+            "disk_gb_hours": 0.0,
+            "hours": 0.0,
+            "starts": 0.0
+          }
+        },
+        {
+          "name": "Tier 2",
+          "base_usd": 0.0,
+          "credit_usd": 0.0,
+          "hard_stop": false,
+          "max_vcpu": 4.0,
+          "max_memory_gb": 8.0,
+          "max_minutes": null,
+          "max_open": null,
+          "pool_vcpu": 100.0,
+          "pool_memory_gb": 200.0,
+          "min_minutes": 0.0,
+          "sizes": [],
+          "included": {
+            "cpu_hours": 0.0,
+            "memory_gb_hours": 0.0,
+            "disk_gb_hours": 0.0,
+            "hours": 0.0,
+            "starts": 0.0
+          }
+        },
+        {
+          "name": "Tier 3",
+          "base_usd": 0.0,
+          "credit_usd": 0.0,
+          "hard_stop": false,
+          "max_vcpu": 4.0,
+          "max_memory_gb": 8.0,
+          "max_minutes": null,
+          "max_open": null,
+          "pool_vcpu": 250.0,
+          "pool_memory_gb": 500.0,
+          "min_minutes": 0.0,
+          "sizes": [],
+          "included": {
+            "cpu_hours": 0.0,
+            "memory_gb_hours": 0.0,
+            "disk_gb_hours": 0.0,
+            "hours": 0.0,
+            "starts": 0.0
+          }
+        }
+      ],
+      "closes": "after 15 idle minutes",
+      "note": "You pay for the whole size while it runs. New accounts get $200 once. Tier 2 has no fee, but needs a card and a $25 top-up, Tier 3 a $500 top-up.",
+      "sources": [
+        "https://www.daytona.io/pricing",
+        "https://www.daytona.io/docs/en/billing/",
+        "https://www.daytona.io/docs/en/limits/"
+      ],
+      "last_verified": "2026-12-26"
+    },
+    {
+      "id": "modal",
+      "provider": "Modal",
+      "name": "Modal Sandboxes",
+      "only_with": null,
+      "size_unconfirmed": false,
+      "cpu": {
+        "usd_per_hour": 0.1419,
+        "kept_share": 0.0,
+        "kept_min": 0.25,
+        "vcpus": 2.0
+      },
+      "memory": {
+        "usd_per_hour": 0.024,
+        "kept_share": 0.0,
+        "kept_min": 0.125
+      },
+      "disk": {
+        "usd_per_gb": 0.0,
+        "hours": 1.0,
+        "free_gb": 0.0
+      },
+      "start_usd": 0.0,
+      "once_usd": 0.0,
+      "plans": [
+        {
+          "name": "Starter",
+          "base_usd": 0.0,
+          "credit_usd": 30.0,
+          "hard_stop": false,
+          "max_vcpu": 128.0,
+          "max_memory_gb": 336.0,
+          "max_minutes": 1440.0,
+          "max_open": 250.0,
+          "pool_vcpu": null,
+          "pool_memory_gb": null,
+          "min_minutes": 0.0,
+          "sizes": [],
+          "included": {
+            "cpu_hours": 0.0,
+            "memory_gb_hours": 0.0,
+            "disk_gb_hours": 0.0,
+            "hours": 0.0,
+            "starts": 0.0
+          }
+        },
+        {
+          "name": "Team",
+          "base_usd": 250.0,
+          "credit_usd": 100.0,
+          "hard_stop": false,
+          "max_vcpu": 128.0,
+          "max_memory_gb": 336.0,
+          "max_minutes": 1440.0,
+          "max_open": 10000.0,
+          "pool_vcpu": null,
+          "pool_memory_gb": null,
+          "min_minutes": 0.0,
+          "sizes": [],
+          "included": {
+            "cpu_hours": 0.0,
+            "memory_gb_hours": 0.0,
+            "disk_gb_hours": 0.0,
+            "hours": 0.0,
+            "starts": 0.0
+          }
+        }
+      ],
+      "closes": "after 5 minutes, unless you ask for more",
+      "note": "Billed by what the program uses, but at least an eighth of a core and 128 MB. Modal sells whole cores, and one is two vCPU. The $30 on Starter come back every month.",
+      "sources": [
+        "https://modal.com/pricing",
+        "https://modal.com/docs/guide/sandbox-resources",
+        "https://modal.com/docs/guide/sandbox-lifecycle"
+      ],
+      "last_verified": "2026-12-26"
+    },
+    {
+      "id": "vercel-sandbox",
+      "provider": "Vercel",
+      "name": "Vercel Sandbox",
+      "only_with": null,
+      "size_unconfirmed": false,
+      "cpu": {
+        "usd_per_hour": 0.128,
+        "kept_share": 0.0,
+        "kept_min": 0.0,
+        "vcpus": 1.0
+      },
+      "memory": {
+        "usd_per_hour": 0.0212,
+        "kept_share": 1.0,
+        "kept_min": 0.0
+      },
+      "disk": {
+        "usd_per_gb": 0.0,
+        "hours": 1.0,
+        "free_gb": 0.0
+      },
+      "start_usd": 6e-7,
+      "once_usd": 0.0,
+      "plans": [
+        {
+          "name": "Hobby",
+          "base_usd": 0.0,
+          "credit_usd": 0.0,
+          "hard_stop": true,
+          "max_vcpu": null,
+          "max_memory_gb": null,
+          "max_minutes": 45.0,
+          "max_open": 10.0,
+          "pool_vcpu": null,
+          "pool_memory_gb": null,
+          "min_minutes": 0.0,
+          "sizes": [
+            {
+              "vcpu": 1.0,
+              "memory_gb": 2.0,
+              "usd_per_hour": null,
+              "cpu_usd_per_hour": null
+            },
+            {
+              "vcpu": 2.0,
+              "memory_gb": 4.0,
+              "usd_per_hour": null,
+              "cpu_usd_per_hour": null
+            },
+            {
+              "vcpu": 4.0,
+              "memory_gb": 8.0,
+              "usd_per_hour": null,
+              "cpu_usd_per_hour": null
+            }
+          ],
+          "included": {
+            "cpu_hours": 5.0,
+            "memory_gb_hours": 420.0,
+            "disk_gb_hours": 0.0,
+            "hours": 0.0,
+            "starts": 5000.0
+          }
+        },
+        {
+          "name": "Pro",
+          "base_usd": 20.0,
+          "credit_usd": 20.0,
+          "hard_stop": false,
+          "max_vcpu": null,
+          "max_memory_gb": null,
+          "max_minutes": 1440.0,
+          "max_open": 10000.0,
+          "pool_vcpu": null,
+          "pool_memory_gb": null,
+          "min_minutes": 0.0,
+          "sizes": [
+            {
+              "vcpu": 1.0,
+              "memory_gb": 2.0,
+              "usd_per_hour": null,
+              "cpu_usd_per_hour": null
+            },
+            {
+              "vcpu": 2.0,
+              "memory_gb": 4.0,
+              "usd_per_hour": null,
+              "cpu_usd_per_hour": null
+            },
+            {
+              "vcpu": 4.0,
+              "memory_gb": 8.0,
+              "usd_per_hour": null,
+              "cpu_usd_per_hour": null
+            },
+            {
+              "vcpu": 8.0,
+              "memory_gb": 16.0,
+              "usd_per_hour": null,
+              "cpu_usd_per_hour": null
+            }
+          ],
+          "included": {
+            "cpu_hours": 0.0,
+            "memory_gb_hours": 0.0,
+            "disk_gb_hours": 0.0,
+            "hours": 0.0,
+            "starts": 0.0
+          }
+        }
+      ],
+      "closes": "after 5 minutes, unless you ask for more",
+      "note": "The CPU counts only while it works, the memory all the time. The $20 of Pro are credit that your other Vercel usage draws on too. Hobby is for non-commercial projects.",
+      "sources": [
+        "https://vercel.com/docs/sandbox/pricing"
+      ],
+      "last_verified": "2026-12-26"
+    },
+    {
+      "id": "cloudflare-sandbox",
+      "provider": "Cloudflare",
+      "name": "Cloudflare Sandbox",
+      "only_with": null,
+      "size_unconfirmed": false,
+      "cpu": {
+        "usd_per_hour": 0.072,
+        "kept_share": 0.0,
+        "kept_min": 0.0,
+        "vcpus": 1.0
+      },
+      "memory": {
+        "usd_per_hour": 0.009,
+        "kept_share": 1.0,
+        "kept_min": 0.0
+      },
+      "disk": {
+        "usd_per_gb": 0.000252,
+        "hours": 1.0,
+        "free_gb": 0.0
+      },
+      "start_usd": 0.0,
+      "once_usd": 0.0,
+      "plans": [
+        {
+          "name": "Workers Paid",
+          "base_usd": 5.0,
+          "credit_usd": 0.0,
+          "hard_stop": false,
+          "max_vcpu": 8.0,
+          "max_memory_gb": 24.0,
+          "max_minutes": null,
+          "max_open": null,
+          "pool_vcpu": 15000.0,
+          "pool_memory_gb": 61440.0,
+          "min_minutes": 0.0,
+          "sizes": [],
+          "included": {
+            "cpu_hours": 6.25,
+            "memory_gb_hours": 25.0,
+            "disk_gb_hours": 200.0,
+            "hours": 0.0,
+            "starts": 0.0
+          }
+        }
+      ],
+      "closes": "after 10 idle minutes",
+      "note": "The CPU counts only while it works, memory and disk all the time. Workers and Durable Objects usage comes on top. Priced as a custom size: the ready-made one with 2 vCPU has 8 GB.",
+      "sources": [
+        "https://developers.cloudflare.com/containers/platform/pricing/",
+        "https://developers.cloudflare.com/containers/platform/limits/",
+        "https://developers.cloudflare.com/sandbox/sdk/configuration/sandbox-options/"
+      ],
+      "last_verified": "2026-12-26"
+    },
+    {
+      "id": "fly-sprites",
+      "provider": "Fly.io",
+      "name": "Fly.io Sprites",
+      "only_with": null,
+      "size_unconfirmed": false,
+      "cpu": {
+        "usd_per_hour": 0.0385,
+        "kept_share": 0.0,
+        "kept_min": 0.0,
+        "vcpus": 1.0
+      },
+      "memory": {
+        "usd_per_hour": 0.021875,
+        "kept_share": 0.0,
+        "kept_min": 0.0
+      },
+      "disk": {
+        "usd_per_gb": 0.000683,
+        "hours": 1.0,
+        "free_gb": 0.0
+      },
+      "start_usd": 0.0,
+      "once_usd": 1.0,
+      "plans": [
+        {
+          "name": "Free",
+          "base_usd": 0.0,
+          "credit_usd": 5.0,
+          "hard_stop": true,
+          "max_vcpu": 8.0,
+          "max_memory_gb": 16.0,
+          "max_minutes": null,
+          "max_open": 3.0,
+          "pool_vcpu": null,
+          "pool_memory_gb": null,
+          "min_minutes": 0.0,
+          "sizes": [],
+          "included": {
+            "cpu_hours": 0.0,
+            "memory_gb_hours": 0.0,
+            "disk_gb_hours": 0.0,
+            "hours": 0.0,
+            "starts": 0.0
+          }
+        },
+        {
+          "name": "Developer",
+          "base_usd": 0.0,
+          "credit_usd": 0.0,
+          "hard_stop": false,
+          "max_vcpu": 8.0,
+          "max_memory_gb": 16.0,
+          "max_minutes": null,
+          "max_open": 100.0,
+          "pool_vcpu": null,
+          "pool_memory_gb": null,
+          "min_minutes": 0.0,
+          "sizes": [],
+          "included": {
+            "cpu_hours": 0.0,
+            "memory_gb_hours": 0.0,
+            "disk_gb_hours": 0.0,
+            "hours": 0.0,
+            "starts": 0.0
+          }
+        },
+        {
+          "name": "Team",
+          "base_usd": 250.0,
+          "credit_usd": 150.0,
+          "hard_stop": false,
+          "max_vcpu": 8.0,
+          "max_memory_gb": 16.0,
+          "max_minutes": null,
+          "max_open": 2500.0,
+          "pool_vcpu": null,
+          "pool_memory_gb": null,
+          "min_minutes": 0.0,
+          "sizes": [],
+          "included": {
+            "cpu_hours": 0.0,
+            "memory_gb_hours": 0.0,
+            "disk_gb_hours": 0.0,
+            "hours": 0.0,
+            "starts": 0.0
+          }
+        }
+      ],
+      "closes": "within seconds without activity (paused, not deleted)",
+      "note": "Billed by what the program uses. Free keeps 3 Sprites in all, running or not. New accounts get Sprites 2, which so far run only in Virginia.",
+      "sources": [
+        "https://fly.io/sprites/",
+        "https://fly.io/pricing/"
+      ],
+      "last_verified": "2026-12-26"
+    },
+    {
+      "id": "railway-sandboxes",
+      "provider": "Railway",
+      "name": "Railway Sandboxes",
+      "only_with": null,
+      "size_unconfirmed": false,
+      "cpu": {
+        "usd_per_hour": 0.05556,
+        "kept_share": 0.0,
+        "kept_min": 0.0,
+        "vcpus": 1.0
+      },
+      "memory": {
+        "usd_per_hour": 0.02778,
+        "kept_share": 0.0,
+        "kept_min": 0.0
+      },
+      "disk": {
+        "usd_per_gb": 0.0,
+        "hours": 1.0,
+        "free_gb": 0.0
+      },
+      "start_usd": 0.0,
+      "once_usd": 0.0,
+      "plans": [
+        {
+          "name": "Free",
+          "base_usd": 0.0,
+          "credit_usd": 5.0,
+          "hard_stop": true,
+          "max_vcpu": 2.0,
+          "max_memory_gb": 2.0,
+          "max_minutes": null,
+          "max_open": 10.0,
+          "pool_vcpu": null,
+          "pool_memory_gb": null,
+          "min_minutes": 0.0,
+          "sizes": [],
+          "included": {
+            "cpu_hours": 0.0,
+            "memory_gb_hours": 0.0,
+            "disk_gb_hours": 0.0,
+            "hours": 0.0,
+            "starts": 0.0
+          }
+        },
+        {
+          "name": "Hobby",
+          "base_usd": 5.0,
+          "credit_usd": 5.0,
+          "hard_stop": false,
+          "max_vcpu": 8.0,
+          "max_memory_gb": 8.0,
+          "max_minutes": null,
+          "max_open": 50.0,
+          "pool_vcpu": null,
+          "pool_memory_gb": null,
+          "min_minutes": 0.0,
+          "sizes": [],
+          "included": {
+            "cpu_hours": 0.0,
+            "memory_gb_hours": 0.0,
+            "disk_gb_hours": 0.0,
+            "hours": 0.0,
+            "starts": 0.0
+          }
+        },
+        {
+          "name": "Pro",
+          "base_usd": 20.0,
+          "credit_usd": 20.0,
+          "hard_stop": false,
+          "max_vcpu": 24.0,
+          "max_memory_gb": 24.0,
+          "max_minutes": null,
+          "max_open": 100.0,
+          "pool_vcpu": null,
+          "pool_memory_gb": null,
+          "min_minutes": 0.0,
+          "sizes": [],
+          "included": {
+            "cpu_hours": 0.0,
+            "memory_gb_hours": 0.0,
+            "disk_gb_hours": 0.0,
+            "hours": 0.0,
+            "starts": 0.0
+          }
+        }
+      ],
+      "closes": "after 30 idle minutes, on Free after 5",
+      "note": "Billed by what the program uses. Memory includes the system and its file cache. The included usage is shared with your other Railway services.",
+      "sources": [
+        "https://docs.railway.com/sandboxes",
+        "https://docs.railway.com/pricing/plans"
+      ],
+      "last_verified": "2026-12-26"
+    },
+    {
+      "id": "upstash-box",
+      "provider": "Upstash",
+      "name": "Upstash Box",
+      "only_with": null,
+      "size_unconfirmed": false,
+      "cpu": {
+        "usd_per_hour": 0.1,
+        "kept_share": 0.0,
+        "kept_min": 0.0,
+        "vcpus": 1.0
+      },
+      "memory": {
+        "usd_per_hour": 0.0,
+        "kept_share": 0.0,
+        "kept_min": 0.0
+      },
+      "disk": {
+        "usd_per_gb": 0.1,
+        "hours": 730.0,
+        "free_gb": 0.0
+      },
+      "start_usd": 0.0,
+      "once_usd": 0.0,
+      "plans": [
+        {
+          "name": "Free",
+          "base_usd": 0.0,
+          "credit_usd": 0.0,
+          "hard_stop": true,
+          "max_vcpu": null,
+          "max_memory_gb": null,
+          "max_minutes": null,
+          "max_open": 10.0,
+          "pool_vcpu": null,
+          "pool_memory_gb": null,
+          "min_minutes": 0.0,
+          "sizes": [
+            {
+              "vcpu": 2.0,
+              "memory_gb": 4.0,
+              "usd_per_hour": null,
+              "cpu_usd_per_hour": null
+            }
+          ],
+          "included": {
+            "cpu_hours": 5.0,
+            "memory_gb_hours": 0.0,
+            "disk_gb_hours": 73000.0,
+            "hours": 0.0,
+            "starts": 0.0
+          }
+        },
+        {
+          "name": "Pay as you go",
+          "base_usd": 0.0,
+          "credit_usd": 0.0,
+          "hard_stop": false,
+          "max_vcpu": null,
+          "max_memory_gb": null,
+          "max_minutes": null,
+          "max_open": 1000.0,
+          "pool_vcpu": null,
+          "pool_memory_gb": null,
+          "min_minutes": 0.0,
+          "sizes": [
+            {
+              "vcpu": 2.0,
+              "memory_gb": 4.0,
+              "usd_per_hour": null,
+              "cpu_usd_per_hour": 0.1
+            },
+            {
+              "vcpu": 4.0,
+              "memory_gb": 8.0,
+              "usd_per_hour": null,
+              "cpu_usd_per_hour": 0.2
+            },
+            {
+              "vcpu": 8.0,
+              "memory_gb": 16.0,
+              "usd_per_hour": null,
+              "cpu_usd_per_hour": 0.4
+            }
+          ],
+          "included": {
+            "cpu_hours": 0.0,
+            "memory_gb_hours": 0.0,
+            "disk_gb_hours": 0.0,
+            "hours": 0.0,
+            "starts": 0.0
+          }
+        },
+        {
+          "name": "Fixed",
+          "base_usd": 0.0,
+          "credit_usd": 0.0,
+          "hard_stop": false,
+          "max_vcpu": null,
+          "max_memory_gb": null,
+          "max_minutes": null,
+          "max_open": 1000.0,
+          "pool_vcpu": null,
+          "pool_memory_gb": null,
+          "min_minutes": 0.0,
+          "sizes": [
+            {
+              "vcpu": 2.0,
+              "memory_gb": 4.0,
+              "usd_per_hour": 0.0111,
+              "cpu_usd_per_hour": null
+            },
+            {
+              "vcpu": 4.0,
+              "memory_gb": 8.0,
+              "usd_per_hour": 0.0222,
+              "cpu_usd_per_hour": null
+            },
+            {
+              "vcpu": 8.0,
+              "memory_gb": 16.0,
+              "usd_per_hour": 0.0444,
+              "cpu_usd_per_hour": null
+            }
+          ],
+          "included": {
+            "cpu_hours": 0.0,
+            "memory_gb_hours": 0.0,
+            "disk_gb_hours": 0.0,
+            "hours": 0.0,
+            "starts": 0.0
+          }
+        }
+      ],
+      "closes": "after 6 idle hours (paused), on Free after 1. Fixed boxes run until you delete them",
+      "note": "Fixed is one price an hour, however hard the box works. Pay as you go counts only CPU hours, and memory is free. Everything runs in one region, AWS us-east-1.",
+      "sources": [
+        "https://upstash.com/pricing/box"
+      ],
+      "last_verified": "2026-12-26"
+    },
+    {
+      "id": "do-microvms",
+      "provider": "DigitalOcean",
+      "name": "DigitalOcean MicroVMs",
+      "only_with": null,
+      "size_unconfirmed": false,
+      "cpu": {
+        "usd_per_hour": 0.022,
+        "kept_share": 1.0,
+        "kept_min": 0.0,
+        "vcpus": 1.0
+      },
+      "memory": {
+        "usd_per_hour": 0.0085,
+        "kept_share": 1.0,
+        "kept_min": 0.0
+      },
+      "disk": {
+        "usd_per_gb": 0.05,
+        "hours": 730.0,
+        "free_gb": 0.0
+      },
+      "start_usd": 0.0,
+      "once_usd": 0.0,
+      "plans": [
+        {
+          "name": "Pay as you go",
+          "base_usd": 0.0,
+          "credit_usd": 0.0,
+          "hard_stop": false,
+          "max_vcpu": null,
+          "max_memory_gb": null,
+          "max_minutes": null,
+          "max_open": null,
+          "pool_vcpu": null,
+          "pool_memory_gb": null,
+          "min_minutes": 0.0,
+          "sizes": [
+            {
+              "vcpu": 1.0,
+              "memory_gb": 2.0,
+              "usd_per_hour": null,
+              "cpu_usd_per_hour": null
+            },
+            {
+              "vcpu": 2.0,
+              "memory_gb": 4.0,
+              "usd_per_hour": null,
+              "cpu_usd_per_hour": null
+            },
+            {
+              "vcpu": 8.0,
+              "memory_gb": 16.0,
+              "usd_per_hour": null,
+              "cpu_usd_per_hour": null
+            },
+            {
+              "vcpu": 16.0,
+              "memory_gb": 32.0,
+              "usd_per_hour": null,
+              "cpu_usd_per_hour": null
+            }
+          ],
+          "included": {
+            "cpu_hours": 0.0,
+            "memory_gb_hours": 0.0,
+            "disk_gb_hours": 0.0,
+            "hours": 0.0,
+            "starts": 0.0
+          }
+        }
+      ],
+      "closes": "after 5 idle minutes (paused, not deleted)",
+      "note": "You pay for the whole size while it runs, but the rate is low. Only in one region, MKC1. There is no size between 2 and 8 vCPU.",
+      "sources": [
+        "https://www.digitalocean.com/pricing/microvms",
+        "https://docs.digitalocean.com/products/microvms/concepts/lifecycle/",
+        "https://docs.digitalocean.com/products/microvms/details/limits/"
+      ],
+      "last_verified": "2026-12-26"
+    },
+    {
+      "id": "do-harness-runtime",
+      "provider": "DigitalOcean",
+      "name": "DigitalOcean Harness Runtime",
+      "only_with": null,
+      "size_unconfirmed": false,
+      "cpu": {
+        "usd_per_hour": 0.044,
+        "kept_share": 0.0,
+        "kept_min": 0.0,
+        "vcpus": 1.0
+      },
+      "memory": {
+        "usd_per_hour": 0.0095,
+        "kept_share": 1.0,
+        "kept_min": 0.0
+      },
+      "disk": {
+        "usd_per_gb": 0.05,
+        "hours": 730.0,
+        "free_gb": 0.0
+      },
+      "start_usd": 0.0,
+      "once_usd": 0.0,
+      "plans": [
+        {
+          "name": "Pay as you go",
+          "base_usd": 0.0,
+          "credit_usd": 0.0,
+          "hard_stop": false,
+          "max_vcpu": null,
+          "max_memory_gb": null,
+          "max_minutes": null,
+          "max_open": null,
+          "pool_vcpu": null,
+          "pool_memory_gb": null,
+          "min_minutes": 0.0,
+          "sizes": [
+            {
+              "vcpu": 1.0,
+              "memory_gb": 1.0,
+              "usd_per_hour": null,
+              "cpu_usd_per_hour": null
+            },
+            {
+              "vcpu": 2.0,
+              "memory_gb": 2.0,
+              "usd_per_hour": null,
+              "cpu_usd_per_hour": null
+            },
+            {
+              "vcpu": 2.0,
+              "memory_gb": 4.0,
+              "usd_per_hour": null,
+              "cpu_usd_per_hour": null
+            },
+            {
+              "vcpu": 4.0,
+              "memory_gb": 8.0,
+              "usd_per_hour": null,
+              "cpu_usd_per_hour": null
+            },
+            {
+              "vcpu": 16.0,
+              "memory_gb": 32.0,
+              "usd_per_hour": null,
+              "cpu_usd_per_hour": null
+            }
+          ],
+          "included": {
+            "cpu_hours": 0.0,
+            "memory_gb_hours": 0.0,
+            "disk_gb_hours": 0.0,
+            "hours": 0.0,
+            "starts": 0.0
+          }
+        }
+      ],
+      "closes": null,
+      "note": "A ready workspace for coding agents such as Claude Code and Codex, in public preview. The CPU counts only while it works, and we count the whole memory. Needs a prepaid balance.",
+      "sources": [
+        "https://www.digitalocean.com/pricing/harness-runtime"
+      ],
+      "last_verified": "2026-12-26"
+    },
+    {
+      "id": "aws-lambda-microvms",
+      "provider": "AWS",
+      "name": "AWS Lambda MicroVMs",
+      "only_with": null,
+      "size_unconfirmed": false,
+      "cpu": {
+        "usd_per_hour": 0.0997,
+        "kept_share": 0.25,
+        "kept_min": 1.0,
+        "vcpus": 1.0
+      },
+      "memory": {
+        "usd_per_hour": 0.0132,
+        "kept_share": 0.25,
+        "kept_min": 2.0
+      },
+      "disk": {
+        "usd_per_gb": 0.0,
+        "hours": 1.0,
+        "free_gb": 0.0
+      },
+      "start_usd": 0.0031,
+      "once_usd": 0.0,
+      "plans": [
+        {
+          "name": "Pay as you go",
+          "base_usd": 0.0,
+          "credit_usd": 0.0,
+          "hard_stop": false,
+          "max_vcpu": null,
+          "max_memory_gb": null,
+          "max_minutes": 480.0,
+          "max_open": null,
+          "pool_vcpu": null,
+          "pool_memory_gb": null,
+          "min_minutes": 0.0,
+          "sizes": [
+            {
+              "vcpu": 1.0,
+              "memory_gb": 2.0,
+              "usd_per_hour": null,
+              "cpu_usd_per_hour": null
+            },
+            {
+              "vcpu": 2.0,
+              "memory_gb": 4.0,
+              "usd_per_hour": null,
+              "cpu_usd_per_hour": null
+            },
+            {
+              "vcpu": 4.0,
+              "memory_gb": 8.0,
+              "usd_per_hour": null,
+              "cpu_usd_per_hour": null
+            },
+            {
+              "vcpu": 8.0,
+              "memory_gb": 16.0,
+              "usd_per_hour": null,
+              "cpu_usd_per_hour": null
+            },
+            {
+              "vcpu": 16.0,
+              "memory_gb": 32.0,
+              "usd_per_hour": null,
+              "cpu_usd_per_hour": null
+            }
+          ],
+          "included": {
+            "cpu_hours": 0.0,
+            "memory_gb_hours": 0.0,
+            "disk_gb_hours": 0.0,
+            "hours": 0.0,
+            "starts": 0.0
+          }
+        }
+      ],
+      "closes": "only if you set an idle rule",
+      "note": "You pay for a quarter of the size all the time, at least 1 vCPU and 2 GB, and for the rest only while it is used. Each start reads the image, here 2 GB as in AWS's example. Arm price in US East.",
+      "sources": [
+        "https://aws.amazon.com/lambda/pricing/",
+        "https://aws.amazon.com/lambda/lambda-microvms/"
+      ],
+      "last_verified": "2026-12-26"
+    },
+    {
+      "id": "aws-agentcore",
+      "provider": "AWS",
+      "name": "AWS AgentCore Code Interpreter",
+      "only_with": null,
+      "size_unconfirmed": true,
+      "cpu": {
+        "usd_per_hour": 0.0895,
+        "kept_share": 0.0,
+        "kept_min": 0.0,
+        "vcpus": 1.0
+      },
+      "memory": {
+        "usd_per_hour": 0.00945,
+        "kept_share": 1.0,
+        "kept_min": 0.0
+      },
+      "disk": {
+        "usd_per_gb": 0.0,
+        "hours": 1.0,
+        "free_gb": 0.0
+      },
+      "start_usd": 0.0,
+      "once_usd": 0.0,
+      "plans": [
+        {
+          "name": "Pay as you go",
+          "base_usd": 0.0,
+          "credit_usd": 0.0,
+          "hard_stop": false,
+          "max_vcpu": 2.0,
+          "max_memory_gb": 4.0,
+          "max_minutes": null,
+          "max_open": null,
+          "pool_vcpu": null,
+          "pool_memory_gb": null,
+          "min_minutes": 0.0,
+          "sizes": [],
+          "included": {
+            "cpu_hours": 0.0,
+            "memory_gb_hours": 0.0,
+            "disk_gb_hours": 0.0,
+            "hours": 0.0,
+            "starts": 0.0
+          }
+        }
+      ],
+      "closes": null,
+      "note": "The CPU counts only while it works, the memory at its highest point so far. The price page gives no size limit, so we go up to the 2 vCPU and 4 GB of AWS's own example.",
+      "sources": [
+        "https://aws.amazon.com/bedrock/agentcore/pricing/"
+      ],
+      "last_verified": "2026-12-26"
+    },
+    {
+      "id": "openai-containers",
+      "provider": "OpenAI",
+      "name": "OpenAI Code Interpreter and Hosted Shell",
+      "only_with": "OpenAI models",
+      "size_unconfirmed": false,
+      "cpu": {
+        "usd_per_hour": 0.0,
+        "kept_share": 0.0,
+        "kept_min": 0.0,
+        "vcpus": 1.0
+      },
+      "memory": {
+        "usd_per_hour": 0.0,
+        "kept_share": 0.0,
+        "kept_min": 0.0
+      },
+      "disk": {
+        "usd_per_gb": 0.0,
+        "hours": 1.0,
+        "free_gb": 0.0
+      },
+      "start_usd": 0.0,
+      "once_usd": 0.0,
+      "plans": [
+        {
+          "name": "Pay as you go",
+          "base_usd": 0.0,
+          "credit_usd": 0.0,
+          "hard_stop": false,
+          "max_vcpu": null,
+          "max_memory_gb": null,
+          "max_minutes": null,
+          "max_open": null,
+          "pool_vcpu": null,
+          "pool_memory_gb": null,
+          "min_minutes": 5.0,
+          "sizes": [
+            {
+              "vcpu": null,
+              "memory_gb": 1.0,
+              "usd_per_hour": 0.09,
+              "cpu_usd_per_hour": null
+            },
+            {
+              "vcpu": null,
+              "memory_gb": 4.0,
+              "usd_per_hour": 0.36,
+              "cpu_usd_per_hour": null
+            },
+            {
+              "vcpu": null,
+              "memory_gb": 16.0,
+              "usd_per_hour": 1.44,
+              "cpu_usd_per_hour": null
+            },
+            {
+              "vcpu": null,
+              "memory_gb": 64.0,
+              "usd_per_hour": 5.76,
+              "cpu_usd_per_hour": null
+            }
+          ],
+          "included": {
+            "cpu_hours": 0.0,
+            "memory_gb_hours": 0.0,
+            "disk_gb_hours": 0.0,
+            "hours": 0.0,
+            "starts": 0.0
+          }
+        }
+      ],
+      "closes": "after 20 unused minutes",
+      "note": "Sold as 20-minute sessions at $0.03, $0.12, $0.48 or $1.92. OpenAI bills eligible sessions by the minute, with at least 5, and we count all of them so. The tokens come on top.",
+      "sources": [
+        "https://developers.openai.com/api/docs/pricing",
+        "https://developers.openai.com/api/docs/guides/tools-code-interpreter"
+      ],
+      "last_verified": "2026-12-26"
+    },
+    {
+      "id": "claude-code-execution",
+      "provider": "Anthropic",
+      "name": "Claude code execution",
+      "only_with": "Claude models",
+      "size_unconfirmed": false,
+      "cpu": {
+        "usd_per_hour": 0.0,
+        "kept_share": 0.0,
+        "kept_min": 0.0,
+        "vcpus": 1.0
+      },
+      "memory": {
+        "usd_per_hour": 0.0,
+        "kept_share": 0.0,
+        "kept_min": 0.0
+      },
+      "disk": {
+        "usd_per_gb": 0.0,
+        "hours": 1.0,
+        "free_gb": 0.0
+      },
+      "start_usd": 0.0,
+      "once_usd": 0.0,
+      "plans": [
+        {
+          "name": "Pay as you go",
+          "base_usd": 0.0,
+          "credit_usd": 0.0,
+          "hard_stop": false,
+          "max_vcpu": null,
+          "max_memory_gb": null,
+          "max_minutes": null,
+          "max_open": null,
+          "pool_vcpu": null,
+          "pool_memory_gb": null,
+          "min_minutes": 5.0,
+          "sizes": [
+            {
+              "vcpu": 1.0,
+              "memory_gb": 5.0,
+              "usd_per_hour": 0.05,
+              "cpu_usd_per_hour": null
+            }
+          ],
+          "included": {
+            "cpu_hours": 0.0,
+            "memory_gb_hours": 0.0,
+            "disk_gb_hours": 0.0,
+            "hours": 1550.0,
+            "starts": 0.0
+          }
+        }
+      ],
+      "closes": "after about 5 idle minutes (kept for 30 days)",
+      "note": "The first 1,550 hours a month are free, and each run counts as at least 5 minutes. It costs nothing at all in a request that also has web search or web fetch. The tokens come on top.",
+      "sources": [
+        "https://platform.claude.com/docs/en/agents-and-tools/tool-use/code-execution-tool"
+      ],
+      "last_verified": "2026-12-26"
+    }
+  ],
   "credits": [
     {
       "id": "anthropic-startup-program",

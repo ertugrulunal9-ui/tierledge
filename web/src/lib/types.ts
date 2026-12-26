@@ -675,6 +675,100 @@ export interface VectorEstimate {
   formula: string;
 }
 
+/** What an hour of one vCPU or one GB of memory costs in a sandbox. */
+export interface SandboxRate {
+  usd_per_hour: number;
+  /** The part of the size that is billed even when nothing uses it: 1 when the vendor bills the size, 0 when it bills the use. */
+  kept_share: number;
+  /** The least that is billed, in vCPU or GB. */
+  kept_min: number;
+}
+
+export interface SandboxSize {
+  /** Null when the vendor does not say it. */
+  vcpu: number | null;
+  memory_gb: number;
+  /** One price for everything, however hard the sandbox works. */
+  usd_per_hour: number | null;
+  /** When a vCPU-hour costs something else in this size. */
+  cpu_usd_per_hour: number | null;
+}
+
+export interface SandboxPlan {
+  name: string;
+  base_usd: number;
+  /** Usage that the plan includes each month, in dollars. */
+  credit_usd: number;
+  /** The plan ends when the included usage is gone, and the whole month is on another plan. */
+  hard_stop: boolean;
+  max_vcpu: number | null;
+  max_memory_gb: number | null;
+  /** The longest run without a pause. */
+  max_minutes: number | null;
+  /** Sandboxes at the same time. */
+  max_open: number | null;
+  /** vCPU and memory of all sandboxes that are open at the same time. */
+  pool_vcpu: number | null;
+  pool_memory_gb: number | null;
+  /** Shorter runs are billed as this many minutes. */
+  min_minutes: number;
+  /** From small to big. Empty when every size up to the maximum can be had. */
+  sizes: SandboxSize[];
+  /** `hours` are those of a sandbox with one price for everything. */
+  included: { cpu_hours: number; memory_gb_hours: number; disk_gb_hours: number; hours: number; starts: number };
+}
+
+/** A vendor of temporary machines in which an agent runs code (data/sandboxes.json). */
+export interface Sandbox {
+  id: string;
+  provider: string;
+  name: string;
+  /** Set for a tool inside a model API: "Claude models". */
+  only_with: string | null;
+  /** The vendor's price page does not say how big a sandbox can be. */
+  size_unconfirmed: boolean;
+  /** `vcpus` is how many vCPU the price is for. */
+  cpu: SandboxRate & { vcpus: number };
+  memory: SandboxRate;
+  /** The price is for `hours` hours: 1, or 730 for a month. */
+  disk: { usd_per_gb: number; hours: number; free_gb: number };
+  /** For each sandbox that is started. */
+  start_usd: number;
+  /** Free usage that a new account gets one time. */
+  once_usd: number;
+  plans: SandboxPlan[];
+  /** When a forgotten sandbox closes, as the end of a sentence. Null when the vendor's pages do not say it. */
+  closes: string | null;
+  note: string;
+  sources: string[];
+  last_verified: string;
+}
+
+/** One month of sandboxes that all have the same size. */
+export interface SandboxUse {
+  sessions: number;
+  minutes: number;
+  vcpu: number;
+  memory_gb: number;
+  /** The part of the time in which all vCPU work, in percent. The program waits for the rest. */
+  cpu_pct: number;
+  /** The part of the memory that is in use on average, in percent. */
+  memory_pct: number;
+  /** The most sandboxes at the same time. */
+  open: number;
+}
+
+export interface SandboxEstimate {
+  plan: string;
+  monthly_usd: number;
+  /** One hour of one sandbox at the plan's rates, without the fee and without what is included. */
+  hour_usd: number;
+  /** The size that is billed. The vendor may have no size as small as asked for. */
+  vcpu: number | null;
+  memory_gb: number;
+  formula: string;
+}
+
 /** One month of pictures. */
 export interface ImageUse {
   images: number;
@@ -863,6 +957,7 @@ export interface Dataset {
   image_generation: ImageModel[];
   embeddings: EmbeddingModel[];
   vector_stores: VectorStore[];
+  sandboxes: Sandbox[];
   credits: CreditProgram[];
   presets: Preset[];
   changelog: ChangelogEntry[];

@@ -1,4 +1,5 @@
 import { embeddingBadge, embeddingPrice } from '../lib/embeddings';
+import { billedFor, rankSandboxes, SANDBOX_EXAMPLES } from '../lib/sandboxes';
 import { rankVectors, VECTOR_EXAMPLES } from '../lib/vectors';
 import bundle from '../data/bundle.json';
 import { rate, shutdownDay } from '../lib/display';
@@ -106,6 +107,11 @@ export async function GET(): Promise<Response> {
   const vectors = rankVectors(bundle as unknown as Dataset, VECTOR_EXAMPLES[0].state);
   lines.push(`## Vector Databases (${vectors.length} vendors)`, '', 'A month with a million vectors of 1,536 numbers, 1,000 bytes of text next to each, 100,000 searches and 10,000 new vectors.', '');
   for (const { store: s, est } of vectors) lines.push(`- **${s.name}**: $${est!.monthly_usd.toFixed(2)} on ${est!.plan} (${est!.formula}). ${s.note} Checked ${s.last_verified} at ${s.sources[0]}`);
+  lines.push('');
+
+  const sandboxes = rankSandboxes(bundle as unknown as Dataset, SANDBOX_EXAMPLES[0].state);
+  lines.push(`## AI Sandboxes (${sandboxes.length} vendors)`, '', 'A month with 1,000 runs of 10 minutes, 2 vCPU and 4 GB. The CPU works 20% of the time, half of the memory is in use, and at most 5 are open at a time.', '');
+  for (const { box: b, est } of sandboxes) lines.push(`- **${b.name}**: $${est!.monthly_usd.toFixed(2)} on ${est!.plan}${est!.formula ? ` (${est!.formula})` : ''}, ${rate(est!.hour_usd)} an hour. Billed: ${billedFor(b).toLowerCase().replace('cpu', 'CPU')}. ${b.note} Checked ${b.last_verified} at ${b.sources[0]}`);
   lines.push('');
 
   const logs = (bundle as unknown as Dataset).log_costs;

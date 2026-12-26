@@ -6,8 +6,8 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use tierledge_engine::credits::evaluate_credits;
 use tierledge_engine::loader::load_dataset;
-use tierledge_engine::pricing::{apply_scheduled_prices, estimate_actions, estimate_copilot, estimate_embeddings, estimate_images, estimate_logs, estimate_payments, estimate_projects, estimate_speech, estimate_sso, estimate_storage, estimate_transcription, estimate_vectors, simulate_stack};
-use tierledge_engine::schema::{ActionsUse, CopilotUse, CreditProfile, EmbeddingUse, ImageUse, LogUse, PaymentUse, ProjectUse, SpeechUse, StackInput, StorageUse, TranscriptionUse, VectorUse};
+use tierledge_engine::pricing::{apply_scheduled_prices, estimate_actions, estimate_copilot, estimate_embeddings, estimate_images, estimate_logs, estimate_payments, estimate_projects, estimate_sandbox, estimate_speech, estimate_sso, estimate_storage, estimate_transcription, estimate_vectors, simulate_stack};
+use tierledge_engine::schema::{ActionsUse, CopilotUse, CreditProfile, EmbeddingUse, ImageUse, LogUse, PaymentUse, ProjectUse, SandboxUse, SpeechUse, StackInput, StorageUse, TranscriptionUse, VectorUse};
 
 fn arg_val(args: &[String], flag: &str) -> Option<String> {
     args.windows(2).find(|w| w[0] == flag).map(|w| w[1].clone())
@@ -36,7 +36,7 @@ fn run() -> Result<(), String> {
         "validate" => {
             let ds = load_dataset(&data_dir)?;
             println!(
-                "OK: {} services, {} storage services, {} payment services, {} models, {} older models, {} other closing models, {} spending limits, {} project rules, {} Copilot models, {} Actions runners, {} log rules, {} speech-to-text models, {} text-to-speech models, {} image prices, {} embedding models, {} vector databases, {} credits, {} presets, {} changelog entries",
+                "OK: {} services, {} storage services, {} payment services, {} models, {} older models, {} other closing models, {} spending limits, {} project rules, {} Copilot models, {} Actions runners, {} log rules, {} speech-to-text models, {} text-to-speech models, {} image prices, {} embedding models, {} vector databases, {} sandboxes, {} credits, {} presets, {} changelog entries",
                 ds.services.len(),
                 ds.storage.len(),
                 ds.payments.len(),
@@ -53,6 +53,7 @@ fn run() -> Result<(), String> {
                 ds.image_generation.len(),
                 ds.embeddings.len(),
                 ds.vector_stores.len(),
+                ds.sandboxes.len(),
                 ds.credits.len(),
                 ds.presets.len(),
                 ds.changelog.len()
@@ -177,6 +178,13 @@ fn run() -> Result<(), String> {
             let rows: std::collections::BTreeMap<_, _> = ds.vector_stores.iter().map(|s| (&s.id, estimate_vectors(s, usage))).collect();
             println!("{}", serde_json::to_string_pretty(&rows).map_err(|e| e.to_string())?);
         }
+        "sandboxes" => {
+            let ds = load_dataset(&data_dir)?;
+            let raw = arg_val(&args, "--use").ok_or("--use <json> required")?;
+            let usage: SandboxUse = serde_json::from_str(&raw).map_err(|e| e.to_string())?;
+            let rows: std::collections::BTreeMap<_, _> = ds.sandboxes.iter().map(|b| (&b.id, estimate_sandbox(b, usage))).collect();
+            println!("{}", serde_json::to_string_pretty(&rows).map_err(|e| e.to_string())?);
+        }
         "transcription" => {
             let ds = load_dataset(&data_dir)?;
             let raw = arg_val(&args, "--use").ok_or("--use <json> required")?;
@@ -215,7 +223,7 @@ fn run() -> Result<(), String> {
             println!("{}", serde_json::to_string_pretty(&rows).map_err(|e| e.to_string())?);
         }
         _ => {
-            println!("Usage: tierledge-engine <validate|export|simulate|credits|sso|storage|payments|projects|copilot|actions|logs|transcription|speech|images|embeddings|vectors> [--data data]");
+            println!("Usage: tierledge-engine <validate|export|simulate|credits|sso|storage|payments|projects|copilot|actions|logs|transcription|speech|images|embeddings|vectors|sandboxes> [--data data]");
         }
     }
     Ok(())

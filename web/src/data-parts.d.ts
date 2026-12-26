@@ -59,6 +59,10 @@ declare module 'virtual:data/transcription' {
   const part: import('./lib/types').Dataset['transcription'];
   export default part;
 }
+declare module 'virtual:data/sandboxes' {
+  const part: import('./lib/types').Dataset['sandboxes'];
+  export default part;
+}
 declare module 'virtual:data/vector_stores' {
   const part: import('./lib/types').Dataset['vector_stores'];
   export default part;
