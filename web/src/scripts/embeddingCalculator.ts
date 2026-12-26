@@ -22,7 +22,7 @@ function render(): void {
     const c = embeddingCells(r, state);
     const badge = embeddingBadge(r.m);
     return `<tr>
-    <td><strong>${esc(r.m.name)}</strong> · ${esc(r.m.provider)}${badge ? ` <span class="badge badge-cliff">${esc(badge)}</span>` : ''}${c.tooLong ? ' <span class="badge badge-cliff">Chunks too long</span>' : ''}${c.noBatch ? ' <span class="badge badge-neutral">No batch price</span>' : ''}<div class="field-note">${esc(c.detail)}</div></td>
+    <td><strong>${esc(r.m.name)}</strong> · ${esc(r.m.provider)}${badge ? ` <span class="badge badge-cliff">${esc(badge)}</span>` : ''}${c.warning ? ` <span class="badge badge-cliff">${esc(c.warning)}</span>` : ''}${c.noBatch ? ' <span class="badge badge-neutral">No batch price</span>' : ''}<div class="field-note">${esc(c.detail)}</div></td>
     <td class="num" data-label="1M tokens">${esc(embeddingPrice(r.m))}</td>
     <td class="num" data-label="Load once"><strong>${esc(c.once)}</strong></td>
     <td class="num" data-label="Each month">${esc(c.month)}</td>

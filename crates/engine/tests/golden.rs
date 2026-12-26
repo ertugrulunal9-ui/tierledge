@@ -1623,12 +1623,16 @@ fn vector_bills_match_the_vendors_own_numbers() {
     assert_eq!((plan("cloudflare-vectorize", index(3_255.0, 1536, 1_000.0)), usd("cloudflare-vectorize", index(3_256.0, 1536, 1_000.0))), (Some("Workers Free".into()), Some(5.0)));
     assert_eq!(plan("cloudflare-vectorize", index(10.0, 3072, 1.0)), None);
 
+    let mut filterable = store("aws-s3-vectors").clone();
+    filterable.scan.without_text = false;
     // AWS, first example: 40 indexes of 250,000 vectors, 5.17 KB each for a search, a million searches: $2.50 + $1.93 + $1.44.
     let aws = VectorUse { text_bytes: 1.17 * 1024.0, ..index(250_000.0, 1024, 1_000_000.0) };
-    assert!(bill("aws-s3-vectors", aws).unwrap().formula.ends_with("searches $5.87"));
+    assert!(estimate_vectors(&filterable, aws).unwrap().formula.ends_with("searches $5.87"));
     // Second example, one index: 10 million searches of 12.5 million vectors, $19.26 + $953.36 + $48.15 + $25.00. AWS prints $48.26 for the third.
     let aws = VectorUse { text_bytes: 1.17 * 1024.0, ..index(12_500_000.0, 1024, 10_000_000.0) };
-    assert!(bill("aws-s3-vectors", aws).unwrap().formula.ends_with("searches $1045.77"));
+    assert!(estimate_vectors(&filterable, aws).unwrap().formula.ends_with("searches $1045.77"));
+    // Text that is not filterable is stored but not searched.
+    assert_eq!(bill("aws-s3-vectors", VectorUse { text_bytes: 5000.0, ..aws }).unwrap().formula.split("searches").nth(1), bill("aws-s3-vectors", index(12_500_000.0, 1024, 10_000_000.0)).unwrap().formula.split("searches").nth(1));
 
     // Turbopuffer: a search counts at least 1.28 GB. Of 200 GB it counts 32 + 0.2 x 96 + 0.04 x 72 = 54.08.
     let mut open = store("turbopuffer").clone();
@@ -1646,6 +1650,9 @@ fn vector_bills_match_the_vendors_own_numbers() {
     // Upstash: $0.40 for 100,000 requests and $0.25 a GB, or $60 for up to a million requests a day.
     assert_eq!((plan("upstash-vector", index(130_208.0, 1536, 300_000.0)), usd("upstash-vector", index(1_000_000.0, 1000, 100_000.0))), (Some("Free".into()), Some(1.4)));
     assert_eq!((plan("upstash-vector", index(1_000_000.0, 1000, 2e7)), plan("upstash-vector", index(2_000_001.0, 1000, 1.0))), (Some("Fixed".into()), None));
+    // Its limit of 1 GB is for the text alone.
+    let text = |text_bytes: f64| plan("upstash-vector", VectorUse { text_bytes, ..index(500_000.0, 384, 1.0) });
+    assert_eq!((text(2000.0), text(2001.0)), (Some("Free".into()), Some("Pay as you go".into())));
 
     // Supabase: the servers cost what the service record says, and longer vectors need the row of the next length.
     let pro = data.services.iter().find(|s| s.id == "supabase").unwrap().tiers.iter().find(|t| t.name == "Pro").unwrap();

@@ -14475,7 +14475,7 @@
       "free_tokens_once": 0.0,
       "plan_usd": 5.0,
       "closes": null,
-      "note": "For many languages.",
+      "note": "For many languages. Cloudflare's pages disagree on the longest text: 512 or 60,000 tokens.",
       "free": "10,000 Neurons a day for the whole account.",
       "source_url": "https://developers.cloudflare.com/workers-ai/platform/pricing/",
       "last_verified": "2026-12-26"
@@ -14563,9 +14563,11 @@
       "provider": "Cloudflare",
       "name": "Vectorize",
       "binary_gb": false,
+      "bigger_on_request": false,
       "scan": {
         "minimum_gb": 0.0,
         "steps_in_vectors": false,
+        "without_text": false,
         "steps": [
           {
             "up_to": 0,
@@ -14579,7 +14581,7 @@
           "base_usd": 0.0,
           "minimum_usd": 0.0,
           "max_dimensions": 1536,
-          "max_vectors": 200000,
+          "max_vectors": 20000000,
           "meters": [
             {
               "unit": "stored_numbers",
@@ -14655,9 +14657,11 @@
       "provider": "Pinecone",
       "name": "Pinecone",
       "binary_gb": false,
+      "bigger_on_request": false,
       "scan": {
         "minimum_gb": 0.25,
         "steps_in_vectors": false,
+        "without_text": false,
         "steps": [
           {
             "up_to": 0,
@@ -14832,9 +14836,11 @@
       "provider": "Turbopuffer",
       "name": "Turbopuffer",
       "binary_gb": false,
+      "bigger_on_request": false,
       "scan": {
         "minimum_gb": 1.28,
         "steps_in_vectors": false,
+        "without_text": false,
         "steps": [
           {
             "up_to": 32,
@@ -14913,9 +14919,11 @@
       "provider": "Upstash",
       "name": "Upstash Vector",
       "binary_gb": false,
+      "bigger_on_request": true,
       "scan": {
         "minimum_gb": 0.0,
         "steps_in_vectors": false,
+        "without_text": false,
         "steps": [
           {
             "up_to": 0,
@@ -14952,7 +14960,7 @@
               "limit": 300000.0
             },
             {
-              "unit": "stored_gb",
+              "unit": "text_gb",
               "steps": [
                 {
                   "up_to": 0,
@@ -14997,6 +15005,16 @@
                 {
                   "up_to": 0,
                   "usd": 0.25
+                }
+              ],
+              "limit": null
+            },
+            {
+              "unit": "text_gb",
+              "steps": [
+                {
+                  "up_to": 0,
+                  "usd": 0.0
                 }
               ],
               "limit": 50.0
@@ -15053,6 +15071,16 @@
                   "usd": 0.25
                 }
               ],
+              "limit": null
+            },
+            {
+              "unit": "text_gb",
+              "steps": [
+                {
+                  "up_to": 0,
+                  "usd": 0.0
+                }
+              ],
               "limit": 50.0
             },
             {
@@ -15073,9 +15101,10 @@
           "servers": []
         }
       ],
-      "note": "Every search and every new vector is a request. An index ends at 2 billion numbers. The free plan stops at 10,000 requests a day.",
+      "note": "Every search and every new vector is a request, also while you load: $0.40 for 100,000. The free plan stops at 10,000 requests a day. More than 2 billion numbers in one index have a price on request.",
       "sources": [
-        "https://upstash.com/pricing/vector"
+        "https://upstash.com/pricing/vector",
+        "https://upstash.com/docs/vector/help/faq"
       ],
       "last_verified": "2026-12-26"
     },
@@ -15084,9 +15113,11 @@
       "provider": "Amazon",
       "name": "S3 Vectors",
       "binary_gb": true,
+      "bigger_on_request": false,
       "scan": {
         "minimum_gb": 0.0,
         "steps_in_vectors": true,
+        "without_text": true,
         "steps": [
           {
             "up_to": 100000,
@@ -15154,7 +15185,7 @@
           "servers": []
         }
       ],
-      "note": "Loading costs $0.20 a GB. Text that you mark as not filterable does not count for searches, so you may pay a little less.",
+      "note": "Loading costs $0.20 a GB. We count the text as not filterable, so searches do not bill it. Fields that you filter by are billed with every search.",
       "sources": [
         "https://aws.amazon.com/s3/pricing/"
       ],
@@ -15165,9 +15196,11 @@
       "provider": "Supabase",
       "name": "Supabase with pgvector",
       "binary_gb": false,
+      "bigger_on_request": false,
       "scan": {
         "minimum_gb": 0.0,
         "steps_in_vectors": false,
+        "without_text": false,
         "steps": [
           {
             "up_to": 0,
@@ -15193,6 +15226,20 @@
                 {
                   "up_to": 0,
                   "usd": 0.125
+                }
+              ],
+              "limit": null
+            },
+            {
+              "unit": "returned_gb",
+              "steps": [
+                {
+                  "up_to": 250,
+                  "usd": 0.0
+                },
+                {
+                  "up_to": 0,
+                  "usd": 0.09
                 }
               ],
               "limit": null
@@ -15316,7 +15363,7 @@
           ]
         }
       ],
-      "note": "A whole Postgres database, not only a vector index. The server size follows Supabase's own benchmark, which finds 99 of 100 right results and ends at 1 million vectors. The index takes more disk on top.",
+      "note": "A whole Postgres database, not only a vector index. The server size follows Supabase's own benchmark, which finds 99 of 100 right results and ends at 1 million vectors. The index takes more disk on top. A small collection also fits the free project, up to 500 MB and without a benchmark.",
       "sources": [
         "https://supabase.com/docs/guides/ai/choosing-compute-addon",
         "https://supabase.com/docs/guides/platform/compute-and-disk"

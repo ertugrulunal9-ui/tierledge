@@ -753,9 +753,11 @@ export function estimateVectors(store: VectorStore, u: VectorUse): VectorEstimat
   const bytes = vectorBytes(u);
   const size = (u.vectors * bytes) / gb;
   const steps = store.scan.steps.map((s) => ({ up_to: s.up_to, usd: s.share }));
-  const seen = store.scan.steps_in_vectors ? (stepped(u.vectors, steps) * bytes) / gb : stepped(Math.max(size, store.scan.minimum_gb), steps);
+  const searched = store.scan.without_text ? u.dimensions * 4 : bytes;
+  const seen = store.scan.steps_in_vectors ? (stepped(u.vectors, steps) * searched) / gb : stepped(Math.max((u.vectors * searched) / gb, store.scan.minimum_gb), steps);
   const amounts: Record<VectorUnit, [string, number]> = {
     stored_gb: ['storage', size],
+    text_gb: ['text', (u.vectors * u.text_bytes) / gb],
     stored_numbers: ['storage', (u.vectors * u.dimensions) / 1e6],
     searched_numbers: ['searches', u.searches > 0 ? ((u.vectors + u.searches) * u.dimensions) / 1e6 : 0],
     scanned_gb: ['searches', u.searches * seen],

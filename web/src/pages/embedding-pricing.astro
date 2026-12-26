@@ -127,7 +127,7 @@ const sources = [...new Map(all.map((m) => [m.provider, m.source_url] as const))
         </tbody>
       </table>
     </div>
-    <p class="field-note" style="margin:10px 0;">List prices without tax. A search counts {SEARCH_TOKENS} tokens, about 15 words. Every vendor cuts text into tokens in its own way, so the same page can be a few percent more or less elsewhere. "Load once" is made on one day: it has one day of Cloudflare's free Neurons and Voyage's free tokens in it. "Each month" has 30 days of free Neurons, and Voyage at its full price. Beyond the free Neurons both columns have Cloudflare's {planPrice(bge.plan_usd)} plan in them. Cohere is missing because its price page shows no price for a call to Embed.</p>
+    <p class="field-note" style="margin:10px 0;">List prices without tax. A search counts {SEARCH_TOKENS} tokens, about 15 words. Every vendor cuts text into tokens in its own way, so the same page can be a few percent more or less elsewhere. "Load once" is made on one day: it has one day of Cloudflare's free Neurons and Voyage's free tokens in it. "Each month" has 30 days of free Neurons, and Voyage at its full price. Beyond the free Neurons both columns have Cloudflare's {planPrice(bge.plan_usd)} plan in them. Three vendors are missing: Cohere's price page shows no price for a call to Embed, and we could not read the prices of Jina and Amazon on their own pages.</p>
     <button type="button" class="btn" id="em-copy">Copy link to this estimate</button>
   </div>
 

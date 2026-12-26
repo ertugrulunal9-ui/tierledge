@@ -1027,9 +1027,11 @@ pub fn estimate_vectors(store: &VectorStore, u: VectorUse) -> Option<VectorEstim
     let bytes = dimensions * 4.0 + u.text_bytes;
     let size = u.vectors * bytes / gb;
     let steps = store.scan.steps.iter().map(|s| (s.up_to, s.share));
-    let seen = if store.scan.steps_in_vectors { stepped(u.vectors, steps) * bytes / gb } else { stepped(size.max(store.scan.minimum_gb), steps) };
+    let searched = if store.scan.without_text { dimensions * 4.0 } else { bytes };
+    let seen = if store.scan.steps_in_vectors { stepped(u.vectors, steps) * searched / gb } else { stepped((u.vectors * searched / gb).max(store.scan.minimum_gb), steps) };
     let amount = |unit: VectorUnit| match unit {
         VectorUnit::StoredGb => ("storage", size),
+        VectorUnit::TextGb => ("text", u.vectors * u.text_bytes / gb),
         VectorUnit::StoredNumbers => ("storage", u.vectors * dimensions / 1e6),
         VectorUnit::SearchedNumbers => ("searches", if u.searches > 0.0 { (u.vectors + u.searches) * dimensions / 1e6 } else { 0.0 }),
         VectorUnit::ScannedGb => ("searches", u.searches * seen),

@@ -1,7 +1,7 @@
 import type { NumberField } from '../scripts/numberInputs';
-import { usd } from './display';
+import { listNames, usd } from './display';
 import { estimateVectors, vectorBytes } from './pricing';
-import type { Dataset, VectorEstimate, VectorStore, VectorUse } from './types';
+import type { Dataset, VectorEstimate, VectorStore, VectorUnit, VectorUse } from './types';
 
 type Data = Pick<Dataset, 'vector_stores'>;
 
@@ -45,18 +45,29 @@ export const rankVectors = (ds: Data, s: VectorState): VectorRow[] =>
     .map((store) => ({ store, est: estimateVectors(store, vectorUse(s)) }))
     .sort((a, b) => Number(!a.est) - Number(!b.est) || (a.est?.monthly_usd ?? 0) - (b.est?.monthly_usd ?? 0) || a.store.name.localeCompare(b.store.name));
 
-/** Why no plan takes the collection. */
-function tooMuch(store: VectorStore, s: VectorState): string {
+/** What to show where no plan takes the collection. */
+export function tooMuch(store: VectorStore, s: VectorState): string {
+  if (store.bigger_on_request) return 'Price on request';
   const longest = Math.max(...store.plans.map((p) => p.max_dimensions ?? Infinity));
   if (s.length > longest) return `Up to ${longest.toLocaleString('en-US')} numbers`;
   return store.plans.some((p) => p.servers.length > 0) ? 'No benchmark this big' : 'Too big for one index';
+}
+
+/** How long a plan with monthly or daily limits takes to load the collection. */
+export function loadingTime(r: VectorRow, s: VectorState): string {
+  const limit = (unit: VectorUnit) => r.store.plans.find((p) => p.name === r.est?.plan)?.meters.find((m) => m.unit === unit)?.limit;
+  const [gb, requests] = [limit('written_gb'), limit('requests')];
+  const months = gb ? Math.ceil((s.vectors * vectorBytes(vectorUse(s))) / 1e9 / gb) : 0;
+  if (months > 1) return `Loading takes ${months} months, at ${gb} GB a month`;
+  const days = requests ? Math.ceil(s.vectors / (requests / 30)) : 0;
+  return days > 1 ? `Loading takes ${days} days, at ${(requests! / 30).toLocaleString('en-US')} requests a day` : '';
 }
 
 export function vectorCells(r: VectorRow, s: VectorState): { month: string; plan: string; detail: string } {
   if (!r.est) return { month: tooMuch(r.store, s), plan: '', detail: r.store.note };
   // Usage that rounds to nothing on a plan without a fee.
   const paid = r.est.monthly_usd === 0 && r.store.plans.find((p) => p.name === r.est!.plan)?.meters.some((m) => m.steps.some((step) => step.usd > 0));
-  return { month: paid && s.vectors > 0 ? 'under $0.01' : usd(r.est.monthly_usd), plan: r.est.plan, detail: `${r.est.formula ? `${r.est.formula}. ` : ''}${r.store.note}` };
+  return { month: paid && s.vectors > 0 ? 'under $0.01' : usd(r.est.monthly_usd), plan: r.est.plan, detail: [r.est.formula, loadingTime(r, s), r.store.note].filter(Boolean).join('. ') };
 }
 
 /** One sentence about the cheapest vendors. */
@@ -65,9 +76,10 @@ export function vectorHeadline(rows: VectorRow[], s: VectorState): string {
   const what = `${s.vectors.toLocaleString('en-US')} vector${s.vectors === 1 ? '' : 's'} (${vectorSize(s)} with text) and ${s.searches.toLocaleString('en-US')} search${s.searches === 1 ? '' : 'es'} a month`;
   const say = (r: VectorRow) => {
     const { month } = vectorCells(r, s);
-    return `${month === '$0.00' ? 'nothing' : month === 'under $0.01' ? 'less than a cent' : month} on ${r.store.name}`;
+    const same = fits.filter((x) => vectorCells(x, s).month === month).map((x) => x.store.name);
+    return `${month === '$0.00' ? 'nothing' : month === 'under $0.01' ? 'less than a cent' : month} on ${listNames(same)}`;
   };
-  const next = fits.find((r) => r.est!.monthly_usd > fits[0].est!.monthly_usd);
+  const next = fits.find((r) => vectorCells(r, s).month !== vectorCells(fits[0], s).month);
   return `${what} cost ${say(fits[0])}${next ? ` or ${say(next)}` : ''}.`;
 }
 
@@ -75,6 +87,6 @@ export function vectorHeadline(rows: VectorRow[], s: VectorState): string {
 export function freeVectors(store: VectorStore, length: number, text: number): number {
   const plan = store.plans.find((p) => p.base_usd === 0 && p.minimum_usd === 0 && p.meters.every((m) => m.steps.every((step) => step.usd === 0)));
   if (!plan || (plan.max_dimensions !== null && length > plan.max_dimensions)) return 0;
-  const limits = plan.meters.map((m) => (m.limit === null ? Infinity : m.unit === 'stored_gb' ? (m.limit * 1e9) / vectorBytes({ dimensions: length, text_bytes: text }) : m.unit === 'stored_numbers' ? (m.limit * 1e6) / length : Infinity));
+  const limits = plan.meters.map((m) => (m.limit === null ? Infinity : m.unit === 'stored_gb' ? (m.limit * 1e9) / vectorBytes({ dimensions: length, text_bytes: text }) : m.unit === 'text_gb' ? (m.limit * 1e9) / text : m.unit === 'stored_numbers' ? (m.limit * 1e6) / length : Infinity));
   return Math.floor(Math.min(plan.max_vectors ?? Infinity, ...limits));
 }

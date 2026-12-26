@@ -39,6 +39,9 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
 - `/embedding-pricing/` ve `/vector-database-pricing/`: metni vektöre çevirmenin (17 model, `data/embeddings.json`, hesap `estimate_embeddings`) ve vektörleri saklayıp aramanın (6 satıcı, `data/vector_stores.json`, hesap `estimate_vectors`) aylık fiyatı.
   Satıcıların her biri başka bir şeyi sayıyor (GB, sayı, okuma birimi, istek, sunucu); sayfa hepsini aynı koleksiyon için tek fiyata çeviriyor. Aynı milyon vektör ayda 2 dolar da tutuyor 425 dolar da.
   Amazon'un ve Cloudflare'in kendi örnekleri teste yazıldı. Amazon'un ikinci örneğinde son kalem 11 sent farklı yuvarlanmış.
+- Sekizinci gözden geçirme birim fiyatların hepsini doğru buldu, on iki düzeltme yaptırdı: Pinecone Builder'a bir milyon vektör ancak iki ayda yükleniyor, Upstash'in 1 GB sınırı yalnızca metin için,
+  Amazon'da süzülmeyen metin aramada faturalanmıyor, sınırı belli olmayan bir model uzun metinler için öneriliyordu. Ders: bir planın aylık fiyatını yazmadan önce o veriyi oraya yüklemenin ne kadar sürdüğüne bak;
+  bir sınırı kaydederken neyi saydığını satıcının tanımından oku.
 - `/calculators/`: 20 hesaplayıcının hepsi, her birinin kısa cevabıyla tek sayfada. Menüde yeri var. Eskiden bu sayfalara menüden gidilemiyordu, ana sayfada da telefonda 6.500 piksel aşağıdaydılar.
   Menü, ana sayfa, alt bilgi ve site haritası artık aynı listeyi okuyor (`web/src/lib/calculators.ts`): yeni hesaplayıcı oraya ve `shareCards.ts` dosyasına eklenince her yerde çıkıyor.
 - Altıncı gözden geçirme de yanlış fiyat bulmadı, beş metni düzelttirdi: önizleme modelleri her yerde "preview" diye geçiyor (`preview` alanı), doğrulanamayan özelliğe "yok" denmiyor, özet kartları neyi dışarıda bıraktığını söylüyor.

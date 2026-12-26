@@ -1014,6 +1014,8 @@ pub struct EmbeddingEstimate {
 pub enum VectorUnit {
     /// Vectors at 4 bytes a number, with the text next to them.
     StoredGb,
+    /// The text next to the vectors alone.
+    TextGb,
     /// Millions of numbers in the stored vectors.
     StoredNumbers,
     /// Millions of numbers in the stored vectors and in the search vectors of the month, counted once a month.
@@ -1044,6 +1046,8 @@ pub struct ScanRule {
     pub minimum_gb: f64,
     /// The steps count vectors instead of GB.
     pub steps_in_vectors: bool,
+    /// The text next to a vector does not count.
+    pub without_text: bool,
     pub steps: Vec<ScanStep>,
 }
 
@@ -1097,6 +1101,8 @@ pub struct VectorStore {
     pub name: String,
     /// The vendor counts 1,024 bytes as a kilobyte.
     pub binary_gb: bool,
+    /// Collections too big for every plan have a price on request.
+    pub bigger_on_request: bool,
     pub scan: ScanRule,
     pub plans: Vec<VectorPlan>,
     pub note: String,

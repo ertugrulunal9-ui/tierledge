@@ -612,7 +612,7 @@ export interface EmbeddingEstimate {
 }
 
 /** What a vector database bills. The Rust schema says what each unit counts. */
-export type VectorUnit = 'stored_gb' | 'stored_numbers' | 'searched_numbers' | 'scanned_gb' | 'searches' | 'requests' | 'written_gb' | 'returned_gb';
+export type VectorUnit = 'stored_gb' | 'text_gb' | 'stored_numbers' | 'searched_numbers' | 'scanned_gb' | 'searches' | 'requests' | 'written_gb' | 'returned_gb';
 
 export interface VectorMeter {
   unit: VectorUnit;
@@ -649,8 +649,10 @@ export interface VectorStore {
   name: string;
   /** The vendor counts 1,024 bytes as a kilobyte. */
   binary_gb: boolean;
+  /** Collections too big for every plan have a price on request. */
+  bigger_on_request: boolean;
   /** How much of the index counts for one search. */
-  scan: { minimum_gb: number; steps_in_vectors: boolean; steps: { up_to: number; share: number }[] };
+  scan: { minimum_gb: number; steps_in_vectors: boolean; without_text: boolean; steps: { up_to: number; share: number }[] };
   plans: VectorPlan[];
   note: string;
   sources: string[];
