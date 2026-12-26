@@ -837,9 +837,66 @@ pub struct Dataset {
     pub copilot: CopilotRules,
     pub github_actions: ActionsRules,
     pub log_costs: Vec<LogRule>,
+    pub transcription: Vec<TranscriptionModel>,
     pub credits: Vec<CreditProgram>,
     pub presets: Vec<Preset>,
     pub changelog: Vec<ChangelogEntry>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum AudioMode {
+    Recorded,
+    Live,
+}
+
+/// How exactly a transcript says when something was spoken. Each one includes the one before it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Timestamps {
+    None,
+    Segment,
+    Word,
+}
+
+/// What a speech-to-text model charges for a minute of audio (data/transcription.json).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TranscriptionModel {
+    pub id: String,
+    pub provider: String,
+    pub name: String,
+    pub mode: AudioMode,
+    /// Dollars for each minute of audio in a month, with the free ones as a first step at $0.
+    pub minute_steps: Vec<PriceStep>,
+    /// The vendor bills tokens and gives the price of a minute as an estimate.
+    pub estimated: bool,
+    /// Monthly plan that is needed once the free minutes are used up.
+    pub plan_usd: f64,
+    /// 0 when they are part of the price, null when the model has none.
+    pub speaker_labels_usd_per_minute: Option<f64>,
+    /// Null when the vendor's pages we read do not say.
+    pub timestamps: Option<Timestamps>,
+    /// Turns speech in another language into English text.
+    pub translates: bool,
+    /// The day the vendor shuts it down.
+    pub closes: Option<String>,
+    pub note: String,
+    /// What costs nothing, as the end of a sentence. Only daily amounts of free minutes are in `minute_steps`.
+    pub free: Option<String>,
+    pub source_url: String,
+    pub last_verified: String,
+}
+
+/// One month of audio and what the transcripts must have.
+#[derive(Debug, Clone, Copy, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TranscriptionUse {
+    pub mode: AudioMode,
+    pub hours: f64,
+    pub speaker_labels: bool,
+    pub timestamps: Timestamps,
+    pub translate: bool,
 }
 
 /// How GitHub bills Actions in private repositories (data/github_actions.json).
@@ -849,6 +906,8 @@ pub struct ActionsRules {
     pub last_verified: String,
     /// Artifacts beyond the plan. GitHub Packages shares the same amount.
     pub storage_usd_per_gb_month: f64,
+    /// Cache beyond the 10 GB of a repository, for owners who raised that limit.
+    pub cache_usd_per_gb_month: f64,
     /// How long artifacts are kept unless someone changes it, and the longest a private repository allows.
     pub artifact_days_default: u32,
     pub artifact_days_max: u32,

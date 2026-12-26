@@ -31,10 +31,11 @@ if (thousand(61).compute_usd !== free.included_usd) throw new Error('The Actions
 /** Larger runners against the standard one of the same system. */
 const larger = rules.runners
   .filter((r) => /_(4|8|16)_core(_arm)?$|^macos_/.test(r.id))
-  .map((r) => ({ r, base: r.id.startsWith('mac') ? macos : r.id.startsWith('win') ? windows : linux }))
+  .map((r) => ({ r, base: r.id.startsWith('mac') ? macos : runner(`actions_${r.id.split('_')[0]}${r.id.endsWith('_arm') ? '_arm' : ''}`) }))
   .map((x) => ({ ...x, times: x.r.usd_per_minute / x.base.usd_per_minute }));
 const eight = larger.find((x) => x.r.id === 'linux_8_core')!;
 const sixteen = larger.find((x) => x.r.id === 'linux_16_core')!;
+const wholeMinutes = (times: number) => { const n = Math.floor(10 / times); return `${n} minute${n === 1 ? '' : 's'}`; };
 
 const stuck = (id: string) => usd(runner(id).usd_per_minute * runner(id).max_minutes);
 if (macos.usd_per_minute * macos.max_minutes <= pro.included_usd) throw new Error('The Actions page says one stuck macOS job costs more than Free or Pro include');
@@ -56,7 +57,7 @@ const faqs = [
   },
   {
     q: 'Are GitHub Actions free for public repositories?',
-    a: `Yes, on the standard runners. Your own machines (self-hosted runners) are free too, also for private repositories. Larger runners are billed everywhere.`,
+    a: `Yes, on the standard runners. Your own machines (self-hosted runners) are free too, also for private repositories, and so are Dependabot and GitHub Pages on standard runners. Larger runners are billed everywhere.`,
   },
   {
     q: 'How much does a macOS build cost?',
@@ -68,7 +69,7 @@ const faqs = [
   },
   {
     q: 'What do artifacts and caches cost?',
-    a: `Artifacts share ${free.storage_mb} MB on GitHub Free with GitHub Packages, 1 GB on Pro and 2 GB on Team. Above that they cost ${usd(rules.storage_usd_per_gb_month)} per GB a month. They stay for ${rules.artifact_days_default} days unless you change it, so small uploads add up: ${start.mb} MB from each of ${start.runs} runs a month cost ${usd(web.storage_extra_usd)}. Kept for 7 days they cost ${short.storage_extra_usd === 0 ? 'nothing' : usd(short.storage_extra_usd)}. The cache has its own 10 GB for each repository.`,
+    a: `Artifacts share ${free.storage_mb} MB on GitHub Free with GitHub Packages, 1 GB on Pro and 2 GB on Team. Above that they cost ${usd(rules.storage_usd_per_gb_month)} per GB a month. They stay for ${rules.artifact_days_default} days unless you change it, so small uploads add up: ${start.mb} MB from each of ${start.runs} runs a month cost ${usd(web.storage_extra_usd)}. Kept for 7 days they cost ${short.storage_extra_usd === 0 ? 'nothing' : usd(short.storage_extra_usd)}. The cache has its own 10 GB for each repository. You pay for more only if you raise that limit: ${usd(rules.cache_usd_per_gb_month)} per GB a month.`,
   },
 ];
 const title = pageTitle(`GitHub Actions Pricing Calculator (${monthYear(rules.last_verified)})`);
@@ -160,7 +161,7 @@ const jsonLd = [
         </table>
       </div>
     </div>
-    <p class="field-note" style="margin:10px 0;">For private repositories. The price of the plan itself is not in it. The included amount belongs to the account, so count the runs of all its private repositories. Copilot code reviews and cloud sandboxes draw from it too.</p>
+    <p class="field-note" style="margin:10px 0;">For private repositories. The price of the plan itself is not in it. The included amount belongs to the account, so count the runs of all its private repositories. Leave out Dependabot and GitHub Pages: they are free on standard runners. Copilot code reviews and cloud sandboxes draw from it too.</p>
     <button type="button" class="btn" id="ga-copy">Copy link to this estimate</button>
   </div>
 
@@ -201,7 +202,7 @@ const jsonLd = [
 
   <div class="panel">
     <h2>When a larger runner pays off</h2>
-    <p class="field-note panel-note">Twice the cores cost about twice as much, but a job is rarely twice as fast. The last column is the longest a job may take, against the standard runner, to cost the same.</p>
+    <p class="field-note panel-note">Twice the cores cost about twice as much, but a job is rarely twice as fast. The last column is the longest a job may take, against the standard runner, to cost the same before rounding.</p>
     <div class="table-scroll">
       <table class="ledger versus">
         <thead><tr><th>Larger runner</th><th class="num">A minute</th><th class="num">Against</th><th class="num">Price</th><th class="num">Same cost if it takes</th></tr></thead>
@@ -212,7 +213,7 @@ const jsonLd = [
         </tbody>
       </table>
     </div>
-    <p class="field-note" style="margin:10px 0 0;">A test that takes 10 minutes on {linux.name} must finish in {(10 / eight.times).toFixed(1)} minutes on 8 cores, or {(10 / sixteen.times).toFixed(1)} on 16, to cost no more. Larger runners come with GitHub Team and Enterprise Cloud, and are billed in public repositories too.</p>
+    <p class="field-note" style="margin:10px 0 0;">A test that takes 10 minutes on {linux.name} must finish in {wholeMinutes(eight.times)} on 8 cores, or {wholeMinutes(sixteen.times)} on 16, to cost no more, because GitHub rounds up to whole minutes. Larger runners come with GitHub Team and Enterprise Cloud, need a payment method, and are billed in public repositories too.</p>
   </div>
 
   <div class="panel">

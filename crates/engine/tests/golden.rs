@@ -1374,3 +1374,58 @@ fn log_bills_match_the_vendors_own_examples() {
     assert!(broken(&|r| r.plans[0].stops_at_included = true));
     assert!(broken(&|r| r.plans[0].kept_days = 0.0));
 }
+
+#[test]
+fn transcription_bills_match_the_vendors_own_numbers() {
+    use tierledge_engine::pricing::estimate_transcription;
+    use tierledge_engine::schema::{AudioMode, Timestamps, TranscriptionModel, TranscriptionUse};
+    let data = ds();
+    let model = |id: &str| data.transcription.iter().find(|m| m.id == id).unwrap_or_else(|| panic!("no model {id}"));
+    let audio = |mode, hours| TranscriptionUse { mode, hours, speaker_labels: false, timestamps: Timestamps::None, translate: false };
+    let (recorded, live) = (|hours| audio(AudioMode::Recorded, hours), |hours| audio(AudioMode::Live, hours));
+    let bill = |id: &str, u| estimate_transcription(model(id), u);
+
+    // Amazon's examples: 2,000,000 minutes are $12,000 as files and $20,000 as a stream.
+    let two_million = 2_000_000.0 / 60.0;
+    assert_eq!((bill("amazon", recorded(two_million)), bill("amazon-live", live(two_million))), (Some(12_000.0), Some(20_000.0)));
+    // Google rounds these to $0.19 and $0.38 an hour.
+    assert_eq!((bill("gemini-transcribe", recorded(1.0)), bill("gemini-live", live(1.0))), (Some(0.19), Some(0.38)));
+    for (id, usd_in, usd_out) in [("gemini-transcribe", 1.25, 7.5), ("gemini-live", 2.5, 15.0)] {
+        assert!((model(id).minute_steps[0].usd - (25.0 * 60.0 * usd_in + 175.0 * usd_out) / 1e6).abs() < 1e-12);
+    }
+    // 500,000 minutes at $0.016, as many at $0.01, a million at $0.008, the rest at $0.004
+    assert_eq!(bill("google-cloud", recorded(50_000.0)), Some(8000.0 + 5000.0 + 8000.0 + 4000.0));
+    assert_eq!((bill("elevenlabs", recorded(100.0)), bill("elevenlabs-live", live(100.0))), (Some(20.0), Some(22.0)));
+    // $0.011 per 1,000 Neurons, 10,000 of them free each day.
+    for (id, neurons) in [("cloudflare-whisper-turbo", 46.63), ("cloudflare-whisper", 41.14), ("cloudflare-nova", 472.73), ("cloudflare-nova-live", 836.36), ("cloudflare-flux", 700.0)] {
+        let m = model(id);
+        let free_a_day = (10_000.0_f64 / neurons).floor();
+        assert_eq!(m.minute_steps[0].up_to, free_a_day as u64 * 30, "{id}");
+        assert!((m.minute_steps[1].usd - neurons * 0.011 / 1000.0).abs() < 1e-9, "{id}");
+        assert!(m.free.as_ref().is_some_and(|f| f.contains(&format!(" {free_a_day} minutes"))) && m.plan_usd == 5.0, "{id}");
+    }
+    assert_eq!((bill("cloudflare-whisper-turbo", recorded(107.0)), bill("cloudflare-whisper-turbo", recorded(207.0))), (Some(0.0), Some(8.08)));
+
+    // Nothing that a model cannot do gets a price.
+    let needs = |speaker_labels, timestamps, translate| TranscriptionUse { speaker_labels, timestamps, translate, ..recorded(100.0) };
+    let fits = |u| -> Vec<&str> { data.transcription.iter().filter(|m| m.closes.is_none() && estimate_transcription(m, u).is_some()).map(|m| m.id.as_str()).collect() };
+    assert_eq!(fits(needs(false, Timestamps::None, true)), ["cloudflare-whisper-turbo"]);
+    assert_eq!(bill("openai-gpt-transcribe", needs(true, Timestamps::None, false)), None);
+    assert_eq!((bill("mistral-mini", needs(true, Timestamps::Segment, false)), bill("mistral-mini", needs(true, Timestamps::Word, false))), (Some(21.0), None));
+    assert_eq!((bill("openai-whisper", live(1.0)), bill("google-cloud", needs(false, Timestamps::Segment, false))), (None, None));
+    let paid = TranscriptionModel { speaker_labels_usd_per_minute: Some(0.002), ..model("amazon").clone() };
+    assert_eq!(estimate_transcription(&paid, needs(true, Timestamps::Word, false)), Some(48.0));
+
+    let broken = |edit: &dyn Fn(&mut Vec<TranscriptionModel>)| {
+        let mut d = ds();
+        edit(&mut d.transcription);
+        validate_dataset(&d).is_err()
+    };
+    assert!(!broken(&|_| {}));
+    assert!(broken(&|m| m[1].id = m[0].id.clone()));
+    assert!(broken(&|m| m[0].minute_steps[0].up_to = 60));
+    assert!(broken(&|m| m[0].minute_steps[0].usd = 0.0));
+    assert!(broken(&|m| m[0].plan_usd = 5.0));
+    assert!(broken(&|m| m[1].closes = Some("2027-02-27".into())));
+    assert!(broken(&|m| m[0].closes = Some("2027-02-26".into())));
+}

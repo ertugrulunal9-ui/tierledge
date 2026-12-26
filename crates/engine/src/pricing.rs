@@ -1,7 +1,7 @@
 use crate::schema::{
     ActionsEstimate, ActionsPlan, ActionsRules, ActionsUse, AlternativeSummary, CopilotEstimate, CopilotModel, CopilotPlan, CopilotRules, CopilotUse, Dataset, ExpiryPoint, LayerEstimate, LlmModel, LogEstimate, LogRule, LogUse, PaymentEstimate, PaymentService, PaymentUse, PriceStep, ProjectBilling, ProjectEstimate, ProjectPlan, ProjectRule, ProjectUse,
     REQUESTS_PER_USER, ScalingPoint, Service, SimulationOutput, SsoEstimate, SsoPlan, StackInput, StorageEstimate,
-    StoragePlan, StorageService, StorageStep, StorageUse, SwapPair, Tier, TriggeredCliff,
+    StoragePlan, StorageService, StorageStep, StorageUse, SwapPair, Tier, Timestamps, TranscriptionModel, TranscriptionUse, TriggeredCliff,
 };
 
 /// Lifts a half that has no exact binary form (27.175) back to a half, so it rounds up as on an invoice.
@@ -975,6 +975,17 @@ pub fn estimate_actions(rules: &ActionsRules, plan: &ActionsPlan, u: &ActionsUse
     let compute_extra_usd = round2((compute_usd - plan.included_usd).max(0.0));
     let storage_extra_usd = round2((storage_mb - f64::from(plan.storage_mb)).max(0.0) / 1024.0 * rules.storage_usd_per_gb_month);
     Some(ActionsEstimate { billed_minutes, compute_usd, compute_extra_usd, storage_mb, storage_extra_usd, monthly_usd: round2(compute_extra_usd + storage_extra_usd) })
+}
+
+/// Dollars for a month of audio. `None` when the model lacks something that is asked for.
+pub fn estimate_transcription(m: &TranscriptionModel, u: TranscriptionUse) -> Option<f64> {
+    if m.mode != u.mode || m.timestamps.unwrap_or(Timestamps::None) < u.timestamps || (u.translate && !m.translates) {
+        return None;
+    }
+    let labels = if u.speaker_labels { m.speaker_labels_usd_per_minute? } else { 0.0 };
+    let minutes = u.hours * 60.0;
+    let audio = stepped(minutes, m.minute_steps.iter().map(|s| (s.up_to, s.usd)));
+    Some(round2(audio + minutes * labels + if audio > 0.0 { m.plan_usd } else { 0.0 }))
 }
 
 /// The cheapest plan for one month of logs and errors. `None` when no plan takes them.

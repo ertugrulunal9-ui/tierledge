@@ -2,7 +2,7 @@ use std::collections::HashSet;
 use std::fs;
 use std::path::Path;
 
-use crate::schema::{ActionsRules, ChangelogEntry, ClosingModel, CopilotRules, CreditProgram, Dataset, LlmModel, LogRule, PaymentService, Preset, ProjectBilling, ProjectRule, Service, SpendControl, SpendLimit, StorageService};
+use crate::schema::{ActionsRules, ChangelogEntry, ClosingModel, CopilotRules, CreditProgram, Dataset, LlmModel, LogRule, PaymentService, Preset, ProjectBilling, ProjectRule, Service, SpendControl, SpendLimit, StorageService, TranscriptionModel};
 
 pub fn load_dataset(data_dir: &Path) -> Result<Dataset, String> {
     let mut services: Vec<Service> = load_dir(&data_dir.join("services"))?;
@@ -21,9 +21,10 @@ pub fn load_dataset(data_dir: &Path) -> Result<Dataset, String> {
     let copilot: CopilotRules = load_file(&data_dir.join("copilot.json"))?;
     let github_actions: ActionsRules = load_file(&data_dir.join("github_actions.json"))?;
     let log_costs: Vec<LogRule> = load_file(&data_dir.join("log_costs.json"))?;
+    let transcription: Vec<TranscriptionModel> = load_file(&data_dir.join("transcription.json"))?;
     let presets: Vec<Preset> = load_file(&data_dir.join("presets.json"))?;
     let changelog: Vec<ChangelogEntry> = load_file(&data_dir.join("changelog.json"))?;
-    let ds = Dataset { services, storage, payments, models, older_models, closing_models, spend_limits, project_rules, copilot, github_actions, log_costs, credits, presets, changelog };
+    let ds = Dataset { services, storage, payments, models, older_models, closing_models, spend_limits, project_rules, copilot, github_actions, log_costs, transcription, credits, presets, changelog };
     validate_dataset(&ds)?;
     Ok(ds)
 }
@@ -158,7 +159,7 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
     if [&s.rates, &s.billing, &s.runners, &s.limits, &s.budgets, &s.artifacts].iter().any(|u| !u.starts_with("https://")) {
         return Err("github actions has a source that is not https://".into());
     }
-    if a.storage_usd_per_gb_month <= 0.0 || a.artifact_days_default == 0 || a.artifact_days_default > a.artifact_days_max {
+    if a.storage_usd_per_gb_month <= 0.0 || a.cache_usd_per_gb_month <= 0.0 || a.artifact_days_default == 0 || a.artifact_days_default > a.artifact_days_max {
         return Err("github actions needs a storage price and a retention inside its limit".into());
     }
     let mut action_ids = HashSet::new();
@@ -185,6 +186,27 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
             }
             if (p.kept_days > 0.0) == p.gb_month_steps.is_empty() {
                 return Err(format!("log rule {} plan {} needs the days it bills for", r.id, p.name));
+            }
+        }
+    }
+
+    let mut transcription_ids = HashSet::new();
+    for m in &ds.transcription {
+        validate_date(&m.last_verified, &m.id)?;
+        if !transcription_ids.insert(m.id.as_str()) || !m.source_url.starts_with("https://") {
+            return Err(format!("speech-to-text model {} is a duplicate or has no https:// source", m.id));
+        }
+        let ends: Vec<u64> = m.minute_steps.iter().map(|s| if s.up_to == 0 { u64::MAX } else { s.up_to }).collect();
+        if ends.last() != Some(&u64::MAX) || ends.windows(2).any(|w| w[0] >= w[1]) || m.minute_steps.last().is_some_and(|s| s.usd <= 0.0) {
+            return Err(format!("speech-to-text model {} needs price steps in order, the last one paid and without an end", m.id));
+        }
+        if m.plan_usd < 0.0 || (m.plan_usd > 0.0 && m.minute_steps[0].usd > 0.0) || m.speaker_labels_usd_per_minute.is_some_and(|usd| usd < 0.0) {
+            return Err(format!("speech-to-text model {} has a negative price, or a plan without free minutes", m.id));
+        }
+        if let Some(day) = &m.closes {
+            validate_date(day, &m.id)?;
+            if !ds.closing_models.iter().any(|c| c.date == *day && c.api_names.contains(&m.name)) {
+                return Err(format!("speech-to-text model {} closes on a day that closing_models.json does not have", m.id));
             }
         }
     }

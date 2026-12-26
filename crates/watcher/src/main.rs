@@ -34,6 +34,12 @@ struct LogEntry {
     sources: Vec<String>,
 }
 
+#[derive(Debug, Deserialize)]
+struct SpeechEntry {
+    id: String,
+    source_url: String,
+}
+
 fn arg_val(args: &[String], flag: &str) -> Option<String> {
     args.windows(2).find(|w| w[0] == flag).map(|w| w[1].clone())
 }
@@ -74,6 +80,12 @@ fn load_targets(data_dir: &PathBuf) -> Result<Vec<TargetEntry>, String> {
         // The first source carries the price. A host's pricing page may be watched already.
         if let Some(url) = rule.sources.into_iter().next().filter(|url| !out.iter().any(|t| t.official_url == *url)) {
             out.push(TargetEntry { id: format!("logs-{}", rule.id), official_url: url, rss_url: None });
+        }
+    }
+    let raw = fs::read_to_string(data_dir.join("transcription.json")).map_err(|e| e.to_string())?;
+    for model in serde_json::from_str::<Vec<SpeechEntry>>(&raw).map_err(|e| e.to_string())? {
+        if !out.iter().any(|t| t.official_url == model.source_url) {
+            out.push(TargetEntry { id: format!("speech-{}", model.id), official_url: model.source_url, rss_url: None });
         }
     }
     out.sort_by(|a, b| a.id.cmp(&b.id));

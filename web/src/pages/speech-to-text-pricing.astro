@@ -1,0 +1,192 @@
+---
+import NeedsScript from '../components/NeedsScript.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import rawBundle from '../data/bundle.json';
+import { BUILD_DATE, checkedSpan, datedTitle, latestOf, listNames, longDate, usd } from '../lib/display';
+import { buildBreadcrumbSchema, buildFaqSchema } from '../lib/seo';
+import { AUDIO_EXAMPLES, audioCells, audioHeadline, audioUse, closeBadge, features, fullName, hourly, hourPrice, MAX_HOURS, MODE_OPTIONS, openModels, rankAudio, TIME_OPTIONS } from '../lib/transcription';
+import type { Dataset, TranscriptionModel } from '../lib/types';
+
+const ds = rawBundle as unknown as Dataset;
+const all = ds.transcription;
+const model = (id: string) => all.find((m) => m.id === id)!;
+const start = AUDIO_EXAMPLES[0].state;
+const rows = rankAudio(ds, audioUse(start));
+const checked = all.map((m) => m.last_verified);
+
+const [next, live, whisper, mini, diarize, openWhisper] = ['openai-gpt-transcribe', 'openai-live', 'openai-whisper', 'openai-gpt-4o-mini-transcribe', 'openai-gpt-4o-transcribe-diarize', 'cloudflare-whisper-turbo'].map(model);
+const closing = all.filter((m) => m.closes);
+// The text below speaks about these models by name, so the data has to agree with it.
+if (closing.length !== 4 || closing.some((m) => m.provider !== 'OpenAI' || m.closes !== whisper.closes)) throw new Error('The speech-to-text page says four OpenAI models close on one day');
+if (features(next) !== 'Text only.' || features(live) !== 'Text only.') throw new Error('The speech-to-text page says the two new OpenAI models return text only');
+const day = longDate(whisper.closes!);
+const past = whisper.closes! <= BUILD_DATE;
+const TRANSLATE_USD = 0.034;
+if (!whisper.note.includes(`$${TRANSLATE_USD} a minute`)) throw new Error('The price of gpt-realtime-translate is not the one in data/transcription.json');
+
+const change = (from: TranscriptionModel, to: TranscriptionModel): string => {
+  const pct = Math.round((hourly(to) / hourly(from) - 1) * 100);
+  return pct === 0 ? 'Same price' : `${pct > 0 ? '+' : '−'}${Math.abs(pct)}%`;
+};
+const lost: Record<string, string> = {
+  [whisper.id]: 'Times for words and sentences, ready-made SRT and VTT subtitles, translation into English',
+  [diarize.id]: 'Speaker labels, times for sentences',
+};
+
+const byHour = (list: TranscriptionModel[]) => list.filter((m) => !m.closes).sort((a, b) => hourly(a) - hourly(b));
+const recorded = byHour(openModels(ds, 'recorded'));
+const streams = byHour(openModels(ds, 'live'));
+/** The three lowest prices, one for each vendor. */
+const cheapest = (list: TranscriptionModel[]) => list.filter((m, i) => list.findIndex((x) => x.provider === m.provider) === i).slice(0, 3);
+const say = (list: TranscriptionModel[]) => listNames(cheapest(list).map((m) => `${fullName(m)} at ${hourPrice(m)}`));
+const needs = [
+  { what: 'Times for each word', why: 'to build subtitles or jump to a word', models: recorded.filter((m) => m.timestamps === 'word') },
+  { what: 'Speaker labels', why: 'to see who said what', models: recorded.filter((m) => m.speaker_labels_usd_per_minute !== null) },
+  { what: 'Translation into English', why: 'from a recording in another language', models: recorded.filter((m) => m.translates) },
+];
+const freeOf = (id: string) => model(id).free!;
+const sources = [...new Map(all.map((m) => [m.provider, m.source_url] as const))];
+
+const faqs = [
+  {
+    q: 'How much does the OpenAI transcription API cost per hour?',
+    a: `gpt-transcribe costs ${usd(hourly(next))} for an hour of recorded audio ($${next.minute_steps[0].usd} a minute). gpt-live-transcribe costs ${usd(hourly(live))} an hour for live audio. The older whisper-1 and gpt-4o-transcribe cost ${usd(hourly(whisper))}, and gpt-4o-mini-transcribe ${usd(hourly(mini))}, until they close on ${day}.`,
+  },
+  {
+    q: 'When does whisper-1 shut down?',
+    a: `OpenAI closes whisper-1 in its API on ${day}, together with gpt-4o-transcribe, gpt-4o-mini-transcribe, gpt-4o-transcribe-diarize and the endpoint /v1/audio/translations. The open Whisper models are not affected: you can run them yourself or on a host, such as whisper-large-v3-turbo on Cloudflare Workers AI at ${hourPrice(openWhisper)} an hour.`,
+  },
+  {
+    q: 'Does gpt-transcribe return timestamps or speaker labels?',
+    a: `No. It returns the text only. OpenAI's own guide shows word times with whisper-1 and speaker labels with gpt-4o-transcribe-diarize, and both close on ${day}. If you need either, compare other vendors: tick what you need in the calculator above.`,
+  },
+  {
+    q: 'What is the cheapest speech-to-text API?',
+    a: `By list price for recordings, the lowest in our list are ${say(recorded)} an hour. For live audio they are ${say(streams)}. The price says nothing about how many words come out right, so try each one with your own audio.`,
+  },
+  {
+    q: 'Is there a free speech-to-text API?',
+    a: `Within limits, yes. Cloudflare gives 10,000 Neurons a day, which is ${openWhisper.minute_steps[0].up_to / 30} minutes of audio on whisper-large-v3-turbo. ElevenLabs: ${freeOf('elevenlabs')} Amazon Transcribe: ${freeOf('amazon')} Gemini API: ${freeOf('gemini-transcribe')}`,
+  },
+  {
+    q: 'How much does live transcription cost?',
+    a: `From ${hourPrice(streams[0])} to ${hourPrice(streams[streams.length - 1])} an hour in our list. Pauses can cost money too: ElevenLabs bills every second you send. OpenAI charges almost four times as much for live audio as for a file, Google Cloud the same for both.`,
+  },
+];
+if (Math.round((hourly(live) / hourly(next)) * 10) / 10 !== 3.8 || hourly(model('google-cloud')) !== hourly(model('google-cloud-live'))) throw new Error('The speech-to-text page compares live and file prices of OpenAI and Google Cloud');
+
+const title = datedTitle('Speech-to-Text API Pricing per Hour', latestOf(...checked));
+const desc = `gpt-transcribe costs ${usd(hourly(next))} an hour, whisper-1 ${usd(hourly(whisper))} until it closes on ${day}. Compare ${all.length} speech-to-text models by hour, speaker labels and word times.`;
+const jsonLd = [
+  buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Speech-to-text pricing', path: '/speech-to-text-pricing/' }]),
+  buildFaqSchema(faqs),
+];
+---
+<BaseLayout title={title} description={desc} active="none" canonicalPath="/speech-to-text-pricing/" jsonLd={jsonLd}>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / Speech-to-text pricing</nav>
+  <h1>What does an hour of speech-to-text cost?</h1>
+  <p class="subtitle">Vendors charge by the minute, by the hour, in tokens or in Neurons. Here is everything per hour of audio. Last checked {checkedSpan(checked)}.</p>
+
+  <div class="answer-box">
+    <strong>Direct answer:</strong> OpenAI's gpt-transcribe costs {usd(hourly(next))} for an hour of recorded audio, and gpt-live-transcribe {usd(hourly(live))} for an hour of live audio. whisper-1 costs {usd(hourly(whisper))} and {past ? 'closed' : 'closes'} on {day}. The lowest prices in our list are {say(recorded)}. gpt-transcribe returns text only: for word times or speaker labels you need another model.
+  </div>
+
+  <div class="panel stack-gap" id="calculator">
+    <h2>Your audio for a month, cheapest first</h2>
+    <NeedsScript />
+    <div class="action-row" role="group" aria-label="Examples">
+      {AUDIO_EXAMPLES.map((e, i) => <button type="button" class:list={['preset-btn', { active: i === 0 }]} aria-pressed={i === 0 ? 'true' : 'false'} data-example={e.id}>{e.label}</button>)}
+    </div>
+    <div class="calc-controls three">
+      <div class="control-group">
+        <label for="st-hours">Hours of audio a month</label>
+        <input id="st-hours" type="number" min="0" max={MAX_HOURS} step="0.5" value={start.hours} />
+      </div>
+      <div class="control-group">
+        <label for="st-live">Kind of audio</label>
+        <select id="st-live">{MODE_OPTIONS.map((o, i) => <option value={i} data-name={o.name} selected={i === start.live}>{o.label}</option>)}</select>
+      </div>
+      <div class="control-group">
+        <label for="st-times">Times in the transcript</label>
+        <select id="st-times">{TIME_OPTIONS.map((o, i) => <option value={i} data-name={o.name} selected={i === start.times}>{o.label}</option>)}</select>
+      </div>
+    </div>
+    <div class="toggle-row" style="margin-top:10px;">
+      <label class="toggle"><input id="st-speakers" type="checkbox" checked={start.speakers === 1} /> Speaker labels</label>
+      <label class="toggle"><input id="st-translate" type="checkbox" checked={start.translate === 1} /> Translation into English</label>
+    </div>
+    <p class="visually-hidden" role="status" id="st-status"></p>
+    <div class="calc-result"><strong id="st-headline">{audioHeadline(rows, start)}</strong></div>
+    <div class="table-scroll">
+      <table class="ledger versus">
+        <thead><tr><th>Model</th><th class="num">An hour</th><th class="num">Your month</th></tr></thead>
+        <tbody id="st-rows">
+          {rows.map((r) => {
+            const c = audioCells(r);
+            return (
+              <tr>
+                <td><strong>{r.m.name}</strong> · {r.m.provider}{r.m.closes && <> <span class="badge badge-cliff">{closeBadge(r.m)}</span></>}<div class="field-note">{c.detail}</div></td>
+                <td class="num">{hourPrice(r.m)}</td>
+                <td class:list={['num', { words: r.cost === undefined }]}>{r.cost === undefined ? c.price : <strong>{c.price}</strong>}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+    <p class="field-note" style="margin:10px 0;">List prices without tax or contract discounts. "An hour" is the price before free minutes and volume discounts, "Your month" has Google Cloud's volume steps, Cloudflare's daily free Neurons (used evenly over 30 days, on nothing else) and its $5 plan in it. Other free amounts are named but not taken off.</p>
+    <button type="button" class="btn" id="st-copy">Copy link to this estimate</button>
+  </div>
+
+  <div class="panel" id="whisper-1">
+    <h2>{past ? 'whisper-1 has closed' : `whisper-1 closes on ${day}`}</h2>
+    <p class="field-note panel-note">Three gpt-4o transcription models close with it. OpenAI names gpt-transcribe for files and gpt-live-transcribe for live audio instead.</p>
+    <div class="table-scroll">
+      <table class="ledger stack">
+        <thead><tr><th>You use</th><th class="num">An hour now</th><th class="num">On gpt-transcribe</th><th>What gpt-transcribe does not return</th></tr></thead>
+        <tbody>
+          {closing.map((m) => (
+            <tr>
+              <td><strong>{m.name}</strong></td>
+              <td class="num" data-label="An hour now">{hourPrice(m)}</td>
+              <td class="num" data-label="On gpt-transcribe">{hourPrice(next)} ({change(m, next)})</td>
+              <td class="full" data-label="What gpt-transcribe does not return">{lost[m.id] ?? 'Nothing that we list'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <h3>If you need what goes away</h3>
+    <ul style="margin:0; padding-left:20px;">
+      {needs.map((n) => <li><strong>{n.what}</strong> ({n.why}): {say(n.models)} an hour.</li>)}
+    </ul>
+    <p class="field-note" style="margin:10px 0 0;">For translation OpenAI itself points to gpt-realtime-translate. It costs {usd(TRANSLATE_USD * 60)} an hour and takes a live stream, not a file, so changing the model name is not enough. All dates are in our <a href="/llm/shutdown-dates/">list of closing models</a>.</p>
+  </div>
+
+  <div class="panel">
+    <h2>What the price of an hour leaves out</h2>
+    <ul style="margin:0; padding-left:20px;">
+      <li><strong>Stereo.</strong> Google Cloud bills every channel by itself, so a phone call with one person on each side costs twice the price. Amazon bills up to two channels as one.</li>
+      <li><strong>Silence.</strong> ElevenLabs bills every second you send, pauses too. Google Cloud also bills audio in which it finds no words. Cutting long pauses first makes any of them cheaper.</li>
+      <li><strong>Long recordings.</strong> OpenAI takes files of up to 25 MB, about 26 minutes of MP3 at 128 kbps, so longer ones must be cut. One request can hold 8 hours on Amazon and on Gemini, or 15 hours on ElevenLabs. Gemini labels speakers only up to 15 minutes.</li>
+      <li><strong>Waiting.</strong> Google Cloud's dynamic batch costs {hourPrice(model('google-cloud-batch'))} an hour in place of {hourPrice(model('google-cloud'))}, because Google works on those files with less urgency.</li>
+      <li><strong>Mistakes.</strong> No price here says how well a model hears. Run ten minutes of your own audio through two or three of them before you choose.</li>
+    </ul>
+  </div>
+
+  <div class="panel">
+    <h2>Questions about speech-to-text prices</h2>
+    <div class="faq-list">
+      {faqs.map((f) => (<div class="faq-item"><h3>{f.q}</h3><p>{f.a}</p></div>))}
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Sources and the next step</h2>
+    <p style="margin:0;">Prices: {sources.map(([provider, url], i) => <>{i > 0 && ', '}<a href={url} target="_blank" rel="noopener noreferrer">{provider}</a></>)}. To summarize a transcript you need a text model too: compare them in <a href="/llm/">the LLM price calculator</a>. Check <a href="/spending-limits/">which vendors stop at your budget</a> before you send a whole archive.</p>
+  </div>
+
+  <script>
+    import '../scripts/audioCalculator';
+  </script>
+</BaseLayout>

@@ -6,6 +6,7 @@ import { growth, growthFaq } from '../lib/serviceCalculator';
 import { CONTROL, switchedOn } from '../lib/spendLimits';
 import { rateLabel } from '../lib/payments';
 import { planLine } from '../lib/storage';
+import { audioDetail, closeBadge, fullName, hourPrice } from '../lib/transcription';
 import type { Dataset, Service } from '../lib/types';
 
 export async function GET(): Promise<Response> {
@@ -77,6 +78,11 @@ export async function GET(): Promise<Response> {
   }
   lines.push('');
 
+  const speech = (bundle as unknown as Dataset).transcription;
+  lines.push(`## Speech to Text (${speech.length} models)`, '', 'Price for an hour of audio, before free minutes and volume discounts.', '');
+  for (const m of speech) lines.push(`- **${fullName(m)}**, ${m.mode === 'live' ? 'live audio' : 'recorded files'}: ${hourPrice(m)}. ${audioDetail(m)}${m.closes ? ` ${closeBadge(m)}.` : ''} Checked ${m.last_verified} at ${m.source_url}`);
+  lines.push('');
+
   const logs = (bundle as unknown as Dataset).log_costs;
   lines.push(`## Log Pricing (${logs.length} entries)`, '');
   for (const l of logs) lines.push(`- **${l.name}**: ${l.summary}${l.kept ? ` Kept: ${l.kept}.` : ''} To pay less: ${l.pay_less} Checked ${l.last_verified} at ${l.sources[0]}`);
@@ -92,7 +98,7 @@ export async function GET(): Promise<Response> {
   const actions = (bundle as unknown as Dataset).github_actions;
   lines.push(`## GitHub Actions (${actions.runners.length} runners)`, '', `For private repositories. Every job is rounded up to a whole minute. Artifacts beyond the plan cost $${actions.storage_usd_per_gb_month} per GB a month. Checked ${actions.last_verified} at ${actions.sources.rates}`, '');
   for (const p of actions.plans) lines.push(`- **${p.name}**: $${p.included_usd} of runner time a month, ${p.storage_mb} MB of artifacts${p.larger_runners ? ', larger runners available' : ''}`);
-  for (const r of actions.runners) lines.push(`- **${r.name}**${r.larger ? ' (larger runner)' : ` (${r.label})`}: $${r.usd_per_minute} a minute`);
+  for (const r of actions.runners) lines.push(`- **${r.name}**${r.larger ? (r.name.includes('larger') ? '' : ' (larger runner)') : ` (${r.label})`}: $${r.usd_per_minute} a minute`);
   lines.push('');
 
   lines.push(`## Spending Limits (${bundle.spend_limits.length} services)`, '', 'Can it stop at your budget?', '');

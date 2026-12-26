@@ -10996,6 +10996,7 @@
   "github_actions": {
     "last_verified": "2026-12-25",
     "storage_usd_per_gb_month": 0.25,
+    "cache_usd_per_gb_month": 0.07,
     "artifact_days_default": 90,
     "artifact_days_max": 400,
     "plans": [
@@ -11722,6 +11723,558 @@
         "https://posthog.com/pricing",
         "https://posthog.com/docs/logs/pricing"
       ]
+    }
+  ],
+  "transcription": [
+    {
+      "id": "openai-gpt-transcribe",
+      "provider": "OpenAI",
+      "name": "gpt-transcribe",
+      "mode": "recorded",
+      "minute_steps": [
+        {
+          "up_to": 0,
+          "usd": 0.0045
+        }
+      ],
+      "estimated": false,
+      "plan_usd": 0.0,
+      "speaker_labels_usd_per_minute": null,
+      "timestamps": "none",
+      "translates": false,
+      "closes": null,
+      "note": "Files up to 25 MB.",
+      "free": null,
+      "source_url": "https://developers.openai.com/api/docs/pricing",
+      "last_verified": "2026-12-26"
+    },
+    {
+      "id": "openai-whisper",
+      "provider": "OpenAI",
+      "name": "whisper-1",
+      "mode": "recorded",
+      "minute_steps": [
+        {
+          "up_to": 0,
+          "usd": 0.006
+        }
+      ],
+      "estimated": false,
+      "plan_usd": 0.0,
+      "speaker_labels_usd_per_minute": null,
+      "timestamps": "word",
+      "translates": true,
+      "closes": "2027-02-26",
+      "note": "Files up to 25 MB. Also returns SRT and VTT subtitles. For translation OpenAI points to gpt-realtime-translate, which takes live audio only and costs $0.034 a minute.",
+      "free": null,
+      "source_url": "https://developers.openai.com/api/docs/pricing",
+      "last_verified": "2026-12-26"
+    },
+    {
+      "id": "openai-gpt-4o-transcribe",
+      "provider": "OpenAI",
+      "name": "gpt-4o-transcribe",
+      "mode": "recorded",
+      "minute_steps": [
+        {
+          "up_to": 0,
+          "usd": 0.006
+        }
+      ],
+      "estimated": false,
+      "plan_usd": 0.0,
+      "speaker_labels_usd_per_minute": null,
+      "timestamps": "none",
+      "translates": false,
+      "closes": "2027-02-26",
+      "note": "Files up to 25 MB.",
+      "free": null,
+      "source_url": "https://developers.openai.com/api/docs/pricing",
+      "last_verified": "2026-12-26"
+    },
+    {
+      "id": "openai-gpt-4o-mini-transcribe",
+      "provider": "OpenAI",
+      "name": "gpt-4o-mini-transcribe",
+      "mode": "recorded",
+      "minute_steps": [
+        {
+          "up_to": 0,
+          "usd": 0.003
+        }
+      ],
+      "estimated": false,
+      "plan_usd": 0.0,
+      "speaker_labels_usd_per_minute": null,
+      "timestamps": "none",
+      "translates": false,
+      "closes": "2027-02-26",
+      "note": "Files up to 25 MB.",
+      "free": null,
+      "source_url": "https://developers.openai.com/api/docs/pricing",
+      "last_verified": "2026-12-26"
+    },
+    {
+      "id": "openai-gpt-4o-transcribe-diarize",
+      "provider": "OpenAI",
+      "name": "gpt-4o-transcribe-diarize",
+      "mode": "recorded",
+      "minute_steps": [
+        {
+          "up_to": 0,
+          "usd": 0.006
+        }
+      ],
+      "estimated": false,
+      "plan_usd": 0.0,
+      "speaker_labels_usd_per_minute": 0.0,
+      "timestamps": "segment",
+      "translates": false,
+      "closes": "2027-02-26",
+      "note": "Files up to 25 MB.",
+      "free": null,
+      "source_url": "https://developers.openai.com/api/docs/pricing",
+      "last_verified": "2026-12-26"
+    },
+    {
+      "id": "gemini-transcribe",
+      "provider": "Google Gemini API",
+      "name": "Gemini Transcribe 1",
+      "mode": "recorded",
+      "minute_steps": [
+        {
+          "up_to": 0,
+          "usd": 0.0031875
+        }
+      ],
+      "estimated": true,
+      "plan_usd": 0.0,
+      "speaker_labels_usd_per_minute": 0.0,
+      "timestamps": "word",
+      "translates": false,
+      "closes": null,
+      "note": "Billed in tokens: $1.25 per million in and $7.50 out. Google counts 25 tokens a second in and 175 a minute out. Speaker labels work on recordings of up to 15 minutes.",
+      "free": "on the free tier, within its rate limits. Google uses what you send there to improve its products.",
+      "source_url": "https://ai.google.dev/gemini-api/docs/pricing",
+      "last_verified": "2026-12-26"
+    },
+    {
+      "id": "google-cloud",
+      "provider": "Google Cloud",
+      "name": "Speech-to-Text V2",
+      "mode": "recorded",
+      "minute_steps": [
+        {
+          "up_to": 500000,
+          "usd": 0.016
+        },
+        {
+          "up_to": 1000000,
+          "usd": 0.01
+        },
+        {
+          "up_to": 2000000,
+          "usd": 0.008
+        },
+        {
+          "up_to": 0,
+          "usd": 0.004
+        }
+      ],
+      "estimated": false,
+      "plan_usd": 0.0,
+      "speaker_labels_usd_per_minute": 0.0,
+      "timestamps": null,
+      "translates": false,
+      "closes": null,
+      "note": "Each audio channel is billed by itself, so stereo costs double.",
+      "free": null,
+      "source_url": "https://cloud.google.com/speech-to-text/pricing",
+      "last_verified": "2026-12-26"
+    },
+    {
+      "id": "google-cloud-batch",
+      "provider": "Google Cloud",
+      "name": "Speech-to-Text V2, dynamic batch",
+      "mode": "recorded",
+      "minute_steps": [
+        {
+          "up_to": 0,
+          "usd": 0.003
+        }
+      ],
+      "estimated": false,
+      "plan_usd": 0.0,
+      "speaker_labels_usd_per_minute": 0.0,
+      "timestamps": null,
+      "translates": false,
+      "closes": null,
+      "note": "For work that can wait. Each audio channel is billed by itself, so stereo costs double.",
+      "free": null,
+      "source_url": "https://cloud.google.com/speech-to-text/pricing",
+      "last_verified": "2026-12-26"
+    },
+    {
+      "id": "google-cloud-live",
+      "provider": "Google Cloud",
+      "name": "Speech-to-Text V2 streaming",
+      "mode": "live",
+      "minute_steps": [
+        {
+          "up_to": 500000,
+          "usd": 0.016
+        },
+        {
+          "up_to": 1000000,
+          "usd": 0.01
+        },
+        {
+          "up_to": 2000000,
+          "usd": 0.008
+        },
+        {
+          "up_to": 0,
+          "usd": 0.004
+        }
+      ],
+      "estimated": false,
+      "plan_usd": 0.0,
+      "speaker_labels_usd_per_minute": 0.0,
+      "timestamps": null,
+      "translates": false,
+      "closes": null,
+      "note": "Each audio channel is billed by itself, so stereo costs double.",
+      "free": null,
+      "source_url": "https://cloud.google.com/speech-to-text/pricing",
+      "last_verified": "2026-12-26"
+    },
+    {
+      "id": "amazon",
+      "provider": "Amazon",
+      "name": "Transcribe batch",
+      "mode": "recorded",
+      "minute_steps": [
+        {
+          "up_to": 0,
+          "usd": 0.006
+        }
+      ],
+      "estimated": false,
+      "plan_usd": 0.0,
+      "speaker_labels_usd_per_minute": 0.0,
+      "timestamps": "word",
+      "translates": false,
+      "closes": null,
+      "note": "Price in US East (N. Virginia). Two channels are billed as one.",
+      "free": "60 minutes a month in the first 12 months.",
+      "source_url": "https://aws.amazon.com/transcribe/pricing/",
+      "last_verified": "2026-12-26"
+    },
+    {
+      "id": "amazon-live",
+      "provider": "Amazon",
+      "name": "Transcribe streaming",
+      "mode": "live",
+      "minute_steps": [
+        {
+          "up_to": 0,
+          "usd": 0.01
+        }
+      ],
+      "estimated": false,
+      "plan_usd": 0.0,
+      "speaker_labels_usd_per_minute": 0.0,
+      "timestamps": "word",
+      "translates": false,
+      "closes": null,
+      "note": "Price in US East (N. Virginia). Two channels are billed as one.",
+      "free": "60 minutes a month in the first 12 months.",
+      "source_url": "https://aws.amazon.com/transcribe/pricing/",
+      "last_verified": "2026-12-26"
+    },
+    {
+      "id": "cloudflare-whisper-turbo",
+      "provider": "Cloudflare Workers AI",
+      "name": "whisper-large-v3-turbo",
+      "mode": "recorded",
+      "minute_steps": [
+        {
+          "up_to": 6420,
+          "usd": 0.0
+        },
+        {
+          "up_to": 0,
+          "usd": 0.00051293
+        }
+      ],
+      "estimated": false,
+      "plan_usd": 5.0,
+      "speaker_labels_usd_per_minute": null,
+      "timestamps": "word",
+      "translates": true,
+      "closes": null,
+      "note": "Also returns VTT subtitles. Beyond the free minutes you need Workers Paid at $5 a month.",
+      "free": "10,000 Neurons a day, 214 minutes on this model.",
+      "source_url": "https://developers.cloudflare.com/workers-ai/platform/pricing/",
+      "last_verified": "2026-12-26"
+    },
+    {
+      "id": "cloudflare-whisper",
+      "provider": "Cloudflare Workers AI",
+      "name": "whisper",
+      "mode": "recorded",
+      "minute_steps": [
+        {
+          "up_to": 7290,
+          "usd": 0.0
+        },
+        {
+          "up_to": 0,
+          "usd": 0.00045254
+        }
+      ],
+      "estimated": false,
+      "plan_usd": 5.0,
+      "speaker_labels_usd_per_minute": null,
+      "timestamps": "word",
+      "translates": false,
+      "closes": null,
+      "note": "An older model than whisper-large-v3-turbo. Beyond the free minutes you need Workers Paid at $5 a month.",
+      "free": "10,000 Neurons a day, 243 minutes on this model.",
+      "source_url": "https://developers.cloudflare.com/workers-ai/platform/pricing/",
+      "last_verified": "2026-12-26"
+    },
+    {
+      "id": "cloudflare-nova",
+      "provider": "Cloudflare Workers AI",
+      "name": "Deepgram nova-3",
+      "mode": "recorded",
+      "minute_steps": [
+        {
+          "up_to": 630,
+          "usd": 0.0
+        },
+        {
+          "up_to": 0,
+          "usd": 0.00520003
+        }
+      ],
+      "estimated": false,
+      "plan_usd": 5.0,
+      "speaker_labels_usd_per_minute": 0.0,
+      "timestamps": "word",
+      "translates": false,
+      "closes": null,
+      "note": "Beyond the free minutes you need Workers Paid at $5 a month.",
+      "free": "10,000 Neurons a day, 21 minutes on this model.",
+      "source_url": "https://developers.cloudflare.com/workers-ai/platform/pricing/",
+      "last_verified": "2026-12-26"
+    },
+    {
+      "id": "cloudflare-nova-live",
+      "provider": "Cloudflare Workers AI",
+      "name": "Deepgram nova-3 WebSocket",
+      "mode": "live",
+      "minute_steps": [
+        {
+          "up_to": 330,
+          "usd": 0.0
+        },
+        {
+          "up_to": 0,
+          "usd": 0.00919996
+        }
+      ],
+      "estimated": false,
+      "plan_usd": 5.0,
+      "speaker_labels_usd_per_minute": 0.0,
+      "timestamps": "word",
+      "translates": false,
+      "closes": null,
+      "note": "Beyond the free minutes you need Workers Paid at $5 a month.",
+      "free": "10,000 Neurons a day, 11 minutes on this model.",
+      "source_url": "https://developers.cloudflare.com/workers-ai/platform/pricing/",
+      "last_verified": "2026-12-26"
+    },
+    {
+      "id": "cloudflare-flux",
+      "provider": "Cloudflare Workers AI",
+      "name": "Deepgram flux WebSocket",
+      "mode": "live",
+      "minute_steps": [
+        {
+          "up_to": 420,
+          "usd": 0.0
+        },
+        {
+          "up_to": 0,
+          "usd": 0.0077
+        }
+      ],
+      "estimated": false,
+      "plan_usd": 5.0,
+      "speaker_labels_usd_per_minute": null,
+      "timestamps": "none",
+      "translates": false,
+      "closes": null,
+      "note": "Made for voice agents: it reports when someone has finished speaking. Beyond the free minutes you need Workers Paid at $5 a month.",
+      "free": "10,000 Neurons a day, 14 minutes on this model.",
+      "source_url": "https://developers.cloudflare.com/workers-ai/platform/pricing/",
+      "last_verified": "2026-12-26"
+    },
+    {
+      "id": "elevenlabs",
+      "provider": "ElevenLabs",
+      "name": "Scribe v3",
+      "mode": "recorded",
+      "minute_steps": [
+        {
+          "up_to": 0,
+          "usd": 0.0033333333333333335
+        }
+      ],
+      "estimated": false,
+      "plan_usd": 0.0,
+      "speaker_labels_usd_per_minute": 0.0,
+      "timestamps": "word",
+      "translates": false,
+      "closes": null,
+      "note": "Scribe v2 costs the same. Keyterm prompting adds $0.05 an hour. Silence is billed.",
+      "free": "at least 4.5 hours a month on the Free plan.",
+      "source_url": "https://elevenlabs.io/pricing/api",
+      "last_verified": "2026-12-26"
+    },
+    {
+      "id": "elevenlabs-live",
+      "provider": "ElevenLabs",
+      "name": "Scribe v3 Live",
+      "mode": "live",
+      "minute_steps": [
+        {
+          "up_to": 0,
+          "usd": 0.0036666666666666666
+        }
+      ],
+      "estimated": false,
+      "plan_usd": 0.0,
+      "speaker_labels_usd_per_minute": 0.0,
+      "timestamps": "word",
+      "translates": false,
+      "closes": null,
+      "note": "Scribe v2 Realtime costs the same. Keyterm prompting adds $0.05 an hour. Silence is billed.",
+      "free": "at least 2.5 hours a month on the Free plan.",
+      "source_url": "https://elevenlabs.io/pricing/api",
+      "last_verified": "2026-12-26"
+    },
+    {
+      "id": "mistral-mini",
+      "provider": "Mistral",
+      "name": "Voxtral Mini Transcribe 3",
+      "mode": "recorded",
+      "minute_steps": [
+        {
+          "up_to": 0,
+          "usd": 0.0035
+        }
+      ],
+      "estimated": false,
+      "plan_usd": 0.0,
+      "speaker_labels_usd_per_minute": 0.0,
+      "timestamps": "segment",
+      "translates": false,
+      "closes": null,
+      "note": "In public preview. Voxtral Mini Transcribe 3.1 costs the same. A regional endpoint adds 10%.",
+      "free": null,
+      "source_url": "https://docs.mistral.ai/inference/pricing",
+      "last_verified": "2026-12-26"
+    },
+    {
+      "id": "mistral-small",
+      "provider": "Mistral",
+      "name": "Voxtral Small Transcribe 3",
+      "mode": "recorded",
+      "minute_steps": [
+        {
+          "up_to": 0,
+          "usd": 0.004
+        }
+      ],
+      "estimated": false,
+      "plan_usd": 0.0,
+      "speaker_labels_usd_per_minute": 0.0,
+      "timestamps": "segment",
+      "translates": false,
+      "closes": null,
+      "note": "In public preview. Voxtral Small Transcribe 3.1 costs the same. A regional endpoint adds 10%.",
+      "free": null,
+      "source_url": "https://docs.mistral.ai/inference/pricing",
+      "last_verified": "2026-12-26"
+    },
+    {
+      "id": "mistral-live",
+      "provider": "Mistral",
+      "name": "Voxtral Mini Transcribe Realtime 3",
+      "mode": "live",
+      "minute_steps": [
+        {
+          "up_to": 0,
+          "usd": 0.008
+        }
+      ],
+      "estimated": false,
+      "plan_usd": 0.0,
+      "speaker_labels_usd_per_minute": 0.0,
+      "timestamps": "none",
+      "translates": false,
+      "closes": null,
+      "note": "In public preview. Voxtral Mini Transcribe Realtime 3.1 costs the same. A regional endpoint adds 10%.",
+      "free": null,
+      "source_url": "https://docs.mistral.ai/inference/pricing",
+      "last_verified": "2026-12-26"
+    },
+    {
+      "id": "openai-live",
+      "provider": "OpenAI",
+      "name": "gpt-live-transcribe",
+      "mode": "live",
+      "minute_steps": [
+        {
+          "up_to": 0,
+          "usd": 0.017
+        }
+      ],
+      "estimated": false,
+      "plan_usd": 0.0,
+      "speaker_labels_usd_per_minute": null,
+      "timestamps": "none",
+      "translates": false,
+      "closes": null,
+      "note": "gpt-realtime-whisper costs the same.",
+      "free": null,
+      "source_url": "https://developers.openai.com/api/docs/pricing",
+      "last_verified": "2026-12-26"
+    },
+    {
+      "id": "gemini-live",
+      "provider": "Google Gemini API",
+      "name": "Gemini Transcribe Live 1",
+      "mode": "live",
+      "minute_steps": [
+        {
+          "up_to": 0,
+          "usd": 0.006375
+        }
+      ],
+      "estimated": true,
+      "plan_usd": 0.0,
+      "speaker_labels_usd_per_minute": null,
+      "timestamps": "none",
+      "translates": false,
+      "closes": null,
+      "note": "Billed in tokens: $2.50 per million in and $15.00 out. Google counts 25 tokens a second in and 175 a minute out. A session lasts up to 10 minutes.",
+      "free": "on the free tier, within its rate limits. Google uses what you send there to improve its products.",
+      "source_url": "https://ai.google.dev/gemini-api/docs/pricing",
+      "last_verified": "2026-12-26"
     }
   ],
   "credits": [

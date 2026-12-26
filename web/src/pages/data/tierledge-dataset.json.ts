@@ -24,6 +24,7 @@ export async function GET(): Promise<Response> {
       copilot_models: bundle.copilot.models.length,
       github_actions_runners: bundle.github_actions.runners.length,
       log_costs: bundle.log_costs.length,
+      speech_to_text_models: bundle.transcription.length,
       credits: bundle.credits.length,
       presets: bundle.presets.length,
       changelog: bundle.changelog.length,

@@ -36,6 +36,9 @@ import type {
   StorageUse,
   SwapPair,
   Tier,
+  Timestamps,
+  TranscriptionModel,
+  TranscriptionUse,
   TriggeredCliff,
   TokenRates,
 } from './types';
@@ -686,6 +689,19 @@ export function estimateActions(rules: ActionsRules, plan: ActionsPlan, u: Actio
   const compute_extra_usd = round2(Math.max(0, compute_usd - plan.included_usd));
   const storage_extra_usd = round2((Math.max(0, storage_mb - plan.storage_mb) / 1024) * rules.storage_usd_per_gb_month);
   return { billed_minutes, compute_usd, compute_extra_usd, storage_mb, storage_extra_usd, monthly_usd: round2(compute_extra_usd + storage_extra_usd) };
+}
+
+/** From the least exact to the most exact. */
+export const TIMESTAMPS: Timestamps[] = ['none', 'segment', 'word'];
+
+/** Dollars for a month of audio. Undefined when the model lacks something that is asked for. */
+export function estimateTranscription(m: TranscriptionModel, u: TranscriptionUse): number | undefined {
+  if (m.mode !== u.mode || TIMESTAMPS.indexOf(m.timestamps ?? 'none') < TIMESTAMPS.indexOf(u.timestamps) || (u.translate && !m.translates)) return undefined;
+  const labels = u.speaker_labels ? m.speaker_labels_usd_per_minute : 0;
+  if (labels === null) return undefined;
+  const minutes = u.hours * 60;
+  const audio = stepped(minutes, m.minute_steps);
+  return round2(audio + minutes * labels + (audio > 0 ? m.plan_usd : 0));
 }
 
 /** The cheapest plan for one month of logs and errors. Undefined when no plan takes them. */

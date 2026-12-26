@@ -31,9 +31,10 @@ export function actionsExamples(rules: ActionsRules): { id: string; label: strin
   }));
 }
 
+/** GitHub stops a job at its runner's limit, so longer ones are priced up to it. */
 export const actionsUse = (rules: ActionsRules, s: ActionsState): ActionsUse => ({
   runs: s.runs,
-  jobs: JOB_ROWS.map((j) => ({ runner: rules.runners[s[j.r]].id, per_run: s[j.n], seconds: s[j.s] })).filter((j) => j.per_run > 0),
+  jobs: JOB_ROWS.map((j) => ({ runner: rules.runners[s[j.r]], per_run: s[j.n], seconds: s[j.s] })).filter((j) => j.per_run > 0).map((j) => ({ ...j, runner: j.runner.id, seconds: Math.min(j.seconds, j.runner.max_minutes * 60) })),
   artifact_mb: s.mb,
   kept_days: s.days,
 });
@@ -92,7 +93,8 @@ export function actionsBill(rules: ActionsRules, s: ActionsState): ActionsBill {
     const e = estimateActions(rules, p, use);
     return { plan: p, own: p === plan, compute: e ? usd(e.compute_extra_usd) : 'No larger runners', storage: e ? usd(e.storage_extra_usd) : '', total: e ? usd(e.monthly_usd) : 'Not possible' };
   });
-  const warnings = use.jobs.filter((j) => j.seconds > runnerOf(j.runner).max_minutes * 60).map((j) => `GitHub stops a job on ${runnerOf(j.runner).name} after ${runnerOf(j.runner).max_minutes} minutes.`);
+  const stopped = JOB_ROWS.filter((j) => s[j.n] > 0 && s[j.s] > rules.runners[s[j.r]].max_minutes * 60).map((j) => rules.runners[s[j.r]]);
+  const warnings = [...new Set(stopped)].map((r) => `GitHub stops a job on ${r.name} after ${r.max_minutes} minutes. It is priced up to there.`);
   if (!est) {
     const large = use.jobs.map((j) => runnerOf(j.runner)).find((r) => r.larger)!;
     return { headline: `${large.name} is a larger runner. ${plan.name} does not have those.`, notes: ['They need an organization on GitHub Team or GitHub Enterprise Cloud.'], warnings, plans, changes: [] };
@@ -100,7 +102,7 @@ export function actionsBill(rules: ActionsRules, s: ActionsState): ActionsBill {
   const notes = [`${minutes(est.billed_minutes)} billed at ${usd(est.compute_usd)}. ${plan.name} includes ${usd(plan.included_usd)}, so ${est.compute_extra_usd > 0 ? `you pay ${usd(est.compute_extra_usd)}` : 'you pay nothing for them'}.`];
   const real = use.jobs.reduce((sum, j) => sum + (use.runs * j.per_run * j.seconds) / 60, 0);
   const realUsd = use.jobs.reduce((sum, j) => sum + ((use.runs * j.per_run * j.seconds) / 60) * runnerOf(j.runner).usd_per_minute, 0);
-  if (est.billed_minutes - real >= 1) notes.push(`The jobs run for ${minutes(Math.round(real))}. Rounding each one up to a whole minute adds ${usd(est.compute_usd - realUsd)}.`);
+  if (est.billed_minutes - real >= 1) notes.push(`The jobs run for ${real < 1 ? 'under 1 minute' : minutes(Math.round(real))}. Rounding each one up to a whole minute adds ${usd(est.compute_usd - realUsd)}.`);
   if (est.compute_extra_usd > 0) {
     const day = Math.floor((plan.included_usd / est.compute_usd) * 30);
     notes.push(`At an even pace the included amount is gone ${day < 1 ? 'on the first day' : `after ${day} day${day === 1 ? '' : 's'}`} of 30.${plan === rules.plans[0] ? ' Without a payment method your jobs stop there.' : ''}`);

@@ -21,6 +21,7 @@ import { billOn, closingLlms, evenAt } from './shutdowns';
 import { describeSso, rankSso, SSO_START } from './sso';
 import { describeStorage, rankStorage, STORAGE_START, STORAGE_USES } from './storage';
 import { cheaperStorage, storagePairs } from './storageCompare';
+import { hourPrice } from './transcription';
 import type { Dataset, LlmModel } from './types';
 
 export interface ShareRow {
@@ -226,6 +227,15 @@ cards.set('/github-actions-pricing/', {
   rows: ['actions_linux', 'actions_linux_arm', 'actions_windows', 'actions_macos']
     .map((id) => actionRunners.find((r) => r.id === id)!)
     .map((r) => ({ label: r.name, values: [actionPlans[0], actionPlans[1]].map((p) => actionCount(minutesFor(p.included_usd, r))) })),
+});
+
+const speech = ds.transcription;
+cards.set('/speech-to-text-pricing/', {
+  section: 'Speech to text',
+  title: 'What does an hour of audio cost?',
+  note: 'List price of speech-to-text APIs for an hour of recorded audio.',
+  checked: month(...speech.map((m) => m.last_verified)),
+  rows: ['openai-whisper', 'openai-gpt-transcribe', 'elevenlabs', 'gemini-transcribe'].map((id) => speech.find((m) => m.id === id)!).map((m) => ({ label: m.closes ? `${m.name} (until ${longDate(m.closes)})` : m.name, values: [hourPrice(m)] })),
 });
 
 const logBills = [...rankLogs(ds, 'platform', LOG_START), ...rankLogs(ds, 'tool', LOG_START)].filter((r) => billsLogs(r.rule));

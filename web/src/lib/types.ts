@@ -475,10 +475,52 @@ export interface ActionsRunner {
   max_minutes: number;
 }
 
+export type AudioMode = 'recorded' | 'live';
+/** How exactly a transcript says when something was spoken. Each one includes the one before it. */
+export type Timestamps = 'none' | 'segment' | 'word';
+
+/** What a speech-to-text model charges for a minute of audio (data/transcription.json). */
+export interface TranscriptionModel {
+  id: string;
+  provider: string;
+  name: string;
+  mode: AudioMode;
+  /** Dollars for each minute of audio in a month, with the free ones as a first step at $0. */
+  minute_steps: PriceStep[];
+  /** The vendor bills tokens and gives the price of a minute as an estimate. */
+  estimated: boolean;
+  /** Monthly plan that is needed once the free minutes are used up. */
+  plan_usd: number;
+  /** 0 when they are part of the price, null when the model has none. */
+  speaker_labels_usd_per_minute: number | null;
+  /** Null when the vendor's pages we read do not say. */
+  timestamps: Timestamps | null;
+  /** Turns speech in another language into English text. */
+  translates: boolean;
+  /** The day the vendor shuts it down. */
+  closes: string | null;
+  note: string;
+  /** What costs nothing, as the end of a sentence. Only daily amounts of free minutes are in `minute_steps`. */
+  free: string | null;
+  source_url: string;
+  last_verified: string;
+}
+
+/** One month of audio and what the transcripts must have. */
+export interface TranscriptionUse {
+  mode: AudioMode;
+  hours: number;
+  speaker_labels: boolean;
+  timestamps: Timestamps;
+  translate: boolean;
+}
+
 /** How GitHub bills Actions in private repositories (data/github_actions.json). */
 export interface ActionsRules {
   last_verified: string;
   storage_usd_per_gb_month: number;
+  /** Cache beyond the 10 GB of a repository, for owners who raised that limit. */
+  cache_usd_per_gb_month: number;
   /** How long artifacts are kept unless someone changes it, and the longest a private repository allows. */
   artifact_days_default: number;
   artifact_days_max: number;
@@ -639,6 +681,7 @@ export interface Dataset {
   copilot: CopilotRules;
   github_actions: ActionsRules;
   log_costs: LogRule[];
+  transcription: TranscriptionModel[];
   credits: CreditProgram[];
   presets: Preset[];
   changelog: ChangelogEntry[];

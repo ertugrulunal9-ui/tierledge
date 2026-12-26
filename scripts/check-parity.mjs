@@ -15,7 +15,7 @@ fs.mkdirSync(tmpDir, { recursive: true });
 fs.writeFileSync(path.join(tmpDir, 'pricing.ts'), tsPricing);
 fs.writeFileSync(path.join(tmpDir, 'credits.ts'), tsCredits);
 
-const { applyScheduledPrices, estimateActions, estimateCopilot, estimateLogs, estimateSso, estimatePayments, estimateProjects, estimateStorage, simulateStack } = await import(path.join(tmpDir, 'pricing.ts'));
+const { applyScheduledPrices, estimateActions, estimateCopilot, estimateLogs, estimateSso, estimatePayments, estimateProjects, estimateStorage, estimateTranscription, simulateStack } = await import(path.join(tmpDir, 'pricing.ts'));
 const { evaluateCredits } = await import(path.join(tmpDir, 'credits.ts'));
 
 function runRust(args) {
@@ -383,6 +383,24 @@ for (const [requests, kb_per_request, events_per_request, errors] of [[10_000_00
     }
   }
   if (failed === failedBefore) console.log(`PARITY OK: logs of ${requests} requests with ${kb_per_request} KB each`);
+}
+
+for (const hours of [0, 0.5, 100, 107, 107.1, 8333.3, 8334, 50_000, 123_456.7]) {
+  for (const mode of ['recorded', 'live']) {
+    const failedBefore = failed;
+    for (const [speaker_labels, timestamps, translate] of [[false, 'none', false], [true, 'none', false], [false, 'segment', false], [true, 'word', false], [false, 'word', true]]) {
+      const use = { mode, hours, speaker_labels, timestamps, translate };
+      const rust = runRust(['transcription', '--data', 'data', '--use', JSON.stringify(use)]);
+      for (const m of bundle.transcription) {
+        const tv = estimateTranscription(m, use) ?? null;
+        if (rust[m.id] !== tv) {
+          console.error(`MISMATCH speech to text ${m.id}: rust=${rust[m.id]} ts=${tv}`);
+          failed++;
+        }
+      }
+    }
+    if (failed === failedBefore) console.log(`PARITY OK: ${hours} hours of ${mode} audio to text`);
+  }
 }
 
 fs.rmSync(tmpDir, { recursive: true, force: true });
