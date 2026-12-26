@@ -22,9 +22,11 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
   Sekiz model kendi sayfasını aldı (31 eski model). Tarihler `older_models.json` içindeki `shutdown` alanında, fiyatı izlenmeyenler `closing_models.json` dosyasında.
 - `/github-actions-pricing/`: GitHub ücretsiz kullanımı artık dakika değil dolar olarak veriyor. Sayfa iş sayısı, süre ve makineden faturalanan dakikayı hesaplıyor, her işi tam dakikaya yuvarlıyor ve neyin faturayı düşüreceğini gösteriyor.
   Fiyatlar `data/github_actions.json` içinde (35 makine, 4 plan), GitHub'ın kendi tablosundan betikle alındı.
-- `/speech-to-text-pricing/`: whisper-1 26 Şubat 2027'de kapanıyor, satıcılar dakika, saat, token ve Neuron olarak ayrı ayrı fiyat veriyor. Sayfa 12 satıcının 38 modelini saat başına tek tabloya koyuyor
+- `/speech-to-text-pricing/`: whisper-1 26 Şubat 2027'de kapanıyor, satıcılar dakika, saat, token ve Neuron olarak ayrı ayrı fiyat veriyor. Sayfa 12 satıcının 41 modelini saat başına tek tabloya koyuyor
   (`data/transcription.json`, hesap `estimate_transcription`) ve istenen özelliğe göre eliyor. Asıl bulgu: OpenAI'nin önerdiği gpt-transcribe whisper-1'den %25 ucuz, ama kelime zamanı, hazır altyazı ve çeviri vermiyor.
   Satıcı sayfalarında iki tuzak vardı: Speechmatics önce sesin eğitimde kullanılmasına izin verenlerin fiyatını gösteriyor, AssemblyAI canlı seste bağlantının açık kaldığı süreyi faturalıyor.
+- Dördüncü gözden geçirme de yanlış fiyat bulmadı, altı düzeltme yaptırdı: whisper-1 ve Groq çeviride kelime zamanı vermiyor, Speechmatics'in çevirebilen iki ucuz modeli eksikti.
+  Ders: iki özelliği ayrı ayrı doğrulamak yetmiyor, ikisinin birlikte verilip verilmediğini de oku.
 - İki yeni girişim kredisi programı: Deepgram for Startups ($100.000 yazıyor, kendi başına başvuran $1.000 ile başlıyor) ve AssemblyAI ($1.500 × 12 ay, tutar yalnız faturalama belgesinde).
 - Üçüncü gözden geçirme yanlış fiyat bulmadı, Actions sayfasında altı düzeltme yaptırdı. En önemlisi: "8 çekirdekte 2,7 dakikada bitmeli" öğüdü sayfanın kendi anlattığı tam dakikaya yuvarlamayı unutuyordu, doğrusu 2 dakika.
   Ders: bir kuralı anlatan sayfada her öğüdü o kuralla yeniden hesapla.

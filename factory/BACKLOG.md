@@ -5,7 +5,7 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
 ## Sıradaki
 
 1. **Tarihi belli fiyat değişiklikleri.** Her birini satıcının sayfasında doğrula, sonra kaydı güncelle:
-   - 1 Ocak sürümünden önce: `release-reviewer` ajanı `4207d71..HEAD` aralığını incelesin (konuşma sayfası ve üçüncü incelemenin düzeltmeleri). Öncesi incelendi.
+   - 1 Ocak sürümünden önce: `release-reviewer` ajanı `86e4452..HEAD` aralığını incelesin (dördüncü incelemenin düzeltmeleri). Öncesi incelendi.
    - 1 Ocak 2027: Gemini 3.8 Flash iki katına çıkıyor. Yeni fiyatı ana fiyat yap, `scheduled_price` alanını kaldır,
      `data/older_models.json` içindeki Gemini 3.6 Flash için de aynısını yap. Gemini 3.8 Flash ve Gemini Helium notlarındaki "From Jan 1" cümlesini geçmişe çevir, yayınla.
      Aynı gün Clerk dizin eşitlemesini (SCIM) ücretlendirmeye başlıyor: Clerk SSO notundaki ve `/sso-pricing/` sayfasındaki "from January 1, 2027" ifadesini şimdiki zamana çevir.

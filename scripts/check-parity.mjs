@@ -388,7 +388,7 @@ for (const [requests, kb_per_request, events_per_request, errors] of [[10_000_00
 for (const hours of [0, 0.5, 100, 107, 107.1, 8333.3, 8334, 50_000, 123_456.7]) {
   for (const mode of ['recorded', 'live']) {
     const failedBefore = failed;
-    for (const [speaker_labels, timestamps, translate] of [[false, 'none', false], [true, 'none', false], [false, 'segment', false], [true, 'word', false], [false, 'word', true], [true, 'none', true]]) {
+    for (const [speaker_labels, timestamps, translate] of [[false, 'none', false], [true, 'none', false], [false, 'segment', false], [true, 'word', false], [false, 'word', true], [true, 'none', true], [false, 'segment', true]]) {
       const use = { mode, hours, speaker_labels, timestamps, translate };
       const rust = runRust(['transcription', '--data', 'data', '--use', JSON.stringify(use)]);
       for (const m of bundle.transcription) {

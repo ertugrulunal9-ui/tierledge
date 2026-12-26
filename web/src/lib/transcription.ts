@@ -1,6 +1,6 @@
 import type { NumberField } from '../scripts/numberInputs';
 import { BUILD_DATE, listNames, longDate, usd } from './display';
-import { estimateTranscription, TIMESTAMPS } from './pricing';
+import { estimateTranscription, timesOf, TIMESTAMPS } from './pricing';
 import type { AudioMode, Dataset, TranscriptionModel, TranscriptionUse } from './types';
 
 type Data = Pick<Dataset, 'transcription'>;
@@ -50,10 +50,11 @@ export interface AudioRow {
 function missing(m: TranscriptionModel, u: TranscriptionUse): string[] {
   const out: string[] = [];
   if (u.speaker_labels && m.speaker_labels_usd_per_minute === null) out.push('no speaker labels');
-  if (TIMESTAMPS.indexOf(m.timestamps ?? 'none') < TIMESTAMPS.indexOf(u.timestamps)) {
-    out.push(m.timestamps === null ? 'times not confirmed' : m.timestamps === 'segment' ? 'times for sentences only' : 'no times');
+  const times = timesOf(m, u.translate);
+  if (TIMESTAMPS.indexOf(times ?? 'none') < TIMESTAMPS.indexOf(u.timestamps)) {
+    out.push(times === null ? 'times not confirmed' : times === 'segment' ? 'times for sentences only' : 'no times');
   }
-  if (u.translate && m.translation_usd_per_minute === null) out.push('no translation');
+  if (u.translate && m.translation_usd_per_minute === null) out.push('translation not included');
   return out;
 }
 
@@ -92,9 +93,9 @@ export function audioHeadline(rows: AudioRow[], s: AudioState): string {
   const kind = s.live ? 'live audio' : 'recordings';
   const fits = rows.filter((r) => r.cost !== undefined && !r.m.closes);
   if (fits.length === 0) return `No model in this list does all of that for ${kind}.`;
-  const say = (r: AudioRow) => `${r.cost === 0 ? 'nothing' : usd(r.cost!)} on ${fullName(r.m)}`;
-  const next = fits.find((r) => r !== fits[0] && r.m.provider !== fits[0].m.provider);
-  return `${hoursText(s.hours)} of ${kind} a month cost ${say(fits[0])}${next ? ` or ${say(next)}` : ''}.`;
+  const say = (r: AudioRow) => `${r.cost! > 0 ? usd(r.cost!) : s.hours === 0 || r.m.minute_steps[0].usd === 0 ? 'nothing' : 'less than a cent'} on ${fullName(r.m)}`;
+  const next = fits.find((r) => r.m.provider !== fits[0].m.provider);
+  return `${hoursText(s.hours)} of ${kind} a month cost ${say(fits[0])}${next && next.cost! > 0 ? ` or ${say(next)}` : ''}.`;
 }
 
 export const closeBadge = (m: TranscriptionModel): string => (m.closes ? `Closes ${longDate(m.closes)}` : '');

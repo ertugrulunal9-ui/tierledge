@@ -694,9 +694,12 @@ export function estimateActions(rules: ActionsRules, plan: ActionsPlan, u: Actio
 /** From the least exact to the most exact. */
 export const TIMESTAMPS: Timestamps[] = ['none', 'segment', 'word'];
 
+/** How exact the times are in what comes back. Null when the vendor's pages do not say. */
+export const timesOf = (m: TranscriptionModel, translate: boolean): Timestamps | null => (translate ? (m.translation_timestamps ?? m.timestamps) : m.timestamps);
+
 /** Dollars for a month of audio. Undefined when the model lacks something that is asked for. */
 export function estimateTranscription(m: TranscriptionModel, u: TranscriptionUse): number | undefined {
-  if (m.mode !== u.mode || TIMESTAMPS.indexOf(m.timestamps ?? 'none') < TIMESTAMPS.indexOf(u.timestamps)) return undefined;
+  if (m.mode !== u.mode || TIMESTAMPS.indexOf(timesOf(m, u.translate) ?? 'none') < TIMESTAMPS.indexOf(u.timestamps)) return undefined;
   const labels = u.speaker_labels ? m.speaker_labels_usd_per_minute : 0;
   const translation = u.translate ? m.translation_usd_per_minute : 0;
   if (labels === null || translation === null) return undefined;

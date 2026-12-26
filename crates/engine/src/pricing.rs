@@ -979,7 +979,8 @@ pub fn estimate_actions(rules: &ActionsRules, plan: &ActionsPlan, u: &ActionsUse
 
 /// Dollars for a month of audio. `None` when the model lacks something that is asked for.
 pub fn estimate_transcription(m: &TranscriptionModel, u: TranscriptionUse) -> Option<f64> {
-    if m.mode != u.mode || m.timestamps.unwrap_or(Timestamps::None) < u.timestamps {
+    let times = if u.translate { m.translation_timestamps.or(m.timestamps) } else { m.timestamps };
+    if m.mode != u.mode || times.unwrap_or(Timestamps::None) < u.timestamps {
         return None;
     }
     let labels = if u.speaker_labels { m.speaker_labels_usd_per_minute? } else { 0.0 };
