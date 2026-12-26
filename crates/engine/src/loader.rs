@@ -217,6 +217,9 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
         if m.plan_usd < 0.0 || (m.plan_usd > 0.0 && m.minute_steps[0].usd > 0.0) || [m.speaker_labels_usd_per_minute, m.translation_usd_per_minute].iter().flatten().any(|usd| *usd < 0.0) {
             return Err(format!("speech-to-text model {} has a negative price, or a plan without free minutes", m.id));
         }
+        if m.translation_timestamps.is_some() && m.translation_usd_per_minute.is_none() {
+            return Err(format!("speech-to-text model {} has times for a translation it does not make", m.id));
+        }
         if let Some(day) = &m.closes {
             validate_closing(ds, day, &m.id, &m.name)?;
         }

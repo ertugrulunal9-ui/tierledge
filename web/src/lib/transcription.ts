@@ -62,7 +62,7 @@ function missing(m: TranscriptionModel, u: TranscriptionUse): string[] {
 export function rankAudio(ds: Data, u: TranscriptionUse): AudioRow[] {
   return openModels(ds, u.mode)
     .map((m) => ({ m, cost: estimateTranscription(m, u), missing: missing(m, u) }))
-    .sort((a, b) => Number(a.cost === undefined) - Number(b.cost === undefined) || (a.cost ?? 0) - (b.cost ?? 0) || hourly(a.m) - hourly(b.m) || a.m.name.localeCompare(b.m.name));
+    .sort((a, b) => Number(a.cost === undefined) - Number(b.cost === undefined) || (a.cost ?? 0) - (b.cost ?? 0) || a.m.minute_steps[0].usd - b.m.minute_steps[0].usd || hourly(a.m) - hourly(b.m) || a.m.name.localeCompare(b.m.name));
 }
 
 const capital = (s: string): string => `${s[0].toUpperCase()}${s.slice(1)}`;

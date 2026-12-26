@@ -497,7 +497,7 @@ export interface TranscriptionModel {
   timestamps: Timestamps | null;
   /** Speech in another language into English text: 0 when the price stays the same, null when the model cannot. */
   translation_usd_per_minute: number | null;
-  /** The times in a translated text, where they are less exact than `timestamps`. */
+  /** The times in a translated text. Null when the model does not translate or the vendor's pages do not say. */
   translation_timestamps: Timestamps | null;
   /** The day the vendor shuts it down. */
   closes: string | null;

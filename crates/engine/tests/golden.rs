@@ -1410,8 +1410,9 @@ fn transcription_bills_match_the_vendors_own_numbers() {
     let needs = |speaker_labels, timestamps, translate| TranscriptionUse { speaker_labels, timestamps, translate, ..recorded(100.0) };
     let fits = |u| -> Vec<&str> { data.transcription.iter().filter(|m| m.closes.is_none() && estimate_transcription(m, u).is_some()).map(|m| m.id.as_str()).collect() };
     assert_eq!(fits(needs(false, Timestamps::None, true)), ["cloudflare-whisper-turbo", "groq-whisper", "assemblyai-universal-2", "assemblyai", "azure-translation", "speechmatics-standard", "speechmatics-enhanced"]);
-    // OpenAI and Groq give a translation times for sentences, not for words.
-    assert_eq!(fits(needs(false, Timestamps::Word, true)), ["cloudflare-whisper-turbo", "assemblyai-universal-2", "assemblyai", "speechmatics-standard", "speechmatics-enhanced"]);
+    // OpenAI and Groq give a translation times for sentences, AssemblyAI none, and we could not read what Speechmatics gives.
+    assert_eq!(fits(needs(false, Timestamps::Word, true)), ["cloudflare-whisper-turbo"]);
+    assert_eq!(fits(needs(false, Timestamps::Segment, true)), ["cloudflare-whisper-turbo", "groq-whisper", "azure-translation"]);
     assert_eq!((bill("openai-whisper", needs(false, Timestamps::Segment, true)), bill("openai-whisper", needs(false, Timestamps::Word, true)), bill("openai-whisper", needs(false, Timestamps::Word, false))), (Some(36.0), None, Some(36.0)));
     assert_eq!(bill("openai-gpt-transcribe", needs(true, Timestamps::None, false)), None);
     assert_eq!((bill("mistral-mini", needs(true, Timestamps::Segment, false)), bill("mistral-mini", needs(true, Timestamps::Word, false))), (Some(21.0), None));
@@ -1420,8 +1421,8 @@ fn transcription_bills_match_the_vendors_own_numbers() {
     let paid = TranscriptionModel { speaker_labels_usd_per_minute: Some(0.002), ..model("amazon").clone() };
     assert_eq!(estimate_transcription(&paid, needs(true, Timestamps::Word, false)), Some(48.0));
     // Prices that the vendors give for an hour, with their add-ons: $0.15 + $0.02 + $0.06, $0.75 + $0.65, $0.36.
-    assert_eq!(bill("assemblyai-universal-2", needs(true, Timestamps::Word, true)), Some(23.0));
-    assert_eq!((bill("speechmatics-enhanced", needs(true, Timestamps::Word, true)), bill("azure-translation", needs(false, Timestamps::Segment, true))), (Some(140.0), Some(36.0)));
+    assert_eq!(bill("assemblyai-universal-2", needs(true, Timestamps::None, true)), Some(23.0));
+    assert_eq!((bill("speechmatics-enhanced", needs(true, Timestamps::None, true)), bill("azure-translation", needs(false, Timestamps::Segment, true))), (Some(140.0), Some(36.0)));
     let labelled = |id: &str| bill(id, TranscriptionUse { speaker_labels: true, ..live(100.0) });
     assert_eq!((labelled("azure-live"), labelled("deepgram-nova-live"), labelled("assemblyai-live"), labelled("google-cloud-live")), (Some(130.0), Some(40.8), Some(42.0), None));
     assert_eq!((bill("speechmatics-linden-live", TranscriptionUse { translate: true, ..live(100.0) }), bill("speechmatics-standard-live", TranscriptionUse { translate: true, ..live(100.0) })), (Some(95.0), Some(110.0)));
@@ -1438,6 +1439,7 @@ fn transcription_bills_match_the_vendors_own_numbers() {
     assert!(broken(&|m| m[0].minute_steps[0].usd = 0.0));
     assert!(broken(&|m| m[0].plan_usd = 5.0));
     assert!(broken(&|m| m[0].translation_usd_per_minute = Some(-0.001)));
+    assert!(broken(&|m| m[0].translation_timestamps = Some(Timestamps::Word)));
     assert!(broken(&|m| m[1].closes = Some("2027-02-27".into())));
     assert!(broken(&|m| m[0].closes = Some("2027-02-26".into())));
 }

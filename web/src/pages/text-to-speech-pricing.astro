@@ -20,7 +20,7 @@ const closing = ds.closing_models.find((c) => c.api_names.includes('tts-1'))!;
 // The text below speaks about these models by name, so the data has to agree with it.
 if (all.filter((m) => m.closes).length !== 2 || hd.closes !== tts.closes || closing.replacement !== realtime.name || !closing.api_names.includes('gpt-4o-mini-tts')) throw new Error('The text-to-speech page says tts-1, tts-1-hd and gpt-4o-mini-tts close on one day and names their replacement');
 if (listNames(all.filter((m) => m.openai_request && !m.closes).map((m) => m.provider)) !== 'AssemblyAI and Groq') throw new Error('The text-to-speech page says AssemblyAI and Groq take the request of OpenAI');
-if (polly.free !== '5 million characters a month.') throw new Error('The text-to-speech page says how much Amazon gives away');
+if (!polly.free!.startsWith('5 million characters a month. ')) throw new Error('The text-to-speech page says how much Amazon gives away');
 if (perMillion(wavenet) !== perMillion(polly) || all.some((m) => perMillion(m) < perMillion(wavenet))) throw new Error('The text-to-speech page says the older voices of Google Cloud and Amazon are the cheapest');
 
 const HOUR = SPEED * 60;
@@ -44,13 +44,13 @@ const moves = [
   },
   {
     m: assembly,
-    change: 'The base URL, the key, the model name and, if you like, the voice.',
-    differs: "Every OpenAI voice name gives the same voice, so pick one of theirs. No Opus, AAC or FLAC, and no other speed than 1. Up to 5,000 characters a request.",
+    change: 'The base URL, the key and the model name. For text that is not English also send the language, or it is read as English.',
+    differs: "Every OpenAI voice name gives the same voice in a language, so pick one of theirs. No Opus, AAC or FLAC, and no other speed than 1. Up to 5,000 characters a request.",
   },
   {
     m: groq,
     change: 'The base URL, the key, the model name, the voice, and response_format to wav.',
-    differs: 'Up to 200 characters a request, so a longer text has to be cut and the pieces joined. This model speaks English only.',
+    differs: 'Groq calls it a preview model that is not for production and may stop at short notice. Up to 200 characters a request, so a longer text has to be cut and the pieces joined. This model speaks English only.',
   },
 ];
 
@@ -61,11 +61,11 @@ const faqs = [
   },
   {
     q: 'Does the replacement work on /v1/audio/speech?',
-    a: `No. OpenAI says that ${realtime.name} is not supported there: it works in the Realtime API, over WebSocket or WebRTC. If you want to keep your code, AssemblyAI (${millionPrice(assembly)} for a million characters) and Groq (${millionPrice(groq)}) take the same request at their own address.`,
+    a: `No. OpenAI says that ${realtime.name} is not supported there: it works in the Realtime API, over WebSocket or WebRTC. If you want to keep your code, AssemblyAI (${millionPrice(assembly)} for a million characters) and Groq (${millionPrice(groq)}, a preview model) take the same request at their own address.`,
   },
   {
     q: 'How much does OpenAI text-to-speech cost?',
-    a: `tts-1 costs ${usd(perMillion(tts))} for a million characters and tts-1-hd ${usd(perMillion(hd))}, which is ${hour(tts)} and ${hour(hd)} for an hour of speech at ${SPEED} characters a minute. ${realtime.name} bills the audio instead: $${realtime.usd_per_audio_minute} for a minute, plus a little for the text. Without any thinking that is about ${hour(realtime)} an hour or ${usd(perMillion(realtime))} for a million characters at that speed.`,
+    a: `Until ${day}, tts-1 costs ${usd(perMillion(tts))} for a million characters and tts-1-hd ${usd(perMillion(hd))}, which is ${hour(tts)} and ${hour(hd)} for an hour of speech at ${SPEED} characters a minute. ${realtime.name} bills the audio instead: $${realtime.usd_per_audio_minute} for a minute, plus a little for the text. Without any thinking that is about ${hour(realtime)} an hour or ${usd(perMillion(realtime))} for a million characters at that speed.`,
   },
   {
     q: 'What is the cheapest text-to-speech API?',
@@ -73,7 +73,7 @@ const faqs = [
   },
   {
     q: 'Is there a free text-to-speech API?',
-    a: `Within limits, yes. Google Cloud gives ${free('google-wavenet')} million characters a month on WaveNet and Standard voices and ${free('google-chirp')} million on Chirp 3 HD. Amazon Polly gives 5 million on Standard voices, and new AWS customers get up to $200 of credit. Azure: ${model('azure-neural').free} ElevenLabs: ${model('elevenlabs-v4').free} Cloudflare: ${model('cloudflare-aura-1').free} Gemini API: ${gemini.free}`,
+    a: `Within limits, yes. Google Cloud gives ${free('google-wavenet')} million characters a month on WaveNet and Standard voices and ${free('google-chirp')} million on Chirp 3 HD. Amazon Polly lists 5 million on Standard voices, but its pages disagree on whether that ends after 12 months. New AWS customers also get up to $200 of credit. Azure: ${model('azure-neural').free} ElevenLabs: ${model('elevenlabs-v4').free} Cloudflare: ${model('cloudflare-aura-1').free!.replace('this model', 'Deepgram aura-1')} Gemini API: ${gemini.free}`,
   },
   {
     q: 'How long is a million characters of speech?',
@@ -82,7 +82,7 @@ const faqs = [
 ];
 
 const title = datedTitle('Text-to-Speech API Pricing After tts-1', latestOf(...checked));
-const desc = `tts-1 costs ${usd(perMillion(tts))} per million characters and ends on ${day}. Compare ${all.length} text-to-speech models by price and see which ones keep your code.`;
+const desc = `tts-1 is ${usd(perMillion(tts))} per million characters until ${day}. Compare ${all.filter((m) => !m.closes).length} other text-to-speech models by price and see which ones keep your code.`;
 const jsonLd = [
   buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Text-to-speech pricing', path: '/text-to-speech-pricing/' }]),
   buildFaqSchema(faqs),
@@ -94,7 +94,7 @@ const jsonLd = [
   <p class="subtitle">Some vendors bill the text you send, others the audio you get back. Here is everything per million characters. Last checked {checkedSpan(checked)}.</p>
 
   <div class="answer-box">
-    <strong>Direct answer:</strong> OpenAI's tts-1 costs {usd(perMillion(tts))} for a million characters, {spokenTime(1e6, SPEED)} of speech, and works until {day}. The model OpenAI names instead, {realtime.name}, costs {millionPrice(realtime)} and needs new code. AssemblyAI ({millionPrice(assembly)}) and Groq ({millionPrice(groq)}) take the same request as tts-1. The older voices of Google Cloud and Amazon cost {usd(perMillion(wavenet))}.
+    <strong>Direct answer:</strong> Until {day}, OpenAI's tts-1 costs {usd(perMillion(tts))} for a million characters, {spokenTime(1e6, SPEED)} of speech. Then it shuts down. The model OpenAI names instead, {realtime.name}, costs {millionPrice(realtime)} and needs new code. AssemblyAI ({millionPrice(assembly)}) and Groq ({millionPrice(groq)}, a preview model) take the same request as tts-1. The older voices of Google Cloud and Amazon cost {usd(perMillion(wavenet))}.
   </div>
 
   <div class="panel stack-gap" id="calculator">
@@ -166,7 +166,7 @@ const jsonLd = [
     <ul style="margin:0; padding-left:20px;">
       <li><strong>The speed of the voice.</strong> OpenAI's {realtime.name} and Gemini bill the audio. At 1,000 characters a minute, a million of them cost {usd(perMillion(realtime, 1000))} on {realtime.name}, at 600 they cost {usd(perMillion(realtime, 600))}. Slow, dramatic reading is dearer there. Everywhere else it costs the same.</li>
       <li><strong>What counts as a character.</strong> Spaces and line breaks do. Google Cloud and Azure also bill most SSML tags, so a text full of pauses and accents costs more than it looks. On Azure every Chinese character counts as two.</li>
-      <li><strong>Long texts.</strong> One request takes 200 characters on Groq, 4,096 on tts-1, 5,000 on AssemblyAI and 100,000 on Eleven v4. Google Cloud takes 5,000 bytes, and an accented letter has two of them. Longer texts have to be cut at the end of a sentence.</li>
+      <li><strong>Long texts.</strong> One request takes 200 characters on Groq, 4,096 on tts-1, 5,000 on AssemblyAI and 100,000 on Eleven v4. Google Cloud takes 5,000 bytes, and an accented letter has two of them. Its Long Audio Synthesis, which took a million, shuts down on January 28, 2027. Longer texts have to be cut at the end of a sentence.</li>
       <li><strong>Reading the same text twice.</strong> A second request costs the full price again. Save the audio: Amazon says in its price list that you may store and replay it for free.</li>
       <li><strong>Silence.</strong> Azure bills the characters even when no audio comes out because the voice does not speak the language of the text.</li>
       <li><strong>Commercial use.</strong> The Free plan of ElevenLabs has no commercial license.</li>

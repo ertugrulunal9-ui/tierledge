@@ -39,3 +39,5 @@ for (const b of buttons) {
     refresh();
   });
 }
+// The page was built before a model in it closed.
+if (el('st-rows').children.length !== rankAudio(ds, audioUse(state)).length) render();

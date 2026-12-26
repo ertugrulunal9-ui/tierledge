@@ -35,6 +35,9 @@ export const millionPrice = (m: SpeechModel, speed = SPEED): string => `${m.usd_
 /** Models that still answer today. */
 export const openVoices = (ds: Data): SpeechModel[] => ds.text_to_speech.filter((m) => !m.closes || m.closes > BUILD_DATE);
 
+/** The month fits in the free characters that are taken off. */
+const isFree = (m: SpeechModel, characters: number): boolean => characters <= (m.million_character_steps[0].usd === 0 ? m.million_character_steps[0].up_to : 0);
+
 export interface SpeechRow {
   m: SpeechModel;
   /** Undefined when the model does not do what is asked for. */
@@ -54,7 +57,7 @@ export function rankSpeech(ds: Data, u: SpeechUse): SpeechRow[] {
   const list = (r: SpeechRow) => perMillion(r.m, u.characters_per_minute);
   return openVoices(ds)
     .map((m) => ({ m, cost: estimateSpeech(m, u), missing: missing(m, u) }))
-    .sort((a, b) => Number(a.cost === undefined) - Number(b.cost === undefined) || (a.cost ?? 0) - (b.cost ?? 0) || list(a) - list(b) || a.m.name.localeCompare(b.m.name));
+    .sort((a, b) => Number(a.cost === undefined) - Number(b.cost === undefined) || (a.cost ?? 0) - (b.cost ?? 0) || Number(isFree(b.m, u.characters)) - Number(isFree(a.m, u.characters)) || list(a) - list(b) || a.m.name.localeCompare(b.m.name));
 }
 
 export const speechDetail = (m: SpeechModel): string => `${m.english_only ? 'English only. ' : ''}${m.note}${m.free ? ` Free: ${m.free}` : ''}`;
@@ -76,8 +79,7 @@ export function spokenTime(characters: number, speed: number): string {
 export function speechHeadline(rows: SpeechRow[], s: SpeechState): string {
   const fits = rows.filter((r) => r.cost !== undefined && !r.m.closes);
   if (fits.length === 0) return 'No model in this list does all of that.';
-  const isFree = (r: SpeechRow) => s.characters <= (r.m.million_character_steps[0].usd === 0 ? r.m.million_character_steps[0].up_to : 0);
-  const say = (r: SpeechRow) => `${r.cost! > 0 ? usd(r.cost!) : isFree(r) ? 'nothing' : 'less than a cent'} on ${speechName(r.m)}`;
+  const say = (r: SpeechRow) => `${r.cost! > 0 ? usd(r.cost!) : isFree(r.m, s.characters) ? 'nothing' : 'less than a cent'} on ${speechName(r.m)}`;
   const next = fits.find((r) => r.m.provider !== fits[0].m.provider);
   const time = s.characters >= s.speed ? `, ${spokenTime(s.characters, s.speed)} of speech,` : '';
   return `${s.characters.toLocaleString('en-US')} character${s.characters === 1 ? '' : 's'} a month${time} cost ${say(fits[0])}${next && next.cost! > 0 ? ` or ${say(next)}` : ''}.`;

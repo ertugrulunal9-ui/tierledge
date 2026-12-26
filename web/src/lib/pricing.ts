@@ -705,7 +705,7 @@ export function estimateSpeech(m: SpeechModel, u: SpeechUse): number | undefined
 export const TIMESTAMPS: Timestamps[] = ['none', 'segment', 'word'];
 
 /** How exact the times are in what comes back. Null when the vendor's pages do not say. */
-export const timesOf = (m: TranscriptionModel, translate: boolean): Timestamps | null => (translate ? (m.translation_timestamps ?? m.timestamps) : m.timestamps);
+export const timesOf = (m: TranscriptionModel, translate: boolean): Timestamps | null => (translate && m.translation_usd_per_minute !== null ? m.translation_timestamps : m.timestamps);
 
 /** Dollars for a month of audio. Undefined when the model lacks something that is asked for. */
 export function estimateTranscription(m: TranscriptionModel, u: TranscriptionUse): number | undefined {

@@ -5,12 +5,14 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
 ## Sıradaki
 
 1. **Tarihi belli fiyat değişiklikleri.** Her birini satıcının sayfasında doğrula, sonra kaydı güncelle:
-   - 1 Ocak sürümünden önce: `release-reviewer` ajanı `86e4452..HEAD` aralığını incelesin (dördüncü incelemenin düzeltmeleri ve `/text-to-speech-pricing/`). Öncesi incelendi.
+   - 1 Ocak sürümünden önce: `release-reviewer` ajanı `defa272..HEAD` aralığını incelesin (beşinci incelemenin düzeltmeleri). Öncesi incelendi.
    - 1 Ocak 2027: Gemini 3.8 Flash iki katına çıkıyor. Yeni fiyatı ana fiyat yap, `scheduled_price` alanını kaldır,
      `data/older_models.json` içindeki Gemini 3.6 Flash için de aynısını yap. Gemini 3.8 Flash ve Gemini Helium notlarındaki "From Jan 1" cümlesini geçmişe çevir, yayınla.
-     `data/text_to_speech.json` içindeki iki Gemini 3.8 TTS kaydı şimdiden yeni fiyatla yazıldı ("since January 1, 2027"): yayından önce Google'ın sayfasında doğrula, değişmediyse düzelt.
+     `data/text_to_speech.json` içindeki iki Gemini 3.8 TTS kaydı şimdiden yeni fiyatla yazıldı ("since January 1, 2027"): yayından önce Google'ın sayfasında doğrula, değişmediyse düzelt. Bu yüzden 1 Ocak'tan önce yayınlama.
      Aynı gün Clerk dizin eşitlemesini (SCIM) ücretlendirmeye başlıyor: Clerk SSO notundaki ve `/sso-pricing/` sayfasındaki "from January 1, 2027" ifadesini şimdiki zamana çevir.
-   - 6 Ocak 2027: tts-1, tts-1-hd ve gpt-4o-mini-tts kapanıyor. `/text-to-speech-pricing/` hesaplayıcısı onları o gün bırakıyor. Sonraki yayında cevap kutusunu, soruları, açıklamayı ve paylaşım kartını geçmiş zamana çevir.
+   - 6 Ocak 2027: tts-1, tts-1-hd ve gpt-4o-mini-tts kapanıyor. `/text-to-speech-pricing/` hesaplayıcısı onları o gün bırakıyor. Metinler tarihten sonra da doğru okunuyor; sonraki yayında cevap kutusunu, soruları, açıklamayı ve paylaşım kartını geçmiş zamana çevir.
+   - 28 Ocak 2027: Google Cloud'un Long Audio Synthesis yolu kapanıyor. `/text-to-speech-pricing/` içindeki cümleyi kaldır. 30 Ocak'ta eski Gemini TTS önizlemeleri kapanıyor.
+   - Metinden sese, buradan okunamayanlar: Deepgram Aura-1'in dilleri, Polly ve Deepgram'ın istek sınırları, Polly Standard'ın ücretsiz hakkının süresi (Amazon'un sayfaları çelişiyor), Speechmatics çevirisinin zaman bilgisi. Bir sayfa bunu açıkça söylerse kaydı tamamla.
    - 12 Ocak 2027: Gemini 4 modellerinde önbelleğe yazma 1,25 kat. Sayfalar bunu tarihiyle söylüyor. O gün doğrula, `scheduled_cache_write` değerini `cache_write_*` alanlarına taşı
      (Gemini Hydrogen dahil). Google, Helium'u Gemini 4 modelleri arasında sayıyor ama duyuruda adını vermiyor: ücret alınıyorsa ekle, notunu düzelt.
    - 15 Mart 2027: Cloudflare R2'nin eski abonelikleri de GB başına 0,0185 dolara geçiyor. `cloudflare-r2` notundaki "Older ones pay" cümlesini ve `web/src/lib/shareCards.ts` içindeki `r2Price` notunu kaldır.

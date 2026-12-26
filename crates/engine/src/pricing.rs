@@ -989,7 +989,7 @@ pub fn estimate_speech(m: &SpeechModel, u: SpeechUse) -> Option<f64> {
 
 /// Dollars for a month of audio. `None` when the model lacks something that is asked for.
 pub fn estimate_transcription(m: &TranscriptionModel, u: TranscriptionUse) -> Option<f64> {
-    let times = if u.translate { m.translation_timestamps.or(m.timestamps) } else { m.timestamps };
+    let times = if u.translate && m.translation_usd_per_minute.is_some() { m.translation_timestamps } else { m.timestamps };
     if m.mode != u.mode || times.unwrap_or(Timestamps::None) < u.timestamps {
         return None;
     }

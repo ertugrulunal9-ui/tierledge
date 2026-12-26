@@ -30,6 +30,8 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
 - `/text-to-speech-pricing/`: OpenAI 6 Ocak'ta tts-1, tts-1-hd ve gpt-4o-mini-tts'i kapatıyor, önerdiği gpt-realtime-2.1-mini ise aynı uç noktada çalışmıyor ve aynı metin için yaklaşık iki kat tutuyor.
   Sayfa 12 satıcının 26 modelini milyon karakter başına tek tabloya koyuyor (`data/text_to_speech.json`, hesap `estimate_speech`) ve tts-1 ile aynı isteği kabul eden iki satıcıyı gösteriyor.
   Sese göre faturalayan modellerin fiyatı konuşma hızına bağlı; hız hesapta değiştirilebiliyor. Amazon'un kendi örnekleri teste yazıldı.
+- Beşinci gözden geçirme 26 fiyatın hepsini doğru buldu, öğütleri düzelttirdi: Groq'un modeli önizleme ve üretim için değil, AssemblyAI dil gönderilmezse metni İngilizce okuyor, AssemblyAI'ın çevirisinde kelime zamanı yok.
+  Hesaplayıcılar artık bir model kapandıktan sonra açılan eski sayfada da onu göstermiyor. Ders: "şuraya geç" demeden önce o modelin satıcıda önizleme sayılıp sayılmadığına bak.
 - İki yeni girişim kredisi programı: Deepgram for Startups ($100.000 yazıyor, kendi başına başvuran $1.000 ile başlıyor) ve AssemblyAI ($1.500 × 12 ay, tutar yalnız faturalama belgesinde).
 - Üçüncü gözden geçirme yanlış fiyat bulmadı, Actions sayfasında altı düzeltme yaptırdı. En önemlisi: "8 çekirdekte 2,7 dakikada bitmeli" öğüdü sayfanın kendi anlattığı tam dakikaya yuvarlamayı unutuyordu, doğrusu 2 dakika.
   Ders: bir kuralı anlatan sayfada her öğüdü o kuralla yeniden hesapla.

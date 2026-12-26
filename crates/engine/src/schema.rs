@@ -880,7 +880,7 @@ pub struct TranscriptionModel {
     pub timestamps: Option<Timestamps>,
     /// Speech in another language into English text: 0 when the price stays the same, null when the model cannot.
     pub translation_usd_per_minute: Option<f64>,
-    /// The times in a translated text, where they are less exact than `timestamps`.
+    /// The times in a translated text. None when the model does not translate or the vendor's pages do not say.
     pub translation_timestamps: Option<Timestamps>,
     /// The day the vendor shuts it down.
     pub closes: Option<String>,

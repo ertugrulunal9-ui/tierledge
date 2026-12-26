@@ -12023,7 +12023,7 @@
       "speaker_labels_usd_per_minute": null,
       "timestamps": "word",
       "translation_usd_per_minute": 0.0,
-      "translation_timestamps": null,
+      "translation_timestamps": "word",
       "closes": null,
       "note": "Also returns VTT subtitles. Beyond the free minutes you need Workers Paid at $5 a month.",
       "free": "10,000 Neurons a day, 214 minutes on this model.",
@@ -12407,9 +12407,9 @@
       "speaker_labels_usd_per_minute": 0.0003333333333333333,
       "timestamps": "word",
       "translation_usd_per_minute": 0.001,
-      "translation_timestamps": null,
+      "translation_timestamps": "none",
       "closes": null,
-      "note": "99 languages. With multichannel on, each channel is billed by itself.",
+      "note": "99 languages. With multichannel on, each channel is billed by itself. The times belong to the original words: a translation has none.",
       "free": "$50 of credit once, which does not expire.",
       "source_url": "https://www.assemblyai.com/pricing",
       "last_verified": "2026-12-26"
@@ -12430,9 +12430,9 @@
       "speaker_labels_usd_per_minute": 0.0003333333333333333,
       "timestamps": "word",
       "translation_usd_per_minute": 0.001,
-      "translation_timestamps": null,
+      "translation_timestamps": "none",
       "closes": null,
-      "note": "32 languages. With multichannel on, each channel is billed by itself.",
+      "note": "32 languages. With multichannel on, each channel is billed by itself. The times belong to the original words: a translation has none.",
       "free": "$50 of credit once, which does not expire.",
       "source_url": "https://www.assemblyai.com/pricing",
       "last_verified": "2026-12-26"
@@ -12499,7 +12499,7 @@
       "speaker_labels_usd_per_minute": null,
       "timestamps": "segment",
       "translation_usd_per_minute": 0.0,
-      "translation_timestamps": null,
+      "translation_timestamps": "segment",
       "closes": null,
       "note": "Price in US East. Returns the translation only.",
       "free": null,
@@ -12790,7 +12790,7 @@
       "openai_request": false,
       "english_only": false,
       "closes": null,
-      "note": "Billed in tokens: $18.00 per million of audio, 1,500 of them for a minute, and $1.00 per million of text. This is the price since January 1, 2027, twice the one before. Half of it in the Batch API. Up to 8,192 tokens of text a request.",
+      "note": "Billed in tokens: $18.00 per million of audio, 1,500 of them for a minute, and $1.00 per million of text. This is the price since January 1, 2027, twice the one before. Half of it in the Batch API. Up to 8,192 tokens of text and about 11 minutes of audio a request.",
       "free": "on the free tier, within its rate limits. Google uses what you send there to improve its products.",
       "source_url": "https://ai.google.dev/gemini-api/docs/pricing",
       "last_verified": "2026-12-26"
@@ -12810,7 +12810,7 @@
       "openai_request": false,
       "english_only": false,
       "closes": null,
-      "note": "Billed in tokens: $12.00 per million of audio, 1,500 of them for a minute, and $1.00 per million of text. This is the price since January 1, 2027, twice the one before. Half of it in the Batch API. Up to 8,192 tokens of text a request.",
+      "note": "Billed in tokens: $12.00 per million of audio, 1,500 of them for a minute, and $1.00 per million of text. This is the price since January 1, 2027, twice the one before. Half of it in the Batch API. Up to 8,192 tokens of text and about 11 minutes of audio a request.",
       "free": "on the free tier, within its rate limits. Google uses what you send there to improve its products.",
       "source_url": "https://ai.google.dev/gemini-api/docs/pricing",
       "last_verified": "2026-12-26"
@@ -12858,7 +12858,7 @@
       "openai_request": false,
       "english_only": false,
       "closes": null,
-      "note": "Google lists it as a legacy model. Up to 5,000 bytes a request, or a million bytes for a file that can wait.",
+      "note": "Google lists it as a legacy model. Up to 5,000 bytes a request.",
       "free": "1 million characters a month.",
       "source_url": "https://cloud.google.com/text-to-speech/pricing",
       "last_verified": "2026-12-26"
@@ -12882,7 +12882,7 @@
       "openai_request": false,
       "english_only": false,
       "closes": null,
-      "note": "Google lists it as a legacy model. Standard voices cost the same. Up to 5,000 bytes a request, or a million bytes for a file that can wait.",
+      "note": "Google lists it as a legacy model. Standard voices cost the same. Up to 5,000 bytes a request.",
       "free": "4 million characters a month.",
       "source_url": "https://cloud.google.com/text-to-speech/pricing",
       "last_verified": "2026-12-26"
@@ -12906,7 +12906,7 @@
       "openai_request": false,
       "english_only": false,
       "closes": null,
-      "note": "Made for news and broadcast. Google lists it as a legacy model. Up to 5,000 bytes a request, or a million bytes for a file that can wait.",
+      "note": "Made for news and broadcast. Google lists it as a legacy model. Up to 5,000 bytes a request.",
       "free": "1 million characters a month.",
       "source_url": "https://cloud.google.com/text-to-speech/pricing",
       "last_verified": "2026-12-26"
@@ -12927,7 +12927,7 @@
       "english_only": false,
       "closes": null,
       "note": "An older kind of voice.",
-      "free": "5 million characters a month.",
+      "free": "5 million characters a month. Amazon's pages disagree on whether that ends after 12 months.",
       "source_url": "https://aws.amazon.com/polly/pricing/",
       "last_verified": "2026-12-26"
     },
@@ -13027,7 +13027,7 @@
       "english_only": false,
       "closes": null,
       "note": "Price in US East. A Chinese character counts as two, in Japanese and Korean text too. Up to 10 minutes of audio a request. MAI-Voice costs the same.",
-      "free": "500,000 characters a month on the Free tier.",
+      "free": null,
       "source_url": "https://azure.microsoft.com/en-us/pricing/details/speech/",
       "last_verified": "2026-12-26"
     },
@@ -13194,7 +13194,7 @@
       "openai_request": true,
       "english_only": false,
       "closes": null,
-      "note": "Takes OpenAI's request at another address. 25 languages. Up to 5,000 characters a request. Returns MP3, WAV or PCM, not Opus, AAC or FLAC.",
+      "note": "Takes OpenAI's request at another address. 25 languages: text is read as English unless you send the language or a voice recorded in another one. Up to 5,000 characters a request. Returns MP3, WAV or PCM, not Opus, AAC or FLAC.",
       "free": "$50 of credit once, which does not expire.",
       "source_url": "https://www.assemblyai.com/pricing",
       "last_verified": "2026-12-26"
@@ -13234,7 +13234,7 @@
       "openai_request": true,
       "english_only": true,
       "closes": null,
-      "note": "Takes OpenAI's request at another address. Up to 200 characters a request, and WAV only. The Arabic model costs $40.",
+      "note": "A preview model: Groq says not to use it in production, because it may stop at short notice. Takes OpenAI's request at another address. Up to 200 characters a request, and WAV only. The Arabic model costs $40.",
       "free": "100 requests a day on the Free plan.",
       "source_url": "https://console.groq.com/docs/models",
       "last_verified": "2026-12-26"
