@@ -12644,6 +12644,35 @@
       "field_note": "Also called Claude Startups. The cohort is full and new applications are closed. If a VC in Anthropic's partner network backs you, ask them about credits: the program page says up to $100,000."
     },
     {
+      "id": "assemblyai-startup-program",
+      "name": "AssemblyAI Startup Program",
+      "provider": "AssemblyAI",
+      "category": "ai",
+      "status": "open",
+      "headline_value_usd": 18000,
+      "realistic_solo_value_usd": 18000,
+      "realistic_funded_value_usd": 18000,
+      "expiry_months": 12,
+      "company_requirement": "not_stated",
+      "funding_requirement": "bootstrapped",
+      "student_or_oss_only": false,
+      "requires_custom_domain_email": null,
+      "requires_live_website": null,
+      "covers_service_ids": [],
+      "exclusions": [
+        "The credits come as $1,500 a month for 12 months, not as one amount.",
+        "They work on speech-to-text and dictation. The 33% startup discount does not apply to the LLM Gateway or to single sign-on.",
+        "Only for startups up to Series A."
+      ],
+      "common_rejection_reasons": [
+        "A product without voice or audio.",
+        "No launch planned within the next 6 months."
+      ],
+      "official_url": "https://www.assemblyai.com/contact/startup-program",
+      "last_verified": "2026-12-26",
+      "field_note": "Open to founders without investors. The program page does not name the amount: AssemblyAI gives it in its billing docs, with 33% off speech-to-text on top. $1,500 is over 7,000 hours of recordings on AssemblyAI-STT-3.7, so most startups will use only a part of it."
+    },
+    {
       "id": "aws-activate-founders",
       "name": "AWS Activate Founders",
       "provider": "Amazon Web Services",
@@ -12738,6 +12767,35 @@
       "official_url": "https://www.cloudflare.com/startups/",
       "last_verified": "2026-12-25",
       "field_note": "Self-funded startups get $10,000 for a year. The page also asks for funding \"within the last 12 months\", which contradicts its own self-funded tier, so ask before you count on it."
+    },
+    {
+      "id": "deepgram-startup-program",
+      "name": "Deepgram for Startups",
+      "provider": "Deepgram",
+      "category": "ai",
+      "status": "open",
+      "headline_value_usd": 100000,
+      "realistic_solo_value_usd": 1000,
+      "realistic_funded_value_usd": 1000,
+      "expiry_months": 12,
+      "company_requirement": "not_stated",
+      "funding_requirement": "bootstrapped",
+      "student_or_oss_only": false,
+      "requires_custom_domain_email": null,
+      "requires_live_website": null,
+      "covers_service_ids": [],
+      "exclusions": [
+        "Startups that apply by themselves start at $1,000. Deepgram says higher tiers, up to $100,000, come as you grow and use more.",
+        "Partner investors and accelerators offer more to their portfolio. Deepgram lists those amounts only on the partners' own pages.",
+        "Each grant expires 12 months after it is issued."
+      ],
+      "common_rejection_reasons": [
+        "An agency or a consultant that builds for clients.",
+        "Not in production and no launch planned in the next 6 months."
+      ],
+      "official_url": "https://deepgram.com/startup-program",
+      "last_verified": "2026-12-26",
+      "field_note": "$1,000 pays for about 3,900 hours of recordings on Nova-3 Monolingual. Every new account gets $200 without applying. Startups that raised more than $10M can still ask: Deepgram decides case by case."
     },
     {
       "id": "digitalocean-hatch",

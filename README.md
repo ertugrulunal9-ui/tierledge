@@ -9,7 +9,7 @@ Built with a hybrid **Rust (`engine` + `watcher`) + Astro (strict TypeScript + V
 - `data/services/*.json` — 27 individual infrastructure pricing rule files (1 service = 1 file, incl. Netlify & GitHub Pages).
 - `data/storage/*.json` — object storage price lists behind `/storage-pricing/` (1 service = 1 file).
 - `data/payments/*.json` — fees of payment services for digital products behind `/payment-fees/` (1 service = 1 file).
-- `data/credits/*.json` — 20 verified startup credit programs with headline vs. realistic solo/funded figures.
+- `data/credits/*.json` — 22 verified startup credit programs with headline vs. realistic solo/funded figures.
 - `data/models.json` — 18 curated Dec 2026 LLM API pricing definitions (incl. long-context cliffs, vendor-announced `scheduled_price` changes & cheaper-tier swap links).
 - `data/older_models.json` — LLM models a newer one replaced and that the vendor still serves. Each names the current model to weigh it against (`successor_id`); rankings and the simulator leave them out.
 - `data/closing_models.json` — Closing speech, image and other models whose price we do not track, with their shutdown dates. The date of a tracked model is in its own record (`shutdown`). Behind `/llm/shutdown-dates/`.

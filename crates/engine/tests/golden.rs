@@ -38,7 +38,7 @@ fn dataset_has_expected_counts() {
     let d = ds();
     assert_eq!(d.services.len(), 27);
     assert_eq!(d.models.len(), 18);
-    assert_eq!(d.credits.len(), 20);
+    assert_eq!(d.credits.len(), 22);
     assert_eq!(d.presets.len(), 3);
 }
 

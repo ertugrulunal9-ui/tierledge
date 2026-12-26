@@ -25,6 +25,7 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
 - `/speech-to-text-pricing/`: whisper-1 26 Şubat 2027'de kapanıyor, satıcılar dakika, saat, token ve Neuron olarak ayrı ayrı fiyat veriyor. Sayfa 12 satıcının 38 modelini saat başına tek tabloya koyuyor
   (`data/transcription.json`, hesap `estimate_transcription`) ve istenen özelliğe göre eliyor. Asıl bulgu: OpenAI'nin önerdiği gpt-transcribe whisper-1'den %25 ucuz, ama kelime zamanı, hazır altyazı ve çeviri vermiyor.
   Satıcı sayfalarında iki tuzak vardı: Speechmatics önce sesin eğitimde kullanılmasına izin verenlerin fiyatını gösteriyor, AssemblyAI canlı seste bağlantının açık kaldığı süreyi faturalıyor.
+- İki yeni girişim kredisi programı: Deepgram for Startups ($100.000 yazıyor, kendi başına başvuran $1.000 ile başlıyor) ve AssemblyAI ($1.500 × 12 ay, tutar yalnız faturalama belgesinde).
 - Üçüncü gözden geçirme yanlış fiyat bulmadı, Actions sayfasında altı düzeltme yaptırdı. En önemlisi: "8 çekirdekte 2,7 dakikada bitmeli" öğüdü sayfanın kendi anlattığı tam dakikaya yuvarlamayı unutuyordu, doğrusu 2 dakika.
   Ders: bir kuralı anlatan sayfada her öğüdü o kuralla yeniden hesapla.
 - Cloudflare Email Service eklendi (27 servis) ve iki karşılaştırma sayfası: 1.000 e-posta 0,35 dolar, 5 dolarlık Workers Paid planının içinde. Uygulama zaten o plandaysa hesap planı bir kez sayıyor.
