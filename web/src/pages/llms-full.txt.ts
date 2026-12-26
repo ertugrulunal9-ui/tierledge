@@ -110,7 +110,7 @@ export async function GET(): Promise<Response> {
   lines.push('');
 
   const sandboxes = rankSandboxes(bundle as unknown as Dataset, SANDBOX_EXAMPLES[0].state);
-  lines.push(`## AI Sandboxes (${sandboxes.length} vendors)`, '', 'A month with 1,000 runs of 10 minutes, 2 vCPU and 4 GB. The CPU works 20% of the time, half of the memory is in use, and at most 5 are open at a time.', '');
+  lines.push(`## AI Sandboxes (${sandboxes.length} products)`, '', 'A month with 1,000 runs of 10 minutes, 2 vCPU and 4 GB. The CPU works 20% of the time, half of the memory is in use, and at most 5 are open at a time.', '');
   for (const { box: b, est } of sandboxes) lines.push(`- **${b.name}**: $${est!.monthly_usd.toFixed(2)} on ${est!.plan}${est!.formula ? ` (${est!.formula})` : ''}, ${rate(est!.hour_usd)} an hour. Billed: ${billedFor(b).toLowerCase().replace('cpu', 'CPU')}. ${b.note} Checked ${b.last_verified} at ${b.sources[0]}`);
   lines.push('');
 

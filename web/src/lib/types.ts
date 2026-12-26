@@ -727,6 +727,8 @@ export interface Sandbox {
   only_with: string | null;
   /** The vendor's price page does not say how big a sandbox can be. */
   size_unconfirmed: boolean;
+  /** What the limits on sandboxes at a time count for, when that is not the account: "in each environment". */
+  open_scope: string | null;
   /** `vcpus` is how many vCPU the price is for. */
   cpu: SandboxRate & { vcpus: number };
   memory: SandboxRate;

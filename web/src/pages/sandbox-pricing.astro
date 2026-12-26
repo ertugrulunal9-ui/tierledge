@@ -12,6 +12,7 @@ const ds = rawBundle as unknown as Dataset;
 const box = (id: string) => ds.sandboxes.find((b) => b.id === id)!;
 const start = SANDBOX_EXAMPLES[0].state;
 const rows = rankSandboxes(ds, start);
+const vendors = new Set(rows.map((r) => r.box.provider)).size;
 const checked = ds.sandboxes.map((b) => b.last_verified);
 
 const [e2b, daytona, modal, vercel, cloudflare, sprites, railway, upstash, microvms, harness, lambda, agentcore] = ['e2b', 'daytona', 'modal', 'vercel-sandbox', 'cloudflare-sandbox', 'fly-sprites', 'railway-sandboxes', 'upstash-box', 'do-microvms', 'do-harness-runtime', 'aws-lambda-microvms', 'aws-agentcore'].map(box);
@@ -66,7 +67,7 @@ const faqs = [
   },
   {
     q: 'Is Daytona cheaper than E2B?',
-    a: `The rates for CPU and memory are the same. The difference is around them: Daytona has no monthly fee, gives ${planPrice(daytona.once_usd)} of credit instead of ${planPrice(e2b.once_usd)}, and limits the vCPU and memory that run at the same time, not the number of sandboxes. E2B wants its ${planPrice(plan(e2b, 'Pro').base_usd)} plan as soon as you need more than ${plan(e2b, 'Hobby').max_open} at a time or more than an hour without a pause. One Daytona sandbox ends at ${plan(daytona, 'Tier 1').max_vcpu} vCPU and ${plan(daytona, 'Tier 1').max_memory_gb} GB, one on E2B at ${plan(e2b, 'Pro').max_vcpu} vCPU and ${plan(e2b, 'Pro').max_memory_gb} GB, or 32 on request.`,
+    a: `The rates for CPU and memory are the same. The difference is around them: Daytona has no monthly fee below its highest tier, gives ${planPrice(daytona.once_usd)} of credit instead of ${planPrice(e2b.once_usd)}, and limits the vCPU and memory that run at the same time, not the number of sandboxes. E2B wants its ${planPrice(plan(e2b, 'Pro').base_usd)} plan as soon as you need more than ${plan(e2b, 'Hobby').max_open} at a time or more than an hour without a pause. One Daytona sandbox ends at ${plan(daytona, 'Tier 1').max_vcpu} vCPU and ${plan(daytona, 'Tier 1').max_memory_gb} GB, one on E2B at ${plan(e2b, 'Pro').max_vcpu} vCPU and ${plan(e2b, 'Pro').max_memory_gb} GB, or 32 on request.`,
   },
   {
     q: 'What is the cheapest sandbox for AI agents?',
@@ -82,7 +83,7 @@ const faqs = [
   },
   {
     q: 'Do I pay while the agent waits for the model?',
-    a: `At most vendors for the memory, and at E2B, Daytona and DigitalOcean MicroVMs for the CPU as well. The bill stops when the sandbox is paused or closed. Fly.io does that by itself within seconds when nothing happens, and most others after 5 to 30 minutes, so close a sandbox in your code when the work is done.`,
+    a: `At most vendors for the memory. E2B, Daytona and DigitalOcean MicroVMs bill the whole CPU as well, AWS Lambda MicroVMs the part in the base size, and Modal an eighth of a core. The bill stops when the sandbox is paused or closed. Fly.io does that by itself within seconds when nothing happens, and most others after 5 to 30 minutes, so close a sandbox in your code when the work is done.`,
   },
 ];
 
@@ -92,12 +93,12 @@ const jsonLd = [
   buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Calculators', path: '/calculators/' }, { name: 'AI sandbox pricing', path: '/sandbox-pricing/' }]),
   buildFaqSchema(faqs),
 ];
-const sourceName = (url: string, b: Sandbox) => (url === b.sources[0] ? b.name : /limits/.test(url) ? `${b.name} limits` : /options|lifecycle|lambda-microvms|code-interpreter/.test(url) ? `${b.name} run times` : /resources|billing/.test(url) ? `${b.name} billing rules` : `${b.name} plans`);
+const sourceName = (url: string, b: Sandbox) => (url === b.sources[0] ? b.name : /limits/.test(url) ? `${b.name} limits` : /lifetime|lifecycle|lambda-microvms|code-interpreter/.test(url) ? `${b.name} run times` : /resources|billing/.test(url) ? `${b.name} billing rules` : `${b.name} plans`);
 ---
 <BaseLayout title={title} description={desc} active="calculators" canonicalPath="/sandbox-pricing/" jsonLd={jsonLd}>
   <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/calculators/">Calculators</a> / AI sandbox pricing</nav>
   <h1>What does a sandbox for AI agents cost?</h1>
-  <p class="subtitle">An agent that writes code needs a separate machine to run it in. {rows.length} vendors rent them by the second, and each one counts something else. Last checked {checkedSpan(checked)}.</p>
+  <p class="subtitle">An agent that writes code needs a separate machine to run it in. {vendors} vendors rent them out in {rows.length} products, and each product counts something else. Last checked {checkedSpan(checked)}.</p>
 
   <div class="answer-box">
     <strong>Direct answer:</strong> A thousand runs of 10 minutes with 2 vCPU and 4 GB cost nothing on Modal (its monthly credit covers them), {month(upstash)} on Upstash Box, {month(harness)} on DigitalOcean Harness Runtime, {month(sprites)} on Fly.io Sprites, {month(vercel)} on Vercel with the Pro plan, and {month(e2b)} on E2B or Daytona. This is with a CPU that works a fifth of the time, because an agent mostly waits for the model. E2B, Daytona and DigitalOcean MicroVMs bill the whole machine while it waits. Most others stop counting the CPU.
@@ -204,7 +205,7 @@ const sourceName = (url: string, b: Sandbox) => (url === b.sources[0] ? b.name :
         </tbody>
       </table>
     </div>
-    <p style="margin:10px 0 0;">A dash means that the vendor's pages we read give no number. The longest run is the time without a pause: on E2B and Vercel it starts again after one. Daytona, Cloudflare and Railway let you switch the closing off, and then a forgotten sandbox runs up a bill until you find it.</p>
+    <p style="margin:10px 0 0;">A dash means that the vendor's pages we read give no number. The longest run is the time without a pause: on E2B and Vercel it starts again after one. Daytona and Railway let you switch the closing off, and then a forgotten sandbox runs up a bill until you find it.</p>
   </div>
 
   <div class="panel" id="free">

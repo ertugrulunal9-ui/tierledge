@@ -1723,13 +1723,13 @@ fn sandbox_bills_match_the_vendors_own_examples() {
     // AgentCore: 30,000 runs of 2 minutes that wait 60% of the time.
     assert_eq!(bill(vendor("aws-agentcore"), runs(30_000.0, 2.0, 2.0, 4.0, 40.0, 100.0)).monthly_usd, 109.40);
 
-    // DigitalOcean's own hourly prices, without the disk.
+    // DigitalOcean's own hourly prices, without the disk. The price table leaves 4 vCPU out, the list of sizes has it: 4 x $0.022 + 8 x $0.0085.
     let bare = |id: &str| {
         let mut b = vendor(id).clone();
         b.disk.usd_per_gb = 0.0;
         b
     };
-    for (vcpu, memory_gb, expected) in [(1.0, 2.0, 0.039), (2.0, 4.0, 0.078), (4.0, 8.0, 0.312), (16.0, 32.0, 0.624)] {
+    for (vcpu, memory_gb, expected) in [(1.0, 2.0, 0.039), (2.0, 4.0, 0.078), (4.0, 8.0, 0.156), (8.0, 16.0, 0.312), (16.0, 32.0, 0.624)] {
         near(bill(&bare("do-microvms"), runs(1.0, 60.0, vcpu, memory_gb, 0.0, 0.0)).hour_usd, expected);
     }
     for (vcpu, memory_gb, expected) in [(1.0, 1.0, 0.0535), (2.0, 4.0, 0.126), (4.0, 8.0, 0.252), (16.0, 32.0, 1.008)] {
@@ -1752,6 +1752,9 @@ fn sandbox_bills_match_the_vendors_own_examples() {
     let whole = runs(1_000.0, 10.0, 2.0, 4.0, 0.0, 0.0);
     assert_eq!((bill(vendor("e2b"), whole).monthly_usd, bill(vendor("daytona"), whole).monthly_usd), (27.6, 27.6));
     assert_eq!((bill(vendor("daytona"), SandboxUse { open: 2.0, ..whole }).plan, bill(vendor("daytona"), SandboxUse { open: 3.0, ..whole }).plan), ("Tier 1".into(), "Tier 2".into()));
+    // Above 250 vCPU or 500 GB, Daytona wants $2,000 every 30 days.
+    let daytona = |open: f64, sessions: f64| estimate_sandbox(vendor("daytona"), SandboxUse { open, sessions, ..whole }).map(|e| (e.plan, e.monthly_usd));
+    assert_eq!((daytona(125.0, 1_000.0), daytona(126.0, 1_000.0), daytona(126.0, 100_000.0), daytona(251.0, 1_000.0)), (Some(("Tier 3".into(), 27.6)), Some(("Tier 4".into(), 2_000.0)), Some(("Tier 4".into(), 2_760.0)), None));
     assert_eq!((bill(vendor("e2b"), SandboxUse { open: 11.0, ..whole }).monthly_usd, bill(vendor("e2b"), SandboxUse { minutes: 61.0, ..whole }).plan), (177.6, "Pro".into()));
     assert!(estimate_sandbox(vendor("e2b"), SandboxUse { open: 1101.0, ..whole }).is_none());
     // 10,000 runs of a day each are 329 at the same time, whatever was asked for.

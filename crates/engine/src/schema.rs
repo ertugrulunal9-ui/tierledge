@@ -1222,6 +1222,8 @@ pub struct Sandbox {
     pub only_with: Option<String>,
     /// The vendor's price page does not say how big a sandbox can be.
     pub size_unconfirmed: bool,
+    /// What the limits on sandboxes at a time count for, when that is not the account: "in each environment".
+    pub open_scope: Option<String>,
     pub cpu: SandboxCpu,
     pub memory: SandboxRate,
     pub disk: SandboxDisk,

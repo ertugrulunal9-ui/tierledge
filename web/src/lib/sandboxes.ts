@@ -35,7 +35,7 @@ export const rankSandboxes = (ds: Data, s: SandboxState): SandboxRow[] =>
   ds.sandboxes
     .filter((box) => !box.only_with)
     .map((box) => ({ box, est: estimateSandbox(box, sandboxUse(s)) }))
-    .sort((a, b) => Number(!a.est) - Number(!b.est) || (a.est?.monthly_usd ?? 0) - (b.est?.monthly_usd ?? 0) || a.box.name.localeCompare(b.box.name));
+    .sort((a, b) => Number(!a.est) - Number(!b.est) || (a.est?.monthly_usd ?? 0) - (b.est?.monthly_usd ?? 0) || Number(tiny(a, s)) - Number(tiny(b, s)) || a.box.name.localeCompare(b.box.name));
 
 const count = (n: number) => n.toLocaleString('en-US');
 /** "45 minutes", "1 hour", "24 hours". */
@@ -50,18 +50,23 @@ export function doesNotFit(box: Sandbox, s: SandboxState): string {
     return size && (size.vcpu ?? 0) <= (p.max_vcpu ?? Infinity) && size.memory_gb <= (p.max_memory_gb ?? Infinity);
   });
   if (bigEnough.length === 0) {
-    if (box.size_unconfirmed) return 'Size not confirmed';
+    if (box.size_unconfirmed) return 'Not confirmed at this size';
     const last = box.plans[box.plans.length - 1];
     const biggest = last.sizes[last.sizes.length - 1];
     return `Up to ${biggest?.vcpu ?? last.max_vcpu} vCPU and ${biggest?.memory_gb ?? last.max_memory_gb} GB`;
   }
   const longest = Math.max(...bigEnough.map((p) => p.max_minutes ?? Infinity));
   if (s.minutes > longest) return `Runs up to ${duration(longest)}`;
-  return `${atOnce(bigEnough[bigEnough.length - 1])} at a time`;
+  const top = bigEnough[bigEnough.length - 1];
+  const size = sandboxSize(top, use)!;
+  const open = sandboxesOpen(use);
+  const limit = open > (top.max_open ?? Infinity) ? atOnce(top) : open * (size.vcpu ?? 0) > (top.pool_vcpu ?? Infinity) ? `${count(top.pool_vcpu!)} vCPU` : `${count(top.pool_memory_gb!)} GB`;
+  return `Up to ${limit} at a time${box.open_scope ? ` ${box.open_scope}` : ''}`;
 }
 
 /** Usage that rounds to nothing, on a plan that includes none. */
-const tiny = (box: Sandbox, est: SandboxEstimate, s: SandboxState): boolean => {
+const tiny = ({ box, est }: SandboxRow, s: SandboxState): boolean => {
+  if (!est) return false;
   const p = box.plans.find((x) => x.name === est.plan)!;
   return s.runs > 0 && est.monthly_usd === 0 && !p.hard_stop && p.credit_usd === 0 && Object.values(p.included).every((n) => n === 0);
 };
@@ -70,22 +75,23 @@ export function sandboxCells(r: SandboxRow, s: SandboxState): { month: string; h
   const { box, est } = r;
   if (!est) return { month: doesNotFit(box, s), hour: '', plan: '', detail: box.note };
   const bigger = est.vcpu !== null && (est.vcpu > s.vcpu || est.memory_gb > s.memory) ? `The next size up: ${est.vcpu} vCPU and ${est.memory_gb} GB` : '';
-  return { month: tiny(box, est, s) ? 'under $0.01' : usd(est.monthly_usd), hour: rate(est.hour_usd), plan: est.plan, detail: [est.formula, bigger, box.note].filter(Boolean).join('. ') };
+  return { month: tiny(r, s) ? 'under $0.01' : usd(est.monthly_usd), hour: rate(est.hour_usd), plan: est.plan, detail: [est.formula, bigger, box.note].filter(Boolean).join('. ') };
 }
 
 /** One sentence about the cheapest vendors. */
 export function sandboxHeadline(rows: SandboxRow[], s: SandboxState): string {
   const fits = rows.filter((r) => r.est);
   const hours = (s.runs * s.minutes) / 60;
-  const what = `${count(s.runs)} run${s.runs === 1 ? '' : 's'} of ${count(s.minutes)} minute${s.minutes === 1 ? '' : 's'} (${hours < 10 ? hours.toLocaleString('en-US', { maximumFractionDigits: 1 }) : count(Math.round(hours))} hours) with ${s.vcpu} vCPU and ${s.memory} GB`;
+  const total = hours < 10 ? hours.toLocaleString('en-US', { maximumFractionDigits: 1 }) : count(Math.round(hours));
+  const what = `${count(s.runs)} run${s.runs === 1 ? '' : 's'} of ${count(s.minutes)} minute${s.minutes === 1 ? '' : 's'}${hours < 1 ? '' : ` (${total} hour${total === '1' ? '' : 's'})`} with ${s.vcpu} vCPU and ${s.memory} GB`;
   if (fits.length === 0) return `No vendor in this list has a price for ${what}.`;
   const say = (r: SandboxRow) => {
     const { month } = sandboxCells(r, s);
     const same = fits.filter((x) => sandboxCells(x, s).month === month).map((x) => x.box.name);
-    return `${month === '$0.00' ? 'nothing' : month === 'under $0.01' ? 'less than a cent' : month} on ${listNames(same)}`;
+    return `${month === '$0.00' ? 'nothing' : month === 'under $0.01' ? 'less than a cent' : month} on ${same.length > 3 ? `${same.length} of the products below` : listNames(same)}`;
   };
   const next = fits.find((r) => sandboxCells(r, s).month !== sandboxCells(fits[0], s).month);
-  return `${what} cost ${say(fits[0])}${next ? ` or ${say(next)}` : ''}.${openNote(s)}`;
+  return `${what} cost${s.runs === 1 ? 's' : ''} ${say(fits[0])}${next ? ` or ${say(next)}` : ''}.${openNote(s)}`;
 }
 
 /** Said after the headline when the runs of a month cannot all fit one after another. */
@@ -98,7 +104,7 @@ function openNote(s: SandboxState): string {
 export function billedFor(box: Sandbox): string {
   if (box.plans.some((p) => p.sizes.some((size) => size.usd_per_hour !== null))) return box.only_with ? 'One price an hour' : 'One price an hour, or the CPU alone';
   if (box.cpu.kept_share === 1) return 'The whole size';
-  if (box.cpu.kept_share > 0) return 'A quarter of the size, and what it uses above that';
+  if (box.cpu.kept_share > 0) return 'A base size, and what it uses above that';
   return box.memory.kept_share === 1 ? 'The CPU at work, and all of the memory' : 'What the program uses';
 }
 
@@ -109,7 +115,7 @@ function byPlan(box: Sandbox, value: (p: SandboxPlan) => string): string {
   return box.plans.filter((p, i) => value(p) && values.indexOf(value(p)) === i).map((p) => `${value(p)} on ${p.name}`).join(', ');
 }
 export const longestRun = (box: Sandbox): string => byPlan(box, (p) => (p.max_minutes === null ? '' : duration(p.max_minutes)));
-export const openAtOnce = (box: Sandbox): string => byPlan(box, atOnce);
+export const openAtOnce = (box: Sandbox): string => byPlan(box, atOnce) + (box.open_scope ? `, ${box.open_scope}` : '');
 
 /** Hours of one sandbox a month that a plan without a fee includes. 0 when it includes none or has no such size. */
 export function freeHours(box: Sandbox, s: Pick<SandboxState, 'vcpu' | 'memory' | 'cpu' | 'used'>): number {

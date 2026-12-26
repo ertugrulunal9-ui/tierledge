@@ -15378,6 +15378,7 @@
       "name": "E2B",
       "only_with": null,
       "size_unconfirmed": false,
+      "open_scope": null,
       "cpu": {
         "usd_per_hour": 0.0504,
         "kept_share": 1.0,
@@ -15496,6 +15497,7 @@
       "name": "Daytona",
       "only_with": null,
       "size_unconfirmed": false,
+      "open_scope": null,
       "cpu": {
         "usd_per_hour": 0.0504,
         "kept_share": 1.0,
@@ -15577,10 +15579,31 @@
             "hours": 0.0,
             "starts": 0.0
           }
+        },
+        {
+          "name": "Tier 4",
+          "base_usd": 2000.0,
+          "credit_usd": 2000.0,
+          "hard_stop": false,
+          "max_vcpu": 4.0,
+          "max_memory_gb": 8.0,
+          "max_minutes": null,
+          "max_open": null,
+          "pool_vcpu": 500.0,
+          "pool_memory_gb": 1000.0,
+          "min_minutes": 0.0,
+          "sizes": [],
+          "included": {
+            "cpu_hours": 0.0,
+            "memory_gb_hours": 0.0,
+            "disk_gb_hours": 0.0,
+            "hours": 0.0,
+            "starts": 0.0
+          }
         }
       ],
       "closes": "after 15 idle minutes",
-      "note": "You pay for the whole size while it runs. New accounts get $200 once. Tier 2 has no fee, but needs a card and a $25 top-up, Tier 3 a $500 top-up.",
+      "note": "You pay for the whole size while it runs. New accounts get $200 once. Tier 2 has no fee, but needs a card and a $25 top-up, Tier 3 a $500 top-up. Tier 4 wants $2,000 every 30 days, and we count that as its fee.",
       "sources": [
         "https://www.daytona.io/pricing",
         "https://www.daytona.io/docs/en/billing/",
@@ -15594,6 +15617,7 @@
       "name": "Modal Sandboxes",
       "only_with": null,
       "size_unconfirmed": false,
+      "open_scope": null,
       "cpu": {
         "usd_per_hour": 0.1419,
         "kept_share": 0.0,
@@ -15657,7 +15681,7 @@
         }
       ],
       "closes": "after 5 minutes, unless you ask for more",
-      "note": "Billed by what the program uses, but at least an eighth of a core and 128 MB. Modal sells whole cores, and one is two vCPU. The $30 on Starter come back every month.",
+      "note": "Billed by what the program uses, but at least an eighth of a core and 128 MB. Modal counts physical cores, and one is two vCPU. The $30 on Starter come back every month.",
       "sources": [
         "https://modal.com/pricing",
         "https://modal.com/docs/guide/sandbox-resources",
@@ -15671,6 +15695,7 @@
       "name": "Vercel Sandbox",
       "only_with": null,
       "size_unconfirmed": false,
+      "open_scope": null,
       "cpu": {
         "usd_per_hour": 0.128,
         "kept_share": 0.0,
@@ -15790,6 +15815,7 @@
       "name": "Cloudflare Sandbox",
       "only_with": null,
       "size_unconfirmed": false,
+      "open_scope": null,
       "cpu": {
         "usd_per_hour": 0.072,
         "kept_share": 0.0,
@@ -15831,12 +15857,12 @@
           }
         }
       ],
-      "closes": "after 10 idle minutes",
+      "closes": "soon after the last request, unless you set a longer time (up to 6 hours)",
       "note": "The CPU counts only while it works, memory and disk all the time. Workers and Durable Objects usage comes on top. Priced as a custom size: the ready-made one with 2 vCPU has 8 GB.",
       "sources": [
         "https://developers.cloudflare.com/containers/platform/pricing/",
         "https://developers.cloudflare.com/containers/platform/limits/",
-        "https://developers.cloudflare.com/sandbox/sdk/configuration/sandbox-options/"
+        "https://developers.cloudflare.com/sandbox/concepts/lifetime/"
       ],
       "last_verified": "2026-12-26"
     },
@@ -15845,7 +15871,8 @@
       "provider": "Fly.io",
       "name": "Fly.io Sprites",
       "only_with": null,
-      "size_unconfirmed": false,
+      "size_unconfirmed": true,
+      "open_scope": null,
       "cpu": {
         "usd_per_hour": 0.0385,
         "kept_share": 0.0,
@@ -15930,7 +15957,7 @@
         }
       ],
       "closes": "within seconds without activity (paused, not deleted)",
-      "note": "Billed by what the program uses. Free keeps 3 Sprites in all, running or not. New accounts get Sprites 2, which so far run only in Virginia.",
+      "note": "Billed by what the program uses. Free keeps 3 Sprites in all, running or not. New accounts get Sprites 2, which so far run only in Virginia. Above 16 GB they bill the reserved memory, and we have no example of that price.",
       "sources": [
         "https://fly.io/sprites/",
         "https://fly.io/pricing/"
@@ -15943,6 +15970,7 @@
       "name": "Railway Sandboxes",
       "only_with": null,
       "size_unconfirmed": false,
+      "open_scope": "in each environment",
       "cpu": {
         "usd_per_hour": 0.05556,
         "kept_share": 0.0,
@@ -16027,7 +16055,7 @@
         }
       ],
       "closes": "after 30 idle minutes, on Free after 5",
-      "note": "Billed by what the program uses. Memory includes the system and its file cache. The included usage is shared with your other Railway services.",
+      "note": "Billed by what the program uses. Memory includes the system and its file cache. The included usage is shared with your other Railway services. How many run at a time counts for each environment, and you can have several.",
       "sources": [
         "https://docs.railway.com/sandboxes",
         "https://docs.railway.com/pricing/plans"
@@ -16040,6 +16068,7 @@
       "name": "Upstash Box",
       "only_with": null,
       "size_unconfirmed": false,
+      "open_scope": null,
       "cpu": {
         "usd_per_hour": 0.1,
         "kept_share": 0.0,
@@ -16181,6 +16210,7 @@
       "name": "DigitalOcean MicroVMs",
       "only_with": null,
       "size_unconfirmed": false,
+      "open_scope": null,
       "cpu": {
         "usd_per_hour": 0.022,
         "kept_share": 1.0,
@@ -16226,6 +16256,12 @@
               "cpu_usd_per_hour": null
             },
             {
+              "vcpu": 4.0,
+              "memory_gb": 8.0,
+              "usd_per_hour": null,
+              "cpu_usd_per_hour": null
+            },
+            {
               "vcpu": 8.0,
               "memory_gb": 16.0,
               "usd_per_hour": null,
@@ -16248,7 +16284,7 @@
         }
       ],
       "closes": "after 5 idle minutes (paused, not deleted)",
-      "note": "You pay for the whole size while it runs, but the rate is low. Only in one region, MKC1. There is no size between 2 and 8 vCPU.",
+      "note": "You pay for the whole size while it runs, but the rate is low. Only in one region, MKC1. The 4 vCPU size is in the list of sizes, not in the price table: we use the same rates. Some sizes are not on every plan.",
       "sources": [
         "https://www.digitalocean.com/pricing/microvms",
         "https://docs.digitalocean.com/products/microvms/concepts/lifecycle/",
@@ -16262,6 +16298,7 @@
       "name": "DigitalOcean Harness Runtime",
       "only_with": null,
       "size_unconfirmed": false,
+      "open_scope": null,
       "cpu": {
         "usd_per_hour": 0.044,
         "kept_share": 0.0,
@@ -16347,6 +16384,7 @@
       "name": "AWS Lambda MicroVMs",
       "only_with": null,
       "size_unconfirmed": false,
+      "open_scope": null,
       "cpu": {
         "usd_per_hour": 0.0997,
         "kept_share": 0.25,
@@ -16420,7 +16458,7 @@
         }
       ],
       "closes": "only if you set an idle rule",
-      "note": "You pay for a quarter of the size all the time, at least 1 vCPU and 2 GB, and for the rest only while it is used. Each start reads the image, here 2 GB as in AWS's example. Arm price in US East.",
+      "note": "You pay for a quarter of the size all the time, and for the rest only while it is used. We count at least AWS's default base of 1 vCPU and 2 GB, and a smaller one may cost less. Each start reads the image, here 2 GB as in AWS's example. Arm price in US East.",
       "sources": [
         "https://aws.amazon.com/lambda/pricing/",
         "https://aws.amazon.com/lambda/lambda-microvms/"
@@ -16433,6 +16471,7 @@
       "name": "AWS AgentCore Code Interpreter",
       "only_with": null,
       "size_unconfirmed": true,
+      "open_scope": null,
       "cpu": {
         "usd_per_hour": 0.0895,
         "kept_share": 0.0,
@@ -16487,6 +16526,7 @@
       "name": "OpenAI Code Interpreter and Hosted Shell",
       "only_with": "OpenAI models",
       "size_unconfirmed": false,
+      "open_scope": null,
       "cpu": {
         "usd_per_hour": 0.0,
         "kept_share": 0.0,
@@ -16567,6 +16607,7 @@
       "name": "Claude code execution",
       "only_with": "Claude models",
       "size_unconfirmed": false,
+      "open_scope": null,
       "cpu": {
         "usd_per_hour": 0.0,
         "kept_share": 0.0,

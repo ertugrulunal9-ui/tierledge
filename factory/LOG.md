@@ -42,9 +42,11 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
 - Sekizinci gözden geçirme birim fiyatların hepsini doğru buldu, on iki düzeltme yaptırdı: Pinecone Builder'a bir milyon vektör ancak iki ayda yükleniyor, Upstash'in 1 GB sınırı yalnızca metin için,
   Amazon'da süzülmeyen metin aramada faturalanmıyor, sınırı belli olmayan bir model uzun metinler için öneriliyordu. Ders: bir planın aylık fiyatını yazmadan önce o veriyi oraya yüklemenin ne kadar sürdüğüne bak;
   bir sınırı kaydederken neyi saydığını satıcının tanımından oku.
-- `/sandbox-pricing/`: yapay zekâ ajanlarının kod çalıştırdığı geçici makinelerin aylık fiyatı, 12 satıcıda (`data/sandboxes.json`, hesap `estimate_sandbox`). Ajan çoğu zaman modeli bekliyor; sayfa kimin
+- `/sandbox-pricing/`: yapay zekâ ajanlarının kod çalıştırdığı geçici makinelerin aylık fiyatı, 10 satıcının 12 ürününde (`data/sandboxes.json`, hesap `estimate_sandbox`). Ajan çoğu zaman modeli bekliyor; sayfa kimin
   beklerken de bütün makineyi faturaladığını, kimin yalnız çalışan işlemciyi saydığını, unutulan makinenin ne zaman kapandığını ve ücretsiz planların kaç saat ettiğini gösteriyor. Aynı iş 0 ile 27,60 dolar arasında.
   Satıcıların kendi örnekleri teste yazıldı. Ders: "etkin CPU saati" bir satıcıda çekirdek başına, başkasında makine başına olabilir; tanımı satıcının örnek hesabından çıkar.
+- Dokuzuncu gözden geçirme birim fiyatların hepsini doğru buldu, sınırlarda eksik yakaladı: DigitalOcean'ın 4 vCPU'luk boyu yalnız sınırlar sayfasındaydı ve sayfa "yok" diyordu, Cloudflare'in kapanma kuralı
+  eski sürümün belgesinden alınmıştı. Ders: "yok" demeden önce satıcının bütün sayfalarına bak; belgenin başında "eski sürüm" notu var mı oku.
 - `/calculators/`: 20 hesaplayıcının hepsi, her birinin kısa cevabıyla tek sayfada. Menüde yeri var. Eskiden bu sayfalara menüden gidilemiyordu, ana sayfada da telefonda 6.500 piksel aşağıdaydılar.
   Menü, ana sayfa, alt bilgi ve site haritası artık aynı listeyi okuyor (`web/src/lib/calculators.ts`): yeni hesaplayıcı oraya ve `shareCards.ts` dosyasına eklenince her yerde çıkıyor.
 - Altıncı gözden geçirme de yanlış fiyat bulmadı, beş metni düzelttirdi: önizleme modelleri her yerde "preview" diye geçiyor (`preview` alanı), doğrulanamayan özelliğe "yok" denmiyor, özet kartları neyi dışarıda bıraktığını söylüyor.

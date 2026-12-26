@@ -58,6 +58,7 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
 - 14 Mayıs 2028: gemini-embedding-001 kapanıyor. `/embedding-pricing/` hesaplayıcısı onu o gün bırakıyor.
 - `/sandbox-pricing/` sayfasında olmayanlar: Northflank, Blaxel, Beam ve Runloop (fiyat sayfaları okunmadı). AWS AgentCore'un en büyük boyu yalnızca `docs.aws.amazon.com`'da
   (bu ortamdan açılmıyor); hesap AWS'nin kendi örneğindeki 2 vCPU ve 4 GB'ta bitiyor. DigitalOcean Harness Runtime önizlemeden çıkınca notunu güncelle.
+  Daytona Tier 1'in belleği aynı sayfada hem 10 hem 20 GB yazıyor (10 kullanıyoruz); AWS Lambda MicroVMs'in en küçük taban boyu da yalnız o kapalı belgede.
 - Doğrulanacak ipuçları: Tigris'i Dropbox aldı, Better Auth Vercel'e katılıyor (kayıtların notlarına), MongoDB Atlas ocakta ücretsiz geliştirici desteği ekliyor.
 - Vercel Cron Jobs yerini Schedules'a bırakıyor (beta; 30 Haziran 2027'den sonra kendiliğinden geçiş): Hobby ayda 5.000 çalıştırma, Pro milyonda 5 dolardan başlıyor. Zamanlanmış iş fiyatları sayfası olabilir.
 - Vercel Token Pass (18 Aralık'ta değişti): 5 dolara ayda 100, 20 dolara 200 dolarlık açık model kullanımı. Copilot sayfasına benzer bir hesap olabilir.

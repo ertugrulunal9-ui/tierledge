@@ -109,6 +109,7 @@
         }
       }
     ],
+    "open_scope": null,
     "closes": "after 5 minutes, unless you ask for more",
     "note": "You pay for the whole size while it runs. New accounts get $100 once. Pro buys longer runs and more sandboxes at a time, not usage.",
     "sources": [
@@ -204,10 +205,32 @@
           "hours": 0,
           "starts": 0
         }
+      },
+      {
+        "name": "Tier 4",
+        "base_usd": 2000,
+        "credit_usd": 2000,
+        "hard_stop": false,
+        "max_vcpu": 4,
+        "max_memory_gb": 8,
+        "max_minutes": null,
+        "max_open": null,
+        "pool_vcpu": 500,
+        "pool_memory_gb": 1000,
+        "min_minutes": 0,
+        "sizes": [],
+        "included": {
+          "cpu_hours": 0,
+          "memory_gb_hours": 0,
+          "disk_gb_hours": 0,
+          "hours": 0,
+          "starts": 0
+        }
       }
     ],
+    "open_scope": null,
     "closes": "after 15 idle minutes",
-    "note": "You pay for the whole size while it runs. New accounts get $200 once. Tier 2 has no fee, but needs a card and a $25 top-up, Tier 3 a $500 top-up.",
+    "note": "You pay for the whole size while it runs. New accounts get $200 once. Tier 2 has no fee, but needs a card and a $25 top-up, Tier 3 a $500 top-up. Tier 4 wants $2,000 every 30 days, and we count that as its fee.",
     "sources": [
       "https://www.daytona.io/pricing",
       "https://www.daytona.io/docs/en/billing/",
@@ -283,8 +306,9 @@
         }
       }
     ],
+    "open_scope": null,
     "closes": "after 5 minutes, unless you ask for more",
-    "note": "Billed by what the program uses, but at least an eighth of a core and 128 MB. Modal sells whole cores, and one is two vCPU. The $30 on Starter come back every month.",
+    "note": "Billed by what the program uses, but at least an eighth of a core and 128 MB. Modal counts physical cores, and one is two vCPU. The $30 on Starter come back every month.",
     "sources": [
       "https://modal.com/pricing",
       "https://modal.com/docs/guide/sandbox-resources",
@@ -404,6 +428,7 @@
         }
       }
     ],
+    "open_scope": null,
     "closes": "after 5 minutes, unless you ask for more",
     "note": "The CPU counts only while it works, the memory all the time. The $20 of Pro are credit that your other Vercel usage draws on too. Hobby is for non-commercial projects.",
     "sources": [
@@ -458,12 +483,13 @@
         }
       }
     ],
-    "closes": "after 10 idle minutes",
+    "open_scope": null,
+    "closes": "soon after the last request, unless you set a longer time (up to 6 hours)",
     "note": "The CPU counts only while it works, memory and disk all the time. Workers and Durable Objects usage comes on top. Priced as a custom size: the ready-made one with 2 vCPU has 8 GB.",
     "sources": [
       "https://developers.cloudflare.com/containers/platform/pricing/",
       "https://developers.cloudflare.com/containers/platform/limits/",
-      "https://developers.cloudflare.com/sandbox/sdk/configuration/sandbox-options/"
+      "https://developers.cloudflare.com/sandbox/concepts/lifetime/"
     ],
     "last_verified": "2026-12-26"
   },
@@ -472,7 +498,7 @@
     "provider": "Fly.io",
     "name": "Fly.io Sprites",
     "only_with": null,
-    "size_unconfirmed": false,
+    "size_unconfirmed": true,
     "cpu": {
       "usd_per_hour": 0.0385,
       "kept_share": 0,
@@ -556,8 +582,9 @@
         }
       }
     ],
+    "open_scope": null,
     "closes": "within seconds without activity (paused, not deleted)",
-    "note": "Billed by what the program uses. Free keeps 3 Sprites in all, running or not. New accounts get Sprites 2, which so far run only in Virginia.",
+    "note": "Billed by what the program uses. Free keeps 3 Sprites in all, running or not. New accounts get Sprites 2, which so far run only in Virginia. Above 16 GB they bill the reserved memory, and we have no example of that price.",
     "sources": [
       "https://fly.io/sprites/",
       "https://fly.io/pricing/"
@@ -653,8 +680,9 @@
         }
       }
     ],
+    "open_scope": "in each environment",
     "closes": "after 30 idle minutes, on Free after 5",
-    "note": "Billed by what the program uses. Memory includes the system and its file cache. The included usage is shared with your other Railway services.",
+    "note": "Billed by what the program uses. Memory includes the system and its file cache. The included usage is shared with your other Railway services. How many run at a time counts for each environment, and you can have several.",
     "sources": [
       "https://docs.railway.com/sandboxes",
       "https://docs.railway.com/pricing/plans"
@@ -795,6 +823,7 @@
         }
       }
     ],
+    "open_scope": null,
     "closes": "after 6 idle hours (paused), on Free after 1. Fixed boxes run until you delete them",
     "note": "Fixed is one price an hour, however hard the box works. Pay as you go counts only CPU hours, and memory is free. Everything runs in one region, AWS us-east-1.",
     "sources": [
@@ -853,6 +882,12 @@
             "cpu_usd_per_hour": null
           },
           {
+            "vcpu": 4,
+            "memory_gb": 8,
+            "usd_per_hour": null,
+            "cpu_usd_per_hour": null
+          },
+          {
             "vcpu": 8,
             "memory_gb": 16,
             "usd_per_hour": null,
@@ -874,8 +909,9 @@
         }
       }
     ],
+    "open_scope": null,
     "closes": "after 5 idle minutes (paused, not deleted)",
-    "note": "You pay for the whole size while it runs, but the rate is low. Only in one region, MKC1. There is no size between 2 and 8 vCPU.",
+    "note": "You pay for the whole size while it runs, but the rate is low. Only in one region, MKC1. The 4 vCPU size is in the list of sizes, not in the price table: we use the same rates. Some sizes are not on every plan.",
     "sources": [
       "https://www.digitalocean.com/pricing/microvms",
       "https://docs.digitalocean.com/products/microvms/concepts/lifecycle/",
@@ -961,6 +997,7 @@
         }
       }
     ],
+    "open_scope": null,
     "closes": null,
     "note": "A ready workspace for coding agents such as Claude Code and Codex, in public preview. The CPU counts only while it works, and we count the whole memory. Needs a prepaid balance.",
     "sources": [
@@ -1046,8 +1083,9 @@
         }
       }
     ],
+    "open_scope": null,
     "closes": "only if you set an idle rule",
-    "note": "You pay for a quarter of the size all the time, at least 1 vCPU and 2 GB, and for the rest only while it is used. Each start reads the image, here 2 GB as in AWS's example. Arm price in US East.",
+    "note": "You pay for a quarter of the size all the time, and for the rest only while it is used. We count at least AWS's default base of 1 vCPU and 2 GB, and a smaller one may cost less. Each start reads the image, here 2 GB as in AWS's example. Arm price in US East.",
     "sources": [
       "https://aws.amazon.com/lambda/pricing/",
       "https://aws.amazon.com/lambda/lambda-microvms/"
@@ -1101,6 +1139,7 @@
         }
       }
     ],
+    "open_scope": null,
     "closes": null,
     "note": "The CPU counts only while it works, the memory at its highest point so far. The price page gives no size limit, so we go up to the 2 vCPU and 4 GB of AWS's own example.",
     "sources": [
@@ -1180,6 +1219,7 @@
         }
       }
     ],
+    "open_scope": null,
     "closes": "after 20 unused minutes",
     "note": "Sold as 20-minute sessions at $0.03, $0.12, $0.48 or $1.92. OpenAI bills eligible sessions by the minute, with at least 5, and we count all of them so. The tokens come on top.",
     "sources": [
@@ -1242,6 +1282,7 @@
         }
       }
     ],
+    "open_scope": null,
     "closes": "after about 5 idle minutes (kept for 30 days)",
     "note": "The first 1,550 hours a month are free, and each run counts as at least 5 minutes. It costs nothing at all in a request that also has web search or web fetch. The tokens come on top.",
     "sources": [
