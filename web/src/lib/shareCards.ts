@@ -8,7 +8,7 @@ import { describeApp, HEROKU_START, priceMove } from './heroku';
 import { describeSales, PAYMENT_START, rankPayments } from './payments';
 import { count as creditCount, COPILOT_TASKS, copilotStart, modelRows } from './copilot';
 import { billsLogs, describeLogs, LOG_START, rankLogs } from './logs';
-import { describeProjects, plainName, PROJECT_START, rankProjects } from './projects';
+import { plainName, PROJECT_START, rankProjects } from './projects';
 import { describeUsage, onSuccessor, rankModels, WORKLOADS } from './llm';
 import { LLM_BRANDS } from './llmBrands';
 import { llmPairs } from './llmCompare';
@@ -262,7 +262,7 @@ const logBills = [...rankLogs(ds, 'platform', LOG_START), ...rankLogs(ds, 'tool'
 cards.set('/log-pricing/', {
   section: 'Log pricing',
   title: 'What do your logs cost?',
-  note: `${describeLogs(LOG_START).split('. ')[0]}.`,
+  note: `${describeLogs(LOG_START).split('. ')[0]}. Hosts without the fee of their plan, Sentry with it.`,
   checked: month(latestOf(...ds.log_costs.map((r) => r.last_verified))),
   rows: ['cloudflare', 'supabase', 'vercel-plus', 'sentry'].map((id) => logBills.find((r) => r.rule.id === id)!).map((r) => ({ label: r.rule.not_yet ? `${r.rule.name} (${r.rule.not_yet.toLowerCase()})` : r.rule.name, values: [`${usd(r.est.monthly_usd)}/mo`] })),
 });
@@ -271,7 +271,7 @@ const many = rankProjects(ds, 'database', PROJECT_START).filter((r) => r.est);
 cards.set('/side-projects/', {
   section: 'Side projects',
   title: `The database bill for ${PROJECT_START.projects} projects`,
-  note: describeProjects(PROJECT_START),
+  note: sentence(`${PROJECT_START.mau} users, ${PROJECT_START.db_gb} GB of data and ${PROJECT_START.egress_gb} GB of traffic a month for each.`, ofMany(many.map((r) => r.est!.monthly_usd), 'databases')),
   checked: month(...ds.project_rules.map((r) => r.last_verified)),
   rows: spread(many).map((r) => ({ label: plainName(r.svc), values: [`${usd(r.est!.monthly_usd)}/mo`] })),
 });
@@ -280,7 +280,7 @@ const fees = rankPayments(ds, { ...PAYMENT_START, moving: 0 }).filter((r) => r.s
 cards.set('/payment-fees/', {
   section: 'Payment fees',
   title: 'Lemon Squeezy alternatives',
-  note: `Regular monthly fees for ${describeSales(PAYMENT_START)}`,
+  note: sentence(`Regular monthly fees for ${describeSales(PAYMENT_START)}`, ofMany(fees.map((r) => r.est.monthly_usd), 'merchants of record')),
   checked: month(...ds.payments.map((s) => s.last_verified)),
   rows: spread(fees).map((r) => ({ label: r.svc.name, values: [`${usd(r.est.monthly_usd)}/mo`] })),
 });
@@ -364,7 +364,7 @@ cards.set('/calculators/', {
     { label: `${TRAFFIC_GB / 1000} TB of traffic`, values: apart('/bandwidth/') },
     { label: `${STORAGE_START.stored_gb} GB of files, ${STORAGE_START.egress_gb} GB downloaded`, values: apart('/storage-pricing/') },
     { label: `SAML sign-in for ${SSO_START.customers} business customers`, values: apart('/sso-pricing/') },
-    { label: `Fees on ${PAYMENT_START.sales} sales of ${usd(PAYMENT_START.price_usd)}`, values: apart('/payment-fees/') },
+    { label: `Merchant of record for ${PAYMENT_START.sales} sales of ${usd(PAYMENT_START.price_usd)}`, values: apart('/payment-fees/') },
   ],
 });
 

@@ -47,12 +47,13 @@ export interface AudioRow {
   missing: string[];
 }
 
+const UNCONFIRMED = 'times not confirmed';
 function missing(m: TranscriptionModel, u: TranscriptionUse): string[] {
   const out: string[] = [];
   if (u.speaker_labels && m.speaker_labels_usd_per_minute === null) out.push('no speaker labels');
   const times = timesOf(m, u.translate);
   if (TIMESTAMPS.indexOf(times ?? 'none') < TIMESTAMPS.indexOf(u.timestamps)) {
-    out.push(times === null ? 'times not confirmed' : times === 'segment' ? 'times for sentences only' : 'no times');
+    out.push(times === null ? UNCONFIRMED : times === 'segment' ? 'times for sentences only' : 'no times');
   }
   if (u.translate && m.translation_usd_per_minute === null) out.push('translation not included');
   return out;
@@ -92,7 +93,7 @@ export const hoursText = (n: number): string => `${n.toLocaleString('en-US')} ho
 export function audioHeadline(rows: AudioRow[], s: AudioState): string {
   const kind = s.live ? 'live audio' : 'recordings';
   const fits = rows.filter((r) => r.cost !== undefined && !r.m.closes);
-  if (fits.length === 0) return `No model in this list does all of that for ${kind}.`;
+  if (fits.length === 0) return `${rows.some((r) => r.missing.join() === UNCONFIRMED) ? 'We could not confirm a model in this list that' : 'No model in this list'} does all of that for ${kind}.`;
   const say = (r: AudioRow) => `${r.cost! > 0 ? usd(r.cost!) : s.hours === 0 || r.m.minute_steps[0].usd === 0 ? 'nothing' : 'less than a cent'} on ${fullName(r.m)}`;
   const next = fits.find((r) => r.m.provider !== fits[0].m.provider);
   return `${hoursText(s.hours)} of ${kind} a month cost ${say(fits[0])}${next && next.cost! > 0 ? ` or ${say(next)}` : ''}.`;

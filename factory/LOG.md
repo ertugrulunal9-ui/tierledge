@@ -36,6 +36,8 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
   OpenAI'ın tablosunda olmayan boylar kendi hesaplayıcısının kuralıyla hesaplanıyor (kılavuz sayfasındaki betik). Tablodaki 13 fiyatın hepsi bu kuralla birebir çıkıyor.
 - `/calculators/`: 18 hesaplayıcının hepsi, her birinin kısa cevabıyla tek sayfada. Menüde yeri var. Eskiden bu sayfalara menüden gidilemiyordu, ana sayfada da telefonda 6.500 piksel aşağıdaydılar.
   Menü, ana sayfa, alt bilgi ve site haritası artık aynı listeyi okuyor (`web/src/lib/calculators.ts`): yeni hesaplayıcı oraya ve `shareCards.ts` dosyasına eklenince her yerde çıkıyor.
+- Altıncı gözden geçirme de yanlış fiyat bulmadı, beş metni düzelttirdi: önizleme modelleri her yerde "preview" diye geçiyor (`preview` alanı), doğrulanamayan özelliğe "yok" denmiyor, özet kartları neyi dışarıda bıraktığını söylüyor.
+  Ders: bir listeyi kısaltan her özet, kaç satıcıdan kaçını gösterdiğini yazmalı.
 - Hesaplayıcılar yalnız kendi verisini indiriyor (`virtual:data/<parça>`, `astro.config.mjs`). Önceden her sayfa bütün veri kümesini alıyordu ve her yeni sayfa öbürlerini de ağırlaştırıyordu:
   çoğu sayfada betik 65 kB'den 14-19 kB'ye indi. Yayın denetimi sayfa başına 55 kB'yi geçirmiyor. Ders: yeni sayfa eklerken eski sayfaların ağırlığına da bak.
 - İki yeni girişim kredisi programı: Deepgram for Startups ($100.000 yazıyor, kendi başına başvuran $1.000 ile başlıyor) ve AssemblyAI ($1.500 × 12 ay, tutar yalnız faturalama belgesinde).

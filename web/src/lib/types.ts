@@ -523,6 +523,8 @@ export interface SpeechModel {
   openai_request: boolean;
   /** Null when the vendor's pages we read do not say. */
   english_only: boolean | null;
+  /** The vendor calls it a preview, so it can change or stop at short notice. */
+  preview: boolean;
   /** The day the vendor shuts it down. */
   closes: string | null;
   note: string;

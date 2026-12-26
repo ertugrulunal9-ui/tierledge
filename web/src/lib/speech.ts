@@ -27,7 +27,7 @@ export const EXAMPLE_NOTE = `"An article a day" is 30 texts of ${ARTICLE.toLocal
 
 export const speechUse = (s: SpeechState): SpeechUse => ({ characters: s.characters, characters_per_minute: s.speed, openai_request: s.openai === 1, other_language: s.language === 1 });
 
-export const speechName = (m: SpeechModel): string => `${m.name} (${m.provider})`;
+export const speechName = (m: SpeechModel): string => `${m.name} (${m.provider}${m.preview ? ', preview' : ''})`;
 /** Dollars for a million characters, before free ones and plans. */
 export const perMillion = (m: SpeechModel, speed = SPEED): number => m.million_character_steps[m.million_character_steps.length - 1].usd + (1e6 / speed) * m.usd_per_audio_minute;
 export const millionPrice = (m: SpeechModel, speed = SPEED): string => `${m.usd_per_audio_minute > 0 ? 'about ' : ''}${usd(perMillion(m, speed))}`;

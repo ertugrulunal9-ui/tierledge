@@ -909,6 +909,8 @@ pub struct SpeechModel {
     pub openai_request: bool,
     /// Null when the vendor's pages we read do not say.
     pub english_only: Option<bool>,
+    /// The vendor calls it a preview, so it can change or stop at short notice.
+    pub preview: bool,
     /// The day the vendor shuts it down.
     pub closes: Option<String>,
     pub note: String,
