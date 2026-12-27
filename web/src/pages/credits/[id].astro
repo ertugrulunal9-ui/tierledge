@@ -79,7 +79,7 @@ const faqs = [
 const pagePath = `/credits/${credit.id}/`;
 const fullTitle = `${credit.name}: Who Qualifies & Real Value`;
 const title = pageTitle(fullTitle.length <= 60 ? fullTitle : `${credit.name}: Who Qualifies`);
-const desc = `Check ${credit.name} status (${credit.status}), real solo value ($${credit.realistic_solo_value_usd.toLocaleString('en-US')}), exclusions, and rejection reasons verified ${credit.last_verified}.`;
+const desc = `Check ${credit.name} status (${credit.status}), real solo value ($${credit.realistic_solo_value_usd.toLocaleString('en-US')}), exclusions, and rejection reasons ${unchecked ? 'as of launch; not rechecked since' : 'verified'} ${credit.last_verified}.`;
 const jsonLd = [
   buildTechArticleSchema({ title, description: desc, path: pagePath, dateModified: credit.last_verified, citationUrl: credit.official_url }),
   buildBreadcrumbSchema([

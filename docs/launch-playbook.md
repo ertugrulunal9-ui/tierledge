@@ -69,7 +69,7 @@ Bu rehber, TierLedge'i **sıfır ücretli servis, sıfır API, sıfır veritaban
 > - 26 infrastructure services (Vercel, Cloudflare, Netlify, GitHub Pages, Railway, Render, Heroku, Fly.io, Hetzner, DigitalOcean, Supabase, Neon, PlanetScale, Render Postgres, Heroku Postgres, Turso, MongoDB Atlas, Clerk, Auth0, WorkOS, Firebase Authentication, Supabase Auth, Better Auth, Resend, Amazon SES, Postmark) + 18 LLM API models.
 > - Explicit "Show math" formulas and blunt field notes per tier (e.g., Clerk's $0.02/MRU cliff past 50K, Supabase's $25 -> $599 SOC2 jump, Netlify's 300-credit / ~15 GB hard pause on new Free accounts, Resend's 100/day cap).
 > - 20 credit programs split by marketing headline vs. realistic solo/funded value (DigitalOcean Hatch and the Anthropic program flagged paused). Right now a bootstrapped registered company sees ~$1.58M in headline numbers vs. ~$91K realistic direct self-serve value.
-> - AI agents read the vendor pages and keep the data current; tierledge.com/corrections/ lists every mistake we fixed.
+> - AI agents read the vendor pages and keep the data current; tierledge.com/corrections/ lists the wrong prices, limits and rules we fixed.
 > - Stack state encodes into the URL query string, zero cookies, zero accounts, zero backend.
 >
 > Engine and policy watcher are written in Rust (`serde(deny_unknown_fields)`) with penny-for-penny parity tests against the browser JS calculator. Feedback on missing cliffs or outdated rates is very welcome.
@@ -90,4 +90,4 @@ Bu rehber, TierLedge'i **sıfır ücretli servis, sıfır API, sıfır veritaban
 > 4. **Resend Free:** The 100 emails/day cap triggers $20 Pro on launch spikes well before 3,000 emails/mo.
 > 5. **Startup credits reality check:** Out of $1.58M in headline totals across 20 programs, a bootstrapped registered founder realistically qualifies for ~$91K directly (and DigitalOcean Hatch and the Anthropic program accept no applications right now).
 >
-> AI agents read the vendor pages and keep the data current, and every mistake we fixed is listed at tierledge.com/corrections/. Everything runs client-side from validated JSON files so you can inspect every formula with "Show math" and share your stack via URL. If any provider changed a limit recently, let me know so I can update the dataset.
+> AI agents read the vendor pages and keep the data current, and tierledge.com/corrections/ lists the wrong prices, limits and rules we fixed. Everything runs client-side from validated JSON files so you can inspect every formula with "Show math" and share your stack via URL. If any provider changed a limit recently, let me know so I can update the dataset.

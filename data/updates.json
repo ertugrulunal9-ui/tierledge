@@ -18,7 +18,7 @@
     "record_id": "netlify",
     "kind": "correction",
     "before": "Requests and functions were not counted, so Free looked enough for 25,000 users.",
-    "after": "Requests (2 credits per 10,000) and functions (10 credits per GB-hour) use the same credits as traffic. By our estimate Free lasts for about 4,000 users."
+    "after": "Requests (2 credits per 10,000) and functions (10 credits per GB-hour) use the same credits as traffic. By our estimate Free covers at most about 4,000 users, with nothing left for traffic."
   },
   {
     "date": "2026-12-25",
@@ -234,7 +234,7 @@
     "date": "2026-12-24",
     "record_id": "cloudflare",
     "kind": "correction",
-    "before": "Workers Free stopped at 5,000 GB of traffic and was not covered by SOC2. We said commercial use was allowed and named no limits.",
+    "before": "Workers Free stopped at 5,000 GB of traffic and was not covered by SOC2. We said commercial use was allowed and did not mention the ban on collecting card numbers.",
     "after": "Cloudflare does not bill or cap traffic on Workers, and SOC2 covers the free plan. Commercial sites are allowed, but the terms ban collecting card numbers on sites using free services."
   },
   {

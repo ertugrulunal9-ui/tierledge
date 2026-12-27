@@ -1,3 +1,4 @@
+import { uncheckedSinceLaunch } from './records';
 import { evaluateCredits } from './credits';
 import { esc } from './display';
 import { reportIssueUrl } from './siteConfig';
@@ -14,6 +15,7 @@ export interface CreditsView {
 
 /** Everything the credits page prints for one profile. The build and the browser draw the page from the same strings. */
 export function creditsView(ds: Dataset, profile: CreditProfile): CreditsView {
+  const unchecked = uncheckedSinceLaunch(ds);
   const report = evaluateCredits(ds, profile);
   const sorted = [...report.items].sort((a, b) => {
     const rank = (e: string) => (e === 'eligible' ? 0 : e === 'conditional_or_paused' ? 1 : 2);
@@ -45,7 +47,7 @@ export function creditsView(ds: Dataset, profile: CreditProfile): CreditsView {
         <div><span class="field-note">Realistic for you</span><div><strong>${usd(item.realistic_value_usd)}</strong></div></div>
       </div>
       <p class="field-note" style="margin:6px 0;">${esc(full.field_note)}</p>
-      <div style="font-size:11.5px;color:var(--ink-muted);">Check: ${esc(item.reason)} · Verified ${esc(full.last_verified)}</div>
+      <div style="font-size:11.5px;color:var(--ink-muted);">Check: ${esc(item.reason)} · ${unchecked?.id === full.id ? 'Not rechecked since' : 'Verified'} ${esc(full.last_verified)}</div>
       <details class="credit-details">
         <summary>Fine print, exclusions &amp; rejection reasons</summary>
         <div style="margin-top:8px;font-size:12px;">
