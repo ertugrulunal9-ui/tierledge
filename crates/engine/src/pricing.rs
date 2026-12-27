@@ -49,10 +49,10 @@ fn metered_usage(t: &Tier, inp: &StackInput) -> Metered {
 fn billed_storage(t: &Tier, db_gb: f64) -> f64 {
     if t.db_step_gb == 0.0 {
         db_gb
-    } else if db_gb <= 1.0 {
+    } else if t.max_db_gb == 0.0 && db_gb <= 1.0 {
         1.0
     } else {
-        (db_gb / t.db_step_gb).ceil() * t.db_step_gb
+        t.max_db_gb + ((db_gb - t.max_db_gb).max(0.0) / t.db_step_gb).ceil() * t.db_step_gb
     }
 }
 
@@ -79,6 +79,9 @@ fn tier_fits(t: &Tier, inp: &StackInput, cat: &str, peak_day: u64, sized: bool) 
         return false;
     }
     if cat == "database" && t.max_db_gb > 0.0 && inp.db_gb > t.max_db_gb && t.db_overage_per_gb_usd == 0.0 {
+        return false;
+    }
+    if cat == "database" && t.db_cap_gb > 0.0 && inp.db_gb > t.db_cap_gb {
         return false;
     }
     if sized && db_server_extra(t, inp.db_memory_gb).is_none() {

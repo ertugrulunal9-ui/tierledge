@@ -7,6 +7,13 @@
     "after": "Marked as paused, because the program accepts no new applications while its cohort is full."
   },
   {
+    "date": "2026-12-27",
+    "record_id": "better-auth",
+    "kind": "correction",
+    "before": "The optional hosted dashboard costs $20/mo.",
+    "after": "It is free for one person. More people need the $20/mo plan."
+  },
+  {
     "date": "2026-12-25",
     "record_id": "vercel",
     "kind": "correction",

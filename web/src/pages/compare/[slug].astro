@@ -63,6 +63,7 @@ const sizeNotes = [
   sized.some((s) => s.id === 'supabase') && 'Supabase servers with up to 4 GB of memory share their processor.',
   sized.some((s) => s.id === 'planetscale') && 'PlanetScale is priced as a single server without a standby. High availability costs about three times as much.',
   sized.some((s) => s.id === 'render-postgres') && 'Render Postgres is priced as a single server without a standby. A standby costs as much again.',
+  sized.some((s) => s.id === 'digitalocean-postgres') && 'DigitalOcean is priced as a single server without a standby. A standby needs at least 8 GB of memory and costs as much again.',
   sized.some((s) => s.id === 'mongodb-atlas') && 'Dedicated Atlas clusters run on several servers with automatic failover.',
   ...[left, right].filter((s) => !soldByMemory(s)).map((s) => `${shortName(s.name)} bills rows and storage, not server memory, so its price stays the same.`),
 ].filter(Boolean);
@@ -182,6 +183,9 @@ const jsonLd = [
 
   {cmp.category === 'hosting' && (
     <p class="field-note" style="margin:10px 0 16px;">For traffic alone, see <a href="/bandwidth/">what 100 GB to 5 TB a month costs on each host</a>.</p>
+  )}
+  {cmp.category === 'database' && (
+    <p class="field-note" style="margin:10px 0 16px;">For your own server size and data, see <a href="/postgres-pricing/">all databases on one page</a>.</p>
   )}
   {cmp.category === 'auth' && (
     <p class="field-note" style="margin:10px 0 16px;">These totals leave out SSO for business customers. See <a href="/sso-pricing/">what SAML costs per customer</a>, and <a href="/auth-pricing/">all auth services with MFA or a SOC2 report</a>.</p>

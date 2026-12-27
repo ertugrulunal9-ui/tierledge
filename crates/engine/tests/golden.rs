@@ -36,7 +36,7 @@ fn base_input() -> StackInput {
 #[test]
 fn dataset_has_expected_counts() {
     let d = ds();
-    assert_eq!(d.services.len(), 28);
+    assert_eq!(d.services.len(), 29);
     assert_eq!(d.models.len(), 18);
     assert_eq!(d.credits.len(), 22);
     assert_eq!(d.presets.len(), 3);
@@ -879,6 +879,20 @@ fn a_bigger_database_server_costs_its_published_price() {
     let mut example = base_input();
     (example.db_gb, example.egress_gb, example.db_memory_gb) = (50.0, 150.0, 1.0);
     assert_eq!(estimate_service(service(&d, "planetscale"), &example).monthly_usd, 18.0);
+    // DigitalOcean lists each size with its smallest storage, sold in steps of 10 GB up to a limit per size.
+    for (memory, listed) in [(1.0, 15.15), (2.0, 30.45), (4.0, 60.9), (8.0, 135.75), (16.0, 271.5), (32.0, 543.0)] {
+        assert_eq!(price("digitalocean-postgres", memory, false).monthly_usd, listed);
+    }
+    let digitalocean = |db_gb: f64, memory: f64| {
+        let mut inp = base_input();
+        (inp.db_gb, inp.egress_gb, inp.db_memory_gb) = (db_gb, 5_000.0, memory);
+        estimate_service(service(&d, "digitalocean-postgres"), &inp)
+    };
+    assert_eq!(digitalocean(30.0, 1.0).monthly_usd, 19.45); // $13 + 30 GB x $0.215
+    assert_eq!(digitalocean(31.0, 1.0).monthly_usd, 22.53); // the regular server stops at 30 GB; Premium AMD: $15 + 35 GB
+    assert_eq!(digitalocean(300.0, 0.0).monthly_usd, 124.5); // $60 + 300 GB x $0.215
+    assert_eq!(digitalocean(301.0, 0.0).monthly_usd, 165.65); // Advanced: $130 + 310 GB x $0.115
+    assert!(!digitalocean(3_201.0, 0.0).fits);
     // Turso bills rows and storage, so the server size changes nothing.
     assert_eq!(price("turso", 32.0, false).monthly_usd, price("turso", 0.0, false).monthly_usd);
     // So Turso is not offered as a cheaper home for a server of a chosen size.

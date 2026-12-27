@@ -180,6 +180,7 @@ const issueUrl = reportIssueUrl(`Outdated price: ${svc.id}`, `Source: ${svc.offi
       </table>
     </div>
     {svc.sso && <p class="field-note" style="margin:10px 0 0;"><strong>SSO for business customers is not in these totals.</strong> {svc.sso.note} <a href="/sso-pricing/">Compare SSO prices</a>. The <a href="/auth-pricing/">auth price page</a> has all of these services with MFA or a SOC2 report.</p>}
+    {svc.category === 'database' && <p class="field-note" style="margin:10px 0 0;">The <a href="/postgres-pricing/">Postgres price page</a> has every database here by memory, by data, with a standby and with a SOC2 report.</p>}
     {ownStorage && <p class="field-note" style="margin:10px 0 0;"><strong>{sharedFee > 0 ? 'File storage above the plan is not in these totals.' : 'File storage is not in these totals.'}</strong> {sharedFee > 0 && `The storage page counts the same $${sharedFee}/mo plan, so do not add it twice. `}See what files cost on <a href="/storage-pricing/">{ownStorage.name} and {ds.storage.length - 2} other storage services</a>.</p>}
   </div>
 

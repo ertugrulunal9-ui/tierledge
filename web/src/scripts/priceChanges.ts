@@ -1,4 +1,4 @@
-import { aheadText, calendarPath, dueText, kindLabel, stageOn, type PlannedChange } from '../lib/comingChanges';
+import { aheadText, byEnd, calendarPath, dueText, kindLabel, stageOn, type PlannedChange } from '../lib/comingChanges';
 import { SITE_URL } from '../lib/siteConfig';
 
 const vendor = document.getElementById('pc-vendor') as HTMLSelectElement;
@@ -15,7 +15,7 @@ const today = local > built ? local : built;
 const list = (key: string) => document.querySelector(`[data-changes="${key}"] ol`)!;
 const timed = [...document.querySelectorAll<HTMLElement>('[data-date]')].map((row) => ({ row, date: row.dataset.date!, until: row.dataset.last ?? null, kind: row.dataset.kind as PlannedChange['kind'], earliest: 'earliest' in row.dataset, closing: row.dataset.group !== 'prices', name: row.dataset.name! }));
 timed.sort((a, b) => a.date.localeCompare(b.date));
-for (const c of timed) {
+for (const c of byEnd(timed)) {
   c.row.querySelector('[data-day]')!.textContent = dueText(c, today);
   const stage = stageOn(c, today);
   c.row.querySelector('.badge')!.textContent = kindLabel(c.kind, stage);

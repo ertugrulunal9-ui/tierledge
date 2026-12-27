@@ -200,6 +200,20 @@ export const COMPARISONS: ComparisonDef[] = [
     angle: 'Compares Supabase, where a $25 plan includes a 1 GB server, auth and storage, against Render Postgres, a database only, from $6/mo plus $0.30/GB of storage.',
   },
   {
+    slug: 'supabase-vs-digitalocean-postgres',
+    leftId: 'supabase',
+    rightId: 'digitalocean-postgres',
+    category: 'database',
+    angle: 'Compares Supabase, where a $25 plan includes a 1 GB server, auth and storage, against DigitalOcean Managed Postgres, a database only, from $15.15/mo.',
+  },
+  {
+    slug: 'neon-vs-digitalocean-postgres',
+    leftId: 'neon',
+    rightId: 'digitalocean-postgres',
+    category: 'database',
+    angle: 'Compares Neon, which bills Postgres by the hour and can sleep when idle, against DigitalOcean Managed Postgres, an always-on server with storage you reserve.',
+  },
+  {
     slug: 'heroku-postgres-vs-neon',
     leftId: 'heroku-postgres',
     rightId: 'neon',

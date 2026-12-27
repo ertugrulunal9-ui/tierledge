@@ -86,9 +86,13 @@ pub struct Tier {
     /// Bigger database servers on the same plan, smallest first.
     #[serde(default)]
     pub db_sizes: Vec<DbSize>,
-    /// Storage is sold as 1 GB or in multiples of this many GB. 0 when it is billed by the GB.
+    /// Storage above the included part is sold in steps of this many GB. 0 when it is billed by the GB.
+    /// Without an included part, 1 GB is on sale too.
     #[serde(default)]
     pub db_step_gb: f64,
+    /// The most storage a database on this plan can have. 0 when nothing here comes near the limit.
+    #[serde(default)]
+    pub db_cap_gb: f64,
     /// The part of the base price that is the vendor's workspace fee, paid once per workspace.
     #[serde(default)]
     pub workspace_fee_usd: f64,

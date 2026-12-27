@@ -20,6 +20,7 @@ import { growth } from './serviceCalculator';
 import { canonicalUrl } from './siteConfig';
 import { billOn, closingLlms, evenAt } from './shutdowns';
 import { AUTH_EXAMPLES, rankAuth } from './authPrices';
+import { DATABASE_EXAMPLES, rankDatabases } from './databasePrices';
 import { describeSso, rankSso, SSO_START } from './sso';
 import { describeStorage, rankStorage, STORAGE_START, STORAGE_USES } from './storage';
 import { cheaperStorage, storagePairs } from './storageCompare';
@@ -208,6 +209,15 @@ for (const pair of storagePairs(ds)) {
   });
 }
 const sso = rankSso(ds, SSO_START.customers, SSO_START.users).filter((r) => r.est);
+const databases = rankDatabases(ds, { ...DATABASE_EXAMPLES[0].state, memory: 8 }).filter((r) => r.est.fits);
+cards.set('/postgres-pricing/', {
+  section: 'Postgres pricing',
+  title: 'What does a Postgres database cost?',
+  note: sentence('8 GB of memory, always on, with 10 GB of data.', ofMany(databases.map((r) => r.est.monthly_usd), 'services')),
+  checked: month(...databases.map((r) => r.svc.last_verified)),
+  rows: spread(databases).map((r) => ({ label: shortName(r.svc.name), values: [`${usd(r.est.monthly_usd)}/mo`] })),
+});
+
 const authBills = rankAuth(ds, AUTH_EXAMPLES[0].state).filter((r) => r.est.fits);
 cards.set('/auth-pricing/', {
   section: 'Auth pricing',

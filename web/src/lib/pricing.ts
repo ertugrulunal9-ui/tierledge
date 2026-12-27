@@ -95,7 +95,8 @@ function meteredUsage(t: Tier, inp: StackInput) {
 /** The storage a database is billed for, rounded up to the size the vendor sells. */
 function billedStorage(t: Tier, dbGb: number): number {
   if (t.db_step_gb === 0) return dbGb;
-  return dbGb <= 1 ? 1 : Math.ceil(dbGb / t.db_step_gb) * t.db_step_gb;
+  if (t.max_db_gb === 0 && dbGb <= 1) return 1;
+  return t.max_db_gb + Math.ceil(Math.max(0, dbGb - t.max_db_gb) / t.db_step_gb) * t.db_step_gb;
 }
 
 /** The monthly charge for a database server with the memory asked for, or undefined when the plan sells none that big. */
@@ -112,6 +113,7 @@ function tierFits(t: Tier, inp: StackInput, cat: string, peakDay: number, sized:
   if (inp.seats > t.included_seats && t.per_seat_usd === 0) return false;
   if (t.max_mau > 0 && inp.mau > t.max_mau) return false;
   if (cat === 'database' && t.max_db_gb > 0 && inp.db_gb > t.max_db_gb && t.db_overage_per_gb_usd === 0) return false;
+  if (cat === 'database' && t.db_cap_gb > 0 && inp.db_gb > t.db_cap_gb) return false;
   if (sized && dbServerExtra(t, inp.db_memory_gb) === undefined) return false;
   if ((cat === 'hosting' || cat === 'database') && t.overage_egress_per_gb_usd === 0 && t.included_egress_gb > 0 && inp.egress_gb > t.included_egress_gb) return false;
   if (t.usage_credit_is_cap) {

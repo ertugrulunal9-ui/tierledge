@@ -253,6 +253,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "Up to 25,000 monthly active users, 3 dashboard admins and 1 tenant. MFA and role management need a paid plan. Includes 1 enterprise connection and 5 organizations. In production you need your own email provider."
@@ -283,6 +284,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": true,
           "caveat": "Up to 500 monthly active users on the B2C plan. Unlimited admins, 10 organizations, role management and standard support."
@@ -313,6 +315,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": true,
           "caveat": "Up to 1,000 monthly active users on the B2C plan. Unlimited admins, 10 organizations, role management and standard support."
@@ -343,6 +346,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": true,
           "caveat": "Up to 2,500 monthly active users on the B2C plan. Unlimited admins, 10 organizations, role management and standard support."
@@ -373,6 +377,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": true,
           "caveat": "Up to 5,000 monthly active users on the B2C plan. Unlimited admins, 10 organizations, role management and standard support."
@@ -403,6 +408,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": true,
           "caveat": "Up to 7,500 monthly active users on the B2C plan. Unlimited admins, 10 organizations, role management and standard support."
@@ -433,6 +439,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": true,
           "caveat": "Up to 10,000 monthly active users on the B2C plan. Unlimited admins, 10 organizations, role management and standard support."
@@ -463,6 +470,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": true,
           "caveat": "Up to 20,000 monthly active users on the B2C plan. Unlimited admins, 10 organizations, role management and standard support."
@@ -493,6 +501,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": true,
           "caveat": "Up to 30,000 monthly active users on the B2C plan. Unlimited admins, 10 organizations, role management and standard support."
@@ -523,6 +532,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": true,
           "caveat": "Up to 40,000 monthly active users on the B2C plan. Unlimited admins, 10 organizations, role management and standard support."
@@ -553,6 +563,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": true,
           "caveat": "Up to 50,000 monthly active users on the B2C plan. Unlimited admins, 10 organizations, role management and standard support."
@@ -633,9 +644,10 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": true,
-          "caveat": "The default for new user pools. 10,000 monthly active users free, then $0.015 each. Adds passkeys, sign-in codes by email or SMS and the managed login page to Lite."
+          "caveat": "The default for new user pools. 10,000 monthly active users free, then $0.015 each. Adds passkeys, sign-in codes by email or SMS and a visual editor for the sign-in page to Lite."
         },
         {
           "id": "lite-100k",
@@ -663,6 +675,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": true,
           "caveat": "10,000 monthly active users free, then $0.0055 each. Passwords, social sign-in and authenticator apps, but no passkeys or sign-in codes. You have to choose it: new user pools start on Essentials."
@@ -693,6 +706,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": true,
           "caveat": "The first 100,000 monthly active users cost $495. Each one above that is $0.0046, up to 1 million. New user pools start on Essentials, so you have to choose Lite."
@@ -751,6 +765,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "$0.16 per 1,000 emails, no monthly fee. The default for accounts new to SES since July 21, 2026. New accounts start in a sandbox until AWS reviews them. AWS also sells Pro ($105 a month) and Enterprise ($500 a month), for each account and region, on top of their price per email."
@@ -781,6 +796,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "$0.10 per 1,000 emails plus $0.12/GB of attachments, no monthly fee. New accounts start on Essentials ($0.16 per 1,000) and can switch to this plan at any time."
@@ -818,7 +834,7 @@
         ]
       },
       "free_trial": null,
-      "field_note": "MIT open-source library that runs in your app and your own database, so there is no per-user fee. You trade that for setup time and security updates. An optional hosted dashboard costs $20/mo.",
+      "field_note": "MIT open-source library that runs in your app and your own database, so there is no per-user fee. You trade that for setup time and security updates. An optional hosted dashboard is free for one person and costs $20/mo for a team.",
       "tiers": [
         {
           "id": "oss",
@@ -846,6 +862,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": true,
           "caveat": "$0/mo license fee; uses your existing app server and database."
@@ -924,6 +941,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "50,000 monthly retained users per app and up to 3 dashboard seats. Clerk branding is shown."
@@ -954,6 +972,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": true,
           "caveat": "50,000 retained users included, then $0.02 each ($0.018 above 100K). Up to 3 dashboard seats."
@@ -984,6 +1003,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": true,
           "caveat": "Same Pro plan at higher volume: $25 plus 50,000 MRU x $0.02 comes to $1,025, then $0.018 per MRU above 100,000."
@@ -1014,6 +1034,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": true,
           "caveat": "Adds the SOC2 report and 10 dashboard seats, then $20 per seat. Same user pricing as Pro. $250/mo when billed yearly."
@@ -1044,6 +1065,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": true,
           "caveat": "Same Business plan at higher volume: $300 plus 50,000 MRU x $0.02 comes to $1,300, then $0.018 per MRU above 100,000."
@@ -1116,6 +1138,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "100K Worker requests a day (about 3M/mo) and 10 ms of CPU each. No bandwidth charge. The terms ban collecting card numbers on sites using free services."
@@ -1146,6 +1169,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "10M requests/mo included, then $0.30 per million (modeled at 100 requests per user). 30M CPU-ms included, then $0.02 per million (modeled at 7 ms per request). No bandwidth charge."
@@ -1204,6 +1228,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 5.0,
           "mfa_included": false,
           "caveat": "3,000 emails/mo included, then $0.35/1K. The $5/mo is the Workers Paid plan, which also runs your apps. New accounts start with a daily limit that rises over time; Cloudflare does not say how high it is."
@@ -1262,6 +1287,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "Basic Droplet with a shared regular CPU and one IPv4 address, before tax. You handle patching. Weekly backups add 20%."
@@ -1292,6 +1318,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "Basic Droplet with a shared regular CPU and one IPv4 address, before tax. You handle patching. Weekly backups add 20%."
@@ -1322,6 +1349,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "Basic Droplet with a shared regular CPU and one IPv4 address, before tax. You handle patching. Weekly backups add 20%."
@@ -1352,6 +1380,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "Basic Droplet with a shared Premium AMD CPU, the lowest Droplet price for this much memory, before tax. You handle patching. Weekly backups add 20%."
@@ -1382,6 +1411,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "Basic Droplet with a shared Premium AMD CPU, the lowest Droplet price for this much memory, before tax. You handle patching. Weekly backups add 20%."
@@ -1412,6 +1442,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "Basic Droplet with a shared Premium AMD CPU, the lowest Droplet price for this much memory, before tax. You handle patching. Weekly backups add 20%."
@@ -1438,6 +1469,313 @@
           "trigger": "egress_overage",
           "headline": "Outgoing traffic past the allowance is $0.01/GB",
           "detail": "The allowance grows with the Droplet, from 1,000 GB with 1 GB of memory to 10,000 GB with 32 GB. Incoming traffic is free."
+        }
+      ]
+    },
+    {
+      "id": "digitalocean-postgres",
+      "name": "DigitalOcean Managed Postgres",
+      "category": "database",
+      "official_url": "https://www.digitalocean.com/pricing/managed-databases",
+      "rss_url": null,
+      "last_verified": "2026-12-27",
+      "cheaper_alternative_id": "planetscale",
+      "static_only": false,
+      "bundled_with_id": null,
+      "shares_workspace_with_id": null,
+      "bills_requests": false,
+      "database_engine": "Postgres",
+      "sso": null,
+      "free_trial": null,
+      "field_note": "You pay for a server and for the storage you reserve, and traffic is free. DigitalOcean is limiting new Standard databases to 4 GB of memory without a standby, account by account. Bigger ones need Advanced, from $135.75/mo, and that is what we price. An account the change has not reached can still create 8 GB on Standard from $99.20.",
+      "tiers": [
+        {
+          "id": "standard-1gb",
+          "name": "Standard, 1 GB",
+          "base_usd": 15.15,
+          "per_seat_usd": 0.0,
+          "included_seats": 100,
+          "commercial_allowed": true,
+          "soc2_included": true,
+          "max_mau": 10000000,
+          "max_db_gb": 10.0,
+          "included_egress_gb": 0.0,
+          "overage_egress_per_gb_usd": 0.0,
+          "max_emails_per_month": 0,
+          "max_emails_per_day": 0,
+          "included_emails_per_month": 0,
+          "overage_email_per_1k_usd": 0.0,
+          "mau_overage_after": 0,
+          "mau_overage_usd": 0.0,
+          "db_overage_per_gb_usd": 0.215,
+          "usage_credit_usd": 0.0,
+          "usage_credit_is_cap": false,
+          "usage_pack_usd": 0.0,
+          "testing_only": false,
+          "db_memory_gb": 1.0,
+          "db_sizes": [],
+          "db_step_gb": 10.0,
+          "db_cap_gb": 30.0,
+          "workspace_fee_usd": 0.0,
+          "mfa_included": false,
+          "caveat": "A single server with a shared regular CPU. The price includes 10 GB of storage, then $0.215/GB in steps of 10 GB, up to 30 GB. Daily backups for 7 days are included."
+        },
+        {
+          "id": "standard-2gb",
+          "name": "Standard, 2 GB",
+          "base_usd": 30.45,
+          "per_seat_usd": 0.0,
+          "included_seats": 100,
+          "commercial_allowed": true,
+          "soc2_included": true,
+          "max_mau": 10000000,
+          "max_db_gb": 30.0,
+          "included_egress_gb": 0.0,
+          "overage_egress_per_gb_usd": 0.0,
+          "max_emails_per_month": 0,
+          "max_emails_per_day": 0,
+          "included_emails_per_month": 0,
+          "overage_email_per_1k_usd": 0.0,
+          "mau_overage_after": 0,
+          "mau_overage_usd": 0.0,
+          "db_overage_per_gb_usd": 0.215,
+          "usage_credit_usd": 0.0,
+          "usage_credit_is_cap": false,
+          "usage_pack_usd": 0.0,
+          "testing_only": false,
+          "db_memory_gb": 2.0,
+          "db_sizes": [],
+          "db_step_gb": 10.0,
+          "db_cap_gb": 60.0,
+          "workspace_fee_usd": 0.0,
+          "mfa_included": false,
+          "caveat": "A single server with a shared regular CPU. The price includes 30 GB of storage, then $0.215/GB in steps of 10 GB, up to 60 GB. Daily backups for 7 days are included."
+        },
+        {
+          "id": "standard-4gb",
+          "name": "Standard, 4 GB",
+          "base_usd": 60.9,
+          "per_seat_usd": 0.0,
+          "included_seats": 100,
+          "commercial_allowed": true,
+          "soc2_included": true,
+          "max_mau": 10000000,
+          "max_db_gb": 60.0,
+          "included_egress_gb": 0.0,
+          "overage_egress_per_gb_usd": 0.0,
+          "max_emails_per_month": 0,
+          "max_emails_per_day": 0,
+          "included_emails_per_month": 0,
+          "overage_email_per_1k_usd": 0.0,
+          "mau_overage_after": 0,
+          "mau_overage_usd": 0.0,
+          "db_overage_per_gb_usd": 0.215,
+          "usage_credit_usd": 0.0,
+          "usage_credit_is_cap": false,
+          "usage_pack_usd": 0.0,
+          "testing_only": false,
+          "db_memory_gb": 4.0,
+          "db_sizes": [],
+          "db_step_gb": 10.0,
+          "db_cap_gb": 120.0,
+          "workspace_fee_usd": 0.0,
+          "mfa_included": false,
+          "caveat": "A single server with a shared regular CPU. The price includes 60 GB of storage, then $0.215/GB in steps of 10 GB, up to 120 GB. Daily backups for 7 days are included."
+        },
+        {
+          "id": "standard-amd-1gb",
+          "name": "Standard Premium AMD, 1 GB",
+          "base_usd": 18.225,
+          "per_seat_usd": 0.0,
+          "included_seats": 100,
+          "commercial_allowed": true,
+          "soc2_included": true,
+          "max_mau": 10000000,
+          "max_db_gb": 15.0,
+          "included_egress_gb": 0.0,
+          "overage_egress_per_gb_usd": 0.0,
+          "max_emails_per_month": 0,
+          "max_emails_per_day": 0,
+          "included_emails_per_month": 0,
+          "overage_email_per_1k_usd": 0.0,
+          "mau_overage_after": 0,
+          "mau_overage_usd": 0.0,
+          "db_overage_per_gb_usd": 0.215,
+          "usage_credit_usd": 0.0,
+          "usage_credit_is_cap": false,
+          "usage_pack_usd": 0.0,
+          "testing_only": false,
+          "db_memory_gb": 1.0,
+          "db_sizes": [],
+          "db_step_gb": 10.0,
+          "db_cap_gb": 75.0,
+          "workspace_fee_usd": 0.0,
+          "mfa_included": false,
+          "caveat": "A single server with a shared Premium AMD CPU. The price includes 15 GB of storage, then $0.215/GB in steps of 10 GB, up to 75 GB. Daily backups for 7 days are included."
+        },
+        {
+          "id": "standard-amd-2gb",
+          "name": "Standard Premium AMD, 2 GB",
+          "base_usd": 36.6,
+          "per_seat_usd": 0.0,
+          "included_seats": 100,
+          "commercial_allowed": true,
+          "soc2_included": true,
+          "max_mau": 10000000,
+          "max_db_gb": 40.0,
+          "included_egress_gb": 0.0,
+          "overage_egress_per_gb_usd": 0.0,
+          "max_emails_per_month": 0,
+          "max_emails_per_day": 0,
+          "included_emails_per_month": 0,
+          "overage_email_per_1k_usd": 0.0,
+          "mau_overage_after": 0,
+          "mau_overage_usd": 0.0,
+          "db_overage_per_gb_usd": 0.215,
+          "usage_credit_usd": 0.0,
+          "usage_credit_is_cap": false,
+          "usage_pack_usd": 0.0,
+          "testing_only": false,
+          "db_memory_gb": 2.0,
+          "db_sizes": [],
+          "db_step_gb": 10.0,
+          "db_cap_gb": 200.0,
+          "workspace_fee_usd": 0.0,
+          "mfa_included": false,
+          "caveat": "A single server with a shared Premium AMD CPU. The price includes 40 GB of storage, then $0.215/GB in steps of 10 GB, up to 200 GB. Daily backups for 7 days are included."
+        },
+        {
+          "id": "standard-amd-4gb",
+          "name": "Standard Premium AMD, 4 GB",
+          "base_usd": 72.9,
+          "per_seat_usd": 0.0,
+          "included_seats": 100,
+          "commercial_allowed": true,
+          "soc2_included": true,
+          "max_mau": 10000000,
+          "max_db_gb": 60.0,
+          "included_egress_gb": 0.0,
+          "overage_egress_per_gb_usd": 0.0,
+          "max_emails_per_month": 0,
+          "max_emails_per_day": 0,
+          "included_emails_per_month": 0,
+          "overage_email_per_1k_usd": 0.0,
+          "mau_overage_after": 0,
+          "mau_overage_usd": 0.0,
+          "db_overage_per_gb_usd": 0.215,
+          "usage_credit_usd": 0.0,
+          "usage_credit_is_cap": false,
+          "usage_pack_usd": 0.0,
+          "testing_only": false,
+          "db_memory_gb": 4.0,
+          "db_sizes": [],
+          "db_step_gb": 10.0,
+          "db_cap_gb": 300.0,
+          "workspace_fee_usd": 0.0,
+          "mfa_included": false,
+          "caveat": "A single server with a shared Premium AMD CPU. The price includes 60 GB of storage, then $0.215/GB in steps of 10 GB, up to 300 GB. Daily backups for 7 days are included."
+        },
+        {
+          "id": "advanced-8gb",
+          "name": "Advanced, 8 GB",
+          "base_usd": 135.75,
+          "per_seat_usd": 0.0,
+          "included_seats": 100,
+          "commercial_allowed": true,
+          "soc2_included": true,
+          "max_mau": 10000000,
+          "max_db_gb": 50.0,
+          "included_egress_gb": 0.0,
+          "overage_egress_per_gb_usd": 0.0,
+          "max_emails_per_month": 0,
+          "max_emails_per_day": 0,
+          "included_emails_per_month": 0,
+          "overage_email_per_1k_usd": 0.0,
+          "mau_overage_after": 0,
+          "mau_overage_usd": 0.0,
+          "db_overage_per_gb_usd": 0.115,
+          "usage_credit_usd": 0.0,
+          "usage_credit_is_cap": false,
+          "usage_pack_usd": 0.0,
+          "testing_only": false,
+          "db_memory_gb": 8.0,
+          "db_sizes": [],
+          "db_step_gb": 10.0,
+          "db_cap_gb": 800.0,
+          "workspace_fee_usd": 0.0,
+          "mfa_included": false,
+          "caveat": "8 GB of memory with a dedicated CPU, and room for a standby at the same price again. The price includes 50 GB of storage, then $0.115/GB in steps of 10 GB, up to 800 GB. Daily backups for 7 days are included."
+        },
+        {
+          "id": "advanced-16gb",
+          "name": "Advanced, 16 GB",
+          "base_usd": 271.5,
+          "per_seat_usd": 0.0,
+          "included_seats": 100,
+          "commercial_allowed": true,
+          "soc2_included": true,
+          "max_mau": 10000000,
+          "max_db_gb": 100.0,
+          "included_egress_gb": 0.0,
+          "overage_egress_per_gb_usd": 0.0,
+          "max_emails_per_month": 0,
+          "max_emails_per_day": 0,
+          "included_emails_per_month": 0,
+          "overage_email_per_1k_usd": 0.0,
+          "mau_overage_after": 0,
+          "mau_overage_usd": 0.0,
+          "db_overage_per_gb_usd": 0.115,
+          "usage_credit_usd": 0.0,
+          "usage_credit_is_cap": false,
+          "usage_pack_usd": 0.0,
+          "testing_only": false,
+          "db_memory_gb": 16.0,
+          "db_sizes": [],
+          "db_step_gb": 10.0,
+          "db_cap_gb": 1600.0,
+          "workspace_fee_usd": 0.0,
+          "mfa_included": false,
+          "caveat": "16 GB of memory with a dedicated CPU, and room for a standby at the same price again. The price includes 100 GB of storage, then $0.115/GB in steps of 10 GB, up to 1600 GB. Daily backups for 7 days are included."
+        },
+        {
+          "id": "advanced-32gb",
+          "name": "Advanced, 32 GB",
+          "base_usd": 543.0,
+          "per_seat_usd": 0.0,
+          "included_seats": 100,
+          "commercial_allowed": true,
+          "soc2_included": true,
+          "max_mau": 10000000,
+          "max_db_gb": 200.0,
+          "included_egress_gb": 0.0,
+          "overage_egress_per_gb_usd": 0.0,
+          "max_emails_per_month": 0,
+          "max_emails_per_day": 0,
+          "included_emails_per_month": 0,
+          "overage_email_per_1k_usd": 0.0,
+          "mau_overage_after": 0,
+          "mau_overage_usd": 0.0,
+          "db_overage_per_gb_usd": 0.115,
+          "usage_credit_usd": 0.0,
+          "usage_credit_is_cap": false,
+          "usage_pack_usd": 0.0,
+          "testing_only": false,
+          "db_memory_gb": 32.0,
+          "db_sizes": [],
+          "db_step_gb": 10.0,
+          "db_cap_gb": 3200.0,
+          "workspace_fee_usd": 0.0,
+          "mfa_included": false,
+          "caveat": "32 GB of memory with a dedicated CPU, and room for a standby at the same price again. The price includes 200 GB of storage, then $0.115/GB in steps of 10 GB, up to 3200 GB. Daily backups for 7 days are included."
+        }
+      ],
+      "cliffs": [
+        {
+          "id": "do-postgres-floor",
+          "severity": "warning",
+          "trigger": "always_on_floor",
+          "headline": "No free plan: the smallest database is $15.15/mo",
+          "detail": "That is a server with 1 GB of memory and 10 GB of storage. Storage is billed by what you reserve, not by what you use. A standby is only for sale on Advanced, where two servers of 8 GB start at $271.50/mo."
         }
       ]
     },
@@ -1499,6 +1837,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "No charge per user for email, social and anonymous sign-in. SMS sign-in needs the Blaze plan and is billed per message. The free Spark plan sends 150 password reset emails and 5 email sign-in links a day."
@@ -1529,6 +1868,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": true,
           "caveat": "Optional upgrade on the Blaze plan: MFA, blocking functions, SAML and OIDC. 50,000 monthly active users free, then $0.0055 each. On Spark it stops at 3,000 daily users."
@@ -1559,6 +1899,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": true,
           "caveat": "The first 100,000 monthly active users cost $275. Each one above that is $0.0046, up to 1 million. SAML and OIDC users cost $0.015 each past the first 50."
@@ -1609,6 +1950,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "$5 of usage a month, card required. Modeled as one shared-cpu-2x 512 MB machine ($4.39) plus 30 GB of egress. 1 user, 3 machines."
@@ -1639,6 +1981,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "No plan fee. Modeled as one shared-cpu-2x 512 MB machine ($4.39/mo in Ashburn) per 10,000 users. Egress is $0.02/GB in North America and Europe, more elsewhere. Up to 3 users."
@@ -1669,6 +2012,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "The fee pays for the first $150 of usage, counted as on Developer. Unlimited users and standard support."
@@ -1734,6 +2078,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "Static files only, 1 GB site cap, 100 GB soft bandwidth, public repo only, non-commercial terms."
@@ -1792,6 +2137,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "A flat $5 for 1,000 dyno hours a month, shared by all your Eco apps. A 512 MB web dyno sleeps after 30 minutes without traffic, and everything sleeps once the hours are used up. Only for apps owned by one account, not by a Heroku Team."
@@ -1822,6 +2168,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "One 512 MB dyno that never sleeps, which we count as enough for 10,000 users. Basic runs only one dyno per process type, and a background worker is a second dyno for another $7."
@@ -1852,6 +2199,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "Modeled as one 512 MB dyno ($25/mo) per 10,000 users, web and worker dynos together. Standard-2X has twice the memory for twice the price. Adds horizontal scaling and deploys without downtime."
@@ -1882,6 +2230,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "One dyno with 30 GB of memory and its own CPU, which we count as enough for 600,000 users. Heroku sells Performance dynos only to customers with an established payment history."
@@ -1954,6 +2303,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "1 GB of storage and 20 connections, with memory shared with other databases. We count Essential up to 10,000 users, which is our estimate. Up to 4 hours of downtime a month, no forks, followers or rollback."
@@ -1984,6 +2334,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "10 GB of storage and 20 connections, with memory shared with other databases. We count Essential up to 10,000 users, which is our estimate. Up to 4 hours of downtime a month, no forks, followers or rollback."
@@ -2014,6 +2365,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "32 GB of storage and 40 connections, with memory shared with other databases. We count Essential up to 10,000 users, which is our estimate. Up to 4 hours of downtime a month, no forks, followers or rollback."
@@ -2044,6 +2396,7 @@
           "db_memory_gb": 4.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "Its own server with 4 GB of memory and 64 GB of storage. No standby. Rollback for 4 days and up to 1 hour of downtime a month."
@@ -2074,6 +2427,7 @@
           "db_memory_gb": 8.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "Its own server with 8 GB of memory and 256 GB of storage. No standby. Rollback for 4 days and up to 1 hour of downtime a month."
@@ -2104,6 +2458,7 @@
           "db_memory_gb": 15.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "Its own server with 15 GB of memory and 512 GB of storage. No standby. Rollback for 4 days and up to 1 hour of downtime a month."
@@ -2134,6 +2489,7 @@
           "db_memory_gb": 30.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "Its own server with 30 GB of memory and 768 GB of storage. No standby. Rollback for 4 days and up to 1 hour of downtime a month."
@@ -2164,6 +2520,7 @@
           "db_memory_gb": 61.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "Its own server with 61 GB of memory and 1 TB of storage. No standby. Rollback for 4 days and up to 1 hour of downtime a month."
@@ -2207,6 +2564,7 @@
             }
           ],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "A 4 GB server without a standby and with 100 GB of storage. More storage is $0.30/GB in Heroku's billing docs, while its add-on page says $0.20. Bigger servers: 8 GB $300, 16 GB $500, 32 GB $900. New databases come with a standby, which costs as much again until you remove it."
@@ -2237,6 +2595,7 @@
           "db_memory_gb": 4.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "Standard-0 with a standby server that takes over when the first one fails, and rollback for 7 days. Bigger ones: Premium-2 with 8 GB of memory $350, Premium-3 with 15 GB $750, Premium-4 with 30 GB $1,200."
@@ -2302,6 +2661,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "Helsinki price with IPv4, before VAT; Germany costs more. 20 TB of EU traffic included. You handle patching and backups."
@@ -2332,6 +2692,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "Helsinki price with IPv4, before VAT; Germany costs more. 20 TB of EU traffic included. You handle patching and backups."
@@ -2362,6 +2723,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "Helsinki price with IPv4, before VAT; Germany costs more. 20 TB of EU traffic included. You handle patching and backups."
@@ -2392,6 +2754,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "Helsinki price with IPv4, before VAT; Germany costs more. 20 TB of EU traffic included. You handle patching and backups."
@@ -2422,6 +2785,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "Helsinki price with IPv4, before VAT; Germany costs more. 20 TB of EU traffic included. You handle patching and backups."
@@ -2452,6 +2816,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "Helsinki price with IPv4, before VAT; Germany costs more. 20 TB of EU traffic included. You handle patching and backups."
@@ -2482,6 +2847,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "Helsinki price with IPv4, before VAT; Germany costs more. 20 TB of EU traffic included. You handle patching and backups."
@@ -2540,6 +2906,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "512 MB storage, shared RAM, no backups. Transfer throttled above 10 GB per rolling 7 days (~43 GB/mo)."
@@ -2570,6 +2937,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "$8/mo up to 100 operations a second, rising in steps to a $30/mo cap. 5 GB storage limit, data transfer included. The rise with users is our estimate."
@@ -2600,6 +2968,7 @@
           "db_memory_gb": 2.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "$0.08/hour with 2 GB of memory and 10 GB of storage. Traffic out to the internet starts at $0.09/GB; traffic inside the same AWS region costs $0.01/GB or less."
@@ -2630,6 +2999,7 @@
           "db_memory_gb": 2.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "$0.088/hour plus $0.30 per GB stored. A public preview, so we do not count it as covered by SOC2."
@@ -2660,6 +3030,7 @@
           "db_memory_gb": 4.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "$0.20/hour with 4 GB of memory and 20 GB of storage. A bigger disk costs extra, but MongoDB publishes no price per GB for it."
@@ -2690,6 +3061,7 @@
           "db_memory_gb": 8.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "$0.58/hour with 8 GB of memory, 2 dedicated vCPUs and 40 GB of storage."
@@ -2720,6 +3092,7 @@
           "db_memory_gb": 16.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "$1.13/hour with 16 GB of memory and 80 GB of storage."
@@ -2750,6 +3123,7 @@
           "db_memory_gb": 32.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "$2.16/hour with 32 GB of memory and 160 GB of storage."
@@ -2808,6 +3182,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "1 GB storage, 5 GB egress and 100 CU-hours a month per project, about 400 hours at the smallest size. Modeled up to 700 monthly users from Neon's own example app."
@@ -2838,6 +3213,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "No monthly minimum. 140 CU-hours at $0.106/hour plus 1 GB of storage at $0.35, rising to 190 CU-hours at 10,000 users, as in Neon's own example apps."
@@ -2889,6 +3265,7 @@
             }
           ],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "A small database (1 GB of memory) that never sleeps: 190 CU-hours at $0.106/hour plus 1 GB of storage. A busy app needs more: in Neon's own example with 250,000 users, the database alone costs $493/mo."
@@ -2919,6 +3296,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "No monthly minimum. 140 CU-hours at $0.222/hour plus 1 GB of storage at $0.35, rising to 190 CU-hours at 10,000 users, as in Neon's own example apps. Includes the SOC2 report and an uptime SLA."
@@ -2970,6 +3348,7 @@
             }
           ],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "A small database (1 GB of memory) that never sleeps: 190 CU-hours at $0.222/hour plus 1 GB of storage. A busy app needs more: in Neon's own example with 250,000 users, the database alone costs $841/mo. Includes the SOC2 report and an uptime SLA."
@@ -3028,6 +3407,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "300 credits/mo hard limit: 20 per GB, 2 per 10,000 requests, 10 per GB-hour of functions and 15 per deploy. That is 15 GB at most, or about 4,000 users with no traffic to spare. Sites pause at 0 credits. Deploys are not counted here."
@@ -3058,6 +3438,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "1,000 credits/mo (50 GB at most), 1 member. Extra credits come in packs of 500 for $5 ($0.20/GB). About 7 credits per 100 users go to requests and functions."
@@ -3088,6 +3469,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "3,000 credits/mo (150 GB at most) and unlimited members. Extra credits come in packs of 1,500 for $10 (about $0.133/GB). About 7 credits per 100 users go to requests and functions."
@@ -3118,6 +3500,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "5,000 credits/mo (250 GB at most) and unlimited members. Extra credits come in packs of 1,500 for $10 (about $0.133/GB). About 7 credits per 100 users go to requests and functions."
@@ -3148,6 +3531,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "10,000 credits/mo (500 GB at most) and unlimited members. Extra credits come in packs of 1,500 for $10 (about $0.133/GB). About 7 credits per 100 users go to requests and functions."
@@ -3178,6 +3562,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "15,000 credits/mo (750 GB at most) and unlimited members. Extra credits come in packs of 1,500 for $10 (about $0.133/GB). About 7 credits per 100 users go to requests and functions."
@@ -3208,6 +3593,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "20,000 credits/mo (1,000 GB at most) and unlimited members. Extra credits come in packs of 1,500 for $10 (about $0.133/GB). About 7 credits per 100 users go to requests and functions."
@@ -3273,6 +3659,7 @@
           "db_memory_gb": 0.5,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "One server with 512 MB of memory, 10 GB of disk ($0.125/GB extra) and 10 GB of egress ($0.06/GB extra). PlanetScale describes it as for development and low-traffic production."
@@ -3324,6 +3711,7 @@
             }
           ],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "One server without a standby: $10 for 1 GB of memory, $17 for 2 GB, $28 for 4 GB, $50 for 8 GB. 10 GB of disk ($0.125/GB extra) and 100 GB of egress ($0.06/GB extra)."
@@ -3354,6 +3742,7 @@
           "db_memory_gb": 0.5,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "A primary and two replicas in three zones with 512 MB of memory each. 10 GB of disk, then $0.375/GB for the three servers together, and 100 GB of egress."
@@ -3405,6 +3794,7 @@
             }
           ],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "A primary and two replicas in three zones: $30 for 1 GB of memory each, $50 for 2 GB, $83 for 4 GB, $148 for 8 GB. Extra disk is billed on all three servers ($0.375/GB in total)."
@@ -3470,6 +3860,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "100 emails/mo with no overage, so it is for testing only. Up to 6 users."
@@ -3500,6 +3891,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "10,000 emails/mo included, then $1.80/1K. Up to 4 users."
@@ -3530,6 +3922,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "50,000 emails/mo included, then $1.80/1K. Up to 4 users."
@@ -3560,6 +3953,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "125,000 emails/mo included, then $1.80/1K. Up to 4 users."
@@ -3590,6 +3984,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "300,000 emails/mo included, then $1.70/1K. Up to 4 users."
@@ -3620,6 +4015,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "700,000 emails/mo included, then $1.70/1K. Up to 4 users."
@@ -3650,6 +4046,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "1,500,000 emails/mo included, then $1.70/1K. Up to 4 users."
@@ -3680,6 +4077,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "10,000 emails/mo included, then $1.30/1K. Up to 6 users."
@@ -3710,6 +4108,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "50,000 emails/mo included, then $1.30/1K. Up to 6 users."
@@ -3740,6 +4139,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "125,000 emails/mo included, then $1.30/1K. Up to 6 users."
@@ -3770,6 +4170,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "300,000 emails/mo included, then $1.25/1K. Up to 6 users."
@@ -3800,6 +4201,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "700,000 emails/mo included, then $1.25/1K. Up to 6 users."
@@ -3830,6 +4232,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "1,500,000 emails/mo included, then $1.20/1K. Up to 6 users."
@@ -3860,6 +4263,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "10,000 emails/mo included, then $1.20/1K. Unlimited users."
@@ -3890,6 +4294,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "50,000 emails/mo included, then $1.20/1K. Unlimited users."
@@ -3920,6 +4325,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "125,000 emails/mo included, then $1.20/1K. Unlimited users."
@@ -3950,6 +4356,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "300,000 emails/mo included, then $1.15/1K. Unlimited users."
@@ -3980,6 +4387,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "700,000 emails/mo included, then $1.15/1K. Unlimited users."
@@ -4010,6 +4418,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "1,500,000 emails/mo included, then $1.15/1K. Unlimited users."
@@ -4068,6 +4477,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "$5/mo usage credit; services stop when it runs out and sleep after 5 to 10 idle minutes. We count 0.5 GB of memory per 10,000 users ($10/GB) plus $0.05 per GB of egress. 1 project, no custom domain for containers."
@@ -4098,6 +4508,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "The $5/mo fee pays for the first $5 of usage. We count 0.5 GB of memory per 10,000 users ($10/GB) plus $0.05 per GB of egress. Up to 3 members per project."
@@ -4128,6 +4539,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "$20/mo per workspace with unlimited seats. The fee pays for the first $20 of usage, counted as on Hobby."
@@ -4193,6 +4605,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "For testing only, says Render. 512 MB of memory, 750 hours a month, sleeps after 15 idle minutes and takes about a minute to wake. 5 GB of bandwidth, then $0.15/GB with a card on file."
@@ -4223,6 +4636,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "No plan fee. Modeled as one 512 MB instance ($7/mo) per 10,000 users. 5 GB of bandwidth, then $0.15/GB. One team member, up to 25 services."
@@ -4253,6 +4667,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "$25/mo plan fee plus one 512 MB instance ($7/mo) per 10,000 users. 25 GB of bandwidth, then $0.15/GB. Unlimited team members and the SOC 2 report under NDA."
@@ -4283,6 +4698,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "$499/mo plan fee plus one 512 MB instance ($7/mo) per 10,000 users. 1 TB of bandwidth, then $0.15/GB. Adds SAML SSO, SCIM and organization audit logs."
@@ -4362,6 +4778,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 5.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "One-person workspace with no fee. A $6/mo database with 256 MB of memory. Storage is $0.30/GB, sold as 1 GB or in steps of 5 GB. Queries from apps outside Render count as bandwidth: 5 GB a month, then $0.15/GB."
@@ -4413,6 +4830,7 @@
             }
           ],
           "db_step_gb": 5.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "One-person workspace with no fee. A $19/mo database with 1 GB of memory. Storage is $0.30/GB, sold as 1 GB or in steps of 5 GB. Queries from apps outside Render count as bandwidth: 5 GB a month, then $0.15/GB. Bigger servers: 2 GB $40, 4 GB $55, 8 GB $100, 16 GB $160, 32 GB $350."
@@ -4443,6 +4861,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 5.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 25.0,
           "mfa_included": false,
           "caveat": "Pro workspace ($25/mo, unlimited members) plus a $6/mo database with 256 MB of memory. Storage is $0.30/GB, sold as 1 GB or in steps of 5 GB. Queries from apps outside Render count as bandwidth: 25 GB a month, then $0.15/GB."
@@ -4494,6 +4913,7 @@
             }
           ],
           "db_step_gb": 5.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 25.0,
           "mfa_included": false,
           "caveat": "Pro workspace ($25/mo, unlimited members) plus a $19/mo database with 1 GB of memory. Storage is $0.30/GB, sold as 1 GB or in steps of 5 GB. Queries from apps outside Render count as bandwidth: 25 GB a month, then $0.15/GB. Bigger servers: 2 GB $40, 4 GB $55, 8 GB $100, 16 GB $160, 32 GB $350."
@@ -4573,6 +4993,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "3,000 emails/mo max, hard 100 emails/day cap (3 domains)."
@@ -4603,6 +5024,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "50,000 emails/mo included, no daily limit. Extra emails cost $0.90/1K once an admin turns on pay-as-you-go, up to 5x the quota by default. Up to 10 domains."
@@ -4633,6 +5055,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "100,000 emails/mo included, no daily limit. Extra emails cost $0.90/1K once an admin turns on pay-as-you-go, up to 5x the quota by default. Up to 10 domains."
@@ -4663,6 +5086,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "100,000 emails/mo included, no daily limit. Extra emails cost $0.90/1K once an admin turns on pay-as-you-go, up to 5x the quota by default. Up to 1,000 domains."
@@ -4693,6 +5117,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "200,000 emails/mo included, no daily limit. Extra emails cost $0.80/1K once an admin turns on pay-as-you-go, up to 5x the quota by default."
@@ -4723,6 +5148,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "500,000 emails/mo included, no daily limit. Extra emails cost $0.70/1K once an admin turns on pay-as-you-go, up to 5x the quota by default."
@@ -4753,6 +5179,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "1,000,000 emails/mo included, no daily limit. Extra emails cost $0.65/1K once an admin turns on pay-as-you-go, up to 5x the quota by default."
@@ -4783,6 +5210,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "1,500,000 emails/mo included, no daily limit. Extra emails cost $0.52/1K once an admin turns on pay-as-you-go, up to 5x the quota by default."
@@ -4813,6 +5241,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "2,500,000 emails/mo included, no daily limit. Extra emails cost $0.46/1K once an admin turns on pay-as-you-go, up to 5x the quota by default."
@@ -4878,6 +5307,7 @@
           "db_memory_gb": 0.5,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "2 active projects, 500 MB DB, 5 GB egress, pauses after 7 days idle, no daily backups."
@@ -4929,6 +5359,7 @@
             }
           ],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "Includes the smallest paid database server (Micro, 1 GB of memory); Small costs about $15, Medium $60 and Large $110 a month, less a $10 credit. 8 GB of disk ($0.125/GB extra), 250 GB of egress ($0.09/GB extra), 7 days of daily backups."
@@ -4980,6 +5411,7 @@
             }
           ],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "SOC2, HIPAA add-on path, 14-day backups, read-only seats."
@@ -5067,6 +5499,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": true,
           "caveat": "Free up to 50K MAU; project pauses after 7 days idle unless on DB Pro."
@@ -5097,6 +5530,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": true,
           "caveat": "Needs a paid Supabase plan: Pro ($25/mo), or Team ($599/mo) for SOC2. 100K MAU included, then $0.00325/MAU."
@@ -5155,6 +5589,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "5 GB storage, 500M rows read and 10M rows written a month, 100 databases. Personal accounts only: teams start on Scaler."
@@ -5185,6 +5620,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "9 GB storage, then $0.75/GB; 2.5B rows read a month. $4.99/mo only when billed yearly. Personal accounts only."
@@ -5215,6 +5651,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "24 GB storage, then $0.50/GB; 100B rows read a month. The first plan with teams. $24.92/mo when billed yearly."
@@ -5245,6 +5682,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "50 GB storage, then $0.45/GB; 250B rows read a month. SOC2, HIPAA and SSO. $416.58/mo when billed yearly."
@@ -5317,6 +5755,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "Non-commercial projects only; single seat. 1M CDN requests a month (about 10,000 users), 100 GB Fast Data Transfer and 10 GB Fast Origin Transfer. Functions get 4 CPU-hours and 360 GB-hours. A team over a limit can be paused."
@@ -5347,6 +5786,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "1 deploying seat, 1M CDN requests (about 10,000 users) and 1 TB of transfer a month. Past either, Vercel moves you to a bigger Flat Rate CDN tier unless you switch to on-demand. The $20 of monthly usage credit goes to functions, builds and origin transfer (from $0.06/GB between the CDN and your functions). Only functions are counted here."
@@ -5377,6 +5817,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "Pro with a bigger Flat Rate CDN tier: $20/mo more for up to 10M CDN requests (about 100,000 users) and 50 TB. For web apps, not bulk file hosting. The $20 usage credit goes to functions, builds and origin transfer; only functions are counted here."
@@ -5407,6 +5848,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "Pro with a bigger Flat Rate CDN tier: $100/mo more for up to 50M CDN requests (about 500,000 users) and 50 TB. For web apps, not bulk file hosting. The $20 usage credit goes to functions, builds and origin transfer; only functions are counted here."
@@ -5437,6 +5879,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "Pro with a bigger Flat Rate CDN tier: $300/mo more for up to 150M CDN requests (about 1,500,000 users) and 50 TB. For web apps, not bulk file hosting. The $20 usage credit goes to functions, builds and origin transfer; only functions are counted here."
@@ -5467,6 +5910,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": false,
           "caveat": "Pro with Flat Rate CDN turned off: $0.15/GB and $2 per million CDN requests from the first unit, the lowest US rates. The $20 of monthly usage credit pays for these and for functions first."
@@ -5585,6 +6029,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": true,
           "caveat": "Up to 1 million monthly active users with social login, passkeys, MFA and roles. SSO and directory sync cost $125/mo per connection for the first 15, less at higher volume. A custom domain is $99/mo."
@@ -5615,6 +6060,7 @@
           "db_memory_gb": 0.0,
           "db_sizes": [],
           "db_step_gb": 0.0,
+          "db_cap_gb": 0.0,
           "workspace_fee_usd": 0.0,
           "mfa_included": true,
           "caveat": "$2,500/mo for each additional million monthly active users. WorkOS offers volume pricing on request."
@@ -9595,6 +10041,24 @@
       "sources": [
         "https://docs.lemonsqueezy.com/migration",
         "https://stripe.com/managed-payments"
+      ],
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "openai-domain-promos",
+      "vendor": "OpenAI",
+      "title": "Promotional prices of its models for life sciences, healthcare and older law models",
+      "date": null,
+      "when": "Not before 2027",
+      "until": null,
+      "kind": "offer",
+      "prices": [],
+      "change": "OpenAI promises the promotional price of GPT-6 and GPT-6.2 Astra for Law, GPT-6 Rosalind and its Healthcare models at least through December 31, 2026. It names no day on which it ends, and no price after that.",
+      "who": "API customers with access to one of these models.",
+      "action": "",
+      "path": "",
+      "sources": [
+        "https://developers.openai.com/api/docs/pricing"
       ],
       "last_verified": "2026-12-27"
     },
@@ -19966,6 +20430,13 @@
       "kind": "correction",
       "before": "Marked as a waitlist.",
       "after": "Marked as paused, because the program accepts no new applications while its cohort is full."
+    },
+    {
+      "date": "2026-12-27",
+      "record_id": "better-auth",
+      "kind": "correction",
+      "before": "The optional hosted dashboard costs $20/mo.",
+      "after": "It is free for one person. More people need the $20/mo plan."
     },
     {
       "date": "2026-12-25",

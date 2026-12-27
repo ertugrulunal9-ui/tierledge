@@ -128,7 +128,7 @@ export function workspaceNote(ds: Pick<Dataset, 'services'>, svc: Service): stri
 }
 
 /** Memory of the smallest always-on server, the size database prices are based on. */
-const DATABASE_MEMORY: Record<string, string> = { supabase: '1 GB', neon: '1 GB', planetscale: '1 GB', 'render-postgres': '1 GB', 'mongodb-atlas': '2 GB', 'heroku-postgres': '4 GB' };
+const DATABASE_MEMORY: Record<string, string> = { supabase: '1 GB', neon: '1 GB', planetscale: '1 GB', 'render-postgres': '1 GB', 'digitalocean-postgres': '1 GB', 'mongodb-atlas': '2 GB', 'heroku-postgres': '4 GB' };
 
 /** Says which server size database prices assume, for the databases shown on the page. */
 export function databaseSizeNote(svcs: Service[]): string {
@@ -167,9 +167,17 @@ export function hostComputeNote(svcs: Service[]): string {
   ].filter(Boolean).join(' ');
 }
 
+/** For a service whose cheaper plan, which we price, is not the one a new customer starts on. */
+function cheaperPlanNote(svc: Service): string {
+  if (svc.id !== 'aws-cognito') return '';
+  const [first, lite] = svc.tiers;
+  const at = 100_000;
+  return `${shortName(svc.name)} is priced on Lite, which has no passkeys and no sign-in codes by email or text message. On ${first.name}, where new user pools start, each user past ${first.mau_overage_after.toLocaleString('en-US')} costs $${first.mau_overage_usd} instead of $${lite.mau_overage_usd}: ${planPrice((at - first.mau_overage_after) * first.mau_overage_usd)}/mo for ${at.toLocaleString('en-US')} users.`;
+}
+
 /** What a reader has to know about the prices of these services, one sentence group per subject. */
 export function pricingNotes(ds: Pick<Dataset, 'services'>, svcs: Service[]): string[] {
-  return [...svcs.map((s) => bundleNote(ds, s)), ...svcs.map((s) => workspaceNote(ds, s)), databaseSizeNote(svcs), hostComputeNote(svcs)].filter(Boolean);
+  return [...svcs.map((s) => bundleNote(ds, s)), ...svcs.map((s) => workspaceNote(ds, s)), ...svcs.map(cheaperPlanNote), databaseSizeNote(svcs), hostComputeNote(svcs)].filter(Boolean);
 }
 
 /** DeepSeek charges half outside peak hours; we price every hour at the peak rate. */

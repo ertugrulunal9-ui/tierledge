@@ -586,6 +586,22 @@
     "last_verified": "2026-12-27"
   },
   {
+    "id": "openai-domain-promos",
+    "vendor": "OpenAI",
+    "title": "Promotional prices of its models for life sciences, healthcare and older law models",
+    "date": null,
+    "when": "Not before 2027",
+    "kind": "offer",
+    "prices": [],
+    "change": "OpenAI promises the promotional price of GPT-6 and GPT-6.2 Astra for Law, GPT-6 Rosalind and its Healthcare models at least through December 31, 2026. It names no day on which it ends, and no price after that.",
+    "who": "API customers with access to one of these models.",
+    "path": "",
+    "sources": [
+      "https://developers.openai.com/api/docs/pricing"
+    ],
+    "last_verified": "2026-12-27"
+  },
+  {
     "id": "supabase-logs-billing",
     "vendor": "Supabase",
     "title": "Logs",

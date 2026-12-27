@@ -5,6 +5,11 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
 ## Vardiya arası: 27 Aralık 2026 (1 Ocak sürümüne girecek)
 
 **Üretilen:**
+- `/postgres-pricing/`: aynı veritabanı altı Postgres hizmetinde (isteğe bağlı MongoDB Atlas ve Turso) bellek, veri, trafik ve ekip büyüklüğüne göre. Ayrıca yedek sunucuyla fiyat,
+  Neon'un uyuduğu saatlere göre fiyatı ve gigabayt başına ek ücret. Kendi verisi yok (`web/src/lib/databasePrices.ts`).
+- DigitalOcean Managed Postgres veride. Depolama plana dahil bir tabandan başlıyor, 10 GB'lık adımlarla satılıyor ve sunucu boyuna göre bir üst sınırı var: planlara `db_cap_gb` alanı eklendi.
+  DigitalOcean yeni Standard veritabanlarını hesap hesap 4 GB belleğe indiriyor; büyükleri Advanced fiyatıyla yazıldı.
+- `/auth-pricing/` bağımsız incelemesinden: Better Auth'un SOC2 raporu olmadığı hâlde ücretsiz görünüyordu, Cognito'nun varsayılan planı büyüme tablosunda yoktu.
 - `/auth-pricing/`: aynı kullanıcı sayısı yedi giriş hizmetinde, ucuzdan pahalıya. MFA, SOC2 raporu, panel kullanıcısı ve bir gün gelip dönmeyenler seçilebiliyor.
   Kimin kullanıcı sayıldığını satıcı satıcı anlatıyor (Clerk ertesi gün dönmeyeni saymıyor). `web/src/lib/authPrices.ts`, kendi verisi yok; planlara `mfa_included` alanı eklendi.
 - Amazon Cognito veride: AWS'in 950.000 kullanıcılık iki örneği testte. Yeni havuzlar Essentials ile başlıyor ve Lite'ın neredeyse üç katına geliyor. Üç karşılaştırma ve bir alternatif sayfası.

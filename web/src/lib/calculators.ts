@@ -29,6 +29,7 @@ export const CALCULATOR_GROUPS: { name: string; items: Calculator[] }[] = [
     name: 'Hosting and data',
     items: [
       { path: '/bandwidth/', name: 'Bandwidth pricing', note: 'What 1 TB of traffic costs on each host.' },
+      { path: '/postgres-pricing/', name: 'Postgres pricing', note: 'Neon, Supabase, PlanetScale and four more, by server size.' },
       { path: '/storage-pricing/', name: 'Object storage pricing', note: `S3, R2 and ${bundle.storage.length - 3} more on your own files and traffic.` },
       { path: '/log-pricing/', name: 'Log pricing', note: 'Which hosts charge for logs, and what errors cost on Sentry.' },
       { path: '/github-actions-pricing/', name: 'GitHub Actions minutes', note: 'How many you really get, and what your jobs cost.' },

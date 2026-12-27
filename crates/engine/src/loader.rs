@@ -118,6 +118,9 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
             if t.usage_credit_is_cap && t.usage_credit_usd == 0.0 {
                 return Err(format!("tier {} of {} stops at a usage credit it does not have", t.id, s.id));
             }
+            if t.db_cap_gb > 0.0 && (t.db_cap_gb < t.max_db_gb || t.db_overage_per_gb_usd == 0.0) {
+                return Err(format!("tier {} of {} caps its storage below what it includes, or without selling more", t.id, s.id));
+            }
             let mut previous = (t.db_memory_gb, 0.0);
             for size in &t.db_sizes {
                 if previous.0 == 0.0 || size.memory_gb <= previous.0 || size.extra_usd <= previous.1 {

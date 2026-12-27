@@ -110,6 +110,10 @@ export const RECENT_DAYS = 60;
 
 type Timed = Pick<PlannedChange, 'date' | 'earliest' | 'until'>;
 
+/** In the order in which they were complete. */
+export const byEnd = <T extends Pick<Timed, 'date' | 'until'>>(rows: T[]): T[] =>
+  [...rows].sort((a, b) => (a.until ?? a.date ?? '').localeCompare(b.until ?? b.date ?? ''));
+
 /**
  * Where a change stands on a day: still ahead, in effect for a short or a long time, or open because nobody knows its day.
  * An offer counts as ahead on its last day, and so does a change that arrives over some weeks.

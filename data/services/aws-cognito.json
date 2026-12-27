@@ -28,7 +28,7 @@
       "mau_overage_after": 10000,
       "mau_overage_usd": 0.015,
       "db_overage_per_gb_usd": 0,
-      "caveat": "The default for new user pools. 10,000 monthly active users free, then $0.015 each. Adds passkeys, sign-in codes by email or SMS and the managed login page to Lite."
+      "caveat": "The default for new user pools. 10,000 monthly active users free, then $0.015 each. Adds passkeys, sign-in codes by email or SMS and a visual editor for the sign-in page to Lite."
     },
     {
       "id": "lite-100k",

@@ -2,7 +2,7 @@
 import NeedsScript from '../components/NeedsScript.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import rawBundle from '../data/bundle.json';
-import { AUTH_EXAMPLES, authCells, authHeadline, billsReturningUsers, MAX_AUTH_SEATS, MAX_AUTH_USERS, rankAuth, type AuthState } from '../lib/authPrices';
+import { AUTH_EXAMPLES, authCells, authHeadline, billsReturningUsers, hasNoReport, MAX_AUTH_SEATS, MAX_AUTH_USERS, rankAuth, type AuthState } from '../lib/authPrices';
 import { checkedSpan, datedTitle, latestOf, listNames, planPrice, shortName } from '../lib/display';
 import { buildBreadcrumbSchema, buildFaqSchema } from '../lib/seo';
 import type { Dataset, Service } from '../lib/types';
@@ -21,7 +21,7 @@ const month = (s: Service, change: Partial<AuthState> = {}): number | undefined 
   return est.fits ? est.monthly_usd : undefined;
 };
 const price = (s: Service, change: Partial<AuthState> = {}) => planPrice(month(s, change)!);
-const cell = (s: Service, change: Partial<AuthState>) => (month(s, change) === undefined ? 'Ask sales' : month(s, change) === 0 ? 'Free' : price(s, change));
+const cell = (s: Service, change: Partial<AuthState>) => (month(s, change) === undefined ? (hasNoReport(s, { ...start, ...change }) ? 'No report' : 'Ask sales') : month(s, change) === 0 ? 'Free' : price(s, change));
 const cheap = (s: Service, change: Partial<AuthState>) => month(s, change) === Math.min(...services.map((x) => month(x, change) ?? Infinity));
 const order = rows.map((r) => r.svc);
 const names = (list: Service[]) => listNames(list.map((s) => shortName(s.name)));
@@ -54,7 +54,7 @@ const counted = [
   { s: auth0, who: 'Everyone who signs in during the month, except your own employees.' },
   { s: supabase, who: 'Everyone who signs in or renews a session during the billing month, in all projects of the organization together.' },
   { s: firebase, who: 'Nobody in the base product. After the Identity Platform upgrade, every account that signs in during the month.' },
-  { s: cognito, who: 'Everyone your app does something for: sign-up, sign-in, a renewed session, a changed profile, also when an administrator does it.' },
+  { s: cognito, who: 'Everyone your app does something for: sign-up, sign-in, sign-out, a renewed session, a changed password or profile, and also a user your server only looks up. The free 10,000 are for the whole AWS account or organization.' },
   { s: workos, who: 'Everyone who signs up, signs in or changes their profile in the calendar month.' },
   { s: betterAuth, who: 'Nobody. The library runs in your own app and database.' },
 ];
@@ -66,11 +66,11 @@ const faqs = [
   },
   {
     q: 'How much does Auth0 cost?',
-    a: `Free covers 25,000 monthly users without MFA. Paid plans for consumer apps are sold by the number of all your users, from ${planPrice(auth0.tiers[1].base_usd)} a month for ${auth0.tiers[1].max_mau} users to ${planPrice(lastAuth0.base_usd)} for ${lastAuth0.max_mau.toLocaleString('en-US')}. Above that Auth0 publishes no price. Plans for business apps cost more and start at $150.`,
+    a: `Free covers 25,000 monthly users without MFA. Paid plans for consumer apps are sold by the number of all your monthly users, not only those past 25,000, from ${planPrice(auth0.tiers[1].base_usd)} a month for ${auth0.tiers[1].max_mau} users to ${planPrice(lastAuth0.base_usd)} for ${lastAuth0.max_mau.toLocaleString('en-US')}. Above that Auth0 publishes no price. Plans for business apps cost more and start at $150.`,
   },
   {
     q: 'How much does Amazon Cognito cost?',
-    a: `The first 10,000 monthly users are free on Lite and Essentials. 100,000 users cost ${price(cognito)} a month on Lite and ${essentials(100_000)} on Essentials, which new user pools start on. AWS accounts that used Cognito before November 22, 2024 keep 50,000 free users on Lite. Users who sign in through SAML or OIDC cost $0.015 each past the first 50.`,
+    a: `The first 10,000 monthly users are free on Lite and Essentials. 100,000 users cost ${price(cognito)} a month on Lite and ${essentials(100_000)} on Essentials, which new user pools start on. AWS accounts that used Cognito before November 22, 2024 keep 50,000 free users on Lite. Users who sign in through SAML or OIDC cost $0.015 each past the first 50. The Plus plan, which looks out for stolen passwords, costs $0.02 for every user from the first.`,
   },
   {
     q: 'Which auth service is free for 100,000 users?',
@@ -78,7 +78,7 @@ const faqs = [
   },
   {
     q: 'What does MFA cost?',
-    a: `Codes from an authenticator app are included on Better Auth, Supabase, Cognito and WorkOS. Clerk needs Pro (${planPrice(pro.base_usd)} a month). Auth0 needs a paid plan, which is ${price(auth0, { ...small, mfa: 1 })} a month for 10,000 users. Firebase needs the Identity Platform upgrade: free up to 50,000 users, ${price(firebase, { mfa: 1 })} a month at 100,000. Codes by text message cost extra on Clerk, Firebase, Cognito and Supabase.`,
+    a: `Codes from an authenticator app are included on Better Auth, Supabase, Cognito and WorkOS. Clerk needs Pro (${planPrice(pro.base_usd)} a month). Auth0 needs a paid plan, which is ${price(auth0, { ...small, mfa: 1 })} a month for 10,000 users. Firebase needs the Identity Platform upgrade: free up to 50,000 users, ${price(firebase, { mfa: 1 })} a month at 100,000. Codes by text message cost extra on Clerk, Auth0, Firebase, Cognito and Supabase.`,
   },
 ];
 
@@ -123,7 +123,7 @@ const jsonLd = [
       <label><input id="au-soc2" type="checkbox" /> Need a SOC2 report</label>
       <label><input id="au-supabase" type="checkbox" /> I already pay for Supabase</label>
     </div>
-    <p class="field-note" id="au-gone-help" style="margin:10px 0;">"Only came once" means signed up this month and did not return a day later. {names(services.filter(billsReturningUsers))} does not bill them, the others do.</p>
+    <p class="field-note" id="au-gone-help" style="margin:10px 0;">"Only came once" means signed up this month and did not return a day later. {names(services.filter(billsReturningUsers))} does not count them. The others do, if they bill by user.</p>
     <p class="visually-hidden" role="status" id="au-status"></p>
     <div class="calc-result"><strong id="au-headline">{authHeadline(rows, start)}</strong></div>
     <div class="table-scroll">
@@ -142,7 +142,7 @@ const jsonLd = [
         </tbody>
       </table>
     </div>
-    <p class="field-note" style="margin:10px 0;">Prices for a commercial app, billed monthly, without tax. Auth0 is priced for consumer apps, and Cognito with the rates in the examples of AWS: they differ by region. Text messages, your own sign-in domain and <a href="/sso-pricing/">SAML for business customers</a> come on top, see below.</p>
+    <p class="field-note" style="margin:10px 0;">Prices for a commercial app, billed monthly, without tax. Auth0 is priced for consumer apps, and Cognito on Lite, its cheaper plan, with the rates in the examples of AWS, which lists its prices by region. Text messages, your own sign-in domain and <a href="/sso-pricing/">SAML for business customers</a> come on top, see below.</p>
     <button type="button" class="btn" id="au-copy">Copy link to this estimate</button>
   </div>
 
@@ -154,15 +154,23 @@ const jsonLd = [
         <thead><tr><th>Service</th>{sizes.map((n) => <th class="num">{words(n)} users</th>)}</tr></thead>
         <tbody>
           {order.map((s) => (
-            <tr>
-              <td><strong>{shortName(s.name)}</strong></td>
-              {sizes.map((n) => <td class:list={['num', { cheapest: cheap(s, { users: n }) }]} data-label={`${words(n)} users`}>{cell(s, { users: n })}</td>)}
-            </tr>
+            <>
+              <tr>
+                <td><strong>{shortName(s.name)}</strong>{s === cognito && ', Lite'}</td>
+                {sizes.map((n) => <td class:list={['num', { cheapest: cheap(s, { users: n }) }]} data-label={`${words(n)} users`}>{cell(s, { users: n })}</td>)}
+              </tr>
+              {s === cognito && (
+                <tr>
+                  <td><strong>{shortName(s.name)}</strong>, Essentials</td>
+                  {sizes.map((n) => <td class:list={['num', { cheapest: n <= 10_000 }]} data-label={`${words(n)} users`}>{n <= 10_000 ? 'Free' : essentials(n)}</td>)}
+                </tr>
+              )}
+            </>
           ))}
         </tbody>
       </table>
     </div>
-    <p style="margin:10px 0 0;">Supabase Auth comes with a Supabase plan, so these prices contain the {price(supabase)} for Pro. If Supabase is your database already, 100,000 users add nothing to the bill.</p>
+    <p style="margin:10px 0 0;">New user pools on Cognito start on Essentials. Lite is cheaper, but has no passkeys and no sign-in codes by email or text message. Clerk Pro has both. Supabase Auth comes with a Supabase plan, so these prices contain the {price(supabase)} for Pro. If Supabase is your database already, 100,000 users add nothing to the bill.</p>
   </div>
 
   <div class="panel" id="extras">
@@ -181,7 +189,7 @@ const jsonLd = [
         </tbody>
       </table>
     </div>
-    <p style="margin:10px 0 0;">MFA here means a code from an authenticator app. With Better Auth there is no vendor report to ask for: your own hosting and your own audit count.</p>
+    <p style="margin:10px 0 0;">MFA here means a code from an authenticator app. Better Auth is a library: there is no vendor report to ask for, and no dashboard. Its optional hosted dashboard is free for one person and costs $20 a month for more.</p>
   </div>
 
   <div class="panel" id="who-counts">
@@ -195,8 +203,8 @@ const jsonLd = [
   <div class="panel" id="not-included">
     <h2>What comes on top</h2>
     <ul style="margin:0; padding-left:20px;">
-      <li><strong>Text messages.</strong> Clerk and Firebase charge $0.01 for a message to the US and Canada, and more elsewhere. Firebase does not bill the first 10 a day. Cognito sends them through Amazon SNS at its prices. With Supabase you bring your own SMS provider, and texts as a second step cost another $75 a month.</li>
-      <li><strong>Your own domain on the sign-in page.</strong> Included on Clerk and Auth0 (one on Free, which asks for a credit card). It costs $10 a month on paid Supabase plans and $99 a month on WorkOS.</li>
+      <li><strong>Text messages.</strong> Clerk and Firebase charge $0.01 for a message to the US and Canada, and more elsewhere. Firebase does not bill the first 10 a day. Cognito sends them through Amazon SNS, and its emails through Amazon SES, at the prices of those services. With Auth0 and Supabase you connect a provider such as Twilio, which sends its own bill. On Supabase, texts as a second step cost another $75 a month.</li>
+      <li><strong>Your own domain on the sign-in page.</strong> Included on Clerk and Auth0 (one on Free, which asks for a credit card). It costs $10 a month on paid Supabase plans and $99 a month on WorkOS. Better Auth runs on your own domain anyway. On Firebase you can use one that you connect to Firebase Hosting. The price page of Cognito does not mention one.</li>
       <li><strong>Business customers who bring their own login.</strong> SAML costs $0.015 a user on some services and up to $125 a customer on others. Price it on the <a href="/sso-pricing/">SSO page</a>.</li>
     </ul>
   </div>

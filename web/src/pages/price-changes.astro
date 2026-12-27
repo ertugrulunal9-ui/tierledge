@@ -2,7 +2,7 @@
 import NeedsScript from '../components/NeedsScript.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import rawBundle from '../data/bundle.json';
-import { calendarPath, aheadText, closes, dayLabel, dearFrom, dueText, inText, isDated, KIND, kindLabel, plannedChanges, priceStep, RECENT_DAYS, stageOn, vendorSlug, type DatedChange } from '../lib/comingChanges';
+import { calendarPath, aheadText, byEnd, closes, dayLabel, dearFrom, dueText, inText, isDated, KIND, kindLabel, plannedChanges, priceStep, RECENT_DAYS, stageOn, vendorSlug, type DatedChange } from '../lib/comingChanges';
 import { BUILD_DATE, checkedSpan, listNames, longDate, pageTitle } from '../lib/display';
 import { buildBreadcrumbSchema, buildFaqSchema } from '../lib/seo';
 import { SITE_URL } from '../lib/siteConfig';
@@ -30,7 +30,8 @@ const sentence = (start: string, rows: DatedChange[]) => {
   const text = `${start}${listNames(rows.map(inText))}.`;
   return rows.length > 0 ? `${text[0].toUpperCase()}${text.slice(1)}` : '';
 };
-const dearer = [sentence('', inDearMonth.filter((c) => c.kind !== 'offer')), sentence('These offers are over by then: ', inDearMonth.filter((c) => c.kind === 'offer'))].filter(Boolean).join(' ');
+const endingOffers = (rows: DatedChange[]) => (rows.length > 0 ? `Offers that end: ${listNames(rows.map((c) => `${inText(c)} on ${longDate(c.date)}`))}.` : '');
+const dearer = [sentence('', inDearMonth.filter((c) => c.kind !== 'offer')), endingOffers(inDearMonth.filter((c) => c.kind === 'offer'))].filter(Boolean).join(' ');
 const year = BUILD_DATE.slice(0, 4) === '2026' ? '2027' : BUILD_DATE.slice(0, 4);
 const models = all.filter(isDated).filter((c) => c.kind === 'model' && c.date.startsWith(year));
 const gpt4o = ahead.find((c) => c.id === 'closes-gpt-4o');
@@ -65,7 +66,7 @@ const webcal = `webcal://${SITE_URL.replace(/^https:\/\//, '')}${calendarPath(''
 const lists: { key: string; heading: string; note: string; rows: Row[] }[] = [
   ...months.map((m) => ({ key: m.name, heading: m.name, note: '', rows: m.rows })),
   { key: 'open', heading: 'Announced without a day', note: '', rows: shown.filter((c) => c.stage === 'open') },
-  { key: 'recent', heading: 'Just changed', note: `What took effect in the last ${RECENT_DAYS} days.`, rows: shown.filter((c) => c.stage === 'recent').reverse() },
+  { key: 'recent', heading: 'Just changed', note: `What took effect in the last ${RECENT_DAYS} days.`, rows: byEnd(shown.filter((c) => c.stage === 'recent')).reverse() },
 ];
 /** What our page behind a change has to say about it. */
 function pageLabel(c: Row): string {

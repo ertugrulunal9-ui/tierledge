@@ -29,8 +29,13 @@ export interface Tier {
   db_memory_gb: number;
   /** Bigger database servers on the same plan, smallest first, with the monthly charge on top of the base price. */
   db_sizes: { memory_gb: number; extra_usd: number }[];
-  /** Storage is sold as 1 GB or in multiples of this many GB. 0 when it is billed by the GB. */
+  /**
+   * Storage above the included part is sold in steps of this many GB. 0 when it is billed by the GB.
+   * Without an included part, 1 GB is on sale too.
+   */
   db_step_gb: number;
+  /** The most storage a database on this plan can have. 0 when nothing here comes near the limit. */
+  db_cap_gb: number;
   /** The part of the base price that is the vendor's workspace fee, paid once per workspace. */
   workspace_fee_usd: number;
   /** Users can confirm their sign-in with an authenticator app. Set on auth services only. */

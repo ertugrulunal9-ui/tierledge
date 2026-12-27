@@ -26,6 +26,9 @@ export const AUTH_EXAMPLES: { id: string; label: string; state: AuthState }[] = 
 export const billsReturningUsers = (svc: Pick<Service, 'id'>): boolean => svc.id === 'clerk';
 export const billedUsers = (svc: Pick<Service, 'id'>, s: AuthState): number => (billsReturningUsers(svc) ? Math.max(0, s.users - s.gone) : s.users);
 
+/** A library in your own app: there is no vendor whose report you could show. */
+export const hasNoReport = (svc: Pick<Service, 'id'>, s: Pick<AuthState, 'soc2'>): boolean => svc.id === 'better-auth' && s.soc2 === 1;
+
 const count = (n: number) => n.toLocaleString('en-US');
 
 const toInput = (s: AuthState): StackInput => ({
@@ -35,13 +38,14 @@ const toInput = (s: AuthState): StackInput => ({
   database_id: s.supabase === 1 ? 'supabase' : '',
 });
 
-/** Every auth service at this size, cheapest first. Services without a public price for it come last. */
+/** Every auth service at this size, cheapest first. Services without a public price or report for it come last. */
 export function rankAuth(ds: Data, s: AuthState): RankedService[] {
   // A plan without MFA is no choice for an app that needs it.
   const services = ds.services.map((svc) => (s.mfa === 1 && svc.category === 'auth' ? { ...svc, tiers: svc.tiers.filter((t) => t.mfa_included) } : svc));
   const at = (mau: number) => rankCategory({ services }, 'auth', { ...toInput(s), mau });
   const returning = at(billedUsers({ id: 'clerk' }, s)).filter((r) => billsReturningUsers(r.svc));
   return [...at(s.users).filter((r) => !billsReturningUsers(r.svc)), ...returning]
+    .map((r) => (hasNoReport(r.svc, s) ? { ...r, est: { ...r.est, fits: false } } : r))
     .sort((a, b) => Number(b.est.fits) - Number(a.est.fits) || a.est.monthly_usd - b.est.monthly_usd || a.svc.name.localeCompare(b.svc.name));
 }
 
@@ -59,11 +63,12 @@ export interface AuthCells {
 }
 
 export function authCells(r: RankedService, s: AuthState): AuthCells {
+  if (hasNoReport(r.svc, s)) return { month: 'No vendor report', plan: '', detail: 'A library without a bill. It runs in your own app, so the report of your hosting and your own audit count.' };
   if (!r.est.fits) {
     const last = r.svc.tiers.reduce((a, b) => (b.max_mau > a.max_mau ? b : a));
     return { month: 'No public price', plan: '', detail: `The largest plan with a price is ${last.name} at ${usd(last.base_usd)}. Above that you ask sales.` };
   }
-  const returning = billsReturningUsers(r.svc) && s.gone > 0 ? ` Counted for the ${count(billedUsers(r.svc, s))} who came back.` : '';
+  const returning = billsReturningUsers(r.svc) && s.gone > 0 ? (billedUsers(r.svc, s) === 0 ? ' Nobody came back, so nobody is counted.' : ` Counted for the ${count(billedUsers(r.svc, s))} who came back.`) : '';
   const upgrade = r.svc.bundled_with_id && s.supabase === 1 && s.soc2 === 1 ? ' If you are on Pro, the move to Team is not in this price.' : '';
   return { month: usd(r.est.monthly_usd), plan: r.est.selected_tier, detail: `${r.est.caveat}${defaultPlanNote(r, s)}${returning}${upgrade}` };
 }
