@@ -176,6 +176,9 @@ pub struct LlmModel {
     pub input_per_1m_usd: f64,
     pub output_per_1m_usd: f64,
     pub cached_input_per_1m_usd: f64,
+    /// The most tokens of one request, prompt and reply together, on the vendor's page for the model.
+    pub context_window_tokens: u64,
+    pub context_source_url: String,
     pub long_context_threshold_tokens: Option<u64>,
     pub long_context_input_per_1m_usd: Option<f64>,
     pub long_context_output_per_1m_usd: Option<f64>,
@@ -1289,6 +1292,36 @@ pub struct SandboxEstimate {
     pub vcpu: Option<f64>,
     pub memory_gb: f64,
     pub formula: String,
+}
+
+/// Tasks that an agent does in a loop: it calls the model, uses a tool, and sends everything so far again.
+#[derive(Debug, Clone, Copy, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct AgentUse {
+    pub tasks: f64,
+    /// Calls to the model in one task.
+    pub steps: u32,
+    /// The prompt of the first call: instructions, tool descriptions and the question.
+    pub start_tokens: f64,
+    /// What a tool returns after each call.
+    pub result_tokens: f64,
+    /// What the model writes in each call, thinking included.
+    pub output_tokens: f64,
+    /// Each call reads the prompt of the one before it from the cache.
+    pub cached: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct AgentEstimate {
+    pub monthly_usd: f64,
+    pub task_usd: f64,
+    /// All prompts of one task, and the part of them that comes from the cache.
+    pub input_tokens: f64,
+    pub cached_tokens: f64,
+    /// The prompt of the last call.
+    pub longest_prompt: f64,
+    /// At least one call is billed at the rates for long prompts.
+    pub long_context: bool,
 }
 
 /// Who runs a web search.

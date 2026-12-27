@@ -17,6 +17,10 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
 - `/about/` ve ana sayfa "her yayını bir kişi onaylıyor" diyordu; ajanların haftada iki yayına kadar kendilerinin yayınlayabildiği yazıldı.
 - Anthropic programı bir yerde "waitlist", bir yerde "başvuru kapalı" görünüyordu; kaydın kendi metnine göre "paused" oldu.
 
+- `/ai-agent-cost/`: bir ajan görevinin maliyeti. Her çağrı bütün konuşmayı yeniden gönderdiği için hesap çağrı çağrı yapılıyor; önbellek açık ve kapalı, 18 modelde.
+  Hesap iki motorda da var (`estimate_agent`), kendi verisi yok, `data/models.json` fiyatlarını kullanıyor.
+- 49 LLM kaydına bağlam penceresi eklendi (`context_window_tokens`, `context_source_url`), hepsi satıcının model sayfasından. Fiyatlar yeniden denetlenmediği için `last_verified` değişmedi.
+  Model sayfaları pencereyi gösteriyor, hesaplayıcılar sığmayan istemi model adıyla söylüyor; eskiden "kabul edip etmediğine bakın" yazıyordu.
 - `/search-api-pricing/`: web araması satan 17 satıcının fiyatı. Kodun çağırdığı 17 ürün ve modelin içindeki 7 araç aynı arama sayısıyla sıralanıyor;
   ücretsiz haklar, bir aramanın ne döndürdüğü ve sonuçları okuyan modelin token maliyeti ayrı tablolarda. Google'ın Custom Search JSON API'si
   1 Ocak'ta kapandığı için oradan taşınanlara ayrı bir bölüm var.

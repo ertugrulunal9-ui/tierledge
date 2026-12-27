@@ -21,6 +21,7 @@ export const CALCULATOR_GROUPS: { name: string; items: Calculator[] }[] = [
       { path: '/vector-database-pricing/', name: 'Vector database prices', note: 'The same million vectors on Pinecone, S3 Vectors and pgvector.' },
       { path: '/sandbox-pricing/', name: 'AI sandbox prices', note: 'What a machine for agent code costs on E2B, Vercel or Modal.' },
       { path: '/search-api-pricing/', name: 'Web search API prices', note: "What a search costs on Brave, Tavily or Exa, and what replaces Google's API." },
+      { path: '/ai-agent-cost/', name: 'AI agent cost', note: 'What a coding or support task costs, call by call, on each model.' },
       { path: '/github-copilot-credits/', name: 'GitHub Copilot credits', note: 'What they buy, and what a code review costs.' },
     ],
   },

@@ -80,7 +80,7 @@ export function moveBill(ds: Pick<Dataset, 'models'>, old: ClosingLlm, s: MoveSt
       old.successor_extra_tokens_pct && `${old.provider} says ${newer.name} counts about ${old.successor_extra_tokens_pct}% more tokens for the same text. Its bill includes that.`,
       next.est.cliffs.length > 0 && `Prompts this long are billed at the long-context rate of ${newer.name}.`,
       writes > oldWrites && `Writing the rest of the input to the cache can add up to ${usd(writes)}/mo on ${newer.name}${oldWrites > 0 ? ` and ${usd(oldWrites)} on ${old.name}` : `. ${old.name} has no such charge`}.`,
-      longPromptNote(s),
+      longPromptNote([old, newer], s),
     ].filter((n): n is string => !!n),
     thinking: [...new Set([...STEPS, s.thinking])].sort((a, b) => a - b).map((n) => {
       const { cost } = billOn(newer, old, s, n);

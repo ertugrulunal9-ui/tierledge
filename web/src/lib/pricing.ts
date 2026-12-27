@@ -1,4 +1,6 @@
 import type {
+  AgentEstimate,
+  AgentUse,
   ActionsEstimate,
   ActionsPlan,
   ActionsRules,
@@ -416,6 +418,29 @@ export function estimateLlm(model: LlmModel, inp: LlmVolume): LayerEstimate {
     official_url: model.official_url,
     cliffs,
   };
+}
+
+/** The tokens of an agent. Each call sends the first prompt again, with all that was written and read since. */
+export function estimateAgent(model: LlmModel, u: AgentUse): AgentEstimate {
+  const grows = u.result_tokens + u.output_tokens;
+  let [usd, input_tokens, cached_tokens, prompt, long_context] = [0, 0, 0, 0, false];
+  for (let step = 0; step < u.steps; step++) {
+    const before = prompt;
+    prompt = u.start_tokens + step * grows;
+    const isLong = model.long_context_threshold_tokens !== null && prompt > model.long_context_threshold_tokens;
+    const rate = (long: number | null, usual: number) => (isLong ? (long ?? usual) : usual);
+    const inRate = rate(model.long_context_input_per_1m_usd, model.input_per_1m_usd);
+    const writeRate = model.cache_write_per_1m_usd === null ? inRate : rate(model.long_context_cache_write_per_1m_usd, model.cache_write_per_1m_usd);
+    const cached = u.cached ? before : 0;
+    usd += cached * rate(model.long_context_cached_input_per_1m_usd, model.cached_input_per_1m_usd)
+      + (prompt - cached) * (u.cached ? writeRate : inRate)
+      + u.output_tokens * rate(model.long_context_output_per_1m_usd, model.output_per_1m_usd);
+    input_tokens += prompt;
+    cached_tokens += cached;
+    long_context ||= isLong;
+  }
+  const task = usd / 1e6;
+  return { monthly_usd: round2(task * u.tasks), task_usd: Math.round(task * 1e6 + HALF_SLACK) / 1e6, input_tokens, cached_tokens, longest_prompt: prompt, long_context };
 }
 
 const LAYER_FIELD = { hosting: 'hosting_id', database: 'database_id', auth: 'auth_id', email: 'email_id' } as const;

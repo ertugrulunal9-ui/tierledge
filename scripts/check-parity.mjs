@@ -15,7 +15,7 @@ fs.mkdirSync(tmpDir, { recursive: true });
 fs.writeFileSync(path.join(tmpDir, 'pricing.ts'), tsPricing);
 fs.writeFileSync(path.join(tmpDir, 'credits.ts'), tsCredits);
 
-const { applyScheduledPrices, estimateActions, estimateCopilot, estimateEmbeddings, estimateImages, estimateLogs, estimateSpeech, estimateSso, estimatePayments, estimateProjects, estimateSandbox, estimateSearch, estimateStorage, estimateTranscription, estimateVectors, simulateStack } = await import(path.join(tmpDir, 'pricing.ts'));
+const { applyScheduledPrices, estimateActions, estimateAgent, estimateCopilot, estimateEmbeddings, estimateImages, estimateLogs, estimateSpeech, estimateSso, estimatePayments, estimateProjects, estimateSandbox, estimateSearch, estimateStorage, estimateTranscription, estimateVectors, simulateStack } = await import(path.join(tmpDir, 'pricing.ts'));
 const { evaluateCredits } = await import(path.join(tmpDir, 'credits.ts'));
 
 function runRust(args) {
@@ -471,6 +471,23 @@ for (const [vcpu, memory_gb] of [[1, 1], [1, 2], [2, 4], [2, 16], [4, 8], [8, 16
     }
   }
   if (failed === failedBefore) console.log(`PARITY OK: sandboxes with ${vcpu} vCPU and ${memory_gb} GB`);
+}
+
+for (const [tasks, steps, start_tokens, result_tokens, output_tokens] of [[0, 5, 1000, 100, 10], [1, 1, 1, 0, 0], [300, 40, 12_000, 2000, 500], [500, 15, 3000, 6000, 500], [3, 200, 15_000, 2500, 600], [1_000_000, 2, 272_000, 1, 0], [77_777, 500, 999, 1234, 56], [12, 0, 500, 500, 500]]) {
+  const failedBefore = failed;
+  for (const cached of [true, false]) {
+    const use = { tasks, steps, start_tokens, result_tokens, output_tokens, cached };
+    const rust = runRust(['agents', '--data', 'data', '--use', JSON.stringify(use)]);
+    for (const m of [...bundle.models, ...bundle.older_models]) {
+      const ts = estimateAgent(m, use);
+      const off = Object.keys(ts).filter((key) => (typeof ts[key] === 'number' ? Math.abs(ts[key] - rust[m.id][key]) > 1e-9 : ts[key] !== rust[m.id][key]));
+      if (off.length > 0) {
+        console.error(`MISMATCH agents ${m.id} ${JSON.stringify(use)} in ${off}: rust=${JSON.stringify(rust[m.id])} ts=${JSON.stringify(ts)}`);
+        failed++;
+      }
+    }
+  }
+  if (failed === failedBefore) console.log(`PARITY OK: ${tasks} agent tasks of ${steps} calls`);
 }
 
 for (const searches of [0, 1, 250, 999, 1000, 1428, 1429, 2501, 5000, 7777, 10_000, 45_678, 50_000, 100_000, 300_001, 777_777, 1_000_000, 9_999_999]) {

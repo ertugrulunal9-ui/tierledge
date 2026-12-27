@@ -1862,3 +1862,37 @@ fn search_records_are_checked() {
     assert!(broken(&|a| { let i = at(a, "serper"); a[i].plans[0].months = 0.5 }));
     assert!(broken(&|a| a[0].closes = Some("soon".into())));
 }
+
+#[test]
+fn an_agent_pays_again_for_what_it_already_said() {
+    use tierledge_engine::pricing::estimate_agent;
+    use tierledge_engine::schema::AgentUse;
+    let mut model = ds().models.into_iter().find(|m| m.id == "openai/gpt-6.2-sol").unwrap();
+    (model.input_per_1m_usd, model.cached_input_per_1m_usd, model.cache_write_per_1m_usd, model.output_per_1m_usd) = (2.0, 0.2, Some(2.5), 10.0);
+    model.long_context_threshold_tokens = None;
+    let task = AgentUse { tasks: 1000.0, steps: 3, start_tokens: 10_000.0, result_tokens: 1_000.0, output_tokens: 500.0, cached: false };
+
+    // Prompts of 10,000, 11,500 and 13,000 tokens at $2, and 1,500 written at $10: 6.9 + 1.5 cents.
+    let plain = estimate_agent(&model, task);
+    assert_eq!((plain.input_tokens, plain.cached_tokens, plain.longest_prompt), (34_500.0, 0.0, 13_000.0));
+    assert_eq!((plain.task_usd, plain.monthly_usd), (0.084, 84.0));
+    // 21,500 of them come from the cache at $0.20, and 13,000 are written to it at $2.50.
+    let cached = estimate_agent(&model, AgentUse { cached: true, ..task });
+    assert_eq!((cached.input_tokens, cached.cached_tokens), (34_500.0, 21_500.0));
+    assert_eq!((cached.task_usd, cached.monthly_usd), (0.0518, 51.8));
+    // Without a price for writing, new input costs what input costs.
+    model.cache_write_per_1m_usd = None;
+    assert_eq!(estimate_agent(&model, AgentUse { cached: true, ..task }).task_usd, 0.0453);
+
+    // Only the calls above the threshold pay the rates for long prompts.
+    model.long_context_threshold_tokens = Some(12_000);
+    model.long_context_input_per_1m_usd = Some(4.0);
+    model.long_context_output_per_1m_usd = Some(15.0);
+    let long = estimate_agent(&model, task);
+    assert!(long.long_context && !plain.long_context);
+    assert_eq!(long.task_usd, 0.1125); // 21,500 x $2 + 13,000 x $4 + 1,000 x $10 + 500 x $15
+
+    // One call is a plain request.
+    let one = estimate_agent(&model, AgentUse { steps: 1, ..task });
+    assert_eq!((one.task_usd, one.longest_prompt), (0.025, 10_000.0));
+}

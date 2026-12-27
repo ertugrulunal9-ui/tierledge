@@ -1,4 +1,4 @@
-import { isPeakPriced, modelSlug, rate, usd } from './display';
+import { isPeakPriced, listNames, modelSlug, rate, usd } from './display';
 import { estimateLlm, llmCost, round2 } from './pricing';
 import type { LayerEstimate, LlmModel } from './types';
 
@@ -116,8 +116,17 @@ export function cacheWriteCeiling(model: LlmModel, u: LlmUsage): number {
   return Math.max(0, inM * (1 - cacheFrac) * (writeRate - inRate));
 }
 
-/** Models take prompts up to a limit that is not in the dataset. */
-export const longPromptNote = (u: LlmUsage): string => (u.inputTokens > 128_000 ? 'Check that the model accepts prompts this long.' : '');
+/** Whether the model takes a request of this length. Prompt and reply share its context window. */
+export const takesPrompt = (m: LlmModel, inputTokens: number, outputTokens: number): boolean => inputTokens + outputTokens <= m.context_window_tokens;
+
+/** Names the models that do not take requests of this length. */
+export function longPromptNote(models: LlmModel[], u: LlmUsage): string {
+  const no = models.filter((m) => !takesPrompt(m, u.inputTokens, u.outputTokens));
+  if (no.length === 0) return '';
+  const limit = (m: LlmModel) => m.context_window_tokens.toLocaleString('en-US');
+  if (no.length > 3) return `${no.length === models.length ? 'None of these models takes' : `${no.length} of these models do not take`} so many tokens in one request.`;
+  return `${listNames(no.map((m) => `${m.name} takes at most ${limit(m)}`))} tokens in one request, so this price is only for comparison.`;
+}
 
 export interface ModelBill {
   price: string;
@@ -173,7 +182,7 @@ export function modelBill(models: LlmModel[], id: string, s: LlmState): ModelBil
       est.cliffs.length > 0 && `Prompts above ${(m.long_context_threshold_tokens ?? 0).toLocaleString('en-US')} tokens are billed at the long-context rate.`,
       writes > 0 && `Writing the rest of the input to the cache can add up to ${usd(writes)}/mo.`,
       batch && m.batch_discount_pct === null && `${m.provider} publishes no batch price for this model, so this is the standard price.`,
-      longPromptNote(s),
+      longPromptNote([m, ...(newer ? [newer.model] : [])], s),
       isPeakPriced(m) && 'This is the peak rate. Off-peak requests cost half.',
     ].filter((n): n is string => !!n),
     rows: ranked.map((r) => ({

@@ -25,6 +25,7 @@ import { cheaperStorage, storagePairs } from './storageCompare';
 import { millionPrice } from './speech';
 import { imageLabel } from './images';
 import { rankSandboxes, SANDBOX_EXAMPLES } from './sandboxes';
+import { AGENT_EXAMPLES, rankAgents } from './agents';
 import { rankSearches, SEARCH_EXAMPLES } from './searchApis';
 import { rankVectors, VECTOR_EXAMPLES } from './vectors';
 import { hourPrice } from './transcription';
@@ -287,6 +288,15 @@ cards.set('/sandbox-pricing/', {
   note: sentence('A month with 1,000 runs of 10 minutes, 2 vCPU and 4 GB.', ofMany(sandboxBills.map((r) => r.est!.monthly_usd), 'products')),
   checked: month(...ds.sandboxes.map((b) => b.last_verified)),
   rows: spread(sandboxBills).map((r) => ({ label: r.box.name, values: [`${usd(r.est!.monthly_usd)}/mo`] })),
+});
+
+const agentBills = rankAgents(ds.models, AGENT_EXAMPLES[0].state);
+cards.set('/ai-agent-cost/', {
+  section: 'AI agents',
+  title: 'What does an AI agent cost to run?',
+  note: sentence('A month with 300 coding tasks of 40 model calls.', ofMany(agentBills.map((r) => r.est.monthly_usd), 'models')),
+  checked: month(...ds.models.map((m) => m.last_verified)),
+  rows: spread(agentBills).map((r) => ({ label: r.model.name, values: [`${usd(r.est.monthly_usd)}/mo`] })),
 });
 
 const searchBills = rankSearches(ds, SEARCH_EXAMPLES[0].state).filter((r) => r.est);

@@ -94,7 +94,7 @@ export function brandBill(models: LlmModel[], olderModels: LlmModel[], brand: Ll
   });
   const low = tiedModels(own, 'cheapest');
   return {
-    usage: [`${describeUsage(s)}${batch ? ', at batch prices where the vendor has them' : ''}.`, longPromptNote(s)].filter(Boolean).join(' '),
+    usage: [`${describeUsage(s)}${batch ? ', at batch prices where the vendor has them' : ''}.`, longPromptNote([...own.map((r) => r.model), ...olderModels.filter((m) => m.provider === brand.provider)], s)].filter(Boolean).join(' '),
     own: own.map((r) => row(r, '')).join(''),
     others: others.map((r) => row(r, `${r.model.provider}. `)).join(''),
     older: older.join(''),

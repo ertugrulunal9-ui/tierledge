@@ -1,5 +1,6 @@
 import { embeddingBadge, embeddingPrice } from '../lib/embeddings';
 import { billedFor, rankSandboxes, SANDBOX_EXAMPLES } from '../lib/sandboxes';
+import { AGENT_EXAMPLES, rankAgents } from '../lib/agents';
 import { rankSearches, SEARCH_EXAMPLES } from '../lib/searchApis';
 import { rankVectors, VECTOR_EXAMPLES } from '../lib/vectors';
 import bundle from '../data/bundle.json';
@@ -71,7 +72,7 @@ export async function GET(): Promise<Response> {
       : '';
     const older = m.successor_id ? ` | older model, newer: \`${m.successor_id}\`${m.successor_extra_tokens_pct ? `, which counts about ${m.successor_extra_tokens_pct}% more tokens for the same text` : ''}${m.shutdown ? ` | shutdown date: ${shutdownDay(m.shutdown)} (${m.shutdown.api_names.join(', ')})` : ''}` : '';
     const alt = m.cheaper_alternative_id ? ` | cheaper alt: \`${m.cheaper_alternative_id}\`` : '';
-    lines.push(`- **${m.provider} ${m.name}** (\`${m.id}\`): $${m.input_per_1m_usd} in / $${m.output_per_1m_usd} out / $${m.cached_input_per_1m_usd} cached per 1M${next}${lc}${older}${alt}. Verified ${m.last_verified}. ${m.field_note}`);
+    lines.push(`- **${m.provider} ${m.name}** (\`${m.id}\`): $${m.input_per_1m_usd} in / $${m.output_per_1m_usd} out / $${m.cached_input_per_1m_usd} cached per 1M${next} | context ${m.context_window_tokens} tok${lc}${older}${alt}. Verified ${m.last_verified}. ${m.field_note}`);
   }
   lines.push('');
 
@@ -119,6 +120,12 @@ export async function GET(): Promise<Response> {
   const searches = rankSearches(bundle as unknown as Dataset, { ...SEARCH_EXAMPLES[0].state, who: 0 });
   lines.push(`## Web Search APIs (${searches.length} products)`, '', 'A month with 10,000 searches of up to 10 results. The tokens of the model that reads them are not in it.', '');
   for (const { api: a, est } of searches) lines.push(`- **${a.name}**${a.kind === 'tool' ? ' (inside the model)' : ''}: $${est!.monthly_usd.toFixed(2)} on ${est!.plan}${est!.formula ? ` (${est!.formula})` : ''}. ${a.returns}. ${a.note} Checked ${a.last_verified} at ${a.sources[0]}`);
+  lines.push('');
+
+  lines.push('## AI Agent Tasks', '', 'One task, with the prompt cache on. Each call sends the whole conversation again. The token counts are our assumptions.', '');
+  for (const { label, state: s } of AGENT_EXAMPLES) {
+    lines.push(`- **${label}** (${s.steps} calls, first prompt ${s.start} tokens, each tool result ${s.result}, each reply ${s.output}): ${rankAgents(bundle.models, s).map((r) => `${r.model.name} ${rate(r.est.task_usd)}`).join(', ')}`);
+  }
   lines.push('');
 
   const logs = (bundle as unknown as Dataset).log_costs;

@@ -16,6 +16,7 @@ export function GET(): Response {
     output_per_1m_usd: m.output_per_1m_usd,
     cache_write_per_1m_usd: m.cache_write_per_1m_usd,
     batch_discount_pct: m.batch_discount_pct,
+    context_window_tokens: m.context_window_tokens,
     long_context_above_input_tokens: m.long_context_threshold_tokens,
     long_context_input_per_1m_usd: m.long_context_input_per_1m_usd,
     long_context_cached_input_per_1m_usd: m.long_context_cached_input_per_1m_usd,

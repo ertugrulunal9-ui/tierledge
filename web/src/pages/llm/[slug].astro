@@ -115,6 +115,10 @@ const faqs = [
       ? `Yes. Above ${threshold.toLocaleString('en-US')} input tokens the rates are ${rate(longIn)} in and ${rate(longOut)} out per 1M tokens.`
       : `We have not recorded a separate long-context rate for ${m.name}. Input and output are billed at one rate each.`,
   },
+  {
+    q: `What is the context window of ${m.name}?`,
+    a: `${m.context_window_tokens.toLocaleString('en-US')} tokens for prompt and reply together. A prompt that fills it costs about ${usd((m.context_window_tokens * longIn) / 1e6)} in input tokens without the cache${until}, each time you send it.`,
+  },
 ];
 
 const path = `/llm/${modelSlug(m)}/`;
@@ -144,7 +148,7 @@ const jsonLd = [
 
   <div class="panel">
     <h2>Rates per 1M tokens</h2>
-    <p class="field-note panel-note">{m.field_note}{m.peak_hours && ` Peak hours: ${m.peak_hours}.`}</p>
+    <p class="field-note panel-note">{m.field_note}{m.peak_hours && ` Peak hours: ${m.peak_hours}.`} Context window: <a href={m.context_source_url} target="_blank" rel="noopener noreferrer">{m.context_window_tokens.toLocaleString('en-US')} tokens</a>.</p>
     <div class="table-scroll">
       <table class="ledger versus">
         <thead><tr><th>When it applies</th><th class="num">Input</th><th class="num">Cached input</th><th class="num">Output</th></tr></thead>

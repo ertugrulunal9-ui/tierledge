@@ -248,7 +248,7 @@ const sourceName = (url: string, b: Sandbox) => (url === b.sources[0] ? b.name :
 
   <div class="panel">
     <h2>Sources and the next step</h2>
-    <p style="margin:0;">Prices: {ds.sandboxes.flatMap((b) => b.sources.map((url) => ({ url, name: sourceName(url, b) }))).map((x, i) => <>{i > 0 && ', '}<a href={x.url} target="_blank" rel="noopener noreferrer">{x.name}</a></>)}, <a href="https://ai.google.dev/gemini-api/docs/code-execution" target="_blank" rel="noopener noreferrer">Gemini code execution</a>. Not in the table yet: Northflank, Blaxel, Beam and Runloop. No vendor pays for a place on this page. Next: <a href="/llm/">what the model behind the agent costs</a>, <a href="/search-api-pricing/">what its web searches cost</a>, <a href="/github-actions-pricing/">what test runs cost on GitHub Actions</a>, and <a href="/">the price of the whole stack</a>.</p>
+    <p style="margin:0;">Prices: {ds.sandboxes.flatMap((b) => b.sources.map((url) => ({ url, name: sourceName(url, b) }))).map((x, i) => <>{i > 0 && ', '}<a href={x.url} target="_blank" rel="noopener noreferrer">{x.name}</a></>)}, <a href="https://ai.google.dev/gemini-api/docs/code-execution" target="_blank" rel="noopener noreferrer">Gemini code execution</a>. Not in the table yet: Northflank, Blaxel, Beam and Runloop. No vendor pays for a place on this page. Next: <a href="/ai-agent-cost/">what the model behind the agent costs</a>, <a href="/search-api-pricing/">what its web searches cost</a>, <a href="/github-actions-pricing/">what test runs cost on GitHub Actions</a>, and <a href="/">the price of the whole stack</a>.</p>
   </div>
 
   <script>

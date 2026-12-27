@@ -112,6 +112,9 @@ export interface LlmModel {
   input_per_1m_usd: number;
   output_per_1m_usd: number;
   cached_input_per_1m_usd: number;
+  /** The most tokens of one request, prompt and reply together, on the vendor's page for the model. */
+  context_window_tokens: number;
+  context_source_url: string;
   long_context_threshold_tokens: number | null;
   long_context_input_per_1m_usd: number | null;
   long_context_output_per_1m_usd: number | null;
@@ -780,6 +783,33 @@ export interface SandboxEstimate {
   vcpu: number | null;
   memory_gb: number;
   formula: string;
+}
+
+/** Tasks that an agent does in a loop: it calls the model, uses a tool, and sends everything so far again. */
+export interface AgentUse {
+  tasks: number;
+  /** Calls to the model in one task. */
+  steps: number;
+  /** The prompt of the first call: instructions, tool descriptions and the question. */
+  start_tokens: number;
+  /** What a tool returns after each call. */
+  result_tokens: number;
+  /** What the model writes in each call, thinking included. */
+  output_tokens: number;
+  /** Each call reads the prompt of the one before it from the cache. */
+  cached: boolean;
+}
+
+export interface AgentEstimate {
+  monthly_usd: number;
+  task_usd: number;
+  /** All prompts of one task, and the part of them that comes from the cache. */
+  input_tokens: number;
+  cached_tokens: number;
+  /** The prompt of the last call. */
+  longest_prompt: number;
+  /** At least one call is billed at the rates for long prompts. */
+  long_context: boolean;
 }
 
 export interface SearchPlan {

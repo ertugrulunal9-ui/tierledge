@@ -471,6 +471,9 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
         if !model_ids.insert(m.id.as_str()) {
             return Err(format!("duplicate model id {}", m.id));
         }
+        if m.context_window_tokens < 1_000 || m.long_context_threshold_tokens.is_some_and(|t| t >= m.context_window_tokens) || !m.context_source_url.starts_with("https://") {
+            return Err(format!("model {} needs a context window above its long-context threshold, and the page that states it", m.id));
+        }
         if m.cache_write_per_1m_usd.is_some_and(|w| w < m.input_per_1m_usd) {
             return Err(format!("model {} has a cache-write rate below its input rate", m.id));
         }

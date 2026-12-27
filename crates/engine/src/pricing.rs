@@ -1,4 +1,5 @@
 use crate::schema::{
+    AgentEstimate, AgentUse,
     ActionsEstimate, ActionsPlan, ActionsRules, ActionsUse, AlternativeSummary, CopilotEstimate, CopilotModel, CopilotPlan, CopilotRules, CopilotUse,
     Dataset, EmbeddingEstimate, EmbeddingModel, EmbeddingUse, ExpiryPoint, ImageModel, ImageUse, LayerEstimate, LlmModel, LogEstimate, LogRule, LogUse, PaymentEstimate, PaymentService, PaymentUse,
     PriceStep, ProjectBilling, ProjectEstimate, ProjectPlan, ProjectRule, ProjectUse, REQUESTS_PER_USER, Sandbox, SandboxEstimate, SandboxSize, SandboxUse, ScalingPoint, SearchApi, SearchEstimate, SearchUse, Service, SimulationOutput,
@@ -360,6 +361,29 @@ pub fn apply_scheduled_prices(ds: &mut Dataset, today: &str) {
             m.cache_write_ttl_minutes = Some(w.cache_write_ttl_minutes);
         }
     }
+}
+
+/// The tokens of an agent. Each call sends the first prompt again, with all that was written and read since.
+pub fn estimate_agent(model: &LlmModel, u: AgentUse) -> AgentEstimate {
+    let grows = u.result_tokens + u.output_tokens;
+    let (mut usd, mut input_tokens, mut cached_tokens, mut prompt, mut long_context) = (0.0, 0.0, 0.0, 0.0, false);
+    for step in 0..u.steps {
+        let before = prompt;
+        prompt = u.start_tokens + step as f64 * grows;
+        let is_long = model.long_context_threshold_tokens.is_some_and(|most| prompt > most as f64);
+        let rate = |long: Option<f64>, usual: f64| if is_long { long.unwrap_or(usual) } else { usual };
+        let in_rate = rate(model.long_context_input_per_1m_usd, model.input_per_1m_usd);
+        let write_rate = model.cache_write_per_1m_usd.map_or(in_rate, |usual| rate(model.long_context_cache_write_per_1m_usd, usual));
+        let cached = if u.cached { before } else { 0.0 };
+        usd += cached * rate(model.long_context_cached_input_per_1m_usd, model.cached_input_per_1m_usd)
+            + (prompt - cached) * if u.cached { write_rate } else { in_rate }
+            + u.output_tokens * rate(model.long_context_output_per_1m_usd, model.output_per_1m_usd);
+        input_tokens += prompt;
+        cached_tokens += cached;
+        long_context |= is_long;
+    }
+    let task = usd / 1e6;
+    AgentEstimate { monthly_usd: round2(task * u.tasks), task_usd: (task * 1e6 + HALF_SLACK).round() / 1e6, input_tokens, cached_tokens, longest_prompt: prompt, long_context }
 }
 
 pub fn estimate_llm(model: &LlmModel, inp: &StackInput) -> LayerEstimate {
