@@ -782,6 +782,48 @@ export interface SandboxEstimate {
   formula: string;
 }
 
+export interface SearchPlan {
+  name: string;
+  base_usd: number;
+  /** How long the searches of one payment last: 1 for a monthly plan, more for a pack of credits. */
+  months: number;
+  searches: number;
+  /** The price beyond the searches above. Null when the plan stops, or when you buy it again. */
+  extra: { usd: number; searches: number } | null;
+  /** Free credit each month that is used before you pay for searches. */
+  credit_usd: number;
+  /** The most searches in a month of 30 days. */
+  max_searches: number | null;
+}
+
+/** A web search that a program or a model can call (data/search_apis.json). */
+export interface SearchApi {
+  id: string;
+  provider: string;
+  name: string;
+  /** `api`: your code calls it and gets the results. `tool`: the model searches by itself. `sites`: only the websites you name. */
+  kind: 'api' | 'tool' | 'sites';
+  /** The results come from Google. */
+  google_results: boolean;
+  /** What one search gives back. For a tool inside a model API: what else it bills. */
+  returns: string;
+  /** What a new account gets one time, in dollars or in searches. */
+  once_usd: number;
+  once_searches: number;
+  plans: SearchPlan[];
+  note: string;
+  /** The day the vendor switches it off. */
+  closes: string | null;
+  last_verified: string;
+  sources: string[];
+}
+
+export interface SearchEstimate {
+  plan: string;
+  monthly_usd: number;
+  formula: string;
+}
+
 /** One month of pictures. */
 export interface ImageUse {
   images: number;
@@ -971,6 +1013,7 @@ export interface Dataset {
   embeddings: EmbeddingModel[];
   vector_stores: VectorStore[];
   sandboxes: Sandbox[];
+  search_apis: SearchApi[];
   credits: CreditProgram[];
   presets: Preset[];
   changelog: ChangelogEntry[];

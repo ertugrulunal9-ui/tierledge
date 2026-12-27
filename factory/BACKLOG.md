@@ -64,6 +64,9 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
 - `/sandbox-pricing/` sayfasında olmayanlar: Northflank, Blaxel, Beam ve Runloop (fiyat sayfaları okunmadı). AWS AgentCore'un en büyük boyu yalnızca `docs.aws.amazon.com`'da
   (bu ortamdan açılmıyor); hesap AWS'nin kendi örneğindeki 2 vCPU ve 4 GB'ta bitiyor. DigitalOcean Harness Runtime önizlemeden çıkınca notunu güncelle.
   Daytona Tier 1'in belleği aynı sayfada hem 10 hem 20 GB yazıyor (10 kullanıyoruz); AWS Lambda MicroVMs'in en küçük taban boyu da yalnız o kapalı belgede.
+- `/search-api-pricing/`: metinler Google'ın 1 Ocak 2027 kapanışını tarihe bakarak kendiliğinden geçmiş zamana çeviriyor; o günden sonraki ilk yayında Google'ın sayfasını yeniden oku.
+  Olmayanlar: Mistral'ın web araması (fiyatı sayfasından okunamadı), Exa ve Linkup'ın derin aramaları, Bright Data, DataForSEO, SearchApi (okunmadı). Cloudflare'in arama API'si beta'dan çıkınca fiyatını yeniden oku.
+  Sonuç başına ek ücret (Exa, Parallel, Firecrawl) hesaplayıcıda yok, tabloda yazıyor.
 - Doğrulanacak ipuçları: Tigris'i Dropbox aldı, Better Auth Vercel'e katılıyor (kayıtların notlarına), MongoDB Atlas ocakta ücretsiz geliştirici desteği ekliyor.
 - Vercel Cron Jobs yerini Schedules'a bırakıyor (beta; 30 Haziran 2027'den sonra kendiliğinden geçiş): Hobby ayda 5.000 çalıştırma, Pro milyonda 5 dolardan başlıyor. Zamanlanmış iş fiyatları sayfası olabilir.
 - Vercel Token Pass (18 Aralık'ta değişti): 5 dolara ayda 100, 20 dolara 200 dolarlık açık model kullanımı. Copilot sayfasına benzer bir hesap olabilir.

@@ -16664,6 +16664,1163 @@
       "last_verified": "2026-12-26"
     }
   ],
+  "search_apis": [
+    {
+      "id": "brave-search",
+      "provider": "Brave",
+      "name": "Brave Search API",
+      "kind": "api",
+      "google_results": false,
+      "returns": "Up to 20 results with snippets, or longer passages for a model",
+      "once_usd": 0.0,
+      "once_searches": 0.0,
+      "plans": [
+        {
+          "name": "Search",
+          "base_usd": 0.0,
+          "months": 1.0,
+          "searches": 0.0,
+          "extra": {
+            "usd": 5.0,
+            "searches": 1000.0
+          },
+          "credit_usd": 5.0,
+          "max_searches": null
+        }
+      ],
+      "note": "Its own index. The free $5 of credit each month needs a card. Storing the results is not allowed without an agreement.",
+      "closes": null,
+      "last_verified": "2026-12-27",
+      "sources": [
+        "https://api-dashboard.search.brave.com/documentation/pricing",
+        "https://api-dashboard.search.brave.com/documentation/resources/help-feedback"
+      ]
+    },
+    {
+      "id": "tavily-basic",
+      "provider": "Tavily",
+      "name": "Tavily Basic",
+      "kind": "api",
+      "google_results": false,
+      "returns": "Up to 20 results with a passage from each page",
+      "once_usd": 0.0,
+      "once_searches": 0.0,
+      "plans": [
+        {
+          "name": "Researcher",
+          "base_usd": 0.0,
+          "months": 1.0,
+          "searches": 1000.0,
+          "extra": null,
+          "credit_usd": 0.0,
+          "max_searches": null
+        },
+        {
+          "name": "Pay as you go",
+          "base_usd": 0.0,
+          "months": 1.0,
+          "searches": 1000.0,
+          "extra": {
+            "usd": 8.0,
+            "searches": 1000.0
+          },
+          "credit_usd": 0.0,
+          "max_searches": null
+        },
+        {
+          "name": "Project",
+          "base_usd": 30.0,
+          "months": 1.0,
+          "searches": 4000.0,
+          "extra": {
+            "usd": 8.0,
+            "searches": 1000.0
+          },
+          "credit_usd": 0.0,
+          "max_searches": null
+        },
+        {
+          "name": "Bootstrap",
+          "base_usd": 100.0,
+          "months": 1.0,
+          "searches": 15000.0,
+          "extra": {
+            "usd": 8.0,
+            "searches": 1000.0
+          },
+          "credit_usd": 0.0,
+          "max_searches": null
+        },
+        {
+          "name": "Startup",
+          "base_usd": 220.0,
+          "months": 1.0,
+          "searches": 38000.0,
+          "extra": {
+            "usd": 8.0,
+            "searches": 1000.0
+          },
+          "credit_usd": 0.0,
+          "max_searches": null
+        },
+        {
+          "name": "Growth",
+          "base_usd": 500.0,
+          "months": 1.0,
+          "searches": 100000.0,
+          "extra": {
+            "usd": 8.0,
+            "searches": 1000.0
+          },
+          "credit_usd": 0.0,
+          "max_searches": null
+        }
+      ],
+      "note": "One credit a search. With auto_parameters switched on, Tavily may choose Advanced for two credits.",
+      "closes": null,
+      "last_verified": "2026-12-27",
+      "sources": [
+        "https://docs.tavily.com/documentation/api-credits"
+      ]
+    },
+    {
+      "id": "tavily-advanced",
+      "provider": "Tavily",
+      "name": "Tavily Advanced",
+      "kind": "api",
+      "google_results": false,
+      "returns": "Up to 20 results with several passages from each page",
+      "once_usd": 0.0,
+      "once_searches": 0.0,
+      "plans": [
+        {
+          "name": "Researcher",
+          "base_usd": 0.0,
+          "months": 1.0,
+          "searches": 500.0,
+          "extra": null,
+          "credit_usd": 0.0,
+          "max_searches": null
+        },
+        {
+          "name": "Pay as you go",
+          "base_usd": 0.0,
+          "months": 1.0,
+          "searches": 500.0,
+          "extra": {
+            "usd": 16.0,
+            "searches": 1000.0
+          },
+          "credit_usd": 0.0,
+          "max_searches": null
+        },
+        {
+          "name": "Project",
+          "base_usd": 30.0,
+          "months": 1.0,
+          "searches": 2000.0,
+          "extra": {
+            "usd": 16.0,
+            "searches": 1000.0
+          },
+          "credit_usd": 0.0,
+          "max_searches": null
+        },
+        {
+          "name": "Bootstrap",
+          "base_usd": 100.0,
+          "months": 1.0,
+          "searches": 7500.0,
+          "extra": {
+            "usd": 16.0,
+            "searches": 1000.0
+          },
+          "credit_usd": 0.0,
+          "max_searches": null
+        },
+        {
+          "name": "Startup",
+          "base_usd": 220.0,
+          "months": 1.0,
+          "searches": 19000.0,
+          "extra": {
+            "usd": 16.0,
+            "searches": 1000.0
+          },
+          "credit_usd": 0.0,
+          "max_searches": null
+        },
+        {
+          "name": "Growth",
+          "base_usd": 500.0,
+          "months": 1.0,
+          "searches": 50000.0,
+          "extra": {
+            "usd": 16.0,
+            "searches": 1000.0
+          },
+          "credit_usd": 0.0,
+          "max_searches": null
+        }
+      ],
+      "note": "Two credits a search.",
+      "closes": null,
+      "last_verified": "2026-12-27",
+      "sources": [
+        "https://docs.tavily.com/documentation/api-credits"
+      ]
+    },
+    {
+      "id": "exa-lite",
+      "provider": "Exa",
+      "name": "Exa Lite",
+      "kind": "api",
+      "google_results": false,
+      "returns": "10 results with highlights or the full text. Each further one costs $1 per 1,000",
+      "once_usd": 10.0,
+      "once_searches": 0.0,
+      "plans": [
+        {
+          "name": "Starter",
+          "base_usd": 0.0,
+          "months": 1.0,
+          "searches": 2500.0,
+          "extra": null,
+          "credit_usd": 0.0,
+          "max_searches": null
+        },
+        {
+          "name": "Developer",
+          "base_usd": 0.0,
+          "months": 1.0,
+          "searches": 0.0,
+          "extra": {
+            "usd": 4.0,
+            "searches": 1000.0
+          },
+          "credit_usd": 10.0,
+          "max_searches": null
+        }
+      ],
+      "note": "Its own index. The older type \"instant\" costs the same.",
+      "closes": null,
+      "last_verified": "2026-12-27",
+      "sources": [
+        "https://exa.ai/docs/admin/pricing",
+        "https://exa.ai/pricing"
+      ]
+    },
+    {
+      "id": "exa-auto",
+      "provider": "Exa",
+      "name": "Exa Auto",
+      "kind": "api",
+      "google_results": false,
+      "returns": "10 results with highlights or the full text. Each further one costs $1 per 1,000",
+      "once_usd": 10.0,
+      "once_searches": 0.0,
+      "plans": [
+        {
+          "name": "Starter",
+          "base_usd": 0.0,
+          "months": 1.0,
+          "searches": 1428.0,
+          "extra": null,
+          "credit_usd": 0.0,
+          "max_searches": null
+        },
+        {
+          "name": "Developer",
+          "base_usd": 0.0,
+          "months": 1.0,
+          "searches": 0.0,
+          "extra": {
+            "usd": 7.0,
+            "searches": 1000.0
+          },
+          "credit_usd": 10.0,
+          "max_searches": null
+        }
+      ],
+      "note": "The older type \"fast\" costs the same. Deep search costs $12 to $15 per 1,000.",
+      "closes": null,
+      "last_verified": "2026-12-27",
+      "sources": [
+        "https://exa.ai/docs/admin/pricing",
+        "https://exa.ai/pricing"
+      ]
+    },
+    {
+      "id": "perplexity-search",
+      "provider": "Perplexity",
+      "name": "Perplexity Search API",
+      "kind": "api",
+      "google_results": false,
+      "returns": "Up to 20 results with the text that fits the question",
+      "once_usd": 0.0,
+      "once_searches": 0.0,
+      "plans": [
+        {
+          "name": "Pay as you go",
+          "base_usd": 0.0,
+          "months": 1.0,
+          "searches": 0.0,
+          "extra": {
+            "usd": 5.0,
+            "searches": 1000.0
+          },
+          "credit_usd": 0.0,
+          "max_searches": null
+        }
+      ],
+      "note": "Up to five questions in one request count as one. A search that finds nothing is billed too.",
+      "closes": null,
+      "last_verified": "2026-12-27",
+      "sources": [
+        "https://docs.perplexity.ai/docs/getting-started/pricing",
+        "https://docs.perplexity.ai/docs/search/overview"
+      ]
+    },
+    {
+      "id": "perplexity-fast",
+      "provider": "Perplexity",
+      "name": "Perplexity Fast Search",
+      "kind": "api",
+      "google_results": false,
+      "returns": "Up to 20 results with the text that fits the question",
+      "once_usd": 0.0,
+      "once_searches": 0.0,
+      "plans": [
+        {
+          "name": "Pay as you go",
+          "base_usd": 0.0,
+          "months": 1.0,
+          "searches": 0.0,
+          "extra": {
+            "usd": 1.0,
+            "searches": 1000.0
+          },
+          "credit_usd": 0.0,
+          "max_searches": null
+        }
+      ],
+      "note": "The same request with the type \"fast\". Up to five questions count as one.",
+      "closes": null,
+      "last_verified": "2026-12-27",
+      "sources": [
+        "https://docs.perplexity.ai/docs/getting-started/pricing",
+        "https://docs.perplexity.ai/docs/search/overview"
+      ]
+    },
+    {
+      "id": "linkup",
+      "provider": "Linkup",
+      "name": "Linkup",
+      "kind": "api",
+      "google_results": false,
+      "returns": "10 results with passages. More cost nothing extra",
+      "once_usd": 20.0,
+      "once_searches": 0.0,
+      "plans": [
+        {
+          "name": "Pay as you go",
+          "base_usd": 0.0,
+          "months": 1.0,
+          "searches": 0.0,
+          "extra": {
+            "usd": 5.0,
+            "searches": 1000.0
+          },
+          "credit_usd": 0.0,
+          "max_searches": null
+        }
+      ],
+      "note": "For flash, fast and standard. With a written answer $6, deep search $50 per 1,000. The $20 of credit is for work email addresses, and some accounts get it every month.",
+      "closes": null,
+      "last_verified": "2026-12-27",
+      "sources": [
+        "https://docs.linkup.so/pages/documentation/platform/pricing",
+        "https://docs.linkup.so/pages/documentation/endpoints/search"
+      ]
+    },
+    {
+      "id": "parallel-fast",
+      "provider": "Parallel",
+      "name": "Parallel Fast",
+      "kind": "api",
+      "google_results": false,
+      "returns": "10 results with excerpts. Each further one costs $1 per 1,000",
+      "once_usd": 0.0,
+      "once_searches": 0.0,
+      "plans": [
+        {
+          "name": "Build",
+          "base_usd": 0.0,
+          "months": 1.0,
+          "searches": 0.0,
+          "extra": {
+            "usd": 1.0,
+            "searches": 1000.0
+          },
+          "credit_usd": 5.0,
+          "max_searches": null
+        }
+      ],
+      "note": "Its own index. The free $5 of credit each month needs a card. A new account can get up to $80 more.",
+      "closes": null,
+      "last_verified": "2026-12-27",
+      "sources": [
+        "https://parallel.ai/pricing",
+        "https://parallel.ai/products/search"
+      ]
+    },
+    {
+      "id": "parallel-advanced",
+      "provider": "Parallel",
+      "name": "Parallel Advanced",
+      "kind": "api",
+      "google_results": false,
+      "returns": "10 results with excerpts. Each further one costs $1 per 1,000",
+      "once_usd": 0.0,
+      "once_searches": 0.0,
+      "plans": [
+        {
+          "name": "Build",
+          "base_usd": 0.0,
+          "months": 1.0,
+          "searches": 0.0,
+          "extra": {
+            "usd": 5.0,
+            "searches": 1000.0
+          },
+          "credit_usd": 5.0,
+          "max_searches": null
+        }
+      ],
+      "note": "Its own index. The free $5 of credit each month needs a card. A new account can get up to $80 more.",
+      "closes": null,
+      "last_verified": "2026-12-27",
+      "sources": [
+        "https://parallel.ai/pricing",
+        "https://parallel.ai/products/search"
+      ]
+    },
+    {
+      "id": "firecrawl",
+      "provider": "Firecrawl",
+      "name": "Firecrawl Search",
+      "kind": "api",
+      "google_results": false,
+      "returns": "10 results with descriptions. The text of a page costs one credit more",
+      "once_usd": 0.0,
+      "once_searches": 0.0,
+      "plans": [
+        {
+          "name": "Free",
+          "base_usd": 0.0,
+          "months": 1.0,
+          "searches": 500.0,
+          "extra": null,
+          "credit_usd": 0.0,
+          "max_searches": null
+        },
+        {
+          "name": "Pay as you go",
+          "base_usd": 0.0,
+          "months": 1.0,
+          "searches": 500.0,
+          "extra": {
+            "usd": 5.0,
+            "searches": 1250.0
+          },
+          "credit_usd": 0.0,
+          "max_searches": null
+        },
+        {
+          "name": "Hobby",
+          "base_usd": 19.0,
+          "months": 1.0,
+          "searches": 7500.0,
+          "extra": {
+            "usd": 5.0,
+            "searches": 1500.0
+          },
+          "credit_usd": 0.0,
+          "max_searches": null
+        },
+        {
+          "name": "Standard",
+          "base_usd": 99.0,
+          "months": 1.0,
+          "searches": 50000.0,
+          "extra": {
+            "usd": 5.0,
+            "searches": 1750.0
+          },
+          "credit_usd": 0.0,
+          "max_searches": null
+        },
+        {
+          "name": "Growth",
+          "base_usd": 399.0,
+          "months": 1.0,
+          "searches": 250000.0,
+          "extra": {
+            "usd": 5.0,
+            "searches": 2000.0
+          },
+          "credit_usd": 0.0,
+          "max_searches": null
+        },
+        {
+          "name": "Scale",
+          "base_usd": 749.0,
+          "months": 1.0,
+          "searches": 500000.0,
+          "extra": {
+            "usd": 5.0,
+            "searches": 2500.0
+          },
+          "credit_usd": 0.0,
+          "max_searches": null
+        }
+      ],
+      "note": "Two credits for 10 results. With the text of all 10 pages a search takes 12 credits, which is six times the price.",
+      "closes": null,
+      "last_verified": "2026-12-27",
+      "sources": [
+        "https://docs.firecrawl.dev/billing",
+        "https://www.firecrawl.dev/pricing",
+        "https://docs.firecrawl.dev/features/search"
+      ]
+    },
+    {
+      "id": "you-search",
+      "provider": "You.com",
+      "name": "You.com Web Search API",
+      "kind": "api",
+      "google_results": false,
+      "returns": "Up to 100 results with snippets or highlights",
+      "once_usd": 100.0,
+      "once_searches": 0.0,
+      "plans": [
+        {
+          "name": "Pay as you go",
+          "base_usd": 0.0,
+          "months": 1.0,
+          "searches": 0.0,
+          "extra": {
+            "usd": 5.0,
+            "searches": 1000.0
+          },
+          "credit_usd": 0.0,
+          "max_searches": null
+        }
+      ],
+      "note": "Full pages come free from the cache and cost $1 per 1,000 when they are read live. The free credit ends after 60 or 90 days: two of its pages differ.",
+      "closes": null,
+      "last_verified": "2026-12-27",
+      "sources": [
+        "https://you.com/pricing/web-search-apis",
+        "https://you.com/docs/administration/billing"
+      ]
+    },
+    {
+      "id": "deepseek-search",
+      "provider": "DeepSeek",
+      "name": "DeepSeek Search API",
+      "kind": "api",
+      "google_results": false,
+      "returns": "Up to 50 results with snippets, and the page text on request",
+      "once_usd": 0.0,
+      "once_searches": 0.0,
+      "plans": [
+        {
+          "name": "Pay as you go",
+          "base_usd": 0.0,
+          "months": 1.0,
+          "searches": 0.0,
+          "extra": {
+            "usd": 0.75,
+            "searches": 1000.0
+          },
+          "credit_usd": 0.0,
+          "max_searches": null
+        }
+      ],
+      "note": "A search that finds nothing is free.",
+      "closes": null,
+      "last_verified": "2026-12-27",
+      "sources": [
+        "https://api-docs.deepseek.com/guides/search/"
+      ]
+    },
+    {
+      "id": "cloudflare-ceramic",
+      "provider": "Cloudflare",
+      "name": "Cloudflare Web Search (Ceramic.ai)",
+      "kind": "api",
+      "google_results": false,
+      "returns": "Long descriptions, up to 8,000 characters from a page",
+      "once_usd": 0.0,
+      "once_searches": 0.0,
+      "plans": [
+        {
+          "name": "AI Gateway credits",
+          "base_usd": 0.0,
+          "months": 1.0,
+          "searches": 0.0,
+          "extra": {
+            "usd": 0.2625,
+            "searches": 1000.0
+          },
+          "credit_usd": 0.0,
+          "max_searches": null
+        }
+      ],
+      "note": "Open beta. $0.25 per 1,000 plus the 5% fee on the credits that pay for it. The same API also sells Exa and Linkup.",
+      "closes": null,
+      "last_verified": "2026-12-27",
+      "sources": [
+        "https://developers.cloudflare.com/web-search/providers/",
+        "https://developers.cloudflare.com/ai-gateway/features/unified-billing/"
+      ]
+    },
+    {
+      "id": "serper",
+      "provider": "Serper",
+      "name": "Serper",
+      "kind": "api",
+      "google_results": true,
+      "returns": "Links, snippets and boxes from Google's result page",
+      "once_usd": 0.0,
+      "once_searches": 2500.0,
+      "plans": [
+        {
+          "name": "50,000 credits",
+          "base_usd": 50.0,
+          "months": 6.0,
+          "searches": 50000.0,
+          "extra": null,
+          "credit_usd": 0.0,
+          "max_searches": null
+        },
+        {
+          "name": "500,000 credits",
+          "base_usd": 375.0,
+          "months": 6.0,
+          "searches": 500000.0,
+          "extra": null,
+          "credit_usd": 0.0,
+          "max_searches": null
+        },
+        {
+          "name": "2.5M credits",
+          "base_usd": 1250.0,
+          "months": 6.0,
+          "searches": 2500000.0,
+          "extra": null,
+          "credit_usd": 0.0,
+          "max_searches": null
+        },
+        {
+          "name": "12.5M credits",
+          "base_usd": 3750.0,
+          "months": 6.0,
+          "searches": 12500000.0,
+          "extra": null,
+          "credit_usd": 0.0,
+          "max_searches": null
+        }
+      ],
+      "note": "No subscription. Credits end after six months.",
+      "closes": null,
+      "last_verified": "2026-12-27",
+      "sources": [
+        "https://serper.dev/"
+      ]
+    },
+    {
+      "id": "serpapi",
+      "provider": "SerpApi",
+      "name": "SerpApi",
+      "kind": "api",
+      "google_results": true,
+      "returns": "Google's whole result page as data, with any number of results",
+      "once_usd": 0.0,
+      "once_searches": 0.0,
+      "plans": [
+        {
+          "name": "Free",
+          "base_usd": 0.0,
+          "months": 1.0,
+          "searches": 250.0,
+          "extra": null,
+          "credit_usd": 0.0,
+          "max_searches": null
+        },
+        {
+          "name": "Starter",
+          "base_usd": 25.0,
+          "months": 1.0,
+          "searches": 1000.0,
+          "extra": null,
+          "credit_usd": 0.0,
+          "max_searches": null
+        },
+        {
+          "name": "Developer",
+          "base_usd": 75.0,
+          "months": 1.0,
+          "searches": 5000.0,
+          "extra": null,
+          "credit_usd": 0.0,
+          "max_searches": null
+        },
+        {
+          "name": "Production",
+          "base_usd": 150.0,
+          "months": 1.0,
+          "searches": 15000.0,
+          "extra": null,
+          "credit_usd": 0.0,
+          "max_searches": null
+        },
+        {
+          "name": "Big Data",
+          "base_usd": 275.0,
+          "months": 1.0,
+          "searches": 30000.0,
+          "extra": null,
+          "credit_usd": 0.0,
+          "max_searches": null
+        },
+        {
+          "name": "Searcher",
+          "base_usd": 725.0,
+          "months": 1.0,
+          "searches": 100000.0,
+          "extra": null,
+          "credit_usd": 0.0,
+          "max_searches": null
+        },
+        {
+          "name": "Volume",
+          "base_usd": 1475.0,
+          "months": 1.0,
+          "searches": 250000.0,
+          "extra": null,
+          "credit_usd": 0.0,
+          "max_searches": null
+        },
+        {
+          "name": "Infrastructure",
+          "base_usd": 2750.0,
+          "months": 1.0,
+          "searches": 500000.0,
+          "extra": null,
+          "credit_usd": 0.0,
+          "max_searches": null
+        },
+        {
+          "name": "Cloud 1M",
+          "base_usd": 3750.0,
+          "months": 1.0,
+          "searches": 1000000.0,
+          "extra": null,
+          "credit_usd": 0.0,
+          "max_searches": null
+        },
+        {
+          "name": "Cloud 2M",
+          "base_usd": 5675.0,
+          "months": 1.0,
+          "searches": 2000000.0,
+          "extra": null,
+          "credit_usd": 0.0,
+          "max_searches": null
+        },
+        {
+          "name": "Cloud 3M",
+          "base_usd": 7600.0,
+          "months": 1.0,
+          "searches": 3000000.0,
+          "extra": null,
+          "credit_usd": 0.0,
+          "max_searches": null
+        },
+        {
+          "name": "Cloud 4M",
+          "base_usd": 9550.0,
+          "months": 1.0,
+          "searches": 4000000.0,
+          "extra": null,
+          "credit_usd": 0.0,
+          "max_searches": null
+        },
+        {
+          "name": "Cloud 5M",
+          "base_usd": 11475.0,
+          "months": 1.0,
+          "searches": 5000000.0,
+          "extra": null,
+          "credit_usd": 0.0,
+          "max_searches": null
+        },
+        {
+          "name": "Cloud 6M",
+          "base_usd": 13400.0,
+          "months": 1.0,
+          "searches": 6000000.0,
+          "extra": null,
+          "credit_usd": 0.0,
+          "max_searches": null
+        },
+        {
+          "name": "Cloud 7M",
+          "base_usd": 15325.0,
+          "months": 1.0,
+          "searches": 7000000.0,
+          "extra": null,
+          "credit_usd": 0.0,
+          "max_searches": null
+        },
+        {
+          "name": "Cloud 8M",
+          "base_usd": 17250.0,
+          "months": 1.0,
+          "searches": 8000000.0,
+          "extra": null,
+          "credit_usd": 0.0,
+          "max_searches": null
+        },
+        {
+          "name": "Cloud 9M",
+          "base_usd": 19200.0,
+          "months": 1.0,
+          "searches": 9000000.0,
+          "extra": null,
+          "credit_usd": 0.0,
+          "max_searches": null
+        },
+        {
+          "name": "Cloud 10M",
+          "base_usd": 21125.0,
+          "months": 1.0,
+          "searches": 10000000.0,
+          "extra": null,
+          "credit_usd": 0.0,
+          "max_searches": null
+        }
+      ],
+      "note": "A plan stops when its searches are used up, unless you let it renew early. Failed searches do not count.",
+      "closes": null,
+      "last_verified": "2026-12-27",
+      "sources": [
+        "https://serpapi.com/pricing"
+      ]
+    },
+    {
+      "id": "google-custom-search",
+      "provider": "Google",
+      "name": "Google Custom Search JSON API",
+      "kind": "api",
+      "google_results": true,
+      "returns": "10 results with links and snippets",
+      "once_usd": 0.0,
+      "once_searches": 0.0,
+      "plans": [
+        {
+          "name": "Free",
+          "base_usd": 0.0,
+          "months": 1.0,
+          "searches": 3000.0,
+          "extra": null,
+          "credit_usd": 0.0,
+          "max_searches": null
+        },
+        {
+          "name": "Pay as you go",
+          "base_usd": 0.0,
+          "months": 1.0,
+          "searches": 3000.0,
+          "extra": {
+            "usd": 5.0,
+            "searches": 1000.0
+          },
+          "credit_usd": 0.0,
+          "max_searches": 300000.0
+        }
+      ],
+      "note": "100 free searches a day, and at most 10,000 a day.",
+      "closes": "2027-01-01",
+      "last_verified": "2026-12-27",
+      "sources": [
+        "https://developers.google.com/custom-search/v1/overview"
+      ]
+    },
+    {
+      "id": "google-agent-search",
+      "provider": "Google",
+      "name": "Google Agent Search",
+      "kind": "sites",
+      "google_results": false,
+      "returns": "Results from the sites you name",
+      "once_usd": 0.0,
+      "once_searches": 0.0,
+      "plans": [
+        {
+          "name": "Free trial",
+          "base_usd": 0.0,
+          "months": 1.0,
+          "searches": 10000.0,
+          "extra": null,
+          "credit_usd": 0.0,
+          "max_searches": null
+        },
+        {
+          "name": "Enterprise",
+          "base_usd": 0.0,
+          "months": 1.0,
+          "searches": 10000.0,
+          "extra": {
+            "usd": 4.0,
+            "searches": 1000.0
+          },
+          "credit_usd": 0.0,
+          "max_searches": null
+        }
+      ],
+      "note": "Storing the index costs extra.",
+      "closes": null,
+      "last_verified": "2026-12-27",
+      "sources": [
+        "https://cloud.google.com/generative-ai-app-builder/pricing"
+      ]
+    },
+    {
+      "id": "openai-web-search",
+      "provider": "OpenAI",
+      "name": "OpenAI web search",
+      "kind": "tool",
+      "google_results": false,
+      "returns": "The text it reads counts as input tokens",
+      "once_usd": 0.0,
+      "once_searches": 0.0,
+      "plans": [
+        {
+          "name": "API",
+          "base_usd": 0.0,
+          "months": 1.0,
+          "searches": 0.0,
+          "extra": {
+            "usd": 10.0,
+            "searches": 1000.0
+          },
+          "credit_usd": 0.0,
+          "max_searches": null
+        }
+      ],
+      "note": "For GPT models. One answer can take several searches.",
+      "closes": null,
+      "last_verified": "2026-12-27",
+      "sources": [
+        "https://developers.openai.com/api/docs/pricing"
+      ]
+    },
+    {
+      "id": "claude-web-search",
+      "provider": "Anthropic",
+      "name": "Claude web search",
+      "kind": "tool",
+      "google_results": false,
+      "returns": "The results count as input tokens",
+      "once_usd": 0.0,
+      "once_searches": 0.0,
+      "plans": [
+        {
+          "name": "API",
+          "base_usd": 0.0,
+          "months": 1.0,
+          "searches": 0.0,
+          "extra": {
+            "usd": 10.0,
+            "searches": 1000.0
+          },
+          "credit_usd": 0.0,
+          "max_searches": null
+        }
+      ],
+      "note": "For Claude models. One answer can take several searches.",
+      "closes": null,
+      "last_verified": "2026-12-27",
+      "sources": [
+        "https://platform.claude.com/docs/en/about-claude/pricing"
+      ]
+    },
+    {
+      "id": "gemini-grounding",
+      "provider": "Google",
+      "name": "Grounding with Google Search",
+      "kind": "tool",
+      "google_results": true,
+      "returns": "On Vertex AI the results are not billed as input tokens",
+      "once_usd": 0.0,
+      "once_searches": 0.0,
+      "plans": [
+        {
+          "name": "Free",
+          "base_usd": 0.0,
+          "months": 1.0,
+          "searches": 5000.0,
+          "extra": null,
+          "credit_usd": 0.0,
+          "max_searches": null
+        },
+        {
+          "name": "Paid",
+          "base_usd": 0.0,
+          "months": 1.0,
+          "searches": 5000.0,
+          "extra": {
+            "usd": 14.0,
+            "searches": 1000.0
+          },
+          "credit_usd": 0.0,
+          "max_searches": null
+        }
+      ],
+      "note": "For Gemini 3 and newer, which share the free searches. One prompt can cause several.",
+      "closes": null,
+      "last_verified": "2026-12-27",
+      "sources": [
+        "https://ai.google.dev/gemini-api/docs/pricing",
+        "https://ai.google.dev/gemini-api/docs/google-search",
+        "https://cloud.google.com/vertex-ai/generative-ai/pricing"
+      ]
+    },
+    {
+      "id": "grok-web-search",
+      "provider": "xAI",
+      "name": "Grok web search",
+      "kind": "tool",
+      "google_results": false,
+      "returns": "Tokens are billed on top",
+      "once_usd": 0.0,
+      "once_searches": 0.0,
+      "plans": [
+        {
+          "name": "API",
+          "base_usd": 0.0,
+          "months": 1.0,
+          "searches": 0.0,
+          "extra": {
+            "usd": 5.0,
+            "searches": 1000.0
+          },
+          "credit_usd": 0.0,
+          "max_searches": null
+        }
+      ],
+      "note": "For Grok models.",
+      "closes": null,
+      "last_verified": "2026-12-27",
+      "sources": [
+        "https://docs.x.ai/developers/pricing"
+      ]
+    },
+    {
+      "id": "deepseek-tool",
+      "provider": "DeepSeek",
+      "name": "DeepSeek web search",
+      "kind": "tool",
+      "google_results": false,
+      "returns": "Only the tokens are billed",
+      "once_usd": 0.0,
+      "once_searches": 0.0,
+      "plans": [
+        {
+          "name": "API",
+          "base_usd": 0.0,
+          "months": 1.0,
+          "searches": 0.0,
+          "extra": {
+            "usd": 0.0,
+            "searches": 1000.0
+          },
+          "credit_usd": 0.0,
+          "max_searches": null
+        }
+      ],
+      "note": "For DeepSeek models, when the model's own server runs the search.",
+      "closes": null,
+      "last_verified": "2026-12-27",
+      "sources": [
+        "https://api-docs.deepseek.com/guides/search/"
+      ]
+    },
+    {
+      "id": "perplexity-tool",
+      "provider": "Perplexity",
+      "name": "Perplexity Agent API web search",
+      "kind": "tool",
+      "google_results": false,
+      "returns": "Tokens are billed on top",
+      "once_usd": 0.0,
+      "once_searches": 0.0,
+      "plans": [
+        {
+          "name": "API",
+          "base_usd": 0.0,
+          "months": 1.0,
+          "searches": 0.0,
+          "extra": {
+            "usd": 2.5,
+            "searches": 1000.0
+          },
+          "credit_usd": 0.0,
+          "max_searches": null
+        }
+      ],
+      "note": "Works with models from several vendors. With the type \"fast\" it costs $1 per 1,000.",
+      "closes": null,
+      "last_verified": "2026-12-27",
+      "sources": [
+        "https://docs.perplexity.ai/docs/getting-started/pricing"
+      ]
+    },
+    {
+      "id": "bing-grounding",
+      "provider": "Microsoft",
+      "name": "Grounding with Bing Search",
+      "kind": "tool",
+      "google_results": false,
+      "returns": "Tokens are billed on top",
+      "once_usd": 0.0,
+      "once_searches": 0.0,
+      "plans": [
+        {
+          "name": "Azure",
+          "base_usd": 0.0,
+          "months": 1.0,
+          "searches": 0.0,
+          "extra": {
+            "usd": 14.0,
+            "searches": 1000.0
+          },
+          "credit_usd": 0.0,
+          "max_searches": null
+        }
+      ],
+      "note": "Only inside agents on Microsoft Foundry.",
+      "closes": null,
+      "last_verified": "2026-12-27",
+      "sources": [
+        "https://www.microsoft.com/en-us/bing/apis/grounding-pricing",
+        "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/bing-tools"
+      ]
+    }
+  ],
   "credits": [
     {
       "id": "anthropic-startup-program",

@@ -123,6 +123,8 @@ pub fn check_freshness(data_dir: &Path, today: &str, max_age_days: i64) -> Resul
     let stores: Vec<Stamp> = serde_json::from_str(&raw).map_err(|e| format!("vector_stores.json: {}", e))?;
     let raw = fs::read_to_string(data_dir.join("sandboxes.json")).map_err(|e| format!("sandboxes.json: {}", e))?;
     let sandboxes: Vec<Stamp> = serde_json::from_str(&raw).map_err(|e| format!("sandboxes.json: {}", e))?;
+    let raw = fs::read_to_string(data_dir.join("search_apis.json")).map_err(|e| format!("search_apis.json: {}", e))?;
+    let searches: Vec<Stamp> = serde_json::from_str(&raw).map_err(|e| format!("search_apis.json: {}", e))?;
     let raw = fs::read_to_string(data_dir.join("closing_models.json")).map_err(|e| format!("closing_models.json: {}", e))?;
     let closing: Vec<Stamp> = serde_json::from_str(&raw).map_err(|e| format!("closing_models.json: {}", e))?;
     let raw = fs::read_to_string(data_dir.join("copilot.json")).map_err(|e| format!("copilot.json: {}", e))?;
@@ -131,7 +133,7 @@ pub fn check_freshness(data_dir: &Path, today: &str, max_age_days: i64) -> Resul
     let raw = fs::read_to_string(data_dir.join("github_actions.json")).map_err(|e| format!("github_actions.json: {}", e))?;
     let actions: CopilotStamp = serde_json::from_str(&raw).map_err(|e| format!("github_actions.json: {}", e))?;
     let actions = Stamp { id: "github-actions".into(), last_verified: actions.last_verified };
-    for (kind, m) in models.into_iter().map(|m| ("model", m)).chain(limits.into_iter().map(|l| ("spending limit", l))).chain(rules.into_iter().map(|r| ("project rule", Stamp { id: r.service_id, last_verified: r.last_verified }))).chain([("copilot", copilot), ("actions", actions)]).chain(logs.into_iter().map(|l| ("log rule", l))).chain(speech.into_iter().map(|m| ("speech-to-text model", m))).chain(voices.into_iter().map(|m| ("text-to-speech model", m))).chain(images.into_iter().map(|m| ("image price", m))).chain(embeddings.into_iter().map(|m| ("embedding model", m))).chain(stores.into_iter().map(|s| ("vector database", s))).chain(sandboxes.into_iter().map(|b| ("sandbox", b))).chain(closing.into_iter().map(|c| ("closing model", c))) {
+    for (kind, m) in models.into_iter().map(|m| ("model", m)).chain(limits.into_iter().map(|l| ("spending limit", l))).chain(rules.into_iter().map(|r| ("project rule", Stamp { id: r.service_id, last_verified: r.last_verified }))).chain([("copilot", copilot), ("actions", actions)]).chain(logs.into_iter().map(|l| ("log rule", l))).chain(speech.into_iter().map(|m| ("speech-to-text model", m))).chain(voices.into_iter().map(|m| ("text-to-speech model", m))).chain(images.into_iter().map(|m| ("image price", m))).chain(embeddings.into_iter().map(|m| ("embedding model", m))).chain(stores.into_iter().map(|s| ("vector database", s))).chain(sandboxes.into_iter().map(|b| ("sandbox", b))).chain(searches.into_iter().map(|a| ("search API", a))).chain(closing.into_iter().map(|c| ("closing model", c))) {
         let age_days = (today_days - parse_date_days(&m.last_verified)?).max(0);
         rows.push(FreshnessRow {
             kind: kind.into(),

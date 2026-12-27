@@ -1,5 +1,6 @@
 import { embeddingBadge, embeddingPrice } from '../lib/embeddings';
 import { billedFor, rankSandboxes, SANDBOX_EXAMPLES } from '../lib/sandboxes';
+import { rankSearches, SEARCH_EXAMPLES } from '../lib/searchApis';
 import { rankVectors, VECTOR_EXAMPLES } from '../lib/vectors';
 import bundle from '../data/bundle.json';
 import { rate, shutdownDay, verifiedRange } from '../lib/display';
@@ -113,6 +114,11 @@ export async function GET(): Promise<Response> {
   const sandboxes = rankSandboxes(bundle as unknown as Dataset, SANDBOX_EXAMPLES[0].state);
   lines.push(`## AI Sandboxes (${sandboxes.length} products)`, '', 'A month with 1,000 runs of 10 minutes, 2 vCPU and 4 GB. The CPU works 20% of the time, half of the memory is in use, and at most 5 are open at a time.', '');
   for (const { box: b, est } of sandboxes) lines.push(`- **${b.name}**: $${est!.monthly_usd.toFixed(2)} on ${est!.plan}${est!.formula ? ` (${est!.formula})` : ''}, ${rate(est!.hour_usd)} an hour. Billed: ${billedFor(b).toLowerCase().replace('cpu', 'CPU')}. ${b.note} Checked ${b.last_verified} at ${b.sources[0]}`);
+  lines.push('');
+
+  const searches = rankSearches(bundle as unknown as Dataset, { ...SEARCH_EXAMPLES[0].state, who: 0 });
+  lines.push(`## Web Search APIs (${searches.length} products)`, '', 'A month with 10,000 searches of up to 10 results. The tokens of the model that reads them are not in it.', '');
+  for (const { api: a, est } of searches) lines.push(`- **${a.name}**${a.kind === 'tool' ? ' (inside the model)' : ''}: $${est!.monthly_usd.toFixed(2)} on ${est!.plan}${est!.formula ? ` (${est!.formula})` : ''}. ${a.returns}. ${a.note} Checked ${a.last_verified} at ${a.sources[0]}`);
   lines.push('');
 
   const logs = (bundle as unknown as Dataset).log_costs;

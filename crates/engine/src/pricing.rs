@@ -1,7 +1,7 @@
 use crate::schema::{
     ActionsEstimate, ActionsPlan, ActionsRules, ActionsUse, AlternativeSummary, CopilotEstimate, CopilotModel, CopilotPlan, CopilotRules, CopilotUse,
     Dataset, EmbeddingEstimate, EmbeddingModel, EmbeddingUse, ExpiryPoint, ImageModel, ImageUse, LayerEstimate, LlmModel, LogEstimate, LogRule, LogUse, PaymentEstimate, PaymentService, PaymentUse,
-    PriceStep, ProjectBilling, ProjectEstimate, ProjectPlan, ProjectRule, ProjectUse, REQUESTS_PER_USER, Sandbox, SandboxEstimate, SandboxSize, SandboxUse, ScalingPoint, Service, SimulationOutput,
+    PriceStep, ProjectBilling, ProjectEstimate, ProjectPlan, ProjectRule, ProjectUse, REQUESTS_PER_USER, Sandbox, SandboxEstimate, SandboxSize, SandboxUse, ScalingPoint, SearchApi, SearchEstimate, SearchUse, Service, SimulationOutput,
     SsoEstimate, SsoPlan, StackInput, StorageEstimate, SpeechModel, SpeechUse, StoragePlan, StorageService, StorageStep, StorageUse, SwapPair, Tier,
     Timestamps, TranscriptionModel, TranscriptionUse, TriggeredCliff, VectorEstimate, VectorServer, VectorStore, VectorUnit, VectorUse,
 };
@@ -1133,6 +1133,46 @@ pub fn estimate_sandbox(b: &Sandbox, u: SandboxUse) -> Option<SandboxEstimate> {
             }
             let hour = meters.iter().map(|(_, each, _, usd)| each * usd).sum::<f64>();
             best = Some(SandboxEstimate { plan: p.name.clone(), monthly_usd, hour_usd: (hour * 1e4 + HALF_SLACK).round() / 1e4, vcpu: size.vcpu, memory_gb: size.memory_gb, formula });
+        }
+    }
+    best
+}
+
+/// The cheapest plan for a month of web searches. `None` when no plan takes so many.
+pub fn estimate_search(a: &SearchApi, u: SearchUse) -> Option<SearchEstimate> {
+    let mut best: Option<SearchEstimate> = None;
+    for p in &a.plans {
+        if p.max_searches.is_some_and(|most| u.searches > most) || (p.extra.is_none() && p.base_usd == 0.0 && u.searches > p.searches) {
+            continue;
+        }
+        let (monthly_usd, formula) = match &p.extra {
+            Some(x) => {
+                let usage = round2((u.searches - p.searches).max(0.0) * x.usd / x.searches);
+                let credit = usage.min(p.credit_usd);
+                let parts = [("plan", p.base_usd), ("searches", usage)];
+                let mut formula = parts.iter().filter(|(_, usd)| *usd > 0.0).map(|(name, usd)| format!("{} ${}", name, fixed(*usd, 2))).collect::<Vec<_>>().join(" + ");
+                if credit > 0.0 {
+                    formula.push_str(&format!(", less ${} of free credit", fixed(credit, 2)));
+                }
+                (round2(p.base_usd + usage - credit), formula)
+            }
+            // Bought again as soon as the searches are used up, or when they end.
+            None => {
+                let buys = if u.searches == 0.0 { 0.0 } else { (u.searches / p.searches).max(1.0 / p.months) };
+                let short = |n: f64| fixed(n, 1).trim_end_matches(".0").to_string();
+                let formula = if p.base_usd == 0.0 || buys == 0.0 || buys == 1.0 {
+                    String::new()
+                } else if buys < 1.0 {
+                    format!("${} every {} months", fixed(p.base_usd, 2), short(1.0 / buys))
+                } else {
+                    format!("${} bought {} times a month", fixed(p.base_usd, 2), short(buys))
+                };
+                (round2(p.base_usd * buys), formula)
+            }
+        };
+        // For the same money, the bigger plan leaves more searches.
+        if best.as_ref().is_none_or(|b| monthly_usd < b.monthly_usd || (monthly_usd == b.monthly_usd && monthly_usd > 0.0)) {
+            best = Some(SearchEstimate { plan: p.name.clone(), monthly_usd, formula });
         }
     }
     best

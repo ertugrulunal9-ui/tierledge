@@ -1218,7 +1218,7 @@ fn public_updates_name_a_record_once_a_day() {
     assert!(check(&|u| u.date = first.date.clone()).is_err(), "same record on the same day");
     assert!(check(&|u| u.record_id = "no-such-record".into()).is_err());
     assert!(check(&|u| u.record_id = "openai-gpt-transcribe".into()).is_err(), "a calculator record needs its set");
-    for id in ["transcription:openai-gpt-transcribe", "closing_models:openai-realtime-mini", "project_rules:vercel", "log_costs:vercel", "sandboxes:e2b", "copilot"] {
+    for id in ["transcription:openai-gpt-transcribe", "closing_models:openai-realtime-mini", "project_rules:vercel", "log_costs:vercel", "sandboxes:e2b", "search_apis:serper", "copilot"] {
         assert!(check(&|u| u.record_id = id.into()).is_ok(), "{id}");
     }
     assert!(check(&|u| u.before = " ".into()).is_err());
@@ -1804,4 +1804,61 @@ fn sandbox_records_are_checked() {
     assert!(broken(&|b| b[0].disk.hours = 0.0));
     assert!(broken(&|b| b[0].plans[0].max_open = Some(0.0)));
     assert!(broken(&|b| b.iter_mut().find(|b| b.id == "upstash-box").unwrap().plans[2].sizes.reverse()));
+}
+
+#[test]
+fn search_bills_match_the_vendors_own_numbers() {
+    use tierledge_engine::pricing::estimate_search;
+    use tierledge_engine::schema::SearchUse;
+    let data = ds();
+    let find = |id: &str| data.search_apis.iter().find(|a| a.id == id).unwrap_or_else(|| panic!("no search API {id}"));
+    let bill = |id: &str, searches: f64| estimate_search(find(id), SearchUse { searches });
+    let usd = |id: &str, searches: f64| bill(id, searches).unwrap().monthly_usd;
+    let plan = |id: &str, searches: f64| bill(id, searches).unwrap().plan;
+
+    // Exa: "$10 in credits (up to 2,500 Lite searches)".
+    assert_eq!((plan("exa-lite", 2_500.0).as_str(), usd("exa-lite", 2_500.0)), ("Starter", 0.0));
+    assert_eq!((plan("exa-lite", 12_500.0).as_str(), usd("exa-lite", 12_500.0)), ("Developer", 40.0));
+    // Brave: $5 for 1,000 requests, and $5 of credit each month.
+    assert_eq!((usd("brave-search", 1_000.0), usd("brave-search", 1_001.0), usd("brave-search", 100_000.0)), (0.0, 0.01, 495.0));
+    // Tavily: 1,000 free credits, then $0.008 each. Advanced takes two.
+    assert_eq!((usd("tavily-basic", 1_000.0), usd("tavily-basic", 2_000.0), usd("tavily-advanced", 1_000.0)), (0.0, 8.0, 8.0));
+    assert_eq!((plan("tavily-basic", 100_000.0).as_str(), usd("tavily-basic", 100_000.0)), ("Growth", 500.0));
+    assert_eq!((plan("tavily-advanced", 50_000.0).as_str(), usd("tavily-advanced", 50_000.0)), ("Growth", 500.0));
+    // Firecrawl: two credits a search, so Hobby's 15,000 credits are 7,500 searches. 3,000 more credits cost $5.
+    assert_eq!((plan("firecrawl", 500.0).as_str(), usd("firecrawl", 500.0)), ("Free", 0.0));
+    assert_eq!((plan("firecrawl", 7_500.0).as_str(), usd("firecrawl", 7_500.0), usd("firecrawl", 9_000.0)), ("Hobby", 19.0, 24.0));
+    // Serper's smallest pack is 50,000 searches for $50 and lasts six months.
+    assert_eq!((usd("serper", 0.0), usd("serper", 1.0), usd("serper", 25_000.0), usd("serper", 50_000.0)), (0.0, 8.33, 25.0, 50.0));
+    assert_eq!(bill("serper", 10_000.0).unwrap().formula, "$50.00 every 5 months");
+    // Two Developer plans or one Production plan for $150: the one with more searches.
+    assert_eq!((plan("serpapi", 10_000.0).as_str(), usd("serpapi", 10_000.0)), ("Production", 150.0));
+    assert_eq!((plan("serpapi", 6_000.0).as_str(), usd("serpapi", 6_000.0)), ("Developer", 90.0));
+    // Google: 100 a day are free, $5 for 1,000, and at most 10,000 a day.
+    assert_eq!((usd("google-custom-search", 3_000.0), usd("google-custom-search", 4_000.0), usd("google-custom-search", 300_000.0)), (0.0, 5.0, 1_485.0));
+    assert_eq!(bill("google-custom-search", 300_001.0), None);
+    // Gemini: 5,000 free searches a month, then $14 for 1,000.
+    assert_eq!((usd("gemini-grounding", 5_000.0), usd("gemini-grounding", 6_000.0)), (0.0, 14.0));
+    // Cloudflare: $0.25 for 1,000 and 5% on the credits.
+    assert_eq!(usd("cloudflare-ceramic", 400_000.0), 105.0);
+}
+
+#[test]
+fn search_records_are_checked() {
+    use tierledge_engine::loader::validate_dataset;
+    use tierledge_engine::schema::SearchApi;
+    let broken = |change: &dyn Fn(&mut Vec<SearchApi>)| {
+        let mut data = ds();
+        change(&mut data.search_apis);
+        validate_dataset(&data).is_err()
+    };
+    let at = |a: &[SearchApi], id: &str| a.iter().position(|a| a.id == id).unwrap();
+    assert!(!broken(&|_| {}));
+    assert!(broken(&|a| a[1].id = a[0].id.clone()));
+    assert!(broken(&|a| a[0].returns.clear()));
+    assert!(broken(&|a| a[0].plans[0].extra.as_mut().unwrap().searches = 0.0));
+    assert!(broken(&|a| a[0].plans[0].extra = None));
+    assert!(broken(&|a| { let i = at(a, "serper"); a[i].plans[0].searches = 0.0 }));
+    assert!(broken(&|a| { let i = at(a, "serper"); a[i].plans[0].months = 0.5 }));
+    assert!(broken(&|a| a[0].closes = Some("soon".into())));
 }

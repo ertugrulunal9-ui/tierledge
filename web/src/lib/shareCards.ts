@@ -25,6 +25,7 @@ import { cheaperStorage, storagePairs } from './storageCompare';
 import { millionPrice } from './speech';
 import { imageLabel } from './images';
 import { rankSandboxes, SANDBOX_EXAMPLES } from './sandboxes';
+import { rankSearches, SEARCH_EXAMPLES } from './searchApis';
 import { rankVectors, VECTOR_EXAMPLES } from './vectors';
 import { hourPrice } from './transcription';
 import type { Dataset, LlmModel } from './types';
@@ -286,6 +287,15 @@ cards.set('/sandbox-pricing/', {
   note: sentence('A month with 1,000 runs of 10 minutes, 2 vCPU and 4 GB.', ofMany(sandboxBills.map((r) => r.est!.monthly_usd), 'products')),
   checked: month(...ds.sandboxes.map((b) => b.last_verified)),
   rows: spread(sandboxBills).map((r) => ({ label: r.box.name, values: [`${usd(r.est!.monthly_usd)}/mo`] })),
+});
+
+const searchBills = rankSearches(ds, SEARCH_EXAMPLES[0].state).filter((r) => r.est);
+cards.set('/search-api-pricing/', {
+  section: 'Web search APIs',
+  title: 'What does a web search API cost?',
+  note: sentence('A month with 10,000 searches.', ofMany(searchBills.map((r) => r.est!.monthly_usd), 'products')),
+  checked: month(...ds.search_apis.map((a) => a.last_verified)),
+  rows: spread(searchBills).map((r) => ({ label: r.api.name, values: [`${usd(r.est!.monthly_usd)}/mo`] })),
 });
 
 const logBills = [...rankLogs(ds, 'platform', LOG_START), ...rankLogs(ds, 'tool', LOG_START)].filter((r) => billsLogs(r.rule));

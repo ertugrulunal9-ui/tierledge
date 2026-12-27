@@ -864,6 +864,7 @@ pub struct Dataset {
     pub embeddings: Vec<EmbeddingModel>,
     pub vector_stores: Vec<VectorStore>,
     pub sandboxes: Vec<Sandbox>,
+    pub search_apis: Vec<SearchApi>,
     pub credits: Vec<CreditProgram>,
     pub presets: Vec<Preset>,
     pub changelog: Vec<ChangelogEntry>,
@@ -1287,6 +1288,79 @@ pub struct SandboxEstimate {
     /// The size that is billed. The vendor may have no size as small as asked for.
     pub vcpu: Option<f64>,
     pub memory_gb: f64,
+    pub formula: String,
+}
+
+/// Who runs a web search.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum SearchKind {
+    /// Your code calls it and gets the results.
+    Api,
+    /// The model searches by itself while it answers.
+    Tool,
+    /// It searches only the websites you name.
+    Sites,
+}
+
+/// So many dollars for so many searches.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SearchPrice {
+    pub usd: f64,
+    pub searches: f64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SearchPlan {
+    pub name: String,
+    pub base_usd: f64,
+    /// How long the searches of one payment last: 1 for a monthly plan, more for a pack of credits.
+    pub months: f64,
+    pub searches: f64,
+    /// The price beyond the searches above. Null when the plan stops, or when you buy it again.
+    pub extra: Option<SearchPrice>,
+    /// Free credit each month that is used before you pay for searches.
+    pub credit_usd: f64,
+    /// The most searches in a month of 30 days.
+    pub max_searches: Option<f64>,
+}
+
+/// A web search that a program or a model can call (data/search_apis.json).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SearchApi {
+    pub id: String,
+    pub provider: String,
+    pub name: String,
+    pub kind: SearchKind,
+    /// The results come from Google.
+    pub google_results: bool,
+    /// What one search gives back. For a tool inside a model API: what else it bills.
+    pub returns: String,
+    /// What a new account gets one time, in dollars or in searches.
+    pub once_usd: f64,
+    pub once_searches: f64,
+    pub plans: Vec<SearchPlan>,
+    pub note: String,
+    /// The day the vendor switches it off.
+    pub closes: Option<String>,
+    pub last_verified: String,
+    pub sources: Vec<String>,
+}
+
+/// One month of web searches.
+#[derive(Debug, Clone, Copy, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SearchUse {
+    pub searches: f64,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct SearchEstimate {
+    pub plan: String,
+    pub monthly_usd: f64,
     pub formula: String,
 }
 

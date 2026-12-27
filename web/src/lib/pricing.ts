@@ -33,6 +33,8 @@ import type {
   SandboxPlan,
   SandboxSize,
   SandboxUse,
+  SearchApi,
+  SearchEstimate,
   ScalingPoint,
   Service,
   SimulationOutput,
@@ -850,6 +852,34 @@ export function estimateSandbox(b: Sandbox, u: SandboxUse): SandboxEstimate | un
       const hour = meters.reduce((sum, [, each, , usd]) => sum + each * usd, 0);
       best = { plan: p.name, monthly_usd, hour_usd: Math.round(hour * 1e4 + HALF_SLACK) / 1e4, vcpu: size.vcpu, memory_gb: size.memory_gb, formula: credit > 0 ? `${formula}, less $${fixed(credit, 2)} included` : formula };
     }
+  }
+  return best;
+}
+
+/** The cheapest plan for a month of web searches. Undefined when no plan takes so many. */
+export function estimateSearch(a: SearchApi, u: { searches: number }): SearchEstimate | undefined {
+  let best: SearchEstimate | undefined;
+  for (const p of a.plans) {
+    if (u.searches > (p.max_searches ?? Infinity) || (!p.extra && p.base_usd === 0 && u.searches > p.searches)) continue;
+    let monthly_usd: number;
+    let formula = '';
+    if (p.extra) {
+      const usage = round2((Math.max(u.searches - p.searches, 0) * p.extra.usd) / p.extra.searches);
+      const credit = Math.min(usage, p.credit_usd);
+      const parts: [string, number][] = [['plan', p.base_usd], ['searches', usage]];
+      formula = parts.filter(([, usd]) => usd > 0).map(([name, usd]) => `${name} $${fixed(usd, 2)}`).join(' + ');
+      if (credit > 0) formula += `, less $${fixed(credit, 2)} of free credit`;
+      monthly_usd = round2(p.base_usd + usage - credit);
+    } else {
+      // Bought again as soon as the searches are used up, or when they end.
+      const buys = u.searches === 0 ? 0 : Math.max(u.searches / p.searches, 1 / p.months);
+      const short = (n: number) => fixed(n, 1).replace(/\.0$/, '');
+      if (p.base_usd > 0 && buys > 0 && buys < 1) formula = `$${fixed(p.base_usd, 2)} every ${short(1 / buys)} months`;
+      else if (p.base_usd > 0 && buys > 1) formula = `$${fixed(p.base_usd, 2)} bought ${short(buys)} times a month`;
+      monthly_usd = round2(p.base_usd * buys);
+    }
+    // For the same money, the bigger plan leaves more searches.
+    if (!best || monthly_usd < best.monthly_usd || (monthly_usd === best.monthly_usd && monthly_usd > 0)) best = { plan: p.name, monthly_usd, formula };
   }
   return best;
 }

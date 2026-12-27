@@ -42,6 +42,7 @@ export function calculatorSets(ds: Dataset): CalculatorSet[] {
     set('embeddings', 'Embedding prices', '/embedding-pricing/', ds.embeddings, vendor),
     set('vector_stores', 'Vector databases', '/vector-database-pricing/', ds.vector_stores, (r) => ({ id: r.id, name: r.name, url: r.sources[0] })),
     set('sandboxes', 'AI sandboxes', '/sandbox-pricing/', ds.sandboxes, (r) => ({ id: r.id, name: r.name, url: r.sources[0] })),
+    set('search_apis', 'Web search APIs', '/search-api-pricing/', ds.search_apis, (r) => ({ id: r.id, name: r.name, url: r.sources[0] })),
     whole('copilot', 'GitHub Copilot price list', '/github-copilot-credits/', ds.copilot.last_verified, ds.copilot.sources.models),
     whole('github_actions', 'GitHub Actions price list', '/github-actions-pricing/', ds.github_actions.last_verified, ds.github_actions.sources.rates),
     set('log_costs', 'Log prices', '/log-pricing/', ds.log_costs, (r) => ({ id: r.id, name: `${r.name} logs`, url: r.sources[0] })),

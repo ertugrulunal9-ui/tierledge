@@ -15,7 +15,7 @@ fs.mkdirSync(tmpDir, { recursive: true });
 fs.writeFileSync(path.join(tmpDir, 'pricing.ts'), tsPricing);
 fs.writeFileSync(path.join(tmpDir, 'credits.ts'), tsCredits);
 
-const { applyScheduledPrices, estimateActions, estimateCopilot, estimateEmbeddings, estimateImages, estimateLogs, estimateSpeech, estimateSso, estimatePayments, estimateProjects, estimateSandbox, estimateStorage, estimateTranscription, estimateVectors, simulateStack } = await import(path.join(tmpDir, 'pricing.ts'));
+const { applyScheduledPrices, estimateActions, estimateCopilot, estimateEmbeddings, estimateImages, estimateLogs, estimateSpeech, estimateSso, estimatePayments, estimateProjects, estimateSandbox, estimateSearch, estimateStorage, estimateTranscription, estimateVectors, simulateStack } = await import(path.join(tmpDir, 'pricing.ts'));
 const { evaluateCredits } = await import(path.join(tmpDir, 'credits.ts'));
 
 function runRust(args) {
@@ -471,6 +471,19 @@ for (const [vcpu, memory_gb] of [[1, 1], [1, 2], [2, 4], [2, 16], [4, 8], [8, 16
     }
   }
   if (failed === failedBefore) console.log(`PARITY OK: sandboxes with ${vcpu} vCPU and ${memory_gb} GB`);
+}
+
+for (const searches of [0, 1, 250, 999, 1000, 1428, 1429, 2501, 5000, 7777, 10_000, 45_678, 50_000, 100_000, 300_001, 777_777, 1_000_000, 9_999_999]) {
+  const failedBefore = failed;
+  const rust = runRust(['searches', '--data', 'data', '--use', JSON.stringify({ searches })]);
+  for (const api of bundle.search_apis) {
+    const [a, b] = [JSON.stringify(rust[api.id]), JSON.stringify(estimateSearch(api, { searches }) ?? null)];
+    if (a !== b) {
+      console.error(`MISMATCH searches ${api.id} ${searches}: rust=${a} ts=${b}`);
+      failed++;
+    }
+  }
+  if (failed === failedBefore) console.log(`PARITY OK: ${searches} web searches`);
 }
 
 for (const hours of [0, 0.5, 100, 107, 107.1, 8333.3, 8334, 50_000, 123_456.7]) {

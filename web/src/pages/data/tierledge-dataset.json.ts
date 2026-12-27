@@ -32,6 +32,7 @@ export async function GET(): Promise<Response> {
       embedding_models: bundle.embeddings.length,
       vector_stores: bundle.vector_stores.length,
       sandboxes: bundle.sandboxes.length,
+      search_apis: bundle.search_apis.length,
       credits: bundle.credits.length,
       presets: bundle.presets.length,
       changelog: bundle.changelog.length,

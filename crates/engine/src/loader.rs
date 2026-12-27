@@ -2,7 +2,7 @@ use std::collections::HashSet;
 use std::fs;
 use std::path::Path;
 
-use crate::schema::{ActionsRules, ChangelogEntry, ClosingModel, CopilotRules, CreditProgram, Dataset, EmbeddingModel, ImageModel, LlmModel, LogRule, PaymentService, Preset, PriceStep, ProjectBilling, ProjectRule, RecordUpdate, Sandbox, SandboxSize, Service, SpeechModel, SpendControl, SpendLimit, StorageService, TranscriptionModel, VectorStore};
+use crate::schema::{ActionsRules, ChangelogEntry, ClosingModel, CopilotRules, CreditProgram, Dataset, EmbeddingModel, ImageModel, LlmModel, LogRule, PaymentService, Preset, PriceStep, ProjectBilling, ProjectRule, RecordUpdate, Sandbox, SandboxSize, SearchApi, Service, SpeechModel, SpendControl, SpendLimit, StorageService, TranscriptionModel, VectorStore};
 
 pub fn load_dataset(data_dir: &Path) -> Result<Dataset, String> {
     let mut services: Vec<Service> = load_dir(&data_dir.join("services"))?;
@@ -27,11 +27,12 @@ pub fn load_dataset(data_dir: &Path) -> Result<Dataset, String> {
     let embeddings: Vec<EmbeddingModel> = load_file(&data_dir.join("embeddings.json"))?;
     let vector_stores: Vec<VectorStore> = load_file(&data_dir.join("vector_stores.json"))?;
     let sandboxes: Vec<Sandbox> = load_file(&data_dir.join("sandboxes.json"))?;
+    let search_apis: Vec<SearchApi> = load_file(&data_dir.join("search_apis.json"))?;
     let presets: Vec<Preset> = load_file(&data_dir.join("presets.json"))?;
     let changelog: Vec<ChangelogEntry> = load_file(&data_dir.join("changelog.json"))?;
     let mut updates: Vec<RecordUpdate> = load_file(&data_dir.join("updates.json"))?;
     updates.sort_by(|a, b| b.date.cmp(&a.date));
-    let ds = Dataset { services, storage, payments, models, older_models, closing_models, spend_limits, project_rules, copilot, github_actions, log_costs, transcription, text_to_speech, image_generation, embeddings, vector_stores, sandboxes, credits, presets, changelog, updates };
+    let ds = Dataset { services, storage, payments, models, older_models, closing_models, spend_limits, project_rules, copilot, github_actions, log_costs, transcription, text_to_speech, image_generation, embeddings, vector_stores, sandboxes, search_apis, credits, presets, changelog, updates };
     validate_dataset(&ds)?;
     Ok(ds)
 }
@@ -309,6 +310,32 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
         }
     }
 
+    let mut search_ids = HashSet::new();
+    for a in &ds.search_apis {
+        validate_date(&a.last_verified, &a.id)?;
+        if let Some(day) = &a.closes {
+            validate_date(day, &a.id)?;
+        }
+        if !search_ids.insert(a.id.as_str()) || a.plans.is_empty() || a.returns.is_empty() || a.once_usd < 0.0 || a.once_searches < 0.0 {
+            return Err(format!("search API {} is a duplicate, has no plans, does not say what it returns, or has a negative credit", a.id));
+        }
+        if a.sources.is_empty() || a.sources.iter().any(|url| !url.starts_with("https://")) {
+            return Err(format!("search API {} has no https:// source", a.id));
+        }
+        for p in &a.plans {
+            if p.name.is_empty() || p.base_usd < 0.0 || p.credit_usd < 0.0 || p.searches < 0.0 || p.months < 1.0 || p.max_searches.is_some_and(|most| most <= 0.0) {
+                return Err(format!("plan {} of {} has no name, a negative number or no time", p.name, a.id));
+            }
+            match &p.extra {
+                Some(x) if x.usd < 0.0 || x.searches <= 0.0 => return Err(format!("plan {} of {} has a price for no searches", p.name, a.id)),
+                // Without searches, a plan that is bought again would never be enough.
+                None if p.searches <= 0.0 || p.credit_usd > 0.0 => return Err(format!("plan {} of {} includes no searches, or credit without a price", p.name, a.id)),
+                Some(_) if p.months > 1.0 => return Err(format!("plan {} of {} is a pack and cannot have a price beyond it", p.name, a.id)),
+                _ => {}
+            }
+        }
+    }
+
     let mut sandbox_ids = HashSet::new();
     for b in &ds.sandboxes {
         validate_date(&b.last_verified, &b.id)?;
@@ -551,6 +578,7 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
         .chain(ds.embeddings.iter().map(|x| &x.id).map(within("embeddings")))
         .chain(ds.vector_stores.iter().map(|x| &x.id).map(within("vector_stores")))
         .chain(ds.sandboxes.iter().map(|x| &x.id).map(within("sandboxes")))
+        .chain(ds.search_apis.iter().map(|x| &x.id).map(within("search_apis")))
         .chain(ds.log_costs.iter().map(|x| &x.id).map(within("log_costs")))
         .chain(ds.spend_limits.iter().map(|x| &x.id).map(within("spend_limits")))
         .chain(ds.project_rules.iter().map(|x| &x.service_id).map(within("project_rules")))
