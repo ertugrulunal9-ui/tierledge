@@ -44,6 +44,12 @@ export function publicUpdates(ds: Dataset): PublicUpdate[] {
   }));
 }
 
+/** The first data set, December 20, 2026. Counts of corrections are read against it, not against records added later. */
+export const LAUNCH = { services: 17, models: 12, credits: 20 };
+
+/** Its page refuses our agents, so nobody has compared the record with it since launch. Undefined once that changes. */
+export const uncheckedSinceLaunch = (ds: Dataset) => ds.credits.find((c) => c.id === 'scaleway-startup' && c.last_verified === '2026-12-20');
+
 /** How many records of each kind we had to correct. A record that was wrong twice counts once. */
 export function correctedRecords(ds: Dataset): (kind: TrackedRecord['kind']) => number {
   const wrong = new Map(publicUpdates(ds).filter((u) => u.kind === 'correction').map((u) => [u.record_id, u.record.kind]));

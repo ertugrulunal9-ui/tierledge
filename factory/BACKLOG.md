@@ -4,6 +4,7 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
 
 ## Sıradaki
 
+0. **27 Aralık sürümü yayınlanırken** `data/updates.json` içindeki 27 Aralık tarihli Anthropic kaydına yayın gününü yaz ve paketi yeniden çıkar.
 1. **Tarihi belli fiyat değişiklikleri.** Her birini satıcının sayfasında doğrula, sonra kaydı güncelle ve
    `data/updates.json` içine `vendor_change` olarak yaz:
    - 1 Ocak 2027: Gemini 3.8 Flash iki katına çıkıyor. Yeni fiyatı ana fiyat yap, `scheduled_price` alanını kaldır,
@@ -22,6 +23,7 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
 5. Supabase Pro'da ek proje başına işlem ücreti (ayda 10 dolardan) metinde var, hesapta yok.
 6. **Scaleway kredi programı.** Sayfası otomatik okumayı reddediyor (403), kayıt 20 Aralık'tan kalma. Arama sonuçları
    Founders için 1.000 avro, Early için 9.000 avro ve Growth için 36.000 avroya kadar gösteriyor. Sayfa bir tarayıcıda okunmadan kayıt değişmez.
+   Kayıt denetlenince `/about/` ve `/corrections/` sayfalarındaki "could not recheck" cümlesi kendiliğinden kalkar.
 
 ## Sonra
 

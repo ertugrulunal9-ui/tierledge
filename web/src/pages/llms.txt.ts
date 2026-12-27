@@ -36,7 +36,7 @@ export async function GET(): Promise<Response> {
     '- **Auth0**: Free up to 25,000 MAU. Past that, Essentials is $2,100/mo for 30,000 MAU and $3,500/mo for 50,000; no public price above it. WorkOS AuthKit is free up to 1M MAU, and base Firebase Authentication has no fee per user.',
     '- **Amazon SES**: $0.10/1K emails a la carte. Accounts new to SES since July 21, 2026 start on Essentials at $0.16/1K and can switch.',
     '- **Claude Haiku 5.5**: Prompts exceeding 100K input tokens jump 5x ($0.10/$0.50 -> $0.50/$2.50 per 1M tokens).',
-    '- **DigitalOcean Startups (formerly Hatch)**: Applications paused as of Dec 2026; Anthropic Startup Program is waitlisted.',
+    '- **DigitalOcean Startups (formerly Hatch)**: Applications paused as of Dec 2026. The Anthropic Startup Program accepts no new applications either.',
     '',
     '## Primary Pages & Machine-Readable Endpoints',
     `- [Live Cost & Cliff Simulator](${SITE_URL}/): Interactive browser calculator mirroring Rust core engine.`,

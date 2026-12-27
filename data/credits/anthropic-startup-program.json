@@ -3,7 +3,7 @@
   "name": "Anthropic Startup Program",
   "provider": "Anthropic",
   "category": "ai",
-  "status": "waitlist",
+  "status": "paused",
   "headline_value_usd": 100000,
   "realistic_solo_value_usd": 0,
   "realistic_funded_value_usd": 0,

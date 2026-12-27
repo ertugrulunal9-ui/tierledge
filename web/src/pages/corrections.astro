@@ -2,7 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import rawBundle from '../data/bundle.json';
 import { latestOf } from '../lib/display';
-import { correctedRecords, publicUpdates, UPDATE_LABEL } from '../lib/records';
+import { correctedRecords, LAUNCH, publicUpdates, uncheckedSinceLaunch, UPDATE_LABEL } from '../lib/records';
 import { buildBreadcrumbSchema } from '../lib/seo';
 import { GITHUB_REPO, reportIssueUrl } from '../lib/siteConfig';
 import type { Dataset } from '../lib/types';
@@ -12,6 +12,7 @@ const updates = publicUpdates(bundle);
 const corrections = updates.filter((u) => u.kind === 'correction');
 const vendorChanges = updates.length - corrections.length;
 const corrected = correctedRecords(bundle);
+const unchecked = uncheckedSinceLaunch(bundle);
 const newest = latestOf(...updates.map((u) => u.date));
 const jsonLd = buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Corrections', path: '/corrections/' }]);
 ---
@@ -30,8 +31,9 @@ const jsonLd = buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Corr
 
   <div class="answer-box">
     <strong>{corrections.length} corrections so far, the last on {newest}.</strong>
-    They concern {corrected('credit')} of {bundle.credits.length} startup credit programs, {corrected('service')} of {bundle.services.length} services
-    and {corrected('model')} of {bundle.models.length + bundle.older_models.length} LLM models.
+    They concern {corrected('credit')} startup credit programs, {corrected('service')} services and {corrected('model')} LLM models.
+    We launched with {LAUNCH.credits} programs, {LAUNCH.services} services and {LAUNCH.models} models, so most of the first data set needed a fix.
+    {unchecked && `${unchecked.name} is not on the list because we could not recheck it: its page blocks our agents.`}
     {vendorChanges === 0 ? 'The list has no vendor price change yet.' : `${vendorChanges} more ${vendorChanges === 1 ? 'entry is a change' : 'entries are changes'} made by a vendor.`}
   </div>
 
@@ -43,7 +45,7 @@ const jsonLd = buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Corr
       <a href={reportIssueUrl('Wrong price or rule', 'Which page, what it says, and a link to the vendor page that says otherwise:')} target="_blank" rel="noopener noreferrer">report a mistake</a>.
     </p>
     <table class="ledger stack">
-      <thead><tr><th>Record</th><th>Date</th><th>Type</th><th>Before</th><th>Now</th><th>Source</th></tr></thead>
+      <thead><tr><th>Record</th><th>Date</th><th>Type</th><th>Before</th><th>Now</th><th>Vendor</th></tr></thead>
       <tbody>
         {updates.map((u) => (
           <tr id={u.anchor}>
@@ -52,7 +54,7 @@ const jsonLd = buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Corr
             <td data-label="Type">{UPDATE_LABEL[u.kind]}</td>
             <td data-label="Before">{u.before}</td>
             <td data-label="Now">{u.after}</td>
-            <td data-label="Source" style="white-space:nowrap;"><a href={u.record.url} target="_blank" rel="noopener noreferrer">Vendor page</a></td>
+            <td data-label="Vendor" style="white-space:nowrap;"><a href={u.record.url} target="_blank" rel="noopener noreferrer">Official page</a></td>
           </tr>
         ))}
       </tbody>

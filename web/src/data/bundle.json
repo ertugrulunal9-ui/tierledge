@@ -8309,7 +8309,7 @@
       "name": "Anthropic Startup Program",
       "provider": "Anthropic",
       "category": "ai",
-      "status": "waitlist",
+      "status": "paused",
       "headline_value_usd": 100000,
       "realistic_solo_value_usd": 0,
       "realistic_funded_value_usd": 0,
@@ -9027,11 +9027,18 @@
   ],
   "updates": [
     {
+      "date": "2026-12-27",
+      "record_id": "anthropic-startup-program",
+      "kind": "correction",
+      "before": "Marked as a waitlist.",
+      "after": "Marked as paused, because the program accepts no new applications while its cohort is full."
+    },
+    {
       "date": "2026-12-25",
       "record_id": "vercel",
       "kind": "correction",
-      "before": "CDN requests were not counted, and Pro listed $0.15/GB as an add-on past its included 1 TB.",
-      "after": "Pro includes 1M CDN requests and 1 TB. Past either, a bigger CDN tier adds $20 a month (10M requests, 50 TB). On-demand pricing bills from the first GB instead."
+      "before": "CDN requests were not counted, so Hobby looked enough for 100,000 users. Pro listed $0.15/GB as an add-on past its included 1 TB.",
+      "after": "Hobby and Pro include 1M CDN requests, about 10,000 users by our estimate. Past that or 1 TB, a bigger CDN tier adds $20 a month to Pro (10M requests, 50 TB). On-demand pricing bills from the first GB instead."
     },
     {
       "date": "2026-12-25",
@@ -9051,22 +9058,22 @@
       "date": "2026-12-25",
       "record_id": "anthropic-startup-program",
       "kind": "correction",
-      "before": "Up to $25,000, valid for 12 months.",
-      "after": "Up to $100,000 through a partner investor, with no expiry stated. New applications are closed."
+      "before": "Up to $25,000, valid for 12 months. We also listed a live website and an email address on your own domain as required.",
+      "after": "Up to $100,000 through a partner investor, with no expiry stated. New applications are closed. The vendor states no such requirement."
     },
     {
       "date": "2026-12-25",
       "record_id": "aws-activate-founders",
       "kind": "correction",
-      "before": "Credits last 24 months.",
-      "after": "Count on 12 months. AWS says credits usually expire within 1 to 2 years, depending on the package."
+      "before": "Credits last 24 months. We also listed a registered company as required.",
+      "after": "Count on 12 months. AWS says credits usually expire within 1 to 2 years, depending on the package. The vendor states no such requirement."
     },
     {
       "date": "2026-12-25",
       "record_id": "aws-activate-portfolio",
       "kind": "correction",
-      "before": "Credits last 24 months.",
-      "after": "Count on 12 months. AWS says credits usually expire within 1 to 2 years, depending on the package."
+      "before": "Credits last 24 months. We also listed a registered company as required.",
+      "after": "Count on 12 months. AWS says credits usually expire within 1 to 2 years, depending on the package. The vendor states no such requirement."
     },
     {
       "date": "2026-12-25",
@@ -9079,15 +9086,15 @@
       "date": "2026-12-25",
       "record_id": "digitalocean-hatch",
       "kind": "correction",
-      "before": "Up to $100,000.",
-      "after": "DigitalOcean publishes no amount. Applications are still paused."
+      "before": "Up to $100,000, for self-funded startups too. We also listed a registered company as required.",
+      "after": "DigitalOcean publishes no amount and gives the credits through approved partners. Applications are still paused. The vendor states no such requirement."
     },
     {
       "date": "2026-12-25",
       "record_id": "elevenlabs-grants",
       "kind": "correction",
-      "before": "Worth $4,000 to a founder without investors.",
-      "after": "Worth $5,500, with or without investors."
+      "before": "Worth $4,000 to a founder without investors. We also listed a registered company and a live website as required.",
+      "after": "Worth $5,500, with or without investors. The vendor states no such requirement."
     },
     {
       "date": "2026-12-25",
@@ -9100,99 +9107,99 @@
       "date": "2026-12-25",
       "record_id": "google-cloud-scale",
       "kind": "correction",
-      "before": "Up to $200,000.",
-      "after": "Up to $350,000 for AI startups and $200,000 for others."
+      "before": "Up to $200,000. We also listed a registered company as required.",
+      "after": "Up to $350,000 for AI startups and $200,000 for others. The vendor states no such requirement."
     },
     {
       "date": "2026-12-25",
       "record_id": "google-cloud-start",
       "kind": "correction",
-      "before": "$2,000 for startups that already raised money, too.",
-      "after": "Only for founders who have not raised yet. Funded startups are sent to the Scale tier."
+      "before": "$2,000 for startups that already raised money, too. We also listed a registered company as required.",
+      "after": "Only for founders who have not raised yet. Funded startups are sent to the Scale tier. The vendor states no such requirement."
     },
     {
       "date": "2026-12-25",
       "record_id": "microsoft-founders-hub",
       "kind": "correction",
-      "before": "$25,000 for a funded startup, valid for 12 months.",
-      "after": "Up to $5,000 after business verification. More unlocks as your Azure usage grows, and no expiry is stated."
+      "before": "$25,000 for a funded startup, valid for 12 months. We also listed a registered company, a live website and an email address on your own domain as required.",
+      "after": "Up to $5,000 after business verification. More unlocks as your Azure usage grows, and no expiry is stated. The vendor states no such requirement."
     },
     {
       "date": "2026-12-25",
       "record_id": "mongodb-for-startups",
       "kind": "correction",
-      "before": "$5,000 for a funded startup, valid for 12 months.",
-      "after": "$500, valid for 6 months. Larger amounts depend on your investment partner."
+      "before": "$5,000 for a funded startup, valid for 12 months. We also listed a registered company as required.",
+      "after": "$500, valid for 6 months. Larger amounts depend on your investment partner. The vendor states no such requirement."
     },
     {
       "date": "2026-12-25",
       "record_id": "neon-startup-program",
       "kind": "correction",
-      "before": "Up to $100,000, and nothing for founders without investors.",
-      "after": "Up to $200,000, and up to $1,000 for self-funded founders."
+      "before": "Up to $100,000, and nothing for founders without investors. We also listed a registered company, a live website and an email address on your own domain as required.",
+      "after": "Up to $200,000, shared with Databricks, and up to $1,000 for self-funded founders. The vendor states no such requirement."
     },
     {
       "date": "2026-12-25",
       "record_id": "notion-for-startups",
       "kind": "correction",
-      "before": "6 free months, worth $600 to a small team.",
-      "after": "1 free month for teams with fewer than 10 employees, worth $20 for each member."
+      "before": "Worth $600 to a small team, with 6 months of free use. We also listed a registered company as required.",
+      "after": "Teams with fewer than 10 employees get 1 month, worth $20 for each member. Startups without a partner get up to 3 months, and those with a partner get 6. The vendor states no such requirement."
     },
     {
       "date": "2026-12-25",
       "record_id": "nvidia-inception",
       "kind": "correction",
-      "before": "Membership expires after 12 months.",
-      "after": "NVIDIA states no expiry."
+      "before": "Membership expires after 12 months. We also listed an email address on your own domain as required.",
+      "after": "NVIDIA states no expiry. The vendor states no such requirement."
     },
     {
       "date": "2026-12-25",
       "record_id": "openai-startup-credits",
       "kind": "correction",
-      "before": "Up to $2,500.",
-      "after": "OpenAI publishes no amount."
+      "before": "Up to $2,500. We also listed a registered company and a live website as required.",
+      "after": "OpenAI publishes no amount. The vendor states no such requirement."
     },
     {
       "date": "2026-12-25",
       "record_id": "ovhcloud-startup",
       "kind": "correction",
-      "before": "$20,000 for a funded startup.",
-      "after": "€10,000 for pre-seed and seed startups. Larger amounts are for startups at Series A or beyond."
+      "before": "$20,000 for a funded startup. We also listed a registered company, a live website and an email address on your own domain as required.",
+      "after": "€10,000 for pre-seed and seed startups. Larger amounts are for startups at Series A or beyond. The vendor states no such requirement."
     },
     {
       "date": "2026-12-25",
       "record_id": "posthog-for-startups",
       "kind": "correction",
-      "before": "A live website was listed as required, and the limits on AI tools were missing.",
-      "after": "The rules do not mention a website. Since September 14, 2026, credits do not cover AI tools such as PostHog AI."
+      "before": "The limits on AI tools were missing. We also listed a registered company and a live website as required.",
+      "after": "Since September 14, 2026, credits do not cover AI tools such as PostHog AI. The vendor states no such requirement."
     },
     {
       "date": "2026-12-25",
       "record_id": "sentry-for-startups",
       "kind": "correction",
-      "before": "$500 for founders without investors.",
-      "after": "The full $5,000 is open to founders without investors."
+      "before": "$500 for founders without investors. We also listed a registered company, a live website and an email address on your own domain as required.",
+      "after": "The full $5,000 is open to founders without investors. The vendor states no such requirement."
     },
     {
       "date": "2026-12-25",
       "record_id": "supabase-startups",
       "kind": "correction",
-      "before": "An open program with up to $10,000.",
-      "after": "Marked unconfirmed, with no amount. We found no Supabase page that confirms the program."
+      "before": "An open program with up to $10,000. We also listed a registered company, a live website and an email address on your own domain as required.",
+      "after": "Marked unconfirmed, with no amount. We found no Supabase page that confirms the program. The vendor states no such requirement."
     },
     {
       "date": "2026-12-24",
       "record_id": "turso",
       "kind": "correction",
-      "before": "Pro cost $99, Developer cost $4.99, and every plan allowed a team.",
-      "after": "Pro costs $499 and Developer costs $5.99 ($4.99 only when billed yearly). Teams start on Scaler at $29."
+      "before": "Pro cost $99 with 100 GB of storage, Developer cost $4.99, extra storage cost $0.75/GB on every paid plan, and every plan allowed a team.",
+      "after": "Pro costs $499 with 50 GB, and Developer costs $5.99 ($4.99 only when billed yearly). Extra storage costs $0.50/GB on Scaler and $0.45/GB on Pro. Teams start on Scaler at $29."
     },
     {
       "date": "2026-12-24",
       "record_id": "clerk",
       "kind": "correction",
-      "before": "The $25 Pro plan covered SOC2, and no plan had a limit on dashboard seats.",
-      "after": "The SOC2 report needs Business at $300. Free and Pro include up to 3 dashboard seats."
+      "before": "The $25 Pro plan covered SOC2, no plan had a limit on dashboard seats, and users above 100,000 cost $0.02 each.",
+      "after": "The SOC2 report needs Business at $300. Free and Pro include up to 3 dashboard seats. Users above 100,000 cost $0.018 each."
     },
     {
       "date": "2026-12-24",
@@ -9233,15 +9240,15 @@
       "date": "2026-12-24",
       "record_id": "neon",
       "kind": "correction",
-      "before": "Launch started at $16 and Scale at $69, estimates without a vendor source.",
-      "after": "Launch starts at about $15.19 and Scale at about $31.43, from the compute hours in Neon's own example apps."
+      "before": "Free was taken as enough for 15,000 users. Launch started at $16 and Scale at $69, estimates without a vendor source.",
+      "after": "We count on 700 users for Free, about $15.19 for Launch and about $31.43 for Scale, from the compute hours in Neon's own example apps."
     },
     {
       "date": "2026-12-24",
       "record_id": "mongodb-atlas",
       "kind": "correction",
-      "before": "M10 included 250 GB of traffic, and extra storage cost $0.25/GB. Neither had a vendor source.",
-      "after": "Traffic out of M10 is billed from the start at $0.09/GB. MongoDB publishes no price per GB for a bigger disk."
+      "before": "Flex charged $0.09/GB past 100 GB of traffic. M10 included 250 GB, and extra storage cost $0.25/GB. None of it had a vendor source.",
+      "after": "Flex includes data transfer. Traffic out of M10 is billed from the start at $0.09/GB, and MongoDB publishes no price per GB for a bigger disk."
     },
     {
       "date": "2026-12-24",
@@ -9275,15 +9282,15 @@
       "date": "2026-12-23",
       "record_id": "railway",
       "kind": "correction",
-      "before": "Pro cost $20 for each team member.",
-      "after": "Pro costs $20 for the whole workspace, with unlimited seats."
+      "before": "The Free plan was missing, and Pro cost $20 for each team member.",
+      "after": "Free includes $5 of usage a month. Pro costs $20 for the whole workspace, with unlimited seats."
     },
     {
       "date": "2026-12-23",
       "record_id": "resend",
       "kind": "correction",
-      "before": "SOC2 needed the $90 Scale plan, and the $35 plan for 100,000 emails was missing.",
-      "after": "SOC2 is included in every plan, and the $35 plan is listed."
+      "before": "SOC2 needed the $90 Scale plan, Free allowed 1 domain, and the $35 plan for 100,000 emails was missing.",
+      "after": "SOC2 is included in every plan, Free allows 3 domains, and the $35 plan is listed."
     },
     {
       "date": "2026-12-23",
@@ -9296,8 +9303,8 @@
       "date": "2026-12-23",
       "record_id": "supabase",
       "kind": "correction",
-      "before": "Pro stopped at 100,000 users and billed extra users even without Supabase Auth.",
-      "after": "Pro has no user limit. Extra users are billed only if you use Supabase Auth."
+      "before": "Above 100,000 users we priced the $599 Team plan plus $0.00325 per extra user, even without Supabase Auth.",
+      "after": "Pro has no user limit, and extra users are billed only if you use Supabase Auth."
     },
     {
       "date": "2026-12-23",
@@ -9317,8 +9324,8 @@
       "date": "2026-12-23",
       "record_id": "neon",
       "kind": "correction",
-      "before": "Launch included 100 GB of traffic and Scale 250 GB, then $0.10/GB.",
-      "after": "Both include 500 GB, then $0.09/GB."
+      "before": "Free included 0.5 GB of storage. Launch included 100 GB of traffic and Scale 250 GB, then $0.10/GB.",
+      "after": "Free includes 1 GB of storage. Launch and Scale include 500 GB of traffic, then $0.09/GB."
     },
     {
       "date": "2026-12-23",

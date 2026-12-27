@@ -2,7 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import rawBundle from '../data/bundle.json';
 import { verifiedRange } from '../lib/display';
-import { correctedRecords, trackedRecords } from '../lib/records';
+import { correctedRecords, LAUNCH, trackedRecords, uncheckedSinceLaunch } from '../lib/records';
 import { buildBreadcrumbSchema } from '../lib/seo';
 import { GITHUB_REPO, OWNER, reportIssueUrl } from '../lib/siteConfig';
 import type { Dataset } from '../lib/types';
@@ -11,6 +11,7 @@ const bundle = rawBundle as Dataset;
 const records = trackedRecords(bundle);
 const { oldest, newest } = verifiedRange(bundle);
 const corrected = correctedRecords(bundle);
+const unchecked = uncheckedSinceLaunch(bundle);
 const jsonLd = buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'About', path: '/about/' }]);
 ---
 <BaseLayout
@@ -30,8 +31,9 @@ const jsonLd = buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Abou
     <h2>Who runs it</h2>
     <p>
       One person runs the site: <a href={OWNER.url} target="_blank" rel="noopener noreferrer">{OWNER.name}</a> on GitHub.
-      No vendor listed here owns it, pays for it or sees a page before it is published. The site has no ads, sponsors or affiliate links.
+      No vendor listed here owns it, pays for it or approves a page. The site has no ads, sponsors or affiliate links.
       If that ever changes, those links will be labeled and will not change a price or a ranking.
+      The site is hosted on Netlify's free plan, and Netlify is one of the hosts we compare.
     </p>
   </div>
 
@@ -39,7 +41,7 @@ const jsonLd = buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Abou
     <h2>AI does most of the work</h2>
     <p>
       AI agents read the vendors' pages, update the records, and write the code and most of the text. They run on Claude, made by Anthropic.
-      The owner decides what the site covers and approves each release, but does not recheck every price by hand.
+      They also choose most of what gets built. The owner sets the direction and approves each release, but does not recheck every price by hand.
     </p>
     <p>
       Anthropic's models are also in our <a href="/llm/">LLM price comparison</a>. They go through the same formula as every other model,
@@ -50,8 +52,8 @@ const jsonLd = buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Abou
   <div class="panel">
     <h2>How a price is checked</h2>
     <ul>
-      <li>A price comes from the vendor's own page or announcement. Where a bill depends on usage, we estimate it and mark it as an estimate.</li>
-      <li>Each of the {records.length} records shows the day it was last compared with its source. The oldest check is from {oldest}, the newest from {newest}. All dates are in the <a href="/methodology/">methodology</a>.</li>
+      <li>A price comes from the vendor's own page or announcement. Where a bill depends on usage, part of it is our own estimate. The <a href="/methodology/">methodology</a> explains how we estimate.</li>
+      <li>Each of the {records.length} records shows the day it was last compared with its source. The oldest check is from {oldest}, the newest from {newest}. The methodology lists every date.</li>
       <li>Once a day a script compares the prices on vendor pages with the day before. It opens a public issue when something moved and never edits a record itself.</li>
       <li>Before a release, automated tests recompute the bills in two separate programs, and a second AI agent reviews the changed numbers and pages.</li>
     </ul>
@@ -60,8 +62,8 @@ const jsonLd = buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Abou
   <div class="panel">
     <h2>What can go wrong</h2>
     <p>
-      This process makes mistakes. So far we have corrected {corrected('credit')} of {bundle.credits.length} startup credit programs and {corrected('service')} of {bundle.services.length} services,
-      most of them in the first full check after launch. The <a href="/corrections/">corrections page</a> has the old and the new value of each.
+      This process makes mistakes. We launched with {LAUNCH.credits} startup credit programs and {LAUNCH.services} services, and have since corrected {corrected('credit')} programs and {corrected('service')} services.
+      {unchecked && `We could not recheck ${unchecked.name}, because its page blocks our agents.`} The <a href="/corrections/">corrections page</a> has the old and the new value of each.
       Always confirm a price on the vendor's page before you commit to it.
     </p>
     <p>
