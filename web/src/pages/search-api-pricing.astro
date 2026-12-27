@@ -4,7 +4,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import rawBundle from '../data/bundle.json';
 import { BUILD_DATE, checkedSpan, datedTitle, latestOf, longDate, planPrice, rate, usd } from '../lib/display';
 import { applyScheduledPrices, estimateSearch } from '../lib/pricing';
-import { freeSearches, googleNote, MAX_SEARCHES, onceSearches, rankSearches, SEARCH_EXAMPLES, searchCells, searchHeadline, WHO } from '../lib/searchApis';
+import { freeSearches, googleNote, MAX_SEARCHES, onceSearches, perThousand, rankSearches, SEARCH_EXAMPLES, searchCells, searchHeadline, WHO } from '../lib/searchApis';
 import { buildBreadcrumbSchema, buildFaqSchema } from '../lib/seo';
 import type { Dataset, SearchApi } from '../lib/types';
 
@@ -14,17 +14,13 @@ const start = SEARCH_EXAMPLES[0].state;
 const rows = rankSearches(ds, start);
 
 const apis = rows.map((r) => r.api);
-/** The price for a thousand searches beyond what is free. */
-const thousand = (a: SearchApi) => {
-  const { usd: price, searches } = a.plans.find((p) => p.extra)!.extra!;
-  return (price / searches) * 1000;
-};
+const thousand = (a: SearchApi) => perThousand(a)!;
 const tools = rankSearches(ds, { ...start, who: 2 }).map((r) => r.api).sort((a, b) => thousand(a) - thousand(b));
 const vendors = new Set([...apis, ...tools].map((a) => a.provider)).size;
 const checked = ds.search_apis.map((a) => a.last_verified);
 
-const [brave, tavily, tavilyDeep, exa, exaAuto, perplexity, perplexityFast, linkup, parallel, parallelDeep, firecrawl, you, deepseek, ceramic, serper, serpapi, old, sites] =
-  ['brave-search', 'tavily-basic', 'tavily-advanced', 'exa-lite', 'exa-auto', 'perplexity-search', 'perplexity-fast', 'linkup', 'parallel-fast', 'parallel-advanced', 'firecrawl', 'you-search', 'deepseek-search', 'cloudflare-ceramic', 'serper', 'serpapi', 'google-custom-search', 'google-agent-search'].map(find);
+const [brave, tavily, tavilyDeep, exa, exaAuto, perplexity, perplexityFast, linkup, parallel, parallelDeep, firecrawl, you, deepseek, ceramic, serper, serpapi, webiq, old, sites] =
+  ['brave-search', 'tavily-basic', 'tavily-advanced', 'exa-lite', 'exa-auto', 'perplexity-search', 'perplexity-fast', 'linkup', 'parallel-fast', 'parallel-advanced', 'firecrawl', 'you-search', 'deepseek-search', 'cloudflare-ceramic', 'serper', 'serpapi', 'web-iq', 'google-custom-search', 'google-agent-search'].map(find);
 const [gpt, claude, gemini, bing] = ['openai-web-search', 'claude-web-search', 'gemini-grounding', 'bing-grounding'].map(find);
 const bill = (a: SearchApi, searches = start.searches) => estimateSearch(a, { searches })!.monthly_usd;
 const month = (a: SearchApi, searches?: number) => usd(bill(a, searches));
@@ -65,8 +61,12 @@ const faqs = [
     a: `For up to 50 websites of your choice, Google points to Agent Search (it was called Vertex AI Search). For the whole web Google has no public price, only a contact form. Serper and SerpApi return what Google's result page shows, and Brave, Exa, Parallel and others search an index of their own. Google's old API ${closed ? 'closed' : 'closes'} on ${closes}.`,
   },
   {
+    q: 'Is there still a Bing search API?',
+    a: `Not under that name. Microsoft closed the Bing Search APIs on August 11, 2025. Its search API is now called Web IQ and costs ${planPrice(thousand(webiq))} for 1,000 web searches, so 10,000 are ${month(webiq)}. You need a paid Azure subscription, and Microsoft does not let you store the results.`,
+  },
+  {
     q: 'Which web search APIs have a free plan?',
-    a: `Tavily gives ${free(tavily)} searches a month and Firecrawl ${free(firecrawl)}, both without a card. SerpApi has a free plan with ${free(serpapi)}. Exa resets a free balance of $10 each month, which is ${free(exa)} Lite searches, and may ask for a card to check the account. Brave and Parallel give $5 of credit a month with a card on file, which is ${free(brave)} searches at Brave and ${free(parallel)} at Parallel Fast. Gemini includes ${free(gemini)} searches a month on Google for its newer models.`,
+    a: `Tavily gives ${free(tavily)} searches a month and Firecrawl ${free(firecrawl)}, both without a card. SerpApi has a free plan with ${free(serpapi)}. Exa resets a free balance of $10 each month, which is ${free(exa)} Lite searches, and may ask for a card to check the account. Brave and Parallel give $5 of credit a month with a card on file, which is ${free(brave)} searches at Brave and ${free(parallel)} at Parallel Fast. You.com lets agents search 100 times a day through its MCP server without an account. Gemini includes ${free(gemini)} searches a month on Google for its newer models, once billing is switched on.`,
   },
   {
     q: 'How much does web search cost in the OpenAI and Claude APIs?',
@@ -88,7 +88,7 @@ const jsonLd = [
   buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Calculators', path: '/calculators/' }, { name: 'Web search API pricing', path: '/search-api-pricing/' }]),
   buildFaqSchema(faqs),
 ];
-const sourceName = (url: string, a: SearchApi) => (url === a.sources[0] ? a.name : /vertex/.test(url) ? 'Vertex AI prices' : /bing-tools/.test(url) ? 'Bing in Microsoft Foundry' : `${a.provider} ${/billing/.test(url) ? 'billing' : /pricing/.test(url) ? 'prices' : /help/.test(url) ? 'help' : 'search guide'}`);
+const sourceName = (url: string, a: SearchApi) => (url === a.sources[0] ? a.name : /vertex/.test(url) ? 'Vertex AI prices' : /bing-tools/.test(url) ? 'Bing in Microsoft Foundry' : /web-iq/.test(url) ? `Web IQ ${/faq/.test(url) ? 'questions' : 'reference'}` : `${a.provider} ${/billing/.test(url) ? 'billing' : /pricing/.test(url) ? 'prices' : /help/.test(url) ? 'help' : 'search guide'}`);
 const named = new Map<string, string>();
 for (const a of ds.search_apis) for (const url of a.sources) if (!named.has(url)) named.set(url, sourceName(url, a));
 ---
@@ -149,11 +149,11 @@ for (const a of ds.search_apis) for (const url of a.sources) if (!named.has(url)
     <h2>If your code {closed ? 'used' : 'uses'} Google's Custom Search JSON API</h2>
     <p class="panel-note">Google {closed ? 'closed' : 'closes'} it on {closes} and takes no new customers. It {closed ? 'gave' : 'gives'} 100 free searches a day and {closed ? 'charged' : 'charges'} {planPrice(thousand(old))} for each 1,000 after that. What to take now depends on what you search:</p>
     <ul>
-      <li><strong>Only a few websites, such as your own:</strong> Google points to Agent Search, which covers up to 50 domains. The first {free(sites)} searches a month are free. After that, website search costs {rate(thousand(sites))} for 1,000, and keeping the index costs extra.</li>
-      <li><strong>The whole web, as Google ranks it:</strong> Google has a contact form and no public price. Serper and SerpApi read Google's result page and hand it over as data. 100 searches a day, which {closed ? 'were' : 'are'} free at Google, cost {month(serper, daily)} a month on Serper and {month(serpapi, daily)} on SerpApi. Google sued SerpApi over this, and a court <a href="https://serpapi.com/blog/google-v-serpapi-the-court-granted-our-motion-to-dismiss/" target="_blank" rel="noopener noreferrer">dismissed the first claims in July 2026</a>.</li>
+      <li><strong>Only a few websites, such as your own:</strong> Google points to Agent Search, which covers up to 50 domains. The first {free(sites)} searches a month are free. After that, website search costs {rate(thousand(sites))} for 1,000, and an index above 10 GiB, about 20,000 pages, costs extra.</li>
+      <li><strong>The whole web, as Google ranks it:</strong> Google has a contact form and no public price. Serper and SerpApi read Google's result page and hand it over as data. 100 searches a day, which {closed ? 'were' : 'are'} free at Google, cost {month(serper, daily)} a month on Serper and {month(serpapi, daily)} on SerpApi. Google sued SerpApi over this in December 2025, lost two rulings and withdrew the suit in December 2026, <a href="https://serpapi.com/blog/google-v-serpapi-google-drops-its-lawsuit/" target="_blank" rel="noopener noreferrer">as SerpApi reports</a>. It can still file again.</li>
       <li><strong>The whole web, in any good order:</strong> 100 searches a day cost nothing on Parallel Fast, {month(exa, daily)} on Exa Lite, {month(brave, daily)} on Brave and {month(tavily, daily)} on Tavily. Their results differ from Google's, so compare them on your own questions first.</li>
     </ul>
-    <p style="margin:0;"><strong>Coming from Bing?</strong> Microsoft closed the Bing Search APIs on <a href="https://learn.microsoft.com/en-us/lifecycle/announcements/bing-search-api-retirement" target="_blank" rel="noopener noreferrer">August 11, 2025</a>. What it sells now is Grounding with Bing Search for {planPrice(thousand(bing))} per 1,000, and only an agent on Microsoft Foundry can use it.</p>
+    <p style="margin:0;"><strong>Coming from Bing?</strong> Microsoft closed the Bing Search APIs on <a href="https://learn.microsoft.com/en-us/lifecycle/announcements/bing-search-api-retirement" target="_blank" rel="noopener noreferrer">August 11, 2025</a>. Its new search API is Web IQ, for {planPrice(thousand(webiq))} per 1,000 and with a paid Azure subscription. Grounding with Bing Search ({planPrice(thousand(bing))} per 1,000) still works for agents on Microsoft Foundry and in Azure AI Search, but for new projects Microsoft points to Web IQ.</p>
   </div>
 
   <div class="panel" id="free">
@@ -173,7 +173,7 @@ for (const a of ds.search_apis) for (const url of a.sources) if (!named.has(url)
         </tbody>
       </table>
     </div>
-    <p style="margin:10px 0 0;">Credits are turned into searches at each product's price. If a model has to answer from the results, look at the last column: with links and short descriptions alone, you still have to load the pages. On Firecrawl that makes a search with the text of 10 pages six times as expensive.</p>
+    <p style="margin:10px 0 0;">Credits are turned into searches at each product's price. If a model has to answer from the results, look at the last column. Passages are often enough. With links and snippets alone, you still have to load the pages yourself. And whole pages can cost more: on Firecrawl a search with the full text of 10 pages is six times as expensive.</p>
   </div>
 
   <div class="panel" id="tokens">

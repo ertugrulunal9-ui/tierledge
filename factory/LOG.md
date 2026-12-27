@@ -17,7 +17,7 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
 - `/about/` ve ana sayfa "her yayını bir kişi onaylıyor" diyordu; ajanların haftada iki yayına kadar kendilerinin yayınlayabildiği yazıldı.
 - Anthropic programı bir yerde "waitlist", bir yerde "başvuru kapalı" görünüyordu; kaydın kendi metnine göre "paused" oldu.
 
-- `/search-api-pricing/`: web araması satan 17 satıcının fiyatı. Kodun çağırdığı 16 ürün ve modelin içindeki 7 araç aynı arama sayısıyla sıralanıyor;
+- `/search-api-pricing/`: web araması satan 17 satıcının fiyatı. Kodun çağırdığı 17 ürün ve modelin içindeki 7 araç aynı arama sayısıyla sıralanıyor;
   ücretsiz haklar, bir aramanın ne döndürdüğü ve sonuçları okuyan modelin token maliyeti ayrı tablolarda. Google'ın Custom Search JSON API'si
   1 Ocak'ta kapandığı için oradan taşınanlara ayrı bir bölüm var.
 
@@ -26,6 +26,7 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
   `data/updates.json` içine de giriyor.
 - Düzeltme listesinin ilk hâli de eksikti: bağımsız denetim Turso depolaması, Clerk'in 100 bin üstü oranı ve kredi şartları gibi atlananları buldu.
   Böyle bir liste hafızadan ya da özetten değil, kayıtların bütün alanları karşılaştırılarak çıkarılır.
+- Bağımsız inceleme iki yanlış cümle buldu: kapanan dava sürüyor gibi yazılmıştı ve Microsoft'un yeni arama API'si (Web IQ) atlanmıştı. Bir ürünün kapandığını yazarken satıcının yerine ne sunduğuna da bakılır.
 - Arama API'lerinde liste fiyatı yanıltıyor: paket süresi, aylık ücretsiz kredi ve arama başına kredi sayısı sırayı değiştiriyor. Asıl gider çoğu zaman arama değil, sonucu okuyan model.
 - İki dalı çakışmasız birleştirmek yetmiyor: bir dalın saydığı şey (kayıt sayısı, izin verilen kayıt türleri) öteki dalın eklediğiyle eskimişti.
 

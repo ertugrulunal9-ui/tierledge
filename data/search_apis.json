@@ -36,7 +36,7 @@
     "name": "Tavily Basic",
     "kind": "api",
     "google_results": false,
-    "returns": "Up to 20 results with a passage from each page",
+    "returns": "Up to 20 results, each with up to 3 passages of about 500 characters",
     "once_usd": 0,
     "once_searches": 0,
     "plans": [
@@ -123,7 +123,7 @@
     "name": "Tavily Advanced",
     "kind": "api",
     "google_results": false,
-    "returns": "Up to 20 results with several passages from each page",
+    "returns": "Up to 20 results, each with up to 3 passages of about 800 characters",
     "once_usd": 0,
     "once_searches": 0,
     "plans": [
@@ -445,7 +445,7 @@
     "name": "Firecrawl Search",
     "kind": "api",
     "google_results": false,
-    "returns": "10 results with descriptions. The text of a page costs one credit more",
+    "returns": "10 results with highlights that fit the question. The full text of a page costs one credit more",
     "once_usd": 0,
     "once_searches": 0,
     "plans": [
@@ -551,12 +551,44 @@
         "max_searches": null
       }
     ],
-    "note": "Full pages come free from the cache and cost $1 per 1,000 when they are read live. The free credit ends after 60 or 90 days: two of its pages differ.",
+    "note": "Through its MCP server 100 searches a day are free, without an account. Of the one-time credit, $10 come at sign-up and $90 when you verify the account. It ends after 60 or 90 days: two of its pages differ. Full pages cost $1 per 1,000 when they are read live.",
     "closes": null,
     "last_verified": "2026-12-27",
     "sources": [
       "https://you.com/pricing/web-search-apis",
       "https://you.com/docs/administration/billing"
+    ]
+  },
+  {
+    "id": "web-iq",
+    "provider": "Microsoft",
+    "name": "Microsoft Web IQ",
+    "kind": "api",
+    "google_results": false,
+    "returns": "Up to 50 results, each with passages of up to 3,000 characters",
+    "once_usd": 0,
+    "once_searches": 0,
+    "plans": [
+      {
+        "name": "Pay as you go",
+        "base_usd": 0,
+        "months": 1,
+        "searches": 0,
+        "extra": {
+          "usd": 7,
+          "searches": 1000
+        },
+        "credit_usd": 0,
+        "max_searches": null
+      }
+    ],
+    "note": "Needs a paid Azure subscription. Microsoft does not let you store the results.",
+    "closes": null,
+    "last_verified": "2026-12-27",
+    "sources": [
+      "https://learn.microsoft.com/en-us/web-iq/resources/pricing",
+      "https://learn.microsoft.com/en-us/web-iq/reference/web-search",
+      "https://learn.microsoft.com/en-us/web-iq/resources/faq"
     ]
   },
   {
@@ -680,7 +712,7 @@
     "name": "SerpApi",
     "kind": "api",
     "google_results": true,
-    "returns": "Google's whole result page as data, with any number of results",
+    "returns": "Google's whole result page as data",
     "once_usd": 0,
     "once_searches": 0,
     "plans": [
@@ -925,7 +957,7 @@
         "max_searches": null
       }
     ],
-    "note": "Storing the index costs extra.",
+    "note": "Storing the index costs extra above 10 GiB.",
     "closes": null,
     "last_verified": "2026-12-27",
     "sources": [
@@ -1003,16 +1035,7 @@
     "once_searches": 0,
     "plans": [
       {
-        "name": "Free",
-        "base_usd": 0,
-        "months": 1,
-        "searches": 5000,
-        "extra": null,
-        "credit_usd": 0,
-        "max_searches": null
-      },
-      {
-        "name": "Paid",
+        "name": "Paid tier",
         "base_usd": 0,
         "months": 1,
         "searches": 5000,
@@ -1024,7 +1047,7 @@
         "max_searches": null
       }
     ],
-    "note": "For Gemini 3 and newer, which share the free searches. One prompt can cause several.",
+    "note": "For Gemini 3 and newer, which share the free searches. They need a project with billing. The Gemini API stops at 1,500 requests a day unless Google raises it, Vertex AI at a million. One prompt can cause several searches.",
     "closes": null,
     "last_verified": "2026-12-27",
     "sources": [
@@ -1146,7 +1169,7 @@
         "max_searches": null
       }
     ],
-    "note": "Only inside agents on Microsoft Foundry.",
+    "note": "For agents on Microsoft Foundry and for Azure AI Search. For new projects Microsoft points to its Web IQ API.",
     "closes": null,
     "last_verified": "2026-12-27",
     "sources": [
