@@ -1,0 +1,155 @@
+---
+import NeedsScript from '../components/NeedsScript.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import rawBundle from '../data/bundle.json';
+import { calendarPath, closes, dayLabel, dueText, isDated, KIND, plannedChanges, priceStep, vendorSlug, type DatedChange, type PlannedChange } from '../lib/comingChanges';
+import { BUILD_DATE, checkedSpan, listNames, longDate, pageTitle } from '../lib/display';
+import { buildBreadcrumbSchema, buildFaqSchema } from '../lib/seo';
+import { SITE_URL } from '../lib/siteConfig';
+import type { Dataset } from '../lib/types';
+
+const ds = rawBundle as unknown as Dataset;
+const all = plannedChanges(ds);
+const dated = all.filter(isDated);
+const ahead = dated.filter((c) => c.date >= BUILD_DATE);
+const noDay = all.filter((c) => !isDated(c));
+/** What took effect within the last two months, newest first. */
+const RECENT_DAYS = 60;
+const recent = dated.filter((c) => c.date < BUILD_DATE && Date.parse(BUILD_DATE) - Date.parse(c.date) <= RECENT_DAYS * 86_400_000).reverse();
+
+const monthOf = (c: DatedChange) => new Date(`${c.date}T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const months = [...new Set(ahead.map(monthOf))].map((name) => ({ name, rows: ahead.filter((c) => monthOf(c) === name) }));
+const vendors = [...new Set(all.map((c) => c.vendor))].sort((a, b) => a.localeCompare(b));
+const withCalendar = vendors.filter((v) => dated.some((c) => c.vendor === v));
+const closing = ahead.filter(closes);
+const prices = ahead.length - closing.length;
+
+const find = (id: string) => dated.find((c) => c.id === id)!;
+const lower = (s: string) => (/^(The|Some|Writing|Lower|Fast|Logs) /.test(s) ? s[0].toLowerCase() + s.slice(1) : s);
+const named = (rows: PlannedChange[]) => listNames([...new Set(rows.map((c) => `${lower(c.title)} (${c.vendor})`))]);
+const yearOf = (rows: DatedChange[], year: string) => rows.filter((c) => c.date.startsWith(year));
+const chat = yearOf(ahead, '2027').filter((c) => c.kind === 'model');
+const january = dated.filter((c) => c.date.startsWith('2027-01') && !closes(c) && c.kind !== 'terms' && c.kind !== 'offer');
+const next = ahead.slice(0, 1)[0];
+const nextDay = ahead.filter((c) => c.date === next.date);
+
+const title = pageTitle('Price Changes and Shutdowns for Developers in 2027');
+const desc = `${ahead.length} announced price changes and shutdowns at ${withCalendar.length} vendors, from OpenAI and Google to Vercel and Cloudflare, by date, with a calendar to subscribe to.`;
+const faqs = [
+  {
+    q: 'What gets more expensive for developers in January 2027?',
+    a: `${named(january)[0].toUpperCase()}${named(january).slice(1)}. The list above has the old and the new price of each where the vendor gives both.`,
+  },
+  {
+    q: 'Which AI models shut down in 2027?',
+    a: `The vendors on this page have announced: ${listNames(chat.map((c) => `${c.title} (${c.earliest ? 'not before ' : ''}${longDate(c.date)})`))}. The shutdown page shows what the replacements cost.`,
+  },
+  {
+    q: 'How do I get a reminder?',
+    a: 'Subscribe to the calendar on this page. It is free and needs no account with us. Your calendar app then shows each change on its day, and you can set your own reminder there. Dates we add later appear by themselves.',
+  },
+  {
+    q: 'Where do these dates come from?',
+    a: 'Each one was read on the page of the vendor, which is linked next to it. AI agents do this work, not people. We leave out announcements that we could only find on other sites, so the list is not complete.',
+  },
+];
+const jsonLd = [
+  buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Calculators', path: '/calculators/' }, { name: 'Coming price changes', path: '/price-changes/' }]),
+  buildFaqSchema(faqs.map((f) => ({ question: f.q, answer: f.a }))),
+];
+const webcal = `webcal://${SITE_URL.replace(/^https:\/\//, '')}${calendarPath('')}`;
+const lists: { key: string; heading: string; note: string; rows: PlannedChange[] }[] = [
+  ...months.map((m) => ({ key: m.name, heading: m.name, note: '', rows: m.rows })),
+  ...(noDay.length > 0 ? [{ key: 'open', heading: 'Announced without a day', note: '', rows: noDay }] : []),
+  ...(recent.length > 0 ? [{ key: 'recent', heading: 'Just changed', note: `What took effect in the last ${RECENT_DAYS} days.`, rows: recent }] : []),
+];
+---
+<BaseLayout title={title} description={desc} active="calculators" canonicalPath="/price-changes/" jsonLd={jsonLd}>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/calculators/">Calculators</a> / Coming price changes</nav>
+  <h1>Coming price changes and shutdowns</h1>
+  <p class="subtitle">What hosts, AI vendors and other developer services have announced, by date. Each entry was read on the vendor's own page {checkedSpan(all.map((c) => c.verified))}.</p>
+
+  <div class="answer-box">
+    <strong>Direct answer:</strong> {ahead.length} changes lie ahead: {prices} change what you pay and {closing.length} end a product or a model.
+    {nextDay.length > 2 ? `On ${longDate(next.date)} alone there are ${nextDay.length}, among them ${named(nextDay.slice(0, 2))}.` : `The next day to know is ${longDate(next.date)}: ${named(nextDay)}.`}
+    {find('closes-gpt-4o').date >= BUILD_DATE && `GPT-4o and GPT-4.1 close in the API on ${longDate(find('closes-gpt-4o').date)}.`}
+    {' '}<a href="#calendar">Put the dates in your calendar</a>.
+  </div>
+
+  <div class="panel">
+    <NeedsScript />
+    <div class="calc-controls">
+      <div class="control-group">
+        <label for="pc-vendor">Vendor</label>
+        <select id="pc-vendor">
+          <option value="">All vendors</option>
+          {vendors.map((v) => <option value={vendorSlug(v)} data-calendar={withCalendar.includes(v) ? vendorSlug(v) : ''}>{v}</option>)}
+        </select>
+      </div>
+      <div class="control-group">
+        <label for="pc-show">Show</label>
+        <select id="pc-show">
+          <option value="">Everything</option>
+          <option value="prices">Prices and offers</option>
+          <option value="closing">What closes</option>
+        </select>
+      </div>
+    </div>
+    <p class="field-note" role="status" id="pc-status" style="margin:8px 0 0;"></p>
+  </div>
+
+  {lists.map((l) => (
+    <section class="panel" data-changes>
+      <h2>{l.heading}</h2>
+      {l.note && <p class="field-note panel-note">{l.note}</p>}
+      <ol class="change-list">
+        {l.rows.map((c) => (
+          <li id={c.id} data-vendor={vendorSlug(c.vendor)} data-group={closes(c) ? 'closing' : 'prices'}>
+            <div class="change-day">
+              {isDated(c) ? <>
+                <time datetime={c.date}>{dayLabel(c)}</time>
+                <span class="field-note" data-day={c.date}>{dueText(c.date, BUILD_DATE)}</span>
+              </> : <span>{c.when}</span>}
+            </div>
+            <div>
+              <h3>{c.vendor}: {c.title} <span class={`badge ${KIND[c.kind].badge}`}>{KIND[c.kind].label}</span></h3>
+              {c.prices.length > 0 && <ul class="change-prices">{c.prices.map((p) => <li>{priceStep(p)}</li>)}</ul>}
+              <p>{c.change}</p>
+              {c.who && <p><strong>Who:</strong> {c.who}</p>}
+              {c.action && <p><strong>What to do:</strong> {c.action}</p>}
+              {c.names.length > 0 && <p class="field-note">API names: <span class="mono">{c.names.join(', ')}</span></p>}
+              <p class="field-note">
+                {c.path && <><a href={c.path}>{c.path === '/llm/shutdown-dates/' ? 'All shutdown dates' : closes(c) ? 'What to use instead' : 'What it costs'}</a> · </>}
+                {c.sources.map((url, i) => <>{i > 0 && ', '}<a href={url} target="_blank" rel="noopener noreferrer">{i === 0 ? `${c.vendor}'s page` : 'second page'}</a></>)}
+                {' '}· checked {c.verified}
+              </p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+  ))}
+
+  <div class="panel" id="calendar">
+    <h2>Put the dates in your calendar</h2>
+    <p style="margin:0 0 10px;">The calendar has one all-day entry for each change of <strong data-calendar-name>all vendors</strong>. Choose a vendor above to get only that one, if it has named a day. A subscription follows this page, so new dates arrive by themselves. A downloaded file stays as it is.</p>
+    <div class="action-row" style="margin-bottom:10px;">
+      <a class="btn" id="pc-google" href={`https://calendar.google.com/calendar/r?cid=${encodeURIComponent(webcal)}`} target="_blank" rel="noopener noreferrer">Subscribe in Google Calendar</a>
+      <a class="btn" id="pc-webcal" href={webcal}>Subscribe in Apple Calendar or Outlook</a>
+      <a class="btn" id="pc-file" href={calendarPath('')} download>Download the file</a>
+    </div>
+    <p class="field-note" style="margin:0;">One vendor only: {withCalendar.map((v, i) => <>{i > 0 && ', '}<a href={calendarPath(vendorSlug(v))}>{v}</a></>)}.</p>
+  </div>
+
+  <div class="panel">
+    <h2>Questions about coming changes</h2>
+    <div class="faq-list">
+      {faqs.map((f) => (<div class="faq-item"><h3>{f.q}</h3><p>{f.a}</p></div>))}
+    </div>
+    <p class="field-note" style="margin:12px 0 0;">Changes that vendors have already made are on <a href="/corrections/">corrections and price changes</a>. For the bill after a model closes, see <a href="/llm/shutdown-dates/">LLM shutdown dates</a>. Is a date missing? <a href="/about/">Tell us</a>.</p>
+  </div>
+
+  <script>
+    import '../scripts/priceChanges';
+  </script>
+</BaseLayout>

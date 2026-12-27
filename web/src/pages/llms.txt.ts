@@ -1,3 +1,4 @@
+import { plannedChanges } from '../lib/comingChanges';
 import bundle from '../data/bundle.json';
 import { COMPARISONS } from '../lib/comparisons';
 import { ALTERNATIVE_PAGE_IDS } from '../lib/alternatives';
@@ -61,6 +62,7 @@ export async function GET(): Promise<Response> {
     `- [AI Sandbox Pricing](${SITE_URL}/sandbox-pricing/): Monthly cost of temporary machines in which AI agents run code on ${bundle.sandboxes.filter((b) => !b.only_with).map((b) => b.name).join(', ')}, and what an hour costs while the agent waits.`,
     `- [Web Search API Pricing](${SITE_URL}/search-api-pricing/): Monthly cost of web searches on ${[...new Set(bundle.search_apis.filter((a) => a.kind === 'api' && !a.closes).map((a) => a.provider))].join(', ')} and inside the OpenAI, Claude, Gemini, Grok and DeepSeek APIs, and what replaces the Google Custom Search JSON API.`,
     `- [AI Agent Cost](${SITE_URL}/ai-agent-cost/): What one task of an AI agent costs on ${bundle.models.length} models when every call sends the whole conversation again, with and without prompt caching, and what searches and sandboxes add.`,
+    `- [Coming Price Changes and Shutdowns](${SITE_URL}/price-changes/): ${plannedChanges(bundle as unknown as Dataset).length} announced price changes, ending offers and shutdowns of developer services and AI models by date, each read on the vendor's page. Calendar: ${SITE_URL}/calendar/all.ics`,
     `- [Log Pricing](${SITE_URL}/log-pricing/): What logs cost on Cloudflare Workers, Vercel, Supabase and other hosts, and what Sentry and PostHog charge for logs and errors, for your own volume.`,
     `- [Payment Fees](${SITE_URL}/payment-fees/): What Lemon Squeezy, which closes on March 31, 2027, and its alternatives take from each sale: Stripe Managed Payments, Paddle, Polar, Creem and Dodo Payments.`,
     `- [Heroku Migration Costs](${SITE_URL}/heroku-migration/): The same dyno memory and Postgres database priced on Railway, Render, Fly.io, DigitalOcean and Hetzner.`,

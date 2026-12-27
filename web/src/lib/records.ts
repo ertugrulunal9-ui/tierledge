@@ -35,6 +35,7 @@ export function calculatorSets(ds: Dataset): CalculatorSet[] {
     records: [{ kind: 'calculator', id: key, name, verified, url, path }],
   });
   return [
+    set('coming_changes', 'Announced changes', '/price-changes/', ds.coming_changes, (r) => ({ id: r.id, name: `${r.title} (${r.vendor})`, url: r.sources[0] })),
     set('closing_models', 'Closing LLM models', '/llm/shutdown-dates/', ds.closing_models, (r) => ({ id: r.id, name: `${r.api_names[0]} (${r.provider})`, url: r.source_url })),
     set('image_generation', 'Image prices', '/image-generation-pricing/', ds.image_generation, (r) => ({ ...vendor(r), name: `${r.name}${r.quality ? `, ${r.quality}` : ''} (${r.provider})` })),
     set('transcription', 'Speech-to-text prices', '/speech-to-text-pricing/', ds.transcription, (r) => ({ ...vendor(r), name: `${r.name}, ${r.mode} (${r.provider})` })),

@@ -60,6 +60,11 @@ export function offPeakWinner(rows: AgentRow[], s: AgentState): { name: string; 
   return best && best.est.task_usd < rows[0].est.task_usd ? best : undefined;
 }
 
+/** Why a model that caches finds nothing in its cache. */
+function missReason({ cache_rules: rules }: LlmModel, est: AgentEstimate): string {
+  return rules && est.longest_prompt >= rules.min_tokens + rules.tail_tokens ? 'Too little new text in each call for its cache' : 'These prompts are too short for its cache';
+}
+
 export function agentCells(r: AgentRow, s: AgentState): { task: string; month: string; detail: string } {
   const { model, est } = r;
   if (!r.fits) return { task: '', month: 'Prompt too long', detail: `Takes ${requestLimit(model)}` };
@@ -69,7 +74,7 @@ export function agentCells(r: AgentRow, s: AgentState): { task: string; month: s
     month: month(r),
     detail: [
       s.cached === 1 && est.cached_tokens > 0 ? `${perTask(estimateAgent(model, { ...agentUse(s), cached: false }).task_usd)} a task without the cache` : '',
-      s.cached === 1 && est.cached_tokens === 0 && s.steps > 1 ? 'These prompts are too short for its cache' : '',
+      s.cached === 1 && est.cached_tokens === 0 && s.steps > 1 ? missReason(model, est) : '',
       est.long_context ? `${from === 1 ? 'All prompts are' : `From call ${from} on, prompts are`} over ${count(model.long_context_threshold_tokens!)} tokens and cost more` : '',
       isPeakPriced(model) ? `${perTask(offPeak(r, s).task_usd)} outside peak hours` : '',
     ].filter(Boolean).join('. '),

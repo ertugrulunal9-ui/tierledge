@@ -279,6 +279,43 @@ fn older_models_change_price_on_their_date_too() {
 }
 
 #[test]
+fn an_announced_change_needs_its_facts() {
+    let broken = |change: &dyn Fn(&mut Dataset)| {
+        let mut d = ds();
+        change(&mut d);
+        validate_dataset(&d).is_err()
+    };
+    let at = |id: &str| ds().coming_changes.iter().position(|c| c.id == id).unwrap_or_else(|| panic!("no coming change {id}"));
+    let (r2, logs, isr) = (at("cloudflare-r2-existing"), at("supabase-logs-billing"), at("vercel-isr-writes"));
+    assert!(!broken(&|_| ()));
+    assert!(broken(&|d| d.coming_changes[r2].date = Some("March 15".into())));
+    assert!(broken(&|d| d.coming_changes[r2].date = None), "no day and no words for it");
+    assert!(broken(&|d| d.coming_changes[logs].date = Some("2027-03-01".into())), "a day and words for it");
+    assert!(broken(&|d| d.coming_changes[r2].kind = "increase".into()));
+    assert!(broken(&|d| d.coming_changes[r2].sources.clear()));
+    assert!(broken(&|d| d.coming_changes[r2].prices[0].after_usd = 0.015), "the price stays the same");
+    assert!(broken(&|d| d.coming_changes[isr].prices[0].before_usd = 1.0), "it was not free before");
+    assert!(broken(&|d| d.coming_changes[r2].id = "cloudflare-r2-new".into()));
+    // Three and six times the standard price.
+    let ultrafast = &ds().coming_changes[at("openai-ultrafast-price")].prices;
+    for (n, id) in ["openai/gpt-6.2-sol", "openai/gpt-6.2-astra"].iter().enumerate() {
+        let m = ds().models.into_iter().find(|m| m.id == *id).unwrap();
+        for (p, usd) in ultrafast[2 * n..].iter().zip([m.input_per_1m_usd, m.output_per_1m_usd]) {
+            assert_eq!((p.before_usd, p.after_usd), (3.0 * usd, 6.0 * usd), "{id}");
+        }
+    }
+    // Every price that a model changes by itself has to be on the list, and it says the same amounts.
+    assert!(broken(&|d| d.coming_changes.retain(|c| c.id != "gemini-4-cache-writes")));
+    for m in ds().models.iter().chain(&ds().older_models) {
+        let Some(next) = &m.scheduled_price else { continue };
+        let listed = ds().coming_changes.into_iter().find(|c| c.vendor == m.provider && c.date.as_ref() == Some(&next.effective_date) && c.title.contains(&m.name)).unwrap();
+        for (before, after) in [(m.input_per_1m_usd, next.input_per_1m_usd), (m.output_per_1m_usd, next.output_per_1m_usd)] {
+            assert!(listed.prices.iter().any(|p| (p.before_usd, p.after_usd) == (before, after)), "{}", m.id);
+        }
+    }
+}
+
+#[test]
 fn a_shutdown_needs_its_facts() {
     let closing = ds().older_models.iter().filter(|m| m.shutdown.is_some()).count();
     assert_eq!(closing, 9);
@@ -1218,7 +1255,7 @@ fn public_updates_name_a_record_once_a_day() {
     assert!(check(&|u| u.date = first.date.clone()).is_err(), "same record on the same day");
     assert!(check(&|u| u.record_id = "no-such-record".into()).is_err());
     assert!(check(&|u| u.record_id = "openai-gpt-transcribe".into()).is_err(), "a calculator record needs its set");
-    for id in ["transcription:openai-gpt-transcribe", "closing_models:openai-realtime-mini", "project_rules:vercel", "log_costs:vercel", "sandboxes:e2b", "search_apis:serper", "copilot"] {
+    for id in ["transcription:openai-gpt-transcribe", "closing_models:openai-realtime-mini", "coming_changes:clerk-directory-sync", "project_rules:vercel", "log_costs:vercel", "sandboxes:e2b", "search_apis:serper", "copilot"] {
         assert!(check(&|u| u.record_id = id.into()).is_ok(), "{id}");
     }
     assert!(check(&|u| u.before = " ".into()).is_err());
@@ -1896,19 +1933,23 @@ fn an_agent_pays_again_for_what_it_already_said() {
     // Nothing below the shortest prompt that a vendor caches is read from the cache or written to it.
     model.long_context_threshold_tokens = None;
     model.cache_write_per_1m_usd = Some(2.5);
-    let mut rules = CacheRules { min_tokens: 11_500, short_turn_tokens: 0, keeps_replies: false, source_url: String::new() };
+    let mut rules = CacheRules { min_tokens: 11_500, tail_tokens: 0, keeps_replies: false, source_url: String::new() };
     model.cache_rules = Some(rules.clone());
     let floor = estimate_agent(&model, AgentUse { cached: true, ..task });
     assert_eq!((floor.cached_tokens, floor.task_usd), (11_500.0, 0.0698)); // 10,000 x $2 + (11,500 + 1,500) x $2.50 + 11,500 x $0.20 + 1,500 x $10
 
     // Google's own table: a turn that adds 400 tokens to 10,000 has 7,950 cached, one that adds 3,200 all of them.
-    rules = CacheRules { min_tokens: 4_096, short_turn_tokens: 2_050, ..rules };
+    rules = CacheRules { min_tokens: 4_096, tail_tokens: 2_050, ..rules };
     model.cache_rules = Some(rules.clone());
     let turn = |added: f64| estimate_agent(&model, AgentUse { steps: 2, result_tokens: added, output_tokens: 0.0, cached: true, ..task }).cached_tokens;
     assert_eq!((turn(400.0), turn(3_200.0)), (7_950.0, 10_000.0));
 
+    // The end of each prompt is normal input: (7,950 + 1,150) x $2.50 + 2 x 2,050 x $2 + 10,000 x $0.20.
+    let tail = estimate_agent(&model, AgentUse { steps: 2, result_tokens: 3_200.0, output_tokens: 0.0, cached: true, ..task });
+    assert_eq!(tail.task_usd, 0.03295);
+
     // A cache that keeps the replies saves reading those in full.
-    model.cache_rules = Some(CacheRules { min_tokens: 0, short_turn_tokens: 0, keeps_replies: true, ..rules });
+    model.cache_rules = Some(CacheRules { min_tokens: 0, tail_tokens: 0, keeps_replies: true, ..rules });
     assert_eq!(estimate_agent(&model, AgentUse { cached: true, ..task }).cached_tokens, 22_500.0);
 
     // One call is a plain request.

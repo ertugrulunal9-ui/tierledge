@@ -1,6 +1,7 @@
 import { embeddingBadge, embeddingPrice } from '../lib/embeddings';
 import { billedFor, rankSandboxes, SANDBOX_EXAMPLES, sandboxUse } from '../lib/sandboxes';
 import { AGENT_EXAMPLES, rankAgents } from '../lib/agents';
+import { eventLines, KIND, plannedChanges } from '../lib/comingChanges';
 import { requestLimit } from '../lib/llm';
 import { rankSearches, SEARCH_EXAMPLES } from '../lib/searchApis';
 import { rankVectors, VECTOR_EXAMPLES } from '../lib/vectors';
@@ -77,6 +78,11 @@ export async function GET(): Promise<Response> {
   }
   lines.push('');
 
+  const planned = plannedChanges(bundle as unknown as Dataset).filter((c) => c.kind !== 'model');
+  lines.push(`## Announced Price Changes and Shutdowns (${planned.length} entries)`, '', 'Closing models are in the next section and in the model records.', '');
+  for (const c of planned) lines.push(`- **${c.vendor}: ${c.title}** (${c.date ? `${c.kind === 'offer' ? 'until ' : ''}${c.date}` : c.when}, ${KIND[c.kind].label.toLowerCase()}): ${eventLines(c).join(' ')} Checked ${c.verified} at ${c.sources[0]}`);
+  lines.push('');
+
   lines.push(`## Other Closing LLM Models (${bundle.closing_models.length} entries)`, '');
   for (const c of bundle.closing_models) lines.push(`- **${c.api_names.join(', ')}** (${c.provider}, ${c.kind.toLowerCase()}): ${shutdownDay(c)}. Instead: ${c.replacement || 'nothing named'}.${c.note ? ` ${c.note}` : ''} Checked ${c.last_verified} at ${c.source_url}`);
   lines.push('');
@@ -115,7 +121,7 @@ export async function GET(): Promise<Response> {
 
   const all = bundle as unknown as Dataset;
   const sandboxes = rankSandboxes(bundle as unknown as Dataset, SANDBOX_EXAMPLES[0].state);
-  lines.push(`## AI Sandboxes (${sandboxes.length} products)`, '', 'A month with 1,000 runs of 10 minutes, 2 vCPU and 4 GB. The CPU works 20% of the time, half of the memory is in use, and at most 5 are open at a time.', '');
+  lines.push(`## AI Sandboxes (${all.sandboxes.length} products)`, '', 'A month with 1,000 runs of 10 minutes, 2 vCPU and 4 GB. The CPU works 20% of the time, half of the memory is in use, and at most 5 are open at a time.', '');
   for (const { box: b, est } of sandboxes) lines.push(`- **${b.name}**: $${est!.monthly_usd.toFixed(2)} on ${est!.plan}${est!.formula ? ` (${est!.formula})` : ''}, ${rate(est!.hour_usd)} an hour. Billed: ${billedFor(b).toLowerCase().replace('cpu', 'CPU')}. ${b.note} Checked ${b.last_verified} at ${b.sources[0]}`);
   for (const b of all.sandboxes.filter((x) => x.only_with)) {
     const est = estimateSandbox(b, sandboxUse(SANDBOX_EXAMPLES[0].state));
@@ -124,11 +130,11 @@ export async function GET(): Promise<Response> {
   lines.push('');
 
   const searches = rankSearches(bundle as unknown as Dataset, { ...SEARCH_EXAMPLES[0].state, who: 0 });
-  lines.push(`## Web Search APIs (${searches.length} products)`, '', 'A month with 10,000 searches of up to 10 results. The tokens of the model that reads them are not in it.', '');
+  lines.push(`## Web Search APIs (${all.search_apis.length} products)`, '', 'A month with 10,000 searches of up to 10 results. The tokens of the model that reads them are not in it.', '');
   for (const { api: a, est } of searches) lines.push(`- **${a.name}**${a.kind === 'tool' ? ' (inside the model)' : ''}: $${est!.monthly_usd.toFixed(2)} on ${est!.plan}${est!.formula ? ` (${est!.formula})` : ''}. ${a.returns}. ${a.note} Checked ${a.last_verified} at ${a.sources[0]}`);
   for (const a of all.search_apis.filter((x) => x.closes || x.kind === 'sites')) {
     const est = estimateSearch(a, { searches: SEARCH_EXAMPLES[0].state.searches });
-    lines.push(`- **${a.name}** (${a.closes ? `closes on ${a.closes}` : 'only for websites you name'}): ${est ? `$${est.monthly_usd.toFixed(2)}` : 'no plan for so many'}. ${a.returns}. ${a.note} Checked ${a.last_verified} at ${a.sources[0]}`);
+    lines.push(`- **${a.name}** (${a.closes ? `${a.closes <= BUILD_DATE ? 'closed' : 'closes'} on ${a.closes}` : 'only for websites you name'}): ${est ? `$${est.monthly_usd.toFixed(2)}` : 'no plan for so many'}. ${a.returns}. ${a.note} Checked ${a.last_verified} at ${a.sources[0]}`);
   }
   lines.push('');
 

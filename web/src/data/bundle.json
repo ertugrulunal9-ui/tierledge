@@ -6509,7 +6509,7 @@
       "context_source_url": "https://developers.openai.com/api/docs/models/gpt-6.3-astra",
       "cache_rules": {
         "min_tokens": 1024,
-        "short_turn_tokens": 0,
+        "tail_tokens": 0,
         "keeps_replies": false,
         "source_url": "https://developers.openai.com/api/docs/guides/prompt-caching"
       },
@@ -6547,7 +6547,7 @@
       "context_source_url": "https://developers.openai.com/api/docs/models/gpt-6.2-astra",
       "cache_rules": {
         "min_tokens": 1024,
-        "short_turn_tokens": 0,
+        "tail_tokens": 0,
         "keeps_replies": false,
         "source_url": "https://developers.openai.com/api/docs/guides/prompt-caching"
       },
@@ -6585,7 +6585,7 @@
       "context_source_url": "https://developers.openai.com/api/docs/models/gpt-6.2-sol",
       "cache_rules": {
         "min_tokens": 1024,
-        "short_turn_tokens": 0,
+        "tail_tokens": 0,
         "keeps_replies": false,
         "source_url": "https://developers.openai.com/api/docs/guides/prompt-caching"
       },
@@ -6619,11 +6619,11 @@
       "output_per_1m_usd": 5.0,
       "cached_input_per_1m_usd": 0.05,
       "context_window_tokens": 1050000,
-      "max_input_tokens": null,
+      "max_input_tokens": 922000,
       "context_source_url": "https://developers.openai.com/api/docs/models/gpt-6.1-terra",
       "cache_rules": {
         "min_tokens": 1024,
-        "short_turn_tokens": 0,
+        "tail_tokens": 0,
         "keeps_replies": false,
         "source_url": "https://developers.openai.com/api/docs/guides/prompt-caching"
       },
@@ -6657,11 +6657,11 @@
       "output_per_1m_usd": 0.5,
       "cached_input_per_1m_usd": 0.01,
       "context_window_tokens": 1050000,
-      "max_input_tokens": null,
+      "max_input_tokens": 922000,
       "context_source_url": "https://developers.openai.com/api/docs/models/gpt-6-luna",
       "cache_rules": {
         "min_tokens": 1024,
-        "short_turn_tokens": 0,
+        "tail_tokens": 0,
         "keeps_replies": false,
         "source_url": "https://developers.openai.com/api/docs/guides/prompt-caching"
       },
@@ -6699,7 +6699,7 @@
       "context_source_url": "https://platform.claude.com/docs/en/models/fable-5-2/overview",
       "cache_rules": {
         "min_tokens": 512,
-        "short_turn_tokens": 0,
+        "tail_tokens": 0,
         "keeps_replies": false,
         "source_url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
       },
@@ -6737,7 +6737,7 @@
       "context_source_url": "https://platform.claude.com/docs/en/models/opus-5-6/overview",
       "cache_rules": {
         "min_tokens": 512,
-        "short_turn_tokens": 0,
+        "tail_tokens": 0,
         "keeps_replies": false,
         "source_url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
       },
@@ -6775,7 +6775,7 @@
       "context_source_url": "https://platform.claude.com/docs/en/models/sonnet-5-6/overview",
       "cache_rules": {
         "min_tokens": 512,
-        "short_turn_tokens": 0,
+        "tail_tokens": 0,
         "keeps_replies": false,
         "source_url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
       },
@@ -6813,7 +6813,7 @@
       "context_source_url": "https://platform.claude.com/docs/en/models/sonnet-5-5/overview",
       "cache_rules": {
         "min_tokens": 512,
-        "short_turn_tokens": 0,
+        "tail_tokens": 0,
         "keeps_replies": false,
         "source_url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
       },
@@ -6851,7 +6851,7 @@
       "context_source_url": "https://platform.claude.com/docs/en/models/haiku-5-5/overview",
       "cache_rules": {
         "min_tokens": 512,
-        "short_turn_tokens": 0,
+        "tail_tokens": 0,
         "keeps_replies": false,
         "source_url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
       },
@@ -6889,7 +6889,7 @@
       "context_source_url": "https://aistudio.google.com/docs/models/gemini-4-carbon",
       "cache_rules": {
         "min_tokens": 4096,
-        "short_turn_tokens": 2050,
+        "tail_tokens": 2050,
         "keeps_replies": false,
         "source_url": "https://ai.google.dev/gemini-api/docs/caching"
       },
@@ -6931,7 +6931,7 @@
       "context_source_url": "https://aistudio.google.com/docs/models/gemini-4-neon",
       "cache_rules": {
         "min_tokens": 4096,
-        "short_turn_tokens": 2050,
+        "tail_tokens": 2050,
         "keeps_replies": false,
         "source_url": "https://ai.google.dev/gemini-api/docs/caching"
       },
@@ -6973,7 +6973,7 @@
       "context_source_url": "https://aistudio.google.com/docs/models/gemini-3.8-flash",
       "cache_rules": {
         "min_tokens": 4096,
-        "short_turn_tokens": 0,
+        "tail_tokens": 0,
         "keeps_replies": false,
         "source_url": "https://ai.google.dev/gemini-api/docs/caching"
       },
@@ -7016,7 +7016,7 @@
       "context_source_url": "https://aistudio.google.com/docs/models/gemini-helium",
       "cache_rules": {
         "min_tokens": 4096,
-        "short_turn_tokens": 2050,
+        "tail_tokens": 2050,
         "keeps_replies": false,
         "source_url": "https://ai.google.dev/gemini-api/docs/caching"
       },
@@ -7054,7 +7054,7 @@
       "context_source_url": "https://aistudio.google.com/docs/models/gemini-3.5-flash-lite",
       "cache_rules": {
         "min_tokens": 4096,
-        "short_turn_tokens": 0,
+        "tail_tokens": 0,
         "keeps_replies": false,
         "source_url": "https://ai.google.dev/gemini-api/docs/caching"
       },
@@ -7092,7 +7092,7 @@
       "context_source_url": "https://api-docs.deepseek.com/quick_start/pricing/",
       "cache_rules": {
         "min_tokens": 0,
-        "short_turn_tokens": 0,
+        "tail_tokens": 0,
         "keeps_replies": true,
         "source_url": "https://api-docs.deepseek.com/guides/kv_cache/"
       },
@@ -7130,7 +7130,7 @@
       "context_source_url": "https://api-docs.deepseek.com/quick_start/pricing/",
       "cache_rules": {
         "min_tokens": 0,
-        "short_turn_tokens": 0,
+        "tail_tokens": 0,
         "keeps_replies": true,
         "source_url": "https://api-docs.deepseek.com/guides/kv_cache/"
       },
@@ -7168,7 +7168,7 @@
       "context_source_url": "https://docs.mistral.ai/models/mistral-large-4-0",
       "cache_rules": {
         "min_tokens": 64,
-        "short_turn_tokens": 0,
+        "tail_tokens": 0,
         "keeps_replies": false,
         "source_url": "https://docs.mistral.ai/inference/conversations/advanced/prompt-caching"
       },
@@ -7208,7 +7208,7 @@
       "context_source_url": "https://platform.claude.com/docs/en/models/opus-5-5/overview",
       "cache_rules": {
         "min_tokens": 512,
-        "short_turn_tokens": 0,
+        "tail_tokens": 0,
         "keeps_replies": false,
         "source_url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
       },
@@ -7246,7 +7246,7 @@
       "context_source_url": "https://platform.claude.com/docs/en/models/fable-5-1/overview",
       "cache_rules": {
         "min_tokens": 512,
-        "short_turn_tokens": 0,
+        "tail_tokens": 0,
         "keeps_replies": false,
         "source_url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
       },
@@ -7284,7 +7284,7 @@
       "context_source_url": "https://platform.claude.com/docs/en/models/fable-5/overview",
       "cache_rules": {
         "min_tokens": 512,
-        "short_turn_tokens": 0,
+        "tail_tokens": 0,
         "keeps_replies": false,
         "source_url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
       },
@@ -7322,7 +7322,7 @@
       "context_source_url": "https://platform.claude.com/docs/en/models/opus-5/overview",
       "cache_rules": {
         "min_tokens": 512,
-        "short_turn_tokens": 0,
+        "tail_tokens": 0,
         "keeps_replies": false,
         "source_url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
       },
@@ -7360,7 +7360,7 @@
       "context_source_url": "https://platform.claude.com/docs/en/models/opus-4-8/overview",
       "cache_rules": {
         "min_tokens": 1024,
-        "short_turn_tokens": 0,
+        "tail_tokens": 0,
         "keeps_replies": false,
         "source_url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
       },
@@ -7398,7 +7398,7 @@
       "context_source_url": "https://platform.claude.com/docs/en/models/opus-4-7/overview",
       "cache_rules": {
         "min_tokens": 2048,
-        "short_turn_tokens": 0,
+        "tail_tokens": 0,
         "keeps_replies": false,
         "source_url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
       },
@@ -7436,7 +7436,7 @@
       "context_source_url": "https://platform.claude.com/docs/en/models/opus-4-6/overview",
       "cache_rules": {
         "min_tokens": 4096,
-        "short_turn_tokens": 0,
+        "tail_tokens": 0,
         "keeps_replies": false,
         "source_url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
       },
@@ -7474,7 +7474,7 @@
       "context_source_url": "https://platform.claude.com/docs/en/models/opus-4-5/overview",
       "cache_rules": {
         "min_tokens": 4096,
-        "short_turn_tokens": 0,
+        "tail_tokens": 0,
         "keeps_replies": false,
         "source_url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
       },
@@ -7521,7 +7521,7 @@
       "context_source_url": "https://platform.claude.com/docs/en/models/sonnet-5/overview",
       "cache_rules": {
         "min_tokens": 1024,
-        "short_turn_tokens": 0,
+        "tail_tokens": 0,
         "keeps_replies": false,
         "source_url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
       },
@@ -7559,7 +7559,7 @@
       "context_source_url": "https://platform.claude.com/docs/en/models/sonnet-4-6/overview",
       "cache_rules": {
         "min_tokens": 1024,
-        "short_turn_tokens": 0,
+        "tail_tokens": 0,
         "keeps_replies": false,
         "source_url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
       },
@@ -7597,7 +7597,7 @@
       "context_source_url": "https://platform.claude.com/docs/en/models/haiku-4-5/overview",
       "cache_rules": {
         "min_tokens": 4096,
-        "short_turn_tokens": 0,
+        "tail_tokens": 0,
         "keeps_replies": false,
         "source_url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching"
       },
@@ -7631,11 +7631,11 @@
       "output_per_1m_usd": 50.0,
       "cached_input_per_1m_usd": 1.0,
       "context_window_tokens": 1050000,
-      "max_input_tokens": null,
+      "max_input_tokens": 922000,
       "context_source_url": "https://developers.openai.com/api/docs/models/gpt-6-astra",
       "cache_rules": {
         "min_tokens": 1024,
-        "short_turn_tokens": 0,
+        "tail_tokens": 0,
         "keeps_replies": false,
         "source_url": "https://developers.openai.com/api/docs/guides/prompt-caching"
       },
@@ -7669,11 +7669,11 @@
       "output_per_1m_usd": 10.0,
       "cached_input_per_1m_usd": 0.1,
       "context_window_tokens": 1050000,
-      "max_input_tokens": null,
+      "max_input_tokens": 922000,
       "context_source_url": "https://developers.openai.com/api/docs/models/gpt-6.1-sol",
       "cache_rules": {
         "min_tokens": 1024,
-        "short_turn_tokens": 0,
+        "tail_tokens": 0,
         "keeps_replies": false,
         "source_url": "https://developers.openai.com/api/docs/guides/prompt-caching"
       },
@@ -7707,11 +7707,11 @@
       "output_per_1m_usd": 10.0,
       "cached_input_per_1m_usd": 0.2,
       "context_window_tokens": 1050000,
-      "max_input_tokens": null,
+      "max_input_tokens": 922000,
       "context_source_url": "https://developers.openai.com/api/docs/models/gpt-6-sol",
       "cache_rules": {
         "min_tokens": 1024,
-        "short_turn_tokens": 0,
+        "tail_tokens": 0,
         "keeps_replies": false,
         "source_url": "https://developers.openai.com/api/docs/guides/prompt-caching"
       },
@@ -7745,11 +7745,11 @@
       "output_per_1m_usd": 30.0,
       "cached_input_per_1m_usd": 0.5,
       "context_window_tokens": 1050000,
-      "max_input_tokens": null,
+      "max_input_tokens": 922000,
       "context_source_url": "https://developers.openai.com/api/docs/models/gpt-5.6-sol",
       "cache_rules": {
         "min_tokens": 1024,
-        "short_turn_tokens": 0,
+        "tail_tokens": 0,
         "keeps_replies": false,
         "source_url": "https://developers.openai.com/api/docs/guides/prompt-caching"
       },
@@ -7783,11 +7783,11 @@
       "output_per_1m_usd": 12.0,
       "cached_input_per_1m_usd": 0.2,
       "context_window_tokens": 1050000,
-      "max_input_tokens": null,
+      "max_input_tokens": 922000,
       "context_source_url": "https://developers.openai.com/api/docs/models/gpt-5.6-terra",
       "cache_rules": {
         "min_tokens": 1024,
-        "short_turn_tokens": 0,
+        "tail_tokens": 0,
         "keeps_replies": false,
         "source_url": "https://developers.openai.com/api/docs/guides/prompt-caching"
       },
@@ -7821,11 +7821,11 @@
       "output_per_1m_usd": 1.2,
       "cached_input_per_1m_usd": 0.02,
       "context_window_tokens": 1050000,
-      "max_input_tokens": null,
+      "max_input_tokens": 922000,
       "context_source_url": "https://developers.openai.com/api/docs/models/gpt-5.6-luna",
       "cache_rules": {
         "min_tokens": 1024,
-        "short_turn_tokens": 0,
+        "tail_tokens": 0,
         "keeps_replies": false,
         "source_url": "https://developers.openai.com/api/docs/guides/prompt-caching"
       },
@@ -7925,7 +7925,7 @@
       "output_per_1m_usd": 4.5,
       "cached_input_per_1m_usd": 0.075,
       "context_window_tokens": 400000,
-      "max_input_tokens": null,
+      "max_input_tokens": 272000,
       "context_source_url": "https://developers.openai.com/api/docs/models/gpt-5.4-mini",
       "cache_rules": null,
       "long_context_threshold_tokens": null,
@@ -7948,7 +7948,7 @@
       "official_url": "https://developers.openai.com/api/docs/pricing",
       "last_verified": "2026-12-25",
       "cheaper_alternative_id": null,
-      "field_note": "It takes at most 272,000 input tokens. OpenAI bills no cache writes on this model."
+      "field_note": "OpenAI bills no cache writes on this model."
     },
     {
       "id": "openai/gpt-5.2",
@@ -7991,7 +7991,7 @@
       "output_per_1m_usd": 1.25,
       "cached_input_per_1m_usd": 0.02,
       "context_window_tokens": 400000,
-      "max_input_tokens": null,
+      "max_input_tokens": 272000,
       "context_source_url": "https://developers.openai.com/api/docs/models/gpt-5.4-nano",
       "cache_rules": null,
       "long_context_threshold_tokens": null,
@@ -8023,7 +8023,7 @@
       "official_url": "https://developers.openai.com/api/docs/pricing",
       "last_verified": "2026-12-25",
       "cheaper_alternative_id": null,
-      "field_note": "It takes at most 272,000 input tokens. OpenAI bills no cache writes on this model."
+      "field_note": "OpenAI bills no cache writes on this model."
     },
     {
       "id": "openai/gpt-5.3-codex",
@@ -8033,7 +8033,7 @@
       "output_per_1m_usd": 14.0,
       "cached_input_per_1m_usd": 0.175,
       "context_window_tokens": 400000,
-      "max_input_tokens": null,
+      "max_input_tokens": 272000,
       "context_source_url": "https://developers.openai.com/api/docs/models/gpt-5.3-codex",
       "cache_rules": null,
       "long_context_threshold_tokens": null,
@@ -8064,7 +8064,7 @@
       "official_url": "https://developers.openai.com/api/docs/pricing",
       "last_verified": "2026-12-25",
       "cheaper_alternative_id": null,
-      "field_note": "It takes at most 272,000 input tokens. The batch API does not offer it. OpenAI bills no cache writes on this model."
+      "field_note": "The batch API does not offer it. OpenAI bills no cache writes on this model."
     },
     {
       "id": "openai/gpt-5.1",
@@ -8289,7 +8289,7 @@
       "context_source_url": "https://aistudio.google.com/docs/models/gemini-4-hydrogen",
       "cache_rules": {
         "min_tokens": 4096,
-        "short_turn_tokens": 2050,
+        "tail_tokens": 2050,
         "keeps_replies": false,
         "source_url": "https://ai.google.dev/gemini-api/docs/caching"
       },
@@ -8331,7 +8331,7 @@
       "context_source_url": "https://aistudio.google.com/docs/models/gemini-3.6-flash",
       "cache_rules": {
         "min_tokens": 4096,
-        "short_turn_tokens": 0,
+        "tail_tokens": 0,
         "keeps_replies": false,
         "source_url": "https://ai.google.dev/gemini-api/docs/caching"
       },
@@ -8374,7 +8374,7 @@
       "context_source_url": "https://aistudio.google.com/docs/models/gemini-3.1-flash-lite",
       "cache_rules": {
         "min_tokens": 4096,
-        "short_turn_tokens": 0,
+        "tail_tokens": 0,
         "keeps_replies": false,
         "source_url": "https://ai.google.dev/gemini-api/docs/caching"
       },
@@ -8673,6 +8673,604 @@
       "note": "The vectors of the two do not work together, so all texts have to be embedded again.",
       "source_url": "https://ai.google.dev/gemini-api/docs/deprecations",
       "last_verified": "2026-12-26"
+    }
+  ],
+  "coming_changes": [
+    {
+      "id": "github-copilot-discounts",
+      "vendor": "GitHub",
+      "title": "30% off Copilot Fusion and Adaptive code reviews",
+      "date": "2026-12-31",
+      "when": "",
+      "kind": "offer",
+      "prices": [],
+      "change": "The discount on model costs with Copilot Fusion ends, and so does the one on automatic code reviews at Adaptive effort.",
+      "who": "Paid Copilot plans that use either of them.",
+      "action": "Expect the same work to use about 43% more credits.",
+      "path": "/github-copilot-credits/",
+      "sources": [
+        "https://docs.github.com/en/copilot/concepts/billing/usage-based-billing-for-individuals",
+        "https://docs.github.com/en/copilot/concepts/agents/code-review"
+      ],
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "gemini-3-8-flash-price",
+      "vendor": "Google",
+      "title": "Gemini 3.8 Flash and Gemini 3.6 Flash",
+      "date": "2027-01-01",
+      "when": "",
+      "kind": "price",
+      "prices": [
+        {
+          "unit": "per 1M input tokens",
+          "before_usd": 0.75,
+          "after_usd": 1.5
+        },
+        {
+          "unit": "per 1M cached input tokens",
+          "before_usd": 0.075,
+          "after_usd": 0.15
+        },
+        {
+          "unit": "per 1M output tokens",
+          "before_usd": 3.75,
+          "after_usd": 7.5
+        }
+      ],
+      "change": "The introductory price ends and all rates double.",
+      "who": "Everyone on the paid tier of the Gemini API.",
+      "action": "Compare it with other models on your own volume before your January bill.",
+      "path": "/llm/gemini-3-8-flash/",
+      "sources": [
+        "https://ai.google.dev/gemini-api/docs/pricing"
+      ],
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "gemini-3-8-tts-price",
+      "vendor": "Google",
+      "title": "Gemini 3.8 Flash TTS and Flash-Lite TTS",
+      "date": "2027-01-01",
+      "when": "",
+      "kind": "price",
+      "prices": [
+        {
+          "unit": "per 1M audio tokens on Flash TTS",
+          "before_usd": 9.0,
+          "after_usd": 18.0
+        },
+        {
+          "unit": "per 1M audio tokens on Flash-Lite TTS",
+          "before_usd": 6.0,
+          "after_usd": 12.0
+        },
+        {
+          "unit": "per 1M text tokens on both",
+          "before_usd": 0.5,
+          "after_usd": 1.0
+        }
+      ],
+      "change": "The introductory price of both speech models ends.",
+      "who": "Everyone who makes speech with them, on the Gemini API or on Google Cloud.",
+      "action": "",
+      "path": "/text-to-speech-pricing/",
+      "sources": [
+        "https://cloud.google.com/text-to-speech/pricing",
+        "https://ai.google.dev/gemini-api/docs/pricing"
+      ],
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "google-custom-search-closes",
+      "vendor": "Google",
+      "title": "Custom Search JSON API",
+      "date": "2027-01-01",
+      "when": "",
+      "kind": "closes",
+      "prices": [],
+      "change": "Google ends the API that let a program search the whole web for $5 per 1,000 queries.",
+      "who": "Everyone who still calls it. New customers are not accepted any more.",
+      "action": "Move to another search API.",
+      "path": "/search-api-pricing/",
+      "sources": [
+        "https://developers.google.com/custom-search/v1/overview"
+      ],
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "cloud-sql-mysql-8-0",
+      "vendor": "Google",
+      "title": "Cloud SQL for MySQL 8.0",
+      "date": "2027-01-01",
+      "when": "",
+      "kind": "billing",
+      "prices": [
+        {
+          "unit": "per vCPU and hour",
+          "before_usd": 0.0,
+          "after_usd": 0.07
+        }
+      ],
+      "change": "Extended support starts, and Google bills it on top of the normal price. In Iowa 2 vCPU cost about $102 more a month, twice that with high availability. In the third year the rate doubles.",
+      "who": "Every Cloud SQL instance that still runs MySQL 8.0.",
+      "action": "Upgrade the instance to MySQL 8.4.",
+      "path": "",
+      "sources": [
+        "https://docs.cloud.google.com/sql/docs/mysql/db-versions",
+        "https://cloud.google.com/sql/pricing"
+      ],
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "aws-developer-business-support",
+      "vendor": "AWS",
+      "title": "Developer Support and Business Support",
+      "date": "2027-01-01",
+      "when": "",
+      "kind": "closes",
+      "prices": [],
+      "change": "Both support plans end. Business Support+ takes their place: 9% of your first $10,000 of AWS charges a month, less above that, and at least $29 for each account.",
+      "who": "AWS accounts on one of the two plans.",
+      "action": "Choose Business Support+ yourself. AWS does not move you by itself, and Developer Support customers fall back to the free Basic Support.",
+      "path": "",
+      "sources": [
+        "https://aws.amazon.com/premiumsupport/faqs/",
+        "https://aws.amazon.com/premiumsupport/pricing/"
+      ],
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "cloudflare-r2-new",
+      "vendor": "Cloudflare",
+      "title": "R2 storage, new subscriptions",
+      "date": "2027-01-01",
+      "when": "",
+      "kind": "price",
+      "prices": [
+        {
+          "unit": "per GB a month",
+          "before_usd": 0.015,
+          "after_usd": 0.0185
+        }
+      ],
+      "change": "Standard storage costs more. Requests and the free traffic out stay as they are.",
+      "who": "Everyone who subscribes or subscribes again from this day on.",
+      "action": "",
+      "path": "/storage-pricing/",
+      "sources": [
+        "https://developers.cloudflare.com/r2/pricing/"
+      ],
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "clerk-directory-sync",
+      "vendor": "Clerk",
+      "title": "Directory Sync (SCIM)",
+      "date": "2027-01-01",
+      "when": "",
+      "kind": "billing",
+      "prices": [
+        {
+          "unit": "per extra connection a month",
+          "before_usd": 0.0,
+          "after_usd": 75.0
+        }
+      ],
+      "change": "Each connection after the first one is billed, with volume discounts from the 16th on.",
+      "who": "Apps on a paid Clerk plan with two or more directory connections.",
+      "action": "",
+      "path": "/sso-pricing/",
+      "sources": [
+        "https://clerk.com/pricing"
+      ],
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "mongodb-atlas-prices",
+      "vendor": "MongoDB",
+      "title": "Some Atlas prices",
+      "date": "2027-01-01",
+      "when": "",
+      "kind": "price",
+      "prices": [],
+      "change": "Some prices rise between January 1 and February 1. MongoDB already shows the new ones, but does not say which ones changed. In January it also starts to include Developer Support with dedicated clusters, step by step.",
+      "who": "Atlas customers.",
+      "action": "Compare your January and February invoices with the one for December.",
+      "path": "/services/mongodb-atlas/",
+      "sources": [
+        "https://www.mongodb.com/pricing.md",
+        "https://www.mongodb.com/pricing"
+      ],
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "vercel-holiday-bundle",
+      "vendor": "Vercel",
+      "title": "Holiday Bundle: Pro and Token Pass for $10",
+      "date": "2027-01-03",
+      "when": "",
+      "kind": "offer",
+      "prices": [],
+      "change": "The first month of both costs $10 in total. After it they renew at $25 a month.",
+      "who": "Hobby teams, new Pro teams and Pro trials, once per person.",
+      "action": "",
+      "path": "/services/vercel/",
+      "sources": [
+        "https://vercel.com/docs/plans/pro-plan/holiday-bundle"
+      ],
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "netlify-server-billing",
+      "vendor": "Netlify",
+      "title": "Netlify Server",
+      "date": "2027-01-07",
+      "when": "",
+      "kind": "billing",
+      "prices": [],
+      "change": "A running instance uses 3 credits an hour for each GB of memory. The 300 credits of the Free plan last 100 hours with 1 GB, and then all projects of the team pause until the next cycle.",
+      "who": "Accounts created before December 16, 2026. Newer ones pay already.",
+      "action": "Check that your servers can fall asleep: an instance stops after 5 idle minutes.",
+      "path": "/services/netlify/",
+      "sources": [
+        "https://www.netlify.com/changelog/2026-12-08-netlify-server-pricing/"
+      ],
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "openai-eu-fast-tier",
+      "vendor": "OpenAI",
+      "title": "Fast and priority processing in the EU on GPT-5.2 and GPT-5.4",
+      "date": "2027-01-11",
+      "when": "",
+      "kind": "closes",
+      "prices": [],
+      "change": "GPT-5.2, GPT-5.4 and GPT-5.4 mini lose the service tiers \"fast\" and \"priority\" for projects with EU data residency.",
+      "who": "API projects with EU data residency that ask for one of these tiers.",
+      "action": "Use the default tier, or a GPT-6.2 model.",
+      "path": "/llm/openai/",
+      "sources": [
+        "https://developers.openai.com/api/docs/deprecations"
+      ],
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "gemini-4-cache-writes",
+      "vendor": "Google",
+      "title": "Writing to the cache of Gemini 4",
+      "date": "2027-01-12",
+      "when": "",
+      "kind": "price",
+      "prices": [],
+      "change": "Text that goes into the prompt cache costs 1.25 times the input price. In return the cache lasts at least 5 minutes.",
+      "who": "Everyone who sends long prompts to a Gemini 4 model. Google lists Gemini Helium among them.",
+      "action": "Turn cache writes off for prompts that never repeat.",
+      "path": "/ai-agent-cost/",
+      "sources": [
+        "https://ai.google.dev/gemini-api/docs/caching"
+      ],
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "copilot-review-default",
+      "vendor": "GitHub",
+      "title": "Copilot code review picks the effort itself",
+      "date": "2027-01-14",
+      "when": "",
+      "kind": "terms",
+      "prices": [],
+      "change": "The built-in default changes from Balanced to Adaptive, so Copilot chooses Lite, Balanced or Max for each pull request, and the price goes with it.",
+      "who": "Repositories where nobody has set a review effort.",
+      "action": "Set an effort yourself to keep the price predictable.",
+      "path": "/github-copilot-credits/",
+      "sources": [
+        "https://github.com/orgs/community/discussions/215301"
+      ],
+      "last_verified": "2026-12-25"
+    },
+    {
+      "id": "vercel-isr-writes",
+      "vendor": "Vercel",
+      "title": "ISR writes under Observability Plus",
+      "date": "2027-01-20",
+      "when": "",
+      "kind": "billing",
+      "prices": [
+        {
+          "unit": "per 1M events",
+          "before_usd": 0.0,
+          "after_usd": 1.2
+        }
+      ],
+      "change": "The Flat Rate CDN no longer covers them, so they are billed as Observability Plus events.",
+      "who": "Pro teams on the Flat Rate CDN that have Observability Plus.",
+      "action": "Exclude a project from Observability Plus to stop these charges.",
+      "path": "/log-pricing/",
+      "sources": [
+        "https://vercel.com/docs/pricing/flat-rate-cdn",
+        "https://vercel.com/docs/observability/observability-plus"
+      ],
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "google-long-audio-closes",
+      "vendor": "Google",
+      "title": "Long Audio Synthesis in Cloud Text-to-Speech",
+      "date": "2027-01-28",
+      "when": "",
+      "kind": "closes",
+      "prices": [],
+      "change": "Requests to this API fail from this day on. It took up to a million characters at once.",
+      "who": "Everyone who makes audiobooks or long recordings with it.",
+      "action": "Split long texts in your own code.",
+      "path": "/text-to-speech-pricing/",
+      "sources": [
+        "https://docs.cloud.google.com/text-to-speech/docs/create-audio-text-long-audio-synthesis"
+      ],
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "cloud-sql-postgres-14",
+      "vendor": "Google",
+      "title": "Cloud SQL for PostgreSQL 14",
+      "date": "2027-02-01",
+      "when": "",
+      "kind": "billing",
+      "prices": [
+        {
+          "unit": "per vCPU and hour",
+          "before_usd": 0.0,
+          "after_usd": 0.07
+        }
+      ],
+      "change": "Extended support starts, and Google bills it on top of the normal price. In Iowa 2 vCPU cost about $102 more a month, twice that with high availability. In the third year the rate doubles.",
+      "who": "Every Cloud SQL instance that still runs PostgreSQL 14.",
+      "action": "Upgrade the instance. PostgreSQL 15 has time until February 1, 2028.",
+      "path": "",
+      "sources": [
+        "https://docs.cloud.google.com/sql/docs/postgres/db-versions",
+        "https://cloud.google.com/sql/pricing"
+      ],
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "netlify-visual-editor-closes",
+      "vendor": "Netlify",
+      "title": "Visual Editor",
+      "date": "2027-02-08",
+      "when": "",
+      "kind": "closes",
+      "prices": [],
+      "change": "The editor is gone after this day. Your sites stay online.",
+      "who": "Teams that edit their site with it.",
+      "action": "",
+      "path": "",
+      "sources": [
+        "https://www.netlify.com/changelog/2026-11-10-visual-editor-deprecation/"
+      ],
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "deepgram-streaming-promo",
+      "vendor": "Deepgram",
+      "title": "Lower price for live speech to text",
+      "date": "2027-02-13",
+      "when": "",
+      "kind": "offer",
+      "prices": [
+        {
+          "unit": "per minute on Nova-3 for one language",
+          "before_usd": 0.0048,
+          "after_usd": 0.0077
+        },
+        {
+          "unit": "per minute on Flux English",
+          "before_usd": 0.0065,
+          "after_usd": 0.0077
+        }
+      ],
+      "change": "The page names this day as the last one of the promotional prices. The second amount is the price before the promotion.",
+      "who": "Pay-as-you-go customers who transcribe live audio.",
+      "action": "",
+      "path": "/speech-to-text-pricing/",
+      "sources": [
+        "https://deepgram.com/pricing"
+      ],
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "openai-ultrafast-price",
+      "vendor": "OpenAI",
+      "title": "Ultrafast mode on GPT-6.2 Astra and GPT-6.2 Sol",
+      "date": "2027-03-01",
+      "when": "",
+      "kind": "price",
+      "prices": [
+        {
+          "unit": "per 1M input tokens on GPT-6.2 Sol",
+          "before_usd": 6.0,
+          "after_usd": 12.0
+        },
+        {
+          "unit": "per 1M output tokens on GPT-6.2 Sol",
+          "before_usd": 30.0,
+          "after_usd": 60.0
+        },
+        {
+          "unit": "per 1M input tokens on GPT-6.2 Astra",
+          "before_usd": 24.0,
+          "after_usd": 48.0
+        },
+        {
+          "unit": "per 1M output tokens on GPT-6.2 Astra",
+          "before_usd": 120.0,
+          "after_usd": 240.0
+        }
+      ],
+      "change": "Ultrafast costs 6 times the standard price instead of 3 times. The other speeds stay as they are.",
+      "who": "Everyone who sends requests to these models in Ultrafast mode.",
+      "action": "Fast mode costs twice the standard price.",
+      "path": "/llm/gpt-6-2-sol/",
+      "sources": [
+        "https://developers.openai.com/api/docs/models/gpt-6.2-sol.md",
+        "https://developers.openai.com/api/docs/pricing"
+      ],
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "cloudflare-r2-existing",
+      "vendor": "Cloudflare",
+      "title": "R2 storage, older subscriptions",
+      "date": "2027-03-15",
+      "when": "",
+      "kind": "price",
+      "prices": [
+        {
+          "unit": "per GB a month",
+          "before_usd": 0.015,
+          "after_usd": 0.0185
+        }
+      ],
+      "change": "Standard storage costs more here too: $3.50 more a month for each 1,000 GB.",
+      "who": "Pay-as-you-go subscriptions from before January 1, 2027. Contracts keep their price until they renew.",
+      "action": "",
+      "path": "/storage-pricing/",
+      "sources": [
+        "https://developers.cloudflare.com/r2/pricing/",
+        "https://developers.cloudflare.com/changelog/"
+      ],
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "lemon-squeezy-closes",
+      "vendor": "Lemon Squeezy",
+      "title": "The whole platform",
+      "date": "2027-03-31",
+      "when": "",
+      "kind": "closes",
+      "prices": [],
+      "change": "It stops processing payments, subscription renewals included.",
+      "who": "Every store on Lemon Squeezy.",
+      "action": "Start to move by mid-January. Lemon Squeezy says the move can take up to 8 weeks.",
+      "path": "/payment-fees/",
+      "sources": [
+        "https://docs.lemonsqueezy.com/migration"
+      ],
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "heroku-22-end-of-life",
+      "vendor": "Heroku",
+      "title": "The Heroku-22 stack",
+      "date": "2027-04-30",
+      "when": "",
+      "kind": "closes",
+      "prices": [],
+      "change": "The stack, which is based on Ubuntu 22.04, reaches its end of life.",
+      "who": "Apps that still run on it.",
+      "action": "Move the app to Heroku-24 or Heroku-26, or look at other hosts.",
+      "path": "/heroku-migration/",
+      "sources": [
+        "https://devcenter.heroku.com/articles/heroku-22-stack"
+      ],
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "copilot-mai-code",
+      "vendor": "GitHub",
+      "title": "MAI Code 2 and MAI Code 2 Flash in Copilot",
+      "date": "2027-05-17",
+      "when": "",
+      "kind": "price",
+      "prices": [
+        {
+          "unit": "per 1M input tokens on MAI Code 2",
+          "before_usd": 0.5,
+          "after_usd": 1.0
+        },
+        {
+          "unit": "per 1M output tokens on MAI Code 2",
+          "before_usd": 2.5,
+          "after_usd": 5.0
+        },
+        {
+          "unit": "per 1M input tokens on MAI Code 2 Flash",
+          "before_usd": 0.05,
+          "after_usd": 0.1
+        },
+        {
+          "unit": "per 1M output tokens on MAI Code 2 Flash",
+          "before_usd": 0.25,
+          "after_usd": 0.5
+        }
+      ],
+      "change": "The promotional price ends and all rates double.",
+      "who": "Copilot users who chose one of these models.",
+      "action": "",
+      "path": "/github-copilot-credits/",
+      "sources": [
+        "https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing"
+      ],
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "firebase-test-lab-closes",
+      "vendor": "Google",
+      "title": "Firebase Test Lab",
+      "date": "2027-09-30",
+      "when": "",
+      "kind": "closes",
+      "prices": [],
+      "change": "Google shuts it down and points to the Developer Device Platform on Google Cloud.",
+      "who": "Teams that test their apps on its devices.",
+      "action": "",
+      "path": "",
+      "sources": [
+        "https://firebase.google.com/docs/test-lab"
+      ],
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "stripe-lemon-squeezy-offer",
+      "vendor": "Stripe",
+      "title": "Lower Managed Payments fee for Lemon Squeezy stores",
+      "date": "2027-12-01",
+      "when": "",
+      "kind": "offer",
+      "prices": [],
+      "change": "Stores that moved over pay 1.5% on top of the card fee until this day, and 3.5% after it.",
+      "who": "Sellers who moved from Lemon Squeezy with its migration tool.",
+      "action": "",
+      "path": "/payment-fees/",
+      "sources": [
+        "https://docs.lemonsqueezy.com/migration",
+        "https://stripe.com/managed-payments"
+      ],
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "supabase-logs-billing",
+      "vendor": "Supabase",
+      "title": "Logs",
+      "date": null,
+      "when": "Early 2027",
+      "kind": "billing",
+      "prices": [
+        {
+          "unit": "per GB after the first 20 GB a month",
+          "before_usd": 0.0,
+          "after_usd": 0.5
+        }
+      ],
+      "change": "The price for logs is set, but Supabase does not bill them yet and names no day.",
+      "who": "Pro and Team organizations with more than 20 GB of new logs a month.",
+      "action": "Look at your log volume now, while it costs nothing.",
+      "path": "/log-pricing/",
+      "sources": [
+        "https://supabase.com/docs/guides/platform/manage-your-usage/logs-ingest"
+      ],
+      "last_verified": "2026-12-27"
     }
   ],
   "spend_limits": [

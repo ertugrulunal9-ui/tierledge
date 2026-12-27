@@ -65,7 +65,7 @@ const extra = (what: string, all: { usd: number; name: string }[], path: string,
 };
 const bill = (n: number) => (n === 0 ? 'nothing' : usd(n));
 const extras = [
-  extra('5 web searches in each task', searches.map((r) => ({ usd: r.est!.monthly_usd, name: r.api.name })), '/search-api-pricing/', 'search prices'),
+  extra('5 web searches in each task, called from your own code', searches.map((r) => ({ usd: r.est!.monthly_usd, name: r.api.name })), '/search-api-pricing/', 'search prices'),
   extra('10 minutes in a sandbox with 2 vCPU and 4 GB', boxes.map((r) => ({ usd: r.est!.monthly_usd, name: r.box.name })), '/sandbox-pricing/', 'sandbox prices'),
   extra('For comparison: the tokens of a coding task', tokens.map((r) => ({ usd: r.est.monthly_usd, name: r.model.name })), '#calculator', 'the calculator above'),
 ];
@@ -86,9 +86,10 @@ agree(ds.models.filter((m) => /^(OpenAI|Anthropic)$/.test(m.provider)).every((m)
 agree(restart(coding) < once && restart(coding) > once * 0.95 && restartSaves > 30, 'a restart saves little with the cache and a lot without it');
 agree(rows[0].model === luna && offPeak.name === 'DeepSeek V4.1 Flash', 'GPT-6 Luna is the cheapest for the coding task at peak hours, and DeepSeek V4.1 Flash at others');
 agree(least('OpenAI').join() === '1024' && least('Anthropic').join() === '512' && least('Google').join() === '4096', 'the cache starts at 1,024, 512 and 4,096 tokens');
-agree(ds.models.filter((m) => m.cache_rules!.short_turn_tokens === 2_050).every((m) => m.provider === 'Google'), 'only Gemini 4 reads the end of the prompt again');
+agree(ds.models.filter((m) => m.cache_rules!.tail_tokens === 2_050).every((m) => m.provider === 'Google'), 'only Gemini 4 reads the end of the prompt again');
 agree((gemini4.scheduled_cache_write?.effective_date ?? GEMINI_WRITES) === GEMINI_WRITES && (gemini4.scheduled_cache_write ?? gemini4).cache_write_per_1m_usd === gemini4.input_per_1m_usd * 1.25, 'writing to the cache of Gemini 4 costs a quarter more from January 12, 2027');
-agree(rankAgents(ds.models, support).filter((r) => r.model.cache_rules!.short_turn_tokens > 0).every((r) => r.est.cached_tokens === 0), 'no Gemini 4 call of the support example reaches the cache');
+agree(rankAgents(ds.models, support).filter((r) => r.model.cache_rules!.tail_tokens > 0).every((r) => r.est.cached_tokens === 0), 'no Gemini 4 call of the support example reaches the cache');
+agree(perTask(estimateAgent(haiku, agentUse(support)).task_usd) === perTask(estimateAgent(luna, agentUse(support)).task_usd), 'Claude Haiku 5.5 costs as much as GPT-6 Luna in the support example');
 agree(uncached / once > 7 && uncached / once < 8, 'the cache makes the coding task about seven times cheaper');
 agree(lengths.every((l, i) => i === 0 || l.plain > lengths[i - 1].plain * 2), 'twice the calls cost more than twice as much without the cache');
 
@@ -107,7 +108,7 @@ const faqs = [
   },
   {
     q: 'Which model is cheapest for an AI agent?',
-    a: `By price alone, ${offPeak.name} and ${rows[0].model.name}. DeepSeek charges half outside its peak hours, which is most of the week, and our coding task then costs ${perTask(offPeak.est.task_usd)}. At peak hours ${rows[0].model.name} is cheaper with ${perTask(rows[0].est.task_usd)}. A weaker model can need more calls or fail, and a failed task is billed too. Divide the bill by the tasks that worked before you compare.`,
+    a: `By price alone, ${offPeak.name} and ${rows[0].model.name} for our coding task. DeepSeek charges half outside its peak hours, which is most of the week, and the task then costs ${perTask(offPeak.est.task_usd)}. At peak hours ${rows[0].model.name} is cheaper with ${perTask(rows[0].est.task_usd)}. For short tasks such as our support example ${haiku.name} costs as little as ${luna.name}. A weaker model can need more calls or fail, and a failed task is billed too. Divide the bill by the tasks that worked before you compare.`,
   },
   {
     q: 'Is prompt caching on by default?',
@@ -222,11 +223,11 @@ const sources = [...new Map(ds.models.map((m) => [m.official_url, `${m.provider}
     <ul>
       <li><strong>Is it on?</strong> OpenAI, Gemini and DeepSeek cache by themselves. For Claude you add <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching" target="_blank" rel="noopener noreferrer"><code>cache_control</code></a> to the request. For Mistral you send a <a href="https://docs.mistral.ai/studio-api/conversations/advanced/prompt-caching" target="_blank" rel="noopener noreferrer"><code>prompt_cache_key</code></a>.</li>
       <li><strong>Is a hit certain?</strong> No. Google calls its cache <a href="https://ai.google.dev/gemini-api/docs/caching" target="_blank" rel="noopener noreferrer">opportunistic</a>, and DeepSeek works <a href="https://api-docs.deepseek.com/guides/kv_cache/" target="_blank" rel="noopener noreferrer">on a best-effort basis</a>. We count every possible hit, so check the real share in your own usage.</li>
-      <li><strong>Is the prompt long enough?</strong> Current OpenAI models cache from <a href="https://developers.openai.com/api/docs/guides/prompt-caching" target="_blank" rel="noopener noreferrer">1,024 tokens</a>, Gemini 3 and 4 from 4,096, and the current Claude models from 512. In the support example no Gemini 4 call reaches its cache.</li>
-      <li><strong>Is there enough new text?</strong> When less than 2,050 tokens were added since the last call, Gemini 4 bills the last 2,050 tokens of the old prompt in full again.</li>
+      <li><strong>Is the prompt long enough?</strong> Current OpenAI models cache from <a href="https://developers.openai.com/api/docs/guides/prompt-caching" target="_blank" rel="noopener noreferrer">1,024 tokens</a>, Gemini 3 and 4 from 4,096, and the current Claude models from 512. In the support example we count no hit on Gemini 4.</li>
+      <li><strong>Is there enough new text?</strong> When less than 2,050 tokens were added since the last call, Gemini 4 bills the last 2,050 tokens of the old prompt in full again. In every call it also bills the last 2,050 tokens as normal input.</li>
       <li><strong>Is the start the same?</strong> One changed word near the top, such as the time of day, and everything after it is billed in full. Add new text at the end only.</li>
       <li><strong>Did it run out?</strong> By default the cache lasts 5 minutes on Claude, counted from the last use, and 30 minutes on OpenAI. If a tool or a person takes longer, the next call writes everything again. At the last call of the coding task that adds {perTask(missed)} on {sonnet.name}, to a task of {perTask(once)}.</li>
-      <li><strong>What does writing cost?</strong> A quarter more than normal input at OpenAI and Anthropic, which is in the numbers above. From {longDate(GEMINI_WRITES)} the Gemini 4 models charge the same, and their cache then lasts at least 5 minutes. The calculator follows that date.</li>
+      <li><strong>What does writing cost?</strong> A quarter more than normal input at OpenAI and Anthropic, which is in the numbers above. From {longDate(GEMINI_WRITES)} the Gemini 4 models charge the same, and their cache then lasts at least 5 minutes. The calculator follows that date. Google lists Gemini Helium among these models without a price for it, so the charge may come there too. We do not count it.</li>
     </ul>
   </div>
 

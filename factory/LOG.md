@@ -5,6 +5,13 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
 ## Vardiya arası: 27 Aralık 2026 (1 Ocak sürümüne girecek)
 
 **Üretilen:**
+- `/price-changes/`: duyurulmuş 27 fiyat değişikliği, biten kampanya ve kapanan ürün, artı kapanan modeller, tarihe göre. Eski ve yeni fiyat, kimi
+  ilgilendirdiği ve ne yapılacağı yanında. Satıcıya göre süzülüyor ve takvime eklenebiliyor (`/calendar/all.ics` ve her satıcı için ayrı dosya).
+  Verisi `data/coming_changes.json`; bir modelin `scheduled_price` tarihi bu listede yoksa denetim durduruyor.
+- `scripts/scan-dates.mjs`: verideki bütün satıcı sayfalarını bir dakikada okuyup ileri tarihli cümleleri yazıyor. İlk çalışmada OpenAI'ın 1 Mart'ta
+  iki katına çıkan Ultrafast fiyatını buldu.
+- Bağımsız incelemeden: OpenAI'ın 11 modelinde istem sınırı eksikti. Sınır yalnız model sayfasının `.md` sürümünde yazıyor; HTML sayfasında yok.
+  Gemini 4 her çağrının son 2.050 tokenini normal girdi fiyatından sayıyor, motor artık bunu biliyor (12 Ocak'tan sonra fark ediyor).
 - `/corrections/`: yayında yanlış duran fiyat, limit ve şartlar, 50 düzeltme; eski değeri, yeni değeri ve düzeldiği günle. Kredi programlarının 19'u, hizmetlerin 15'i,
   LLM modellerinin 5'i. Liste git geçmişindeki kayıt farklarından çıkarıldı, `data/updates.json` içinde duruyor. RSS artık bunu yayınlıyor.
 - `/about/`: siteyi kimin yürüttüğü, fiyatları yapay zekâ ajanlarının denetlediği, ajanların Claude kullandığı ve Anthropic modellerinin de listede olduğu.

@@ -44,6 +44,9 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
    Founders için 1.000 avro, Early için 9.000 avro ve Growth için 36.000 avroya kadar gösteriyor. Sayfa bir tarayıcıda okunmadan kayıt değişmez.
    Kayıt denetlenince `/about/` ve `/corrections/` sayfalarındaki "could not recheck" cümlesi kendiliğinden kalkar.
 
+   - Her vardiyada `node scripts/scan-dates.mjs` çalıştır. `NEW` yazan satırların sayfasını oku ve fiyatı ya da kapanışı ilgilendireni
+     `data/coming_changes.json` içine ekle. Tarihi geçen kayıtları iki ay sonra sil: sayfa onları o zamana kadar "Just changed" altında gösteriyor.
+
 ## Sonra
 
 - Vercel Fast Origin Transfer (GB başına 0,06 dolar) ve Netlify deploy kredisi hesapta yok.
@@ -83,3 +86,5 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
   ABD dışındaki satıcının ödeme alma kesintisi (Paddle 15 dolar, Lemon Squeezy %1, Polar en çok %1,25) metinde var, hesapta seçilemiyor.
 - Redis (Upstash, Redis Cloud, sabit boy sunucular): talep kanıtı zayıf, çoğu tartışma 2023'ten eski.
 - Astro 5'ten güncel sürüme geçiş. Bilinen açıklar sunucu ve geliştirme tarafında, sitemiz yalnızca hazır dosya yayınlıyor; yine de geride kalmayalım.
+- `/price-changes/`: listede olmayan, satıcı sayfası buradan açılmayan duyurular: JetBrains abonelikleri (1 Şubat 2027) ve Val Town'ın kapanışı (10 Ocak 2027). Hizmet sayfalarında
+  "yaklaşan değişiklik" satırı ve ana sayfada sıradaki üç tarih olabilir. RSS'e de eklenebilir, ama ilk gün 27 kaydı birden göndermeden.

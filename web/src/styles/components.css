@@ -523,3 +523,19 @@ a.btn { text-decoration: none; }
 
 .toggle-row { display: flex; flex-wrap: wrap; gap: 6px 18px; }
 .toggle { display: inline-flex; align-items: baseline; gap: 6px; }
+
+/* The list on /price-changes/: the day on the left, what happens on the right. */
+.change-list { list-style: none; margin: 0; padding: 0; }
+.change-list > li { display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 4px 16px; padding: 12px 0; border-top: 1px solid var(--border); scroll-margin-top: 12px; }
+.change-list > li:first-child { border-top: none; padding-top: 0; }
+.change-list > li[hidden] { display: none; }
+.change-list > li:target { background: var(--accent-soft); }
+.change-list h3 { margin: 0 0 4px; font-size: 14px; }
+.change-list p { margin: 4px 0 0; font-size: 13px; overflow-wrap: anywhere; }
+.change-day { font-family: var(--font-mono); font-size: 13px; font-weight: 600; }
+.change-day .field-note { display: block; font-weight: 400; }
+.change-prices { margin: 4px 0; padding-left: 18px; font-family: var(--font-mono); font-size: 12.5px; }
+@media (max-width: 640px) {
+  .change-list > li { grid-template-columns: minmax(0, 1fr); }
+  .change-day { display: flex; gap: 10px; align-items: baseline; }
+}

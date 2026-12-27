@@ -55,6 +55,11 @@
     Content-Type = "application/rss+xml; charset=utf-8"
 
 [[headers]]
+  for = "/calendar/*"
+  [headers.values]
+    Content-Type = "text/calendar; charset=utf-8"
+
+[[headers]]
   for = "/sitemap.xml"
   [headers.values]
     Content-Type = "application/xml; charset=utf-8"

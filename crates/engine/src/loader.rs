@@ -2,7 +2,7 @@ use std::collections::HashSet;
 use std::fs;
 use std::path::Path;
 
-use crate::schema::{ActionsRules, ChangelogEntry, ClosingModel, CopilotRules, CreditProgram, Dataset, EmbeddingModel, ImageModel, LlmModel, LogRule, PaymentService, Preset, PriceStep, ProjectBilling, ProjectRule, RecordUpdate, Sandbox, SandboxSize, SearchApi, Service, SpeechModel, SpendControl, SpendLimit, StorageService, TranscriptionModel, VectorStore};
+use crate::schema::{ActionsRules, ChangelogEntry, ClosingModel, ComingChange, CopilotRules, CreditProgram, Dataset, EmbeddingModel, ImageModel, LlmModel, LogRule, PaymentService, Preset, PriceStep, ProjectBilling, ProjectRule, RecordUpdate, Sandbox, SandboxSize, SearchApi, Service, SpeechModel, SpendControl, SpendLimit, StorageService, TranscriptionModel, VectorStore};
 
 pub fn load_dataset(data_dir: &Path) -> Result<Dataset, String> {
     let mut services: Vec<Service> = load_dir(&data_dir.join("services"))?;
@@ -16,6 +16,7 @@ pub fn load_dataset(data_dir: &Path) -> Result<Dataset, String> {
     let models: Vec<LlmModel> = load_file(&data_dir.join("models.json"))?;
     let older_models: Vec<LlmModel> = load_file(&data_dir.join("older_models.json"))?;
     let closing_models: Vec<ClosingModel> = load_file(&data_dir.join("closing_models.json"))?;
+    let coming_changes: Vec<ComingChange> = load_file(&data_dir.join("coming_changes.json"))?;
     let spend_limits: Vec<SpendLimit> = load_file(&data_dir.join("spend_limits.json"))?;
     let project_rules: Vec<ProjectRule> = load_file(&data_dir.join("project_rules.json"))?;
     let copilot: CopilotRules = load_file(&data_dir.join("copilot.json"))?;
@@ -32,7 +33,7 @@ pub fn load_dataset(data_dir: &Path) -> Result<Dataset, String> {
     let changelog: Vec<ChangelogEntry> = load_file(&data_dir.join("changelog.json"))?;
     let mut updates: Vec<RecordUpdate> = load_file(&data_dir.join("updates.json"))?;
     updates.sort_by(|a, b| b.date.cmp(&a.date));
-    let ds = Dataset { services, storage, payments, models, older_models, closing_models, spend_limits, project_rules, copilot, github_actions, log_costs, transcription, text_to_speech, image_generation, embeddings, vector_stores, sandboxes, search_apis, credits, presets, changelog, updates };
+    let ds = Dataset { services, storage, payments, models, older_models, closing_models, coming_changes, spend_limits, project_rules, copilot, github_actions, log_costs, transcription, text_to_speech, image_generation, embeddings, vector_stores, sandboxes, search_apis, credits, presets, changelog, updates };
     validate_dataset(&ds)?;
     Ok(ds)
 }
@@ -524,6 +525,40 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
             return Err(format!("closing model {} needs its API names, a source and a replacement or a note", c.id));
         }
     }
+    let mut coming = HashSet::new();
+    for c in &ds.coming_changes {
+        validate_date(&c.last_verified, &c.id)?;
+        if !coming.insert(c.id.as_str()) {
+            return Err(format!("duplicate coming change {}", c.id));
+        }
+        match &c.date {
+            Some(d) if c.when.is_empty() => validate_date(d, &c.id)?,
+            None if !c.when.is_empty() => {}
+            _ => return Err(format!("coming change {} needs either a day or words for when", c.id)),
+        }
+        if !matches!(c.kind.as_str(), "price" | "billing" | "offer" | "closes" | "terms") {
+            return Err(format!("invalid kind '{}' on coming change {}", c.kind, c.id));
+        }
+        if c.vendor.is_empty() || c.title.is_empty() || c.change.is_empty() || c.who.is_empty() || !(c.path.is_empty() || c.path.starts_with('/')) {
+            return Err(format!("coming change {} needs a vendor, a title, what changes and for whom, and its path one of our pages", c.id));
+        }
+        if c.sources.is_empty() || c.sources.iter().any(|u| !u.starts_with("https://")) {
+            return Err(format!("coming change {} needs the vendor's page", c.id));
+        }
+        // Something that was free starts at 0, and nothing else does.
+        if c.prices.iter().any(|p| p.unit.is_empty() || p.after_usd <= 0.0 || p.after_usd == p.before_usd || (p.before_usd == 0.0) != (c.kind == "billing")) {
+            return Err(format!("coming change {} has a price that does not change or does not fit its kind", c.id));
+        }
+    }
+    // A price that a model changes by itself on a day has to be announced there too.
+    for m in ds.models.iter().chain(&ds.older_models) {
+        let days = [m.scheduled_price.as_ref().map(|s| &s.effective_date), m.scheduled_cache_write.as_ref().map(|s| &s.effective_date)];
+        for day in days.into_iter().flatten() {
+            if !ds.coming_changes.iter().any(|c| c.vendor == m.provider && c.date.as_ref() == Some(day)) {
+                return Err(format!("{} changes on {} and coming_changes.json does not say so", m.id, day));
+            }
+        }
+    }
     let mut names = HashSet::new();
     for n in ds.closing_models.iter().flat_map(|c| &c.api_names).chain(ds.older_models.iter().filter_map(|m| m.shutdown.as_ref()).flat_map(|s| &s.api_names)) {
         if !names.insert(n.as_str()) {
@@ -576,6 +611,7 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
         .chain(ds.models.iter().chain(&ds.older_models).map(|x| x.id.clone()))
         .chain(ds.credits.iter().map(|x| x.id.clone()))
         .chain(ds.closing_models.iter().map(|x| &x.id).map(within("closing_models")))
+        .chain(ds.coming_changes.iter().map(|x| &x.id).map(within("coming_changes")))
         .chain(ds.image_generation.iter().map(|x| &x.id).map(within("image_generation")))
         .chain(ds.transcription.iter().map(|x| &x.id).map(within("transcription")))
         .chain(ds.text_to_speech.iter().map(|x| &x.id).map(within("text_to_speech")))

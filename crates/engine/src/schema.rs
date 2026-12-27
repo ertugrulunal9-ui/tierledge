@@ -173,8 +173,9 @@ pub struct ScheduledCacheWrite {
 pub struct CacheRules {
     /// Prompts below this are not cached. 0 when the vendor names no minimum.
     pub min_tokens: u64,
-    /// When less than this was added since the last call, as much of the old prompt is billed as new again.
-    pub short_turn_tokens: u64,
+    /// The end of every prompt, which is billed as normal input each time. A call that adds less than this
+    /// therefore pays for the end of the old prompt again.
+    pub tail_tokens: u64,
     /// The model's own reply is in the cache too, not only the prompt before it.
     pub keeps_replies: bool,
     pub source_url: String,
@@ -265,6 +266,47 @@ pub struct Shutdown {
 }
 
 /// A closing model whose price we do not track, such as speech and image models.
+/// What a vendor has announced: a new price, the end of a free period or an offer, or a product that closes
+/// (data/coming_changes.json). Models that close are in `closing_models` and on the models themselves.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct ComingChange {
+    pub id: String,
+    pub vendor: String,
+    /// Names the change in a list, such as "R2 storage".
+    pub title: String,
+    /// The first day of the new terms, or the last day of an offer. `None` when the vendor names no day.
+    pub date: Option<String>,
+    /// Stands in for the day when there is none, such as "Early 2027". Empty otherwise.
+    #[serde(default)]
+    pub when: String,
+    /// "price", "billing" (free until then), "offer", "closes" or "terms".
+    pub kind: String,
+    #[serde(default)]
+    pub prices: Vec<ChangedPrice>,
+    pub change: String,
+    /// Who it touches.
+    pub who: String,
+    /// What to do about it; empty when there is nothing to do.
+    #[serde(default)]
+    pub action: String,
+    /// Our page with the numbers behind it; empty when there is none.
+    #[serde(default)]
+    pub path: String,
+    /// The vendor's own pages, the one with the date first.
+    pub sources: Vec<String>,
+    pub last_verified: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct ChangedPrice {
+    /// Follows the amount: "per GB a month".
+    pub unit: String,
+    pub before_usd: f64,
+    pub after_usd: f64,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]
 pub struct ClosingModel {
@@ -876,6 +918,7 @@ pub struct Dataset {
     /// Models that a newer one replaced and that the vendor still serves. Rankings and the simulator leave them out.
     pub older_models: Vec<LlmModel>,
     pub closing_models: Vec<ClosingModel>,
+    pub coming_changes: Vec<ComingChange>,
     pub spend_limits: Vec<SpendLimit>,
     pub project_rules: Vec<ProjectRule>,
     pub copilot: CopilotRules,

@@ -21,6 +21,7 @@ export async function GET(): Promise<Response> {
       models: bundle.models.length,
       older_models: bundle.older_models.length,
       closing_models: bundle.closing_models.length,
+      coming_changes: bundle.coming_changes.length,
       spend_limits: bundle.spend_limits.length,
       project_rules: bundle.project_rules.length,
       copilot_models: bundle.copilot.models.length,

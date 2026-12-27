@@ -89,6 +89,27 @@ export interface Shutdown {
   switching_note: string;
 }
 
+/** What a vendor has announced (data/coming_changes.json). Closing models are not in it. */
+export interface ComingChange {
+  id: string;
+  vendor: string;
+  title: string;
+  /** The first day of the new terms, or the last day of an offer; null when the vendor names no day. */
+  date: string | null;
+  /** Stands in for the day when there is none, such as "Early 2027". */
+  when: string;
+  /** "billing" was free until then. */
+  kind: 'price' | 'billing' | 'offer' | 'closes' | 'terms';
+  prices: { unit: string; before_usd: number; after_usd: number }[];
+  change: string;
+  who: string;
+  action: string;
+  /** Our page with the numbers behind it, or empty. */
+  path: string;
+  sources: string[];
+  last_verified: string;
+}
+
 /** A closing model whose price we do not track, such as speech and image models. */
 export interface ClosingModel {
   id: string;
@@ -122,8 +143,8 @@ export interface LlmModel {
   cache_rules: {
     /** Prompts below this are not cached; 0 when the vendor names no minimum. */
     min_tokens: number;
-    /** When less than this was added since the last call, as much of the old prompt is billed as new again. */
-    short_turn_tokens: number;
+    /** The end of every prompt, which is billed as normal input each time. A call that adds less pays for the end of the old prompt again. */
+    tail_tokens: number;
     /** The model's own reply is in the cache too, not only the prompt before it. */
     keeps_replies: boolean;
     source_url: string;
@@ -1045,6 +1066,7 @@ export interface Dataset {
   /** Models that a newer one replaced and that the vendor still serves. Rankings and the simulator leave them out. */
   older_models: LlmModel[];
   closing_models: ClosingModel[];
+  coming_changes: ComingChange[];
   spend_limits: SpendLimit[];
   project_rules: ProjectRule[];
   copilot: CopilotRules;

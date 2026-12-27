@@ -38,6 +38,7 @@ export const CALCULATOR_GROUPS: { name: string; items: Calculator[] }[] = [
   {
     name: 'A smaller bill',
     items: [
+      { path: '/price-changes/', name: 'Coming price changes', note: 'New prices and shutdowns by date, with a calendar to subscribe to.' },
       { path: '/free-tiers/', name: 'Free tiers compared', note: "Limits, commercial use and the next plan's price." },
       { path: '/spending-limits/', name: 'Spending limits', note: 'Who stops at your budget and who sends the bill.' },
       { path: '/side-projects/', name: 'Several projects', note: 'Who charges for every project and who for the account.' },

@@ -423,7 +423,7 @@ export function estimateLlm(model: LlmModel, inp: LlmVolume): LayerEstimate {
 /** The tokens of an agent. Each call sends the first prompt again, with all that was written and read since. */
 export function estimateAgent(model: LlmModel, u: AgentUse): AgentEstimate {
   const grows = u.result_tokens + u.output_tokens;
-  const { min_tokens: least, short_turn_tokens: shortTurn, keeps_replies: keepsReplies } = model.cache_rules ?? { min_tokens: 0, short_turn_tokens: 0, keeps_replies: false };
+  const { min_tokens: least, tail_tokens: tail, keeps_replies: keepsReplies } = model.cache_rules ?? { min_tokens: 0, tail_tokens: 0, keeps_replies: false };
   let [usd, input_tokens, cached_tokens, prompt, long_context] = [0, 0, 0, 0, false];
   for (let step = 0; step < u.steps; step++) {
     const before = prompt;
@@ -432,10 +432,12 @@ export function estimateAgent(model: LlmModel, u: AgentUse): AgentEstimate {
     const rate = (long: number | null, usual: number) => (isLong ? (long ?? usual) : usual);
     const inRate = rate(model.long_context_input_per_1m_usd, model.input_per_1m_usd);
     const writeRate = model.cache_write_per_1m_usd === null ? inRate : rate(model.long_context_cache_write_per_1m_usd, model.cache_write_per_1m_usd);
-    const held = step === 0 ? 0 : grows < shortTurn ? before - shortTurn : before + (keepsReplies ? u.output_tokens : 0);
+    const held = step === 0 ? 0 : grows < tail ? before - tail : before + (keepsReplies ? u.output_tokens : 0);
     const cached = u.cached && held > 0 && held >= least ? held : 0;
+    const written = u.cached && prompt >= least ? Math.max(0, prompt - cached - tail) : 0;
     usd += cached * rate(model.long_context_cached_input_per_1m_usd, model.cached_input_per_1m_usd)
-      + (prompt - cached) * (u.cached && prompt >= least ? writeRate : inRate)
+      + written * writeRate
+      + (prompt - cached - written) * inRate
       + u.output_tokens * rate(model.long_context_output_per_1m_usd, model.output_per_1m_usd);
     input_tokens += prompt;
     cached_tokens += cached;

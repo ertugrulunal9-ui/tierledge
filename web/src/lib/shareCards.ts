@@ -29,6 +29,7 @@ import { AGENT_EXAMPLES, rankAgents } from './agents';
 import { rankSearches, SEARCH_EXAMPLES } from './searchApis';
 import { rankVectors, VECTOR_EXAMPLES } from './vectors';
 import { hourPrice } from './transcription';
+import { dayLabel, isDated, plannedChanges } from './comingChanges';
 import type { Dataset, LlmModel } from './types';
 
 export interface ShareRow {
@@ -398,6 +399,23 @@ cards.set('/methodology/', {
     { label: 'File storage options', values: [String(ds.storage.length)] },
     { label: 'Startup credit programs', values: [String(ds.credits.length)] },
   ],
+});
+
+const ahead = plannedChanges(ds).filter(isDated).filter((c) => c.date >= BUILD_DATE);
+cards.set('/price-changes/', {
+  section: 'Coming price changes',
+  title: 'What gets dearer, and what closes?',
+  note: `${ahead.length} announced changes by date, with a calendar to subscribe to.`,
+  checked: month(...ds.coming_changes.map((c) => c.last_verified)),
+  rows: [
+    ['gemini-3-8-flash-price', 'Gemini 3.8 Flash doubles its price'],
+    ['closes-gpt-4o', 'GPT-4o and GPT-4.1 close'],
+    ['closes-openai-transcribe', 'whisper-1 closes'],
+    ['cloudflare-r2-existing', 'Cloudflare R2 storage costs more'],
+    ['lemon-squeezy-closes', 'Lemon Squeezy closes'],
+    ['heroku-22-end-of-life', 'The Heroku-22 stack ends'],
+    ['firebase-test-lab-closes', 'Firebase Test Lab closes'],
+  ].flatMap(([id, label]) => ahead.filter((c) => c.id === id).map((c) => ({ label, values: [dayLabel(c)] }))).slice(0, 4),
 });
 
 const records = trackedRecords(ds);

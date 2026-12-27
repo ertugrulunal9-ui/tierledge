@@ -366,7 +366,7 @@ pub fn apply_scheduled_prices(ds: &mut Dataset, today: &str) {
 /// The tokens of an agent. Each call sends the first prompt again, with all that was written and read since.
 pub fn estimate_agent(model: &LlmModel, u: AgentUse) -> AgentEstimate {
     let grows = u.result_tokens + u.output_tokens;
-    let (least, short_turn, keeps_replies) = model.cache_rules.as_ref().map_or((0.0, 0.0, false), |r| (r.min_tokens as f64, r.short_turn_tokens as f64, r.keeps_replies));
+    let (least, tail, keeps_replies) = model.cache_rules.as_ref().map_or((0.0, 0.0, false), |r| (r.min_tokens as f64, r.tail_tokens as f64, r.keeps_replies));
     let (mut usd, mut input_tokens, mut cached_tokens, mut prompt, mut long_context) = (0.0, 0.0, 0.0, 0.0, false);
     for step in 0..u.steps {
         let before = prompt;
@@ -377,14 +377,16 @@ pub fn estimate_agent(model: &LlmModel, u: AgentUse) -> AgentEstimate {
         let write_rate = model.cache_write_per_1m_usd.map_or(in_rate, |usual| rate(model.long_context_cache_write_per_1m_usd, usual));
         let held = if step == 0 {
             0.0
-        } else if grows < short_turn {
-            before - short_turn
+        } else if grows < tail {
+            before - tail
         } else {
             before + if keeps_replies { u.output_tokens } else { 0.0 }
         };
         let cached = if u.cached && held > 0.0 && held >= least { held } else { 0.0 };
+        let written = if u.cached && prompt >= least { (prompt - cached - tail).max(0.0) } else { 0.0 };
         usd += cached * rate(model.long_context_cached_input_per_1m_usd, model.cached_input_per_1m_usd)
-            + (prompt - cached) * if u.cached && prompt >= least { write_rate } else { in_rate }
+            + written * write_rate
+            + (prompt - cached - written) * in_rate
             + u.output_tokens * rate(model.long_context_output_per_1m_usd, model.output_per_1m_usd);
         input_tokens += prompt;
         cached_tokens += cached;
