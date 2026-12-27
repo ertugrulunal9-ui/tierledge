@@ -384,7 +384,7 @@
     "kind": "api",
     "google_results": false,
     "returns": "10 results with excerpts. Each further one costs $1 per 1,000",
-    "once_usd": 0,
+    "once_usd": 80,
     "once_searches": 0,
     "plans": [
       {
@@ -415,7 +415,7 @@
     "kind": "api",
     "google_results": false,
     "returns": "10 results with excerpts. Each further one costs $1 per 1,000",
-    "once_usd": 0,
+    "once_usd": 80,
     "once_searches": 0,
     "plans": [
       {

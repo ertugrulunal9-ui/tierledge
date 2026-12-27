@@ -65,7 +65,7 @@ Bu rehber, TierLedge'i **sıfır ücretli servis, sıfır API, sıfır veritaban
 > - Paid startup perk directories advertise "$500K+ in credits!" even when bootstrapped solo founders can only claim a fraction directly for free.
 > - Dead or paused programs stay listed for months.
 >
-> What TierLedge includes right now (records last checked between Dec 20 and Dec 26, 2026):
+> What TierLedge includes right now (records last checked between Dec 20 and Dec 27, 2026):
 > - 27 infrastructure services (Vercel, Cloudflare, Netlify, GitHub Pages, Railway, Render, Heroku, Fly.io, Hetzner, DigitalOcean, Supabase, Neon, PlanetScale, Render Postgres, Heroku Postgres, Turso, MongoDB Atlas, Clerk, Auth0, WorkOS, Firebase Authentication, Supabase Auth, Better Auth, Resend, Amazon SES, Postmark, Cloudflare Email Service) + 18 LLM API models.
 > - Explicit "Show math" formulas and blunt field notes per tier (e.g., Clerk's $0.02/MRU cliff past 50K, Supabase's $25 -> $599 SOC2 jump, Netlify's 300-credit / ~15 GB hard pause on new Free accounts, Resend's 100/day cap).
 > - 22 credit programs split by marketing headline vs. realistic solo/funded value (DigitalOcean Hatch and the Anthropic program flagged paused). Right now a bootstrapped registered company sees ~$1.70M in headline numbers vs. ~$110K realistic direct self-serve value.

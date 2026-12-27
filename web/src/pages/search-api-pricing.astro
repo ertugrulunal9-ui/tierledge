@@ -66,7 +66,7 @@ const faqs = [
   },
   {
     q: 'Which web search APIs have a free plan?',
-    a: `Tavily gives ${free(tavily)} searches a month and Firecrawl ${free(firecrawl)}, both without a card. SerpApi has a free plan with ${free(serpapi)}. Exa resets a free balance of $10 each month, which is ${free(exa)} Lite searches, and may ask for a card to check the account. Brave and Parallel give $5 of credit a month with a card on file, which is ${free(brave)} searches at Brave and ${free(parallel)} at Parallel Fast. You.com lets agents search 100 times a day through its MCP server without an account. Gemini includes ${free(gemini)} searches a month on Google for its newer models, once billing is switched on.`,
+    a: `Tavily gives ${free(tavily)} searches a month and Firecrawl ${free(firecrawl)}, both without a card. SerpApi has a free plan with ${free(serpapi)}. Exa resets a free balance of $10 each month, which is ${free(exa)} Lite searches, and may ask for a card to check the account. Brave and Parallel give $5 of credit a month with a card on file, which is ${free(brave)} searches at Brave and ${free(parallel)} at Parallel Fast. You.com lets agents search 100 times a day through its MCP server without an account, and Parallel has a free one for personal use. Gemini includes ${free(gemini)} searches a month on Google for its newer models, once billing is switched on.`,
   },
   {
     q: 'How much does web search cost in the OpenAI and Claude APIs?',
@@ -160,13 +160,13 @@ for (const a of ds.search_apis) for (const url of a.sources) if (!named.has(url)
     <h2>What is free, and what one search returns</h2>
     <div class="table-scroll">
       <table class="ledger stack three">
-        <thead><tr><th>Product</th><th class="num">Free each month</th><th class="num">Free one time</th><th>One search returns</th></tr></thead>
+        <thead><tr><th>Product</th><th class="num">Free each month</th><th class="num">Free one time, up to</th><th>One search returns</th></tr></thead>
         <tbody>
           {apis.map((a) => (
             <tr>
               <td><strong>{a.name}</strong></td>
               <td class="num" data-label="Free each month">{dash(freeSearches(a))}</td>
-              <td class="num" data-label="Free one time">{dash(onceSearches(a))}</td>
+              <td class="num" data-label="Free one time, up to">{dash(onceSearches(a))}</td>
               <td class="full" data-label="One search returns">{a.returns}</td>
             </tr>
           ))}
