@@ -291,21 +291,6 @@ a.btn { text-decoration: none; }
   margin-bottom: 16px;
 }
 
-.waitlist-form {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  align-items: center;
-}
-
-.waitlist-form input[type="email"] {
-  flex: 1;
-  min-width: 220px;
-  padding: 7px 10px;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius);
-}
-
 .toolbar-inline {
   display: flex;
   justify-content: space-between;

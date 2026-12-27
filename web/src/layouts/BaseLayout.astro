@@ -53,7 +53,7 @@ const schemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     <meta name="description" content={description} />
     <meta name="robots" content={noindex ? 'noindex,follow' : 'index,follow,max-snippet:-1,max-image-preview:large'} />
     <link rel="canonical" href={canonical} />
-    <link rel="alternate" type="application/rss+xml" title={`${SITE_NAME} Verification Changelog`} href="/changelog.xml" />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE_NAME} corrections and price changes`} href="/changelog.xml" />
 
     <meta property="og:site_name" content={SITE_NAME} />
     <meta property="og:type" content={ogType} />
@@ -115,6 +115,8 @@ const schemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
           <a href="/spending-limits/">Spending limits</a>
           <a href="/heroku-migration/">Heroku migration</a>
           <a href="/payment-fees/">Payment fees</a>
+          <a href="/about/">About</a>
+          <a href="/corrections/">Corrections</a>
           <a href="/methodology/">Methodology</a>
           <a href="/data/tierledge-dataset.json">JSON dataset</a>
           <a href="/llms.txt">llms.txt</a>

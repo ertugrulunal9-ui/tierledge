@@ -2,7 +2,7 @@ use std::collections::HashSet;
 use std::fs;
 use std::path::Path;
 
-use crate::schema::{ChangelogEntry, CreditProgram, Dataset, LlmModel, PaymentService, Preset, Service, SpendControl, SpendLimit, StorageService};
+use crate::schema::{ChangelogEntry, CreditProgram, Dataset, LlmModel, PaymentService, Preset, RecordUpdate, Service, SpendControl, SpendLimit, StorageService};
 
 pub fn load_dataset(data_dir: &Path) -> Result<Dataset, String> {
     let mut services: Vec<Service> = load_dir(&data_dir.join("services"))?;
@@ -18,7 +18,9 @@ pub fn load_dataset(data_dir: &Path) -> Result<Dataset, String> {
     let spend_limits: Vec<SpendLimit> = load_file(&data_dir.join("spend_limits.json"))?;
     let presets: Vec<Preset> = load_file(&data_dir.join("presets.json"))?;
     let changelog: Vec<ChangelogEntry> = load_file(&data_dir.join("changelog.json"))?;
-    let ds = Dataset { services, storage, payments, models, older_models, spend_limits, credits, presets, changelog };
+    let mut updates: Vec<RecordUpdate> = load_file(&data_dir.join("updates.json"))?;
+    updates.sort_by(|a, b| b.date.cmp(&a.date));
+    let ds = Dataset { services, storage, payments, models, older_models, spend_limits, credits, presets, changelog, updates };
     validate_dataset(&ds)?;
     Ok(ds)
 }
@@ -264,6 +266,26 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
     }
     for ch in &ds.changelog {
         validate_date(&ch.date, &ch.scope)?;
+    }
+    let record_ids: HashSet<&str> = (ds.services.iter().map(|x| x.id.as_str()))
+        .chain(ds.storage.iter().map(|x| x.id.as_str()))
+        .chain(ds.payments.iter().map(|x| x.id.as_str()))
+        .chain(ds.models.iter().chain(&ds.older_models).map(|x| x.id.as_str()))
+        .chain(ds.credits.iter().map(|x| x.id.as_str()))
+        .collect();
+    let mut seen = HashSet::new();
+    for u in &ds.updates {
+        validate_date(&u.date, &u.record_id)?;
+        if !record_ids.contains(u.record_id.as_str()) {
+            return Err(format!("update of {} references a missing record {}", u.date, u.record_id));
+        }
+        if u.before.trim().is_empty() || u.after.trim().is_empty() {
+            return Err(format!("update of {} on {} must say what it was and what it is", u.record_id, u.date));
+        }
+        // Links and feed entries are built from the date and the record.
+        if !seen.insert((u.date.as_str(), u.record_id.as_str())) {
+            return Err(format!("two updates of {} on {}: write them as one", u.record_id, u.date));
+        }
     }
     Ok(())
 }

@@ -47,6 +47,10 @@ const faqs = [
     q: 'Is TierLedge free to use without an account?',
     a: 'Yes. TierLedge has zero paywalls, zero sign-up walls, zero tracking cookies, and zero pay-to-rank affiliate weighting. Shareable stack links encode parameters directly in the query string.',
   },
+  {
+    q: 'Who checks the prices?',
+    a: "AI agents compare the records with the vendors' own pages, and each record shows the date of its last check. A person runs the site and approves each release, but does not recheck every price by hand. The mistakes we find are listed on the corrections page.",
+  },
 ];
 const jsonLd = [buildWebAppSchema(), buildFaqSchema(faqs)];
 ---
@@ -228,19 +232,13 @@ const jsonLd = [buildWebAppSchema(), buildFaqSchema(faqs)];
 
       <div class="panel" style="margin-top:16px;">
         <div class="toolbar-inline">
-          <h2 style="margin:0;">Pricing &amp; Credit Change Alerts</h2>
-          <a href="/changelog.xml" style="font-size:12px;">RSS Feed (/changelog.xml)</a>
+          <h2 style="margin:0;">Corrections &amp; Price Changes</h2>
+          <a href="/changelog.xml" style="font-size:12px;">RSS feed</a>
         </div>
-        <p class="field-note" style="margin:0 0 10px;">
-          Our Rust watcher checks official pricing pages and changelogs daily. Subscribe with zero cookies via Netlify Forms, or follow <a href="/changelog.xml">RSS (/changelog.xml)</a> without sharing an email.
+        <p class="field-note" style="margin:0;">
+          When we find a mistake in a record, or a vendor changes a price, we write down the old and the new value.
+          Read the <a href="/corrections/">list of corrections</a> or follow it by <a href="/changelog.xml">RSS</a>.
         </p>
-        <form id="waitlist-form" name="price-alerts" method="POST" data-netlify="true" netlify-honeypot="bot-field" class="waitlist-form">
-          <input type="hidden" name="form-name" value="price-alerts" />
-          <p hidden><label>Do not fill: <input name="bot-field" /></label></p>
-          <input id="waitlist-email" aria-label="Your email address" name="email" type="email" placeholder="dev@yourdomain.com" required />
-          <button type="submit" class="btn btn-primary">Subscribe to alerts</button>
-        </form>
-        <div id="waitlist-status" class="field-note" style="margin-top:6px;"></div>
       </div>
 
       <div class="panel" style="margin-top:16px;">

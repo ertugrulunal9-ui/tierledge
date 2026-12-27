@@ -185,26 +185,6 @@ function bind(): void {
     }
     setTimeout(() => { btn.textContent = 'Copy shareable link'; }, 2000);
   });
-
-  el<HTMLFormElement>('waitlist-form').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const form = e.currentTarget as HTMLFormElement;
-    const status = el('waitlist-status');
-    const email = el<HTMLInputElement>('waitlist-email').value.trim();
-    if (!email) return;
-    const body = new URLSearchParams(new FormData(form) as unknown as Record<string, string>).toString();
-    try {
-      const res = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body });
-      if (res.ok) {
-        status.textContent = `Subscribed ${email}. You will only receive alerts when tracked pricing or credit rules change.`;
-        form.reset();
-      } else {
-        status.innerHTML = 'Form submission requires Netlify hosting. You can track every update right now via <a href="/changelog.xml">RSS (/changelog.xml)</a>.';
-      }
-    } catch {
-      status.innerHTML = 'Network unavailable for form submit. Use the static <a href="/changelog.xml">RSS feed (/changelog.xml)</a> instead.';
-    }
-  });
 }
 
 parseCreditOption(el<HTMLSelectElement>('sel-credit-offset').value);

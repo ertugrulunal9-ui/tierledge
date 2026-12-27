@@ -1,5 +1,7 @@
 import bundle from '../../data/bundle.json';
+import { verifiedRange } from '../../lib/display';
 import { SITE_NAME, SITE_URL } from '../../lib/siteConfig';
+import type { Dataset } from '../../lib/types';
 
 export async function GET(): Promise<Response> {
   const payload = {
@@ -7,8 +9,8 @@ export async function GET(): Promise<Response> {
     source: SITE_NAME,
     site_url: `${SITE_URL}/`,
     generated_from: 'crates/engine validated JSON dataset',
-    last_updated: bundle.changelog[0]?.date ?? '2026-12-20',
-    license_note: 'Informational pricing snapshot verified from public vendor documentation. Confirm final rates directly with providers.',
+    last_updated: verifiedRange(bundle as Dataset).newest,
+    license_note: 'Informational pricing snapshot checked by AI agents against public vendor documentation. Confirm final rates directly with providers.',
     counts: {
       services: bundle.services.length,
       storage: bundle.storage.length,
@@ -19,6 +21,7 @@ export async function GET(): Promise<Response> {
       credits: bundle.credits.length,
       presets: bundle.presets.length,
       changelog: bundle.changelog.length,
+      updates: bundle.updates.length,
     },
     data: bundle,
   };

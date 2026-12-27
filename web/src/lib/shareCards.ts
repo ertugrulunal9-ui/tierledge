@@ -11,6 +11,7 @@ import { llmPairs } from './llmCompare';
 import { applyScheduledPrices, estimateLayer, lastDayBefore, priceLabel, simulateStack } from './pricing';
 import { DEFAULT_PROFILE } from './profileStore';
 import { rankCategory } from './ranking';
+import { correctedRecords, trackedRecords } from './records';
 import { growth } from './serviceCalculator';
 import { canonicalUrl } from './siteConfig';
 import { describeSso, rankSso, SSO_START } from './sso';
@@ -261,6 +262,32 @@ cards.set('/methodology/', {
     { label: 'LLM models', values: [String(ds.models.length + ds.older_models.length)] },
     { label: 'File storage options', values: [String(ds.storage.length)] },
     { label: 'Startup credit programs', values: [String(ds.credits.length)] },
+  ],
+});
+
+const records = trackedRecords(ds);
+const corrected = correctedRecords(ds);
+const recordsChecked = month(...records.map((r) => r.verified));
+cards.set('/corrections/', {
+  section: 'Corrections',
+  title: 'What we got wrong, and the fix',
+  note: 'The old value, the new value and the day it changed.',
+  checked: recordsChecked,
+  rows: [
+    { label: 'Services corrected', values: [String(corrected('service'))] },
+    { label: 'LLM models corrected', values: [String(corrected('model'))] },
+    { label: 'Startup credit programs corrected', values: [String(corrected('credit'))] },
+  ],
+});
+cards.set('/about/', {
+  section: 'About',
+  title: 'Who runs TierLedge',
+  note: 'AI agents check the prices, one person answers for the site.',
+  checked: recordsChecked,
+  rows: [
+    { label: 'Records with a check date', values: [String(records.length)] },
+    { label: 'Corrections published', values: [String(ds.updates.filter((u) => u.kind === 'correction').length)] },
+    { label: 'Paid placements', values: ['None'] },
   ],
 });
 

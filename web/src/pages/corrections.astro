@@ -1,0 +1,61 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import rawBundle from '../data/bundle.json';
+import { latestOf } from '../lib/display';
+import { correctedRecords, publicUpdates, UPDATE_LABEL } from '../lib/records';
+import { buildBreadcrumbSchema } from '../lib/seo';
+import { GITHUB_REPO, reportIssueUrl } from '../lib/siteConfig';
+import type { Dataset } from '../lib/types';
+
+const bundle = rawBundle as Dataset;
+const updates = publicUpdates(bundle);
+const corrections = updates.filter((u) => u.kind === 'correction');
+const vendorChanges = updates.length - corrections.length;
+const corrected = correctedRecords(bundle);
+const newest = latestOf(...updates.map((u) => u.date));
+const jsonLd = buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Corrections', path: '/corrections/' }]);
+---
+<BaseLayout
+  title="Corrections and Price Changes | TierLedge"
+  description="Prices, limits and credit rules that TierLedge published wrong, what they say now, and the day each one was fixed. Changes made by vendors are listed too."
+  active="none"
+  canonicalPath="/corrections/"
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / Corrections</nav>
+  <h1>Corrections and price changes</h1>
+  <p class="subtitle">
+    What we published wrong, what it says now, and the day it was fixed. When a vendor changes a price, we list that here too.
+  </p>
+
+  <div class="answer-box">
+    <strong>{corrections.length} corrections so far, the last on {newest}.</strong>
+    They concern {corrected('credit')} of {bundle.credits.length} startup credit programs, {corrected('service')} of {bundle.services.length} services
+    and {corrected('model')} of {bundle.models.length + bundle.older_models.length} LLM models.
+    {vendorChanges === 0 ? 'The list has no vendor price change yet.' : `${vendorChanges} more ${vendorChanges === 1 ? 'entry is a change' : 'entries are changes'} made by a vendor.`}
+  </div>
+
+  <div class="panel">
+    <p class="field-note" style="margin:0 0 10px;">
+      The list covers wrong prices, limits and rules. Small adjustments of our own usage estimates and wording are only in the
+      <a href={`${GITHUB_REPO}/commits/main`} target="_blank" rel="noopener noreferrer">commit history</a>.
+      Follow the list by <a href="/changelog.xml">RSS</a>, or
+      <a href={reportIssueUrl('Wrong price or rule', 'Which page, what it says, and a link to the vendor page that says otherwise:')} target="_blank" rel="noopener noreferrer">report a mistake</a>.
+    </p>
+    <table class="ledger stack">
+      <thead><tr><th>Record</th><th>Date</th><th>Type</th><th>Before</th><th>Now</th><th>Source</th></tr></thead>
+      <tbody>
+        {updates.map((u) => (
+          <tr id={u.anchor}>
+            <td><a href={u.record.path}>{u.record.name}</a></td>
+            <td class="mono" style="white-space:nowrap;" data-label="Date">{u.date}</td>
+            <td data-label="Type">{UPDATE_LABEL[u.kind]}</td>
+            <td data-label="Before">{u.before}</td>
+            <td data-label="Now">{u.after}</td>
+            <td data-label="Source" style="white-space:nowrap;"><a href={u.record.url} target="_blank" rel="noopener noreferrer">Vendor page</a></td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</BaseLayout>

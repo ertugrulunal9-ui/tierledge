@@ -2,6 +2,19 @@
 
 En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı rakamları sohbetteki raporda kalır.
 
+## Vardiya arası: 27 Aralık 2026 (yayın bekliyor)
+
+**Üretilen:**
+- `/corrections/`: yayında yanlış duran 47 fiyat, limit ve şart; eski değeri, yeni değeri ve düzeldiği günle. Kredi programlarının 19'u, hizmetlerin 14'ü,
+  LLM modellerinin 5'i. Liste git geçmişindeki kayıt farklarından çıkarıldı, `data/updates.json` içinde duruyor. RSS artık bunu yayınlıyor.
+- `/about/`: siteyi kimin yürüttüğü, fiyatları yapay zekâ ajanlarının denetlediği, ajanların Claude kullandığı ve Anthropic modellerinin de listede olduğu.
+- "Human-verified" ifadesi siteden, RSS'ten ve `llms.txt` içinden kalktı.
+- E-posta uyarı formu kaldırıldı: arkasında gönderim yapan bir sistem yoktu. Yerini RSS aldı.
+- Veri dosyası ve `llms-full.txt` son güncelleme olarak 20 Aralık yazıyordu; artık en yeni kontrol gününü yazıyor.
+
+**Öğrenilen:** Denetim bulduğu yanlışı kayıtta düzeltip yalnızca iç kayda yazıyordu; ziyaretçi eski değeri gördüğünü öğrenemiyordu. Düzeltme artık aynı commit'te
+`data/updates.json` içine de giriyor.
+
 ## Vardiya: 25 Aralık 2026 (aynı gün yayınlandı)
 
 Haftalık iki yayın hakkı 24 Aralık'ta dolmuştu; sahibi bu sürüme bir defalık onay verdi. Sınır sonrası için aynen geçerli.

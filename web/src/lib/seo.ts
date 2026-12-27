@@ -1,5 +1,5 @@
 import { shareImage } from './shareCards';
-import { canonicalUrl, DEFAULT_AUTHOR, SITE_NAME, SITE_URL } from './siteConfig';
+import { canonicalUrl, SITE_NAME, SITE_URL } from './siteConfig';
 
 export interface FaqItem {
   q: string;
@@ -107,7 +107,8 @@ export function buildTechArticleSchema(args: {
     dateModified: args.dateModified,
     author: {
       '@type': 'Organization',
-      name: DEFAULT_AUTHOR,
+      name: SITE_NAME,
+      url: canonicalUrl('/about/'),
     },
     publisher: {
       '@type': 'Organization',

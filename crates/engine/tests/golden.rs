@@ -3,7 +3,7 @@ use std::path::Path;
 use tierledge_engine::credits::evaluate_credits;
 use tierledge_engine::loader::{load_dataset, validate_dataset};
 use tierledge_engine::pricing::{apply_scheduled_prices, estimate_layer, estimate_llm, estimate_payments, estimate_service, estimate_sso, estimate_storage, peak_daily_emails, round2, simulate_stack};
-use tierledge_engine::schema::{CreditProfile, PaymentUse, ScheduledCacheWrite, ScheduledPrice, StackInput, StorageService, StorageUse};
+use tierledge_engine::schema::{CreditProfile, PaymentUse, RecordUpdate, ScheduledCacheWrite, ScheduledPrice, StackInput, StorageService, StorageUse};
 
 fn ds() -> tierledge_engine::schema::Dataset {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data");
@@ -1152,4 +1152,21 @@ fn payment_fees_count_surcharges_payouts_and_the_cheapest_plan() {
     // A balance of $44.05 a month waits for Creem's $50 minimum, $43.45 for Dodo's $100.
     assert_eq!((fees("creem", 10, 5.0, false).2, fees("dodo-payments", 10, 5.0, false).2), (3.5, 1.67));
     assert_eq!((fees("dodo-payments", 100, 29.0, false).2, fees("dodo-payments", 10, 29.0, false).2), (0.0, 5.0));
+}
+
+#[test]
+fn public_updates_name_a_record_once_a_day() {
+    let first = ds().updates[0].clone();
+    assert!(ds().updates.windows(2).all(|w| w[0].date >= w[1].date), "newest first");
+    let check = |edit: &dyn Fn(&mut RecordUpdate)| {
+        let mut d = ds();
+        let mut u = RecordUpdate { date: "2030-01-01".into(), ..first.clone() };
+        edit(&mut u);
+        d.updates.push(u);
+        validate_dataset(&d)
+    };
+    assert!(check(&|_| {}).is_ok());
+    assert!(check(&|u| u.date = first.date.clone()).is_err(), "same record on the same day");
+    assert!(check(&|u| u.record_id = "no-such-record".into()).is_err());
+    assert!(check(&|u| u.before = " ".into()).is_err());
 }

@@ -1,5 +1,7 @@
 import bundle from '../data/bundle.json';
+import { verifiedRange } from '../lib/display';
 import { lastDayBefore } from '../lib/pricing';
+import { publicUpdates, UPDATE_LABEL } from '../lib/records';
 import { SITE_NAME, SITE_URL } from '../lib/siteConfig';
 import { growth, growthFaq } from '../lib/serviceCalculator';
 import { CONTROL, switchedOn } from '../lib/spendLimits';
@@ -8,7 +10,7 @@ import { planLine } from '../lib/storage';
 import type { Dataset, Service } from '../lib/types';
 
 export async function GET(): Promise<Response> {
-  const latest = bundle.changelog[0]?.date ?? '2026-12-20';
+  const latest = verifiedRange(bundle as Dataset).newest;
   const lines: string[] = [
     `# ${SITE_NAME} — Full Pricing & Credit Datasheet`,
     '',
@@ -84,7 +86,13 @@ export async function GET(): Promise<Response> {
     lines.push('');
   }
 
-  lines.push('## Verification Changelog', '');
+  lines.push(`## Corrections and Price Changes (${bundle.updates.length})`, '');
+  for (const u of publicUpdates(bundle as Dataset)) {
+    lines.push(`- ${u.date} ${UPDATE_LABEL[u.kind]}, ${u.record.name} (\`${u.record_id}\`). Before: ${u.before} Now: ${u.after}`);
+  }
+  lines.push('');
+
+  lines.push('## Launch Notes', '');
   for (const ch of bundle.changelog) {
     lines.push(`- ${ch.date} (\`${ch.scope}\`): ${ch.note}`);
   }

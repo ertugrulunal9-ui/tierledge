@@ -203,6 +203,17 @@ export interface ChangelogEntry {
   note: string;
 }
 
+/** A change to a published record that altered what a visitor reads. */
+export interface RecordUpdate {
+  /** The day the new value went live. */
+  date: string;
+  record_id: string;
+  /** `correction`: we had published something wrong. `vendor_change`: the vendor changed its price or rules. */
+  kind: 'correction' | 'vendor_change';
+  before: string;
+  after: string;
+}
+
 /** Object storage, priced for one region and the standard storage class. `note` names both. */
 export interface PaymentPlan {
   name: string;
@@ -373,6 +384,8 @@ export interface Dataset {
   credits: CreditProgram[];
   presets: Preset[];
   changelog: ChangelogEntry[];
+  /** Newest first. */
+  updates: RecordUpdate[];
 }
 
 export interface TriggeredCliff {

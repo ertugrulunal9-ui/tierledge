@@ -1,22 +1,18 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import rawBundle from '../data/bundle.json';
-import { cacheWriteNote, databaseSizeNote, hostComputeNote, modelSlug } from '../lib/display';
+import { cacheWriteNote, databaseSizeNote, hostComputeNote, verifiedRange } from '../lib/display';
 import { MIN_ENGINE_SWAP_SAVING_USD, MIN_SWAP_SAVING_USD } from '../lib/pricing';
+import { trackedRecords } from '../lib/records';
 import { buildBreadcrumbSchema, buildDatasetSchema } from '../lib/seo';
 import type { Dataset } from '../lib/types';
 
 const bundle = rawBundle as Dataset;
 
-const rows = [
-  ...bundle.services.map((s) => ({ kind: 'service', id: s.id, name: s.name, verified: s.last_verified, url: s.official_url, detailUrl: `/services/${s.id}/` })),
-  ...bundle.payments.map((s) => ({ kind: 'payments', id: s.id, name: s.name, verified: s.last_verified, url: s.official_url, detailUrl: '/payment-fees/' })),
-  ...bundle.storage.map((s) => ({ kind: 'storage', id: s.id, name: s.name, verified: s.last_verified, url: s.official_url, detailUrl: '/storage-pricing/' })),
-  ...[...bundle.models, ...bundle.older_models].map((m) => ({ kind: 'model', id: m.id, name: m.name, verified: m.last_verified, url: m.official_url, detailUrl: `/llm/${modelSlug(m)}/` })),
-  ...bundle.credits.map((c) => ({ kind: 'credit', id: c.id, name: `${c.name} (${c.status})`, verified: c.last_verified, url: c.official_url, detailUrl: `/credits/${c.id}/` })),
-];
+const rows = trackedRecords(bundle);
 const cachedShare = Math.max(...bundle.storage.flatMap((s) => s.plans.map((p) => p.cached_pct)));
-const latest = bundle.changelog[0]?.date ?? '2026-12-20';
+const latest = verifiedRange(bundle).newest;
+const creditStatus = new Map(bundle.credits.map((c) => [c.id, c.status]));
 const jsonLd = [
   buildDatasetSchema(rows.length, latest),
   buildBreadcrumbSchema([
@@ -26,7 +22,7 @@ const jsonLd = [
 ];
 ---
 <BaseLayout
-  title="TierLedge — Methodology, Verification Log & Disclaimer"
+  title="TierLedge — Methodology, Price Checks & Disclaimer"
   description={`Open pricing formulas, automated Rust policy-change watcher details, freshness table for all ${rows.length} tracked items, and legal disclaimer.`}
   active="methodology"
   canonicalPath="/methodology/"
@@ -35,7 +31,7 @@ const jsonLd = [
   <nav class="breadcrumbs" aria-label="Breadcrumb">
     <a href="/">Home</a> / Methodology
   </nav>
-  <h1>Methodology &amp; Verification Log</h1>
+  <h1>Methodology &amp; Price Checks</h1>
   <p class="subtitle">
     TierLedge exists because cloud pricing calculators hide sharp tier jumps and paid startup perk directories hide rejection rates.
     Every rule below is stored in a small JSON file validated by a strict Rust schema.
@@ -70,7 +66,7 @@ const jsonLd = [
     <h2>2. Automated Policy &amp; Price Watcher (Zero Unauthorized Scraping)</h2>
     <p class="field-note" style="margin:0;">
       A scheduled GitHub Action runs our Rust CLI (<code class="mono">tierledge-watcher</code>) to check official vendor RSS changelogs
-      and to compare the price lines of official pages with those of the run before. It never auto-copies vendor text onto the site—changes open an issue for review, and no record is updated until the vendor's own terms have been checked.
+      and to compare the price lines of official pages with those of the run before. It never auto-copies vendor text onto the site—changes open a public issue. An AI agent then reads the vendor's own page, and a record changes only if that page confirms it. <a href="/about/">Who checks what</a> is on the About page.
     </p>
   </div>
 
@@ -85,15 +81,19 @@ const jsonLd = [
       <li><a href="/data/tierledge-dataset.json"><code class="mono">/data/tierledge-dataset.json</code></a> — structured JSON dataset snapshot with schema version.</li>
       <li><a href="/data/llm-prices.csv"><code class="mono">/data/llm-prices.csv</code></a> — token prices of {bundle.models.length} current and {bundle.older_models.length} older LLM models, one row per model.</li>
       <li><a href="/data/service-plans.csv"><code class="mono">/data/service-plans.csv</code></a> — plans of all {bundle.services.length} cloud services, one row per plan. <code class="mono">price_is_estimate</code> marks prices that include usage we estimated.</li>
-      <li><a href="/changelog.xml"><code class="mono">/changelog.xml</code></a> — RSS 2.0 feed of human-verified changes.</li>
+      <li><a href="/changelog.xml"><code class="mono">/changelog.xml</code></a> — RSS 2.0 feed of corrections and vendor price changes.</li>
     </ul>
   </div>
 
   <div class="panel">
-    <h2>4. Human Verification Changelog</h2>
+    <h2>4. Corrections and Launch Notes</h2>
+    <p class="field-note" style="margin:0 0 10px;">
+      Mistakes we found after publishing are on the <a href="/corrections/">corrections page</a>, with the old and the new value.
+      The notes below describe the first data set of December 20, 2026. Several of the records they mention were corrected later.
+    </p>
     <div class="table-scroll">
       <table class="ledger">
-        <thead><tr><th>Date</th><th>Scope</th><th>Maintainer Note</th></tr></thead>
+        <thead><tr><th>Date</th><th>Scope</th><th>Note</th></tr></thead>
         <tbody>
           {bundle.changelog.map((ch) => (
             <tr>
@@ -115,9 +115,9 @@ const jsonLd = [
         <tbody>
           {rows.map((r) => (
             <tr>
-              <td>{r.name}</td>
+              <td>{r.name}{r.kind === 'credit' && ` (${creditStatus.get(r.id)})`}</td>
               <td class="mono" data-label="Type">{r.kind}</td>
-              <td class="mono" data-label="ID"><a href={r.detailUrl}>{r.id}</a></td>
+              <td class="mono" data-label="ID"><a href={r.path}>{r.id}</a></td>
               <td class="mono" data-label="Last Verified">{r.verified}</td>
               <td data-label="Source"><a href={r.url} target="_blank" rel="noopener noreferrer">Official page</a></td>
             </tr>

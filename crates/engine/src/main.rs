@@ -36,7 +36,7 @@ fn run() -> Result<(), String> {
         "validate" => {
             let ds = load_dataset(&data_dir)?;
             println!(
-                "OK: {} services, {} storage services, {} payment services, {} models, {} older models, {} spending limits, {} credits, {} presets, {} changelog entries",
+                "OK: {} services, {} storage services, {} payment services, {} models, {} older models, {} spending limits, {} credits, {} presets, {} changelog entries, {} updates",
                 ds.services.len(),
                 ds.storage.len(),
                 ds.payments.len(),
@@ -45,7 +45,8 @@ fn run() -> Result<(), String> {
                 ds.spend_limits.len(),
                 ds.credits.len(),
                 ds.presets.len(),
-                ds.changelog.len()
+                ds.changelog.len(),
+                ds.updates.len()
             );
         }
         "export" => {

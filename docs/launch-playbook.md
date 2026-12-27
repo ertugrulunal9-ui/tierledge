@@ -28,7 +28,7 @@ Bu rehber, TierLedge'i **sıfır ücretli servis, sıfır API, sıfır veritaban
    - `www` alt alanı: **`CNAME` kaydı → `<netlify-site-adi>.netlify.app`**.
    - Alternatif (Cloudflare DNS kullanırsan): Proxy kapalı (`DNS only`, gri bulut) ile Netlify HTTPS sertifikasını otomatik alır.
 2. **GitHub repo adresi:** [siteConfig.ts](../web/src/lib/siteConfig.ts) içindeki `GITHUB_REPO` adresi **`ertugrulunal9-ui/tierledge`** olarak güncellendi (`Report outdated price/rule` linkleri buradan beslenir).
-3. **Netlify Forms (Ücretsiz bildirim toplama):** `index.astro` içindeki `price-alerts` formu Netlify'da otomatik algılanır (aylık 100 gönderim ücretsiz, backend yok). İstemeyen kullanıcılar doğrudan `/changelog.xml` RSS beslemesini kullanabilir.
+3. **Fiyat değişikliği bildirimi:** `/corrections/` sayfası ve `/changelog.xml` RSS beslemesi. E-posta formu kaldırıldı, çünkü arkasında e-posta gönderen bir sistem yoktu. Form ancak gönderim kurulunca geri gelir.
 4. **Arama Motorları & Yapay Zeka (SEO + GEO) Kaydı:** Yayından sonra şu ücretsiz panellere `https://tierledge.com/sitemap.xml` gönder:
    - **Google Search Console** (89 indekslenebilir sayfa: ana sayfa, LLM fiyatları, ücretsiz planlar, servisler, alternatifler, karşılaştırmalar, krediler)
    - **Bing Webmaster Tools** (ChatGPT Search / Copilot dizinleri için önemli)
@@ -38,15 +38,14 @@ Bu rehber, TierLedge'i **sıfır ücretli servis, sıfır API, sıfır veritaban
 
 ## 2. 30 Günlük Go / No-Go Doğrulama Hedefleri
 
-Şirket kurmadan ve aylık sabit masrafa girmeden önce ilk 30 günde ölçülecek 3 net sinyal:
+Şirket kurmadan ve aylık sabit masrafa girmeden önce ilk 30 günde ölçülecek 2 net sinyal:
 
 | Metrik | Devam / Gelirleştirme ("Go") Eşiği |
 | :--- | :--- |
 | Tekil geliştirici ziyareti | **3.000+** |
 | Resmi sağlayıcı / alternatif tıklaması | **150+** |
-| Fiyat/kredi değişim uyarısı veya Pro PDF waitlist | **80+** |
 
-*(Çerezsiz, sıfır takipçi bir sayaç veya ilk 30 günde sadece referral/GitHub Issue/waitlist geri bildirimi ile ölçebilirsin.)*
+*(Çerezsiz, sıfır takipçi bir sayaç veya ilk 30 günde sadece referral ve GitHub Issue geri bildirimi ile ölçebilirsin.)*
 
 ---
 

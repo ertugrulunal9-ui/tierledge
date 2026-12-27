@@ -313,6 +313,27 @@ pub struct ChangelogEntry {
     pub note: String,
 }
 
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum UpdateKind {
+    /// We had published something wrong.
+    Correction,
+    /// The record was right and the vendor changed its price or rules.
+    VendorChange,
+}
+
+/// A change to a published record that altered what a visitor reads. Shown on /corrections/ and in the RSS feed.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RecordUpdate {
+    /// The day the new value went live.
+    pub date: String,
+    pub record_id: String,
+    pub kind: UpdateKind,
+    pub before: String,
+    pub after: String,
+}
+
 /// Object storage, priced for one region and the standard storage class. `note` names both.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -553,6 +574,8 @@ pub struct Dataset {
     pub credits: Vec<CreditProgram>,
     pub presets: Vec<Preset>,
     pub changelog: Vec<ChangelogEntry>,
+    /// Newest first.
+    pub updates: Vec<RecordUpdate>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
