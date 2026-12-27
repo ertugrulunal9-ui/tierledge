@@ -41,7 +41,7 @@ export function latestOf(...dates: string[]): string {
 /** The last check of every record falls between these two days. */
 export function verifiedRange(ds: Dataset): { oldest: string; newest: string } {
   const dates = [
-    ds.services, ds.storage, ds.payments, ds.models, ds.older_models, ds.credits, ds.closing_models, ds.coming_changes, ds.spend_limits, ds.project_rules, ds.log_costs,
+    ds.services, ds.storage, ds.payments, ds.models, ds.older_models, ds.credits, ds.closing_models, ds.coming_changes.filter((c) => c.date === null || c.date >= BUILD_DATE), ds.spend_limits, ds.project_rules, ds.log_costs,
     ds.transcription, ds.text_to_speech, ds.image_generation, ds.embeddings, ds.vector_stores, ds.sandboxes, ds.search_apis, [ds.copilot, ds.github_actions],
   ].flatMap((rows: { last_verified: string }[]) => rows.map((r) => r.last_verified)).sort();
   return { oldest: dates[0], newest: dates[dates.length - 1] };

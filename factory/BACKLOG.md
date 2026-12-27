@@ -44,8 +44,9 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
    Founders için 1.000 avro, Early için 9.000 avro ve Growth için 36.000 avroya kadar gösteriyor. Sayfa bir tarayıcıda okunmadan kayıt değişmez.
    Kayıt denetlenince `/about/` ve `/corrections/` sayfalarındaki "could not recheck" cümlesi kendiliğinden kalkar.
 
-   - Her vardiyada `node scripts/scan-dates.mjs` çalıştır. `NEW` yazan satırların sayfasını oku ve fiyatı ya da kapanışı ilgilendireni
-     `data/coming_changes.json` içine ekle. Tarihi geçen kayıtları iki ay sonra sil: sayfa onları o zamana kadar "Just changed" altında gösteriyor.
+   - Her vardiyada `node scripts/scan-dates.mjs` çalıştır. `NEW` ve `CHECK` yazan satırların sayfasını oku (aynı gün için birden çok duyuru olabilir) ve fiyatı ya da kapanışı ilgilendireni
+     `data/coming_changes.json` içine ekle. Tarihi geçen kayıtları silme: takvimlere abone olanlar var, bir satıcının son kaydı silinirse
+     takvim dosyası da kaybolur. Sayfa geçenleri 60 gün "Just changed" altında gösterip sonra kendisi kaldırıyor.
 
 ## Sonra
 

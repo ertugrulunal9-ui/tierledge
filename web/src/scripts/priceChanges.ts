@@ -1,34 +1,47 @@
-import { calendarPath, dueText } from '../lib/comingChanges';
+import { aheadText, calendarPath, dueText, stageOn } from '../lib/comingChanges';
 import { SITE_URL } from '../lib/siteConfig';
 
 const vendor = document.getElementById('pc-vendor') as HTMLSelectElement;
 const show = document.getElementById('pc-show') as HTMLSelectElement;
 const status = document.getElementById('pc-status')!;
-const rows = [...document.querySelectorAll<HTMLElement>('[data-vendor]')];
 const groups = [...document.querySelectorAll<HTMLElement>('[data-changes]')];
 
-// The page may have been built days ago, so the distance to each day is counted again.
+// The page may have been built weeks ago, so what has taken effect since then moves to its list.
 const now = new Date();
 const today = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())).toISOString().slice(0, 10);
-for (const el of document.querySelectorAll<HTMLElement>('[data-day]')) el.textContent = dueText(el.dataset.day!, today);
+const list = (key: string) => document.querySelector(`[data-changes="${key}"] ol`)!;
+const timed = [...document.querySelectorAll<HTMLElement>('[data-date]')].map((row) => ({ row, date: row.dataset.date!, earliest: 'earliest' in row.dataset, closing: row.dataset.group !== 'prices', name: row.dataset.name! }));
+timed.sort((a, b) => a.date.localeCompare(b.date));
+for (const c of timed) {
+  c.row.querySelector('[data-day]')!.textContent = dueText(c, today);
+  const stage = stageOn(c, today);
+  if (stage === 'past') c.row.remove();
+  if (stage === 'recent' && !c.row.closest('[data-changes="recent"]')) list('recent').prepend(c.row);
+  if (stage === 'open' && !c.row.closest('[data-changes="open"]')) list('open').append(c.row);
+}
+document.querySelector('[data-ahead]')!.textContent = aheadText(timed, today);
+for (const el of document.querySelectorAll<HTMLElement>('[data-until]')) el.hidden = el.dataset.until! < today;
+const rows = [...document.querySelectorAll<HTMLElement>('[data-vendor]')];
 
 function render(): void {
   let shown = 0;
   for (const row of rows) {
-    row.hidden = (vendor.value !== '' && row.dataset.vendor !== vendor.value) || (show.value !== '' && row.dataset.group !== show.value);
+    row.hidden = (vendor.value !== '' && row.dataset.vendor !== vendor.value) || (show.value !== '' && !row.dataset.group!.split(' ').includes(show.value));
     if (!row.hidden) shown += 1;
   }
   for (const g of groups) g.hidden = !g.querySelector('[data-vendor]:not([hidden])');
   status.textContent = vendor.value || show.value ? `${shown} of ${rows.length} changes shown.` : '';
 
   // A vendor without a day has no calendar of its own.
-  const slug = vendor.selectedOptions[0].dataset.calendar ?? '';
+  const slug = vendor.value ? (vendor.selectedOptions[0].dataset.calendar ?? '') : show.value === 'models' ? 'models' : '';
   const file = `${SITE_URL.replace(/^https:\/\//, '')}${calendarPath(slug)}`;
-  const name = slug ? vendor.selectedOptions[0].textContent! : 'all vendors';
+  const name = slug === 'models' ? 'AI model that closes' : slug ? `change at ${vendor.selectedOptions[0].textContent}` : 'announced change';
   for (const el of document.querySelectorAll('[data-calendar-name]')) el.textContent = name;
   (document.getElementById('pc-google') as HTMLAnchorElement).href = `https://calendar.google.com/calendar/r?cid=${encodeURIComponent(`webcal://${file}`)}`;
   (document.getElementById('pc-webcal') as HTMLAnchorElement).href = `webcal://${file}`;
   (document.getElementById('pc-file') as HTMLAnchorElement).href = calendarPath(slug);
+
+  document.getElementById('pc-address')!.textContent = `https://${file}`;
 
   const query = new URLSearchParams();
   if (vendor.value) query.set('vendor', vendor.value);

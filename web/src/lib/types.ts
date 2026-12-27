@@ -98,8 +98,8 @@ export interface ComingChange {
   date: string | null;
   /** Stands in for the day when there is none, such as "Early 2027". */
   when: string;
-  /** "billing" was free until then. */
-  kind: 'price' | 'billing' | 'offer' | 'closes' | 'terms';
+  /** "billing" was free until then, "surcharge" comes on top of the old bill. */
+  kind: 'price' | 'billing' | 'surcharge' | 'offer' | 'closes' | 'terms';
   prices: { unit: string; before_usd: number; after_usd: number }[];
   change: string;
   who: string;

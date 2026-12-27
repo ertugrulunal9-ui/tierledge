@@ -536,7 +536,7 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
             None if !c.when.is_empty() => {}
             _ => return Err(format!("coming change {} needs either a day or words for when", c.id)),
         }
-        if !matches!(c.kind.as_str(), "price" | "billing" | "offer" | "closes" | "terms") {
+        if !matches!(c.kind.as_str(), "price" | "billing" | "surcharge" | "offer" | "closes" | "terms") {
             return Err(format!("invalid kind '{}' on coming change {}", c.kind, c.id));
         }
         if c.vendor.is_empty() || c.title.is_empty() || c.change.is_empty() || c.who.is_empty() || !(c.path.is_empty() || c.path.starts_with('/')) {
@@ -545,8 +545,8 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
         if c.sources.is_empty() || c.sources.iter().any(|u| !u.starts_with("https://")) {
             return Err(format!("coming change {} needs the vendor's page", c.id));
         }
-        // Something that was free starts at 0, and nothing else does.
-        if c.prices.iter().any(|p| p.unit.is_empty() || p.after_usd <= 0.0 || p.after_usd == p.before_usd || (p.before_usd == 0.0) != (c.kind == "billing")) {
+        // What was free and what comes on top of the bill start at 0, and nothing else does.
+        if c.prices.iter().any(|p| p.unit.is_empty() || p.after_usd <= 0.0 || p.after_usd == p.before_usd || (p.before_usd == 0.0) != matches!(c.kind.as_str(), "billing" | "surcharge")) {
             return Err(format!("coming change {} has a price that does not change or does not fit its kind", c.id));
         }
     }

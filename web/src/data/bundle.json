@@ -8719,7 +8719,7 @@
         }
       ],
       "change": "The introductory price ends and all rates double.",
-      "who": "Everyone on the paid tier of the Gemini API.",
+      "who": "Everyone who uses one of the two on the paid tier of the Gemini API.",
       "action": "Compare it with other models on your own volume before your January bill.",
       "path": "/llm/gemini-3-8-flash/",
       "sources": [
@@ -8762,6 +8762,34 @@
       "last_verified": "2026-12-27"
     },
     {
+      "id": "gemini-robotics-price",
+      "vendor": "Google",
+      "title": "Gemini Robotics ER 2 and ER 2 Streaming",
+      "date": "2027-01-01",
+      "when": "",
+      "kind": "price",
+      "prices": [
+        {
+          "unit": "per 1M input tokens",
+          "before_usd": 1.0,
+          "after_usd": 2.0
+        },
+        {
+          "unit": "per 1M output tokens",
+          "before_usd": 5.0,
+          "after_usd": 10.0
+        }
+      ],
+      "change": "The introductory price of both preview models ends and all rates double.",
+      "who": "Everyone who uses one of the two on the paid tier of the Gemini API.",
+      "action": "",
+      "path": "",
+      "sources": [
+        "https://ai.google.dev/gemini-api/docs/pricing"
+      ],
+      "last_verified": "2026-12-27"
+    },
+    {
       "id": "google-custom-search-closes",
       "vendor": "Google",
       "title": "Custom Search JSON API",
@@ -8784,7 +8812,7 @@
       "title": "Cloud SQL for MySQL 8.0",
       "date": "2027-01-01",
       "when": "",
-      "kind": "billing",
+      "kind": "surcharge",
       "prices": [
         {
           "unit": "per vCPU and hour",
@@ -8792,7 +8820,7 @@
           "after_usd": 0.07
         }
       ],
-      "change": "Extended support starts, and Google bills it on top of the normal price. In Iowa 2 vCPU cost about $102 more a month, twice that with high availability. In the third year the rate doubles.",
+      "change": "Extended support starts, and Google bills it on top of the normal price. In Iowa 2 vCPU cost about $102 more a month, twice that with high availability. Shared-core instances pay $0.018 or $0.035 an hour in all. In the third year the rates double.",
       "who": "Every Cloud SQL instance that still runs MySQL 8.0.",
       "action": "Upgrade the instance to MySQL 8.4.",
       "path": "",
@@ -8839,7 +8867,8 @@
       "action": "",
       "path": "/storage-pricing/",
       "sources": [
-        "https://developers.cloudflare.com/r2/pricing/"
+        "https://developers.cloudflare.com/r2/pricing/",
+        "https://developers.cloudflare.com/changelog/post/2026-12-08-r2-pricing-update/"
       ],
       "last_verified": "2026-12-27"
     },
@@ -8874,7 +8903,7 @@
       "when": "",
       "kind": "price",
       "prices": [],
-      "change": "Some prices rise between January 1 and February 1. MongoDB already shows the new ones, but does not say which ones changed. In January it also starts to include Developer Support with dedicated clusters, step by step.",
+      "change": "Some prices rise between January 1 and February 1. MongoDB already shows the new ones, but does not say which ones changed. From January 2027 dedicated clusters also include Developer Support.",
       "who": "Atlas customers.",
       "action": "Compare your January and February invoices with the one for December.",
       "path": "/services/mongodb-atlas/",
@@ -9001,7 +9030,7 @@
       "when": "",
       "kind": "closes",
       "prices": [],
-      "change": "Requests to this API fail from this day on. It took up to a million characters at once.",
+      "change": "Requests to this API fail from this day on. It took up to 1 million bytes of text at once.",
       "who": "Everyone who makes audiobooks or long recordings with it.",
       "action": "Split long texts in your own code.",
       "path": "/text-to-speech-pricing/",
@@ -9016,7 +9045,7 @@
       "title": "Cloud SQL for PostgreSQL 14",
       "date": "2027-02-01",
       "when": "",
-      "kind": "billing",
+      "kind": "surcharge",
       "prices": [
         {
           "unit": "per vCPU and hour",
@@ -9024,7 +9053,7 @@
           "after_usd": 0.07
         }
       ],
-      "change": "Extended support starts, and Google bills it on top of the normal price. In Iowa 2 vCPU cost about $102 more a month, twice that with high availability. In the third year the rate doubles.",
+      "change": "Extended support starts, and Google bills it on top of the normal price. In Iowa 2 vCPU cost about $102 more a month, twice that with high availability. Shared-core instances pay $0.018 or $0.035 an hour in all. In the third year the rates double.",
       "who": "Every Cloud SQL instance that still runs PostgreSQL 14.",
       "action": "Upgrade the instance. PostgreSQL 15 has time until February 1, 2028.",
       "path": "",
@@ -9065,12 +9094,17 @@
           "after_usd": 0.0077
         },
         {
+          "unit": "per minute on Nova-3 for several languages",
+          "before_usd": 0.0058,
+          "after_usd": 0.0092
+        },
+        {
           "unit": "per minute on Flux English",
           "before_usd": 0.0065,
           "after_usd": 0.0077
         }
       ],
-      "change": "The page names this day as the last one of the promotional prices. The second amount is the price before the promotion.",
+      "change": "The visible page only says \"promo pricing\". The day comes from the price data that Deepgram puts into the page for search engines. The second amount is the price before the promotion.",
       "who": "Pay-as-you-go customers who transcribe live audio.",
       "action": "",
       "path": "/speech-to-text-pricing/",
@@ -9138,7 +9172,24 @@
       "path": "/storage-pricing/",
       "sources": [
         "https://developers.cloudflare.com/r2/pricing/",
-        "https://developers.cloudflare.com/changelog/"
+        "https://developers.cloudflare.com/changelog/post/2026-12-08-r2-pricing-update/"
+      ],
+      "last_verified": "2026-12-27"
+    },
+    {
+      "id": "openai-astra-law-promo",
+      "vendor": "OpenAI",
+      "title": "Promotional price of GPT-6.3 Astra for Law",
+      "date": "2027-03-31",
+      "when": "",
+      "kind": "offer",
+      "prices": [],
+      "change": "Until then it costs $8 per 1M input tokens and $40 per 1M output tokens for short prompts. OpenAI does not say what it costs after that. For its other models for law, life sciences and healthcare it promises the promotional price at least through December 31, 2026.",
+      "who": "API customers with access to these models.",
+      "action": "",
+      "path": "",
+      "sources": [
+        "https://developers.openai.com/api/docs/pricing"
       ],
       "last_verified": "2026-12-27"
     },
@@ -9264,7 +9315,7 @@
         }
       ],
       "change": "The price for logs is set, but Supabase does not bill them yet and names no day.",
-      "who": "Pro and Team organizations with more than 20 GB of new logs a month.",
+      "who": "Team organizations with more than 20 GB of new logs a month, and Pro organizations that also have the spend cap switched off. It is on by default.",
       "action": "Look at your log volume now, while it costs nothing.",
       "path": "/log-pricing/",
       "sources": [

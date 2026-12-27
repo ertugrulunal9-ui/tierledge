@@ -2,47 +2,44 @@
 import NeedsScript from '../components/NeedsScript.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import rawBundle from '../data/bundle.json';
-import { calendarPath, closes, dayLabel, dueText, isDated, KIND, plannedChanges, priceStep, vendorSlug, type DatedChange, type PlannedChange } from '../lib/comingChanges';
+import { calendarPath, aheadText, closes, dayLabel, dueText, inText, isDated, KIND, plannedChanges, priceStep, RECENT_DAYS, stageOn, vendorSlug, type DatedChange } from '../lib/comingChanges';
 import { BUILD_DATE, checkedSpan, listNames, longDate, pageTitle } from '../lib/display';
 import { buildBreadcrumbSchema, buildFaqSchema } from '../lib/seo';
 import { SITE_URL } from '../lib/siteConfig';
 import type { Dataset } from '../lib/types';
 
 const ds = rawBundle as unknown as Dataset;
-const all = plannedChanges(ds);
-const dated = all.filter(isDated);
-const ahead = dated.filter((c) => c.date >= BUILD_DATE);
-const noDay = all.filter((c) => !isDated(c));
-/** What took effect within the last two months, newest first. */
-const RECENT_DAYS = 60;
-const recent = dated.filter((c) => c.date < BUILD_DATE && Date.parse(BUILD_DATE) - Date.parse(c.date) <= RECENT_DAYS * 86_400_000).reverse();
+const all = plannedChanges(ds).map((c) => ({ ...c, stage: stageOn(c, BUILD_DATE) }));
+type Row = (typeof all)[number];
+const shown = all.filter((c) => c.stage !== 'past');
+const dated = shown.filter(isDated);
+const ahead = dated.filter((c) => c.stage === 'ahead');
 
 const monthOf = (c: DatedChange) => new Date(`${c.date}T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 const months = [...new Set(ahead.map(monthOf))].map((name) => ({ name, rows: ahead.filter((c) => monthOf(c) === name) }));
-const vendors = [...new Set(all.map((c) => c.vendor))].sort((a, b) => a.localeCompare(b));
-const withCalendar = vendors.filter((v) => dated.some((c) => c.vendor === v));
-const closing = ahead.filter(closes);
-const prices = ahead.length - closing.length;
+const vendorsOf = (rows: Row[]) => [...new Set(rows.map((c) => c.vendor))].sort((a, b) => a.localeCompare(b));
+const vendors = vendorsOf(shown);
+const withCalendar = vendorsOf(dated);
 
-const find = (id: string) => dated.find((c) => c.id === id)!;
-const lower = (s: string) => (/^(The|Some|Writing|Lower|Fast|Logs) /.test(s) ? s[0].toLowerCase() + s.slice(1) : s);
-const named = (rows: PlannedChange[]) => listNames([...new Set(rows.map((c) => `${lower(c.title)} (${c.vendor})`))]);
-const yearOf = (rows: DatedChange[], year: string) => rows.filter((c) => c.date.startsWith(year));
-const chat = yearOf(ahead, '2027').filter((c) => c.kind === 'model');
-const january = dated.filter((c) => c.date.startsWith('2027-01') && !closes(c) && c.kind !== 'terms' && c.kind !== 'offer');
-const next = ahead.slice(0, 1)[0];
-const nextDay = ahead.filter((c) => c.date === next.date);
+const costly = dated.filter((c) => ['price', 'billing', 'surcharge'].includes(c.kind));
+/** The next month in which something costs more. */
+const dearMonth = costly.filter((c) => c.stage === 'ahead').map(monthOf)[0];
+const dearer = listNames(costly.filter((c) => monthOf(c) === dearMonth).map(inText));
+const year = BUILD_DATE.slice(0, 4) === '2026' ? '2027' : BUILD_DATE.slice(0, 4);
+const models = all.filter(isDated).filter((c) => c.kind === 'model' && c.date.startsWith(year));
+const gpt4o = ahead.find((c) => c.id === 'closes-gpt-4o');
+const known = ['OpenAI', 'Google', 'Vercel', 'Cloudflare', 'GitHub', 'AWS', 'Anthropic'].filter((v) => ahead.some((c) => c.vendor === v)).slice(0, 4);
 
-const title = pageTitle('Price Changes and Shutdowns for Developers in 2027');
-const desc = `${ahead.length} announced price changes and shutdowns at ${withCalendar.length} vendors, from OpenAI and Google to Vercel and Cloudflare, by date, with a calendar to subscribe to.`;
+const title = pageTitle('Price Changes and Shutdowns for Developers in ' + year);
+const desc = `${ahead.length} announced price changes and shutdowns at ${vendorsOf(ahead).length} vendors, among them ${listNames(known)}, by date, with a calendar to subscribe to.`;
 const faqs = [
+  ...(dearMonth ? [{
+    q: `What gets more expensive for developers in ${dearMonth}?`,
+    a: `${dearer[0].toUpperCase()}${dearer.slice(1)}. The list above has the old and the new price of each where the vendor gives both.`,
+  }] : []),
   {
-    q: 'What gets more expensive for developers in January 2027?',
-    a: `${named(january)[0].toUpperCase()}${named(january).slice(1)}. The list above has the old and the new price of each where the vendor gives both.`,
-  },
-  {
-    q: 'Which AI models shut down in 2027?',
-    a: `The vendors on this page have announced: ${listNames(chat.map((c) => `${c.title} (${c.earliest ? 'not before ' : ''}${longDate(c.date)})`))}. The shutdown page shows what the replacements cost.`,
+    q: `Which AI models shut down in ${year}?`,
+    a: `The vendors on this page have announced: ${listNames(models.map((c) => `${c.title} (${c.earliest ? 'not before ' : ''}${longDate(c.date)})`))}. The shutdown page shows what the replacements cost.`,
   },
   {
     q: 'How do I get a reminder?',
@@ -58,26 +55,33 @@ const jsonLd = [
   buildFaqSchema(faqs.map((f) => ({ question: f.q, answer: f.a }))),
 ];
 const webcal = `webcal://${SITE_URL.replace(/^https:\/\//, '')}${calendarPath('')}`;
-const lists: { key: string; heading: string; note: string; rows: PlannedChange[] }[] = [
+/** The page moves a change that has taken effect since the build, so the last two lists are there even when they are empty. */
+const lists: { key: string; heading: string; note: string; rows: Row[] }[] = [
   ...months.map((m) => ({ key: m.name, heading: m.name, note: '', rows: m.rows })),
-  ...(noDay.length > 0 ? [{ key: 'open', heading: 'Announced without a day', note: '', rows: noDay }] : []),
-  ...(recent.length > 0 ? [{ key: 'recent', heading: 'Just changed', note: `What took effect in the last ${RECENT_DAYS} days.`, rows: recent }] : []),
+  { key: 'open', heading: 'Announced without a day', note: '', rows: shown.filter((c) => c.stage === 'open') },
+  { key: 'recent', heading: 'Just changed', note: `What took effect in the last ${RECENT_DAYS} days.`, rows: shown.filter((c) => c.stage === 'recent').reverse() },
 ];
+/** What our page behind a change has to say about it. */
+function pageLabel(c: Row): string {
+  if (c.path === '/llm/shutdown-dates/') return 'All shutdown dates';
+  if (c.path.startsWith('/services/')) return `${c.vendor}'s plans and prices`;
+  if (c.path.startsWith('/llm/') && c.kind !== 'model') return 'Model prices';
+  return closes(c) ? 'What to use instead' : 'What it costs';
+}
 ---
 <BaseLayout title={title} description={desc} active="calculators" canonicalPath="/price-changes/" jsonLd={jsonLd}>
   <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/calculators/">Calculators</a> / Coming price changes</nav>
   <h1>Coming price changes and shutdowns</h1>
-  <p class="subtitle">What hosts, AI vendors and other developer services have announced, by date. Each entry was read on the vendor's own page {checkedSpan(all.map((c) => c.verified))}.</p>
+  <p class="subtitle">What hosts, AI vendors and other developer services have announced, by date. Each entry was read on the vendor's own page {checkedSpan(shown.map((c) => c.verified))}.</p>
 
   <div class="answer-box">
-    <strong>Direct answer:</strong> {ahead.length} changes lie ahead: {prices} change what you pay and {closing.length} end a product or a model.
-    {nextDay.length > 2 ? `On ${longDate(next.date)} alone there are ${nextDay.length}, among them ${named(nextDay.slice(0, 2))}.` : `The next day to know is ${longDate(next.date)}: ${named(nextDay)}.`}
-    {find('closes-gpt-4o').date >= BUILD_DATE && `GPT-4o and GPT-4.1 close in the API on ${longDate(find('closes-gpt-4o').date)}.`}
+    <strong>Direct answer:</strong> <span data-ahead>{aheadText(ahead.map((c) => ({ date: c.date, closing: closes(c), name: inText(c) })), BUILD_DATE)}</span>
+    {gpt4o && <span data-until={gpt4o.date}>GPT-4o and GPT-4.1 close in the API on {longDate(gpt4o.date)}.</span>}
     {' '}<a href="#calendar">Put the dates in your calendar</a>.
   </div>
 
   <div class="panel">
-    <NeedsScript />
+    <NeedsScript text="Choosing a vendor needs JavaScript. The lists below are complete without it." />
     <div class="calc-controls">
       <div class="control-group">
         <label for="pc-vendor">Vendor</label>
@@ -92,6 +96,7 @@ const lists: { key: string; heading: string; note: string; rows: PlannedChange[]
           <option value="">Everything</option>
           <option value="prices">Prices and offers</option>
           <option value="closing">What closes</option>
+          <option value="models">AI models that close</option>
         </select>
       </div>
     </div>
@@ -99,27 +104,27 @@ const lists: { key: string; heading: string; note: string; rows: PlannedChange[]
   </div>
 
   {lists.map((l) => (
-    <section class="panel" data-changes>
+    <section class="panel" data-changes={l.key} hidden={l.rows.length === 0}>
       <h2>{l.heading}</h2>
       {l.note && <p class="field-note panel-note">{l.note}</p>}
       <ol class="change-list">
         {l.rows.map((c) => (
-          <li id={c.id} data-vendor={vendorSlug(c.vendor)} data-group={closes(c) ? 'closing' : 'prices'}>
+          <li id={c.id} data-vendor={vendorSlug(c.vendor)} data-group={c.kind === 'model' ? 'closing models' : closes(c) ? 'closing' : 'prices'} data-date={c.date} data-earliest={c.earliest || undefined} data-name={inText(c)}>
             <div class="change-day">
               {isDated(c) ? <>
                 <time datetime={c.date}>{dayLabel(c)}</time>
-                <span class="field-note" data-day={c.date}>{dueText(c.date, BUILD_DATE)}</span>
+                <span class="field-note" data-day>{dueText(c, BUILD_DATE)}</span>
               </> : <span>{c.when}</span>}
             </div>
             <div>
               <h3>{c.vendor}: {c.title} <span class={`badge ${KIND[c.kind].badge}`}>{KIND[c.kind].label}</span></h3>
-              {c.prices.length > 0 && <ul class="change-prices">{c.prices.map((p) => <li>{priceStep(p)}</li>)}</ul>}
+              {c.prices.length > 0 && <ul class="change-prices">{c.prices.map((p) => <li>{priceStep(p, c.kind)}</li>)}</ul>}
               <p>{c.change}</p>
               {c.who && <p><strong>Who:</strong> {c.who}</p>}
               {c.action && <p><strong>What to do:</strong> {c.action}</p>}
               {c.names.length > 0 && <p class="field-note">API names: <span class="mono">{c.names.join(', ')}</span></p>}
               <p class="field-note">
-                {c.path && <><a href={c.path}>{c.path === '/llm/shutdown-dates/' ? 'All shutdown dates' : closes(c) ? 'What to use instead' : 'What it costs'}</a> · </>}
+                {c.path && <><a href={c.path}>{pageLabel(c)}</a> · </>}
                 {c.sources.map((url, i) => <>{i > 0 && ', '}<a href={url} target="_blank" rel="noopener noreferrer">{i === 0 ? `${c.vendor}'s page` : 'second page'}</a></>)}
                 {' '}· checked {c.verified}
               </p>
@@ -132,13 +137,14 @@ const lists: { key: string; heading: string; note: string; rows: PlannedChange[]
 
   <div class="panel" id="calendar">
     <h2>Put the dates in your calendar</h2>
-    <p style="margin:0 0 10px;">The calendar has one all-day entry for each change of <strong data-calendar-name>all vendors</strong>. Choose a vendor above to get only that one, if it has named a day. A subscription follows this page, so new dates arrive by themselves. A downloaded file stays as it is.</p>
+    <p style="margin:0 0 10px;">The calendar has one all-day entry for each <strong data-calendar-name>announced change</strong>. Choose a vendor or the closing AI models above to get only those. A subscription follows this page, so new dates arrive by themselves. A downloaded file stays as it is.</p>
     <div class="action-row" style="margin-bottom:10px;">
       <a class="btn" id="pc-google" href={`https://calendar.google.com/calendar/r?cid=${encodeURIComponent(webcal)}`} target="_blank" rel="noopener noreferrer">Subscribe in Google Calendar</a>
-      <a class="btn" id="pc-webcal" href={webcal}>Subscribe in Apple Calendar or Outlook</a>
+      <a class="btn" id="pc-webcal" href={webcal}>Subscribe in Apple Calendar</a>
       <a class="btn" id="pc-file" href={calendarPath('')} download>Download the file</a>
     </div>
-    <p class="field-note" style="margin:0;">One vendor only: {withCalendar.map((v, i) => <>{i > 0 && ', '}<a href={calendarPath(vendorSlug(v))}>{v}</a></>)}.</p>
+    <p style="margin:0 0 10px;">For Outlook and other apps, copy this address and add it there as a calendar from the web: <span class="mono" id="pc-address" style="overflow-wrap:anywhere;">{SITE_URL}{calendarPath('')}</span></p>
+    <p class="field-note" style="margin:0;"><a href={calendarPath('models')}>Only the closing AI models</a>. One vendor only: {withCalendar.map((v, i) => <>{i > 0 && ', '}<a href={calendarPath(vendorSlug(v))}>{v}</a></>)}.</p>
   </div>
 
   <div class="panel">

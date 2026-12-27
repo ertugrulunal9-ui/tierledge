@@ -1,4 +1,4 @@
-import { listNames, modelSlug, rate } from './display';
+import { listNames, longDate, modelSlug, rate } from './display';
 import { closingLlms } from './shutdowns';
 import type { ComingChange, Dataset } from './types';
 
@@ -18,6 +18,7 @@ export type DatedChange = PlannedChange & { date: string };
 export const KIND: Record<PlannedChange['kind'], { label: string; badge: string }> = {
   price: { label: 'New price', badge: 'badge-warn' },
   billing: { label: 'No longer free', badge: 'badge-warn' },
+  surcharge: { label: 'Extra charge', badge: 'badge-warn' },
   offer: { label: 'Offer ends', badge: 'badge-neutral' },
   terms: { label: 'New default', badge: 'badge-neutral' },
   closes: { label: 'Closes', badge: 'badge-cliff' },
@@ -96,13 +97,45 @@ export const isDated = (c: PlannedChange): c is DatedChange => c.date !== null;
 const DAY = 86_400_000;
 const days = (from: string, to: string) => Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / DAY);
 
+/** How long the page keeps what has taken effect. */
+export const RECENT_DAYS = 60;
+
+type Timed = Pick<PlannedChange, 'date' | 'earliest'>;
+
+/**
+ * Where a change stands on a day: still ahead, in effect for a short or a long time, or open because nobody knows its day.
+ * An offer counts as ahead on its last day.
+ */
+export function stageOn({ date, earliest }: Timed, today: string): 'ahead' | 'recent' | 'past' | 'open' {
+  if (date === null) return 'open';
+  if (date >= today) return 'ahead';
+  if (earliest) return 'open';
+  return days(date, today) <= RECENT_DAYS ? 'recent' : 'past';
+}
+
 /** "tomorrow", "in 12 days", "in 3 months", "2 days ago". */
-export function dueText(date: string, today: string): string {
+export function dueText({ date, earliest }: Timed & { date: string }, today: string): string {
   const n = days(today, date);
+  if (n < 0 && earliest) return 'any day now';
   if (n === 0) return 'today';
   if (n === 1) return 'tomorrow';
   if (n < 0) return n === -1 ? 'yesterday' : `${-n} days ago`;
   return n < 60 ? `in ${n} days` : `in ${Math.round(n / 30.44)} months`;
+}
+
+const lower = (s: string) => (/^(The|Some|Writing|Lower|Fast|Logs|Promotional) /.test(s) ? s[0].toLowerCase() + s.slice(1) : s);
+/** A change inside a sentence. */
+export const inText = (c: Pick<PlannedChange, 'title' | 'vendor'>): string => `${lower(c.title)} (${c.vendor})`;
+
+/** What lies ahead on a day, in two sentences. The rows have to be in the order of their dates. */
+export function aheadText(rows: { date: string; closing: boolean; name: string }[], today: string): string {
+  const ahead = rows.filter((r) => r.date >= today);
+  if (ahead.length === 0) return 'No change with a date lies ahead.';
+  const closing = ahead.filter((r) => r.closing).length;
+  const next = ahead.filter((r) => r.date === ahead[0].date);
+  const names = (part: typeof next) => listNames([...new Set(part.map((r) => r.name))]);
+  return `${ahead.length} ${ahead.length === 1 ? 'change lies' : 'changes lie'} ahead: ${ahead.length - closing} to what you pay and ${closing} ${closing === 1 ? 'shutdown' : 'shutdowns'} of products or models. ${
+    next.length > 2 ? `On ${longDate(next[0].date)} alone there are ${next.length}, among them ${names(next.slice(0, 2))}.` : `The next day to know is ${longDate(next[0].date)}: ${names(next)}.`}`;
 }
 
 /** "Jan 6", or "Until Jan 3" for the last day of an offer. */
@@ -111,8 +144,9 @@ export function dayLabel(c: Pick<PlannedChange, 'kind' | 'earliest'> & { date: s
   return c.kind === 'offer' ? `Until ${day}` : c.earliest ? `Not before ${day}` : day;
 }
 
-/** "from $0.015 to $0.0185 per GB a month (+23%)", "from free to $1.20 per 1M events". */
-export function priceStep(p: ComingChange['prices'][number]): string {
+/** "from $0.015 to $0.0185 per GB a month (+23%)", "from free to $1.20 per 1M events", "$0.07 more per vCPU and hour". */
+export function priceStep(p: ComingChange['prices'][number], kind: PlannedChange['kind']): string {
+  if (kind === 'surcharge') return `${rate(p.after_usd)} more ${p.unit}`;
   if (p.before_usd === 0) return `from free to ${rate(p.after_usd)} ${p.unit}`;
   const pct = Math.round((p.after_usd / p.before_usd - 1) * 100);
   return `from ${rate(p.before_usd)} to ${rate(p.after_usd)} ${p.unit} (${pct > 0 ? '+' : ''}${pct}%)`;
@@ -120,7 +154,7 @@ export function priceStep(p: ComingChange['prices'][number]): string {
 
 export const vendorSlug = (vendor: string): string => vendor.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
-/** The calendar file of a vendor, or of all of them. */
+/** The calendar file of a vendor, of the closing models ("models"), or of everything. */
 export const calendarPath = (slug: string): string => `/calendar/${slug || 'all'}.ics`;
 
 /** The headline of a change on its own, as in a calendar. */
@@ -135,6 +169,8 @@ export function eventTitle(c: DatedChange): string {
       return `Last day at ${c.vendor}: ${of}`;
     case 'billing':
       return `${c.vendor} starts to bill: ${of}`;
+    case 'surcharge':
+      return `Extra charge at ${c.vendor}: ${of}`;
     case 'price':
       return `New price at ${c.vendor}: ${of}`;
     case 'terms':
@@ -144,7 +180,7 @@ export function eventTitle(c: DatedChange): string {
 
 /** What stands under the headline, one point a line. */
 export function eventLines(c: PlannedChange): string[] {
-  return [...c.prices.map((p) => `${priceStep(p)}.`.replace(/^f/, 'F')), c.change, c.who && `Who: ${c.who}`, c.action && `What to do: ${c.action}`].filter(Boolean);
+  return [...c.prices.map((p) => `${priceStep(p, c.kind)}.`.replace(/^f/, 'F')), c.change, c.who && `Who: ${c.who}`, c.action && `What to do: ${c.action}`].filter(Boolean);
 }
 
 const icsText = (s: string) => s.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');

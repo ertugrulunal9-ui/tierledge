@@ -8,6 +8,7 @@ export function getStaticPaths() {
   const vendors = [...new Set(all.map((c) => c.vendor))];
   return [
     { params: { vendor: 'all' }, props: { name: `Price changes and shutdowns (${SITE_NAME})`, changes: all } },
+    { params: { vendor: 'models' }, props: { name: `AI model shutdowns (${SITE_NAME})`, changes: all.filter((c) => c.kind === 'model') } },
     ...vendors.map((v) => ({ params: { vendor: vendorSlug(v) }, props: { name: `${v}: price changes and shutdowns (${SITE_NAME})`, changes: all.filter((c) => c.vendor === v) } })),
   ];
 }

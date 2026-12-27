@@ -265,7 +265,6 @@ pub struct Shutdown {
     pub switching_note: String,
 }
 
-/// A closing model whose price we do not track, such as speech and image models.
 /// What a vendor has announced: a new price, the end of a free period or an offer, or a product that closes
 /// (data/coming_changes.json). Models that close are in `closing_models` and on the models themselves.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -280,7 +279,7 @@ pub struct ComingChange {
     /// Stands in for the day when there is none, such as "Early 2027". Empty otherwise.
     #[serde(default)]
     pub when: String,
-    /// "price", "billing" (free until then), "offer", "closes" or "terms".
+    /// "price", "billing" (free until then), "surcharge" (on top of the old bill), "offer", "closes" or "terms".
     pub kind: String,
     #[serde(default)]
     pub prices: Vec<ChangedPrice>,
@@ -307,6 +306,7 @@ pub struct ChangedPrice {
     pub after_usd: f64,
 }
 
+/// A closing model whose price we do not track, such as speech and image models.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]
 pub struct ClosingModel {
