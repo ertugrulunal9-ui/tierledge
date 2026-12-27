@@ -16,7 +16,7 @@ Built with a hybrid **Rust (`engine` + `watcher`) + Astro (strict TypeScript + V
 - `data/spend_limits.json` — Whether each vendor stops at a budget you set, only sends an email, or keeps billing, with the vendor pages it comes from.
 - `data/project_rules.json` — How each host and database charges for more than one project, behind `/side-projects/`.
 - `data/presets.json` — 3 one-click starter stacks.
-- `data/updates.json` — Public corrections and vendor price changes: date, record, old value, new value. Shown on `/corrections/` and in `/changelog.xml`.
+- `data/updates.json` — Public corrections and vendor price changes: date, record, old value, new value. Shown on `/corrections/` and in `/changelog.xml`. `record_id` is the plain id of a service, storage or payment service, model or credit program, and `set:id` for the records of one calculator (`transcription:openai-gpt-transcribe`, `spend_limits:vercel`). `copilot` and `github_actions` stand for their whole file.
 - `data/changelog.json` — Notes on the first data set of December 20, 2026.
 - `crates/engine/` — Strict `#[serde(deny_unknown_fields)]` schema validator, pure pricing/cliff/swap engine, credit evaluator, CLI, and golden tests.
 - `crates/watcher/` — Polite price-line watcher (persisted via GitHub Actions cache), RSS/Atom policy keyword scanner, dynamic UTC freshness checker.

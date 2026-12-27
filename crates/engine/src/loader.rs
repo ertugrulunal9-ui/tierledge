@@ -537,11 +537,24 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
     for ch in &ds.changelog {
         validate_date(&ch.date, &ch.scope)?;
     }
-    let record_ids: HashSet<&str> = (ds.services.iter().map(|x| x.id.as_str()))
-        .chain(ds.storage.iter().map(|x| x.id.as_str()))
-        .chain(ds.payments.iter().map(|x| x.id.as_str()))
-        .chain(ds.models.iter().chain(&ds.older_models).map(|x| x.id.as_str()))
-        .chain(ds.credits.iter().map(|x| x.id.as_str()))
+    // The other sets repeat ids of these, so their records are written as "set:id". Mirrored in web/src/lib/records.ts.
+    let within = |set: &'static str| move |id: &String| format!("{set}:{id}");
+    let record_ids: HashSet<String> = (ds.services.iter().map(|x| x.id.clone()))
+        .chain(ds.storage.iter().map(|x| x.id.clone()))
+        .chain(ds.payments.iter().map(|x| x.id.clone()))
+        .chain(ds.models.iter().chain(&ds.older_models).map(|x| x.id.clone()))
+        .chain(ds.credits.iter().map(|x| x.id.clone()))
+        .chain(ds.closing_models.iter().map(|x| &x.id).map(within("closing_models")))
+        .chain(ds.image_generation.iter().map(|x| &x.id).map(within("image_generation")))
+        .chain(ds.transcription.iter().map(|x| &x.id).map(within("transcription")))
+        .chain(ds.text_to_speech.iter().map(|x| &x.id).map(within("text_to_speech")))
+        .chain(ds.embeddings.iter().map(|x| &x.id).map(within("embeddings")))
+        .chain(ds.vector_stores.iter().map(|x| &x.id).map(within("vector_stores")))
+        .chain(ds.sandboxes.iter().map(|x| &x.id).map(within("sandboxes")))
+        .chain(ds.log_costs.iter().map(|x| &x.id).map(within("log_costs")))
+        .chain(ds.spend_limits.iter().map(|x| &x.id).map(within("spend_limits")))
+        .chain(ds.project_rules.iter().map(|x| &x.service_id).map(within("project_rules")))
+        .chain(["copilot".to_string(), "github_actions".to_string()])
         .collect();
     let mut seen = HashSet::new();
     for u in &ds.updates {

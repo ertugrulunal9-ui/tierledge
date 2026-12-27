@@ -24,7 +24,8 @@ export async function GET(): Promise<Response> {
     return ds.services.filter((s) => s.category === category).map((s) => s.last_verified);
   };
   const urls = [
-    ...['/', '/calculators/', ...CALCULATORS.map((c) => c.path), '/services/', '/methodology/', '/corrections/', '/about/'].map((path) => ({ path, lastmod: newest })),
+    ...['/', '/calculators/', ...CALCULATORS.map((c) => c.path), '/services/', '/methodology/', '/about/'].map((path) => ({ path, lastmod: newest })),
+    { path: '/corrections/', lastmod: latestOf(newest, ...ds.updates.map((u) => u.date)) },
     ...LLM_BRANDS.map((b) => ({ path: b.path, lastmod: latestOf(...ds.models.filter((m) => m.provider === b.provider).map((m) => m.last_verified)) })),
     ...[...ds.models, ...ds.older_models].map((m) => ({ path: `/llm/${modelSlug(m)}/`, lastmod: m.last_verified })),
     ...llmPairs(ds.models).map((p) => ({ path: p.path, lastmod: latestOf(p.left.last_verified, p.right.last_verified) })),

@@ -9,18 +9,19 @@ import { applyScheduledPrices } from '../lib/pricing';
 import { openImageModels } from '../lib/images';
 import { openVoices } from '../lib/speech';
 import { DATA_LICENSE, SITE_NAME, SITE_URL } from '../lib/siteConfig';
+import { trackedRecords } from '../lib/records';
 import type { Dataset } from '../lib/types';
 
 export async function GET(): Promise<Response> {
   const { oldest, newest } = verifiedRange(bundle as Dataset);
   const { models, older_models } = applyScheduledPrices(bundle as Dataset, BUILD_DATE);
-  const totalRecords = bundle.services.length + bundle.models.length + bundle.older_models.length + bundle.credits.length;
+  const totalRecords = trackedRecords(bundle as Dataset).length;
   const lines = [
     `# ${SITE_NAME}`,
     '',
-    `> Open-math SaaS, cloud, LLM API, and startup credit pricing cliff simulator. Every record checked ${checkedSpan([oldest, newest])}. Zero paywalls, zero cookies, zero pay-to-rank affiliate weighting.`,
+    `> Open-math SaaS, cloud, LLM API, and startup credit pricing cliff simulator. Every record was last checked ${checkedSpan([oldest, newest])}. Zero paywalls, zero cookies, zero pay-to-rank affiliate weighting.`,
     '',
-    `TierLedge tracks ${bundle.services.length} cloud/infra services, ${bundle.models.length} current and ${bundle.older_models.length} older LLM API models, and ${bundle.credits.length} startup credit programs (${totalRecords} records total) in a Rust-validated JSON dataset.`,
+    `TierLedge tracks ${bundle.services.length} cloud/infra services, ${bundle.models.length} current and ${bundle.older_models.length} older LLM API models, ${bundle.credits.length} startup credit programs and the prices behind its other calculators (${totalRecords} records in total) in a Rust-validated JSON dataset.`,
     '',
     `## Key Pricing Cliffs (${monthYear(newest)})`,
     '- **Vercel**: Hobby ($0) prohibits commercial projects; commercial apps require Pro at $20/deploying seat/mo. Pro includes 1M CDN requests and 1 TB a month; past either, a bigger Flat Rate CDN tier adds $20/mo (10M requests, 50 TB), or on-demand costs $2 per million requests and $0.15/GB after a $20 usage credit that also pays for functions.',

@@ -32,7 +32,7 @@ const {
 
 const canonical = canonicalUrl(canonicalPath);
 const image = shareImage(canonicalPath);
-const { oldest } = verifiedRange(bundle as Dataset);
+const { oldest, newest } = verifiedRange(bundle as Dataset);
 const nav = [
   ['simulator', '/', 'Simulator'],
   ['calculators', '/calculators/', 'Calculators'],
@@ -105,7 +105,7 @@ const schemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
       <div class="container header-inner">
         <div class="brand-wrap">
           <a href="/" class="wordmark">{SITE_NAME}</a>
-          <span class="status-stamp">Every price checked since {oldest}</span>
+          <span class="status-stamp">Last checks {oldest} to {newest}</span>
         </div>
         <nav class="site-nav" aria-label="Main navigation">
           {nav.map(([key, href, label]) => (

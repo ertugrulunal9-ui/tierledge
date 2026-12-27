@@ -65,10 +65,10 @@ Bu rehber, TierLedge'i **sıfır ücretli servis, sıfır API, sıfır veritaban
 > - Paid startup perk directories advertise "$500K+ in credits!" even when bootstrapped solo founders can only claim a fraction directly for free.
 > - Dead or paused programs stay listed for months.
 >
-> What TierLedge includes right now (records last checked between Dec 20 and Dec 25, 2026):
-> - 26 infrastructure services (Vercel, Cloudflare, Netlify, GitHub Pages, Railway, Render, Heroku, Fly.io, Hetzner, DigitalOcean, Supabase, Neon, PlanetScale, Render Postgres, Heroku Postgres, Turso, MongoDB Atlas, Clerk, Auth0, WorkOS, Firebase Authentication, Supabase Auth, Better Auth, Resend, Amazon SES, Postmark) + 18 LLM API models.
+> What TierLedge includes right now (records last checked between Dec 20 and Dec 26, 2026):
+> - 27 infrastructure services (Vercel, Cloudflare, Netlify, GitHub Pages, Railway, Render, Heroku, Fly.io, Hetzner, DigitalOcean, Supabase, Neon, PlanetScale, Render Postgres, Heroku Postgres, Turso, MongoDB Atlas, Clerk, Auth0, WorkOS, Firebase Authentication, Supabase Auth, Better Auth, Resend, Amazon SES, Postmark, Cloudflare Email Service) + 18 LLM API models.
 > - Explicit "Show math" formulas and blunt field notes per tier (e.g., Clerk's $0.02/MRU cliff past 50K, Supabase's $25 -> $599 SOC2 jump, Netlify's 300-credit / ~15 GB hard pause on new Free accounts, Resend's 100/day cap).
-> - 20 credit programs split by marketing headline vs. realistic solo/funded value (DigitalOcean Hatch and the Anthropic program flagged paused). Right now a bootstrapped registered company sees ~$1.58M in headline numbers vs. ~$91K realistic direct self-serve value.
+> - 22 credit programs split by marketing headline vs. realistic solo/funded value (DigitalOcean Hatch and the Anthropic program flagged paused). Right now a bootstrapped registered company sees ~$1.70M in headline numbers vs. ~$110K realistic direct self-serve value.
 > - AI agents read the vendor pages and keep the data current; tierledge.com/corrections/ lists the wrong prices, limits and rules we fixed.
 > - Stack state encodes into the URL query string, zero cookies, zero accounts, zero backend.
 >
@@ -76,7 +76,7 @@ Bu rehber, TierLedge'i **sıfır ücretli servis, sıfır API, sıfır veritaban
 
 ### Reddit Draft (`r/SaaS` / `r/webdev`)
 
-**Title:** `I built a free price simulator for 26 developer services and 20 startup credit programs—here are the sharpest hidden pricing cliffs`
+**Title:** `I built a free price simulator for 27 developer services and 22 startup credit programs—here are the sharpest hidden pricing cliffs`
 
 **Body:**
 > While pricing out early-stage SaaS stacks, I kept seeing two recurring traps: free tiers that quietly jump 10x–24x on one rule, and paid perk sites advertising "$1M+ in credits" where bootstrapped founders actually get rejected after paying the fee.
@@ -88,6 +88,6 @@ Bu rehber, TierLedge'i **sıfır ücretli servis, sıfır API, sıfır veritaban
 > 2. **Clerk:** Free up to 50K retained users, then $0.02/MRU ($1,025/mo at 100K users).
 > 3. **Supabase SOC2:** Pro ($25/mo) to Team ($599/mo)—a 24x jump if an enterprise buyer asks for SOC2.
 > 4. **Resend Free:** The 100 emails/day cap triggers $20 Pro on launch spikes well before 3,000 emails/mo.
-> 5. **Startup credits reality check:** Out of $1.58M in headline totals across 20 programs, a bootstrapped registered founder realistically qualifies for ~$91K directly (and DigitalOcean Hatch and the Anthropic program accept no applications right now).
+> 5. **Startup credits reality check:** Out of $1.70M in headline totals across 22 programs, a bootstrapped registered founder realistically qualifies for ~$110K directly (and DigitalOcean Hatch and the Anthropic program accept no applications right now).
 >
 > AI agents read the vendor pages and keep the data current, and tierledge.com/corrections/ lists the wrong prices, limits and rules we fixed. Everything runs client-side from validated JSON files so you can inspect every formula with "Show math" and share your stack via URL. If any provider changed a limit recently, let me know so I can update the dataset.

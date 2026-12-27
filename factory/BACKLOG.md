@@ -4,12 +4,12 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
 
 ## Sıradaki
 
-0. **1 Ocak sürümü tek sürümdür** ve `claude/adoring-ritchie-9e3f67` dalındaki güven düzeltmelerini de içerir (sahibinin kararı, 27 Aralık). O dal, `claude/admiring-ritchie-ujpe5r`
-   dalının `e73e5c7` hâlini çakışmaları çözülmüş olarak içeriyor. Yayınlarken `data/updates.json` içindeki 27 Aralık tarihli Anthropic kaydına yayın gününü yaz,
+0. **1 Ocak sürümü tek sürümdür** (sahibinin kararı, 27 Aralık). `claude/adoring-ritchie-9e3f67` dalı `claude/admiring-ritchie-ujpe5r` dalına alındı ve
+   birleşmiş hâli incelendi: yayın bu daldan çıkar. Yayınlarken `data/updates.json` içindeki 27 Aralık tarihli Anthropic kaydına yayın gününü yaz,
    Gemini değişikliğini `vendor_change` olarak ekle ve paketi yeniden çıkar.
 1. **Tarihi belli fiyat değişiklikleri.** Her birini satıcının sayfasında doğrula, sonra kaydı güncelle ve
    `data/updates.json` içine `vendor_change` olarak yaz:
-   - 1 Ocak sürümünden önce: `release-reviewer` ajanı `3182c2b..HEAD` aralığını incelesin (yedinci incelemenin düzeltmeleri ve sonrası). Öncesi incelendi.
+   - 1 Ocak sürümünden önce: `release-reviewer` ajanı `3182c2b..HEAD` aralığını incelesin (yedinci incelemenin düzeltmeleri ve sonrası). Öncesi ve `e73e5c7..604d53f` (birleştirme) incelendi.
    - 1 Ocak 2027: Gemini 3.8 Flash iki katına çıkıyor. Yeni fiyatı ana fiyat yap, `scheduled_price` alanını kaldır,
      `data/older_models.json` içindeki Gemini 3.6 Flash için de aynısını yap. Gemini 3.8 Flash ve Gemini Helium notlarındaki "From Jan 1" cümlesini geçmişe çevir, yayınla.
      `data/text_to_speech.json` içindeki iki Gemini 3.8 TTS kaydı şimdiden yeni fiyatla yazıldı ("since January 1, 2027"): yayından önce Google'ın sayfasında doğrula, değişmediyse düzelt. Bu yüzden 1 Ocak'tan önce yayınlama.

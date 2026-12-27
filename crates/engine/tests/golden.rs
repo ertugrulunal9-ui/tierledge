@@ -1217,6 +1217,10 @@ fn public_updates_name_a_record_once_a_day() {
     assert!(check(&|_| {}).is_ok());
     assert!(check(&|u| u.date = first.date.clone()).is_err(), "same record on the same day");
     assert!(check(&|u| u.record_id = "no-such-record".into()).is_err());
+    assert!(check(&|u| u.record_id = "openai-gpt-transcribe".into()).is_err(), "a calculator record needs its set");
+    for id in ["transcription:openai-gpt-transcribe", "closing_models:openai-realtime-mini", "project_rules:vercel", "log_costs:vercel", "sandboxes:e2b", "copilot"] {
+        assert!(check(&|u| u.record_id = id.into()).is_ok(), "{id}");
+    }
     assert!(check(&|u| u.before = " ".into()).is_err());
 }
 

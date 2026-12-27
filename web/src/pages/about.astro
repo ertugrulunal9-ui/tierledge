@@ -41,7 +41,7 @@ const jsonLd = buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Abou
     <h2>AI does most of the work</h2>
     <p>
       AI agents read the vendors' pages, update the records, and write the code and most of the text. They run on Claude, made by Anthropic.
-      They also choose most of what gets built. The owner sets the direction and the limits. Within them the agents publish up to two releases a week on their own, so nobody rechecks every price by hand.
+      They also choose most of what gets built. The owner sets the direction and the limits. The agents may publish up to two releases a week on their own, and more only if the owner agrees. Nobody rechecks every price by hand.
     </p>
     <p>
       Anthropic's models are also in our <a href="/llm/">LLM price comparison</a>. They go through the same formula as every other model,
@@ -53,7 +53,7 @@ const jsonLd = buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Abou
     <h2>How a price is checked</h2>
     <ul>
       <li>A price comes from the vendor's own page or announcement. Where a bill depends on usage, part of it is our own estimate. The <a href="/methodology/">methodology</a> explains how we estimate.</li>
-      <li>Each of the {records.length} services, models and credit programs shows the day it was last compared with its source. The oldest check is from {oldest}, the newest from {newest}. The methodology lists every date.</li>
+      <li>Each of the {records.length} records carries the day it was last compared with its source. The oldest check is from {oldest}, the newest from {newest}. The <a href="/methodology/#freshness">freshness table</a> lists the dates.</li>
       <li>Once a day a script compares the prices on vendor pages with the day before. It opens a public issue when something moved and never edits a record itself.</li>
       <li>Before a release, automated tests recompute the bills in two separate programs, and a second AI agent reviews the changed numbers and pages.</li>
     </ul>

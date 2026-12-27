@@ -3,14 +3,16 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import rawBundle from '../data/bundle.json';
 import { cacheWriteNote, databaseSizeNote, hostComputeNote, verifiedRange } from '../lib/display';
 import { MIN_ENGINE_SWAP_SAVING_USD, MIN_SWAP_SAVING_USD } from '../lib/pricing';
-import { trackedRecords } from '../lib/records';
+import { calculatorSets, mainRecords, trackedRecords } from '../lib/records';
 import { buildBreadcrumbSchema, buildDatasetSchema } from '../lib/seo';
 import { DATA_LICENSE } from '../lib/siteConfig';
 import type { Dataset } from '../lib/types';
 
 const bundle = rawBundle as Dataset;
 
-const rows = trackedRecords(bundle);
+const rows = mainRecords(bundle);
+const sets = calculatorSets(bundle).map((s) => ({ ...s, dates: s.records.map((r) => r.verified).sort() }));
+const total = trackedRecords(bundle).length;
 const cachedShare = Math.max(...bundle.storage.flatMap((s) => s.plans.map((p) => p.cached_pct)));
 const latest = verifiedRange(bundle).newest;
 const creditStatus = new Map(bundle.credits.map((c) => [c.id, c.status]));
@@ -24,7 +26,7 @@ const jsonLd = [
 ---
 <BaseLayout
   title="TierLedge — Methodology, Price Checks & Disclaimer"
-  description={`Open pricing formulas, automated Rust policy-change watcher details, freshness table for all ${rows.length} tracked items, and legal disclaimer.`}
+  description={`Open pricing formulas, automated Rust policy-change watcher details, freshness table for all ${total} tracked records, and legal disclaimer.`}
   active="methodology"
   canonicalPath="/methodology/"
   jsonLd={jsonLd}
@@ -89,7 +91,7 @@ const jsonLd = [
     </p>
     <ul style="margin:0;padding-left:20px;font-size:13px;">
       <li><a href="/llms.txt"><code class="mono">/llms.txt</code></a> — concise Markdown summary of core 2026 pricing cliffs and site routes.</li>
-      <li><a href="/llms-full.txt"><code class="mono">/llms-full.txt</code></a> — complete Markdown datasheet of all {rows.length} tracked records.</li>
+      <li><a href="/llms-full.txt"><code class="mono">/llms-full.txt</code></a> — complete Markdown datasheet of all {total} tracked records.</li>
       <li><a href="/data/tierledge-dataset.json"><code class="mono">/data/tierledge-dataset.json</code></a> — structured JSON dataset snapshot with schema version.</li>
       <li><a href="/data/llm-prices.csv"><code class="mono">/data/llm-prices.csv</code></a> — token prices of {bundle.models.length} current and {bundle.older_models.length} older LLM models, one row per model.</li>
       <li><a href="/data/service-plans.csv"><code class="mono">/data/service-plans.csv</code></a> — plans of all {bundle.services.length} cloud services, one row per plan. <code class="mono">price_is_estimate</code> marks prices that include usage we estimated.</li>
@@ -122,8 +124,23 @@ const jsonLd = [
     </div>
   </div>
 
-  <div class="panel">
-    <h2>5. Data Freshness Table ({rows.length} Tracked Records)</h2>
+  <div class="panel" id="freshness">
+    <h2>5. Data Freshness Table ({total} Tracked Records)</h2>
+    <p class="field-note" style="margin:0 0 10px;">
+      {total - rows.length} records belong to one calculator each and are counted by page. The {rows.length} services, models and credit programs follow one by one.
+    </p>
+    <table class="ledger stack" style="margin-bottom:18px;">
+      <thead><tr><th>Calculator records</th><th>Records</th><th>Last Verified</th></tr></thead>
+      <tbody>
+        {sets.map((s) => (
+          <tr>
+            <td><a href={s.path}>{s.name}</a></td>
+            <td class="mono" data-label="Records">{s.records.length}</td>
+            <td class="mono" data-label="Last Verified">{s.dates[0] === s.dates[s.dates.length - 1] ? s.dates[0] : `${s.dates[0]} to ${s.dates[s.dates.length - 1]}`}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
     <div class="table-scroll">
       <table class="ledger stack">
         <thead><tr><th>Name</th><th>Type</th><th>ID</th><th>Last Verified</th><th>Source</th></tr></thead>

@@ -2,7 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import rawBundle from '../data/bundle.json';
 import { latestOf } from '../lib/display';
-import { correctedRecords, launchRecord, publicUpdates, uncheckedSinceLaunch, UPDATE_LABEL } from '../lib/records';
+import { correctedSentence, launchRecord, publicUpdates, uncheckedSinceLaunch, UPDATE_LABEL } from '../lib/records';
 import { buildBreadcrumbSchema } from '../lib/seo';
 import { GITHUB_REPO, reportIssueUrl } from '../lib/siteConfig';
 import type { Dataset } from '../lib/types';
@@ -11,10 +11,9 @@ const bundle = rawBundle as Dataset;
 const updates = publicUpdates(bundle);
 const corrections = updates.filter((u) => u.kind === 'correction');
 const vendorChanges = updates.length - corrections.length;
-const corrected = correctedRecords(bundle);
 const launch = launchRecord(bundle);
 const unchecked = uncheckedSinceLaunch(bundle);
-const newest = latestOf(...updates.map((u) => u.date));
+const lastCorrection = latestOf(...corrections.map((u) => u.date));
 const jsonLd = buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Corrections', path: '/corrections/' }]);
 ---
 <BaseLayout
@@ -31,8 +30,8 @@ const jsonLd = buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Corr
   </p>
 
   <div class="answer-box">
-    <strong>{corrections.length} corrections so far, the last on {newest}.</strong>
-    They concern {corrected('credit')} startup credit programs, {corrected('service')} services and {corrected('model')} LLM models.
+    <strong>{corrections.length} corrections so far, the last on {lastCorrection}.</strong>
+    They concern {correctedSentence(bundle)}.
     Of the {launch.total} records we launched with, {launch.corrected} needed a fix.
     {unchecked && `${unchecked.name} is not on the list because we could not recheck it: its page blocks our agents.`}
     {vendorChanges === 0 ? 'The list has no vendor price change yet.' : `${vendorChanges} more ${vendorChanges === 1 ? 'entry is a change' : 'entries are changes'} made by a vendor.`}

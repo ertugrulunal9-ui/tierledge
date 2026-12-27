@@ -17468,6 +17468,13 @@
     },
     {
       "date": "2026-12-25",
+      "record_id": "cloudflare",
+      "kind": "correction",
+      "before": "CPU time was not counted, so every 100,000 users above the first 100,000 cost $3 a month on Workers Paid.",
+      "after": "They cost $4.40, by our estimate of 100 requests per user and 7 ms of CPU time each."
+    },
+    {
+      "date": "2026-12-25",
       "record_id": "hetzner",
       "kind": "correction",
       "before": "A server with 8 GB of memory was taken as enough for 500,000 users.",
@@ -17631,8 +17638,8 @@
       "date": "2026-12-24",
       "record_id": "flyio",
       "kind": "correction",
-      "before": "No free plan, and no limit on team size.",
-      "after": "Free includes $5 of usage a month for one user. Developer allows 3 users, and a fourth needs Team at $250."
+      "before": "No free plan, and no limit on team size. Paid use started at $7 a month, our estimate with a dedicated IP address.",
+      "after": "Free includes $5 of usage a month for one user. Developer allows 3 users, and a fourth needs Team at $250. Paid use starts at $4.39, the price of the machine we count on."
     },
     {
       "date": "2026-12-24",

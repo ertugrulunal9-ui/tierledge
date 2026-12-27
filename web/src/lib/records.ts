@@ -2,7 +2,8 @@ import { modelSlug } from './display';
 import type { Dataset, RecordUpdate } from './types';
 
 export interface TrackedRecord {
-  kind: 'service' | 'payments' | 'storage' | 'model' | 'credit';
+  kind: 'service' | 'payments' | 'storage' | 'model' | 'credit' | 'calculator';
+  /** What `record_id` in data/updates.json says. */
   id: string;
   name: string;
   verified: string;
@@ -12,8 +13,45 @@ export interface TrackedRecord {
   path: string;
 }
 
-/** Every record a visitor can look up, in the order of the freshness table. */
-export function trackedRecords(ds: Dataset): TrackedRecord[] {
+/** Records that only one calculator page uses. */
+export interface CalculatorSet {
+  name: string;
+  path: string;
+  records: TrackedRecord[];
+}
+
+/** An id is unique only within its set, so data/updates.json writes the set in front: "transcription:deepgram-nova-3". */
+export function calculatorSets(ds: Dataset): CalculatorSet[] {
+  const set = <T extends { last_verified: string }>(key: string, name: string, path: string, rows: T[], of: (r: T) => { id: string; name: string; url: string }): CalculatorSet => ({
+    name,
+    path,
+    records: rows.map((r) => ({ ...of(r), id: `${key}:${of(r).id}`, kind: 'calculator' as const, verified: r.last_verified, path })),
+  });
+  const vendor = (r: { id: string; provider: string; name: string; source_url: string }) => ({ id: r.id, name: `${r.name} (${r.provider})`, url: r.source_url });
+  const service = (id: string) => ds.services.find((s) => s.id === id)?.name ?? id;
+  const whole = (key: string, name: string, path: string, verified: string, url: string): CalculatorSet => ({
+    name,
+    path,
+    records: [{ kind: 'calculator', id: key, name, verified, url, path }],
+  });
+  return [
+    set('closing_models', 'Closing LLM models', '/llm/shutdown-dates/', ds.closing_models, (r) => ({ id: r.id, name: `${r.api_names[0]} (${r.provider})`, url: r.source_url })),
+    set('image_generation', 'Image prices', '/image-generation-pricing/', ds.image_generation, (r) => ({ ...vendor(r), name: `${r.name}${r.quality ? `, ${r.quality}` : ''} (${r.provider})` })),
+    set('transcription', 'Speech-to-text prices', '/speech-to-text-pricing/', ds.transcription, (r) => ({ ...vendor(r), name: `${r.name}, ${r.mode} (${r.provider})` })),
+    set('text_to_speech', 'Text-to-speech prices', '/text-to-speech-pricing/', ds.text_to_speech, vendor),
+    set('embeddings', 'Embedding prices', '/embedding-pricing/', ds.embeddings, vendor),
+    set('vector_stores', 'Vector databases', '/vector-database-pricing/', ds.vector_stores, (r) => ({ id: r.id, name: r.name, url: r.sources[0] })),
+    set('sandboxes', 'AI sandboxes', '/sandbox-pricing/', ds.sandboxes, (r) => ({ id: r.id, name: r.name, url: r.sources[0] })),
+    whole('copilot', 'GitHub Copilot price list', '/github-copilot-credits/', ds.copilot.last_verified, ds.copilot.sources.models),
+    whole('github_actions', 'GitHub Actions price list', '/github-actions-pricing/', ds.github_actions.last_verified, ds.github_actions.sources.rates),
+    set('log_costs', 'Log prices', '/log-pricing/', ds.log_costs, (r) => ({ id: r.id, name: `${r.name} logs`, url: r.sources[0] })),
+    set('spend_limits', 'Spending limits', '/spending-limits/', ds.spend_limits, (r) => ({ id: r.id, name: `${r.name} spending limit`, url: r.sources[0] })),
+    set('project_rules', 'Rules for several projects', '/side-projects/', ds.project_rules, (r) => ({ id: r.service_id, name: `${service(r.service_id)} project rules`, url: r.sources[0] })),
+  ];
+}
+
+/** The records with a page or a row of their own, in the order of the freshness table. */
+export function mainRecords(ds: Dataset): TrackedRecord[] {
   return [
     ...ds.services.map((s) => ({ kind: 'service' as const, id: s.id, name: s.name, verified: s.last_verified, url: s.official_url, path: `/services/${s.id}/` })),
     ...ds.payments.map((s) => ({ kind: 'payments' as const, id: s.id, name: s.name, verified: s.last_verified, url: s.official_url, path: '/payment-fees/' })),
@@ -22,6 +60,9 @@ export function trackedRecords(ds: Dataset): TrackedRecord[] {
     ...ds.credits.map((c) => ({ kind: 'credit' as const, id: c.id, name: c.name, verified: c.last_verified, url: c.official_url, path: `/credits/${c.id}/` })),
   ];
 }
+
+/** Everything with a check date. */
+export const trackedRecords = (ds: Dataset): TrackedRecord[] => [...mainRecords(ds), ...calculatorSets(ds).flatMap((s) => s.records)];
 
 export const UPDATE_LABEL: Record<RecordUpdate['kind'], string> = {
   correction: 'Correction',
@@ -70,4 +111,20 @@ export const uncheckedSinceLaunch = (ds: Pick<Dataset, 'credits'>) => ds.credits
 export function correctedRecords(ds: Dataset): (kind: TrackedRecord['kind']) => number {
   const wrong = new Map(publicUpdates(ds).filter((u) => u.kind === 'correction').map((u) => [u.record_id, u.record.kind]));
   return (kind) => [...wrong.values()].filter((k) => k === kind).length;
+}
+
+const KIND_WORDS: [TrackedRecord['kind'], string, string][] = [
+  ['credit', 'startup credit program', 'startup credit programs'],
+  ['service', 'service', 'services'],
+  ['storage', 'file storage service', 'file storage services'],
+  ['payments', 'payment service', 'payment services'],
+  ['model', 'LLM model', 'LLM models'],
+  ['calculator', 'calculator record', 'calculator records'],
+];
+
+/** "19 startup credit programs, 15 services and 5 LLM models": the kinds of record we corrected. */
+export function correctedSentence(ds: Dataset): string {
+  const count = correctedRecords(ds);
+  const parts = KIND_WORDS.filter(([kind]) => count(kind) > 0).map(([kind, one, many]) => `${count(kind)} ${count(kind) === 1 ? one : many}`);
+  return parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}` : parts.join('');
 }
