@@ -19,6 +19,7 @@ import { correctedRecords, trackedRecords } from './records';
 import { growth } from './serviceCalculator';
 import { canonicalUrl } from './siteConfig';
 import { billOn, closingLlms, evenAt } from './shutdowns';
+import { AUTH_EXAMPLES, rankAuth } from './authPrices';
 import { describeSso, rankSso, SSO_START } from './sso';
 import { describeStorage, rankStorage, STORAGE_START, STORAGE_USES } from './storage';
 import { cheaperStorage, storagePairs } from './storageCompare';
@@ -29,7 +30,7 @@ import { AGENT_EXAMPLES, rankAgents } from './agents';
 import { rankSearches, SEARCH_EXAMPLES } from './searchApis';
 import { rankVectors, VECTOR_EXAMPLES } from './vectors';
 import { hourPrice } from './transcription';
-import { dayLabel, isDated, plannedChanges } from './comingChanges';
+import { dayLabel, isDated, plannedChanges, stageOn } from './comingChanges';
 import type { Dataset, LlmModel } from './types';
 
 export interface ShareRow {
@@ -207,6 +208,15 @@ for (const pair of storagePairs(ds)) {
   });
 }
 const sso = rankSso(ds, SSO_START.customers, SSO_START.users).filter((r) => r.est);
+const authBills = rankAuth(ds, AUTH_EXAMPLES[0].state).filter((r) => r.est.fits);
+cards.set('/auth-pricing/', {
+  section: 'Auth pricing',
+  title: 'What does user sign-in cost?',
+  note: `A month with 100,000 users. ${authBills.filter((r) => r.est.monthly_usd === 0).length} of ${authBills.length} priced services cost nothing.`,
+  checked: month(...authBills.map((r) => r.svc.last_verified)),
+  rows: authBills.slice(-4).map((r) => ({ label: shortName(r.svc.name), values: [`${usd(r.est.monthly_usd)}/mo`] })),
+});
+
 cards.set('/sso-pricing/', {
   section: 'SSO pricing',
   title: 'What SAML SSO costs',
@@ -401,7 +411,7 @@ cards.set('/methodology/', {
   ],
 });
 
-const ahead = plannedChanges(ds).filter(isDated).filter((c) => c.date >= BUILD_DATE);
+const ahead = plannedChanges(ds).filter(isDated).filter((c) => stageOn(c, BUILD_DATE) === 'ahead');
 cards.set('/price-changes/', {
   section: 'Coming price changes',
   title: 'What gets dearer, and what closes?',

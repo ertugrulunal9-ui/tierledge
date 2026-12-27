@@ -41,7 +41,7 @@ export function latestOf(...dates: string[]): string {
 /** The last check of every record falls between these two days. */
 export function verifiedRange(ds: Dataset): { oldest: string; newest: string } {
   const dates = [
-    ds.services, ds.storage, ds.payments, ds.models, ds.older_models, ds.credits, ds.closing_models, ds.coming_changes.filter((c) => c.date === null || c.date >= BUILD_DATE), ds.spend_limits, ds.project_rules, ds.log_costs,
+    ds.services, ds.storage, ds.payments, ds.models, ds.older_models, ds.credits, ds.closing_models, ds.coming_changes.filter((c) => c.date === null || (c.until ?? c.date) >= BUILD_DATE), ds.spend_limits, ds.project_rules, ds.log_costs,
     ds.transcription, ds.text_to_speech, ds.image_generation, ds.embeddings, ds.vector_stores, ds.sandboxes, ds.search_apis, [ds.copilot, ds.github_actions],
   ].flatMap((rows: { last_verified: string }[]) => rows.map((r) => r.last_verified)).sort();
   return { oldest: dates[0], newest: dates[dates.length - 1] };
@@ -92,20 +92,22 @@ export const isEstimatedPlan = (t: Pick<Tier, 'name'>): boolean => /Usage Est\.|
 
 /**
  * The plan you land on when you outgrow the first one: the first dearer plan that takes at least as many users, or an
- * add-on that starts free and then bills per user. A service sold inside another vendor's plans has no
+ * add-on that starts free and then bills per user, or a plan that also starts free and bills less per user. A service sold inside another vendor's plans has no
  * paid plan of its own, so its next step is that vendor's.
  */
-export function nextPlan(ds: Pick<Dataset, 'services'>, svc: Service): { name: string; price: string; optional: boolean; tier: Tier } | undefined {
+export function nextPlan(ds: Pick<Dataset, 'services'>, svc: Service): { name: string; price: string; intro: string; tier: Tier } | undefined {
   const host = ds.services.find((s) => s.id === svc.bundled_with_id);
   const [first, ...rest] = (host ?? svc).tiers;
   const dearer = rest.filter((t) => t.base_usd > first.base_usd);
   const addOn = rest.find((t) => t.base_usd === first.base_usd && t.mau_overage_usd > 0 && first.mau_overage_usd === 0);
-  const tier = addOn ?? dearer.find((t) => first.max_mau > 0 && (t.max_mau === 0 || t.max_mau >= first.max_mau)) ?? dearer[0];
+  const thriftier = rest.find((t) => t.base_usd === first.base_usd && t.mau_overage_usd > 0 && t.mau_overage_usd < first.mau_overage_usd);
+  const perUser = addOn ?? thriftier;
+  const tier = perUser ?? dearer.find((t) => first.max_mau > 0 && (t.max_mau === 0 || t.max_mau >= first.max_mau)) ?? dearer[0];
   if (!tier) return undefined;
-  const price = addOn
+  const price = perUser
     ? `free up to ${tier.mau_overage_after.toLocaleString('en-US')} users, then $${tier.mau_overage_usd} each`
     : `${planPrice(tier.base_usd)}/mo`;
-  return { name: host ? `${shortName(host.name)} ${tier.name}` : tier.name, price, optional: Boolean(addOn), tier };
+  return { name: host ? `${shortName(host.name)} ${tier.name}` : tier.name, price, intro: addOn ? 'An optional extra is the' : thriftier ? 'The cheaper plan is' : '', tier };
 }
 
 /** Explains the extra plan in the price of a service that is not sold on its own. */

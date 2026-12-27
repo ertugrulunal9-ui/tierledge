@@ -1,7 +1,7 @@
 import { embeddingBadge, embeddingPrice } from '../lib/embeddings';
 import { billedFor, rankSandboxes, SANDBOX_EXAMPLES, sandboxUse } from '../lib/sandboxes';
 import { AGENT_EXAMPLES, rankAgents } from '../lib/agents';
-import { eventLines, KIND, plannedChanges, stageOn } from '../lib/comingChanges';
+import { eventLines, kindLabel, plannedChanges, stageOn } from '../lib/comingChanges';
 import { requestLimit } from '../lib/llm';
 import { rankSearches, SEARCH_EXAMPLES } from '../lib/searchApis';
 import { rankVectors, VECTOR_EXAMPLES } from '../lib/vectors';
@@ -80,7 +80,7 @@ export async function GET(): Promise<Response> {
 
   const planned = plannedChanges(bundle as unknown as Dataset).filter((c) => c.kind !== 'model' && stageOn(c, BUILD_DATE) !== 'past');
   lines.push(`## Announced Price Changes and Shutdowns (${planned.length} entries)`, '', 'Closing models are in the next section and in the model records.', '');
-  for (const c of planned) lines.push(`- **${c.vendor}: ${c.title}** (${c.date ? `${c.kind === 'offer' ? 'until ' : ''}${c.date}` : c.when}, ${KIND[c.kind].label.toLowerCase()}): ${eventLines(c).join(' ')} Checked ${c.verified} at ${c.sources[0]}`);
+  for (const c of planned) lines.push(`- **${c.vendor}: ${c.title}** (${c.date ? `${c.kind === 'offer' ? 'until ' : ''}${c.date}${c.until ? ` to ${c.until}` : ''}` : c.when}, ${kindLabel(c.kind, stageOn(c, BUILD_DATE)).toLowerCase()}): ${eventLines(c).join(' ')} Checked ${c.verified} at ${c.sources[0]}`);
   lines.push('');
 
   lines.push(`## Other Closing LLM Models (${bundle.closing_models.length} entries)`, '');

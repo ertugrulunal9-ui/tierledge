@@ -48,7 +48,7 @@ const rule = projectRule(ds, svc.id);
 const logs = logRules(ds, svc.id);
 
 const metered = first.overage_email_per_1k_usd > 0 || first.mau_overage_usd > 0 || first.overage_egress_per_gb_usd > 0;
-const answerSummary = `${name} starts with ${first.name} (${planPrice(first.base_usd)}/mo)${first.testing_only ? ', which is for testing and not for production' : first.commercial_allowed ? ', which allows commercial projects' : ', which does NOT allow commercial projects'}. ${nextPaid ? `${nextPaid.optional ? 'An optional extra is the' : 'The next paid tier is'} ${nextPaid.name}${nextPaid.optional ? ':' : ' at'} ${nextPaid.price}${nextPaid.tier.per_seat_usd > 0 ? ` plus $${nextPaid.tier.per_seat_usd}/extra seat` : ''}.` : metered ? (first.included_emails_per_month > 0 || first.included_egress_gb > 0 ? 'Beyond what is included you pay for what you use.' : 'You pay for what you use.') : 'We list no bigger plan.'} Verified against official pricing docs on ${svc.last_verified}.`;
+const answerSummary = `${name} starts with ${first.name} (${planPrice(first.base_usd)}/mo)${first.testing_only ? ', which is for testing and not for production' : first.commercial_allowed ? ', which allows commercial projects' : ', which does NOT allow commercial projects'}. ${nextPaid ? `${nextPaid.intro || 'The next paid tier is'} ${nextPaid.name}${nextPaid.intro ? ':' : ' at'} ${nextPaid.price}${nextPaid.tier.per_seat_usd > 0 ? ` plus $${nextPaid.tier.per_seat_usd}/extra seat` : ''}.` : metered ? (first.included_emails_per_month > 0 || first.included_egress_gb > 0 ? 'Beyond what is included you pay for what you use.' : 'You pay for what you use.') : 'We list no bigger plan.'} Verified against official pricing docs on ${svc.last_verified}.`;
 
 const faqs = [
   growthFaq(svc, grown),
@@ -179,7 +179,7 @@ const issueUrl = reportIssueUrl(`Outdated price: ${svc.id}`, `Source: ${svc.offi
         </tbody>
       </table>
     </div>
-    {svc.sso && <p class="field-note" style="margin:10px 0 0;"><strong>SSO for business customers is not in these totals.</strong> {svc.sso.note} <a href="/sso-pricing/">Compare SSO prices</a>.</p>}
+    {svc.sso && <p class="field-note" style="margin:10px 0 0;"><strong>SSO for business customers is not in these totals.</strong> {svc.sso.note} <a href="/sso-pricing/">Compare SSO prices</a>. The <a href="/auth-pricing/">auth price page</a> has all of these services with MFA or a SOC2 report.</p>}
     {ownStorage && <p class="field-note" style="margin:10px 0 0;"><strong>{sharedFee > 0 ? 'File storage above the plan is not in these totals.' : 'File storage is not in these totals.'}</strong> {sharedFee > 0 && `The storage page counts the same $${sharedFee}/mo plan, so do not add it twice. `}See what files cost on <a href="/storage-pricing/">{ownStorage.name} and {ds.storage.length - 2} other storage services</a>.</p>}
   </div>
 

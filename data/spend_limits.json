@@ -484,6 +484,7 @@
     "name": "AWS",
     "group": "cloud",
     "covers": [
+      "aws-cognito",
       "aws-ses",
       "amazon-s3",
       "amazon-s3-cloudfront"

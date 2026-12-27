@@ -5,6 +5,11 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
 ## Vardiya arası: 27 Aralık 2026 (1 Ocak sürümüne girecek)
 
 **Üretilen:**
+- `/auth-pricing/`: aynı kullanıcı sayısı yedi giriş hizmetinde, ucuzdan pahalıya. MFA, SOC2 raporu, panel kullanıcısı ve bir gün gelip dönmeyenler seçilebiliyor.
+  Kimin kullanıcı sayıldığını satıcı satıcı anlatıyor (Clerk ertesi gün dönmeyeni saymıyor). `web/src/lib/authPrices.ts`, kendi verisi yok; planlara `mfa_included` alanı eklendi.
+- Amazon Cognito veride: AWS'in 950.000 kullanıcılık iki örneği testte. Yeni havuzlar Essentials ile başlıyor ve Lite'ın neredeyse üç katına geliyor. Üç karşılaştırma ve bir alternatif sayfası.
+- Takvim sayfasının ikinci incelemesi: Gemini 3.7 Flash ve Google Cloud eklendi, MongoDB'nin bir ay süren artışı `until` alanıyla sonuna kadar "under way" görünüyor,
+  biten kampanyalar "Offer ended" yazıyor, zam sorusu biten kampanyaları da sayıyor, UTC'nin batısında yılbaşı gecesi artık tutarlı.
 - `/price-changes/`: duyurulmuş 29 fiyat değişikliği, biten kampanya ve kapanan ürün, artı kapanan modeller, tarihe göre. Eski ve yeni fiyat, kimi
   ilgilendirdiği ve ne yapılacağı yanında. Satıcıya göre süzülüyor ve takvime eklenebiliyor (`/calendar/all.ics` ve her satıcı için ayrı dosya).
   Sayfa her gün kendini yeniler: tarihi geçen kayıt, yeni yayın beklemeden "Just changed" altına iner.

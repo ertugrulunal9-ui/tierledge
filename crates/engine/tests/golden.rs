@@ -36,7 +36,7 @@ fn base_input() -> StackInput {
 #[test]
 fn dataset_has_expected_counts() {
     let d = ds();
-    assert_eq!(d.services.len(), 27);
+    assert_eq!(d.services.len(), 28);
     assert_eq!(d.models.len(), 18);
     assert_eq!(d.credits.len(), 22);
     assert_eq!(d.presets.len(), 3);
@@ -82,6 +82,24 @@ fn auth0_is_sold_by_user_quota_and_the_free_auth_services_stay_free() {
         estimate_service(service(&d, "auth0"), &inp).cliffs.iter().any(|c| c.headline.contains("25,000"))
     };
     assert_eq!((warned(300, 5), warned(25_000, 1), warned(26_000, 1)), (false, false, true));
+}
+
+#[test]
+fn cognito_matches_the_examples_of_aws() {
+    let d = ds();
+    let bill = |plan: &str, mau: u64| {
+        let mut svc = service(&d, "aws-cognito").clone();
+        svc.tiers.retain(|t| t.name.starts_with(plan));
+        let mut inp = base_input();
+        (inp.mau, inp.seats, inp.need_soc2) = (mau, 10, true);
+        let est = estimate_service(&svc, &inp);
+        (est.fits, est.monthly_usd)
+    };
+    // aws.amazon.com/cognito/pricing: 950,000 users cost $14,100 on Essentials and $4,405 on Lite.
+    assert_eq!((bill("Essentials", 950_000), bill("Lite", 950_000)), ((true, 14_100.0), (true, 4_405.0)));
+    assert_eq!((bill("Lite", 100_000), bill("Essentials", 100_000), bill("", 10_000)), ((true, 495.0), (true, 1_350.0), (true, 0.0)));
+    // The rate above a million users is not on the page in plain text, so we do not price it.
+    assert!(!bill("", 1_000_001).0);
 }
 
 #[test]
@@ -291,6 +309,7 @@ fn an_announced_change_needs_its_facts() {
     assert!(broken(&|d| d.coming_changes[r2].date = Some("March 15".into())));
     assert!(broken(&|d| d.coming_changes[r2].date = None), "no day and no words for it");
     assert!(broken(&|d| d.coming_changes[logs].date = Some("2027-03-01".into())), "a day and words for it");
+    assert!(broken(&|d| d.coming_changes[r2].until = Some("2027-03-15".into())), "a stretch of one day");
     assert!(broken(&|d| d.coming_changes[r2].kind = "increase".into()));
     assert!(broken(&|d| d.coming_changes[r2].sources.clear()));
     assert!(broken(&|d| d.coming_changes[r2].prices[0].after_usd = 0.015), "the price stays the same");
@@ -1087,6 +1106,8 @@ fn sso_prices_match_the_vendors_own_examples() {
     assert_eq!([usd("clerk", 3, 20), usd("clerk", 50, 20), usd("clerk", 100, 20)], [175.0, 3_175.0, 6_175.0]);
     // Supabase's billing example: 60 SSO users on Pro add $0.15. Google's: 10,000 SAML and OIDC users cost $149.25.
     assert_eq!([usd("supabase-auth", 3, 20), usd("firebase-auth", 10, 1_000)], [25.15, 149.25]);
+    // AWS: 5,000 SAML and OIDC users cost $74.25 on Cognito.
+    assert_eq!(usd("aws-cognito", 5, 1_000), 74.25);
     // Auth0: one connection is free. B2B Essentials includes 3 and Professional 5, then $100 each, up to 30.
     assert_eq!(price("auth0", 1, 500), Some(("Free".into(), 0.0)));
     assert_eq!(price("auth0", 10, 20), Some(("B2B Essentials 500 MAU".into(), 850.0)));

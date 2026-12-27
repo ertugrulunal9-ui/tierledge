@@ -33,6 +33,8 @@ export interface Tier {
   db_step_gb: number;
   /** The part of the base price that is the vendor's workspace fee, paid once per workspace. */
   workspace_fee_usd: number;
+  /** Users can confirm their sign-in with an authenticator app. Set on auth services only. */
+  mfa_included: boolean;
   caveat: string;
 }
 
@@ -98,6 +100,8 @@ export interface ComingChange {
   date: string | null;
   /** Stands in for the day when there is none, such as "Early 2027". */
   when: string;
+  /** The last day it can still arrive, when the vendor names a stretch that starts on `date`. */
+  until: string | null;
   /** "billing" was free until then, "surcharge" comes on top of the old bill. */
   kind: 'price' | 'billing' | 'surcharge' | 'offer' | 'closes' | 'terms';
   prices: { unit: string; before_usd: number; after_usd: number }[];

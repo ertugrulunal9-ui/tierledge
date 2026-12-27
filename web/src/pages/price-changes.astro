@@ -2,7 +2,7 @@
 import NeedsScript from '../components/NeedsScript.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import rawBundle from '../data/bundle.json';
-import { calendarPath, aheadText, closes, dayLabel, dueText, inText, isDated, KIND, plannedChanges, priceStep, RECENT_DAYS, stageOn, vendorSlug, type DatedChange } from '../lib/comingChanges';
+import { calendarPath, aheadText, closes, dayLabel, dearFrom, dueText, inText, isDated, KIND, kindLabel, plannedChanges, priceStep, RECENT_DAYS, stageOn, vendorSlug, type DatedChange } from '../lib/comingChanges';
 import { BUILD_DATE, checkedSpan, listNames, longDate, pageTitle } from '../lib/display';
 import { buildBreadcrumbSchema, buildFaqSchema } from '../lib/seo';
 import { SITE_URL } from '../lib/siteConfig';
@@ -15,16 +15,22 @@ const shown = all.filter((c) => c.stage !== 'past');
 const dated = shown.filter(isDated);
 const ahead = dated.filter((c) => c.stage === 'ahead');
 
-const monthOf = (c: DatedChange) => new Date(`${c.date}T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const monthName = (day: string) => new Date(`${day}T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const monthOf = (c: DatedChange) => monthName(c.date);
 const months = [...new Set(ahead.map(monthOf))].map((name) => ({ name, rows: ahead.filter((c) => monthOf(c) === name) }));
 const vendorsOf = (rows: Row[]) => [...new Set(rows.map((c) => c.vendor))].sort((a, b) => a.localeCompare(b));
 const vendors = vendorsOf(shown);
 const withCalendar = vendorsOf(dated);
 
-const costly = dated.filter((c) => ['price', 'billing', 'surcharge'].includes(c.kind));
+const costly = dated.filter((c) => ['price', 'billing', 'surcharge', 'offer'].includes(c.kind)).sort((a, b) => dearFrom(a).localeCompare(dearFrom(b)));
 /** The next month in which something costs more. */
-const dearMonth = costly.filter((c) => c.stage === 'ahead').map(monthOf)[0];
-const dearer = listNames(costly.filter((c) => monthOf(c) === dearMonth).map(inText));
+const dearMonth = costly.map(dearFrom).filter((day) => day >= BUILD_DATE).map(monthName)[0];
+const inDearMonth = costly.filter((c) => monthName(dearFrom(c)) === dearMonth);
+const sentence = (start: string, rows: DatedChange[]) => {
+  const text = `${start}${listNames(rows.map(inText))}.`;
+  return rows.length > 0 ? `${text[0].toUpperCase()}${text.slice(1)}` : '';
+};
+const dearer = [sentence('', inDearMonth.filter((c) => c.kind !== 'offer')), sentence('These offers are over by then: ', inDearMonth.filter((c) => c.kind === 'offer'))].filter(Boolean).join(' ');
 const year = BUILD_DATE.slice(0, 4) === '2026' ? '2027' : BUILD_DATE.slice(0, 4);
 const models = all.filter(isDated).filter((c) => c.kind === 'model' && c.date.startsWith(year));
 const gpt4o = ahead.find((c) => c.id === 'closes-gpt-4o');
@@ -35,7 +41,7 @@ const desc = `${ahead.length} announced price changes and shutdowns at ${vendors
 const faqs = [
   ...(dearMonth ? [{
     q: `What gets more expensive for developers in ${dearMonth}?`,
-    a: `${dearer[0].toUpperCase()}${dearer.slice(1)}. The list above has the old and the new price of each where the vendor gives both.`,
+    a: `${dearer} The list above has the old and the new price of each where the vendor gives both.`,
   }] : []),
   {
     q: `Which AI models shut down in ${year}?`,
@@ -75,13 +81,13 @@ function pageLabel(c: Row): string {
   <p class="subtitle">What hosts, AI vendors and other developer services have announced, by date. Each entry was read on the vendor's own page {checkedSpan(shown.map((c) => c.verified))}.</p>
 
   <div class="answer-box">
-    <strong>Direct answer:</strong> <span data-ahead>{aheadText(ahead.map((c) => ({ date: c.date, closing: closes(c), name: inText(c) })), BUILD_DATE)}</span>
+    <strong>Direct answer:</strong> <span data-ahead data-built={BUILD_DATE}>{aheadText(ahead.map((c) => ({ date: c.date, until: c.until, closing: closes(c), name: inText(c) })), BUILD_DATE)}</span>
     {gpt4o && <span data-until={gpt4o.date}>GPT-4o and GPT-4.1 close in the API on {longDate(gpt4o.date)}.</span>}
     {' '}<a href="#calendar">Put the dates in your calendar</a>.
   </div>
 
   <div class="panel">
-    <NeedsScript text="Choosing a vendor needs JavaScript. The lists below are complete without it." />
+    <NeedsScript text={`Choosing a vendor needs JavaScript. The lists below are complete without it, as of ${longDate(BUILD_DATE)}.`} />
     <div class="calc-controls">
       <div class="control-group">
         <label for="pc-vendor">Vendor</label>
@@ -109,7 +115,7 @@ function pageLabel(c: Row): string {
       {l.note && <p class="field-note panel-note">{l.note}</p>}
       <ol class="change-list">
         {l.rows.map((c) => (
-          <li id={c.id} data-vendor={vendorSlug(c.vendor)} data-group={c.kind === 'model' ? 'closing models' : closes(c) ? 'closing' : 'prices'} data-date={c.date} data-earliest={c.earliest || undefined} data-name={inText(c)}>
+          <li id={c.id} data-vendor={vendorSlug(c.vendor)} data-group={c.kind === 'model' ? 'closing models' : closes(c) ? 'closing' : 'prices'} data-date={c.date} data-last={c.until ?? undefined} data-earliest={c.earliest || undefined} data-kind={c.kind} data-name={inText(c)}>
             <div class="change-day">
               {isDated(c) ? <>
                 <time datetime={c.date}>{dayLabel(c)}</time>
@@ -117,7 +123,7 @@ function pageLabel(c: Row): string {
               </> : <span>{c.when}</span>}
             </div>
             <div>
-              <h3>{c.vendor}: {c.title} <span class={`badge ${KIND[c.kind].badge}`}>{KIND[c.kind].label}</span></h3>
+              <h3>{c.vendor}: {c.title} <span class={`badge ${KIND[c.kind].badge}`}>{kindLabel(c.kind, c.stage)}</span></h3>
               {c.prices.length > 0 && <ul class="change-prices">{c.prices.map((p) => <li>{priceStep(p, c.kind)}</li>)}</ul>}
               <p>{c.change}</p>
               {c.who && <p><strong>Who:</strong> {c.who}</p>}

@@ -1,0 +1,103 @@
+{
+  "id": "aws-cognito",
+  "name": "Amazon Cognito",
+  "category": "auth",
+  "official_url": "https://aws.amazon.com/cognito/pricing/",
+  "rss_url": null,
+  "last_verified": "2026-12-27",
+  "cheaper_alternative_id": "workos",
+  "field_note": "10,000 monthly active users are free. After that Lite starts at $0.0055 per user and Essentials costs $0.015. New user pools start on Essentials, so you have to choose Lite yourself. Text messages are billed separately.",
+  "tiers": [
+    {
+      "id": "essentials",
+      "name": "Essentials",
+      "base_usd": 0,
+      "per_seat_usd": 0,
+      "included_seats": 100,
+      "commercial_allowed": true,
+      "soc2_included": true,
+      "mfa_included": true,
+      "max_mau": 1000000,
+      "max_db_gb": 0,
+      "included_egress_gb": 0,
+      "overage_egress_per_gb_usd": 0,
+      "max_emails_per_month": 0,
+      "max_emails_per_day": 0,
+      "included_emails_per_month": 0,
+      "overage_email_per_1k_usd": 0,
+      "mau_overage_after": 10000,
+      "mau_overage_usd": 0.015,
+      "db_overage_per_gb_usd": 0,
+      "caveat": "The default for new user pools. 10,000 monthly active users free, then $0.015 each. Adds passkeys, sign-in codes by email or SMS and the managed login page to Lite."
+    },
+    {
+      "id": "lite-100k",
+      "name": "Lite, to 100K MAU",
+      "base_usd": 0,
+      "per_seat_usd": 0,
+      "included_seats": 100,
+      "commercial_allowed": true,
+      "soc2_included": true,
+      "mfa_included": true,
+      "max_mau": 100000,
+      "max_db_gb": 0,
+      "included_egress_gb": 0,
+      "overage_egress_per_gb_usd": 0,
+      "max_emails_per_month": 0,
+      "max_emails_per_day": 0,
+      "included_emails_per_month": 0,
+      "overage_email_per_1k_usd": 0,
+      "mau_overage_after": 10000,
+      "mau_overage_usd": 0.0055,
+      "db_overage_per_gb_usd": 0,
+      "caveat": "10,000 monthly active users free, then $0.0055 each. Passwords, social sign-in and authenticator apps, but no passkeys or sign-in codes. You have to choose it: new user pools start on Essentials."
+    },
+    {
+      "id": "lite-1m",
+      "name": "Lite, to 1M MAU",
+      "base_usd": 495,
+      "per_seat_usd": 0,
+      "included_seats": 100,
+      "commercial_allowed": true,
+      "soc2_included": true,
+      "mfa_included": true,
+      "max_mau": 1000000,
+      "max_db_gb": 0,
+      "included_egress_gb": 0,
+      "overage_egress_per_gb_usd": 0,
+      "max_emails_per_month": 0,
+      "max_emails_per_day": 0,
+      "included_emails_per_month": 0,
+      "overage_email_per_1k_usd": 0,
+      "mau_overage_after": 100000,
+      "mau_overage_usd": 0.0046,
+      "db_overage_per_gb_usd": 0,
+      "caveat": "The first 100,000 monthly active users cost $495. Each one above that is $0.0046, up to 1 million. New user pools start on Essentials, so you have to choose Lite."
+    }
+  ],
+  "cliffs": [
+    {
+      "id": "cognito-default-plan",
+      "severity": "warning",
+      "trigger": "mau_overage",
+      "headline": "The default plan costs almost three times as much as Lite",
+      "detail": "New user pools start on Essentials at $0.015 per user past 10,000. Lite starts at $0.0055. At 100,000 users that is $1,350 or $495 a month. You can switch a user pool at any time."
+    }
+  ],
+  "sso": {
+    "source_url": "https://aws.amazon.com/cognito/pricing/",
+    "note": "Billed per person who signs in through SAML or OIDC, not per customer, and the same on every plan. The free part is 50 users for the whole AWS account or organization. Your other users are billed past 10,000 a month.",
+    "plans": [
+      {
+        "name": "Any plan",
+        "base_usd": 0,
+        "max_users": 0,
+        "max_connections": 0,
+        "included_connections": 0,
+        "connection_steps": [],
+        "included_users": 50,
+        "user_usd": 0.015
+      }
+    ]
+  }
+}

@@ -249,6 +249,27 @@ export const COMPARISONS: ComparisonDef[] = [
     angle: 'Compares Clerk, which charges $0.02 per user above 50,000, against WorkOS AuthKit, which is free up to 1 million users and charges up to $125/mo per SSO connection.',
   },
   {
+    slug: 'clerk-vs-aws-cognito',
+    leftId: 'clerk',
+    rightId: 'aws-cognito',
+    category: 'auth',
+    angle: 'Compares Clerk, free up to 50,000 retained users and then $0.02 each, against Amazon Cognito, free up to 10,000 users and then from $0.0055 each.',
+  },
+  {
+    slug: 'auth0-vs-aws-cognito',
+    leftId: 'auth0',
+    rightId: 'aws-cognito',
+    category: 'auth',
+    angle: 'Compares Auth0 paid plans, sold by user quota from $35/mo, against Amazon Cognito, which bills each user past 10,000 at $0.0055 on Lite or $0.015 on Essentials.',
+  },
+  {
+    slug: 'aws-cognito-vs-firebase-auth',
+    leftId: 'aws-cognito',
+    rightId: 'firebase-auth',
+    category: 'auth',
+    angle: 'Compares Amazon Cognito, free up to 10,000 users, against Firebase Authentication, which charges per user only after the Identity Platform upgrade for MFA and SAML.',
+  },
+  {
     slug: 'auth0-vs-firebase-auth',
     leftId: 'auth0',
     rightId: 'firebase-auth',

@@ -25,6 +25,9 @@ export const KIND: Record<PlannedChange['kind'], { label: string; badge: string 
   model: { label: 'Model closes', badge: 'badge-cliff' },
 };
 
+/** An offer in the list of what took effect is over. */
+export const kindLabel = (kind: PlannedChange['kind'], stage: string): string => (kind === 'offer' && stage === 'recent' ? 'Offer ended' : KIND[kind].label);
+
 export const closes = (c: Pick<PlannedChange, 'kind'>): boolean => c.kind === 'closes' || c.kind === 'model';
 
 /** Where we price what replaces a model that is not a chat model. */
@@ -57,6 +60,7 @@ export function plannedChanges(ds: Pick<Dataset, 'coming_changes' | 'closing_mod
       title: listNames(group.map((x) => x.name)),
       date: m.shutdown.date,
       when: '',
+      until: null,
       kind: 'model',
       prices: [],
       change: `${m.provider} recommends ${next.name} instead, at ${rate(next.input_per_1m_usd)} in and ${rate(next.output_per_1m_usd)} out per 1M tokens.`,
@@ -76,6 +80,7 @@ export function plannedChanges(ds: Pick<Dataset, 'coming_changes' | 'closing_mod
       title: listNames(plainNames(c.api_names)),
       date: c.date,
       when: '',
+      until: null,
       kind: 'model',
       prices: [],
       change: [`${c.kind}.`, c.replacement && `${c.provider} recommends ${c.replacement} instead.`, c.note].filter(Boolean).join(' '),
@@ -97,25 +102,30 @@ export const isDated = (c: PlannedChange): c is DatedChange => c.date !== null;
 const DAY = 86_400_000;
 const days = (from: string, to: string) => Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / DAY);
 
+/** The first day on which it costs more: an offer still holds on its last day. */
+export const dearFrom = (c: Pick<DatedChange, 'kind' | 'date'>): string => (c.kind === 'offer' ? new Date(Date.parse(`${c.date}T00:00:00Z`) + DAY).toISOString().slice(0, 10) : c.date);
+
 /** How long the page keeps what has taken effect. */
 export const RECENT_DAYS = 60;
 
-type Timed = Pick<PlannedChange, 'date' | 'earliest'>;
+type Timed = Pick<PlannedChange, 'date' | 'earliest' | 'until'>;
 
 /**
  * Where a change stands on a day: still ahead, in effect for a short or a long time, or open because nobody knows its day.
- * An offer counts as ahead on its last day.
+ * An offer counts as ahead on its last day, and so does a change that arrives over some weeks.
  */
-export function stageOn({ date, earliest }: Timed, today: string): 'ahead' | 'recent' | 'past' | 'open' {
+export function stageOn({ date, earliest, until }: Timed, today: string): 'ahead' | 'recent' | 'past' | 'open' {
   if (date === null) return 'open';
-  if (date >= today) return 'ahead';
+  const last = until ?? date;
+  if (last >= today) return 'ahead';
   if (earliest) return 'open';
-  return days(date, today) <= RECENT_DAYS ? 'recent' : 'past';
+  return days(last, today) <= RECENT_DAYS ? 'recent' : 'past';
 }
 
 /** "tomorrow", "in 12 days", "in 3 months", "2 days ago". */
-export function dueText({ date, earliest }: Timed & { date: string }, today: string): string {
-  const n = days(today, date);
+export function dueText({ date, earliest, until }: Timed & { date: string }, today: string): string {
+  if (until && date < today && until >= today) return 'under way';
+  const n = days(today, until && until < today ? until : date);
   if (n < 0 && earliest) return 'any day now';
   if (n === 0) return 'today';
   if (n === 1) return 'tomorrow';
@@ -128,19 +138,21 @@ const lower = (s: string) => (/^(The|Some|Writing|Lower|Fast|Logs|Promotional) /
 export const inText = (c: Pick<PlannedChange, 'title' | 'vendor'>): string => `${lower(c.title)} (${c.vendor})`;
 
 /** What lies ahead on a day, in two sentences. The rows have to be in the order of their dates. */
-export function aheadText(rows: { date: string; closing: boolean; name: string }[], today: string): string {
-  const ahead = rows.filter((r) => r.date >= today);
+export function aheadText(rows: { date: string; until: string | null; closing: boolean; name: string }[], today: string): string {
+  const ahead = rows.filter((r) => (r.until ?? r.date) >= today);
   if (ahead.length === 0) return 'No change with a date lies ahead.';
   const closing = ahead.filter((r) => r.closing).length;
-  const next = ahead.filter((r) => r.date === ahead[0].date);
+  const first = ahead.find((r) => r.date >= today) ?? ahead[0];
+  const next = ahead.filter((r) => r.date === first.date);
   const names = (part: typeof next) => listNames([...new Set(part.map((r) => r.name))]);
   return `${ahead.length} ${ahead.length === 1 ? 'change lies' : 'changes lie'} ahead: ${ahead.length - closing} to what you pay and ${closing} ${closing === 1 ? 'shutdown' : 'shutdowns'} of products or models. ${
     next.length > 2 ? `On ${longDate(next[0].date)} alone there are ${next.length}, among them ${names(next.slice(0, 2))}.` : `The next day to know is ${longDate(next[0].date)}: ${names(next)}.`}`;
 }
 
-/** "Jan 6", or "Until Jan 3" for the last day of an offer. */
-export function dayLabel(c: Pick<PlannedChange, 'kind' | 'earliest'> & { date: string }): string {
-  const day = new Date(`${c.date}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+/** "Jan 6", "Jan 1 to Feb 1", or "Until Jan 3" for the last day of an offer. */
+export function dayLabel(c: Pick<PlannedChange, 'kind' | 'earliest'> & { date: string; until?: string | null }): string {
+  const short = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+  const day = c.until ? `${short(c.date)} to ${short(c.until)}` : short(c.date);
   return c.kind === 'offer' ? `Until ${day}` : c.earliest ? `Not before ${day}` : day;
 }
 

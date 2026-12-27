@@ -92,6 +92,9 @@ pub struct Tier {
     /// The part of the base price that is the vendor's workspace fee, paid once per workspace.
     #[serde(default)]
     pub workspace_fee_usd: f64,
+    /// Users can confirm their sign-in with an authenticator app. Set on auth services only.
+    #[serde(default)]
+    pub mfa_included: bool,
     pub caveat: String,
 }
 
@@ -279,6 +282,9 @@ pub struct ComingChange {
     /// Stands in for the day when there is none, such as "Early 2027". Empty otherwise.
     #[serde(default)]
     pub when: String,
+    /// The last day it can still arrive, when the vendor names a stretch that starts on `date`.
+    #[serde(default)]
+    pub until: Option<String>,
     /// "price", "billing" (free until then), "surcharge" (on top of the old bill), "offer", "closes" or "terms".
     pub kind: String,
     #[serde(default)]

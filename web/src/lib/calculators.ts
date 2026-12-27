@@ -49,6 +49,7 @@ export const CALCULATOR_GROUPS: { name: string; items: Calculator[] }[] = [
   {
     name: 'Users and payments',
     items: [
+      { path: '/auth-pricing/', name: 'Auth pricing', note: 'The same users on Clerk, Auth0, Cognito and four more.' },
       { path: '/sso-pricing/', name: 'SSO pricing', note: 'What SAML costs for each business customer.' },
       { path: '/payment-fees/', name: 'Payment fees', note: 'Lemon Squeezy closes in March. What the others take.' },
     ],

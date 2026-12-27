@@ -15,6 +15,8 @@ struct Stamp {
 struct ComingStamp {
     id: String,
     date: Option<String>,
+    #[serde(default)]
+    until: Option<String>,
     last_verified: String,
 }
 
@@ -144,7 +146,7 @@ pub fn check_freshness(data_dir: &Path, today: &str, max_age_days: i64) -> Resul
     let raw = fs::read_to_string(data_dir.join("github_actions.json")).map_err(|e| format!("github_actions.json: {}", e))?;
     let actions: CopilotStamp = serde_json::from_str(&raw).map_err(|e| format!("github_actions.json: {}", e))?;
     let actions = Stamp { id: "github-actions".into(), last_verified: actions.last_verified };
-    for (kind, m) in models.into_iter().map(|m| ("model", m)).chain(limits.into_iter().map(|l| ("spending limit", l))).chain(rules.into_iter().map(|r| ("project rule", Stamp { id: r.service_id, last_verified: r.last_verified }))).chain([("copilot", copilot), ("actions", actions)]).chain(logs.into_iter().map(|l| ("log rule", l))).chain(speech.into_iter().map(|m| ("speech-to-text model", m))).chain(voices.into_iter().map(|m| ("text-to-speech model", m))).chain(images.into_iter().map(|m| ("image price", m))).chain(embeddings.into_iter().map(|m| ("embedding model", m))).chain(stores.into_iter().map(|s| ("vector database", s))).chain(sandboxes.into_iter().map(|b| ("sandbox", b))).chain(searches.into_iter().map(|a| ("search API", a))).chain(closing.into_iter().map(|c| ("closing model", c))).chain(coming.into_iter().filter(|c| c.date.as_deref().is_none_or(|d| d >= today)).map(|c| ("coming change", Stamp { id: c.id, last_verified: c.last_verified }))) {
+    for (kind, m) in models.into_iter().map(|m| ("model", m)).chain(limits.into_iter().map(|l| ("spending limit", l))).chain(rules.into_iter().map(|r| ("project rule", Stamp { id: r.service_id, last_verified: r.last_verified }))).chain([("copilot", copilot), ("actions", actions)]).chain(logs.into_iter().map(|l| ("log rule", l))).chain(speech.into_iter().map(|m| ("speech-to-text model", m))).chain(voices.into_iter().map(|m| ("text-to-speech model", m))).chain(images.into_iter().map(|m| ("image price", m))).chain(embeddings.into_iter().map(|m| ("embedding model", m))).chain(stores.into_iter().map(|s| ("vector database", s))).chain(sandboxes.into_iter().map(|b| ("sandbox", b))).chain(searches.into_iter().map(|a| ("search API", a))).chain(closing.into_iter().map(|c| ("closing model", c))).chain(coming.into_iter().filter(|c| c.until.as_deref().or(c.date.as_deref()).is_none_or(|d| d >= today)).map(|c| ("coming change", Stamp { id: c.id, last_verified: c.last_verified }))) {
         let age_days = (today_days - parse_date_days(&m.last_verified)?).max(0);
         rows.push(FreshnessRow {
             kind: kind.into(),

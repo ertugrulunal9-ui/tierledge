@@ -101,6 +101,9 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
         if (s.category == "auth") != s.sso.is_some() {
             return Err(format!("service {} needs SSO prices exactly when it is an auth service", s.id));
         }
+        if (s.category == "auth") != s.tiers.iter().any(|t| t.mfa_included) {
+            return Err(format!("service {} needs a plan with MFA exactly when it is an auth service", s.id));
+        }
         for p in s.sso.iter().flat_map(|x| &x.plans) {
             let last = p.connection_steps.last().map_or(p.included_connections, |x| x.up_to);
             let rising = p.connection_steps.windows(2).all(|w| w[0].up_to < w[1].up_to);
@@ -535,6 +538,12 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
             Some(d) if c.when.is_empty() => validate_date(d, &c.id)?,
             None if !c.when.is_empty() => {}
             _ => return Err(format!("coming change {} needs either a day or words for when", c.id)),
+        }
+        if let Some(last) = &c.until {
+            validate_date(last, &c.id)?;
+            if c.date.as_ref().is_none_or(|first| first >= last) {
+                return Err(format!("coming change {} ends before it starts", c.id));
+            }
         }
         if !matches!(c.kind.as_str(), "price" | "billing" | "surcharge" | "offer" | "closes" | "terms") {
             return Err(format!("invalid kind '{}' on coming change {}", c.kind, c.id));

@@ -1,4 +1,4 @@
-import { aheadText, calendarPath, dueText, stageOn } from '../lib/comingChanges';
+import { aheadText, calendarPath, dueText, kindLabel, stageOn, type PlannedChange } from '../lib/comingChanges';
 import { SITE_URL } from '../lib/siteConfig';
 
 const vendor = document.getElementById('pc-vendor') as HTMLSelectElement;
@@ -8,13 +8,17 @@ const groups = [...document.querySelectorAll<HTMLElement>('[data-changes]')];
 
 // The page may have been built weeks ago, so what has taken effect since then moves to its list.
 const now = new Date();
-const today = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())).toISOString().slice(0, 10);
+const local = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())).toISOString().slice(0, 10);
+// West of UTC it can still be the day before the build, whose lists have moved on already.
+const built = document.querySelector<HTMLElement>('[data-built]')!.dataset.built!;
+const today = local > built ? local : built;
 const list = (key: string) => document.querySelector(`[data-changes="${key}"] ol`)!;
-const timed = [...document.querySelectorAll<HTMLElement>('[data-date]')].map((row) => ({ row, date: row.dataset.date!, earliest: 'earliest' in row.dataset, closing: row.dataset.group !== 'prices', name: row.dataset.name! }));
+const timed = [...document.querySelectorAll<HTMLElement>('[data-date]')].map((row) => ({ row, date: row.dataset.date!, until: row.dataset.last ?? null, kind: row.dataset.kind as PlannedChange['kind'], earliest: 'earliest' in row.dataset, closing: row.dataset.group !== 'prices', name: row.dataset.name! }));
 timed.sort((a, b) => a.date.localeCompare(b.date));
 for (const c of timed) {
   c.row.querySelector('[data-day]')!.textContent = dueText(c, today);
   const stage = stageOn(c, today);
+  c.row.querySelector('.badge')!.textContent = kindLabel(c.kind, stage);
   if (stage === 'past') c.row.remove();
   if (stage === 'recent' && !c.row.closest('[data-changes="recent"]')) list('recent').prepend(c.row);
   if (stage === 'open' && !c.row.closest('[data-changes="open"]')) list('open').append(c.row);
@@ -30,7 +34,7 @@ function render(): void {
     if (!row.hidden) shown += 1;
   }
   for (const g of groups) g.hidden = !g.querySelector('[data-vendor]:not([hidden])');
-  status.textContent = vendor.value || show.value ? `${shown} of ${rows.length} changes shown.` : '';
+  status.textContent = !vendor.value && !show.value ? '' : shown === 0 ? 'Nothing is announced for this choice right now.' : `${shown} of ${rows.length} changes shown.`;
 
   // A vendor without a day has no calendar of its own.
   const slug = vendor.value ? (vendor.selectedOptions[0].dataset.calendar ?? '') : show.value === 'models' ? 'models' : '';
