@@ -2,8 +2,8 @@
 import NeedsScript from '../components/NeedsScript.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import rawBundle from '../data/bundle.json';
-import { AGENT_BOXES, AGENT_EXAMPLES, agentCells, agentHeadline, agentNote, agentUse, firstLongCall, perTask, rankAgents, type AgentState } from '../lib/agents';
-import { BUILD_DATE, checkedSpan, datedTitle, latestOf, longDate, modelSlug, usd } from '../lib/display';
+import { AGENT_BOXES, AGENT_EXAMPLES, agentCells, agentHeadline, agentNote, agentUse, firstLongCall, offPeakWinner, perTask, rankAgents, type AgentState } from '../lib/agents';
+import { BUILD_DATE, checkedSpan, datedTitle, latestOf, listNames, longDate, modelSlug, usd } from '../lib/display';
 import { applyScheduledPrices, estimateAgent } from '../lib/pricing';
 import { rankSandboxes, SANDBOX_EXAMPLES } from '../lib/sandboxes';
 import { rankSearches, SEARCH_EXAMPLES } from '../lib/searchApis';
@@ -31,6 +31,7 @@ const ends = (s: AgentState) => {
   const ranked = rankAgents(ds.models, s);
   return [ranked[0], ranked[ranked.length - 1]];
 };
+const offPeak = offPeakWinner(rows, coding)!;
 const span = (s: AgentState) => ends(s).map((r) => perTask(r.est.task_usd)).join(' to ');
 
 // The summary is the last thing the first conversation writes, and the first thing the second one reads.
@@ -56,14 +57,23 @@ const TASKS = 1_000;
 const searches = rankSearches(ds, { ...SEARCH_EXAMPLES[0].state, searches: TASKS * 5 }).filter((r) => r.est);
 const boxes = rankSandboxes(ds, SANDBOX_EXAMPLES[0].state).filter((r) => r.est);
 const tokens = rankAgents(ds.models, { ...coding, tasks: TASKS });
+/** Every name at the price of the given end of a ranking. */
+const tied = (cost: number, all: { usd: number; name: string }[]) => listNames(all.filter((x) => x.usd === cost).map((x) => x.name));
+const extra = (what: string, all: { usd: number; name: string }[], path: string, link: string) => {
+  const [low, high] = [all[0].usd, all[all.length - 1].usd];
+  return { what, low, on: tied(low, all), high, at: tied(high, all), path, link };
+};
 const bill = (n: number) => (n === 0 ? 'nothing' : usd(n));
 const extras = [
-  { what: 'Model tokens, coding task', low: tokens[0].est.monthly_usd, on: tokens[0].model.name, high: tokens[tokens.length - 1].est.monthly_usd, at: tokens[tokens.length - 1].model.name, path: '#calculator', link: 'the calculator above' },
-  { what: '5 web searches in each task', low: searches[0].est!.monthly_usd, on: searches[0].api.name, high: searches[searches.length - 1].est!.monthly_usd, at: searches[searches.length - 1].api.name, path: '/search-api-pricing/', link: 'search prices' },
-  { what: '10 minutes in a sandbox with 2 vCPU and 4 GB', low: boxes[0].est!.monthly_usd, on: boxes[0].box.name, high: boxes[boxes.length - 1].est!.monthly_usd, at: boxes[boxes.length - 1].box.name, path: '/sandbox-pricing/', link: 'sandbox prices' },
+  extra('5 web searches in each task', searches.map((r) => ({ usd: r.est!.monthly_usd, name: r.api.name })), '/search-api-pricing/', 'search prices'),
+  extra('10 minutes in a sandbox with 2 vCPU and 4 GB', boxes.map((r) => ({ usd: r.est!.monthly_usd, name: r.box.name })), '/sandbox-pricing/', 'sandbox prices'),
+  extra('For comparison: the tokens of a coding task', tokens.map((r) => ({ usd: r.est.monthly_usd, name: r.model.name })), '#calculator', 'the calculator above'),
 ];
 
-const gemini = ds.models.find((m) => m.scheduled_cache_write);
+// Google's charge for writing to the cache starts on this day, whichever day the page is built.
+const GEMINI_WRITES = '2027-01-12';
+const gemini4 = find('google/gemini-4-carbon');
+const least = (provider: string) => [...new Set(ds.models.filter((m) => m.provider === provider).map((m) => m.cache_rules!.min_tokens))];
 
 // The text below names these relations, so the data has to agree with them.
 const agree = (ok: boolean, what: string) => {
@@ -74,18 +84,22 @@ agree(haiku.long_context_input_per_1m_usd === haiku.input_per_1m_usd * 5 && jump
 agree(sonnet.cache_write_ttl_minutes === 5 && luna.cache_write_ttl_minutes === 30, 'the cache lasts 5 minutes on Claude and 30 on OpenAI');
 agree(ds.models.filter((m) => /^(OpenAI|Anthropic)$/.test(m.provider)).every((m) => Math.abs(m.cache_write_per_1m_usd! / m.input_per_1m_usd - 1.25) < 1e-9), 'writing to the cache costs a quarter more at OpenAI and Anthropic');
 agree(restart(coding) < once && restart(coding) > once * 0.95 && restartSaves > 30, 'a restart saves little with the cache and a lot without it');
-agree(rows[0].model === luna, 'GPT-6 Luna is the cheapest for the coding task');
+agree(rows[0].model === luna && offPeak.name === 'DeepSeek V4.1 Flash', 'GPT-6 Luna is the cheapest for the coding task at peak hours, and DeepSeek V4.1 Flash at others');
+agree(least('OpenAI').join() === '1024' && least('Anthropic').join() === '512' && least('Google').join() === '4096', 'the cache starts at 1,024, 512 and 4,096 tokens');
+agree(ds.models.filter((m) => m.cache_rules!.short_turn_tokens === 2_050).every((m) => m.provider === 'Google'), 'only Gemini 4 reads the end of the prompt again');
+agree((gemini4.scheduled_cache_write?.effective_date ?? GEMINI_WRITES) === GEMINI_WRITES && (gemini4.scheduled_cache_write ?? gemini4).cache_write_per_1m_usd === gemini4.input_per_1m_usd * 1.25, 'writing to the cache of Gemini 4 costs a quarter more from January 12, 2027');
+agree(rankAgents(ds.models, support).filter((r) => r.model.cache_rules!.short_turn_tokens > 0).every((r) => r.est.cached_tokens === 0), 'no Gemini 4 call of the support example reaches the cache');
 agree(uncached / once > 7 && uncached / once < 8, 'the cache makes the coding task about seven times cheaper');
 agree(lengths.every((l, i) => i === 0 || l.plain > lengths[i - 1].plain * 2), 'twice the calls cost more than twice as much without the cache');
 
 const faqs = [
   {
     q: 'How much does it cost to run an AI agent?',
-    a: `It depends on the model and on the number of calls. In our examples a support answer with 4 model calls costs ${span(support)}, a web research task with 15 calls ${span(research)}, and a coding task with 40 calls ${span(coding)}. The first number is the cheapest model we track, the second the dearest, both with the cache on.`,
+    a: `It depends on the model and on the number of calls. In our examples a support answer with 4 model calls costs ${span(support)}, a web research task with 15 calls ${span(research)}, and a coding task with 40 calls ${span(coding)}. The first number is the cheapest model we track, the second the dearest, both with the cache on and DeepSeek at its peak rates.`,
   },
   {
     q: 'How do I calculate the cost of an agent task?',
-    a: 'Add up the prompt of every call, because each one sends the whole conversation again. That is the number of calls times the first prompt, plus what each step adds (the tool result and the reply) times calls × (calls − 1) ÷ 2. Price these tokens as input, or as cached input where the cache holds them, and add what the model writes at the output price.',
+    a: 'Add up the prompt of every call, because each one sends the whole conversation again. That is the number of calls times the first prompt, plus what each step adds (the tool result and the reply) times calls × (calls − 1) ÷ 2. Price what the cache holds as cached input and the rest as input, or at the price for writing to the cache where the vendor has one. Then add what the model writes at the output price.',
   },
   {
     q: 'Why does an AI agent use so many tokens?',
@@ -93,11 +107,11 @@ const faqs = [
   },
   {
     q: 'Which model is cheapest for an AI agent?',
-    a: `By price alone, ${rows[0].model.name} with ${perTask(rows[0].est.task_usd)} for our coding task, before ${rows[1].model.name} (${perTask(rows[1].est.task_usd)}) and ${rows[2].model.name} (${perTask(rows[2].est.task_usd)}). A weaker model can need more calls or fail, and a failed task is billed too. Divide the bill by the tasks that worked before you compare.`,
+    a: `By price alone, ${offPeak.name} and ${rows[0].model.name}. DeepSeek charges half outside its peak hours, which is most of the week, and our coding task then costs ${perTask(offPeak.est.task_usd)}. At peak hours ${rows[0].model.name} is cheaper with ${perTask(rows[0].est.task_usd)}. A weaker model can need more calls or fail, and a failed task is billed too. Divide the bill by the tasks that worked before you compare.`,
   },
   {
     q: 'Is prompt caching on by default?',
-    a: 'On OpenAI, Gemini and DeepSeek, yes. In the Claude API you turn it on with the cache_control field. On Mistral you send the same prompt_cache_key with each call, which makes a hit more likely. All of them only reuse the start of a prompt that did not change, so add new text at the end and keep the time or an ID out of the instructions.',
+    a: 'On OpenAI, Gemini and DeepSeek, yes. In the Claude API you turn it on with the cache_control field. On Mistral you send the same prompt_cache_key with each call, which makes a hit more likely. All of them only reuse the start of a prompt that did not change, so add new text at the end and keep the time or an ID out of the instructions. A hit is never certain: Google and DeepSeek write that they do not guarantee it.',
   },
   {
     q: 'How much does Claude Code cost per developer?',
@@ -119,7 +133,7 @@ const sources = [...new Map(ds.models.map((m) => [m.official_url, `${m.provider}
   <p class="subtitle">An agent calls the model many times for one task, and each call sends everything so far again. This page adds that up on {ds.models.length} models. Prices last checked {checkedSpan(checked)}.</p>
 
   <div class="answer-box">
-    <strong>Direct answer:</strong> a coding task with {coding.steps} model calls costs {perTask(task(luna, coding))} on {luna.name}, {perTask(once)} on {sonnet.name} and {perTask(rows[rows.length - 1].est.task_usd)} on {rows[rows.length - 1].model.name}. A support answer with {support.steps} calls costs {span(support)}. That is with prompt caching. Without it the coding task on {sonnet.name} costs {perTask(uncached)}, about seven times as much.
+    <strong>Direct answer:</strong> a coding task with {coding.steps} model calls costs {perTask(task(luna, coding))} on {luna.name}, {perTask(once)} on {sonnet.name} and {perTask(rows[rows.length - 1].est.task_usd)} on {rows[rows.length - 1].model.name}. Outside its peak hours {offPeak.name} needs only {perTask(offPeak.est.task_usd)}. A support answer with {support.steps} calls costs {span(support)}. That is with prompt caching. Without it the coding task on {sonnet.name} costs {perTask(uncached)}, about seven times as much.
   </div>
 
   <div class="panel stack-gap" id="calculator">
@@ -158,12 +172,12 @@ const sources = [...new Map(ds.models.map((m) => [m.official_url, `${m.provider}
         </tbody>
       </table>
     </div>
-    <p class="field-note" style="margin:10px 0;">The token counts of the examples are our assumptions, and all models get the same ones. In practice vendors count tokens differently and a weaker model can need more calls. With the cache on, each call reads the prompt before it at the cached price and pays for writing the new part where the vendor charges for that. Thinking counts as text the model writes. Not in the bill: failed attempts, paid searches and sandboxes.</p>
+    <p class="field-note" style="margin:10px 0;">The token counts of the examples are our assumptions, and all models get the same ones. In practice vendors count tokens differently and a weaker model can need more calls. With the cache on, we count every hit that the vendor's rules allow, so this is the best case. A task starts with an empty cache, and writing to it is billed where the vendor charges for that. Thinking counts as text the model writes. Not in the bill: failed attempts, paid searches and sandboxes.</p>
     <button type="button" class="btn" id="ag-copy">Copy link to this estimate</button>
   </div>
 
   <div class="panel" id="length">
-    <h2>Twice the calls cost more than twice as much</h2>
+    <h2>Without the cache, twice the calls cost more than twice as much</h2>
     <p class="field-note panel-note">The coding example on {sonnet.name}: a first prompt of {count(coding.start)} tokens, and {count(coding.result + coding.output)} more with each call.</p>
     <div class="table-scroll">
       <table class="ledger stack three">
@@ -207,15 +221,18 @@ const sources = [...new Map(ds.models.map((m) => [m.official_url, `${m.provider}
     <h2>When the cache works, and when it does not</h2>
     <ul>
       <li><strong>Is it on?</strong> OpenAI, Gemini and DeepSeek cache by themselves. For Claude you add <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-caching" target="_blank" rel="noopener noreferrer"><code>cache_control</code></a> to the request. For Mistral you send a <a href="https://docs.mistral.ai/studio-api/conversations/advanced/prompt-caching" target="_blank" rel="noopener noreferrer"><code>prompt_cache_key</code></a>.</li>
-      <li><strong>Is the prompt long enough?</strong> Current OpenAI models cache from <a href="https://developers.openai.com/api/docs/guides/prompt-caching" target="_blank" rel="noopener noreferrer">1,024 tokens</a>, Gemini 4 from <a href="https://ai.google.dev/gemini-api/docs/caching" target="_blank" rel="noopener noreferrer">4,096</a>, and the current Claude models from 512.</li>
+      <li><strong>Is a hit certain?</strong> No. Google calls its cache <a href="https://ai.google.dev/gemini-api/docs/caching" target="_blank" rel="noopener noreferrer">opportunistic</a>, and DeepSeek works <a href="https://api-docs.deepseek.com/guides/kv_cache/" target="_blank" rel="noopener noreferrer">on a best-effort basis</a>. We count every possible hit, so check the real share in your own usage.</li>
+      <li><strong>Is the prompt long enough?</strong> Current OpenAI models cache from <a href="https://developers.openai.com/api/docs/guides/prompt-caching" target="_blank" rel="noopener noreferrer">1,024 tokens</a>, Gemini 3 and 4 from 4,096, and the current Claude models from 512. In the support example no Gemini 4 call reaches its cache.</li>
+      <li><strong>Is there enough new text?</strong> When less than 2,050 tokens were added since the last call, Gemini 4 bills the last 2,050 tokens of the old prompt in full again.</li>
       <li><strong>Is the start the same?</strong> One changed word near the top, such as the time of day, and everything after it is billed in full. Add new text at the end only.</li>
       <li><strong>Did it run out?</strong> By default the cache lasts 5 minutes on Claude, counted from the last use, and 30 minutes on OpenAI. If a tool or a person takes longer, the next call writes everything again. At the last call of the coding task that adds {perTask(missed)} on {sonnet.name}, to a task of {perTask(once)}.</li>
-      <li><strong>What does writing cost?</strong> A quarter more than normal input at OpenAI and Anthropic, which is in the numbers above.{gemini && ` The Gemini 4 models start to charge the same on ${longDate(gemini.scheduled_cache_write!.effective_date)}, and this page changes with them.`}</li>
+      <li><strong>What does writing cost?</strong> A quarter more than normal input at OpenAI and Anthropic, which is in the numbers above. From {longDate(GEMINI_WRITES)} the Gemini 4 models charge the same, and their cache then lasts at least 5 minutes. The calculator follows that date.</li>
     </ul>
   </div>
 
   <div class="panel" id="other-costs">
-    <h2>What 1,000 tasks cost besides the model</h2>
+    <h2>What searches and a sandbox add</h2>
+    <p class="field-note panel-note">For 1,000 tasks a month.</p>
     <div class="table-scroll">
       <table class="ledger stack three">
         <thead><tr><th>Part of the bill</th><th class="num">Cheapest</th><th class="num">Dearest</th><th>Compare</th></tr></thead>
@@ -240,7 +257,7 @@ const sources = [...new Map(ds.models.map((m) => [m.official_url, `${m.provider}
     <ul>
       <li><strong>Claude:</strong> <code>input_tokens</code>, <code>cache_read_input_tokens</code> and <code>cache_creation_input_tokens</code> together are the prompt.</li>
       <li><strong>OpenAI:</strong> <code>input_tokens</code> is the whole prompt, and <code>input_tokens_details</code> says how much of it was cached or written.</li>
-      <li><strong>Gemini:</strong> <code>total_input_tokens</code> is the whole prompt, and <code>total_cached_tokens</code> the part from the cache.</li>
+      <li><strong>Gemini:</strong> <code>total_input_tokens</code> is the whole prompt, and <code>total_cached_tokens</code> the part from the cache. What the model writes is <code>total_output_tokens</code> and <code>total_thought_tokens</code> together.</li>
     </ul>
     <p style="margin:0;">The prompt of the first call goes into the third box. For the tool result, take the last prompt minus the first, divide by the calls minus one, and take off what the model wrote in one call. As a check for coding agents, Anthropic says that <a href="https://code.claude.com/docs/en/costs" target="_blank" rel="noopener noreferrer">Claude Code costs companies about $13</a> per developer and active day on average.</p>
   </div>

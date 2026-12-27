@@ -167,6 +167,19 @@ pub struct ScheduledCacheWrite {
     pub cache_write_ttl_minutes: u64,
 }
 
+/// What the vendor's prompt cache can reuse when a conversation goes on. `None` on a model when it is not published.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct CacheRules {
+    /// Prompts below this are not cached. 0 when the vendor names no minimum.
+    pub min_tokens: u64,
+    /// When less than this was added since the last call, as much of the old prompt is billed as new again.
+    pub short_turn_tokens: u64,
+    /// The model's own reply is in the cache too, not only the prompt before it.
+    pub keeps_replies: bool,
+    pub source_url: String,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]
 pub struct LlmModel {
@@ -176,9 +189,16 @@ pub struct LlmModel {
     pub input_per_1m_usd: f64,
     pub output_per_1m_usd: f64,
     pub cached_input_per_1m_usd: f64,
-    /// The most tokens of one request, prompt and reply together, on the vendor's page for the model.
-    pub context_window_tokens: u64,
+    /// The most tokens of one request, prompt and reply together. `None` when the vendor limits the two apart.
+    #[serde(default)]
+    pub context_window_tokens: Option<u64>,
+    /// The longest prompt, where the vendor states one of its own.
+    #[serde(default)]
+    pub max_input_tokens: Option<u64>,
+    /// The vendor's page for the model, which states these limits.
     pub context_source_url: String,
+    #[serde(default)]
+    pub cache_rules: Option<CacheRules>,
     pub long_context_threshold_tokens: Option<u64>,
     pub long_context_input_per_1m_usd: Option<f64>,
     pub long_context_output_per_1m_usd: Option<f64>,
@@ -1307,7 +1327,7 @@ pub struct AgentUse {
     pub result_tokens: f64,
     /// What the model writes in each call, thinking included.
     pub output_tokens: f64,
-    /// Each call reads the prompt of the one before it from the cache.
+    /// Each call reads the prompt of the one before it from the cache, as far as the vendor's rules allow.
     pub cached: bool,
 }
 

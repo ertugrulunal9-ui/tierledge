@@ -1,6 +1,6 @@
 import type { NumberField } from '../scripts/numberInputs';
-import { isPeakPriced, listNames, rate, usd } from './display';
-import { takesPrompt } from './llm';
+import { isPeakPriced, listNames, rate, shortName, usd } from './display';
+import { offPeakPrices, requestLimit, takesPrompt } from './llm';
 import { estimateAgent } from './pricing';
 import type { AgentEstimate, AgentUse, LlmModel } from './types';
 
@@ -53,17 +53,25 @@ export function firstLongCall(model: LlmModel, s: AgentState): number {
   return s.start > most ? 1 : Math.floor((most - s.start) / (s.result + s.output)) + 2;
 }
 
+const offPeak = ({ model }: AgentRow, s: AgentState): AgentEstimate => estimateAgent(offPeakPrices(model), agentUse(s));
+/** The model that costs less than all others at the hours when its vendor charges half. */
+export function offPeakWinner(rows: AgentRow[], s: AgentState): { name: string; est: AgentEstimate } | undefined {
+  const [best] = rows.filter((r) => r.fits && isPeakPriced(r.model)).map((r) => ({ name: shortName(r.model.name), est: offPeak(r, s) })).sort((a, b) => a.est.task_usd - b.est.task_usd);
+  return best && best.est.task_usd < rows[0].est.task_usd ? best : undefined;
+}
+
 export function agentCells(r: AgentRow, s: AgentState): { task: string; month: string; detail: string } {
   const { model, est } = r;
-  if (!r.fits) return { task: '', month: 'Prompt too long', detail: `Takes ${count(model.context_window_tokens)} tokens, prompt and reply together` };
+  if (!r.fits) return { task: '', month: 'Prompt too long', detail: `Takes ${requestLimit(model)}` };
   const from = est.long_context ? firstLongCall(model, s) : 0;
   return {
     task: perTask(est.task_usd),
     month: month(r),
     detail: [
-      s.cached === 1 ? `${perTask(estimateAgent(model, { ...agentUse(s), cached: false }).task_usd)} a task without the cache` : '',
+      s.cached === 1 && est.cached_tokens > 0 ? `${perTask(estimateAgent(model, { ...agentUse(s), cached: false }).task_usd)} a task without the cache` : '',
+      s.cached === 1 && est.cached_tokens === 0 && s.steps > 1 ? 'These prompts are too short for its cache' : '',
       est.long_context ? `${from === 1 ? 'All prompts are' : `From call ${from} on, prompts are`} over ${count(model.long_context_threshold_tokens!)} tokens and cost more` : '',
-      isPeakPriced(model) ? 'Half of it outside peak hours' : '',
+      isPeakPriced(model) ? `${perTask(offPeak(r, s).task_usd)} outside peak hours` : '',
     ].filter(Boolean).join('. '),
   };
 }
@@ -78,13 +86,16 @@ export function agentHeadline(rows: AgentRow[], s: AgentState): string {
   };
   const what = `${count(s.tasks)} task${s.tasks === 1 ? '' : 's'} with ${count(s.steps)} model call${s.steps === 1 ? '' : 's'}${s.tasks === 1 ? '' : ' each'} cost${s.tasks === 1 ? 's' : ''}`;
   const last = fits[fits.length - 1];
-  return `${what} ${say(fits[0])}${last.est.task_usd > fits[0].est.task_usd ? `, and ${say(last)}` : ''}.`;
+  return `${what} ${say(fits[0])}${month(last) !== month(fits[0]) ? `, and ${say(last)}` : ''}.`;
 }
 
-/** Why the bill is what it is: how much a task sends, and how much of it the model has seen before. */
+/** Why the bill is what it is: how much a task sends, and how much of it the cheapest model has seen before. */
 export function agentNote(rows: AgentRow[], s: AgentState): string {
   const { input_tokens: sent, cached_tokens: cached, longest_prompt: longest } = rows[0].est;
-  if (s.steps === 1) return `One task sends ${count(sent)} token${sent === 1 ? '' : 's'} in one call. The cache helps from the second call on.`;
-  const seen = `${Math.round((cached / sent) * 100)}% of them come from the cache`;
-  return `One task sends ${count(sent)} tokens in ${count(s.steps)} calls. ${s.cached === 1 ? seen[0].toUpperCase() + seen.slice(1) : 'All of them are billed in full'}. The last prompt has ${count(longest)} tokens.`;
+  const winner = offPeakWinner(rows, s);
+  const cheaper = winner ? ` Outside its peak hours ${winner.name} costs less: ${winner.est.monthly_usd === 0 ? 'under $0.01' : usd(winner.est.monthly_usd)}.` : '';
+  if (s.steps === 1) return `One task sends ${count(sent)} token${sent === 1 ? '' : 's'} in one call. The cache helps from the second call on.${cheaper}`;
+  // The first prompt is never in the cache, so it is never all of them.
+  const share = `On ${shortName(rows[0].model.name)} ${Math.min(99, Math.round((cached / sent) * 100))}% of them come from the cache`;
+  return `One task sends ${count(sent)} tokens in ${count(s.steps)} calls. ${s.cached === 1 ? share : 'All of them are billed in full'}. The last prompt has ${count(longest)} tokens.${cheaper}`;
 }

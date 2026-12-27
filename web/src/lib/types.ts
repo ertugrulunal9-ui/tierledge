@@ -112,9 +112,22 @@ export interface LlmModel {
   input_per_1m_usd: number;
   output_per_1m_usd: number;
   cached_input_per_1m_usd: number;
-  /** The most tokens of one request, prompt and reply together, on the vendor's page for the model. */
-  context_window_tokens: number;
+  /** The most tokens of one request, prompt and reply together; null when the vendor limits the two apart. */
+  context_window_tokens: number | null;
+  /** The longest prompt, where the vendor states one of its own. */
+  max_input_tokens: number | null;
+  /** The vendor's page for the model, which states these limits. */
   context_source_url: string;
+  /** What the vendor's prompt cache can reuse when a conversation goes on; null when it is not published. */
+  cache_rules: {
+    /** Prompts below this are not cached; 0 when the vendor names no minimum. */
+    min_tokens: number;
+    /** When less than this was added since the last call, as much of the old prompt is billed as new again. */
+    short_turn_tokens: number;
+    /** The model's own reply is in the cache too, not only the prompt before it. */
+    keeps_replies: boolean;
+    source_url: string;
+  } | null;
   long_context_threshold_tokens: number | null;
   long_context_input_per_1m_usd: number | null;
   long_context_output_per_1m_usd: number | null;
@@ -796,7 +809,7 @@ export interface AgentUse {
   result_tokens: number;
   /** What the model writes in each call, thinking included. */
   output_tokens: number;
-  /** Each call reads the prompt of the one before it from the cache. */
+  /** Each call reads the prompt of the one before it from the cache, as far as the vendor's rules allow. */
   cached: boolean;
 }
 

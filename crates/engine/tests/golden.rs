@@ -1866,10 +1866,11 @@ fn search_records_are_checked() {
 #[test]
 fn an_agent_pays_again_for_what_it_already_said() {
     use tierledge_engine::pricing::estimate_agent;
-    use tierledge_engine::schema::AgentUse;
+    use tierledge_engine::schema::{AgentUse, CacheRules};
     let mut model = ds().models.into_iter().find(|m| m.id == "openai/gpt-6.2-sol").unwrap();
     (model.input_per_1m_usd, model.cached_input_per_1m_usd, model.cache_write_per_1m_usd, model.output_per_1m_usd) = (2.0, 0.2, Some(2.5), 10.0);
     model.long_context_threshold_tokens = None;
+    model.cache_rules = None;
     let task = AgentUse { tasks: 1000.0, steps: 3, start_tokens: 10_000.0, result_tokens: 1_000.0, output_tokens: 500.0, cached: false };
 
     // Prompts of 10,000, 11,500 and 13,000 tokens at $2, and 1,500 written at $10: 6.9 + 1.5 cents.
@@ -1891,6 +1892,24 @@ fn an_agent_pays_again_for_what_it_already_said() {
     let long = estimate_agent(&model, task);
     assert!(long.long_context && !plain.long_context);
     assert_eq!(long.task_usd, 0.1125); // 21,500 x $2 + 13,000 x $4 + 1,000 x $10 + 500 x $15
+
+    // Nothing below the shortest prompt that a vendor caches is read from the cache or written to it.
+    model.long_context_threshold_tokens = None;
+    model.cache_write_per_1m_usd = Some(2.5);
+    let mut rules = CacheRules { min_tokens: 11_500, short_turn_tokens: 0, keeps_replies: false, source_url: String::new() };
+    model.cache_rules = Some(rules.clone());
+    let floor = estimate_agent(&model, AgentUse { cached: true, ..task });
+    assert_eq!((floor.cached_tokens, floor.task_usd), (11_500.0, 0.0698)); // 10,000 x $2 + (11,500 + 1,500) x $2.50 + 11,500 x $0.20 + 1,500 x $10
+
+    // Google's own table: a turn that adds 400 tokens to 10,000 has 7,950 cached, one that adds 3,200 all of them.
+    rules = CacheRules { min_tokens: 4_096, short_turn_tokens: 2_050, ..rules };
+    model.cache_rules = Some(rules.clone());
+    let turn = |added: f64| estimate_agent(&model, AgentUse { steps: 2, result_tokens: added, output_tokens: 0.0, cached: true, ..task }).cached_tokens;
+    assert_eq!((turn(400.0), turn(3_200.0)), (7_950.0, 10_000.0));
+
+    // A cache that keeps the replies saves reading those in full.
+    model.cache_rules = Some(CacheRules { min_tokens: 0, short_turn_tokens: 0, keeps_replies: true, ..rules });
+    assert_eq!(estimate_agent(&model, AgentUse { cached: true, ..task }).cached_tokens, 22_500.0);
 
     // One call is a plain request.
     let one = estimate_agent(&model, AgentUse { steps: 1, ..task });

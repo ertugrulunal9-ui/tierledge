@@ -1,11 +1,12 @@
 import { embeddingBadge, embeddingPrice } from '../lib/embeddings';
 import { billedFor, rankSandboxes, SANDBOX_EXAMPLES, sandboxUse } from '../lib/sandboxes';
 import { AGENT_EXAMPLES, rankAgents } from '../lib/agents';
+import { requestLimit } from '../lib/llm';
 import { rankSearches, SEARCH_EXAMPLES } from '../lib/searchApis';
 import { rankVectors, VECTOR_EXAMPLES } from '../lib/vectors';
 import bundle from '../data/bundle.json';
-import { rate, shutdownDay, verifiedRange } from '../lib/display';
-import { estimateSandbox, estimateSearch, lastDayBefore } from '../lib/pricing';
+import { BUILD_DATE, rate, shutdownDay, verifiedRange } from '../lib/display';
+import { applyScheduledPrices, estimateSandbox, estimateSearch, lastDayBefore } from '../lib/pricing';
 import { publicUpdates, UPDATE_LABEL, uncheckedSinceLaunch } from '../lib/records';
 import { DATA_LICENSE, SITE_NAME, SITE_URL } from '../lib/siteConfig';
 import { growth, growthFaq } from '../lib/serviceCalculator';
@@ -72,7 +73,7 @@ export async function GET(): Promise<Response> {
       : '';
     const older = m.successor_id ? ` | older model, newer: \`${m.successor_id}\`${m.successor_extra_tokens_pct ? `, which counts about ${m.successor_extra_tokens_pct}% more tokens for the same text` : ''}${m.shutdown ? ` | shutdown date: ${shutdownDay(m.shutdown)} (${m.shutdown.api_names.join(', ')})` : ''}` : '';
     const alt = m.cheaper_alternative_id ? ` | cheaper alt: \`${m.cheaper_alternative_id}\`` : '';
-    lines.push(`- **${m.provider} ${m.name}** (\`${m.id}\`): $${m.input_per_1m_usd} in / $${m.output_per_1m_usd} out / $${m.cached_input_per_1m_usd} cached per 1M${next} | context ${m.context_window_tokens} tok${lc}${older}${alt}. Verified ${m.last_verified}. ${m.field_note}`);
+    lines.push(`- **${m.provider} ${m.name}** (\`${m.id}\`): $${m.input_per_1m_usd} in / $${m.output_per_1m_usd} out / $${m.cached_input_per_1m_usd} cached per 1M${next} | takes ${requestLimit(m)}${lc}${older}${alt}. Verified ${m.last_verified}. ${m.field_note}`);
   }
   lines.push('');
 
@@ -131,9 +132,10 @@ export async function GET(): Promise<Response> {
   }
   lines.push('');
 
-  lines.push('## AI Agent Tasks', '', 'One task, with the prompt cache on. Each call sends the whole conversation again. The token counts are our assumptions.', '');
+  lines.push('## AI Agent Tasks', '', `One task at the prices of ${BUILD_DATE}, with every possible hit in the prompt cache. Each call sends the whole conversation again. The token counts are our assumptions. DeepSeek is priced at its peak hours.`, '');
+  const { models } = applyScheduledPrices(all, BUILD_DATE);
   for (const { label, state: s } of AGENT_EXAMPLES) {
-    lines.push(`- **${label}** (${s.steps} calls, first prompt ${s.start} tokens, each tool result ${s.result}, each reply ${s.output}): ${rankAgents(bundle.models, s).map((r) => `${r.model.name} ${rate(r.est.task_usd)}`).join(', ')}`);
+    lines.push(`- **${label}** (${s.steps} calls, first prompt ${s.start} tokens, each tool result ${s.result}, each reply ${s.output}): ${rankAgents(models, s).map((r) => `${r.model.name} ${rate(r.est.task_usd)}`).join(', ')}`);
   }
   lines.push('');
 

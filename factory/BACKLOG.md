@@ -64,8 +64,8 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
 - `/sandbox-pricing/` sayfasında olmayanlar: Northflank, Blaxel, Beam ve Runloop (fiyat sayfaları okunmadı). AWS AgentCore'un en büyük boyu yalnızca `docs.aws.amazon.com`'da
   (bu ortamdan açılmıyor); hesap AWS'nin kendi örneğindeki 2 vCPU ve 4 GB'ta bitiyor. DigitalOcean Harness Runtime önizlemeden çıkınca notunu güncelle.
   Daytona Tier 1'in belleği aynı sayfada hem 10 hem 20 GB yazıyor (10 kullanıyoruz); AWS Lambda MicroVMs'in en küçük taban boyu da yalnız o kapalı belgede.
-- `/ai-agent-cost/`: Claude Code'un geliştirici başına günlük ortalaması (13 dolar) ve önbellek kuralları (en az token, ömür) sayfanın metninde duruyor, veri dosyasında değil:
-  üç ayda bir `code.claude.com/docs/en/costs` ve satıcıların önbellek sayfalarından yeniden oku. Gemini 4'ün yazma ücreti `cache_write_*` alanlarına taşınınca oradaki cümle kendiliğinden kalkar.
+- `/ai-agent-cost/`: Claude Code'un geliştirici başına günlük ortalaması (13 dolar) ve önbelleğin ömrü sayfanın metninde duruyor, veri dosyasında değil: üç ayda bir `code.claude.com/docs/en/costs`
+  ve satıcıların önbellek sayfalarından (`cache_rules.source_url`) yeniden oku. 12 Ocak'tan sonra "From January 12, 2027" cümlesini şimdiki zamana çevir.
   Eklenebilir: Batch fiyatı, başarısız denemelerin payı, yoğun olmayan saat.
 - `/search-api-pricing/`: metinler Google'ın 1 Ocak 2027 kapanışını tarihe bakarak kendiliğinden geçmiş zamana çeviriyor; o günden sonraki ilk yayında Google'ın sayfasını yeniden oku.
   Olmayanlar: Mistral'ın web araması (fiyatı sayfasından okunamadı), Exa ve Linkup'ın derin aramaları, Bright Data, DataForSEO, SearchApi (okunmadı). Cloudflare'in arama API'si beta'dan çıkınca fiyatını yeniden oku.

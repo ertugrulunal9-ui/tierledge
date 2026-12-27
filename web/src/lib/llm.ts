@@ -1,4 +1,4 @@
-import { isPeakPriced, listNames, modelSlug, rate, usd } from './display';
+import { isPeakPriced, modelSlug, rate, usd } from './display';
 import { estimateLlm, llmCost, round2 } from './pricing';
 import type { LayerEstimate, LlmModel } from './types';
 
@@ -116,16 +116,26 @@ export function cacheWriteCeiling(model: LlmModel, u: LlmUsage): number {
   return Math.max(0, inM * (1 - cacheFrac) * (writeRate - inRate));
 }
 
-/** Whether the model takes a request of this length. Prompt and reply share its context window. */
-export const takesPrompt = (m: LlmModel, inputTokens: number, outputTokens: number): boolean => inputTokens + outputTokens <= m.context_window_tokens;
+/** Whether the model takes a request of this length. */
+export const takesPrompt = (m: LlmModel, inputTokens: number, outputTokens: number): boolean =>
+  inputTokens <= (m.max_input_tokens ?? Infinity) && inputTokens + outputTokens <= (m.context_window_tokens ?? Infinity);
+
+/** The longest prompt that the model takes. */
+export const longestPrompt = (m: LlmModel): number => m.max_input_tokens ?? m.context_window_tokens!;
+
+/** "1,000,000 tokens for prompt and reply together". */
+export function requestLimit(m: LlmModel): string {
+  const n = (v: number) => `${v.toLocaleString('en-US')} tokens`;
+  if (m.context_window_tokens === null) return `${n(m.max_input_tokens!)} for the prompt, with a limit of its own for the reply`;
+  return `${n(m.context_window_tokens)} for prompt and reply together${m.max_input_tokens ? `, and at most ${n(m.max_input_tokens)} for the prompt` : ''}`;
+}
 
 /** Names the models that do not take requests of this length. */
 export function longPromptNote(models: LlmModel[], u: LlmUsage): string {
   const no = models.filter((m) => !takesPrompt(m, u.inputTokens, u.outputTokens));
   if (no.length === 0) return '';
-  const limit = (m: LlmModel) => m.context_window_tokens.toLocaleString('en-US');
   if (no.length > 3) return `${no.length === models.length ? 'None of these models takes' : `${no.length} of these models do not take`} so many tokens in one request.`;
-  return `${listNames(no.map((m) => `${m.name} takes at most ${limit(m)}`))} tokens in one request, so this price is only for comparison.`;
+  return `${no.map((m) => `${m.name} takes ${requestLimit(m)}.`).join(' ')} So ${no.length === 1 ? 'its price is' : 'their prices are'} only for comparison.`;
 }
 
 export interface ModelBill {
