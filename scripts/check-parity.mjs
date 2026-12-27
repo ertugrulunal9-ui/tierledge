@@ -136,6 +136,21 @@ for (const [hosting_id, auth_id, mau, seats, commercial] of [['render', 'auth0',
   });
 }
 
+// Email plans that allow a few people, stop at a number of emails a day, or bill extra emails.
+for (const [email_id, emails_per_month, seats] of [['sendgrid', 300_000, 2], ['sendgrid', 1_000_000, 3], ['mailgun', 1_200, 1], ['mailgun', 1_201, 1], ['mailgun', 300_000, 5], ['postmark', 60_000, 5], ['cloudflare-email', 100_000, 2]]) {
+  cases.push({
+    label: `email:${email_id}-${emails_per_month}-${seats}`,
+    inp: {
+      hosting_id: 'cloudflare', database_id: 'neon', auth_id: 'better-auth', email_id,
+      llm_model_id: 'none', mau: 20000, seats, db_gb: 1, egress_gb: 5,
+      emails_per_month, ai_requests_per_day: 0, avg_input_tokens: 2000, avg_output_tokens: 500,
+      cache_hit_pct: 0, commercial: true, need_soc2: false,
+    },
+    credit: 0,
+    months: 12,
+  });
+}
+
 // Database servers by memory: sold as an add-on, by the hour, as separate plans, and not at all.
 for (const [database_id, db_memory_gb, need_soc2] of [['supabase', 8, true], ['neon', 16, false], ['neon', 2, true], ['mongodb-atlas', 3, false], ['mongodb-atlas', 64, false], ['turso', 32, false], ['planetscale', 0.5, false], ['planetscale', 16, true], ['render-postgres', 0, false], ['render-postgres', 8, true], ['digitalocean-postgres', 0, false], ['digitalocean-postgres', 8, true]]) {
   cases.push({

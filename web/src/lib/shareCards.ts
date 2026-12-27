@@ -4,6 +4,7 @@ import { ALTERNATIVE_PAGE_IDS } from './alternatives';
 import { buildScenarioInputs, COMPARISONS } from './comparisons';
 import { evaluateCredits } from './credits';
 import { BUILD_DATE, freeTierKind, isPeakPriced, latestOf, longDate, modelSlug, monthYear, rate, shortName, usd } from './display';
+import { EMAIL_EXAMPLES, rankEmail } from './emailPrices';
 import { describeApp, HEROKU_START, priceMove } from './heroku';
 import { describeSales, PAYMENT_START, rankPayments } from './payments';
 import { count as creditCount, COPILOT_TASKS, copilotStart, modelRows } from './copilot';
@@ -225,6 +226,15 @@ cards.set('/auth-pricing/', {
   note: `A month with 100,000 users. ${authBills.filter((r) => r.est.monthly_usd === 0).length} of ${authBills.length} priced services cost nothing.`,
   checked: month(...authBills.map((r) => r.svc.last_verified)),
   rows: authBills.slice(-4).map((r) => ({ label: shortName(r.svc.name), values: [`${usd(r.est.monthly_usd)}/mo`] })),
+});
+
+const emailBills = rankEmail(ds, EMAIL_EXAMPLES[0].state).filter((r) => r.est.fits);
+cards.set('/email-pricing/', {
+  section: 'Email pricing',
+  title: 'What does it cost to send email from your app?',
+  note: sentence('100,000 emails a month.', ofMany(emailBills.map((r) => r.est.monthly_usd), 'services')),
+  checked: month(...emailBills.map((r) => r.svc.last_verified)),
+  rows: spread(emailBills).map((r) => ({ label: shortName(r.svc.name), values: [`${usd(r.est.monthly_usd)}/mo`] })),
 });
 
 cards.set('/sso-pricing/', {

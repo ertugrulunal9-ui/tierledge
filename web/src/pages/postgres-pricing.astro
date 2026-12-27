@@ -36,6 +36,9 @@ const memories = DB_MEMORY_GB.filter((g) => g > 0);
 const sizes = [10, 50, 200, 500, 1_000];
 const words = (gb: number) => (gb === 1_000 ? '1 TB' : `${gb} GB`);
 
+/** DigitalOcean's 8 GB server on Standard, Premium AMD with 80 GB of storage. Not every account can still create one. */
+const STANDARD_8GB = 99.2;
+
 // With a second server that takes over: 8 GB of memory, 40 GB of data.
 const steady = { memory: 8, data: 40 };
 const ha = tier(planetscale, 'ha');
@@ -44,7 +47,7 @@ const renderFee = tier(render, 'pro').workspace_fee_usd;
 const standby = [
   { s: planetscale, one: month(planetscale, steady)!, two: haMonth, note: 'A primary and two replicas in three zones. The smallest set costs $15.' },
   { s: render, one: month(render, steady)!, two: renderFee + 2 * (month(render, steady)! - renderFee), note: 'A standby costs as much as the database again, storage included. It needs a server with a whole CPU, so 2 GB of memory or more.' },
-  { s: digitalocean, one: month(digitalocean, steady)!, two: 2 * month(digitalocean, steady)!, note: 'Only on Advanced, which starts at 8 GB.' },
+  { s: digitalocean, one: month(digitalocean, steady)!, two: 2 * month(digitalocean, steady)!, note: `Prices on Advanced. An account that is not limited yet can still get Standard with a standby: ${planPrice(2 * tier(digitalocean, 'standard-2gb').base_usd)} for two servers with 2 GB, ${planPrice(2 * STANDARD_8GB)} with 8 GB.` },
   { s: heroku, one: month(heroku, steady)!, two: 350, note: 'Premium-2 instead of Standard-2. With 4 GB it is $200 instead of $50.' },
   { s: atlas, one: undefined, two: month(atlas, steady)!, note: 'MongoDB, not Postgres. Every dedicated cluster runs on several servers.' },
 ];
@@ -73,15 +76,15 @@ const perGb = (s: Service, id: string) => `$${tier(s, id).overage_egress_per_gb_
 const faqs = [
   {
     q: 'What is the cheapest managed Postgres?',
-    a: `For a small database that can sleep, Neon and Supabase are free: Neon up to 1 GB of data and Supabase up to 500 MB. For one that is always on, PlanetScale is the cheapest here at every server size: ${planPrice(tier(planetscale, 'ps-5').base_usd)} a month with 512 MB of memory, ${price(planetscale, { memory: 1 })} with 1 GB and ${price(planetscale, busy)} with 8 GB. That is one server without a standby.`,
+    a: `For a small database that can sleep, Neon and Supabase are free: Neon up to 1 GB of data and Supabase up to 500 MB. For one that is always on, PlanetScale is the cheapest here at every server size: ${planPrice(tier(planetscale, 'ps-5').base_usd)} a month with 512 MB of memory, ${price(planetscale, { memory: 1 })} with 1 GB and ${price(planetscale, busy)} with 8 GB. That is one server without a standby, and with less processor than the others: one CPU at 8 GB, where most give two.`,
   },
   {
     q: 'Is Neon or Supabase cheaper?',
-    a: `It depends on how long the database is awake. With 8 GB of memory and 10 GB of data, Supabase costs ${price(supabase, busy)} a month. Neon costs ${planPrice(neonAwake(730, 8))} when it never sleeps and ${planPrice(neonAwake(240, 8))} when it is awake 8 hours a day. A small database on Neon starts around ${planPrice(tier(neon, 'launch').base_usd)}, below the $25 for Supabase Pro. Supabase includes sign-in, file storage and an API in that price.`,
+    a: `It depends on how long the database is awake. With 8 GB of memory and 10 GB of data, Supabase costs ${price(supabase, busy)} a month. Neon costs ${planPrice(neonAwake(730, 8))} when it never sleeps and ${planPrice(neonAwake(240, 8))} when it is awake 8 hours a day. A small database on Neon starts around ${planPrice(tier(neon, 'launch').base_usd)}, below the $25 for Supabase Pro. Both include user sign-in and a data API. Supabase's price also includes file storage, which Neon bills by the GB.`,
   },
   {
     q: 'Which Postgres hosting is free?',
-    a: `Neon includes 1 GB of data and 100 compute hours a month for each project. Supabase includes 500 MB and pauses a project after 7 days without use. Both allow commercial projects. The free database on Render is deleted 30 days after you create it unless you pay. PlanetScale, DigitalOcean and Heroku have no free database.`,
+    a: `Neon includes 1 GB of data and 100 CU-hours a month for each project, enough for about 400 hours awake at the smallest size. Supabase includes 500 MB and pauses a project after 7 days without use. Both allow commercial projects. The free database on Render stops 30 days after you create it, and is deleted 14 days later unless you pay. PlanetScale, DigitalOcean and Heroku have no free database.`,
   },
   {
     q: 'How much does Heroku Postgres cost?',
@@ -106,7 +109,7 @@ const jsonLd = [
   <p class="subtitle">The same database on {postgres.length} Postgres services, cheapest first, with MongoDB Atlas and Turso one click away. Last checked {checkedSpan(checked)}.</p>
 
   <div class="answer-box">
-    <strong>Direct answer:</strong> An always-on database with 2 GB of memory and 10 GB of data costs {price(planetscale)} a month on PlanetScale, {price(supabase)} on Supabase, {price(digitalocean)} on DigitalOcean, {price(neon)} on Neon, {price(heroku)} on Heroku (with 4 GB) and {price(render)} on Render for a team. Neon is the one that can sleep: awake 8 hours a day, the same database costs {planPrice(neonAwake(240, 2))}. These are single servers. With a standby that takes over, most cost two to three times as much.
+    <strong>Direct answer:</strong> An always-on database with 2 GB of memory and 10 GB of data costs {price(planetscale)} a month on PlanetScale, {price(supabase)} on Supabase, {price(digitalocean)} on DigitalOcean, {price(neon)} on Neon, {price(heroku)} on Heroku (with 4 GB) and {price(render)} on Render for a team. Neon is the one that can sleep: awake 8 hours a day, the same database costs {planPrice(neonAwake(240, 2))}. These are single servers. A standby that takes over makes them about 1.75 to 3 times as expensive.
   </div>
 
   <div class="panel stack-gap" id="calculator">
@@ -180,7 +183,8 @@ const jsonLd = [
         </tbody>
       </table>
     </div>
-    <p style="margin:10px 0 0;">Memory is not the whole server. On Supabase, sizes up to 4 GB share their processor with other customers, and so do the Standard sizes of DigitalOcean. Your own server on Heroku starts at 4 GB, so 1 and 2 GB cost the same there; it also sells 15 GB for $400 and 30 GB for $750. Render includes $25 for a team workspace, which one person does not pay.</p>
+    <p style="margin:10px 0 0;">Memory is not the whole server. On Supabase, sizes up to 4 GB share their processor with other customers, and so do the Standard sizes of DigitalOcean. PlanetScale's single servers come with 1/8 of a CPU at 1 GB, 1/4 at 2 GB, 1/2 at 4 GB and one at 8 GB, about half of what the others give, which is part of why they are cheap. Your own server on Heroku starts at 4 GB, so 1 and 2 GB cost the same there; it also sells 15 GB for $400 and 30 GB for $750. Render includes $25 for a team workspace, which one person does not pay.</p>
+    <p style="margin:10px 0 0;">DigitalOcean is <a href="https://docs.digitalocean.com/release-notes/upcoming/dbaas-plan-changes/" target="_blank" rel="noopener noreferrer">limiting new Standard databases</a> to 4 GB, account by account, so from 8 GB you see its Advanced prices. If your account is not limited yet, 8 GB costs {usd(STANDARD_8GB)} on Standard instead of {price(digitalocean, busy)}, and a database you already have keeps its plan.</p>
   </div>
 
   <div class="panel" id="by-data">
@@ -200,7 +204,7 @@ const jsonLd = [
         </tbody>
       </table>
     </div>
-    <p style="margin:10px 0 0;">PlanetScale's price is for one server: its three-server clusters pay for storage three times, $0.375 a GB. Supabase recommends 8 GB of memory for up to 200 GB of data. Heroku's Standard servers have a fixed disk, 256 GB on this size, and above that we price its Advanced plan. DigitalOcean's 8 GB server takes up to 800 GB, so 1 TB needs the next size.</p>
+    <p style="margin:10px 0 0;">PlanetScale's price is for one server: its three-server clusters pay for storage three times, $0.375 a GB. Supabase recommends 8 GB of memory for up to 200 GB of data. Heroku's Standard servers have a fixed disk, 256 GB on this size. For 500 GB we price the next one, with 15 GB of memory, and for 1 TB its Advanced plan. DigitalOcean's 8 GB server takes up to 800 GB, so 1 TB needs the next size.</p>
   </div>
 
   <div class="panel" id="sleep">
@@ -243,6 +247,7 @@ const jsonLd = [
     <ul style="margin:0; padding-left:20px;">
       <li><strong>Traffic out.</strong> DigitalOcean and Heroku do not charge for it. PlanetScale takes {perGb(planetscale, 'single')}, Neon {perGb(neon, 'launch-always-on')}, Supabase {perGb(supabase, 'pro')}, and Render {perGb(render, 'pro')} (5 GB for one person) for apps outside Render.</li>
       <li><strong>A second project.</strong> With its own database it needs a second server almost everywhere. On Neon it costs only its own hours and storage. The <a href="/side-projects/">page for several projects</a> adds them up.</li>
+      <li><strong>Going back in time.</strong> Neon bills the change history that makes this possible at $0.20 per GB a month, and our totals leave it out. Supabase Pro and DigitalOcean include daily backups for 7 days.</li>
       <li><strong>Read replicas.</strong> A copy that only answers queries costs about as much as a server of its size.</li>
       <li><strong>Growth you did not plan.</strong> Only some vendors can stop at a budget. See <a href="/spending-limits/">who does</a>.</li>
     </ul>

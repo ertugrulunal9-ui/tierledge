@@ -5,7 +5,7 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
 ## Sıradaki
 
 0. **1 Ocak sürümü tek sürümdür** (sahibinin kararı, 27 Aralık). `claude/adoring-ritchie-9e3f67` dalı `claude/admiring-ritchie-ujpe5r` dalına alındı ve
-   birleşmiş hâli incelendi: yayın bu daldan çıkar. Yayınlarken `data/updates.json` içindeki 27 Aralık tarihli kayıtlara (Anthropic, Better Auth) yayın gününü yaz,
+   birleşmiş hâli incelendi: yayın bu daldan çıkar. Yayınlarken `data/updates.json` içindeki 27 Aralık tarihli kayıtlara (Anthropic, Better Auth, Amazon SES) yayın gününü yaz,
    Gemini değişikliğini `vendor_change` olarak ekle ve paketi yeniden çıkar.
 1. **Tarihi belli fiyat değişiklikleri.** Her birini satıcının sayfasında doğrula, sonra kaydı güncelle ve
    `data/updates.json` içine `vendor_change` olarak yaz:
@@ -40,6 +40,7 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
    - DigitalOcean Postgres: plan değişikliği bütün hesaplara ulaşınca (`https://docs.digitalocean.com/release-notes/upcoming/dbaas-plan-changes/`) `digitalocean-postgres` notundaki
      "account by account" cümlesini kaldır. Yayılma geri çekilirse 8 GB ve üstü Standard fiyatlarını ekle.
    - Veritabanı sayfasında eksik olanlar: Amazon RDS ve Aurora (AWS fiyatı sayfaya betikle yüklüyor, düz yazı değil), Google Cloud SQL, Railway ve Fly.io Postgres.
+   - E-posta sayfasında eksik olabilecekler: Brevo, MailerSend, Mailtrap, Loops. SendGrid aşım fiyatları Twilio'nun PDF'inden geliyor (fiyat sayfasındaki "Download PDF"); her kontrolde oraya da bak.
 3. **Auth0 50.000 kullanıcı üstü.** Auth0 bu sınırın üstünde fiyat yayınlamıyor (30.000 üstü yalnızca auth0.com/pricing.md içinde),
    hesap "uyan plan yok" diyor. Sayfa değişirse ekle. Cognito Lite'ın 1 milyon üstü fiyatı AWS sayfasında düz yazı değil; hesap 1 milyonda duruyor.
 4. **Mistral 5 Flash ve Nano.** Fiyatları yayınlandı ama ikisi de önizlemede. Önizleme bitince ekle.

@@ -2,7 +2,7 @@ import { plannedChanges } from '../lib/comingChanges';
 import bundle from '../data/bundle.json';
 import { COMPARISONS } from '../lib/comparisons';
 import { ALTERNATIVE_PAGE_IDS } from '../lib/alternatives';
-import { BUILD_DATE, checkedSpan, modelSlug, monthYear, pricedExtras, rate, shutdownDay, verifiedRange } from '../lib/display';
+import { BUILD_DATE, checkedSpan, listNames, modelSlug, monthYear, pricedExtras, rate, shortName, shutdownDay, verifiedRange } from '../lib/display';
 import { LLM_BRANDS } from '../lib/llmBrands';
 import { llmPairs } from '../lib/llmCompare';
 import { storagePairs } from '../lib/storageCompare';
@@ -40,6 +40,7 @@ export async function GET(): Promise<Response> {
     '- **Auth0**: Free up to 25,000 MAU. Past that, Essentials is $2,100/mo for 30,000 MAU and $3,500/mo for 50,000; no public price above it. WorkOS AuthKit is free up to 1M MAU, and base Firebase Authentication has no fee per user.',
     '- **Amazon Cognito**: Free up to 10,000 MAU, then $0.0055 per user on Lite ($495/mo at 100K MAU, $0.0046 above) or $0.015 on Essentials ($1,350/mo at 100K MAU), where new user pools start.',
     '- **Amazon SES**: $0.10/1K emails a la carte. Accounts new to SES since July 21, 2026 start on Essentials at $0.16/1K and can switch.',
+    '- **Twilio SendGrid**: No free plan since 2025, only a 60-day trial. Essentials costs $19.95/mo for 50,000 emails and has room for two people; a third person needs Pro at $89.95/mo.',
     '- **Claude Haiku 5.5**: Prompts exceeding 100K input tokens jump 5x ($0.10/$0.50 -> $0.50/$2.50 per 1M tokens).',
     '- **DigitalOcean Startups (formerly Hatch)**: Applications paused as of Dec 2026. The Anthropic Startup Program accepts no new applications either.',
     '',
@@ -53,6 +54,7 @@ export async function GET(): Promise<Response> {
     `- [Object Storage Pricing](${SITE_URL}/storage-pricing/): Monthly cost of stored files, traffic and requests on ${bundle.storage.map((s) => s.name).join(', ')}.`,
     `- [Postgres Pricing](${SITE_URL}/postgres-pricing/): Monthly cost of a managed database on ${bundle.services.filter((s) => s.category === 'database').length} services by server memory, data, traffic and team, with SOC2, a standby server, and the hours a sleeping Neon database is awake.`,
     `- [Auth Pricing](${SITE_URL}/auth-pricing/): Monthly cost of user sign-in on ${bundle.services.filter((s) => s.sso).length} auth services for up to 1 million users, with MFA, a SOC2 report or more dashboard seats, and who each vendor counts as a user.`,
+    `- [Email API Pricing](${SITE_URL}/email-pricing/): Monthly cost of sending up to 3 million emails on ${listNames(bundle.services.filter((s) => s.category === 'email').map((s) => shortName(s.name)))}, by volume and by people in the account.`,
     `- [SSO Pricing](${SITE_URL}/sso-pricing/): Monthly cost of SAML sign-in for business customers on ${bundle.services.filter((s) => s.sso).length} auth services.`,
     `- [Cost per Project](${SITE_URL}/side-projects/): What 1 to 100 small projects cost on ${bundle.project_rules.length} hosts and databases. Supabase, Render, PlanetScale and Heroku Postgres charge for every project; Vercel, Cloudflare, Netlify and Turso for the account; Neon has 100 free projects.`,
     `- [GitHub Copilot Credits](${SITE_URL}/github-copilot-credits/): What Copilot's AI credits buy on ${bundle.copilot.models.length} models, the cheapest plan for a usage, and the cost of a code review.`,

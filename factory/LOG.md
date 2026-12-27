@@ -5,6 +5,11 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
 ## Vardiya arası: 27 Aralık 2026 (1 Ocak sürümüne girecek)
 
 **Üretilen:**
+- `/email-pricing/`: aynı sayıda e-posta altı hizmette, gönderim hacmine ve hesaptaki kişi sayısına göre. Ücretsiz planlar, kayıt süresi, özel IP ve bir e-postanın nasıl sayıldığı da var
+  (`web/src/lib/emailPrices.ts`). Twilio SendGrid ve Mailgun veriye eklendi, dört yeni karşılaştırma sayfası açıldı.
+- Amazon SES: ek dosya ücreti Essentials planında da var; eskiden yalnız à la carte için yazıyordu.
+- `/postgres-pricing/` bağımsız incelemesinden: DigitalOcean'ın 16 ve 32 GB için daha ucuz olan Storage Optimized türü ve Premium Intel sunucuları eksikti. 4 GB sınırının henüz az hesapta
+  olduğu, PlanetScale'in daha az işlemci verdiği ve Neon'un geri alma geçmişini ayrı faturaladığı artık yazıyor.
 - `/postgres-pricing/`: aynı veritabanı altı Postgres hizmetinde (isteğe bağlı MongoDB Atlas ve Turso) bellek, veri, trafik ve ekip büyüklüğüne göre. Ayrıca yedek sunucuyla fiyat,
   Neon'un uyuduğu saatlere göre fiyatı ve gigabayt başına ek ücret. Kendi verisi yok (`web/src/lib/databasePrices.ts`).
 - DigitalOcean Managed Postgres veride. Depolama plana dahil bir tabandan başlıyor, 10 GB'lık adımlarla satılıyor ve sunucu boyuna göre bir üst sınırı var: planlara `db_cap_gb` alanı eklendi.

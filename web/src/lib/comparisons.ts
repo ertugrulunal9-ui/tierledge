@@ -332,6 +332,34 @@ export const COMPARISONS: ComparisonDef[] = [
     category: 'email',
     angle: 'Compares Postmark plans from $15/mo for 10K emails against Amazon SES at $0.10 to $0.16 per 1,000 with no monthly plan.',
   },
+  {
+    slug: 'resend-vs-sendgrid',
+    leftId: 'resend',
+    rightId: 'sendgrid',
+    category: 'email',
+    angle: 'Compares Resend (free up to 100 emails a day, then $20 for 50,000) against Twilio SendGrid, which has only a 60-day trial, then $19.95 for 50,000 and two people.',
+  },
+  {
+    slug: 'resend-vs-mailgun',
+    leftId: 'resend',
+    rightId: 'mailgun',
+    category: 'email',
+    angle: 'Compares Resend and Mailgun: both send 100 emails a day for free. 50,000 emails then cost $20 on Resend Pro and $35 on Mailgun Foundation.',
+  },
+  {
+    slug: 'sendgrid-vs-mailgun',
+    leftId: 'sendgrid',
+    rightId: 'mailgun',
+    category: 'email',
+    angle: 'Compares Twilio SendGrid, from $19.95/mo for two people and $89.95 for a team, against Mailgun, from $15/mo for one user and $35 for a team.',
+  },
+  {
+    slug: 'sendgrid-vs-aws-ses',
+    leftId: 'sendgrid',
+    rightId: 'aws-ses',
+    category: 'email',
+    angle: 'Compares Twilio SendGrid plans from $19.95/mo for 50,000 emails against Amazon SES at $0.10 to $0.16 per 1,000 with no monthly plan.',
+  },
 ];
 
 export interface NamedScenario {

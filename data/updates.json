@@ -14,6 +14,13 @@
     "after": "It is free for one person. More people need the $20/mo plan."
   },
   {
+    "date": "2026-12-27",
+    "record_id": "aws-ses",
+    "kind": "correction",
+    "before": "Attachments were listed as a charge of the à la carte plan only.",
+    "after": "They cost $0.12/GB on Essentials too."
+  },
+  {
     "date": "2026-12-25",
     "record_id": "vercel",
     "kind": "correction",

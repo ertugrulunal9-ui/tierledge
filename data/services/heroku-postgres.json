@@ -216,7 +216,7 @@
           "extra_usd": 750
         }
       ],
-      "caveat": "A 4 GB server without a standby and with 100 GB of storage. More storage is $0.30/GB in Heroku's billing docs, while its add-on page says $0.20. Bigger servers: 8 GB $300, 16 GB $500, 32 GB $900. New databases come with a standby, which costs as much again until you remove it."
+      "caveat": "One server without a standby, from 4 GB of memory, with 100 GB of storage. More storage is $0.30/GB in Heroku's billing docs, while its add-on page says $0.20. Bigger servers: 8 GB $300, 16 GB $500, 32 GB $900. New databases come with a standby, which costs as much again until you remove it."
     },
     {
       "id": "premium-0",

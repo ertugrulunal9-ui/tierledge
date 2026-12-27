@@ -41,8 +41,12 @@ export interface DatabaseCells {
 
 export function databaseCells(r: RankedService, s: DatabaseState): DatabaseCells {
   if (!r.est.fits) return { month: 'No plan fits', plan: '', formula: '', detail: r.est.cliffs[0].headline };
+  const plan = r.svc.tiers.find((t) => t.name === r.est.selected_tier)!;
+  // The plan's own text starts from its smallest server.
+  const size = s.memory > plan.db_memory_gb ? plan.db_sizes.find((x) => x.memory_gb >= s.memory) : undefined;
+  const bigger = size ? `Priced with ${size.memory_gb} GB of memory. ` : '';
   const rows = s.memory > 0 && !soldByMemory(r.svc) ? ' Bills rows and storage, so the memory you chose changes nothing here.' : '';
-  return { month: usd(r.est.monthly_usd), plan: r.est.selected_tier, formula: r.est.formula, detail: `${r.est.caveat}${rows}` };
+  return { month: usd(r.est.monthly_usd), plan: r.est.selected_tier, formula: r.est.formula, detail: `${bigger}${r.est.caveat}${rows}` };
 }
 
 /** One sentence about the cheapest services. */

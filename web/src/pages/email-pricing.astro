@@ -1,0 +1,224 @@
+---
+import NeedsScript from '../components/NeedsScript.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import rawBundle from '../data/bundle.json';
+import { checkedSpan, datedTitle, latestOf, planPrice, shortName, usd } from '../lib/display';
+import { EMAIL_EXAMPLES, emailCells, emailHeadline, MAX_EMAIL_SEATS, MAX_EMAILS, rankEmail, sesDefaultUsd, type EmailState } from '../lib/emailPrices';
+import { buildBreadcrumbSchema, buildFaqSchema } from '../lib/seo';
+import type { Dataset, Service, Tier } from '../lib/types';
+
+const ds = rawBundle as unknown as Dataset;
+const services = ds.services.filter((s) => s.category === 'email');
+const get = (id: string) => services.find((s) => s.id === id)!;
+const [ses, sendgrid, resend, cloudflare, mailgun, postmark] = ['aws-ses', 'sendgrid', 'resend', 'cloudflare-email', 'mailgun', 'postmark'].map(get);
+const tier = (s: Service, id: string): Tier => s.tiers.find((t) => t.id === id)!;
+const start = EMAIL_EXAMPLES[0].state;
+const rows = rankEmail(ds, start);
+const order = rows.map((r) => r.svc);
+const checked = services.map((s) => s.last_verified);
+
+const month = (s: Service, change: Partial<EmailState> = {}): number => {
+  const { est } = rankEmail(ds, { ...start, ...change }).find((r) => r.svc.id === s.id)!;
+  if (!est.fits) throw new Error(`The email page shows a price of ${s.id} that does not exist`);
+  return est.monthly_usd;
+};
+const price = (s: Service, change: Partial<EmailState> = {}) => planPrice(month(s, change));
+const cheap = (s: Service, change: Partial<EmailState>) => month(s, change) === Math.min(...services.map((x) => month(x, change)));
+const words = (n: number) => (n === 1e6 ? '1 million' : n.toLocaleString('en-US'));
+const sizes = [10_000, 50_000, 100_000, 300_000, 1_000_000];
+const small = { emails: 10_000 };
+const teams = [1, 2, 3, 5, 10];
+const people = (n: number) => `${n} ${n === 1 ? 'person' : 'people'}`;
+
+// The text below names these relations, so the data has to agree with them.
+if (order.map((s) => s.id).join() !== [ses, sendgrid, resend, cloudflare, mailgun, postmark].map((s) => s.id).join()) throw new Error('The email page lists the services at 100,000 emails');
+if (sizes.some((n) => !cheap(ses, { emails: n }))) throw new Error('The email page says that Amazon SES is the cheapest at every size');
+if (month(resend, { emails: 1_200 }) !== 0 || month(resend, { emails: 1_201 }) === 0 || month(mailgun, { emails: 1_200, seats: 1 }) !== 0) throw new Error('The email page says where the free plans stop');
+if (tier(postmark, 'dev').max_emails_per_month !== 100 || tier(resend, 'free').max_emails_per_day !== 100 || tier(mailgun, 'free').max_emails_per_day !== 100) throw new Error('The email page names the free plans');
+if (tier(sendgrid, 'essentials-100k').included_seats !== 2 || tier(mailgun, 'basic').included_seats !== 1 || tier(postmark, 'basic-10k').included_seats !== 4 || tier(postmark, 'pro-10k').included_seats !== 6) throw new Error('The email page says how many people a plan allows');
+
+const extras = [
+  { s: ses, free: 'None', logs: 'Needs Virtual Deliverability Manager: part of Essentials, $0.07 per 1,000 à la carte', ip: '$24.95 a month each' },
+  { s: sendgrid, free: '60-day trial, 100 a day', logs: '3 days, 7 on Pro', ip: 'One included in Pro' },
+  { s: resend, free: '3,000 a month, 100 a day', logs: '30 days', ip: '$30 a month, on Scale and above 3,000 emails a day' },
+  { s: cloudflare, free: 'To your own verified addresses', logs: '30 days', ip: 'Not in its docs' },
+  { s: mailgun, free: '3,000 a month, 100 a day, one user', logs: '1 day, 5 on Foundation, 30 on Scale', ip: 'One included from Foundation 100K, $59 for another' },
+  { s: postmark, free: '100 a month', logs: '45 days', ip: '$50 a month, from the 300,000 plan' },
+];
+
+const faqs = [
+  {
+    q: 'What is the cheapest way to send email from an app?',
+    a: `Amazon SES, at every size: ${price(ses)} a month for 100,000 emails and ${price(ses, { emails: 1e6 })} for a million at $0.10 per 1,000. A new account starts on Essentials at $0.16 and has to switch to à la carte itself. It also starts in a sandbox that sends only to addresses you verified, until AWS reviews your request. For fewer than about 1,200 emails a month, Resend is free.`,
+  },
+  {
+    q: 'Is SendGrid still free?',
+    a: `No. Twilio ended the free plan in 2025. A new account gets a trial with 100 emails a day for 60 days. After that the cheapest plan is Essentials for ${planPrice(tier(sendgrid, 'essentials-50k').base_usd)} a month with 50,000 emails. Resend and Mailgun still have free plans with 100 emails a day.`,
+  },
+  {
+    q: 'How much does Resend cost?',
+    a: `Free covers 3,000 emails a month, but at most 100 a day. Pro costs ${planPrice(tier(resend, 'pro').base_usd)} for 50,000 emails or ${planPrice(tier(resend, 'pro-100k').base_usd)} for 100,000. A million emails cost ${price(resend, { emails: 1e6 })}. Emails past the plan cost $0.90 per 1,000 on Pro, once you turn on pay-as-you-go. Without it, sending stops.`,
+  },
+  {
+    q: 'Resend or SendGrid?',
+    a: `For one or two people the price is almost the same: ${price(resend)} and ${price(sendgrid)} for 100,000 emails. With a third person SendGrid needs Pro at ${price(sendgrid, { seats: 3 })}, which adds a dedicated IP address and SSO. Resend has no limit on people. It keeps your logs for 30 days, SendGrid for 3 days on Essentials and 7 on Pro.`,
+  },
+  {
+    q: 'What counts as one email?',
+    a: `Each recipient. A message to one person with two more in CC is three emails on Resend, Postmark and Amazon SES. Resend and Postmark also count the emails you receive. The price pages of SendGrid and Mailgun do not explain it.`,
+  },
+];
+
+const title = datedTitle('Email API Pricing: Resend, SendGrid, SES', latestOf(...checked));
+const desc = `100,000 emails cost ${price(ses)} a month on Amazon SES, ${price(sendgrid)} on SendGrid, ${price(resend)} on Resend and ${price(postmark)} on Postmark. Enter your own numbers and team.`;
+const jsonLd = [
+  buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Calculators', path: '/calculators/' }, { name: 'Email pricing', path: '/email-pricing/' }]),
+  buildFaqSchema(faqs),
+];
+---
+<BaseLayout title={title} description={desc} active="calculators" canonicalPath="/email-pricing/" jsonLd={jsonLd}>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/calculators/">Calculators</a> / Email pricing</nav>
+  <h1>What does it cost to send email from your app?</h1>
+  <p class="subtitle">The same emails on {services.length} services, cheapest first. Last checked {checkedSpan(checked)}.</p>
+
+  <div class="answer-box">
+    <strong>Direct answer:</strong> 100,000 emails a month cost {price(ses)} on Amazon SES, {price(sendgrid)} on SendGrid (for up to two people), {price(resend)} on Resend, {price(cloudflare)} on Cloudflare (in beta), {price(mailgun)} on Mailgun and {price(postmark)} on Postmark. A small app pays nothing on Resend, up to 3,000 emails a month and 100 a day. SendGrid has no free plan any more, only a trial.
+  </div>
+
+  <div class="panel stack-gap" id="calculator">
+    <h2>Your emails for a month, cheapest first</h2>
+    <NeedsScript />
+    <div class="action-row" role="group" aria-label="Examples">
+      {EMAIL_EXAMPLES.map((e, i) => <button type="button" class:list={['preset-btn', { active: i === 0 }]} aria-pressed={i === 0 ? 'true' : 'false'} data-example={e.id}>{e.label}</button>)}
+    </div>
+    <div class="calc-controls">
+      <div class="control-group">
+        <label for="em-emails">Emails a month</label>
+        <input id="em-emails" type="number" min="1" max={MAX_EMAILS} step="1" value={start.emails} aria-describedby="em-help" />
+      </div>
+      <div class="control-group">
+        <label for="em-seats">People with an account</label>
+        <input id="em-seats" type="number" min="1" max={MAX_EMAIL_SEATS} step="1" value={start.seats} />
+      </div>
+    </div>
+    <div class="check-row">
+      <label><input id="em-news" type="checkbox" /> Also newsletters</label>
+      <label><input id="em-soc2" type="checkbox" /> Need a SOC2 report</label>
+      <label><input id="em-workers" type="checkbox" /> I already pay for Cloudflare Workers</label>
+    </div>
+    <p class="field-note" id="em-help" style="margin:10px 0;">Count each recipient as one email. For free plans with a limit per day we take your busiest day as 2.5 times the average, so 100 a day is enough for about 1,200 emails a month.</p>
+    <p class="visually-hidden" role="status" id="em-status"></p>
+    <div class="calc-result"><strong id="em-headline">{emailHeadline(rows, start)}</strong></div>
+    <div class="table-scroll">
+      <table class="ledger versus">
+        <thead><tr><th>Service and plan</th><th class="num">Your month</th></tr></thead>
+        <tbody id="em-rows">
+          {rows.map((r) => {
+            const c = emailCells(r, start);
+            return (
+              <tr>
+                <td><a href={`/services/${r.svc.id}/`}><strong>{shortName(r.svc.name)}</strong></a>{c.plan && ` · ${c.plan}`}<div class="field-note">{c.detail}</div>{r.est.fits && <div class="field-note mono">{r.est.formula}</div>}</td>
+                <td class:list={['num', { words: !r.est.fits }]}>{r.est.fits ? <strong>{c.month}</strong> : c.month}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+    <p class="field-note" style="margin:10px 0;">US prices for a commercial app, billed monthly, without tax. Newsletters are priced as emails you send through the same API. Resend and SendGrid also sell separate marketing plans.</p>
+    <button type="button" class="btn" id="em-copy">Copy link to this estimate</button>
+  </div>
+
+  <div class="panel" id="by-volume">
+    <h2>The bill as you send more</h2>
+    <p class="field-note panel-note">Dollars a month for an account with {people(start.seats)}. Green marks the lowest price.</p>
+    <div class="table-scroll">
+      <table class="ledger stack">
+        <thead><tr><th>Service</th>{sizes.map((n) => <th class="num">{words(n)}</th>)}</tr></thead>
+        <tbody>
+          {order.map((s) => (
+            <>
+              <tr>
+                <td><strong>{shortName(s.name)}</strong>{s === ses && ', à la carte'}</td>
+                {sizes.map((n) => <td class:list={['num', { cheapest: cheap(s, { emails: n }) }]} data-label={words(n)}>{usd(month(s, { emails: n }))}</td>)}
+              </tr>
+              {s === ses && (
+                <tr>
+                  <td><strong>{shortName(s.name)}</strong>, Essentials</td>
+                  {sizes.map((n) => <td class="num" data-label={words(n)}>{usd(sesDefaultUsd(ses, n))}</td>)}
+                </tr>
+              )}
+            </>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p style="margin:10px 0 0;">New Amazon SES accounts have started on Essentials since July 21, 2026. It adds reports on delivery, and you can switch to à la carte at any time. Where extra emails cost less than the next plan, you see the smaller plan with extra emails. SES also bills $0.12 per GB of attachments: a 200 KB PDF with each of 100,000 emails adds $2.40.</p>
+  </div>
+
+  <div class="panel" id="by-team">
+    <h2>Your team can set the price</h2>
+    <p class="field-note panel-note">The same 10,000 emails a month, with more people in the account.</p>
+    <div class="table-scroll">
+      <table class="ledger stack">
+        <thead><tr><th>Service</th>{teams.map((n) => <th class="num">{people(n)}</th>)}</tr></thead>
+        <tbody>
+          {order.map((s) => (
+            <tr>
+              <td><strong>{shortName(s.name)}</strong></td>
+              {teams.map((n) => <td class="num" data-label={people(n)}>{month(s, { ...small, seats: n }) > month(s, { ...small, seats: 1 }) ? <strong>{usd(month(s, { ...small, seats: n }))}</strong> : usd(month(s, { ...small, seats: n }))}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p style="margin:10px 0 0;">SendGrid Essentials has room for you and one teammate. Mailgun Basic is for one user, and Foundation costs {price(mailgun, small)} for as many as you like. Postmark allows 4 people on Basic, 6 on Pro and any number on Platform.</p>
+  </div>
+
+  <div class="panel" id="what-you-get">
+    <h2>What you get besides sending</h2>
+    <p class="field-note panel-note">Email history is how long you can look up what happened to a message. Your own IP address keeps other senders from hurting your reputation, and is worth it only with a lot of email.</p>
+    <div class="table-scroll">
+      <table class="ledger stack">
+        <thead><tr><th>Service</th><th>Free plan</th><th>Email history</th><th>Your own IP address</th></tr></thead>
+        <tbody>
+          {extras.map((x) => (
+            <tr>
+              <td><strong>{shortName(x.s.name)}</strong></td>
+              <td data-label="Free plan">{x.free}</td>
+              <td data-label="Email history">{x.logs}</td>
+              <td data-label="Your own IP address">{x.ip}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel" id="not-included">
+    <h2>What to check before you choose</h2>
+    <ul style="margin:0; padding-left:20px;">
+      <li><strong>What happens past the plan.</strong> Postmark and SendGrid keep sending and bill the extra emails. Resend stops unless you turned on pay-as-you-go. The free plans stop.</li>
+      <li><strong>Waiting for approval.</strong> A new Amazon SES account sends only to addresses you verified until AWS reviews it. Cloudflare starts you with a daily limit that rises over time, and does not say how high it is.</li>
+      <li><strong>Newsletters.</strong> Cloudflare allows transactional email only: receipts, sign-in codes and other answers to something a user did.</li>
+      <li><strong>Single sign-on for your team.</strong> It costs $150 a month extra on Resend, comes with Pro on SendGrid ({planPrice(tier(sendgrid, 'pro-100k').base_usd)}) and with Scale on Mailgun ({planPrice(tier(mailgun, 'scale-100k').base_usd)}).</li>
+      <li><strong>SOC2.</strong> The report of Cloudflare does not list Email Service. The other five vendors have one that covers every plan here.</li>
+    </ul>
+  </div>
+
+  <div class="panel">
+    <h2>Questions about email prices</h2>
+    <div class="faq-list">
+      {faqs.map((f) => (<div class="faq-item"><h3>{f.q}</h3><p>{f.a}</p></div>))}
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Sources and the next step</h2>
+    <p style="margin:0;">Prices: {services.map((s, i) => <>{i > 0 && ', '}<a href={s.official_url} target="_blank" rel="noopener noreferrer">{shortName(s.name)}</a></>)}, <a href="https://www.twilio.com/content/dam/twilio-com/global/en/pricing/all-pricing/twi121--sendgrid-pricing-pdf-st1.pdf" target="_blank" rel="noopener noreferrer">SendGrid's extra emails (PDF)</a>. Rules: <a href="https://www.twilio.com/en-us/changelog/sendgrid-free-plan" target="_blank" rel="noopener noreferrer">the end of SendGrid's free plan</a>, <a href="https://resend.com/docs/knowledge-base/account-quotas-and-limits" target="_blank" rel="noopener noreferrer">what Resend counts</a>, <a href="https://postmarkapp.com/support/article/1107-how-does-monthly-pricing-work" target="_blank" rel="noopener noreferrer">what Postmark counts</a>, <a href="https://developers.cloudflare.com/email-service/platform/limits/" target="_blank" rel="noopener noreferrer">Cloudflare's limits</a>. Next: compare two services, such as <a href="/compare/resend-vs-sendgrid/">Resend and SendGrid</a> or <a href="/compare/sendgrid-vs-mailgun/">SendGrid and Mailgun</a>, or <a href="/">price the whole stack</a>.</p>
+  </div>
+
+  <script>
+    import '../scripts/emailCalculator';
+  </script>
+</BaseLayout>

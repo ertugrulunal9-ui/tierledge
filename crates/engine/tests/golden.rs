@@ -36,7 +36,7 @@ fn base_input() -> StackInput {
 #[test]
 fn dataset_has_expected_counts() {
     let d = ds();
-    assert_eq!(d.services.len(), 29);
+    assert_eq!(d.services.len(), 31);
     assert_eq!(d.models.len(), 18);
     assert_eq!(d.credits.len(), 22);
     assert_eq!(d.presets.len(), 3);
@@ -678,6 +678,36 @@ fn resend_picks_the_cheapest_volume_plan() {
 }
 
 #[test]
+fn sendgrid_and_mailgun_follow_their_price_lists() {
+    let d = ds();
+    let bill = |id: &str, emails: u64, seats: u32| {
+        let mut inp = base_input();
+        (inp.emails_per_month, inp.seats) = (emails, seats);
+        let est = estimate_service(service(&d, id), &inp);
+        assert!(est.fits);
+        (est.selected_tier, est.monthly_usd)
+    };
+    // SendGrid's list: each volume with its price, for one person and for a team on Pro.
+    assert_eq!(bill("sendgrid", 50_000, 2), ("Essentials 50K".into(), 19.95));
+    assert_eq!(bill("sendgrid", 100_000, 2), ("Essentials 100K".into(), 34.95));
+    for (emails, usd) in [(100_000, 89.95), (300_000, 249.0), (700_000, 499.0), (1_500_000, 799.0), (2_500_000, 1099.0)] {
+        assert_eq!(bill("sendgrid", emails, 3).1, usd);
+    }
+    assert_eq!(bill("sendgrid", 60_000, 1).1, 33.25); // $19.95 + 10 x $1.33
+    assert_eq!(bill("sendgrid", 300_000, 1).1, 210.95); // $34.95 + 200 x $0.88, below Pro 300K
+    assert_eq!(bill("sendgrid", 1_000_000, 3).1, 733.0); // $499 + 300 x $0.78
+    // Mailgun: Free and Basic have one user.
+    assert_eq!(bill("mailgun", 1_200, 1), ("Free".into(), 0.0));
+    assert_eq!(bill("mailgun", 1_201, 1), ("Basic".into(), 15.0)); // the busiest day passes 100 emails
+    assert_eq!(bill("mailgun", 1_200, 2), ("Foundation 50K".into(), 35.0));
+    for (emails, usd) in [(50_000, 35.0), (100_000, 75.0), (250_000, 215.0), (500_000, 400.0), (750_000, 550.0), (1_000_000, 700.0), (2_500_000, 1250.0)] {
+        assert_eq!(bill("mailgun", emails, 2).1, usd);
+    }
+    assert_eq!(bill("mailgun", 20_000, 1).1, 33.0); // $15 + 10 x $1.80
+    assert_eq!(bill("mailgun", 300_000, 2).1, 260.0); // $215 + 50 x $0.90
+}
+
+#[test]
 fn flyio_free_allowance_is_lost_once_passed_and_a_fourth_user_needs_team() {
     let d = ds();
     let fly = |mau: u64, egress_gb: f64, seats: u32| {
@@ -880,7 +910,7 @@ fn a_bigger_database_server_costs_its_published_price() {
     (example.db_gb, example.egress_gb, example.db_memory_gb) = (50.0, 150.0, 1.0);
     assert_eq!(estimate_service(service(&d, "planetscale"), &example).monthly_usd, 18.0);
     // DigitalOcean lists each size with its smallest storage, sold in steps of 10 GB up to a limit per size.
-    for (memory, listed) in [(1.0, 15.15), (2.0, 30.45), (4.0, 60.9), (8.0, 135.75), (16.0, 271.5), (32.0, 543.0)] {
+    for (memory, listed) in [(1.0, 15.15), (2.0, 30.45), (4.0, 60.9), (8.0, 135.75), (16.0, 191.5), (32.0, 383.0)] {
         assert_eq!(price("digitalocean-postgres", memory, false).monthly_usd, listed);
     }
     let digitalocean = |db_gb: f64, memory: f64| {
@@ -891,7 +921,12 @@ fn a_bigger_database_server_costs_its_published_price() {
     assert_eq!(digitalocean(30.0, 1.0).monthly_usd, 19.45); // $13 + 30 GB x $0.215
     assert_eq!(digitalocean(31.0, 1.0).monthly_usd, 22.53); // the regular server stops at 30 GB; Premium AMD: $15 + 35 GB
     assert_eq!(digitalocean(300.0, 0.0).monthly_usd, 124.5); // $60 + 300 GB x $0.215
-    assert_eq!(digitalocean(301.0, 0.0).monthly_usd, 165.65); // Advanced: $130 + 310 GB x $0.115
+    // Premium Intel: $16 + 80 GB, $30 + 210 GB, $64 + 310 GB, each up to its own limit.
+    assert_eq!(digitalocean(80.0, 1.0).monthly_usd, 33.2);
+    assert_eq!(digitalocean(201.0, 2.0).monthly_usd, 75.15);
+    assert_eq!(digitalocean(301.0, 4.0).monthly_usd, 130.65);
+    assert_eq!(digitalocean(401.0, 0.0).monthly_usd, 177.15); // Advanced: $130 + 410 GB x $0.115
+    assert_eq!(digitalocean(1_000.0, 8.0).monthly_usd, 295.0); // the 8 GB server stops at 800 GB: $180 + 1,000 GB x $0.115
     assert!(!digitalocean(3_201.0, 0.0).fits);
     // Turso bills rows and storage, so the server size changes nothing.
     assert_eq!(price("turso", 32.0, false).monthly_usd, price("turso", 0.0, false).monthly_usd);
