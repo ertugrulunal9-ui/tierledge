@@ -557,6 +557,9 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
         if c.sources.is_empty() || c.sources.iter().any(|u| !u.starts_with("https://")) {
             return Err(format!("coming change {} needs the vendor's page", c.id));
         }
+        if let Some(id) = c.service_ids.iter().find(|id| !ds.services.iter().any(|s| s.id == **id)) {
+            return Err(format!("coming change {} names an unknown service {}", c.id, id));
+        }
         // What was free and what comes on top of the bill start at 0, and nothing else does.
         if c.prices.iter().any(|p| p.unit.is_empty() || p.after_usd <= 0.0 || p.after_usd == p.before_usd || (p.before_usd == 0.0) != matches!(c.kind.as_str(), "billing" | "surcharge")) {
             return Err(format!("coming change {} has a price that does not change or does not fit its kind", c.id));

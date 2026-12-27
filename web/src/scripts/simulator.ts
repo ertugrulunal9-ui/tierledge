@@ -9,7 +9,15 @@ import type { StackInput } from '../lib/types';
 import { buildStackUrl, LIMITS, parseField, readStackFromUrl, writeStackToUrl, type NumericField } from '../lib/urlState';
 import { afterPress } from './numberInputs';
 
-const ds = applyScheduledPrices({ credits, models, presets, services }, new Date().toISOString().slice(0, 10));
+const today = new Date().toISOString().slice(0, 10);
+const ds = applyScheduledPrices({ credits, models, presets, services }, today);
+
+// The page may be some days old, so it shows the next three days from today.
+const days = [...document.querySelectorAll<HTMLElement>('#next-days li')];
+const ahead = days.filter((li) => li.dataset.date! >= today).slice(0, 3);
+for (const li of days) li.hidden = !ahead.includes(li);
+if (ahead.length === 0) days[0]?.closest('.panel')?.setAttribute('hidden', '');
+
 const defaultPreset = ds.presets[0];
 const state: StackInput = readStackFromUrl({ ...defaultPreset }, ds);
 const openMath = new Set<string>();

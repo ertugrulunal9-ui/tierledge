@@ -91,5 +91,5 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
   ABD dışındaki satıcının ödeme alma kesintisi (Paddle 15 dolar, Lemon Squeezy %1, Polar en çok %1,25) metinde var, hesapta seçilemiyor.
 - Redis (Upstash, Redis Cloud, sabit boy sunucular): talep kanıtı zayıf, çoğu tartışma 2023'ten eski.
 - Astro 5'ten güncel sürüme geçiş. Bilinen açıklar sunucu ve geliştirme tarafında, sitemiz yalnızca hazır dosya yayınlıyor; yine de geride kalmayalım.
-- `/price-changes/`: listede olmayan, satıcı sayfası buradan açılmayan duyurular: JetBrains abonelikleri (1 Şubat 2027) ve Val Town'ın kapanışı (10 Ocak 2027). Hizmet sayfalarında
-  "yaklaşan değişiklik" satırı ve ana sayfada sıradaki üç tarih olabilir. RSS'e de eklenebilir, ama ilk gün 27 kaydı birden göndermeden.
+- `/price-changes/`: listede olmayan, satıcı sayfası buradan açılmayan duyurular: JetBrains abonelikleri (1 Şubat 2027) ve Val Town'ın kapanışı (10 Ocak 2027). RSS'e de eklenebilir,
+  ama ilk gün 27 kaydı birden göndermeden. Yeni bir kayıt eklerken hizmeti bizde varsa `service_ids` yaz.

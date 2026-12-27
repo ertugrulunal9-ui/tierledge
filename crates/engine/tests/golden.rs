@@ -312,6 +312,7 @@ fn an_announced_change_needs_its_facts() {
     assert!(broken(&|d| d.coming_changes[r2].until = Some("2027-03-15".into())), "a stretch of one day");
     assert!(broken(&|d| d.coming_changes[r2].kind = "increase".into()));
     assert!(broken(&|d| d.coming_changes[r2].sources.clear()));
+    assert!(broken(&|d| d.coming_changes[r2].service_ids = vec!["cloudflare-r3".into()]));
     assert!(broken(&|d| d.coming_changes[r2].prices[0].after_usd = 0.015), "the price stays the same");
     assert!(broken(&|d| d.coming_changes[isr].prices[0].before_usd = 1.0), "it was not free before");
     assert!(broken(&|d| d.coming_changes[r2].id = "cloudflare-r2-new".into()));

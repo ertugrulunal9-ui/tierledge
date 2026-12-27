@@ -3,7 +3,8 @@ import NeedsScript from '../components/NeedsScript.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import rawBundle from '../data/bundle.json';
 import { CALCULATOR_GROUPS } from '../lib/calculators';
-import { BUILD_DATE, listNames, shortName } from '../lib/display';
+import { isDated, nextDays, plannedChanges } from '../lib/comingChanges';
+import { BUILD_DATE, listNames, longDate, shortName } from '../lib/display';
 import { applyScheduledPrices } from '../lib/pricing';
 import { DEFAULT_PROFILE } from '../lib/profileStore';
 import { buildFaqSchema, buildWebAppSchema } from '../lib/seo';
@@ -23,6 +24,9 @@ const creditChoices = Object.values(
       return acc;
     }, {}),
 ).sort((a, b) => a.usd - b.usd);
+
+// More days than shown, because the script moves on when a day has passed.
+const upcoming = nextDays(plannedChanges(bundle).filter(isDated), BUILD_DATE, 15);
 
 // The first example stack is printed at build time, so the page has its numbers before any script runs.
 const preset = bundle.presets[0];
@@ -248,13 +252,22 @@ const jsonLd = [buildWebAppSchema(), buildFaqSchema(faqs)];
 
       <div class="panel" style="margin-top:16px;">
         <div class="toolbar-inline">
+          <h2 style="margin:0;">Next Price Changes &amp; Shutdowns</h2>
+          <a href="/price-changes/" style="font-size:12px;">All dates</a>
+        </div>
+        <ol class="next-days" id="next-days">
+          {upcoming.map((d, i) => <li data-date={d.date} hidden={i >= 3}><strong><time datetime={d.date}>{longDate(d.date)}</time></strong>{d.titles.map((t) => <div>{t}</div>)}{d.more > 0 && <div class="field-note">and {d.more} more</div>}</li>)}
+        </ol>
+      </div>
+
+      <div class="panel" style="margin-top:16px;">
+        <div class="toolbar-inline">
           <h2 style="margin:0;">Corrections &amp; Price Changes</h2>
           <a href="/changelog.xml" style="font-size:12px;">RSS feed</a>
         </div>
         <p class="field-note" style="margin:0;">
           When we find a mistake in a record, or a vendor changes a price, we write down the old and the new value.
           Read the <a href="/corrections/">list of corrections</a> or follow it by <a href="/changelog.xml">RSS</a>.
-          What vendors have announced for the coming months is on the page of <a href="/price-changes/">coming price changes</a>.
         </p>
       </div>
 

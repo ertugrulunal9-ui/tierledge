@@ -1,4 +1,5 @@
 ---
+import AnnouncedChanges from '../../components/AnnouncedChanges.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import rawBundle from '../../data/bundle.json';
 import { buildScenarioInputs, COMPARISONS, type ComparisonDef } from '../../lib/comparisons';
@@ -238,6 +239,8 @@ const jsonLd = [
       <p class="field-note" style="margin:10px 0 0;">Processors differ, so the same vCPU count does not mean the same speed.</p>
     </div>
   )}
+
+  <AnnouncedChanges ds={ds} ids={[left.id, right.id]} />
 
   <div class="compare-grid">
     <div class="panel" style="margin:0;">

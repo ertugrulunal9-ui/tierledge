@@ -115,6 +115,8 @@ export interface ComingChange {
   action: string;
   /** Our page with the numbers behind it, or empty. */
   path: string;
+  /** The services whose pages show it. */
+  service_ids: string[];
   sources: string[];
   last_verified: string;
 }

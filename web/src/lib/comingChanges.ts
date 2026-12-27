@@ -67,6 +67,7 @@ export function plannedChanges(ds: Pick<Dataset, 'coming_changes' | 'closing_mod
       who: '',
       action: '',
       path: group.length === 1 ? `/llm/${modelSlug(m)}/` : '/llm/shutdown-dates/',
+      service_ids: [],
       sources: [m.shutdown.source_url],
       earliest: m.shutdown.earliest,
       names: group.flatMap((x) => x.shutdown.api_names),
@@ -87,6 +88,7 @@ export function plannedChanges(ds: Pick<Dataset, 'coming_changes' | 'closing_mod
       who: '',
       action: '',
       path: KIND_PATH[c.kind] ?? '/llm/shutdown-dates/',
+      service_ids: [],
       sources: [c.source_url],
       earliest: c.earliest,
       names: plainNames(c.api_names).length < c.api_names.length ? c.api_names : [],
@@ -135,6 +137,14 @@ export function dueText({ date, earliest, until }: Timed & { date: string }, tod
   if (n === 1) return 'tomorrow';
   if (n < 0) return n === -1 ? 'yesterday' : `${-n} days ago`;
   return n < 60 ? `in ${n} days` : `in ${Math.round(n / 30.44)} months`;
+}
+
+/** What the vendors of some services have announced, without what is long in effect and without offers that are over. */
+export function changesOf(ds: Parameters<typeof plannedChanges>[0], ids: string[], today: string): PlannedChange[] {
+  return plannedChanges(ds).filter((c) => {
+    const stage = stageOn(c, today);
+    return c.service_ids.some((id) => ids.includes(id)) && stage !== 'past' && !(c.kind === 'offer' && stage === 'recent');
+  });
 }
 
 const lower = (s: string) => (/^(The|Some|Writing|Lower|Fast|Logs|Promotional) /.test(s) ? s[0].toLowerCase() + s.slice(1) : s);
@@ -192,6 +202,15 @@ export function eventTitle(c: DatedChange): string {
     case 'terms':
       return `Changes at ${c.vendor}: ${of}`;
   }
+}
+
+/** The next days on which something changes, with the first two headlines of each. */
+export function nextDays(rows: DatedChange[], today: string, max: number): { date: string; titles: string[]; more: number }[] {
+  const days = [...new Set(rows.map((r) => r.date))].filter((d) => d >= today).slice(0, max);
+  return days.map((date) => {
+    const titles = rows.filter((r) => r.date === date).map(eventTitle);
+    return { date, titles: titles.length === 3 ? titles : titles.slice(0, 2), more: titles.length > 3 ? titles.length - 2 : 0 };
+  });
 }
 
 /** What stands under the headline, one point a line. */

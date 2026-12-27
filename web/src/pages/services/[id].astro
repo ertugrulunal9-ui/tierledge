@@ -1,4 +1,5 @@
 ---
+import AnnouncedChanges from '../../components/AnnouncedChanges.astro';
 import ServiceCalculator from '../../components/ServiceCalculator.astro';
 import LogRulePanel from '../../components/LogRulePanel.astro';
 import ProjectRulePanel from '../../components/ProjectRulePanel.astro';
@@ -108,6 +109,8 @@ const issueUrl = reportIssueUrl(`Outdated price: ${svc.id}`, `Source: ${svc.offi
   </div>
 
   <ServiceCalculator ds={ds} svc={svc} grown={grown} />
+
+  <AnnouncedChanges ds={ds} ids={[svc.id]} />
 
   <div class="panel">
     <h2>Tier Breakdown &amp; Hard Limits</h2>

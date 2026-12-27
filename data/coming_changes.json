@@ -179,6 +179,9 @@
     "change": "Standard storage costs more. Requests and the free traffic out stay as they are.",
     "who": "Everyone who subscribes or subscribes again from this day on.",
     "path": "/storage-pricing/",
+    "service_ids": [
+      "cloudflare"
+    ],
     "sources": [
       "https://developers.cloudflare.com/r2/pricing/",
       "https://developers.cloudflare.com/changelog/post/2026-12-08-r2-pricing-update/"
@@ -201,6 +204,9 @@
     "change": "Each connection after the first one is billed, with volume discounts from the 16th on.",
     "who": "Apps on a paid Clerk plan with two or more directory connections.",
     "path": "/sso-pricing/",
+    "service_ids": [
+      "clerk"
+    ],
     "sources": [
       "https://clerk.com/pricing"
     ],
@@ -218,6 +224,9 @@
     "who": "Atlas customers.",
     "action": "Compare your January and February invoices with the one for December.",
     "path": "/services/mongodb-atlas/",
+    "service_ids": [
+      "mongodb-atlas"
+    ],
     "sources": [
       "https://www.mongodb.com/pricing.md",
       "https://www.mongodb.com/pricing"
@@ -234,6 +243,9 @@
     "change": "The first month of both costs $10 in total. After it they renew at $25 a month.",
     "who": "Hobby teams, new Pro teams and Pro trials, once per person.",
     "path": "/services/vercel/",
+    "service_ids": [
+      "vercel"
+    ],
     "sources": [
       "https://vercel.com/docs/plans/pro-plan/holiday-bundle"
     ],
@@ -250,6 +262,9 @@
     "who": "Accounts created before December 16, 2026. Newer ones pay already.",
     "action": "Check that your servers can fall asleep: an instance stops after 5 idle minutes.",
     "path": "/services/netlify/",
+    "service_ids": [
+      "netlify"
+    ],
     "sources": [
       "https://www.netlify.com/changelog/2026-12-08-netlify-server-pricing/"
     ],
@@ -320,6 +335,9 @@
     "who": "Pro teams on the Flat Rate CDN that have Observability Plus.",
     "action": "Exclude a project from Observability Plus to stop these charges.",
     "path": "/log-pricing/",
+    "service_ids": [
+      "vercel"
+    ],
     "sources": [
       "https://vercel.com/docs/pricing/flat-rate-cdn",
       "https://vercel.com/docs/observability/observability-plus"
@@ -375,6 +393,9 @@
     "change": "The editor is gone after this day. Your sites stay online.",
     "who": "Teams that edit their site with it.",
     "path": "",
+    "service_ids": [
+      "netlify"
+    ],
     "sources": [
       "https://www.netlify.com/changelog/2026-11-10-visual-editor-deprecation/"
     ],
@@ -465,6 +486,9 @@
     "change": "Standard storage costs more here too: $3.50 more a month for each 1,000 GB.",
     "who": "Pay-as-you-go subscriptions from before January 1, 2027. Contracts keep their price until they renew.",
     "path": "/storage-pricing/",
+    "service_ids": [
+      "cloudflare"
+    ],
     "sources": [
       "https://developers.cloudflare.com/r2/pricing/",
       "https://developers.cloudflare.com/changelog/post/2026-12-08-r2-pricing-update/"
@@ -513,6 +537,9 @@
     "who": "Apps that still run on it.",
     "action": "Move the app to Heroku-24 or Heroku-26, or look at other hosts.",
     "path": "/heroku-migration/",
+    "service_ids": [
+      "heroku"
+    ],
     "sources": [
       "https://devcenter.heroku.com/articles/heroku-22-stack"
     ],
@@ -619,6 +646,9 @@
     "who": "Team organizations with more than 20 GB of new logs a month, and Pro organizations that also have the spend cap switched off. It is on by default.",
     "action": "Look at your log volume now, while it costs nothing.",
     "path": "/log-pricing/",
+    "service_ids": [
+      "supabase"
+    ],
     "sources": [
       "https://supabase.com/docs/guides/platform/manage-your-usage/logs-ingest"
     ],

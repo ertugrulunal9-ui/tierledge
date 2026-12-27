@@ -302,6 +302,9 @@ pub struct ComingChange {
     /// Our page with the numbers behind it; empty when there is none.
     #[serde(default)]
     pub path: String,
+    /// The services whose pages show it.
+    #[serde(default)]
+    pub service_ids: Vec<String>,
     /// The vendor's own pages, the one with the date first.
     pub sources: Vec<String>,
     pub last_verified: String,

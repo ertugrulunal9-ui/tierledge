@@ -10149,6 +10149,7 @@
       "who": "Paid Copilot plans that use either of them.",
       "action": "Expect the same work to use about 43% more credits.",
       "path": "/github-copilot-credits/",
+      "service_ids": [],
       "sources": [
         "https://docs.github.com/en/copilot/concepts/billing/usage-based-billing-for-individuals",
         "https://docs.github.com/en/copilot/concepts/agents/code-review"
@@ -10184,6 +10185,7 @@
       "who": "Everyone who pays for one of the three on Google Cloud, and for 3.8 Flash or 3.6 Flash on the Gemini API.",
       "action": "Compare it with other models on your own volume before your January bill.",
       "path": "/llm/gemini-3-8-flash/",
+      "service_ids": [],
       "sources": [
         "https://ai.google.dev/gemini-api/docs/pricing",
         "https://cloud.google.com/vertex-ai/generative-ai/pricing"
@@ -10219,6 +10221,7 @@
       "who": "Everyone who makes speech with them, on the Gemini API or on Google Cloud.",
       "action": "",
       "path": "/text-to-speech-pricing/",
+      "service_ids": [],
       "sources": [
         "https://cloud.google.com/text-to-speech/pricing",
         "https://ai.google.dev/gemini-api/docs/pricing"
@@ -10249,6 +10252,7 @@
       "who": "Everyone who uses one of the two on the paid tier of the Gemini API.",
       "action": "",
       "path": "",
+      "service_ids": [],
       "sources": [
         "https://ai.google.dev/gemini-api/docs/pricing"
       ],
@@ -10267,6 +10271,7 @@
       "who": "Everyone who still calls it. New customers are not accepted any more.",
       "action": "Move to another search API.",
       "path": "/search-api-pricing/",
+      "service_ids": [],
       "sources": [
         "https://developers.google.com/custom-search/v1/overview"
       ],
@@ -10291,6 +10296,7 @@
       "who": "Every Cloud SQL instance that still runs MySQL 8.0.",
       "action": "Upgrade the instance to MySQL 8.4.",
       "path": "",
+      "service_ids": [],
       "sources": [
         "https://docs.cloud.google.com/sql/docs/mysql/db-versions",
         "https://cloud.google.com/sql/pricing"
@@ -10310,6 +10316,7 @@
       "who": "AWS accounts on one of the two plans.",
       "action": "Choose Business Support+ yourself. AWS does not move you by itself, and Developer Support customers fall back to the free Basic Support.",
       "path": "",
+      "service_ids": [],
       "sources": [
         "https://aws.amazon.com/premiumsupport/faqs/",
         "https://aws.amazon.com/premiumsupport/pricing/"
@@ -10335,6 +10342,9 @@
       "who": "Everyone who subscribes or subscribes again from this day on.",
       "action": "",
       "path": "/storage-pricing/",
+      "service_ids": [
+        "cloudflare"
+      ],
       "sources": [
         "https://developers.cloudflare.com/r2/pricing/",
         "https://developers.cloudflare.com/changelog/post/2026-12-08-r2-pricing-update/"
@@ -10360,6 +10370,9 @@
       "who": "Apps on a paid Clerk plan with two or more directory connections.",
       "action": "",
       "path": "/sso-pricing/",
+      "service_ids": [
+        "clerk"
+      ],
       "sources": [
         "https://clerk.com/pricing"
       ],
@@ -10378,6 +10391,9 @@
       "who": "Atlas customers.",
       "action": "Compare your January and February invoices with the one for December.",
       "path": "/services/mongodb-atlas/",
+      "service_ids": [
+        "mongodb-atlas"
+      ],
       "sources": [
         "https://www.mongodb.com/pricing.md",
         "https://www.mongodb.com/pricing"
@@ -10397,6 +10413,9 @@
       "who": "Hobby teams, new Pro teams and Pro trials, once per person.",
       "action": "",
       "path": "/services/vercel/",
+      "service_ids": [
+        "vercel"
+      ],
       "sources": [
         "https://vercel.com/docs/plans/pro-plan/holiday-bundle"
       ],
@@ -10415,6 +10434,9 @@
       "who": "Accounts created before December 16, 2026. Newer ones pay already.",
       "action": "Check that your servers can fall asleep: an instance stops after 5 idle minutes.",
       "path": "/services/netlify/",
+      "service_ids": [
+        "netlify"
+      ],
       "sources": [
         "https://www.netlify.com/changelog/2026-12-08-netlify-server-pricing/"
       ],
@@ -10433,6 +10455,7 @@
       "who": "API projects with EU data residency that ask for one of these tiers.",
       "action": "Use the default tier, or a GPT-6.2 model.",
       "path": "/llm/openai/",
+      "service_ids": [],
       "sources": [
         "https://developers.openai.com/api/docs/deprecations"
       ],
@@ -10451,6 +10474,7 @@
       "who": "Everyone who sends long prompts to a Gemini 4 model. Google lists Gemini Helium among them.",
       "action": "Turn cache writes off for prompts that never repeat.",
       "path": "/ai-agent-cost/",
+      "service_ids": [],
       "sources": [
         "https://ai.google.dev/gemini-api/docs/caching"
       ],
@@ -10469,6 +10493,7 @@
       "who": "Repositories where nobody has set a review effort.",
       "action": "Set an effort yourself to keep the price predictable.",
       "path": "/github-copilot-credits/",
+      "service_ids": [],
       "sources": [
         "https://github.com/orgs/community/discussions/215301"
       ],
@@ -10493,6 +10518,9 @@
       "who": "Pro teams on the Flat Rate CDN that have Observability Plus.",
       "action": "Exclude a project from Observability Plus to stop these charges.",
       "path": "/log-pricing/",
+      "service_ids": [
+        "vercel"
+      ],
       "sources": [
         "https://vercel.com/docs/pricing/flat-rate-cdn",
         "https://vercel.com/docs/observability/observability-plus"
@@ -10512,6 +10540,7 @@
       "who": "Everyone who makes audiobooks or long recordings with it.",
       "action": "Split long texts in your own code.",
       "path": "/text-to-speech-pricing/",
+      "service_ids": [],
       "sources": [
         "https://docs.cloud.google.com/text-to-speech/docs/create-audio-text-long-audio-synthesis"
       ],
@@ -10536,6 +10565,7 @@
       "who": "Every Cloud SQL instance that still runs PostgreSQL 14.",
       "action": "Upgrade the instance. PostgreSQL 15 has time until February 1, 2028.",
       "path": "",
+      "service_ids": [],
       "sources": [
         "https://docs.cloud.google.com/sql/docs/postgres/db-versions",
         "https://cloud.google.com/sql/pricing"
@@ -10555,6 +10585,9 @@
       "who": "Teams that edit their site with it.",
       "action": "",
       "path": "",
+      "service_ids": [
+        "netlify"
+      ],
       "sources": [
         "https://www.netlify.com/changelog/2026-11-10-visual-editor-deprecation/"
       ],
@@ -10589,6 +10622,7 @@
       "who": "Customers on Pay as you go or Growth who transcribe live audio.",
       "action": "",
       "path": "/speech-to-text-pricing/",
+      "service_ids": [],
       "sources": [
         "https://deepgram.com/pricing"
       ],
@@ -10628,6 +10662,7 @@
       "who": "Everyone who sends requests to these models in Ultrafast mode.",
       "action": "Fast mode costs twice the standard price.",
       "path": "/llm/gpt-6-2-sol/",
+      "service_ids": [],
       "sources": [
         "https://developers.openai.com/api/docs/models/gpt-6.2-sol.md",
         "https://developers.openai.com/api/docs/pricing"
@@ -10653,6 +10688,9 @@
       "who": "Pay-as-you-go subscriptions from before January 1, 2027. Contracts keep their price until they renew.",
       "action": "",
       "path": "/storage-pricing/",
+      "service_ids": [
+        "cloudflare"
+      ],
       "sources": [
         "https://developers.cloudflare.com/r2/pricing/",
         "https://developers.cloudflare.com/changelog/post/2026-12-08-r2-pricing-update/"
@@ -10672,6 +10710,7 @@
       "who": "API customers with access to this model.",
       "action": "",
       "path": "",
+      "service_ids": [],
       "sources": [
         "https://developers.openai.com/api/docs/pricing"
       ],
@@ -10690,6 +10729,7 @@
       "who": "Every store on Lemon Squeezy.",
       "action": "Start to move now. Lemon Squeezy says that it can take up to 8 weeks.",
       "path": "/payment-fees/",
+      "service_ids": [],
       "sources": [
         "https://docs.lemonsqueezy.com/migration"
       ],
@@ -10708,6 +10748,9 @@
       "who": "Apps that still run on it.",
       "action": "Move the app to Heroku-24 or Heroku-26, or look at other hosts.",
       "path": "/heroku-migration/",
+      "service_ids": [
+        "heroku"
+      ],
       "sources": [
         "https://devcenter.heroku.com/articles/heroku-22-stack"
       ],
@@ -10747,6 +10790,7 @@
       "who": "Copilot users who chose one of these models.",
       "action": "",
       "path": "/github-copilot-credits/",
+      "service_ids": [],
       "sources": [
         "https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing"
       ],
@@ -10765,6 +10809,7 @@
       "who": "Teams that test their apps on its devices.",
       "action": "",
       "path": "",
+      "service_ids": [],
       "sources": [
         "https://firebase.google.com/docs/test-lab"
       ],
@@ -10783,6 +10828,7 @@
       "who": "Sellers who moved from Lemon Squeezy with its migration tool.",
       "action": "",
       "path": "/payment-fees/",
+      "service_ids": [],
       "sources": [
         "https://docs.lemonsqueezy.com/migration",
         "https://stripe.com/managed-payments"
@@ -10802,6 +10848,7 @@
       "who": "API customers with access to one of these models.",
       "action": "",
       "path": "",
+      "service_ids": [],
       "sources": [
         "https://developers.openai.com/api/docs/pricing"
       ],
@@ -10826,6 +10873,9 @@
       "who": "Team organizations with more than 20 GB of new logs a month, and Pro organizations that also have the spend cap switched off. It is on by default.",
       "action": "Look at your log volume now, while it costs nothing.",
       "path": "/log-pricing/",
+      "service_ids": [
+        "supabase"
+      ],
       "sources": [
         "https://supabase.com/docs/guides/platform/manage-your-usage/logs-ingest"
       ],

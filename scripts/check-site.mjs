@@ -54,6 +54,9 @@ for (const p of indexable) {
   if (p.canonical !== `${origin}${p.url}`) fail(p.url, `canonical is ${p.canonical}`);
   const h1 = [...p.html.matchAll(/<h1[\s>]/g)].length;
   if (h1 !== 1) fail(p.url, `${h1} h1 elements`);
+  // The compiler can drop the space between a label and the value after it.
+  const glued = p.html.match(/[^>]{0,20}(?:<\/strong>[A-Za-z0-9$]|[A-Za-z0-9]<span class="badge)[^<]{0,15}/);
+  if (glued) fail(p.url, `no space in "${glued[0].replace(/<[^>]*>?/g, '|')}"`);
 }
 
 // On a phone a `stack` table hides its header row, so every cell has to carry its own column name.
