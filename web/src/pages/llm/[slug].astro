@@ -2,10 +2,11 @@
 import ModelCalculator from '../../components/ModelCalculator.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import rawBundle from '../../data/bundle.json';
-import { BUILD_DATE, datedTitle, isPeakPriced, modelSlug, peakRateNote, rate, scheduledWriteNote, usd } from '../../lib/display';
+import { BUILD_DATE, datedTitle, isPeakPriced, modelSlug, peakRateNote, rate, scheduledWriteNote, shutdownDay, usd } from '../../lib/display';
 import { batchPrices, cacheWriteCeiling, describeUsage, extraTokensNote, inWords, onSuccessor, priceGap, priceRank, rankModels, tiedModels, WORKLOADS } from '../../lib/llm';
 import { brandOf } from '../../lib/llmBrands';
 import { llmPairs } from '../../lib/llmCompare';
+import { rateGap } from '../../lib/copilot';
 import { applyScheduledPrices, lastDayBefore } from '../../lib/pricing';
 import { buildBreadcrumbSchema, buildFaqSchema, buildTechArticleSchema } from '../../lib/seo';
 import { reportIssueUrl } from '../../lib/siteConfig';
@@ -49,6 +50,8 @@ const longIn = m.long_context_input_per_1m_usd ?? m.input_per_1m_usd;
 const longOut = m.long_context_output_per_1m_usd ?? m.output_per_1m_usd;
 const longCached = m.long_context_cached_input_per_1m_usd ?? m.cached_input_per_1m_usd;
 
+const inCopilot = ds.copilot.models.find((x) => x.model_id === m.id);
+const copilotGap = inCopilot && rateGap(inCopilot, m);
 const pairs = llmPairs(ds.models).filter((p) => p.left.id === m.id || p.right.id === m.id);
 const agent = WORKLOADS.find((w) => w.id === 'agent')!;
 
@@ -58,7 +61,7 @@ const bulk = rows.find((r) => r.w.id === 'classify')!;
 const [bulkBatch] = rankModels([batch], bulk.w);
 const batchAnswer = m.batch_discount_pct === null
   ? `${m.provider} publishes no batch price for ${m.name}.${isPeakPriced(m) ? ' Off-peak requests cost half.' : ''}`
-  : `Yes. Requests sent through the ${m.provider} batch API cost ${m.batch_discount_pct}% less: ${rate(batch.input_per_1m_usd)} in, ${rate(batch.output_per_1m_usd)} out and ${rate(batch.cached_input_per_1m_usd)} cached per 1M tokens${until}. Results can take up to 24 hours. Our ${bulk.w.label.toLowerCase()} example drops from ${usd(bulk.cost)} to ${usd(bulkBatch.cost)}/mo.`;
+  : `Yes. Requests sent through the ${m.provider} batch API cost ${m.batch_discount_pct}% less: ${rate(batch.input_per_1m_usd)} in${m.batch_no_cache_discount ? '' : ','} ${m.batch_no_cache_discount ? `and ${rate(batch.output_per_1m_usd)} out per 1M tokens, with no lower rate for cached input` : `${rate(batch.output_per_1m_usd)} out and ${rate(batch.cached_input_per_1m_usd)} cached per 1M tokens`}${until}. Results can take up to 24 hours. Our ${bulk.w.label.toLowerCase()} example drops from ${usd(bulk.cost)} to ${usd(bulkBatch.cost)}/mo.`;
 
 const headline = `${m.name} costs ${rate(m.input_per_1m_usd)} per 1M input tokens and ${rate(m.output_per_1m_usd)} per 1M output tokens${until}. Cached input costs ${rate(m.cached_input_per_1m_usd)}.`;
 const nextSentence = next
@@ -84,15 +87,19 @@ const onDate = (x: LlmModel) => ({ ...x, ...(x.scheduled_price?.effective_date =
 const newerNow = newer && moveTo(newer, m, rows.map((r) => ({ label: r.w.label, own: r.cost, other: r.onNewer! })));
 const newerAnswer = !newer ? '' : [
   newerChange ? `Through ${lastDayBefore(rankDate)}: ${newerNow} From ${rankDate}: ${moveTo(onDate(newer), onDate(m), rows.map((r) => ({ label: r.w.label, own: r.later!.cost, other: r.onNewerLater! })))}` : newerNow,
+  m.shutdown && `These bills count no extra thinking. ${m.shutdown.switching_note}`,
   extra ? `${extra}, so its bills here include that. The exact share depends on your text, so measure your own prompts before you decide.`
     : 'The same text can be a different number of tokens on another model, so measure your own prompts before you decide.',
-].join(' ');
-const olderSentence = !newer ? '' : m.successor_recommended
+].filter(Boolean).join(' ');
+const olderSentence = !newer ? '' : m.shutdown
+  ? `Its shutdown date in the ${m.provider} API is ${shutdownDay(m.shutdown)}. ${m.provider} recommends ${newer.name}, which costs ${allRates(newer)}.${extra && ` ${extra}.`}`
+  : m.successor_recommended
   ? `${m.provider} still serves this older model but recommends ${newer.name}, which costs ${allRates(newer)}.${extra && ` ${extra}.`}`
   : `${m.provider} still serves this older model. The newer ${newer.name} costs ${allRates(newer)}.${extra && ` ${extra}.`}`;
 
 const faqs = [
   { q: `How much does the ${m.name} API cost?`, a: headline + nextSentence },
+  ...(m.shutdown ? [{ q: `When does ${m.name} shut down?`, a: `${m.provider}'s shutdown date for ${m.name} is ${shutdownDay(m.shutdown)}. It covers these names in the ${m.provider} API: ${m.shutdown.api_names.join(', ')}. Cloud platforms that offer the model can have another date.` }] : []),
   ...(newer ? [{ q: `Is ${newer.name} cheaper than ${m.name}?`, a: newerAnswer }] : []),
   {
     q: `What does ${m.name} cost for a chatbot?`,
@@ -130,6 +137,7 @@ const jsonLd = [
 
   <div class="action-row">
     <a class="btn btn-primary" href="#calculator">Calculate with my volume</a>
+    {m.shutdown && <a class="btn" href={`/llm/shutdown-dates/?model=${modelSlug(m)}#calculator`}>Price the switch with thinking tokens</a>}
     <a class="btn" href={m.official_url} target="_blank" rel="noopener noreferrer">Official pricing page</a>
     <a class="btn" href={reportIssueUrl(`Outdated price: ${m.id}`, `Source: ${m.official_url}\nLast verified: ${m.last_verified}`)} target="_blank" rel="noopener noreferrer">Report an outdated price</a>
   </div>
@@ -182,6 +190,11 @@ const jsonLd = [
       <p class="field-note" style="margin:10px 0 0;">
         Input written to the cache costs {rate(m.cache_write_per_1m_usd)} per 1M tokens instead of {rate(m.input_per_1m_usd)} (default {m.cache_write_ttl_minutes}-minute cache).
         The totals below leave that out. For the {agent.label.toLowerCase()} it adds at most {usd(cacheWriteCeiling(m, agent))}/mo.
+      </p>
+    )}
+    {inCopilot && (
+      <p class="field-note" style="margin:10px 0 0;">
+        Inside GitHub Copilot, {m.name} is billed at {copilotGap === 'rates' ? `${rate(inCopilot.input_per_1m_usd)} in and ${rate(inCopilot.output_per_1m_usd)} out` : 'these same rates'}{copilotGap === 'long' && `, but the long-context price starts above ${inCopilot.long_context_threshold_tokens!.toLocaleString('en-US')} input tokens`}{copilotGap === 'write' && ' without a charge for cache writes'}, paid with AI credits{!inCopilot.plans.includes('pro') && ', and it needs Pro+ or a bigger plan'}. <a href="/github-copilot-credits/">See what your credits buy</a>.
       </p>
     )}
     {m.scheduled_cache_write && <p class="field-note" style="margin:10px 0 0;">{scheduledWriteNote(m)} The totals below leave that out.</p>}

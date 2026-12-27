@@ -3,7 +3,7 @@ use std::path::Path;
 use tierledge_engine::credits::evaluate_credits;
 use tierledge_engine::loader::{load_dataset, validate_dataset};
 use tierledge_engine::pricing::{apply_scheduled_prices, estimate_layer, estimate_llm, estimate_payments, estimate_service, estimate_sso, estimate_storage, peak_daily_emails, round2, simulate_stack};
-use tierledge_engine::schema::{CreditProfile, PaymentUse, RecordUpdate, ScheduledCacheWrite, ScheduledPrice, StackInput, StorageService, StorageUse};
+use tierledge_engine::schema::{CreditProfile, Dataset, PaymentUse, RecordUpdate, ScheduledCacheWrite, ScheduledPrice, StackInput, StorageService, StorageUse};
 
 fn ds() -> tierledge_engine::schema::Dataset {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../data");
@@ -36,9 +36,9 @@ fn base_input() -> StackInput {
 #[test]
 fn dataset_has_expected_counts() {
     let d = ds();
-    assert_eq!(d.services.len(), 26);
+    assert_eq!(d.services.len(), 27);
     assert_eq!(d.models.len(), 18);
-    assert_eq!(d.credits.len(), 20);
+    assert_eq!(d.credits.len(), 22);
     assert_eq!(d.presets.len(), 3);
 }
 
@@ -276,6 +276,25 @@ fn older_models_change_price_on_their_date_too() {
     };
     assert_ne!(input_rate("2029-12-31"), 1.23);
     assert_eq!(input_rate("2030-01-01"), 1.23);
+}
+
+#[test]
+fn a_shutdown_needs_its_facts() {
+    let closing = ds().older_models.iter().filter(|m| m.shutdown.is_some()).count();
+    assert_eq!(closing, 9);
+    let first = ds().older_models.iter().position(|m| m.shutdown.is_some()).unwrap();
+    let broken = |change: &dyn Fn(&mut Dataset)| {
+        let mut d = ds();
+        change(&mut d);
+        validate_dataset(&d).is_err()
+    };
+    assert!(!broken(&|_| ()));
+    assert!(broken(&|d| d.models[0].shutdown = d.older_models[first].shutdown.clone()), "a current model is not closing");
+    assert!(broken(&|d| d.older_models[first].shutdown.as_mut().unwrap().api_names.clear()));
+    assert!(broken(&|d| d.older_models[first].successor_recommended = false));
+    assert!(broken(&|d| d.closing_models[0].api_names.push("gpt-4o".into())), "one name cannot close twice");
+    assert!(broken(&|d| { d.closing_models[0].replacement.clear(); d.closing_models[0].note.clear(); }));
+    assert!(broken(&|d| d.closing_models[0].date = "January 14".into()));
 }
 
 #[test]
@@ -846,12 +865,42 @@ fn render_postgres_shares_its_workspace_fee_with_render_hosting() {
 }
 
 #[test]
+fn cloudflare_email_shares_workers_paid_with_the_host() {
+    let d = ds();
+    let mut inp = base_input();
+    (inp.emails_per_month, inp.mau, inp.need_soc2) = (10_000, 25_000, false);
+    let price = |inp: &StackInput| {
+        let est = estimate_layer(&d, service(&d, "cloudflare-email"), inp);
+        (est.monthly_usd, est.fits)
+    };
+    // $5 plan + 7,000 emails at $0.35 per 1,000.
+    inp.hosting_id = "vercel".into();
+    assert_eq!(price(&inp), (7.45, true));
+    // An app that still runs on Workers Free pays nothing there, so the plan is new.
+    inp.hosting_id = "cloudflare".into();
+    assert_eq!(price(&inp), (7.45, true));
+    inp.mau = 50_000;
+    assert_eq!(price(&inp), (2.45, true));
+    inp.emails_per_month = 3_000;
+    assert_eq!(price(&inp), (0.0, true));
+    // Cloudflare's SOC 2 report does not name this service.
+    inp.need_soc2 = true;
+    assert!(!price(&inp).1);
+}
+
+#[test]
 fn swaps_add_up_when_services_share_a_plan() {
     let d = ds();
-    for (hosting, database, auth) in [("render", "render-postgres", "clerk"), ("vercel", "supabase", "supabase-auth"), ("render", "supabase", "supabase-auth")] {
+    for (hosting, database, auth, email, mau) in [
+        ("render", "render-postgres", "clerk", "aws-ses", 25_000),
+        ("vercel", "supabase", "supabase-auth", "aws-ses", 25_000),
+        ("render", "supabase", "supabase-auth", "aws-ses", 25_000),
+        ("cloudflare", "supabase", "clerk", "cloudflare-email", 60_000),
+        ("vercel", "neon", "clerk", "cloudflare-email", 60_000),
+    ] {
         let mut inp = base_input();
-        (inp.commercial, inp.mau, inp.seats) = (true, 25_000, 3);
-        (inp.hosting_id, inp.database_id, inp.auth_id) = (hosting.into(), database.into(), auth.into());
+        (inp.commercial, inp.mau, inp.seats, inp.emails_per_month) = (true, mau, 3, 40_000);
+        (inp.hosting_id, inp.database_id, inp.auth_id, inp.email_id) = (hosting.into(), database.into(), auth.into(), email.into());
         let before = simulate_stack(&d, &inp, 0.0, 12).unwrap();
         for swap in &before.cheaper_alternative.swaps {
             match swap.category.as_str() {
@@ -1169,4 +1218,586 @@ fn public_updates_name_a_record_once_a_day() {
     assert!(check(&|u| u.date = first.date.clone()).is_err(), "same record on the same day");
     assert!(check(&|u| u.record_id = "no-such-record".into()).is_err());
     assert!(check(&|u| u.before = " ".into()).is_err());
+}
+
+#[test]
+fn several_projects_follow_each_vendors_rule() {
+    use tierledge_engine::pricing::estimate_projects;
+    use tierledge_engine::schema::{ProjectBilling, ProjectUse};
+    let data = ds();
+    let price = |id: &str, u: ProjectUse| {
+        let rule = data.project_rules.iter().find(|r| r.service_id == id).expect("rule");
+        let svc = data.services.iter().find(|s| s.id == id).expect("service");
+        estimate_projects(svc, rule, u).map(|e| (e.tier_ids.join("+"), e.monthly_usd))
+    };
+    let at = |projects: u32| ProjectUse { projects, mau: 500, db_gb: 0.3, egress_gb: 1.0, awake_hours: 2.0, commercial: false };
+    let got = |id: &str, u: ProjectUse| price(id, u).expect("fits");
+    // Supabase's own invoice example: 3 projects on Micro are $25 + $30 - $10 = $45. They need more than the 0.5 GB of a free one.
+    assert_eq!(got("supabase", at(2)), ("free".into(), 0.0));
+    assert_eq!(got("supabase", ProjectUse { db_gb: 0.6, ..at(3) }), ("pro".into(), 45.0));
+    // Two small ones can stay free in an organization of their own, next to a paid one.
+    assert_eq!((got("supabase", at(3)), got("supabase", at(10)).1), (("free+pro".into(), 25.0), 95.0));
+    // Neon: 100 free projects and 20 GB for all of them; at 24 hours a day the free hours do not last.
+    assert_eq!(got("neon", at(66)).1, 0.0);
+    assert_eq!(got("neon", at(67)).0, "launch");
+    assert_eq!(got("neon", ProjectUse { awake_hours: 24.0, ..at(1) }), ("launch".into(), 19.45));
+    assert_eq!(got("neon", at(101)).0, "scale");
+    // Fly.io stops the free plan at 3 machines, Railway at 1 project.
+    assert_eq!((got("flyio", at(3)).0, got("flyio", at(4)).0), ("free".into(), "developer".into()));
+    assert_eq!((got("railway", at(1)).0, got("railway", at(2)).0), ("free".into(), "hobby".into()));
+    // Commercial projects cannot stay on Vercel Hobby, and one that must not sleep cannot use Eco.
+    assert_eq!(got("vercel", ProjectUse { commercial: true, ..at(5) }), ("pro".into(), 20.0));
+    // 16 apps share the 1,000 Eco hours. The 17th gets a Basic dyno for $7, the others stay.
+    assert_eq!((got("heroku", at(16)), got("heroku", at(17))), (("eco".into(), 5.0), ("eco+basic".into(), 12.0)));
+    assert_eq!(got("heroku", ProjectUse { awake_hours: 24.0, ..at(4) }).1, 28.0);
+    // Traffic above what one workspace includes is billed once: 10 GB less 5 GB at $0.15. The app that earns money is paid, the others stay free.
+    assert_eq!(got("render", ProjectUse { commercial: true, ..at(10) }), ("free+hobby".into(), 7.75));
+    assert_eq!(got("render", ProjectUse { awake_hours: 24.0, ..at(10) }), ("hobby".into(), 70.75));
+    assert_eq!(got("render", ProjectUse { commercial: true, ..at(1) }), ("hobby".into(), 7.0));
+    // 12 apps share Render's 750 free hours. The 13th costs $7, and 13 GB of traffic are 8 GB more than one workspace includes.
+    assert_eq!((got("render", at(12)).1, got("render", at(13))), (1.05, ("free+hobby".into(), 8.2)));
+    // Above 25 services the workspace needs Pro: $25 once, 18 paid services and 5 GB of traffic at $0.15.
+    assert_eq!(got("render", at(30)), ("free+pro".into(), 151.75));
+    // 15 apps fit on 8 GB. The 16th gets a small server of its own.
+    assert_eq!((got("hetzner", at(15)), got("hetzner", at(16))), (("cpx32".into(), 36.09), ("cpx32+cpx02".into(), 42.68)));
+    // Vercel's Pro with on-demand traffic is cheaper than the next CDN tier.
+    assert_eq!(got("vercel", at(50)).0, "pro-on-demand");
+
+    let broken = |edit: &dyn Fn(&mut tierledge_engine::schema::ProjectRule)| {
+        let mut d = ds();
+        edit(&mut d.project_rules[0]);
+        validate_dataset(&d).is_err()
+    };
+    assert!(!broken(&|_| {}));
+    assert!(broken(&|r| r.service_id = "nobody".into()));
+    assert!(broken(&|r| r.plans[0].tier_id = "nobody".into()));
+    assert!(broken(&|r| r.plans[0].billing = ProjectBilling::Hourly));
+    assert!(broken(&|r| { r.plans[1].billing = ProjectBilling::Server; r.plans[1].max_projects = 1; r.plans[1].fee_usd = 0.0; }));
+    assert!(broken(&|r| r.sources.clear()));
+}
+
+#[test]
+fn copilot_credits_follow_githubs_tables() {
+    use tierledge_engine::pricing::{copilot_task_usd, estimate_copilot};
+    use tierledge_engine::schema::CopilotUse;
+    let data = ds();
+    let c = &data.copilot;
+    let model = |id: &str| c.models.iter().find(|m| m.id == id).expect("model");
+    let on = |plan: &str, m: &str, u: CopilotUse| estimate_copilot(c, model(m), c.plans.iter().find(|p| p.id == plan).expect("plan"), u);
+    // 15 calls with 40,000 tokens, 85% of them cached: 6,000 written, 34,000 read, 600 out.
+    let fix = CopilotUse { tasks: 30, calls: 15, input_tokens: 40_000, cached_pct: 85.0, output_tokens: 600, lite: 0, balanced: 4, max: 0 };
+    assert!((copilot_task_usd(model("claude-opus-5.6"), fix) - 0.732).abs() < 1e-9);
+    // 30 x $0.732 + 4 x $1.50 = $27.96, which is 2,796 credits.
+    let business = on("business", "claude-opus-5.6", fix).expect("offered");
+    assert_eq!((business.credits_used, business.credits_extra, business.monthly_usd), (2796.0, 896.0, 27.96));
+    assert_eq!(on("max", "claude-opus-5.6", fix).expect("offered").monthly_usd, 100.0);
+    // Pro does not offer Opus.
+    assert!(on("pro", "claude-opus-5.6", fix).is_none());
+    // One call without a cache pays the input rate. Haiku 5.5 costs five times as much above 100,000 tokens.
+    let one = |input_tokens: u64| CopilotUse { tasks: 1, calls: 1, input_tokens, cached_pct: 0.0, output_tokens: 0, lite: 0, balanced: 0, max: 0 };
+    assert!((copilot_task_usd(model("claude-haiku-5.5"), one(100_000)) - 0.01).abs() < 1e-12);
+    assert!((copilot_task_usd(model("claude-haiku-5.5"), one(100_001)) - 0.0500005).abs() < 1e-12);
+    // Without tasks only the reviews count: 60 Lite reviews use up Pro's 1,500 credits.
+    let reviews = CopilotUse { tasks: 0, lite: 61, ..one(0) };
+    assert_eq!(on("pro", "gpt-6-luna", reviews).expect("offered").monthly_usd, 10.25);
+
+    let broken = |edit: &dyn Fn(&mut tierledge_engine::schema::CopilotRules)| {
+        let mut d = ds();
+        edit(&mut d.copilot);
+        validate_dataset(&d).is_err()
+    };
+    assert!(!broken(&|_| {}));
+    assert!(broken(&|c| c.models[0].plans = vec!["nobody".into()]));
+    assert!(broken(&|c| c.models[0].model_id = Some("nobody".into())));
+    assert!(broken(&|c| c.reviews[0].average_usd = 90.0));
+    assert!(broken(&|c| c.models[1].long_context_output_per_1m_usd = None));
+}
+
+#[test]
+fn actions_bills_match_githubs_own_examples() {
+    use tierledge_engine::pricing::estimate_actions;
+    use tierledge_engine::schema::{ActionsJob, ActionsRules, ActionsUse};
+    let data = ds();
+    let a = &data.github_actions;
+    let plan = |id: &str| a.plans.iter().find(|p| p.id == id).expect("plan");
+    let job = |runner: &str, per_run: u32, seconds: u32| ActionsJob { runner: runner.into(), per_run, seconds };
+    let month = |runs: u32, jobs: Vec<ActionsJob>, artifact_mb: f64, kept_days: u32| ActionsUse { runs, jobs, artifact_mb, kept_days };
+    let on = |id: &str, u: ActionsUse| estimate_actions(a, plan(id), &u);
+    // "10 minutes to complete, $0.06 USD is deducted"
+    assert_eq!(on("free", month(1, vec![job("actions_linux", 1, 600)], 0.0, 90)).unwrap().compute_usd, 0.06);
+    // "3,000 Linux and 2,000 Windows minutes = $38 USD", here on top of the $18 that Team includes
+    let team = on("team", month(1000, vec![job("actions_linux", 1, 360), job("actions_windows", 2, 60)], 0.0, 90)).unwrap();
+    assert_eq!((team.billed_minutes, team.compute_usd, team.compute_extra_usd), (8000, 56.0, 38.0));
+    // "$300 USD covers 50,000 minutes on a standard Linux runner"
+    assert_eq!(on("enterprise", month(50_000, vec![job("actions_linux", 1, 60)], 0.0, 90)).unwrap().monthly_usd, 0.0);
+    // Every job is rounded up by itself.
+    let minutes = |seconds| on("free", month(10, vec![job("actions_linux", 3, seconds)], 0.0, 90)).unwrap().billed_minutes;
+    assert_eq!([1, 60, 61, 120, 121].map(minutes), [30, 30, 60, 60, 90]);
+    // 300 runs with 10 MB kept 90 days are 9,000 MB. Free includes 500 of them.
+    let kept = on("free", month(300, vec![], 10.0, 90)).unwrap();
+    assert_eq!((kept.storage_mb, kept.storage_extra_usd), (9000.0, 2.08));
+    // Larger runners come with Team and Enterprise only.
+    let large = || month(1, vec![job("linux_8_core", 1, 60)], 0.0, 90);
+    assert!(on("pro", large()).is_none() && on("team", large()).is_some());
+
+    let broken = |edit: &dyn Fn(&mut ActionsRules)| {
+        let mut d = ds();
+        edit(&mut d.github_actions);
+        validate_dataset(&d).is_err()
+    };
+    assert!(!broken(&|_| {}));
+    assert!(broken(&|r| r.runners[1].id = r.runners[0].id.clone()));
+    assert!(broken(&|r| r.runners[0].usd_per_minute = 0.0));
+    assert!(broken(&|r| r.runners[0].label = None));
+    assert!(broken(&|r| r.plans[0].included_usd = 0.0));
+    assert!(broken(&|r| r.artifact_days_max = 30));
+}
+
+#[test]
+fn log_bills_match_the_vendors_own_examples() {
+    use tierledge_engine::pricing::estimate_logs;
+    use tierledge_engine::schema::{LogUse, PriceStep};
+    let data = ds();
+    let bill = |id: &str, u: LogUse| estimate_logs(data.log_costs.iter().find(|r| r.id == id).expect("rule"), u);
+    // One million requests of `gb` KB are `gb` GB.
+    let logs = |gb: f64| LogUse { requests: 1_000_000, kb_per_request: gb, events_per_request: 2, errors: 0 };
+    let usd = |id: &str, u: LogUse| bill(id, u).expect("fits").monthly_usd;
+    // Cloudflare's example: 75 GB are $6.25 to receive and $0.75 to keep.
+    let cloudflare = bill("cloudflare", logs(75.0)).expect("fits");
+    assert_eq!((cloudflare.monthly_usd, cloudflare.formula.as_str()), (7.0, "logs received $6.25 + logs kept $0.75"));
+    // Keeping them starts to cost before receiving them does: at about 43 GB.
+    assert_eq!((usd("cloudflare", logs(42.0)), usd("cloudflare", logs(50.0))), (0.0, 0.17));
+    // Supabase's examples.
+    for (gb, cost) in [(19.76, 0.0), (20.24, 0.12), (27.48, 3.74), (41.92, 10.96), (115.06, 47.53)] {
+        assert_eq!(usd("supabase", logs(gb)), cost);
+    }
+    assert_eq!((usd("vercel-plus", logs(1.0)), usd("vercel", logs(900.0))), (2.4, 0.0));
+    // Sentry's free plan stops at 5 GB and 5,000 errors, then Team is needed.
+    let errors = |errors: u64| LogUse { errors, ..logs(1.0) };
+    assert_eq!((bill("sentry", errors(5_000)).expect("fits").plan, bill("sentry", errors(5_001)).expect("fits").plan), ("Developer".into(), "Team".into()));
+    // 50,000 errors at $0.0003625 and 100,000 at $0.0002188.
+    assert_eq!(usd("sentry", errors(200_000)), 69.01);
+    // PostHog: 290 GB at $0.25 and 100 GB at $0.15.
+    assert_eq!(usd("posthog", logs(400.0)), 87.5);
+
+    let broken = |edit: &dyn Fn(&mut tierledge_engine::schema::LogRule)| {
+        let mut d = ds();
+        edit(&mut d.log_costs[0]);
+        validate_dataset(&d).is_err()
+    };
+    assert!(!broken(&|_| {}));
+    assert!(broken(&|r| r.service_id = Some("nobody".into())));
+    assert!(broken(&|r| r.plans[0].gb_steps.push(PriceStep { up_to: 5, usd: 1.0 })));
+    assert!(broken(&|r| r.plans[0].stops_at_included = true));
+    assert!(broken(&|r| r.plans[0].kept_days = 0.0));
+}
+
+#[test]
+fn transcription_bills_match_the_vendors_own_numbers() {
+    use tierledge_engine::pricing::estimate_transcription;
+    use tierledge_engine::schema::{AudioMode, Timestamps, TranscriptionModel, TranscriptionUse};
+    let data = ds();
+    let model = |id: &str| data.transcription.iter().find(|m| m.id == id).unwrap_or_else(|| panic!("no model {id}"));
+    let audio = |mode, hours| TranscriptionUse { mode, hours, speaker_labels: false, timestamps: Timestamps::None, translate: false };
+    let (recorded, live) = (|hours| audio(AudioMode::Recorded, hours), |hours| audio(AudioMode::Live, hours));
+    let bill = |id: &str, u| estimate_transcription(model(id), u);
+
+    // Amazon's examples: 2,000,000 minutes are $12,000 as files and $20,000 as a stream.
+    let two_million = 2_000_000.0 / 60.0;
+    assert_eq!((bill("amazon", recorded(two_million)), bill("amazon-live", live(two_million))), (Some(12_000.0), Some(20_000.0)));
+    // Google rounds these to $0.19 and $0.38 an hour.
+    assert_eq!((bill("gemini-transcribe", recorded(1.0)), bill("gemini-live", live(1.0))), (Some(0.19), Some(0.38)));
+    for (id, usd_in, usd_out) in [("gemini-transcribe", 1.25, 7.5), ("gemini-live", 2.5, 15.0)] {
+        assert!((model(id).minute_steps[0].usd - (25.0 * 60.0 * usd_in + 175.0 * usd_out) / 1e6).abs() < 1e-12);
+    }
+    // 500,000 minutes at $0.016, as many at $0.01, a million at $0.008, the rest at $0.004
+    assert_eq!(bill("google-cloud", recorded(50_000.0)), Some(8000.0 + 5000.0 + 8000.0 + 4000.0));
+    assert_eq!((bill("elevenlabs", recorded(100.0)), bill("elevenlabs-live", live(100.0))), (Some(20.0), Some(22.0)));
+    // $0.011 per 1,000 Neurons, 10,000 of them free each day.
+    for (id, neurons) in [("cloudflare-whisper-turbo", 46.63), ("cloudflare-whisper", 41.14), ("cloudflare-nova", 472.73), ("cloudflare-nova-live", 836.36), ("cloudflare-flux", 700.0)] {
+        let m = model(id);
+        let free_a_day = (10_000.0_f64 / neurons).floor();
+        assert_eq!(m.minute_steps[0].up_to, free_a_day as u64 * 30, "{id}");
+        assert!((m.minute_steps[1].usd - neurons * 0.011 / 1000.0).abs() < 1e-9, "{id}");
+        assert!(m.free.as_ref().is_some_and(|f| f.contains(&format!(" {free_a_day} minutes"))) && m.plan_usd == 5.0, "{id}");
+    }
+    assert_eq!((bill("cloudflare-whisper-turbo", recorded(107.0)), bill("cloudflare-whisper-turbo", recorded(207.0))), (Some(0.0), Some(8.08)));
+
+    // Nothing that a model cannot do gets a price.
+    let needs = |speaker_labels, timestamps, translate| TranscriptionUse { speaker_labels, timestamps, translate, ..recorded(100.0) };
+    let fits = |u| -> Vec<&str> { data.transcription.iter().filter(|m| m.closes.is_none() && estimate_transcription(m, u).is_some()).map(|m| m.id.as_str()).collect() };
+    assert_eq!(fits(needs(false, Timestamps::None, true)), ["cloudflare-whisper-turbo", "groq-whisper", "assemblyai-universal-2", "assemblyai", "azure-translation", "speechmatics-standard", "speechmatics-enhanced"]);
+    // OpenAI and Groq give a translation times for sentences, AssemblyAI none, and we could not read what Speechmatics gives.
+    assert_eq!(fits(needs(false, Timestamps::Word, true)), ["cloudflare-whisper-turbo"]);
+    assert_eq!(fits(needs(false, Timestamps::Segment, true)), ["cloudflare-whisper-turbo", "groq-whisper", "azure-translation"]);
+    assert_eq!((bill("openai-whisper", needs(false, Timestamps::Segment, true)), bill("openai-whisper", needs(false, Timestamps::Word, true)), bill("openai-whisper", needs(false, Timestamps::Word, false))), (Some(36.0), None, Some(36.0)));
+    assert_eq!(bill("openai-gpt-transcribe", needs(true, Timestamps::None, false)), None);
+    assert_eq!((bill("mistral-mini", needs(true, Timestamps::Segment, false)), bill("mistral-mini", needs(true, Timestamps::Word, false))), (Some(21.0), None));
+    let unread = TranscriptionModel { timestamps: None, ..model("amazon").clone() };
+    assert_eq!((bill("openai-whisper", live(1.0)), estimate_transcription(&unread, needs(false, Timestamps::Segment, false))), (None, None));
+    let paid = TranscriptionModel { speaker_labels_usd_per_minute: Some(0.002), ..model("amazon").clone() };
+    assert_eq!(estimate_transcription(&paid, needs(true, Timestamps::Word, false)), Some(48.0));
+    // Prices that the vendors give for an hour, with their add-ons: $0.15 + $0.02 + $0.06, $0.75 + $0.65, $0.36.
+    assert_eq!(bill("assemblyai-universal-2", needs(true, Timestamps::None, true)), Some(23.0));
+    assert_eq!((bill("speechmatics-enhanced", needs(true, Timestamps::None, true)), bill("azure-translation", needs(false, Timestamps::Segment, true))), (Some(140.0), Some(36.0)));
+    let labelled = |id: &str| bill(id, TranscriptionUse { speaker_labels: true, ..live(100.0) });
+    assert_eq!((labelled("azure-live"), labelled("deepgram-nova-live"), labelled("assemblyai-live"), labelled("google-cloud-live")), (Some(130.0), Some(40.8), Some(42.0), None));
+    assert_eq!((bill("speechmatics-linden-live", TranscriptionUse { translate: true, ..live(100.0) }), bill("speechmatics-standard-live", TranscriptionUse { translate: true, ..live(100.0) })), (Some(95.0), Some(110.0)));
+    assert_eq!((bill("groq-whisper-turbo", recorded(100.0)), bill("groq-whisper", recorded(100.0)), bill("deepgram-nova", recorded(100.0))), (Some(4.0), Some(11.1), Some(25.8)));
+
+    let broken = |edit: &dyn Fn(&mut Vec<TranscriptionModel>)| {
+        let mut d = ds();
+        edit(&mut d.transcription);
+        validate_dataset(&d).is_err()
+    };
+    assert!(!broken(&|_| {}));
+    assert!(broken(&|m| m[1].id = m[0].id.clone()));
+    assert!(broken(&|m| m[0].minute_steps[0].up_to = 60));
+    assert!(broken(&|m| m[0].minute_steps[0].usd = 0.0));
+    assert!(broken(&|m| m[0].plan_usd = 5.0));
+    assert!(broken(&|m| m[0].translation_usd_per_minute = Some(-0.001)));
+    assert!(broken(&|m| m[0].translation_timestamps = Some(Timestamps::Word)));
+    assert!(broken(&|m| m[1].closes = Some("2027-02-27".into())));
+    assert!(broken(&|m| m[0].closes = Some("2027-02-26".into())));
+}
+
+#[test]
+fn speech_bills_match_the_vendors_own_numbers() {
+    use tierledge_engine::pricing::estimate_speech;
+    use tierledge_engine::schema::{SpeechModel, SpeechUse};
+    let data = ds();
+    let model = |id: &str| data.text_to_speech.iter().find(|m| m.id == id).unwrap_or_else(|| panic!("no model {id}"));
+    let read = |characters: f64| SpeechUse { characters, characters_per_minute: 800.0, openai_request: false, other_language: false };
+    let bill = |id: &str, u| estimate_speech(model(id), u);
+
+    // Amazon's own examples, without its free characters: "A Christmas Carol" has 165,000 and "Huckleberry Finn" 600,000.
+    let amazon = |characters| ["polly-standard", "polly-neural", "polly-long-form", "polly-generative"].map(|id| bill(id, read(characters)).unwrap());
+    assert_eq!(amazon(165_000.0), [0.66, 2.64, 16.5, 4.95]);
+    assert_eq!(amazon(600_000.0), [2.4, 9.6, 60.0, 18.0]);
+    // Google gives $0.0045 and $0.003 for 10 seconds of audio, OpenAI a token for every 50 ms. Four characters are a token of text.
+    assert!((model("gemini-flash-tts").usd_per_audio_minute - 0.0045 * 6.0).abs() < 1e-12 && (0.0045 * 6.0 - 1500.0 * 18.0 / 1e6_f64).abs() < 1e-12);
+    assert!((model("gemini-flash-lite-tts").usd_per_audio_minute - 0.003 * 6.0).abs() < 1e-12);
+    assert!((model("openai-realtime-mini").usd_per_audio_minute - 1200.0 * 20.0 / 1e6).abs() < 1e-12);
+    assert_eq!((model("gemini-flash-tts").million_character_steps[0].usd, model("openai-realtime-mini").million_character_steps[0].usd), (1.0 / 4.0, (0.6 + 2.4) / 4.0));
+    // A million characters at 800 a minute are 1,250 minutes. At half the speed the audio costs twice as much, the text the same.
+    let million = read(1e6);
+    assert_eq!((bill("openai-realtime-mini", million), bill("gemini-flash-tts", million), bill("gemini-flash-lite-tts", million)), (Some(30.75), Some(34.0), Some(22.75)));
+    let slow = SpeechUse { characters_per_minute: 400.0, ..million };
+    assert_eq!((bill("openai-realtime-mini", slow), bill("openai-tts-1", slow), bill("openai-tts-1-hd", million)), (Some(60.75), Some(15.0), Some(30.0)));
+    // Free characters every month at Google Cloud.
+    assert_eq!((bill("google-chirp", million), bill("google-chirp", read(1.5e6)), bill("google-wavenet", read(4e6)), bill("google-wavenet", read(5e6))), (Some(0.0), Some(15.0), Some(0.0), Some(4.0)));
+    // $0.011 per 1,000 Neurons, 10,000 of them free each day.
+    for (id, neurons) in [("cloudflare-aura-1", 1363.64), ("cloudflare-aura-2", 2727.27)] {
+        let m = model(id);
+        let free_a_day = (10_000.0 * 1000.0 / neurons as f64).floor() as u64;
+        assert_eq!(m.million_character_steps[0].up_to, free_a_day * 30, "{id}");
+        assert!((m.million_character_steps[1].usd - neurons * 0.011).abs() < 1e-3 && m.plan_usd == 5.0, "{id}");
+    }
+    assert_eq!((bill("cloudflare-aura-1", read(219_990.0)), bill("cloudflare-aura-1", read(1_219_990.0))), (Some(0.0), Some(20.0)));
+
+    // Nothing that a model does not do gets a price.
+    let fits = |u| -> Vec<&str> { data.text_to_speech.iter().filter(|m| estimate_speech(m, u).is_some()).map(|m| m.id.as_str()).collect() };
+    assert_eq!(fits(SpeechUse { openai_request: true, ..million }), ["openai-tts-1", "openai-tts-1-hd", "assemblyai-tts", "groq-orpheus"]);
+    assert_eq!(fits(SpeechUse { openai_request: true, other_language: true, ..million }), ["openai-tts-1", "openai-tts-1-hd", "assemblyai-tts"]);
+    assert_eq!(bill("deepgram-aura-1", SpeechUse { other_language: true, ..million }), None);
+
+    let broken = |edit: &dyn Fn(&mut Vec<SpeechModel>)| {
+        let mut d = ds();
+        edit(&mut d.text_to_speech);
+        validate_dataset(&d).is_err()
+    };
+    assert!(!broken(&|_| {}));
+    assert!(broken(&|m| m[1].id = m[0].id.clone()));
+    assert!(broken(&|m| m[0].million_character_steps[0].up_to = 60));
+    assert!(broken(&|m| m[0].million_character_steps[0].usd = 0.0));
+    assert!(broken(&|m| m[0].usd_per_audio_minute = -0.1));
+    assert!(broken(&|m| m[0].plan_usd = 5.0));
+    assert!(broken(&|m| m[0].closes = Some("2027-01-07".into())));
+}
+
+#[test]
+fn image_bills_match_the_vendors_own_numbers() {
+    use tierledge_engine::pricing::estimate_images;
+    use tierledge_engine::schema::{ImageModel, ImageUse};
+    let data = ds();
+    let model = |id: &str| data.image_generation.iter().find(|m| m.id == id).unwrap_or_else(|| panic!("no model {id}"));
+    let make = |images: f64| ImageUse { images, size_k: 1, batch: false };
+    let bill = |id: &str, u| estimate_images(model(id), u);
+    let same = |a: Option<f64>, b: f64| (a.unwrap() - b).abs() < 1e-9;
+
+    // The table in OpenAI's image guide, for 1024 x 1024.
+    for (family, prices) in [
+        ("2", vec![("low", 0.00588), ("medium", 0.05268), ("high", 0.21072)]),
+        ("2.5", vec![("low", 0.00588), ("medium", 0.01317), ("high", 0.05268), ("xhigh", 0.09366), ("max", 0.21072)]),
+        ("2.6", vec![("low", 0.02472), ("medium", 0.04347), ("high", 0.05268), ("xhigh", 0.09366), ("max", 0.21072)]),
+    ] {
+        for (quality, usd) in prices {
+            assert!(same(model(&format!("openai-{family}-{quality}")).usd_1k, usd), "{family} {quality}");
+        }
+    }
+    // Google's price page names these amounts, rounded, for 1K, 2K and 4K.
+    let google = |id: &str| { let m = model(id); [m.usd_1k, m.usd_2k, m.usd_4k].map(|p| p.map(|usd| (usd * 1000.0).round() / 1000.0)) };
+    assert_eq!(google("google-nano-banana-3"), [Some(0.034), Some(0.05), Some(0.113)]);
+    assert_eq!(google("google-3.1-flash-image"), [Some(0.067), Some(0.101), Some(0.151)]);
+    assert_eq!(google("google-3-pro-image"), [Some(0.134), Some(0.134), Some(0.24)]);
+    assert_eq!(google("google-2.5-flash-image"), [Some(0.039), None, None]);
+
+    let thousand = make(1000.0);
+    let batch = ImageUse { batch: true, ..thousand };
+    assert_eq!((bill("openai-2.6-medium", thousand), bill("openai-2.5-low", thousand), bill("google-nano-banana-3", thousand)), (Some(43.47), Some(5.88), Some(33.6)));
+    // Half price for waiting, and the full price where nobody sells it for less.
+    assert_eq!((bill("google-nano-banana-3", batch), bill("openai-2.5-low", batch), bill("openai-2.6-medium", batch)), (Some(16.8), Some(2.94), Some(43.47)));
+    // Nothing for a size that the model does not make.
+    let wide = ImageUse { size_k: 4, ..thousand };
+    assert_eq!((bill("google-3.1-flash-lite-image", wide), bill("cloudflare-flux-2-klein-4b", wide), bill("google-nano-banana-3", wide)), (None, None, Some(113.4)));
+    assert_eq!(bill("google-nano-banana-3", ImageUse { size_k: 3, ..thousand }), None);
+    // Cloudflare: 10,000 Neurons a day make 95 pictures of 104.2 Neurons, 2,850 in 30 days. Then the $5 plan.
+    assert_eq!((bill("cloudflare-flux-2-klein-4b", make(2850.0)), bill("cloudflare-flux-2-klein-4b", make(12_850.0))), (Some(0.0), Some(16.46)));
+
+    // 3840 x 2160 is about 8 megapixels, which FLUX 3.1 bills as its 2.5K size and FLUX 3 as 4K.
+    assert_eq!((model("bfl-flux-3.1-fast").usd_4k, model("bfl-flux-3.1-quality").usd_4k, model("bfl-flux-3").usd_4k), (Some(0.066), Some(0.13), Some(0.607)));
+    // Black Forest Labs adds each further megapixel to the first one. Recraft's Pro model makes nothing below 2K.
+    assert!(same(model("bfl-flux-2-klein-4b").usd_2k, 0.017));
+    assert_eq!((bill("recraft-4.1-pro", thousand), bill("recraft-4.1-pro", ImageUse { size_k: 2, ..thousand })), (None, Some(210.0)));
+
+    let broken = |edit: &dyn Fn(&mut Vec<ImageModel>)| {
+        let mut d = ds();
+        edit(&mut d.image_generation);
+        validate_dataset(&d).is_err()
+    };
+    assert!(!broken(&|_| {}));
+    assert!(broken(&|m| m[1].id = m[0].id.clone()));
+    assert!(broken(&|m| m[0].api_names.clear()));
+    assert!(broken(&|m| (m[0].usd_1k, m[0].usd_2k, m[0].usd_4k) = (None, None, None)));
+    assert!(broken(&|m| m[0].usd_2k = Some(0.0)));
+    assert!(broken(&|m| m[0].plan_usd = 5.0));
+    assert!(broken(&|m| m[0].batch_discount_pct = Some(100.0)));
+    assert!(broken(&|m| m[0].closes = Some("2027-02-10".into())));
+}
+
+#[test]
+fn embedding_bills_match_the_vendors_own_numbers() {
+    use tierledge_engine::pricing::estimate_embeddings;
+    use tierledge_engine::schema::{EmbeddingModel, EmbeddingUse};
+    let data = ds();
+    let model = |id: &str| data.embeddings.iter().find(|m| m.id == id).unwrap_or_else(|| panic!("no model {id}"));
+    let bill = |id: &str, tokens_once: f64, tokens_per_month: f64, batch: bool| {
+        let e = estimate_embeddings(model(id), EmbeddingUse { tokens_once, tokens_per_month, batch });
+        (e.once_usd, e.monthly_usd)
+    };
+
+    // OpenAI's embedding guide: pages of 800 tokens for a dollar.
+    for (id, pages) in [("openai-3-small", 62_500.0), ("openai-3-large", 9_615.0), ("openai-ada-002", 12_500.0)] {
+        assert_eq!((1e6 / model(id).usd_per_1m_tokens / 800.0_f64).floor(), pages, "{id}");
+    }
+    assert_eq!(bill("openai-3-small", 5e8, 5e6, false), (10.0, 0.1));
+    // Batch halves the first load only. Cloudflare has no such price.
+    assert_eq!((bill("openai-3-small", 5e8, 5e6, true), bill("cloudflare-bge-m3", 5e8, 0.0, true)), ((5.0, 0.1), bill("cloudflare-bge-m3", 5e8, 0.0, false)));
+    // Cloudflare: 1,075 Neurons for a million tokens, 10,000 Neurons a day free, then the $5 plan.
+    assert_eq!(bill("cloudflare-bge-m3", 9_302_325.0, 279_069_767.0, false), (0.0, 0.0));
+    assert_eq!(bill("cloudflare-bge-m3", 109_302_326.0, 379_069_768.0, false), (6.18, 6.18));
+    // Voyage: 200 million tokens free once. The batch price is 33% lower and leaves them out, so it can cost more.
+    assert_eq!((bill("voyage-4", 2e8, 1e6, false), bill("voyage-4", 2e8, 1e6, true)), ((0.0, 0.06), (0.0, 0.06)));
+    assert_eq!((bill("voyage-4-large", 1e9, 0.0, false).0, bill("voyage-4-large", 1e9, 0.0, true).0), (96.0, 80.4));
+
+    let broken = |edit: &dyn Fn(&mut Vec<EmbeddingModel>)| {
+        let mut d = ds();
+        edit(&mut d.embeddings);
+        validate_dataset(&d).is_err()
+    };
+    assert!(!broken(&|_| {}));
+    assert!(broken(&|m| m[1].id = m[0].id.clone()));
+    assert!(broken(&|m| m[0].usd_per_1m_tokens = 0.0));
+    assert!(broken(&|m| m[0].dimensions = 0));
+    assert!(broken(&|m| m[0].plan_usd = 5.0));
+    assert!(broken(&|m| m[0].batch_discount_pct = Some(0.0)));
+    assert!(broken(&|m| m[0].free_tokens_once = -1.0));
+    assert!(broken(&|m| m[0].closes = Some("2028-05-14".into())));
+}
+
+#[test]
+fn vector_bills_match_the_vendors_own_numbers() {
+    use tierledge_engine::pricing::estimate_vectors;
+    use tierledge_engine::schema::{VectorPlan, VectorStore, VectorUnit, VectorUse};
+    let data = ds();
+    let store = |id: &str| data.vector_stores.iter().find(|s| s.id == id).unwrap_or_else(|| panic!("no store {id}"));
+    let index = |vectors: f64, dimensions: u32, searches: f64| VectorUse { vectors, dimensions, text_bytes: 0.0, searches, new_vectors: 0.0 };
+    let bill = |id: &str, u: VectorUse| estimate_vectors(store(id), u);
+    let usd = |id: &str, u: VectorUse| bill(id, u).map(|e| e.monthly_usd);
+    let plan = |id: &str, u: VectorUse| bill(id, u).map(|e| e.plan);
+
+    // Cloudflare's own examples, which leave out the plan and what it includes ($0.50 for searches, $0.005 for storage).
+    let mut bare = store("cloudflare-vectorize").clone();
+    bare.plans.remove(0);
+    bare.plans[0].base_usd = 0.0;
+    for m in &mut bare.plans[0].meters {
+        m.steps.remove(0);
+    }
+    for (vectors, dimensions, searches, expected) in [(5_000.0, 384, 10_000.0, 0.06), (25_000.0, 768, 50_000.0, 0.59), (50_000.0, 768, 200_000.0, 1.94), (250_000.0, 768, 500_000.0, 5.86), (500_000.0, 1536, 1_000_000.0, 23.42)] {
+        assert_eq!(estimate_vectors(&bare, index(vectors, dimensions, searches)).unwrap().monthly_usd, expected);
+    }
+    assert_eq!(usd("cloudflare-vectorize", index(500_000.0, 1536, 1_000_000.0)), Some(27.92));
+    assert_eq!((plan("cloudflare-vectorize", index(3_255.0, 1536, 1_000.0)), usd("cloudflare-vectorize", index(3_256.0, 1536, 1_000.0))), (Some("Workers Free".into()), Some(5.0)));
+    assert_eq!(plan("cloudflare-vectorize", index(10.0, 3072, 1.0)), None);
+
+    let mut filterable = store("aws-s3-vectors").clone();
+    filterable.scan.without_text = false;
+    // AWS, first example: 40 indexes of 250,000 vectors, 5.17 KB each for a search, a million searches: $2.50 + $1.93 + $1.44.
+    let aws = VectorUse { text_bytes: 1.17 * 1024.0, ..index(250_000.0, 1024, 1_000_000.0) };
+    assert!(estimate_vectors(&filterable, aws).unwrap().formula.ends_with("searches $5.87"));
+    // Second example, one index: 10 million searches of 12.5 million vectors, $19.26 + $953.36 + $48.15 + $25.00. AWS prints $48.26 for the third.
+    let aws = VectorUse { text_bytes: 1.17 * 1024.0, ..index(12_500_000.0, 1024, 10_000_000.0) };
+    assert!(estimate_vectors(&filterable, aws).unwrap().formula.ends_with("searches $1045.77"));
+    // Text that is not filterable is stored but not searched.
+    assert_eq!(bill("aws-s3-vectors", VectorUse { text_bytes: 5000.0, ..aws }).unwrap().formula.split("searches").nth(1), bill("aws-s3-vectors", index(12_500_000.0, 1024, 10_000_000.0)).unwrap().formula.split("searches").nth(1));
+
+    // Turbopuffer: a search counts at least 1.28 GB. Of 200 GB it counts 32 + 0.2 x 96 + 0.04 x 72 = 54.08.
+    let mut open = store("turbopuffer").clone();
+    open.plans[0].minimum_usd = 0.0;
+    let search = |vectors: f64| estimate_vectors(&open, index(vectors, 1000, 1e9)).unwrap().formula;
+    assert!(search(10.0).ends_with("searches $1280.00"));
+    assert!(search(50_000_000.0).ends_with("searches $54080.00"));
+    assert_eq!((usd("turbopuffer", index(10.0, 1000, 1.0)), bill("turbopuffer", index(10.0, 1000, 1.0)).unwrap().formula), (Some(16.0), "minimum $16.00".into()));
+
+    // Pinecone: a search uses a read unit for each GB, at least 0.25. A million fit into Starter, so 4 million small searches do.
+    assert_eq!((plan("pinecone", index(1_000.0, 1000, 4e6)), plan("pinecone", index(1_000.0, 1000, 4.1e6))), (Some("Starter".into()), Some("Builder".into())));
+    assert_eq!(bill("pinecone", index(5_000_000.0, 1000, 1e6)).unwrap().formula, "storage $6.60 + searches $320.00");
+    assert_eq!(usd("pinecone", index(3_000_000.0, 1000, 1e5)), Some(50.0));
+
+    // Upstash: $0.40 for 100,000 requests and $0.25 a GB, or $60 for up to a million requests a day.
+    assert_eq!((plan("upstash-vector", index(130_208.0, 1536, 300_000.0)), usd("upstash-vector", index(1_000_000.0, 1000, 100_000.0))), (Some("Free".into()), Some(1.4)));
+    assert_eq!((plan("upstash-vector", index(1_000_000.0, 1000, 2e7)), plan("upstash-vector", index(2_000_001.0, 1000, 1.0))), (Some("Fixed".into()), None));
+    // Its limit of 1 GB is for the text alone.
+    let text = |text_bytes: f64| plan("upstash-vector", VectorUse { text_bytes, ..index(500_000.0, 384, 1.0) });
+    assert_eq!((text(2000.0), text(2001.0)), (Some("Free".into()), Some("Pay as you go".into())));
+
+    // Supabase: the servers cost what the service record says, and longer vectors need the row of the next length.
+    let pro = data.services.iter().find(|s| s.id == "supabase").unwrap().tiers.iter().find(|t| t.name == "Pro").unwrap();
+    let supabase = &store("supabase-pgvector").plans[0];
+    assert_eq!(supabase.base_usd, pro.base_usd);
+    let sizes: Vec<(f64, f64)> = [(pro.db_memory_gb, 0.0)].into_iter().chain(pro.db_sizes.iter().map(|d| (d.memory_gb, d.extra_usd))).collect();
+    assert_eq!(supabase.servers.iter().map(|s| (s.memory_gb, s.extra_usd)).collect::<Vec<_>>(), sizes);
+    let server = |vectors: f64, dimensions: u32| plan("supabase-pgvector", index(vectors, dimensions, 1.0));
+    assert_eq!((server(100_000.0, 384), server(100_000.0, 768), server(100_000.0, 1024)), (Some("Pro, Micro server".into()), Some("Pro, Small server".into()), Some("Pro, Medium server".into())));
+    assert_eq!((usd("supabase-pgvector", index(1_000_000.0, 1536, 1.0)), server(1_000_001.0, 384), server(1.0, 3072)), (Some(425.0), None, None));
+
+    let broken = |edit: &dyn Fn(&mut Vec<VectorStore>)| {
+        let mut d = ds();
+        edit(&mut d.vector_stores);
+        validate_dataset(&d).is_err()
+    };
+    let paid = |edit: &dyn Fn(&mut VectorPlan)| broken(&|s| edit(&mut s[0].plans[1]));
+    assert!(!broken(&|_| {}));
+    assert!(broken(&|s| s[1].id = s[0].id.clone()));
+    assert!(broken(&|s| s[0].sources.clear()));
+    assert!(broken(&|s| s[2].scan.steps.swap(0, 1)));
+    assert!(broken(&|s| s[2].scan.steps[0].share = 2.0));
+    assert!(paid(&|p| p.base_usd = -1.0));
+    assert!(paid(&|p| p.meters[0].steps.reverse()));
+    assert!(paid(&|p| p.meters[0].limit = Some(0.0)));
+    assert!(broken(&|s| s[5].plans[0].servers.swap(0, 1)));
+    assert!(broken(&|s| s[5].plans[0].servers[0].holds.reverse()));
+    assert_eq!(supabase.meters[0].unit, VectorUnit::StoredGb);
+}
+
+#[test]
+fn sandbox_bills_match_the_vendors_own_examples() {
+    use tierledge_engine::pricing::estimate_sandbox;
+    use tierledge_engine::schema::{Sandbox, SandboxUse};
+    let data = ds();
+    let vendor = |id: &str| data.sandboxes.iter().find(|b| b.id == id).unwrap_or_else(|| panic!("no sandbox {id}"));
+    let runs = |sessions: f64, minutes: f64, vcpu: f64, memory_gb: f64, cpu_pct: f64, memory_pct: f64| SandboxUse { sessions, minutes, vcpu, memory_gb, cpu_pct, memory_pct, open: 1.0 };
+    let bill = |b: &Sandbox, u: SandboxUse| estimate_sandbox(b, u).unwrap();
+    let near = |a: f64, b: f64| assert!((a - b).abs() < 0.00006, "{a} is not {b}");
+
+    // Vercel's four examples, each with the CPU at work 10% of the time.
+    for (minutes, vcpu, expected) in [(2.0, 1.0, 0.0018), (5.0, 2.0, 0.0092), (30.0, 4.0, 0.1104), (120.0, 8.0, 0.8832)] {
+        let hour = bill(vendor("vercel-sandbox"), runs(10_000.0, minutes, vcpu, vcpu * 2.0, 10.0, 50.0)).hour_usd;
+        near(hour * minutes / 60.0, expected);
+    }
+    // Hobby ends at 5 CPU hours, at 45 minutes a run, and with the 11th sandbox at a time.
+    let hobby = |u: SandboxUse| bill(vendor("vercel-sandbox"), u).plan;
+    let small = runs(300.0, 10.0, 1.0, 2.0, 10.0, 50.0);
+    assert_eq!((hobby(small), hobby(SandboxUse { sessions: 301.0, ..small }), hobby(SandboxUse { sessions: 1.0, minutes: 46.0, ..small }), hobby(SandboxUse { open: 11.0, ..small })), ("Hobby".into(), "Pro".into(), "Pro".into(), "Pro".into()));
+
+    // Fly.io: a 4-hour session with 30% of 2 CPUs and 1.5 GB is $0.09 + $0.13, and 5 GB of hot storage $0.01.
+    let mut sprites = vendor("fly-sprites").clone();
+    assert_eq!(bill(&sprites, runs(1.0, 240.0, 2.0, 8.0, 30.0, 18.75)).plan, "Free");
+    sprites.plans.retain(|p| p.name == "Developer");
+    assert_eq!(bill(&sprites, runs(1.0, 240.0, 2.0, 8.0, 30.0, 18.75)).formula, "CPU $0.09 + memory $0.13 + disk $0.01");
+    // 30 hours with 10% of 2 CPUs and 1 GB: $0.23 + $0.66.
+    assert!(bill(&sprites, runs(1.0, 1800.0, 2.0, 4.0, 10.0, 25.0)).formula.starts_with("CPU $0.23 + memory $0.66"));
+
+    // Railway: 50 tasks of 20 minutes with 1 GB and 30% of one vCPU cost "about 75 cents".
+    let railway = bill(vendor("railway-sandboxes"), runs(50.0, 20.0, 1.0, 2.0, 30.0, 50.0));
+    assert_eq!((railway.plan.as_str(), railway.monthly_usd, railway.formula.as_str()), ("Free", 0.0, "CPU $0.28 + memory $0.46, less $0.74 included"));
+
+    // AWS, 100 developers with 2.5 hours on 20 days: $1,103.38 for the compute and $6.20 for the starts. A quarter of the time at the peak.
+    let aws = bill(vendor("aws-lambda-microvms"), runs(2_000.0, 150.0, 4.0, 8.0, 25.0, 43.75));
+    assert_eq!((aws.monthly_usd, aws.formula.ends_with("starts $6.20")), (1109.58, true));
+    // 10,000 jobs of 10 minutes, a tenth of it at 16 vCPU and 32 GB: $1,092.87 and $31.
+    assert_eq!(bill(vendor("aws-lambda-microvms"), runs(10_000.0, 10.0, 16.0, 32.0, 10.0, 32.5)).monthly_usd, 1123.87);
+    // AgentCore: 30,000 runs of 2 minutes that wait 60% of the time.
+    assert_eq!(bill(vendor("aws-agentcore"), runs(30_000.0, 2.0, 2.0, 4.0, 40.0, 100.0)).monthly_usd, 109.40);
+
+    // DigitalOcean's own hourly prices, without the disk. The price table leaves 4 vCPU out, the list of sizes has it: 4 x $0.022 + 8 x $0.0085.
+    let bare = |id: &str| {
+        let mut b = vendor(id).clone();
+        b.disk.usd_per_gb = 0.0;
+        b
+    };
+    for (vcpu, memory_gb, expected) in [(1.0, 2.0, 0.039), (2.0, 4.0, 0.078), (4.0, 8.0, 0.156), (8.0, 16.0, 0.312), (16.0, 32.0, 0.624)] {
+        near(bill(&bare("do-microvms"), runs(1.0, 60.0, vcpu, memory_gb, 0.0, 0.0)).hour_usd, expected);
+    }
+    for (vcpu, memory_gb, expected) in [(1.0, 1.0, 0.0535), (2.0, 4.0, 0.126), (4.0, 8.0, 0.252), (16.0, 32.0, 1.008)] {
+        near(bill(&bare("do-harness-runtime"), runs(1.0, 60.0, vcpu, memory_gb, 100.0, 0.0)).hour_usd, expected);
+    }
+
+    // Upstash: 100% of 2 cores for an hour is $0.20, 10% of one core $0.01.
+    let mut upstash = bare("upstash-box");
+    upstash.plans.retain(|p| p.name == "Pay as you go");
+    near(bill(&upstash, runs(1.0, 60.0, 2.0, 4.0, 100.0, 50.0)).hour_usd, 0.2);
+    near(bill(&upstash, runs(1.0, 60.0, 1.0, 1.0, 10.0, 50.0)).hour_usd, 0.01);
+    assert_eq!(bill(vendor("upstash-box"), runs(1.0, 43_800.0, 2.0, 4.0, 100.0, 100.0)).monthly_usd, 8.10);
+
+    // Modal: a default sandbox that does nothing costs $0.0207 an hour.
+    near(bill(vendor("modal"), runs(1.0, 60.0, 2.0, 4.0, 0.0, 0.0)).hour_usd, 0.0207);
+    // Cloudflare Workers Paid: the first 375 vCPU-minutes, 25 GiB-hours and 200 GB-hours are in the $5.
+    assert_eq!(bill(vendor("cloudflare-sandbox"), runs(25.0, 15.0, 1.0, 4.0, 100.0, 50.0)).monthly_usd, 5.0);
+
+    // E2B and Daytona bill the whole size at the same rates. What differs is how many may run.
+    let whole = runs(1_000.0, 10.0, 2.0, 4.0, 0.0, 0.0);
+    assert_eq!((bill(vendor("e2b"), whole).monthly_usd, bill(vendor("daytona"), whole).monthly_usd), (27.6, 27.6));
+    assert_eq!((bill(vendor("daytona"), SandboxUse { open: 2.0, ..whole }).plan, bill(vendor("daytona"), SandboxUse { open: 3.0, ..whole }).plan), ("Tier 1".into(), "Tier 2".into()));
+    // Above 250 vCPU or 500 GB, Daytona wants $2,000 every 30 days.
+    let daytona = |open: f64, sessions: f64| estimate_sandbox(vendor("daytona"), SandboxUse { open, sessions, ..whole }).map(|e| (e.plan, e.monthly_usd));
+    assert_eq!((daytona(125.0, 1_000.0), daytona(126.0, 1_000.0), daytona(126.0, 100_000.0), daytona(251.0, 1_000.0)), (Some(("Tier 3".into(), 27.6)), Some(("Tier 4".into(), 2_000.0)), Some(("Tier 4".into(), 2_760.0)), None));
+    assert_eq!((bill(vendor("e2b"), SandboxUse { open: 11.0, ..whole }).monthly_usd, bill(vendor("e2b"), SandboxUse { minutes: 61.0, ..whole }).plan), (177.6, "Pro".into()));
+    assert!(estimate_sandbox(vendor("e2b"), SandboxUse { open: 1101.0, ..whole }).is_none());
+    // 10,000 runs of a day each are 329 at the same time, whatever was asked for.
+    assert_eq!(bill(vendor("e2b"), SandboxUse { sessions: 10_000.0, minutes: 1440.0, ..whole }).plan, "Pro+");
+
+    // OpenAI: 20 minutes with 4 GB are $0.12, a single minute counts as five. Anthropic: 1,550 hours are free, then $0.05.
+    let tool = |id: &str, sessions: f64, minutes: f64, memory_gb: f64| bill(vendor(id), runs(sessions, minutes, 1.0, memory_gb, 20.0, 50.0)).monthly_usd;
+    assert_eq!((tool("openai-containers", 1.0, 20.0, 4.0), tool("openai-containers", 1.0, 1.0, 4.0), tool("openai-containers", 1.0, 20.0, 5.0)), (0.12, 0.03, 0.48));
+    assert_eq!((tool("claude-code-execution", 1_550.0, 60.0, 4.0), tool("claude-code-execution", 1_551.0, 60.0, 4.0), tool("claude-code-execution", 18_612.0, 1.0, 4.0)), (0.0, 0.05, 0.05));
+    assert!(estimate_sandbox(vendor("claude-code-execution"), runs(1.0, 5.0, 2.0, 4.0, 0.0, 0.0)).is_none());
+}
+
+#[test]
+fn sandbox_records_are_checked() {
+    use tierledge_engine::loader::validate_dataset;
+    use tierledge_engine::schema::Sandbox;
+    let broken = |change: &dyn Fn(&mut Vec<Sandbox>)| {
+        let mut data = ds();
+        change(&mut data.sandboxes);
+        validate_dataset(&data).is_err()
+    };
+    assert!(!broken(&|_| {}));
+    assert!(broken(&|b| b[1].id = b[0].id.clone()));
+    assert!(broken(&|b| b[0].cpu.kept_share = 1.5));
+    assert!(broken(&|b| b[0].cpu.usd_per_hour = 0.0));
+    assert!(broken(&|b| b[0].disk.hours = 0.0));
+    assert!(broken(&|b| b[0].plans[0].max_open = Some(0.0)));
+    assert!(broken(&|b| b.iter_mut().find(|b| b.id == "upstash-box").unwrap().plans[2].sizes.reverse()));
 }

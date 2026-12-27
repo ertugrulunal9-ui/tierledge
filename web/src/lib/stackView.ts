@@ -5,7 +5,7 @@ import { estimateLlm, MIN_ENGINE_SWAP_SAVING_USD, MIN_SWAP_SAVING_USD, priceLabe
 import { formatProfileSummary } from './profileStore';
 import { rankCategory } from './ranking';
 import { reportIssueUrl } from './siteConfig';
-import type { CreditProfile, Dataset, StackInput, SwapPair } from './types';
+import type { CreditProfile, Dataset, StackData, StackInput, SwapPair } from './types';
 
 const fmt = (n: number) => `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
@@ -22,7 +22,7 @@ export const RANK_GROUPS = [
 ] as const;
 
 /** Every tracked option at the current usage, so users can see the whole field and not just one swap. */
-function ranking(ds: Dataset, stack: StackInput): string {
+function ranking(ds: StackData, stack: StackInput): string {
   const row = (key: string, id: string, name: string, plan: string, price: string, picked: boolean, fits: boolean) => `<button type="button" class="rank-row${fits ? '' : ' unfit'}" data-rank-key="${key}" data-rank-id="${esc(id)}" aria-pressed="${picked}">
     <span><span class="rank-name">${esc(name)}</span> <span class="field-note">${esc(plan)}</span></span>
     <span class="rank-price">${esc(price)}</span>
@@ -73,7 +73,7 @@ export interface StackViewOptions {
 }
 
 /** Everything the simulator prints for one stack. The build and the browser draw the page from the same strings. */
-export function stackView(ds: Dataset, stack: StackInput, { creditUsd, creditMonths, profile, openMath }: StackViewOptions): StackView {
+export function stackView(ds: StackData & Pick<Dataset, 'credits'>, stack: StackInput, { creditUsd, creditMonths, profile, openMath }: StackViewOptions): StackView {
   const res = simulateStack(ds, stack, creditUsd, creditMonths);
   const ledger = res.layers.map((l) => {
     const crit = l.cliffs.some((c) => c.severity === 'critical');

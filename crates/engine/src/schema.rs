@@ -199,6 +199,9 @@ pub struct LlmModel {
     /// The batch API bills no cache writes, whatever the standard API charges for them.
     #[serde(default)]
     pub batch_cache_writes_free: bool,
+    /// The batch API lists no cached rate, so cached input costs as much there as other input.
+    #[serde(default)]
+    pub batch_no_cache_discount: bool,
     /// The hours these rates apply to, for vendors that charge half at all other times.
     #[serde(default)]
     pub peak_hours: Option<String>,
@@ -214,10 +217,47 @@ pub struct LlmModel {
     /// How many percent more tokens that model counts for the same text, where the vendor says so.
     #[serde(default)]
     pub successor_extra_tokens_pct: Option<u32>,
+    /// Older models only: when the vendor stops serving it.
+    #[serde(default)]
+    pub shutdown: Option<Shutdown>,
     pub official_url: String,
     pub last_verified: String,
     pub cheaper_alternative_id: Option<String>,
     pub field_note: String,
+}
+
+/// The end of a model in its vendor's own API. Cloud platforms that resell it can have other dates.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct Shutdown {
+    pub date: String,
+    /// The vendor gives the earliest possible date, not a fixed one.
+    #[serde(default)]
+    pub earliest: bool,
+    /// The model names that stop working.
+    pub api_names: Vec<String>,
+    pub source_url: String,
+    /// What the recommended model does differently that changes the bill.
+    pub switching_note: String,
+}
+
+/// A closing model whose price we do not track, such as speech and image models.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct ClosingModel {
+    pub id: String,
+    pub provider: String,
+    /// What it is for, such as "Text to speech".
+    pub kind: String,
+    pub api_names: Vec<String>,
+    pub date: String,
+    #[serde(default)]
+    pub earliest: bool,
+    /// What the vendor recommends instead; empty when it names nothing.
+    pub replacement: String,
+    pub note: String,
+    pub source_url: String,
+    pub last_verified: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
@@ -513,6 +553,248 @@ pub struct PaymentFeatures {
     pub saved_cards: String,
 }
 
+/// How a plan charges for several projects.
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "snake_case")]
+pub enum ProjectBilling {
+    /// All projects share the plan, its price and its limits.
+    Pooled,
+    /// Every project pays the plan price, less the part that is paid once.
+    Each,
+    /// Every project pays for the hours it is awake.
+    Hourly,
+    /// Projects share servers of a fixed size.
+    Server,
+}
+
+/// What a plan of a tracked service charges and allows for several small projects.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ProjectPlan {
+    pub tier_id: String,
+    pub billing: ProjectBilling,
+    /// Paid once however many projects there are.
+    pub fee_usd: f64,
+    /// Hourly plans: usage the fee pays for.
+    pub credit_usd: f64,
+    /// The projects stop when the credit is used up.
+    pub credit_is_cap: bool,
+    /// Hourly plans: one project awake for one hour.
+    pub hour_usd: f64,
+    /// Hourly plans: each GB in a database for a month.
+    pub storage_per_gb_usd: f64,
+    /// Hourly plans: traffic, from the first GB. The other plans use the rate of their tier.
+    pub egress_per_gb_usd: f64,
+    /// 0 when the vendor names no limit. On a server, how many we count as fitting.
+    pub max_projects: u32,
+    /// Storage of all projects together. 0 when there is no such limit.
+    pub max_total_db_gb: f64,
+    /// Awake hours a month, for each project and for all together. 0 when not limited.
+    pub hours_each: f64,
+    pub hours_total: f64,
+    /// Goes to sleep when idle, and that cannot be switched off.
+    pub always_sleeps: bool,
+    /// Whether the traffic a plan includes is for all projects together.
+    pub egress_shared: bool,
+    /// Some projects can stay on this plan while the others are on a paid one.
+    pub beside_paid: bool,
+    pub note: String,
+}
+
+/// How a tracked service charges for more than one project (data/project_rules.json).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ProjectRule {
+    pub service_id: String,
+    pub last_verified: String,
+    pub summary: String,
+    pub watch_out: String,
+    pub plans: Vec<ProjectPlan>,
+    pub sources: Vec<String>,
+}
+
+/// Price of each unit by its position, counted from the first one. `up_to` is 0 on a last step without an end.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PriceStep {
+    pub up_to: u64,
+    pub usd: f64,
+}
+
+/// What a plan charges for logs and errors. An empty list means it does not bill them.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct LogPlan {
+    pub name: String,
+    /// Tools only. A host's own plan fee is not a cost of its logs.
+    pub base_usd: f64,
+    /// Each GB received, with the included ones as a first step at $0.
+    pub gb_steps: Vec<PriceStep>,
+    /// Days the logs are kept, where keeping them is billed.
+    pub kept_days: f64,
+    /// Each GB kept for a month of 30 days.
+    pub gb_month_steps: Vec<PriceStep>,
+    pub usd_per_1m_events: f64,
+    pub error_steps: Vec<PriceStep>,
+    /// The plan takes no more than its last steps.
+    pub stops_at_included: bool,
+}
+
+/// Whether a vendor charges for logs (data/log_costs.json).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct LogRule {
+    pub id: String,
+    pub name: String,
+    /// The tracked service these rules belong to.
+    pub service_id: Option<String>,
+    /// "platform" for a host or database that logs what it runs, "tool" for one you send logs to.
+    pub kind: String,
+    pub last_verified: String,
+    pub plans: Vec<LogPlan>,
+    /// Why the price is not billed yet, where it is not.
+    pub not_yet: Option<String>,
+    /// How long the logs can be read, in words, where the vendor's pages we read say so.
+    pub kept: Option<String>,
+    pub summary: String,
+    pub pay_less: String,
+    pub sources: Vec<String>,
+}
+
+/// One month of an app.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct LogUse {
+    pub requests: u64,
+    pub kb_per_request: f64,
+    /// Events of one request, as Vercel counts them.
+    pub events_per_request: u32,
+    pub errors: u64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct LogEstimate {
+    pub plan: String,
+    pub monthly_usd: f64,
+    pub formula: String,
+}
+
+/// A GitHub Copilot plan and the AI credits in it.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CopilotPlan {
+    pub id: String,
+    pub name: String,
+    /// "person" for a plan someone buys for themselves, "seat" for one an organization buys.
+    pub sold_to: String,
+    pub price_usd: f64,
+    /// All credits of a month, with the flex part that GitHub can change.
+    pub credits: f64,
+    pub flex_credits: f64,
+    pub note: String,
+}
+
+/// What one Copilot code review costs on average, by GitHub's own estimate.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CopilotReview {
+    pub id: String,
+    pub name: String,
+    pub average_usd: f64,
+    pub low_usd: f64,
+    pub high_usd: f64,
+}
+
+/// The token rates GitHub turns into credits. They can differ from the vendor's own API prices.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CopilotModel {
+    pub id: String,
+    pub vendor: String,
+    pub name: String,
+    /// The same model in models.json or older_models.json, where we track it.
+    pub model_id: Option<String>,
+    /// Ids of the plans that offer it.
+    pub plans: Vec<String>,
+    pub input_per_1m_usd: f64,
+    pub cached_input_per_1m_usd: f64,
+    pub cache_write_per_1m_usd: Option<f64>,
+    pub output_per_1m_usd: f64,
+    pub long_context_threshold_tokens: Option<u64>,
+    pub long_context_input_per_1m_usd: Option<f64>,
+    pub long_context_cached_input_per_1m_usd: Option<f64>,
+    pub long_context_cache_write_per_1m_usd: Option<f64>,
+    pub long_context_output_per_1m_usd: Option<f64>,
+    pub note: String,
+}
+
+/// Where each part of the Copilot record was read.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CopilotSources {
+    pub models: String,
+    pub plans: String,
+    pub individuals: String,
+    pub organizations: String,
+    pub reviews: String,
+    pub review_default: String,
+}
+
+/// GitHub Copilot's billing in AI credits (data/copilot.json).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CopilotRules {
+    pub last_verified: String,
+    pub credit_usd: f64,
+    /// Off the model rates on paid plans when Copilot picks the model itself. Not in our totals.
+    pub auto_discount_pct: f64,
+    pub plans: Vec<CopilotPlan>,
+    pub reviews: Vec<CopilotReview>,
+    pub models: Vec<CopilotModel>,
+    pub sources: CopilotSources,
+}
+
+/// One person's month. A task is a series of model calls that each send the whole context again.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct CopilotUse {
+    pub tasks: u32,
+    pub calls: u32,
+    pub input_tokens: u64,
+    pub cached_pct: f64,
+    pub output_tokens: u64,
+    pub lite: u32,
+    pub balanced: u32,
+    pub max: u32,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct CopilotEstimate {
+    pub credits_used: f64,
+    /// Used beyond what the plan includes.
+    pub credits_extra: f64,
+    pub monthly_usd: f64,
+}
+
+/// Several small projects of the same size, for one person. Everything but `projects` is per project.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct ProjectUse {
+    pub projects: u32,
+    pub mau: u64,
+    pub db_gb: f64,
+    pub egress_gb: f64,
+    /// Hours a day it is awake. 24 means it must never sleep.
+    pub awake_hours: f64,
+    pub commercial: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct ProjectEstimate {
+    /// One plan, or the free one and the paid one side by side, or the sizes of the servers.
+    pub tier_ids: Vec<String>,
+    pub plan: String,
+    pub monthly_usd: f64,
+    pub formula: String,
+}
+
 /// A service that takes card payments for digital products, at its US prices.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]
@@ -570,12 +852,547 @@ pub struct Dataset {
     pub models: Vec<LlmModel>,
     /// Models that a newer one replaced and that the vendor still serves. Rankings and the simulator leave them out.
     pub older_models: Vec<LlmModel>,
+    pub closing_models: Vec<ClosingModel>,
     pub spend_limits: Vec<SpendLimit>,
+    pub project_rules: Vec<ProjectRule>,
+    pub copilot: CopilotRules,
+    pub github_actions: ActionsRules,
+    pub log_costs: Vec<LogRule>,
+    pub transcription: Vec<TranscriptionModel>,
+    pub text_to_speech: Vec<SpeechModel>,
+    pub image_generation: Vec<ImageModel>,
+    pub embeddings: Vec<EmbeddingModel>,
+    pub vector_stores: Vec<VectorStore>,
+    pub sandboxes: Vec<Sandbox>,
     pub credits: Vec<CreditProgram>,
     pub presets: Vec<Preset>,
     pub changelog: Vec<ChangelogEntry>,
     /// Newest first.
     pub updates: Vec<RecordUpdate>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum AudioMode {
+    Recorded,
+    Live,
+}
+
+/// How exactly a transcript says when something was spoken. Each one includes the one before it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Timestamps {
+    None,
+    Segment,
+    Word,
+}
+
+/// What a speech-to-text model charges for a minute of audio (data/transcription.json).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TranscriptionModel {
+    pub id: String,
+    pub provider: String,
+    pub name: String,
+    pub mode: AudioMode,
+    /// Dollars for each minute of audio in a month, with the free ones as a first step at $0.
+    pub minute_steps: Vec<PriceStep>,
+    /// The vendor bills tokens and gives the price of a minute as an estimate.
+    pub estimated: bool,
+    /// Monthly plan that is needed once the free minutes are used up.
+    pub plan_usd: f64,
+    /// 0 when they are part of the price, null when the model has none.
+    pub speaker_labels_usd_per_minute: Option<f64>,
+    /// Null when the vendor's pages we read do not say.
+    pub timestamps: Option<Timestamps>,
+    /// Speech in another language into English text: 0 when the price stays the same, null when the model cannot.
+    pub translation_usd_per_minute: Option<f64>,
+    /// The times in a translated text. None when the model does not translate or the vendor's pages do not say.
+    pub translation_timestamps: Option<Timestamps>,
+    /// The day the vendor shuts it down.
+    pub closes: Option<String>,
+    pub note: String,
+    /// What costs nothing, as the end of a sentence. Only daily amounts of free minutes are in `minute_steps`.
+    pub free: Option<String>,
+    pub source_url: String,
+    pub last_verified: String,
+}
+
+/// What a text-to-speech model charges for reading text aloud (data/text_to_speech.json).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SpeechModel {
+    pub id: String,
+    pub provider: String,
+    pub name: String,
+    /// Dollars for a million characters. `up_to` is in characters, with the free ones of a month as a first step at $0.
+    pub million_character_steps: Vec<PriceStep>,
+    /// Dollars for each minute of audio, for models that bill it in tokens. 0 for the others.
+    pub usd_per_audio_minute: f64,
+    /// Monthly plan that is needed once the free characters are used up.
+    pub plan_usd: f64,
+    /// Answers the request of OpenAI's /v1/audio/speech, so only the address, key, model and voice change.
+    pub openai_request: bool,
+    /// Null when the vendor's pages we read do not say.
+    pub english_only: Option<bool>,
+    /// The vendor calls it a preview, so it can change or stop at short notice.
+    pub preview: bool,
+    /// The day the vendor shuts it down.
+    pub closes: Option<String>,
+    pub note: String,
+    /// What costs nothing, as the end of a sentence. Only monthly amounts without an end are in `million_character_steps`.
+    pub free: Option<String>,
+    pub source_url: String,
+    pub last_verified: String,
+}
+
+/// One month of text and what the model must do.
+#[derive(Debug, Clone, Copy, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SpeechUse {
+    pub characters: f64,
+    /// How fast the voice speaks. It decides how much audio the text makes.
+    pub characters_per_minute: f64,
+    pub openai_request: bool,
+    pub other_language: bool,
+}
+
+/// What an image model charges for one picture at one quality setting (data/image_generation.json).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ImageModel {
+    pub id: String,
+    pub provider: String,
+    pub name: String,
+    /// The quality setting this price is for. Null when the model has none.
+    pub quality: Option<String>,
+    pub api_names: Vec<String>,
+    /// Dollars for a picture of 1024 x 1024, of 2048 x 2048 and of 4K. Null when the model does not make that size.
+    pub usd_1k: Option<f64>,
+    pub usd_2k: Option<f64>,
+    pub usd_4k: Option<f64>,
+    /// Taken off when the pictures may take up to a day. Null when there is no such price.
+    pub batch_discount_pct: Option<f64>,
+    /// What each day is free, in dollars at the prices above. Only whole pictures count.
+    pub free_usd_per_day: f64,
+    /// Monthly plan that is needed once the free pictures are used up.
+    pub plan_usd: f64,
+    /// The day the vendor shuts it down.
+    pub closes: Option<String>,
+    pub note: String,
+    pub free: Option<String>,
+    pub source_url: String,
+    pub last_verified: String,
+}
+
+/// What a model charges for turning text into a vector that can be searched (data/embeddings.json).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct EmbeddingModel {
+    pub id: String,
+    pub provider: String,
+    pub name: String,
+    pub api_name: String,
+    pub usd_per_1m_tokens: f64,
+    /// Taken off when the vectors may take up to a day. Null when there is no such price.
+    pub batch_discount_pct: Option<f64>,
+    /// How many numbers a vector has when you ask for nothing else.
+    pub dimensions: u32,
+    /// The API can return vectors with fewer numbers.
+    pub shorter_vectors: bool,
+    /// The longest text for one vector. Null when the vendor's own pages disagree.
+    pub max_input_tokens: Option<u32>,
+    /// What each day is free, in dollars at the price above.
+    pub free_usd_per_day: f64,
+    /// Tokens that each account gets for nothing one time. They do not count for the batch price.
+    pub free_tokens_once: f64,
+    /// Monthly plan that is needed once the free tokens are used up.
+    pub plan_usd: f64,
+    /// The day the vendor shuts it down.
+    pub closes: Option<String>,
+    pub note: String,
+    pub free: Option<String>,
+    pub source_url: String,
+    pub last_verified: String,
+}
+
+/// Text that is turned into vectors: all of it once, on one day, and then some every month.
+#[derive(Debug, Clone, Copy, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct EmbeddingUse {
+    pub tokens_once: f64,
+    pub tokens_per_month: f64,
+    /// The first load may take up to a day. New texts and searches do not wait.
+    pub batch: bool,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Serialize)]
+pub struct EmbeddingEstimate {
+    pub once_usd: f64,
+    pub monthly_usd: f64,
+}
+
+/// What a vector database bills. A search looks through the whole index, so its price grows with the index.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum VectorUnit {
+    /// Vectors at 4 bytes a number, with the text next to them.
+    StoredGb,
+    /// The text next to the vectors alone.
+    TextGb,
+    /// Millions of numbers in the stored vectors.
+    StoredNumbers,
+    /// Millions of numbers in the stored vectors and in the search vectors of the month, counted once a month.
+    SearchedNumbers,
+    /// What all searches of the month look through together (see `ScanRule`).
+    ScannedGb,
+    Searches,
+    /// Searches and new vectors.
+    Requests,
+    WrittenGb,
+    /// The text of 10 results for each search.
+    ReturnedGb,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct VectorMeter {
+    pub unit: VectorUnit,
+    pub steps: Vec<PriceStep>,
+    /// The plan takes no more than this in a month.
+    pub limit: Option<f64>,
+}
+
+/// How much of the index counts for one search: all of it, at least `minimum_gb`, and less of what is beyond a step.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ScanRule {
+    pub minimum_gb: f64,
+    /// The steps count vectors instead of GB.
+    pub steps_in_vectors: bool,
+    /// The text next to a vector does not count.
+    pub without_text: bool,
+    pub steps: Vec<ScanStep>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ScanStep {
+    /// 0 for no end.
+    pub up_to: u64,
+    pub share: f64,
+}
+
+/// A database server and the vectors that the vendor's own benchmark keeps in it.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct VectorServer {
+    pub name: String,
+    pub memory_gb: f64,
+    /// On top of the plan.
+    pub extra_usd: f64,
+    pub holds: Vec<ServerRoom>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ServerRoom {
+    pub dimensions: u32,
+    pub vectors: u64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct VectorPlan {
+    pub name: String,
+    pub base_usd: f64,
+    /// The least a month costs. Usage counts towards it.
+    pub minimum_usd: f64,
+    pub max_dimensions: Option<u32>,
+    /// The most vectors in one index.
+    pub max_vectors: Option<u64>,
+    pub meters: Vec<VectorMeter>,
+    /// Empty when the vendor does not sell servers. From small to large.
+    pub servers: Vec<VectorServer>,
+}
+
+/// What a vector database charges for keeping and searching vectors (data/vector_stores.json).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct VectorStore {
+    pub id: String,
+    pub provider: String,
+    pub name: String,
+    /// The vendor counts 1,024 bytes as a kilobyte.
+    pub binary_gb: bool,
+    /// Collections too big for every plan have a price on request.
+    pub bigger_on_request: bool,
+    pub scan: ScanRule,
+    pub plans: Vec<VectorPlan>,
+    pub note: String,
+    pub sources: Vec<String>,
+    pub last_verified: String,
+}
+
+/// A collection of vectors in one index and a month of work on it.
+#[derive(Debug, Clone, Copy, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct VectorUse {
+    pub vectors: f64,
+    pub dimensions: u32,
+    /// Text and other fields stored next to each vector.
+    pub text_bytes: f64,
+    pub searches: f64,
+    pub new_vectors: f64,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct VectorEstimate {
+    pub plan: String,
+    pub monthly_usd: f64,
+    pub formula: String,
+}
+
+/// What an hour of one vCPU or one GB of memory costs in a sandbox.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SandboxRate {
+    pub usd_per_hour: f64,
+    /// The part of the size that is billed even when nothing uses it: 1 when the vendor bills the size, 0 when it bills the use.
+    pub kept_share: f64,
+    /// The least that is billed, in vCPU or GB.
+    pub kept_min: f64,
+}
+
+/// The same for the processor, which some vendors sell by the core of two vCPU.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SandboxCpu {
+    pub usd_per_hour: f64,
+    pub kept_share: f64,
+    pub kept_min: f64,
+    /// How many vCPU the price is for.
+    pub vcpus: f64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SandboxDisk {
+    pub usd_per_gb: f64,
+    /// The price is for this many hours: 1, or 730 for a month.
+    pub hours: f64,
+    /// Free in each sandbox.
+    pub free_gb: f64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SandboxSize {
+    /// Null when the vendor does not say it.
+    pub vcpu: Option<f64>,
+    pub memory_gb: f64,
+    /// One price for everything, however hard the sandbox works.
+    pub usd_per_hour: Option<f64>,
+    /// When a vCPU-hour costs something else in this size.
+    pub cpu_usd_per_hour: Option<f64>,
+}
+
+/// What a plan includes each month.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SandboxIncluded {
+    pub cpu_hours: f64,
+    pub memory_gb_hours: f64,
+    pub disk_gb_hours: f64,
+    /// Hours of a sandbox with one price for everything.
+    pub hours: f64,
+    pub starts: f64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SandboxPlan {
+    pub name: String,
+    pub base_usd: f64,
+    /// Usage that the plan includes each month, in dollars.
+    pub credit_usd: f64,
+    /// The plan ends when the included usage is gone, and the whole month is on another plan.
+    pub hard_stop: bool,
+    pub max_vcpu: Option<f64>,
+    pub max_memory_gb: Option<f64>,
+    /// The longest run without a pause.
+    pub max_minutes: Option<f64>,
+    /// Sandboxes at the same time.
+    pub max_open: Option<f64>,
+    /// vCPU and memory of all sandboxes that are open at the same time.
+    pub pool_vcpu: Option<f64>,
+    pub pool_memory_gb: Option<f64>,
+    /// Shorter runs are billed as this many minutes.
+    pub min_minutes: f64,
+    /// From small to big. Empty when every size up to the maximum can be had.
+    pub sizes: Vec<SandboxSize>,
+    pub included: SandboxIncluded,
+}
+
+/// A vendor of temporary machines in which an agent runs code (data/sandboxes.json).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Sandbox {
+    pub id: String,
+    pub provider: String,
+    pub name: String,
+    /// Set for a tool inside a model API: "Claude models".
+    pub only_with: Option<String>,
+    /// The vendor's price page does not say how big a sandbox can be.
+    pub size_unconfirmed: bool,
+    /// What the limits on sandboxes at a time count for, when that is not the account: "in each environment".
+    pub open_scope: Option<String>,
+    pub cpu: SandboxCpu,
+    pub memory: SandboxRate,
+    pub disk: SandboxDisk,
+    /// For each sandbox that is started.
+    pub start_usd: f64,
+    /// Free usage that a new account gets one time.
+    pub once_usd: f64,
+    pub plans: Vec<SandboxPlan>,
+    /// When a forgotten sandbox closes, as the end of a sentence. Null when the vendor's pages do not say it.
+    pub closes: Option<String>,
+    pub note: String,
+    pub sources: Vec<String>,
+    pub last_verified: String,
+}
+
+/// One month of sandboxes that all have the same size.
+#[derive(Debug, Clone, Copy, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SandboxUse {
+    pub sessions: f64,
+    pub minutes: f64,
+    pub vcpu: f64,
+    pub memory_gb: f64,
+    /// The part of the time in which all vCPU work, in percent. The program waits for the rest.
+    pub cpu_pct: f64,
+    /// The part of the memory that is in use on average, in percent.
+    pub memory_pct: f64,
+    /// The most sandboxes at the same time.
+    pub open: f64,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct SandboxEstimate {
+    pub plan: String,
+    pub monthly_usd: f64,
+    /// One hour of one sandbox at the plan's rates, without the fee and without what is included.
+    pub hour_usd: f64,
+    /// The size that is billed. The vendor may have no size as small as asked for.
+    pub vcpu: Option<f64>,
+    pub memory_gb: f64,
+    pub formula: String,
+}
+
+/// One month of pictures.
+#[derive(Debug, Clone, Copy, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ImageUse {
+    pub images: f64,
+    /// 1, 2 or 4 for 1K, 2K and 4K.
+    pub size_k: u8,
+    pub batch: bool,
+}
+
+/// One month of audio and what the transcripts must have.
+#[derive(Debug, Clone, Copy, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct TranscriptionUse {
+    pub mode: AudioMode,
+    pub hours: f64,
+    pub speaker_labels: bool,
+    pub timestamps: Timestamps,
+    pub translate: bool,
+}
+
+/// How GitHub bills Actions in private repositories (data/github_actions.json).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ActionsRules {
+    pub last_verified: String,
+    /// Artifacts beyond the plan. GitHub Packages shares the same amount.
+    pub storage_usd_per_gb_month: f64,
+    /// Cache beyond the 10 GB of a repository, for owners who raised that limit.
+    pub cache_usd_per_gb_month: f64,
+    /// How long artifacts are kept unless someone changes it, and the longest a private repository allows.
+    pub artifact_days_default: u32,
+    pub artifact_days_max: u32,
+    pub plans: Vec<ActionsPlan>,
+    pub runners: Vec<ActionsRunner>,
+    pub sources: ActionsSources,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ActionsPlan {
+    pub id: String,
+    pub name: String,
+    /// Runner time included each month, in dollars.
+    pub included_usd: f64,
+    pub storage_mb: u32,
+    pub larger_runners: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ActionsRunner {
+    /// GitHub's billing SKU.
+    pub id: String,
+    pub name: String,
+    /// One workflow label that starts it. Larger runners are named by their owner.
+    pub label: Option<String>,
+    pub usd_per_minute: f64,
+    pub larger: bool,
+    /// GitHub stops a job after this time.
+    pub max_minutes: u32,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ActionsSources {
+    pub rates: String,
+    pub billing: String,
+    pub runners: String,
+    pub limits: String,
+    pub budgets: String,
+    pub artifacts: String,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ActionsJob {
+    pub runner: String,
+    /// Jobs of this kind in one workflow run.
+    pub per_run: u32,
+    pub seconds: u32,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ActionsUse {
+    pub runs: u32,
+    pub jobs: Vec<ActionsJob>,
+    /// Uploaded by one run.
+    pub artifact_mb: f64,
+    pub kept_days: u32,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct ActionsEstimate {
+    pub billed_minutes: u64,
+    /// Before the included amount.
+    pub compute_usd: f64,
+    pub compute_extra_usd: f64,
+    /// Artifacts stored at any time, once the first ones start to expire.
+    pub storage_mb: f64,
+    pub storage_extra_usd: f64,
+    pub monthly_usd: f64,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

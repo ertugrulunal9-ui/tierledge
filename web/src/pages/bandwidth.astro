@@ -60,14 +60,14 @@ const title = pageTitle(`Bandwidth Pricing: 1 TB on ${hosts.length} Hosts (${mon
 const named = hosts.filter((s) => ['vercel', 'netlify', 'cloudflare', 'render'].includes(s.id));
 const desc = `What 100 GB, 500 GB, 1 TB and 5 TB of monthly traffic cost on ${named.map((s) => shortName(s.name)).join(', ')} and ${hosts.length - named.length} more hosts, plan fees included.`;
 const jsonLd = [
-  buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Bandwidth pricing', path: '/bandwidth/' }]),
+  buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Calculators', path: '/calculators/' }, { name: 'Bandwidth pricing', path: '/bandwidth/' }]),
   buildFaqSchema(faqs),
 ];
 const pairs = COMPARISONS.filter((c) => c.category === 'hosting');
 const hostName = (id: string) => shortName(ds.services.find((s) => s.id === id)!.name);
 ---
-<BaseLayout title={title} description={desc} active="none" canonicalPath="/bandwidth/" jsonLd={jsonLd}>
-  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / Bandwidth pricing</nav>
+<BaseLayout title={title} description={desc} active="calculators" canonicalPath="/bandwidth/" jsonLd={jsonLd}>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/calculators/">Calculators</a> / Bandwidth pricing</nav>
   <h1>Bandwidth pricing by host</h1>
   <p class="subtitle">
     The same monthly traffic, priced on {hosts.length} hosts. Prices were last checked {checkedSpan(hosts.map((s) => s.last_verified))}.

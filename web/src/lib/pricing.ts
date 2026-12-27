@@ -1,16 +1,44 @@
 import type {
+  ActionsEstimate,
+  ActionsPlan,
+  ActionsRules,
+  ActionsUse,
+  CopilotEstimate,
+  CopilotModel,
+  CopilotPlan,
+  CopilotRules,
+  CopilotUse,
   PaymentEstimate,
   PaymentService,
   PaymentUse,
+  PriceStep,
+  ProjectEstimate,
+  ProjectPlan,
+  ProjectRule,
+  ProjectUse,
   Dataset,
+  EmbeddingEstimate,
+  EmbeddingModel,
+  EmbeddingUse,
   ExpiryPoint,
+  ImageModel,
+  ImageUse,
   LayerEstimate,
   LlmModel,
+  LogEstimate,
+  LogRule,
+  LogUse,
+  Sandbox,
+  SandboxEstimate,
+  SandboxPlan,
+  SandboxSize,
+  SandboxUse,
   ScalingPoint,
   Service,
   SimulationOutput,
   SsoEstimate,
   SsoPlan,
+  StackData,
   StackInput,
   StorageEstimate,
   StoragePlan,
@@ -19,7 +47,18 @@ import type {
   StorageUse,
   SwapPair,
   Tier,
+  SpeechModel,
+  SpeechUse,
+  Timestamps,
+  TranscriptionModel,
+  TranscriptionUse,
   TriggeredCliff,
+  TokenRates,
+  VectorEstimate,
+  VectorServer,
+  VectorStore,
+  VectorUnit,
+  VectorUse,
 } from './types';
 
 /** Lifts a half that has no exact binary form (27.175) back to a half, so it rounds up as on an invoice. */
@@ -268,7 +307,7 @@ export function estimateService(svc: Service, stack: StackInput): LayerEstimate 
 /**
  * Prices a service inside a stack. A service sold only as part of another vendor's plans (Supabase
  * Auth) also needs one of those plans; it is added here unless the database layer already pays for it.
- * A database in the same workspace as the host (Render Postgres) shares the workspace fee the host pays.
+ * A service in the same workspace as the host (Render Postgres, Cloudflare Email Service) shares the fee the host pays.
  */
 export function estimateLayer(ds: Pick<Dataset, 'services'>, svc: Service, inp: StackInput): LayerEstimate {
   if (svc.shares_workspace_with_id !== null && svc.shares_workspace_with_id === inp.hosting_id) return estimateInHostWorkspace(ds, svc, inp);
@@ -300,14 +339,16 @@ export function estimateLayer(ds: Pick<Dataset, 'services'>, svc: Service, inp: 
 function estimateInHostWorkspace(ds: Pick<Dataset, 'services'>, svc: Service, inp: StackInput): LayerEstimate {
   // The host layer already counts the app's traffic, and queries stay on the private network.
   const est = estimateService(svc, { ...inp, egress_gb: 0 });
-  const fee = svc.tiers.find((t) => t.name === est.selected_tier)?.workspace_fee_usd ?? 0;
+  const host = ds.services.find((s) => s.id === inp.hosting_id);
+  if (!host) return est;
+  // A host on its free plan does not pay the fee yet.
+  const fee = Math.min(svc.tiers.find((t) => t.name === est.selected_tier)?.workspace_fee_usd ?? 0, estimateService(host, inp).monthly_usd);
   if (fee === 0) return est;
-  const hostName = ds.services.find((s) => s.id === inp.hosting_id)?.name ?? '';
   const total = round2(est.monthly_usd - fee);
   return {
     ...est,
     monthly_usd: total,
-    formula: `${est.formula.split(' => ')[0]} - $${fixed(fee, 2)} workspace fee paid with ${hostName} hosting => $${fixed(total, 2)}/mo`,
+    formula: `${est.formula.split(' => ')[0]} - $${fixed(fee, 2)} already paid with ${host.name} hosting => $${fixed(total, 2)}/mo`,
   };
 }
 
@@ -317,7 +358,7 @@ export function lastDayBefore(effectiveDate: string): string {
 }
 
 /** Switches models to vendor-announced prices that are in effect on `today` (YYYY-MM-DD, UTC). */
-export function applyScheduledPrices(ds: Dataset, today: string): Dataset {
+export function applyScheduledPrices<T extends Partial<Pick<Dataset, 'models' | 'older_models'>>>(ds: T, today: string): T {
   const onDate = (m: LlmModel): LlmModel => {
     let now = m;
     for (const key of ['scheduled_price', 'scheduled_cache_write'] as const) {
@@ -328,7 +369,7 @@ export function applyScheduledPrices(ds: Dataset, today: string): Dataset {
     }
     return now;
   };
-  return { ...ds, models: ds.models.map(onDate), older_models: ds.older_models.map(onDate) };
+  return { ...ds, ...(ds.models && { models: ds.models.map(onDate) }), ...(ds.older_models && { older_models: ds.older_models.map(onDate) }) };
 }
 
 type LlmVolume = Pick<StackInput, 'ai_requests_per_day' | 'avg_input_tokens' | 'avg_output_tokens' | 'cache_hit_pct'>;
@@ -384,7 +425,7 @@ const withService = (inp: StackInput, svc: Service): StackInput => ({ ...inp, [L
  * What the four service layers cost together. Some prices depend on another layer: Supabase Auth
  * comes with the Supabase plan, and Render Postgres shares a workspace fee with Render hosting.
  */
-function servicesUsd(ds: Dataset, inp: StackInput): number {
+function servicesUsd(ds: StackData, inp: StackInput): number {
   return round2(Object.values(LAYER_FIELD).reduce((sum, field) => {
     const svc = ds.services.find((s) => s.id === inp[field]);
     return sum + (svc ? estimateLayer(ds, svc, inp).monthly_usd : 0);
@@ -407,7 +448,7 @@ const countOf = (n: number, one: string): string => `${n} ${one}${n === 1 ? '' :
  * cannot replace a server runtime. When a server size is asked for, a database that does not sell
  * one is not a like-for-like swap.
  */
-function canReplace(ds: Dataset, from: Service, to: Service, moved: StackInput): boolean {
+function canReplace(ds: StackData, from: Service, to: Service, moved: StackInput): boolean {
   return to.category === from.category && to.id !== from.id && !to.static_only
     && (to.category !== 'database' || moved.db_memory_gb <= 0 || soldByMemory(to))
     && estimateLayer(ds, to, moved).fits;
@@ -417,7 +458,7 @@ function canReplace(ds: Dataset, from: Service, to: Service, moved: StackInput):
  * The replacement that saves the most and meets the requirements. A database on the same engine
  * comes first, because moving to another one means rewriting queries.
  */
-function cheaperService(ds: Dataset, svc: Service, inp: StackInput): { svc: Service; saved: number } | undefined {
+function cheaperService(ds: StackData, svc: Service, inp: StackInput): { svc: Service; saved: number } | undefined {
   const currentUsd = servicesUsd(ds, inp);
   const saving = (s: Service): { svc: Service; saved: number } | undefined => {
     const moved = withService(inp, s);
@@ -437,7 +478,7 @@ function cheaperService(ds: Dataset, svc: Service, inp: StackInput): { svc: Serv
  * Services of the stack whose prices depend on each other: a host and its database in one workspace,
  * and an auth service sold inside a database plan with whichever database is used.
  */
-function linkedServices(ds: Dataset, inp: StackInput): Service[] {
+function linkedServices(ds: StackData, inp: StackInput): Service[] {
   const [host, db, auth] = [inp.hosting_id, inp.database_id, inp.auth_id].map((id) => ds.services.find((s) => s.id === id));
   if (!host || !db || !auth) return [];
   const withHost = db.shares_workspace_with_id === host.id;
@@ -450,7 +491,7 @@ function linkedServices(ds: Dataset, inp: StackInput): Service[] {
  * by one can miss the cheapest result. Each extra move has to beat the best result with fewer.
  * `joint` says that the savings depend on each other: the first entry then carries all of it.
  */
-function groupSwaps(ds: Dataset, group: Service[], inp: StackInput): { swaps: { from: Service; to: Service; saved: number }[]; joint: boolean } {
+function groupSwaps(ds: StackData, group: Service[], inp: StackInput): { swaps: { from: Service; to: Service; saved: number }[]; joint: boolean } {
   const currentUsd = servicesUsd(ds, inp);
   const apply = (to: Service[]) => to.reduce(withService, inp);
   const savedBy = (to: Service[]) => round2(currentUsd - servicesUsd(ds, apply(to)));
@@ -493,7 +534,7 @@ function groupSwaps(ds: Dataset, group: Service[], inp: StackInput): { swaps: { 
   return { swaps, joint };
 }
 
-export function simulateStack(ds: Dataset, inp: StackInput, creditOffsetUsd = 1000, expiryMonths = 12): SimulationOutput {
+export function simulateStack(ds: StackData, inp: StackInput, creditOffsetUsd = 1000, expiryMonths = 12): SimulationOutput {
   const findSvc = (id: string) => ds.services.find((s) => s.id === id);
   const layers: LayerEstimate[] = [];
   for (const id of [inp.hosting_id, inp.database_id, inp.auth_id, inp.email_id]) {
@@ -632,17 +673,226 @@ export function estimateSso(svc: Service, customers: number, usersPerCustomer: n
   return best;
 }
 
-function steppedUsd(gb: number, steps: StorageStep[]): number {
+/** Each step is where it ends (0 for no end) and the price of a unit in it. */
+function stepped(units: number, steps: PriceStep[]): number {
   let total = 0;
   let priced = 0;
   for (const step of steps) {
-    const end = step.up_to_gb === 0 ? gb : Math.min(gb, step.up_to_gb);
+    const end = step.up_to === 0 ? units : Math.min(units, step.up_to);
     if (end > priced) {
-      total += (end - priced) * step.usd_per_gb;
+      total += (end - priced) * step.usd;
       priced = end;
     }
   }
   return total;
+}
+
+const steppedUsd = (gb: number, steps: StorageStep[]): number => stepped(gb, steps.map((s) => ({ up_to: s.up_to_gb, usd: s.usd_per_gb })));
+
+export const logGb = (u: LogUse): number => (u.requests * u.kb_per_request) / 1_000_000;
+
+/** Mirror of `estimate_actions` in the Rust engine: undefined when the plan lacks the larger runner a job needs. */
+export function estimateActions(rules: ActionsRules, plan: ActionsPlan, u: ActionsUse): ActionsEstimate | undefined {
+  let billed_minutes = 0;
+  let compute = 0;
+  for (const job of u.jobs.filter((j) => j.per_run > 0)) {
+    const runner = rules.runners.find((r) => r.id === job.runner);
+    if (!runner || (runner.larger && !plan.larger_runners)) return undefined;
+    const minutes = u.runs * job.per_run * Math.ceil(job.seconds / 60);
+    billed_minutes += minutes;
+    compute += minutes * runner.usd_per_minute;
+  }
+  const storage_mb = Math.round((u.runs * u.artifact_mb * u.kept_days) / 30);
+  const compute_usd = round2(compute);
+  const compute_extra_usd = round2(Math.max(0, compute_usd - plan.included_usd));
+  const storage_extra_usd = round2((Math.max(0, storage_mb - plan.storage_mb) / 1024) * rules.storage_usd_per_gb_month);
+  return { billed_minutes, compute_usd, compute_extra_usd, storage_mb, storage_extra_usd, monthly_usd: round2(compute_extra_usd + storage_extra_usd) };
+}
+
+/** Dollars for a month of text read aloud. Undefined when the model does not do what is asked for. */
+export function estimateSpeech(m: SpeechModel, u: SpeechUse): number | undefined {
+  if ((u.openai_request && !m.openai_request) || (u.other_language && m.english_only !== false)) return undefined;
+  const text = stepped(u.characters, m.million_character_steps) / 1e6;
+  const usage = text + (u.characters / u.characters_per_minute) * m.usd_per_audio_minute;
+  return round2(usage + (usage > 0 ? m.plan_usd : 0));
+}
+
+/** Dollars for one picture of that size. Undefined when the model does not make it. */
+export const pictureUsd = (m: ImageModel, size_k: number): number | undefined => (size_k === 1 ? m.usd_1k : size_k === 2 ? m.usd_2k : size_k === 4 ? m.usd_4k : null) ?? undefined;
+
+/** Pictures that cost nothing in 30 days of even use. */
+export const freePictures = (m: ImageModel, size_k: number): number => Math.floor(m.free_usd_per_day / (pictureUsd(m, size_k) ?? Infinity)) * 30;
+
+/** Dollars for a month of pictures. Undefined when the model does not make that size. */
+export function estimateImages(m: ImageModel, u: ImageUse): number | undefined {
+  const price = pictureUsd(m, u.size_k);
+  if (price === undefined) return undefined;
+  const paid = Math.max(0, u.images - freePictures(m, u.size_k));
+  const discount = u.batch ? (m.batch_discount_pct ?? 0) : 0;
+  return round2(paid * price * (1 - discount / 100) + (paid > 0 ? m.plan_usd : 0));
+}
+
+/** Tokens that cost nothing on that many days, in millions. */
+export const freeEmbeddingTokens = (m: EmbeddingModel, days: number): number => (m.free_usd_per_day * days) / m.usd_per_1m_tokens;
+
+/** Dollars for turning a collection into vectors on one day, and for each month after that. */
+export function estimateEmbeddings(m: EmbeddingModel, u: EmbeddingUse): EmbeddingEstimate {
+  const bill = (tokens: number, freeDays: number, discount: number): number => {
+    const paid = Math.max(0, tokens / 1e6 - freeEmbeddingTokens(m, freeDays));
+    return round2(paid * m.usd_per_1m_tokens * (1 - discount / 100) + (paid > 0 ? m.plan_usd : 0));
+  };
+  const now = bill(u.tokens_once - m.free_tokens_once, 1, 0);
+  const once_usd = u.batch && m.batch_discount_pct !== null ? Math.min(now, bill(u.tokens_once, 1, m.batch_discount_pct)) : now;
+  return { once_usd, monthly_usd: bill(u.tokens_per_month, 30, 0) };
+}
+
+/** Results that each search returns. */
+export const RESULTS_PER_SEARCH = 10;
+
+/** What one vector takes up, with the text next to it. */
+export const vectorBytes = (u: Pick<VectorUse, 'dimensions' | 'text_bytes'>): number => u.dimensions * 4 + u.text_bytes;
+
+/** The cheapest plan for a collection of vectors and one month of searches. Undefined when no plan takes them. */
+export function estimateVectors(store: VectorStore, u: VectorUse): VectorEstimate | undefined {
+  const gb = store.binary_gb ? 1_073_741_824 : 1e9;
+  const bytes = vectorBytes(u);
+  const size = (u.vectors * bytes) / gb;
+  const steps = store.scan.steps.map((s) => ({ up_to: s.up_to, usd: s.share }));
+  const searched = store.scan.without_text ? u.dimensions * 4 : bytes;
+  const seen = store.scan.steps_in_vectors ? (stepped(u.vectors, steps) * searched) / gb : stepped(Math.max((u.vectors * searched) / gb, store.scan.minimum_gb), steps);
+  const amounts: Record<VectorUnit, [string, number]> = {
+    stored_gb: ['storage', size],
+    text_gb: ['text', (u.vectors * u.text_bytes) / gb],
+    stored_numbers: ['storage', (u.vectors * u.dimensions) / 1e6],
+    searched_numbers: ['searches', u.searches > 0 ? ((u.vectors + u.searches) * u.dimensions) / 1e6 : 0],
+    scanned_gb: ['searches', u.searches * seen],
+    searches: ['searches', u.searches],
+    requests: ['requests', u.searches + u.new_vectors],
+    written_gb: ['new vectors', (u.new_vectors * bytes) / gb],
+    returned_gb: ['results', (u.searches * RESULTS_PER_SEARCH * u.text_bytes) / gb],
+  };
+  const holds = (s: VectorServer) => u.vectors <= (s.holds.find((h) => h.dimensions >= u.dimensions)?.vectors ?? -1);
+  let best: VectorEstimate | undefined;
+  for (const p of store.plans) {
+    if (u.dimensions > (p.max_dimensions ?? Infinity) || u.vectors > (p.max_vectors ?? Infinity)) continue;
+    if (p.meters.some((m) => amounts[m.unit][1] > (m.limit ?? Infinity))) continue;
+    const server = p.servers.find(holds);
+    if (p.servers.length > 0 && !server) continue;
+    const parts: [string, number][] = [['plan', p.base_usd]];
+    if (server) parts.push([`${server.name} server`, server.extra_usd]);
+    const used = new Map<string, number>();
+    for (const m of p.meters) {
+      const [what, units] = amounts[m.unit];
+      used.set(what, (used.get(what) ?? 0) + stepped(units, m.steps));
+    }
+    const usage = [...used].map(([what, usd]): [string, number] => [what, round2(usd)]);
+    if (p.minimum_usd > usage.reduce((sum, [, usd]) => sum + usd, 0)) parts.push(['minimum', p.minimum_usd]);
+    else parts.push(...usage);
+    const monthly_usd = round2(parts.reduce((sum, [, usd]) => sum + usd, 0));
+    if (!best || monthly_usd < best.monthly_usd) {
+      const formula = parts.filter(([, usd]) => usd > 0).map(([name, usd]) => `${name} $${fixed(usd, 2)}`).join(' + ');
+      best = { plan: server ? `${p.name}, ${server.name} server` : p.name, monthly_usd, formula };
+    }
+  }
+  return best;
+}
+
+/** Files that each sandbox keeps on its disk while it runs. */
+export const SANDBOX_DISK_GB = 5;
+
+const MINUTES_PER_MONTH = 730 * 60;
+
+/** How many sandboxes are open at the same time. A full month needs some of them side by side. */
+export const sandboxesOpen = (u: Pick<SandboxUse, 'sessions' | 'minutes' | 'open'>): number => Math.max(u.open, Math.ceil((u.sessions * u.minutes) / MINUTES_PER_MONTH));
+
+/** The size that a plan bills, or undefined when it has none that is big enough. */
+export function sandboxSize(p: SandboxPlan, u: Pick<SandboxUse, 'vcpu' | 'memory_gb'>): SandboxSize | undefined {
+  if (p.sizes.length > 0) return p.sizes.find((s) => (s.vcpu ?? Infinity) >= u.vcpu && s.memory_gb >= u.memory_gb);
+  return { vcpu: u.vcpu, memory_gb: u.memory_gb, usd_per_hour: null, cpu_usd_per_hour: null };
+}
+
+/** What an hour uses, what the plan includes in a month, and the price of one unit. */
+export function sandboxMeters(b: Sandbox, p: SandboxPlan, size: SandboxSize, u: SandboxUse): [name: string, each: number, included: number, usd: number][] {
+  if (size.usd_per_hour !== null) return [['hours', 1, p.included.hours, size.usd_per_hour]];
+  const vcpu = size.vcpu ?? u.vcpu;
+  const kept = Math.min(Math.max(b.cpu.kept_share * vcpu, b.cpu.kept_min), vcpu);
+  const cpu = kept + (Math.max(u.vcpu - kept, 0) * u.cpu_pct) / 100;
+  const memory = Math.min(Math.max(b.memory.kept_share * size.memory_gb, b.memory.kept_min, (u.memory_gb * u.memory_pct) / 100), size.memory_gb);
+  return [
+    ['CPU', cpu, p.included.cpu_hours, size.cpu_usd_per_hour ?? b.cpu.usd_per_hour / b.cpu.vcpus],
+    ['memory', memory, p.included.memory_gb_hours, b.memory.usd_per_hour],
+    ['disk', Math.max(SANDBOX_DISK_GB - b.disk.free_gb, 0), p.included.disk_gb_hours, b.disk.usd_per_gb / b.disk.hours],
+  ];
+}
+
+/** The cheapest plan for a month of sandboxes. Undefined when no plan takes them. */
+export function estimateSandbox(b: Sandbox, u: SandboxUse): SandboxEstimate | undefined {
+  const open = sandboxesOpen(u);
+  const over = (most: number | null, n: number) => n > (most ?? Infinity);
+  let best: SandboxEstimate | undefined;
+  for (const p of b.plans) {
+    const size = sandboxSize(p, u);
+    if (!size) continue;
+    const vcpu = size.vcpu ?? u.vcpu;
+    if (over(p.max_vcpu, vcpu) || over(p.max_memory_gb, size.memory_gb) || over(p.max_minutes, u.minutes) || over(p.max_open, open) || over(p.pool_vcpu, open * vcpu) || over(p.pool_memory_gb, open * size.memory_gb)) continue;
+    const meters = sandboxMeters(b, p, size, u);
+    const hours = (u.sessions * Math.max(u.minutes, p.min_minutes)) / 60;
+    const exactParts = meters.map(([name, each, included, usd]): [string, number] => [name, Math.max(hours * each - included, 0) * usd]);
+    exactParts.push(['starts', Math.max(u.sessions - p.included.starts, 0) * b.start_usd]);
+    // A plan that stops has no room for a tenth of a cent either.
+    if (p.hard_stop && exactParts.reduce((sum, [, usd]) => sum + usd, 0) > p.credit_usd + 1e-9) continue;
+    const parts = exactParts.map(([name, usd]): [string, number] => [name, round2(usd)]);
+    const usage = round2(parts.reduce((sum, [, usd]) => sum + usd, 0));
+    const credit = Math.min(usage, p.credit_usd);
+    const monthly_usd = round2(p.base_usd + usage - credit);
+    if (!best || monthly_usd < best.monthly_usd) {
+      const formula = [['plan', p.base_usd] as [string, number], ...parts].filter(([, usd]) => usd > 0).map(([name, usd]) => `${name === 'hours' ? `${fixed(hours, 0)} hours` : name} $${fixed(usd, 2)}`).join(' + ');
+      const hour = meters.reduce((sum, [, each, , usd]) => sum + each * usd, 0);
+      best = { plan: p.name, monthly_usd, hour_usd: Math.round(hour * 1e4 + HALF_SLACK) / 1e4, vcpu: size.vcpu, memory_gb: size.memory_gb, formula: credit > 0 ? `${formula}, less $${fixed(credit, 2)} included` : formula };
+    }
+  }
+  return best;
+}
+
+/** From the least exact to the most exact. */
+export const TIMESTAMPS: Timestamps[] = ['none', 'segment', 'word'];
+
+/** How exact the times are in what comes back. Null when the vendor's pages do not say. */
+export const timesOf = (m: TranscriptionModel, translate: boolean): Timestamps | null => (translate && m.translation_usd_per_minute !== null ? m.translation_timestamps : m.timestamps);
+
+/** Dollars for a month of audio. Undefined when the model lacks something that is asked for. */
+export function estimateTranscription(m: TranscriptionModel, u: TranscriptionUse): number | undefined {
+  if (m.mode !== u.mode || TIMESTAMPS.indexOf(timesOf(m, u.translate) ?? 'none') < TIMESTAMPS.indexOf(u.timestamps)) return undefined;
+  const labels = u.speaker_labels ? m.speaker_labels_usd_per_minute : 0;
+  const translation = u.translate ? m.translation_usd_per_minute : 0;
+  if (labels === null || translation === null) return undefined;
+  const minutes = u.hours * 60;
+  const audio = stepped(minutes, m.minute_steps);
+  return round2(audio + minutes * labels + minutes * translation + (audio > 0 ? m.plan_usd : 0));
+}
+
+/** The cheapest plan for one month of logs and errors. Undefined when no plan takes them. */
+export function estimateLogs(rule: Pick<LogRule, 'plans'>, u: LogUse): LogEstimate | undefined {
+  const gb = logGb(u);
+  const priced = (units: number, steps: PriceStep[]) => round2(stepped(units, steps));
+  let best: LogEstimate | undefined;
+  for (const p of rule.plans) {
+    const beyond = (units: number, steps: PriceStep[]) => steps.length > 0 && steps[steps.length - 1].up_to > 0 && units > steps[steps.length - 1].up_to;
+    if (p.stops_at_included && (beyond(gb, p.gb_steps) || beyond(u.errors, p.error_steps))) continue;
+    const events = (u.requests * u.events_per_request) / 1_000_000;
+    const costs: [string, number][] = [
+      ['plan', p.base_usd],
+      ['logs received', priced(gb, p.gb_steps)],
+      ['logs kept', priced((gb * p.kept_days) / 30, p.gb_month_steps)],
+      ['events', round2(events * p.usd_per_1m_events)],
+      ['errors', priced(u.errors, p.error_steps)],
+    ];
+    const monthly_usd = round2(costs.reduce((sum, [, usd]) => sum + usd, 0));
+    if (!best || monthly_usd < best.monthly_usd) {
+      best = { plan: p.name, monthly_usd, formula: costs.filter(([, usd]) => usd > 0).map(([name, usd]) => `${name} $${fixed(usd, 2)}`).join(' + ') };
+    }
+  }
+  return best;
 }
 
 function priceStoragePlan(p: StoragePlan, u: StorageUse): StorageEstimate | undefined {
@@ -680,6 +930,164 @@ function priceStoragePlan(p: StoragePlan, u: StorageUse): StorageEstimate | unde
   }
   return { plan: p.name, monthly_usd: total, formula };
 }
+
+/** An average month of 730 hours, as the vendors count it. */
+const DAYS_PER_MONTH = 730 / 24;
+
+/**
+ * The part of the projects a plan takes. The paid plan next to a free one carries the traffic of all of them.
+ */
+interface ProjectShare { count: number; total: number; traffic: boolean }
+interface ProjectCost { usd: number; parts: string[] }
+
+const projectInput = (use: ProjectUse, mau: number, db_gb: number, egress_gb: number): StackInput => ({
+  hosting_id: '', database_id: '', auth_id: '', email_id: '', llm_model_id: '',
+  mau, seats: 1, db_gb, db_memory_gb: 0, requests_per_user: REQUESTS_PER_USER, egress_gb, emails_per_month: 0,
+  ai_requests_per_day: 0, avg_input_tokens: 0, avg_output_tokens: 0, cache_hit_pct: 0, commercial: use.commercial > 0, need_soc2: false,
+});
+
+/**
+ * Traffic above what is included. Undefined where an included amount without a rate is a limit;
+ * a plan that names neither does not meter traffic.
+ */
+function projectTraffic(tier: Tier, included: number, egressGb: number): { over: number; usd: number } | undefined {
+  const over = Math.max(0, egressGb - included);
+  if (over > 0 && tier.included_egress_gb > 0 && tier.overage_egress_per_gb_usd === 0) return undefined;
+  return { over, usd: over * tier.overage_egress_per_gb_usd };
+}
+
+const trafficPart = (tier: Tier, t: { over: number; usd: number }): string =>
+  `${fixed(t.over, 1)} GB egress x $${exact(tier.overage_egress_per_gb_usd)} = $${fixed(t.usd, 2)}`;
+
+/** One plan for its share of the projects. Undefined when they do not fit. */
+function priceProjectPlan(svc: Service, tier: Tier, p: ProjectPlan, use: ProjectUse, share: ProjectShare): ProjectCost | undefined {
+  const n = share.count;
+  const hours = use.awake_hours * DAYS_PER_MONTH;
+  // The traffic a visitor causes leaves the host. The app reads its database within the same cloud.
+  const egressGb = share.traffic && svc.category === 'hosting' ? share.total * use.egress_gb : 0;
+  // A paid plan counts the free projects next to it: they are in the same account.
+  if (p.max_projects > 0 && (share.traffic ? share.total : n) > p.max_projects) return undefined;
+  if (p.always_sleeps && use.awake_hours >= 24) return undefined;
+  if ((p.hours_each > 0 && hours > p.hours_each) || (p.hours_total > 0 && n * hours > p.hours_total)) return undefined;
+  if (p.max_total_db_gb > 0 && n * use.db_gb > p.max_total_db_gb) return undefined;
+  const pooled = p.billing === 'pooled';
+  // A plan that limits awake hours already limits what the users can do.
+  const mau = pooled ? use.mau * n : p.hours_each > 0 ? 0 : use.mau;
+  const inp = projectInput(use, mau, pooled ? n * use.db_gb : use.db_gb, pooled ? egressGb : 0);
+  if (!tierFits(tier, inp, svc.category, 0, soldByMemory(svc))) return undefined;
+  if (pooled) {
+    const cost = priceTier(tier, inp, svc.category, svc.bills_requests);
+    return { usd: cost.total, parts: cost.parts };
+  }
+  if (p.billing === 'hourly') {
+    const used = [`${n} x ${fixed(hours, 0)} awake hours x $${fixed(p.hour_usd, 4)}`];
+    if (p.storage_per_gb_usd > 0) used.push(`${fixed(n * use.db_gb, 1)} GB x $${fixed(p.storage_per_gb_usd, 2)}`);
+    if (egressGb > 0 && p.egress_per_gb_usd > 0) used.push(`${fixed(egressGb, 1)} GB egress x $${exact(p.egress_per_gb_usd)}`);
+    const usage = n * (hours * p.hour_usd + use.db_gb * p.storage_per_gb_usd) + egressGb * p.egress_per_gb_usd;
+    if (p.credit_is_cap && usage > p.credit_usd + 1e-9) return undefined;
+    const extra = Math.max(0, usage - p.credit_usd);
+    const parts = p.credit_usd > 0
+      ? [`${tier.name} $${p.fee_usd.toFixed(2)} + $${fixed(extra, 2)} above the $${p.credit_usd.toFixed(2)} usage credit (${used.join(' + ')} = $${fixed(usage, 2)})`]
+      : used;
+    return { usd: p.fee_usd + extra, parts };
+  }
+  const traffic = projectTraffic(tier, tier.included_egress_gb * (p.egress_shared ? 1 : share.total), egressGb);
+  if (!traffic) return undefined;
+  const each = priceTier(tier, inp, svc.category, svc.bills_requests).total - p.fee_usd;
+  const parts: string[] = [];
+  if (p.fee_usd > 0) parts.push(`${tier.name} $${fixed(p.fee_usd, 2)} once`);
+  if (each > 0) parts.push(`${countOf(n, 'project')} x $${fixed(each, 2)}`);
+  if (traffic.usd > 0) parts.push(trafficPart(tier, traffic));
+  return { usd: p.fee_usd + n * each + traffic.usd, parts };
+}
+
+/** The cheapest servers that hold all projects. They can have different sizes. */
+function priceProjectServers(svc: Service, sizes: { p: ProjectPlan; tier: Tier }[], use: ProjectUse): ProjectEstimate | undefined {
+  const prices = sizes.map(({ p, tier }) => {
+    const inp = projectInput(use, use.mau * Math.min(use.projects, p.max_projects), use.db_gb, 0);
+    return tierFits(tier, inp, svc.category, 0, soldByMemory(svc)) ? priceTier(tier, inp, svc.category, svc.bills_requests).total : undefined;
+  });
+  // The cheapest way to hold 1, 2, 3 and more projects, each built on the smaller ones.
+  const best: { usd: number; servers: number[] }[] = [{ usd: 0, servers: sizes.map(() => 0) }];
+  for (let held = 1; held <= use.projects; held++) {
+    let low: { usd: number; servers: number[] } | undefined;
+    prices.forEach((usd, i) => {
+      if (usd === undefined) return;
+      const before = best[Math.max(0, held - sizes[i].p.max_projects)];
+      if (!low || before.usd + usd < low.usd) low = { usd: before.usd + usd, servers: before.servers.map((n, k) => (k === i ? n + 1 : n)) };
+    });
+    if (!low) return undefined;
+    best.push(low);
+  }
+  const { usd, servers } = best[use.projects];
+  const used = sizes.map((_, i) => i).filter((i) => servers[i] > 0).reverse();
+  const traffic = projectTraffic(sizes[used[0]].tier, used.reduce((sum, i) => sum + servers[i] * sizes[i].tier.included_egress_gb, 0), use.projects * use.egress_gb);
+  if (!traffic) return undefined;
+  const count = servers.reduce((sum, n) => sum + n, 0);
+  const parts = used.map((i) => `${count === 1 ? '' : `${sizes[i].tier.name} `}${servers[i] > 1 ? `${servers[i]} x ` : ''}$${fixed(prices[i]!, 2)}`);
+  if (traffic.usd > 0) parts.push(trafficPart(sizes[used[0]].tier, traffic));
+  return { tier_ids: used.map((i) => sizes[i].tier.id), plan: count === 1 ? sizes[used[0]].tier.name : countOf(count, 'server'), monthly_usd: round2(usd + traffic.usd), formula: parts.join(' + ') };
+}
+
+/** The cheapest way to run several projects of the same size for one month. Undefined when no plan takes them. */
+export function estimateProjects(svc: Service, rule: ProjectRule, use: ProjectUse): ProjectEstimate | undefined {
+  const plans = rule.plans.map((p) => ({ p, tier: svc.tiers.find((t) => t.id === p.tier_id)! }));
+  if (rule.plans.every((p) => p.billing === 'server')) return priceProjectServers(svc, plans, use);
+  const total = use.projects;
+  let best: ProjectEstimate | undefined;
+  const offer = (tiers: Tier[], usd: number, parts: string[]) => {
+    const monthly_usd = round2(usd);
+    if (!best || monthly_usd < best.monthly_usd) best = { tier_ids: tiers.map((t) => t.id), plan: tiers.map((t) => t.name).join(' and '), monthly_usd, formula: parts.join(' + ') };
+  };
+  for (const { p, tier } of plans) {
+    const cost = priceProjectPlan(svc, tier, p, use, { count: total, total, traffic: true });
+    if (cost) offer([tier], cost.usd, cost.parts);
+  }
+  // As many projects as fit on the small plan, the others on a paid one. The ones that earn money are among the paid ones.
+  for (const small of plans.filter((x) => x.p.beside_paid)) {
+    let count = total - 1;
+    let first: ProjectCost | undefined;
+    while (count > 0 && !(first = priceProjectPlan(svc, small.tier, small.p, { ...use, commercial: 0 }, { count, total, traffic: false }))) count--;
+    if (!first) continue;
+    for (const { p, tier } of plans.filter((x) => !x.p.beside_paid)) {
+      const cost = priceProjectPlan(svc, tier, p, use, { count: total - count, total, traffic: true });
+      if (cost) offer([small.tier, tier], first.usd + cost.usd, [...(first.usd > 0 ? first.parts : [`${countOf(count, 'project')} free`]), ...cost.parts]);
+    }
+  }
+  return best;
+}
+
+/**
+ * What one Copilot task costs before rounding. With a warm cache, new input is billed as a cache write
+ * where that rate is listed: the next call reads it back.
+ */
+export function copilotTaskUsd(m: TokenRates, use: Pick<CopilotUse, 'calls' | 'input_tokens' | 'cached_pct' | 'output_tokens'>): number {
+  const long = m.long_context_threshold_tokens !== null && use.input_tokens > m.long_context_threshold_tokens;
+  const at = (standard: number, above: number | null) => (long ? (above ?? standard) : standard);
+  const input = at(m.input_per_1m_usd, m.long_context_input_per_1m_usd);
+  const write = long ? (m.long_context_cache_write_per_1m_usd ?? m.cache_write_per_1m_usd) : m.cache_write_per_1m_usd;
+  const fresh = use.cached_pct > 0 ? (write ?? input) : input;
+  const cached = use.cached_pct / 100;
+  const perCall = use.input_tokens * ((1 - cached) * fresh + cached * at(m.cached_input_per_1m_usd, m.long_context_cached_input_per_1m_usd))
+    + use.output_tokens * at(m.output_per_1m_usd, m.long_context_output_per_1m_usd);
+  return (use.calls * perCall) / 1_000_000;
+}
+
+/** A Copilot plan for someone who uses this many credits a month: the plan, and every credit above the included ones. */
+export function copilotBill(rules: CopilotRules, plan: CopilotPlan, credits: number): CopilotEstimate {
+  const credits_extra = round2(Math.max(0, credits - plan.credits));
+  return { credits_used: credits, credits_extra, monthly_usd: round2(plan.price_usd + credits_extra * rules.credit_usd) };
+}
+
+/** The credits of one person's month, tasks and code reviews together. */
+export function copilotCredits(rules: CopilotRules, m: TokenRates, use: CopilotUse): number {
+  const reviews = rules.reviews.reduce((sum, r) => sum + use[r.id] * r.average_usd, 0);
+  return round2((use.tasks * copilotTaskUsd(m, use) + reviews) / rules.credit_usd);
+}
+
+/** One person's month on a Copilot plan. Undefined when the plan does not offer the model. */
+export const estimateCopilot = (rules: CopilotRules, m: CopilotModel, plan: CopilotPlan, use: CopilotUse): CopilotEstimate | undefined =>
+  (m.plans.includes(plan.id) ? copilotBill(rules, plan, copilotCredits(rules, m, use)) : undefined);
 
 /** The cheapest plan for one month of sales, with at most one payout a month to a US bank account. */
 export function estimatePayments(svc: PaymentService, use: PaymentUse): PaymentEstimate {

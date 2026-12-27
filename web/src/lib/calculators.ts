@@ -1,0 +1,55 @@
+import bundle from '../data/bundle.json';
+
+export interface Calculator {
+  path: string;
+  name: string;
+  /** What it answers, for a link in a list. */
+  note: string;
+}
+
+/** Every page that prices one thing. The menu, the home page, the footer and /calculators/ read this list. */
+export const CALCULATOR_GROUPS: { name: string; items: Calculator[] }[] = [
+  {
+    name: 'AI',
+    items: [
+      { path: '/llm/', name: 'LLM API prices', note: `${bundle.models.length} models on your own token volume.` },
+      { path: '/llm/shutdown-dates/', name: 'LLM shutdown dates', note: 'When GPT-4o closes, and what its replacement costs.' },
+      { path: '/image-generation-pricing/', name: 'Image generation prices', note: 'What an image costs on GPT Image, Nano Banana and FLUX.' },
+      { path: '/speech-to-text-pricing/', name: 'Speech-to-text prices', note: 'What an hour of audio costs, and what replaces whisper-1.' },
+      { path: '/text-to-speech-pricing/', name: 'Text-to-speech prices', note: 'What a million characters cost, and where tts-1 code can go.' },
+      { path: '/embedding-pricing/', name: 'Embedding prices', note: 'What a million chunks cost on OpenAI, Gemini, Voyage and others.' },
+      { path: '/vector-database-pricing/', name: 'Vector database prices', note: 'The same million vectors on Pinecone, S3 Vectors and pgvector.' },
+      { path: '/sandbox-pricing/', name: 'AI sandbox prices', note: 'What a machine for agent code costs on E2B, Vercel or Modal.' },
+      { path: '/github-copilot-credits/', name: 'GitHub Copilot credits', note: 'What they buy, and what a code review costs.' },
+    ],
+  },
+  {
+    name: 'Hosting and data',
+    items: [
+      { path: '/bandwidth/', name: 'Bandwidth pricing', note: 'What 1 TB of traffic costs on each host.' },
+      { path: '/storage-pricing/', name: 'Object storage pricing', note: `S3, R2 and ${bundle.storage.length - 3} more on your own files and traffic.` },
+      { path: '/log-pricing/', name: 'Log pricing', note: 'Which hosts charge for logs, and what errors cost on Sentry.' },
+      { path: '/github-actions-pricing/', name: 'GitHub Actions minutes', note: 'How many you really get, and what your jobs cost.' },
+      { path: '/heroku-migration/', name: 'Heroku migration', note: 'The same dynos and database on other hosts.' },
+    ],
+  },
+  {
+    name: 'A smaller bill',
+    items: [
+      { path: '/free-tiers/', name: 'Free tiers compared', note: "Limits, commercial use and the next plan's price." },
+      { path: '/spending-limits/', name: 'Spending limits', note: 'Who stops at your budget and who sends the bill.' },
+      { path: '/side-projects/', name: 'Several projects', note: 'Who charges for every project and who for the account.' },
+      { path: '/compare/', name: 'Head-to-head comparisons', note: 'Vercel vs Cloudflare, Supabase vs Neon and more.' },
+      { path: '/credits/', name: 'Startup credits', note: `${bundle.credits.length} programs and who really qualifies.` },
+    ],
+  },
+  {
+    name: 'Users and payments',
+    items: [
+      { path: '/sso-pricing/', name: 'SSO pricing', note: 'What SAML costs for each business customer.' },
+      { path: '/payment-fees/', name: 'Payment fees', note: 'Lemon Squeezy closes in March. What the others take.' },
+    ],
+  },
+];
+
+export const CALCULATORS: Calculator[] = CALCULATOR_GROUPS.flatMap((g) => g.items);

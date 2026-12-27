@@ -15,7 +15,7 @@ fs.mkdirSync(tmpDir, { recursive: true });
 fs.writeFileSync(path.join(tmpDir, 'pricing.ts'), tsPricing);
 fs.writeFileSync(path.join(tmpDir, 'credits.ts'), tsCredits);
 
-const { applyScheduledPrices, estimateSso, estimatePayments, estimateStorage, simulateStack } = await import(path.join(tmpDir, 'pricing.ts'));
+const { applyScheduledPrices, estimateActions, estimateCopilot, estimateEmbeddings, estimateImages, estimateLogs, estimateSpeech, estimateSso, estimatePayments, estimateProjects, estimateSandbox, estimateStorage, estimateTranscription, estimateVectors, simulateStack } = await import(path.join(tmpDir, 'pricing.ts'));
 const { evaluateCredits } = await import(path.join(tmpDir, 'credits.ts'));
 
 function runRust(args) {
@@ -89,6 +89,21 @@ for (const database_id of ['supabase', 'turso']) {
       months: 12,
     });
   }
+}
+
+// Cloudflare Email Service next to another host, to an app on Workers Free and to one on Workers Paid.
+for (const [hosting_id, mau, emails_per_month, need_soc2] of [['vercel', 25000, 10000, false], ['cloudflare', 25000, 10000, false], ['cloudflare', 60000, 2500, false], ['cloudflare', 60000, 400000, true]]) {
+  cases.push({
+    label: `email:cloudflare-email-on-${hosting_id}-${mau / 1000}k-${emails_per_month}`,
+    inp: {
+      hosting_id, database_id: 'neon', auth_id: 'better-auth', email_id: 'cloudflare-email',
+      llm_model_id: 'none', mau, seats: 2, db_gb: 2, egress_gb: 40,
+      emails_per_month, ai_requests_per_day: 0, avg_input_tokens: 2000, avg_output_tokens: 500,
+      cache_hit_pct: 0, commercial: true, need_soc2,
+    },
+    credit: 0,
+    months: 12,
+  });
 }
 
 // Plans whose fee pays for the first dollars of traffic and compute, below and above that credit.
@@ -307,6 +322,173 @@ for (const [sales, price_usd, international_pct, subscription_pct, moving] of [[
     }
   }
   if (failed === failedBefore) console.log(`PARITY OK: payments ${sales} sales of $${price_usd}`);
+}
+
+for (const [projects, mau, db_gb, egress_gb, awake_hours, commercial] of [[1, 500, 0.3, 1, 2, 0], [2, 0, 0, 0, 1, 1], [3, 500, 0.5, 1, 24, 0], [3, 500, 0.3, 1, 24, 1], [5, 1000, 1, 5, 8, 0], [10, 500, 0.3, 1, 2, 0], [10, 500, 0.3, 1, 2, 1], [10, 5000, 5, 20, 24, 1], [20, 500, 1.1, 1, 4, 0], [25, 2000, 0.5, 100, 2, 0], [50, 100, 0.1, 0.5, 1, 1], [100, 500, 0.2, 1, 2, 0], [100, 5000, 10, 100, 24, 1], [13, 500, 0.3, 1, 2, 0], [16, 500, 0.3, 1, 2, 0], [17, 500, 0.3, 1, 2, 0], [26, 300, 0.4, 3, 2, 0], [47, 5000, 0.2, 100, 1, 0], [60, 500, 0.3, 1, 4, 0], [101, 500, 0.2, 40, 2, 0], [101, 5000, 10, 100, 24, 1]]) {
+  const rust = runRust(['projects', '--data', 'data', '--count', String(projects), '--mau', String(mau), '--db', String(db_gb), '--egress', String(egress_gb), '--hours', String(awake_hours), '--commercial', String(commercial)]);
+  const failedBefore = failed;
+  for (const rule of bundle.project_rules) {
+    const svc = bundle.services.find((s) => s.id === rule.service_id);
+    const [rv, tv] = [rust[svc.id], estimateProjects(svc, rule, { projects, mau, db_gb, egress_gb, awake_hours, commercial }) ?? null].map((e) => JSON.stringify(e));
+    if (rv !== tv) {
+      console.error(`MISMATCH projects ${svc.id} x${projects}: rust=${rv} ts=${tv}`);
+      failed++;
+    }
+  }
+  if (failed === failedBefore) console.log(`PARITY OK: ${projects} projects of ${db_gb} GB, awake ${awake_hours} h a day`);
+}
+
+for (const [tasks, calls, input_tokens, cached_pct, output_tokens, lite, balanced, max] of [[60, 15, 40000, 85, 600, 0, 8, 0], [200, 1, 6000, 0, 600, 0, 0, 0], [10, 80, 120000, 92, 900, 0, 0, 2], [0, 1, 1, 0, 0, 10, 3, 1], [1, 1, 1, 0, 1, 0, 0, 0], [333, 7, 272000, 50, 1234, 5, 0, 0], [333, 7, 272001, 50, 1234, 5, 0, 0], [1000, 200, 900000, 99, 20000, 1000, 1000, 1000], [31, 13, 100001, 33, 777, 3, 7, 1]]) {
+  const rust = runRust(['copilot', '--data', 'data', '--tasks', String(tasks), '--calls', String(calls), '--input', String(input_tokens), '--cached', String(cached_pct), '--output', String(output_tokens), '--lite', String(lite), '--balanced', String(balanced), '--max', String(max)]);
+  const failedBefore = failed;
+  for (const m of bundle.copilot.models) {
+    for (const plan of bundle.copilot.plans) {
+      const [rv, tv] = [rust[m.id][plan.id], estimateCopilot(bundle.copilot, m, plan, { tasks, calls, input_tokens, cached_pct, output_tokens, lite, balanced, max }) ?? null].map((e) => JSON.stringify(e));
+      if (rv !== tv) {
+        console.error(`MISMATCH copilot ${m.id} on ${plan.id}: rust=${rv} ts=${tv}`);
+        failed++;
+      }
+    }
+  }
+  if (failed === failedBefore) console.log(`PARITY OK: Copilot, ${tasks} tasks of ${calls} calls with ${input_tokens} tokens`);
+}
+
+for (const use of [
+  { runs: 300, jobs: [{ runner: 'actions_linux', per_run: 2, seconds: 25 }, { runner: 'actions_linux', per_run: 1, seconds: 270 }], artifact_mb: 5, kept_days: 90 },
+  { runs: 0, jobs: [], artifact_mb: 0, kept_days: 1 },
+  { runs: 100_000, jobs: [{ runner: 'actions_macos', per_run: 50, seconds: 21_600 }], artifact_mb: 5000, kept_days: 400 },
+  { runs: 777, jobs: [{ runner: 'actions_linux_slim', per_run: 3, seconds: 61 }, { runner: 'actions_windows_arm', per_run: 1, seconds: 59 }, { runner: 'linux_8_core_arm', per_run: 0, seconds: 300 }], artifact_mb: 3.3, kept_days: 7 },
+  { runs: 1234, jobs: [{ runner: 'linux_96_core', per_run: 7, seconds: 333 }, { runner: 'windows_4_core_gpu', per_run: 1, seconds: 1 }], artifact_mb: 0.1, kept_days: 33 },
+]) {
+  const rust = runRust(['actions', '--data', 'data', '--use', JSON.stringify(use)]);
+  const failedBefore = failed;
+  for (const plan of bundle.github_actions.plans) {
+    const [rv, tv] = [rust[plan.id], estimateActions(bundle.github_actions, plan, use) ?? null].map((e) => JSON.stringify(e));
+    if (rv !== tv) {
+      console.error(`MISMATCH actions on ${plan.id}: rust=${rv} ts=${tv}`);
+      failed++;
+    }
+  }
+  if (failed === failedBefore) console.log(`PARITY OK: GitHub Actions, ${use.runs} runs of ${use.jobs.length} kinds of jobs`);
+}
+
+for (const [requests, kb_per_request, events_per_request, errors] of [[10_000_000, 4, 2, 20_000], [1_000_000, 0.1, 1, 0], [1_000_000, 5, 1, 5000], [1_000_000, 5.001, 1, 5001], [30_000_000, 1.7, 5, 333_333], [0, 0, 0, 0], [987_654_321, 3.3, 6, 25_000_001], [12_345_678, 27.5, 3, 100_001], [1_000_000_000, 100, 20, 100_000_000]]) {
+  const rust = runRust(['logs', '--data', 'data', '--requests', String(requests), '--kb', String(kb_per_request), '--events', String(events_per_request), '--errors', String(errors)]);
+  const failedBefore = failed;
+  for (const rule of bundle.log_costs) {
+    const [rv, tv] = [rust[rule.id], estimateLogs(rule, { requests, kb_per_request, events_per_request, errors }) ?? null].map((e) => JSON.stringify(e));
+    if (rv !== tv) {
+      console.error(`MISMATCH logs ${rule.id}: rust=${rv} ts=${tv}`);
+      failed++;
+    }
+  }
+  if (failed === failedBefore) console.log(`PARITY OK: logs of ${requests} requests with ${kb_per_request} KB each`);
+}
+
+for (const characters of [0, 1, 219_990, 219_991, 1_000_000, 4_000_001, 1_234_567_890]) {
+  const failedBefore = failed;
+  for (const [characters_per_minute, openai_request, other_language] of [[800, false, false], [333, false, true], [1000, true, false], [777.7, true, true]]) {
+    const use = { characters, characters_per_minute, openai_request, other_language };
+    const rust = runRust(['speech', '--data', 'data', '--use', JSON.stringify(use)]);
+    for (const m of bundle.text_to_speech) {
+      const tv = estimateSpeech(m, use) ?? null;
+      if (rust[m.id] !== tv) {
+        console.error(`MISMATCH text to speech ${m.id}: rust=${rust[m.id]} ts=${tv}`);
+        failed++;
+      }
+    }
+  }
+  if (failed === failedBefore) console.log(`PARITY OK: ${characters} characters to speech`);
+}
+
+for (const images of [0, 1, 60, 2850, 2851, 10_000, 1_234_567]) {
+  const failedBefore = failed;
+  for (const size_k of [1, 2, 4]) {
+    for (const batch of [false, true]) {
+      const use = { images, size_k, batch };
+      const rust = runRust(['images', '--data', 'data', '--use', JSON.stringify(use)]);
+      for (const m of bundle.image_generation) {
+        const tv = estimateImages(m, use) ?? null;
+        if (rust[m.id] !== tv) {
+          console.error(`MISMATCH images ${m.id}: rust=${rust[m.id]} ts=${tv}`);
+          failed++;
+        }
+      }
+    }
+  }
+  if (failed === failedBefore) console.log(`PARITY OK: ${images} generated images`);
+}
+
+for (const tokens_once of [0, 1, 9_302_325, 9_302_326, 50_000_000, 200_000_001, 5e9]) {
+  const failedBefore = failed;
+  for (const tokens_per_month of [0, 4_500_000, 279_069_767, 279_069_768, 1_234_567_890]) {
+    for (const batch of [false, true]) {
+      const use = { tokens_once, tokens_per_month, batch };
+      const rust = runRust(['embeddings', '--data', 'data', '--use', JSON.stringify(use)]);
+      for (const m of bundle.embeddings) {
+        const tv = estimateEmbeddings(m, use);
+        if (rust[m.id].once_usd !== tv.once_usd || rust[m.id].monthly_usd !== tv.monthly_usd) {
+          console.error(`MISMATCH embeddings ${m.id}: rust=${JSON.stringify(rust[m.id])} ts=${JSON.stringify(tv)}`);
+          failed++;
+        }
+      }
+    }
+  }
+  if (failed === failedBefore) console.log(`PARITY OK: ${tokens_once} tokens into vectors`);
+}
+
+for (const vectors of [0, 3255, 15_001, 130_209, 999_999, 1_000_000, 12_345_678, 1e9]) {
+  const failedBefore = failed;
+  for (const [dimensions, text_bytes] of [[384, 0], [768, 1000], [1536, 1000], [3072, 333]]) {
+    for (const [searches, new_vectors] of [[0, 0], [100_000, 10_000], [7_654_321, 1_234_567]]) {
+      const use = { vectors, dimensions, text_bytes, searches, new_vectors };
+      const rust = runRust(['vectors', '--data', 'data', '--use', JSON.stringify(use)]);
+      for (const s of bundle.vector_stores) {
+        const [a, b] = [JSON.stringify(rust[s.id]), JSON.stringify(estimateVectors(s, use) ?? null)];
+        if (a !== b) {
+          console.error(`MISMATCH vectors ${s.id} ${JSON.stringify(use)}: rust=${a} ts=${b}`);
+          failed++;
+        }
+      }
+    }
+  }
+  if (failed === failedBefore) console.log(`PARITY OK: ${vectors} stored vectors`);
+}
+
+for (const [vcpu, memory_gb] of [[1, 1], [1, 2], [2, 4], [2, 16], [4, 8], [8, 16], [16, 32]]) {
+  const failedBefore = failed;
+  for (const [sessions, minutes, open] of [[0, 10, 1], [7, 1, 1], [1000, 10, 5], [333, 45, 10], [5001, 47, 101], [200, 1441, 3], [123_456, 3, 1], [40, 43_200, 1]]) {
+    for (const [cpu_pct, memory_pct] of [[0, 0], [20, 50], [7, 33], [100, 100]]) {
+      const use = { sessions, minutes, vcpu, memory_gb, cpu_pct, memory_pct, open };
+      const rust = runRust(['sandboxes', '--data', 'data', '--use', JSON.stringify(use)]);
+      for (const b of bundle.sandboxes) {
+        const [a, c] = [JSON.stringify(rust[b.id]), JSON.stringify(estimateSandbox(b, use) ?? null)];
+        if (a !== c) {
+          console.error(`MISMATCH sandboxes ${b.id} ${JSON.stringify(use)}: rust=${a} ts=${c}`);
+          failed++;
+        }
+      }
+    }
+  }
+  if (failed === failedBefore) console.log(`PARITY OK: sandboxes with ${vcpu} vCPU and ${memory_gb} GB`);
+}
+
+for (const hours of [0, 0.5, 100, 107, 107.1, 8333.3, 8334, 50_000, 123_456.7]) {
+  for (const mode of ['recorded', 'live']) {
+    const failedBefore = failed;
+    for (const [speaker_labels, timestamps, translate] of [[false, 'none', false], [true, 'none', false], [false, 'segment', false], [true, 'word', false], [false, 'word', true], [true, 'none', true], [false, 'segment', true]]) {
+      const use = { mode, hours, speaker_labels, timestamps, translate };
+      const rust = runRust(['transcription', '--data', 'data', '--use', JSON.stringify(use)]);
+      for (const m of bundle.transcription) {
+        const tv = estimateTranscription(m, use) ?? null;
+        if (rust[m.id] !== tv) {
+          console.error(`MISMATCH speech to text ${m.id}: rust=${rust[m.id]} ts=${tv}`);
+          failed++;
+        }
+      }
+    }
+    if (failed === failedBefore) console.log(`PARITY OK: ${hours} hours of ${mode} audio to text`);
+  }
 }
 
 fs.rmSync(tmpDir, { recursive: true, force: true });

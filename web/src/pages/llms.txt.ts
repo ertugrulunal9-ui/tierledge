@@ -1,12 +1,14 @@
 import bundle from '../data/bundle.json';
 import { COMPARISONS } from '../lib/comparisons';
 import { ALTERNATIVE_PAGE_IDS } from '../lib/alternatives';
-import { BUILD_DATE, checkedSpan, modelSlug, monthYear, pricedExtras, rate, verifiedRange } from '../lib/display';
+import { BUILD_DATE, checkedSpan, modelSlug, monthYear, pricedExtras, rate, shutdownDay, verifiedRange } from '../lib/display';
 import { LLM_BRANDS } from '../lib/llmBrands';
 import { llmPairs } from '../lib/llmCompare';
 import { storagePairs } from '../lib/storageCompare';
 import { applyScheduledPrices } from '../lib/pricing';
-import { SITE_NAME, SITE_URL } from '../lib/siteConfig';
+import { openImageModels } from '../lib/images';
+import { openVoices } from '../lib/speech';
+import { DATA_LICENSE, SITE_NAME, SITE_URL } from '../lib/siteConfig';
 import type { Dataset } from '../lib/types';
 
 export async function GET(): Promise<Response> {
@@ -40,11 +42,23 @@ export async function GET(): Promise<Response> {
     '',
     '## Primary Pages & Machine-Readable Endpoints',
     `- [Live Cost & Cliff Simulator](${SITE_URL}/): Interactive browser calculator mirroring Rust core engine.`,
+    `- [All Calculators](${SITE_URL}/calculators/): Short answers to one cost at a time, with links to every calculator below.`,
     `- [LLM API Price Calculator](${SITE_URL}/llm/): Monthly cost of ${models.length} models at any token volume.`,
     ...LLM_BRANDS.map((b) => `- [${b.name} API Pricing Calculator](${SITE_URL}${b.path}): Monthly cost of ${models.filter((m) => m.provider === b.provider).length} ${b.name} models, with ${pricedExtras(models.filter((m) => m.provider === b.provider))}.`),
+    `- [LLM Shutdown Dates](${SITE_URL}/llm/shutdown-dates/): When ${older_models.filter((m) => m.shutdown).map((m) => m.name).join(', ')} and speech and image models close, and what the replacement costs with thinking tokens.`,
     `- [Bandwidth Pricing](${SITE_URL}/bandwidth/): Monthly cost of 100 GB, 500 GB, 1 TB and 5 TB of traffic on each host.`,
     `- [Object Storage Pricing](${SITE_URL}/storage-pricing/): Monthly cost of stored files, traffic and requests on ${bundle.storage.map((s) => s.name).join(', ')}.`,
     `- [SSO Pricing](${SITE_URL}/sso-pricing/): Monthly cost of SAML sign-in for business customers on ${bundle.services.filter((s) => s.sso).length} auth services.`,
+    `- [Cost per Project](${SITE_URL}/side-projects/): What 1 to 100 small projects cost on ${bundle.project_rules.length} hosts and databases. Supabase, Render, PlanetScale and Heroku Postgres charge for every project; Vercel, Cloudflare, Netlify and Turso for the account; Neon has 100 free projects.`,
+    `- [GitHub Copilot Credits](${SITE_URL}/github-copilot-credits/): What Copilot's AI credits buy on ${bundle.copilot.models.length} models, the cheapest plan for a usage, and the cost of a code review.`,
+    `- [GitHub Actions Pricing](${SITE_URL}/github-actions-pricing/): Monthly cost of GitHub Actions in private repositories, with every job rounded up to a whole minute, the amount each plan includes, artifact storage and ${bundle.github_actions.runners.length} runner prices.`,
+    `- [Speech-to-Text Pricing](${SITE_URL}/speech-to-text-pricing/): Price of an hour of audio on ${bundle.transcription.length} speech-to-text models, recorded and live, with speaker labels, word times and what replaces whisper-1 after February 26, 2027.`,
+    `- [Text-to-Speech Pricing](${SITE_URL}/text-to-speech-pricing/): Price of a million characters on ${openVoices(bundle as unknown as Dataset).length} text-to-speech models, which ones take the same request as tts-1, and what replaces tts-1 after January 6, 2027.`,
+    `- [Image Generation Pricing](${SITE_URL}/image-generation-pricing/): Price of an image on ${new Set(openImageModels(bundle as unknown as Dataset).map((m) => m.name)).size} models of OpenAI, Google, Cloudflare, xAI, Black Forest Labs, Ideogram and Recraft at each quality and size, and what replaces gpt-image-2 after February 10, 2027.`,
+    `- [Embedding Pricing](${SITE_URL}/embedding-pricing/): What it costs to turn texts into vectors once and each month on ${bundle.embeddings.length} models of OpenAI, Google, Voyage AI, Mistral and Cloudflare.`,
+    `- [Vector Database Pricing](${SITE_URL}/vector-database-pricing/): Monthly cost of the same vectors and searches on ${bundle.vector_stores.map((s) => s.name).join(', ')}, and how many vectors the free plans keep.`,
+    `- [AI Sandbox Pricing](${SITE_URL}/sandbox-pricing/): Monthly cost of temporary machines in which AI agents run code on ${bundle.sandboxes.filter((b) => !b.only_with).map((b) => b.name).join(', ')}, and what an hour costs while the agent waits.`,
+    `- [Log Pricing](${SITE_URL}/log-pricing/): What logs cost on Cloudflare Workers, Vercel, Supabase and other hosts, and what Sentry and PostHog charge for logs and errors, for your own volume.`,
     `- [Payment Fees](${SITE_URL}/payment-fees/): What Lemon Squeezy, which closes on March 31, 2027, and its alternatives take from each sale: Stripe Managed Payments, Paddle, Polar, Creem and Dodo Payments.`,
     `- [Heroku Migration Costs](${SITE_URL}/heroku-migration/): The same dyno memory and Postgres database priced on Railway, Render, Fly.io, DigitalOcean and Hetzner.`,
     `- [Spending Limits](${SITE_URL}/spending-limits/): Which of ${bundle.spend_limits.length} hosting, database, LLM, auth and email services can stop at a budget.`,
@@ -56,6 +70,7 @@ export async function GET(): Promise<Response> {
     `- [Corrections](${SITE_URL}/corrections/): What we published wrong, what it says now and when it was fixed (${bundle.updates.length} entries).`,
     `- [About](${SITE_URL}/about/): Who runs the site and how AI agents check the prices.`,
     `- [Full Markdown Datasheet](${SITE_URL}/llms-full.txt): Complete pricing tiers, cliffs, models, and credit rules.`,
+    `- Data license: [${DATA_LICENSE.name}](${DATA_LICENSE.url}). Free to use, also commercially, with credit and a link to ${SITE_URL}/.`,
     `- [JSON Dataset Snapshot](${SITE_URL}/data/tierledge-dataset.json): Structured dataset with schema version and record counts.`,
     `- [LLM Prices CSV](${SITE_URL}/data/llm-prices.csv): Token prices, one row per model.`,
     `- [Service Plans CSV](${SITE_URL}/data/service-plans.csv): Plans of the tracked cloud services, one row per plan. Prices that include our usage estimate are marked.`,
@@ -64,8 +79,8 @@ export async function GET(): Promise<Response> {
     '## LLM API Prices (USD per 1M tokens)',
     ...models.map((m) => `- [${m.name}](${SITE_URL}/llm/${modelSlug(m)}/): ${rate(m.input_per_1m_usd)} in, ${rate(m.cached_input_per_1m_usd)} cached, ${rate(m.output_per_1m_usd)} out${m.scheduled_price ? `; from ${m.scheduled_price.effective_date}: ${rate(m.scheduled_price.input_per_1m_usd)} in, ${rate(m.scheduled_price.output_per_1m_usd)} out` : ''}`),
     '',
-    '## Older LLM Models Still Served (USD per 1M tokens)',
-    ...older_models.map((m) => `- [${m.name}](${SITE_URL}/llm/${modelSlug(m)}/): ${rate(m.input_per_1m_usd)} in, ${rate(m.cached_input_per_1m_usd)} cached, ${rate(m.output_per_1m_usd)} out${m.scheduled_price ? `; from ${m.scheduled_price.effective_date}: ${rate(m.scheduled_price.input_per_1m_usd)} in, ${rate(m.scheduled_price.output_per_1m_usd)} out` : ''}. Newer: ${models.find((x) => x.id === m.successor_id)!.name}`),
+    '## Older LLM Models (USD per 1M tokens)',
+    ...older_models.map((m) => `- [${m.name}](${SITE_URL}/llm/${modelSlug(m)}/): ${rate(m.input_per_1m_usd)} in, ${rate(m.cached_input_per_1m_usd)} cached, ${rate(m.output_per_1m_usd)} out${m.scheduled_price ? `; from ${m.scheduled_price.effective_date}: ${rate(m.scheduled_price.input_per_1m_usd)} in, ${rate(m.scheduled_price.output_per_1m_usd)} out` : ''}. Newer: ${models.find((x) => x.id === m.successor_id)!.name}${m.shutdown ? `. Shutdown date: ${shutdownDay(m.shutdown)}` : ''}`),
     '',
     '## LLM Comparisons',
     ...llmPairs(models).map((p) => `- [${p.title}](${SITE_URL}${p.path})`),

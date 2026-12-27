@@ -53,7 +53,7 @@ const jsonLd = buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Abou
     <h2>How a price is checked</h2>
     <ul>
       <li>A price comes from the vendor's own page or announcement. Where a bill depends on usage, part of it is our own estimate. The <a href="/methodology/">methodology</a> explains how we estimate.</li>
-      <li>Each of the {records.length} records shows the day it was last compared with its source. The oldest check is from {oldest}, the newest from {newest}. The methodology lists every date.</li>
+      <li>Each of the {records.length} services, models and credit programs shows the day it was last compared with its source. The oldest check is from {oldest}, the newest from {newest}. The methodology lists every date.</li>
       <li>Once a day a script compares the prices on vendor pages with the day before. It opens a public issue when something moved and never edits a record itself.</li>
       <li>Before a release, automated tests recompute the bills in two separate programs, and a second AI agent reviews the changed numbers and pages.</li>
     </ul>

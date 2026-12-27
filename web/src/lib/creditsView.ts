@@ -14,7 +14,7 @@ export interface CreditsView {
 }
 
 /** Everything the credits page prints for one profile. The build and the browser draw the page from the same strings. */
-export function creditsView(ds: Dataset, profile: CreditProfile): CreditsView {
+export function creditsView(ds: Pick<Dataset, 'credits'>, profile: CreditProfile): CreditsView {
   const unchecked = uncheckedSinceLaunch(ds);
   const report = evaluateCredits(ds, profile);
   const sorted = [...report.items].sort((a, b) => {

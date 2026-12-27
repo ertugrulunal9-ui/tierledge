@@ -1,9 +1,9 @@
-import rawBundle from '../data/bundle.json';
+import credits from 'virtual:data/credits';
 import { creditsView } from '../lib/creditsView';
 import { loadCreditProfile, saveCreditProfile } from '../lib/profileStore';
-import type { CreditProfile, Dataset } from '../lib/types';
+import type { CreditProfile } from '../lib/types';
 
-const ds = rawBundle as Dataset;
+const ds = { credits };
 const profile: CreditProfile = loadCreditProfile();
 
 const fltCompany = document.getElementById('flt-company') as HTMLSelectElement;

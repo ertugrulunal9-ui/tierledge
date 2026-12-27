@@ -2,7 +2,7 @@ use std::collections::HashSet;
 use std::fs;
 use std::path::Path;
 
-use crate::schema::{ChangelogEntry, CreditProgram, Dataset, LlmModel, PaymentService, Preset, RecordUpdate, Service, SpendControl, SpendLimit, StorageService};
+use crate::schema::{ActionsRules, ChangelogEntry, ClosingModel, CopilotRules, CreditProgram, Dataset, EmbeddingModel, ImageModel, LlmModel, LogRule, PaymentService, Preset, PriceStep, ProjectBilling, ProjectRule, RecordUpdate, Sandbox, SandboxSize, Service, SpeechModel, SpendControl, SpendLimit, StorageService, TranscriptionModel, VectorStore};
 
 pub fn load_dataset(data_dir: &Path) -> Result<Dataset, String> {
     let mut services: Vec<Service> = load_dir(&data_dir.join("services"))?;
@@ -15,12 +15,23 @@ pub fn load_dataset(data_dir: &Path) -> Result<Dataset, String> {
     credits.sort_by(|a, b| a.id.cmp(&b.id));
     let models: Vec<LlmModel> = load_file(&data_dir.join("models.json"))?;
     let older_models: Vec<LlmModel> = load_file(&data_dir.join("older_models.json"))?;
+    let closing_models: Vec<ClosingModel> = load_file(&data_dir.join("closing_models.json"))?;
     let spend_limits: Vec<SpendLimit> = load_file(&data_dir.join("spend_limits.json"))?;
+    let project_rules: Vec<ProjectRule> = load_file(&data_dir.join("project_rules.json"))?;
+    let copilot: CopilotRules = load_file(&data_dir.join("copilot.json"))?;
+    let github_actions: ActionsRules = load_file(&data_dir.join("github_actions.json"))?;
+    let log_costs: Vec<LogRule> = load_file(&data_dir.join("log_costs.json"))?;
+    let transcription: Vec<TranscriptionModel> = load_file(&data_dir.join("transcription.json"))?;
+    let text_to_speech: Vec<SpeechModel> = load_file(&data_dir.join("text_to_speech.json"))?;
+    let image_generation: Vec<ImageModel> = load_file(&data_dir.join("image_generation.json"))?;
+    let embeddings: Vec<EmbeddingModel> = load_file(&data_dir.join("embeddings.json"))?;
+    let vector_stores: Vec<VectorStore> = load_file(&data_dir.join("vector_stores.json"))?;
+    let sandboxes: Vec<Sandbox> = load_file(&data_dir.join("sandboxes.json"))?;
     let presets: Vec<Preset> = load_file(&data_dir.join("presets.json"))?;
     let changelog: Vec<ChangelogEntry> = load_file(&data_dir.join("changelog.json"))?;
     let mut updates: Vec<RecordUpdate> = load_file(&data_dir.join("updates.json"))?;
     updates.sort_by(|a, b| b.date.cmp(&a.date));
-    let ds = Dataset { services, storage, payments, models, older_models, spend_limits, credits, presets, changelog, updates };
+    let ds = Dataset { services, storage, payments, models, older_models, closing_models, spend_limits, project_rules, copilot, github_actions, log_costs, transcription, text_to_speech, image_generation, embeddings, vector_stores, sandboxes, credits, presets, changelog, updates };
     validate_dataset(&ds)?;
     Ok(ds)
 }
@@ -52,6 +63,20 @@ pub fn validate_date(s: &str, ctx: &str) -> Result<(), String> {
         && b.iter().enumerate().all(|(i, c)| i == 4 || i == 7 || c.is_ascii_digit());
     if !ok {
         return Err(format!("invalid YYYY-MM-DD date '{}' in {}", s, ctx));
+    }
+    Ok(())
+}
+
+/// Steps in order, where the last one costs something and has no end.
+fn paid_to_the_end(steps: &[PriceStep]) -> bool {
+    let ends: Vec<u64> = steps.iter().map(|s| if s.up_to == 0 { u64::MAX } else { s.up_to }).collect();
+    ends.last() == Some(&u64::MAX) && ends.windows(2).all(|w| w[0] < w[1]) && steps.last().is_some_and(|s| s.usd > 0.0)
+}
+
+fn validate_closing(ds: &Dataset, day: &str, id: &str, api_name: &str) -> Result<(), String> {
+    validate_date(day, id)?;
+    if !ds.closing_models.iter().any(|c| c.date == day && c.api_names.iter().any(|n| n == api_name)) {
+        return Err(format!("model {id} closes on a day that closing_models.json does not have"));
     }
     Ok(())
 }
@@ -115,6 +140,228 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
         for t in &s.tiers {
             if t.workspace_fee_usd < 0.0 || t.workspace_fee_usd > t.base_usd || (t.workspace_fee_usd > 0.0 && host.is_none()) {
                 return Err(format!("tier {} of {} has a workspace fee that is not part of a shared base price", t.id, s.id));
+            }
+        }
+    }
+    let c = &ds.copilot;
+    validate_date(&c.last_verified, "copilot")?;
+    if c.credit_usd <= 0.0 || c.plans.is_empty() || c.models.is_empty() {
+        return Err("copilot needs a credit price, plans and models".into());
+    }
+    let s = &c.sources;
+    if [&s.models, &s.plans, &s.individuals, &s.organizations, &s.reviews, &s.review_default].iter().any(|u| !u.starts_with("https://")) {
+        return Err("copilot has a source that is not https://".into());
+    }
+    if c.reviews.iter().map(|r| r.id.as_str()).ne(["lite", "balanced", "max"]) || c.reviews.iter().any(|r| r.low_usd > r.average_usd || r.average_usd > r.high_usd) {
+        return Err("copilot reviews must be lite, balanced and max, each with its average inside its range".into());
+    }
+    if let Some(p) = c.plans.iter().find(|p| p.price_usd < 0.0 || (p.price_usd == 0.0 && p.credits > 0.0) || p.flex_credits > p.credits || !matches!(p.sold_to.as_str(), "person" | "seat")) {
+        return Err(format!("copilot plan {} has an invalid price, credits or buyer", p.id));
+    }
+    let mut copilot_ids = HashSet::new();
+    for m in &c.models {
+        let long = [m.long_context_input_per_1m_usd, m.long_context_cached_input_per_1m_usd, m.long_context_output_per_1m_usd];
+        let rates = m.cached_input_per_1m_usd > 0.0 && m.cached_input_per_1m_usd < m.input_per_1m_usd && m.input_per_1m_usd < m.output_per_1m_usd;
+        if !copilot_ids.insert(m.id.as_str()) || !rates || long.iter().any(|r| r.is_some() != m.long_context_threshold_tokens.is_some()) {
+            return Err(format!("copilot model {} is a duplicate or has inconsistent rates", m.id));
+        }
+        if m.plans.is_empty() || m.plans.iter().any(|id| !c.plans.iter().any(|p| p.id == *id)) {
+            return Err(format!("copilot model {} has no plan or an unknown one", m.id));
+        }
+        if m.model_id.as_ref().is_some_and(|id| !ds.models.iter().chain(&ds.older_models).any(|x| x.id == *id)) {
+            return Err(format!("copilot model {} names an unknown model", m.id));
+        }
+    }
+
+    let mut log_ids = HashSet::new();
+    let a = &ds.github_actions;
+    validate_date(&a.last_verified, "github actions")?;
+    let s = &a.sources;
+    if [&s.rates, &s.billing, &s.runners, &s.limits, &s.budgets, &s.artifacts].iter().any(|u| !u.starts_with("https://")) {
+        return Err("github actions has a source that is not https://".into());
+    }
+    if a.storage_usd_per_gb_month <= 0.0 || a.cache_usd_per_gb_month <= 0.0 || a.artifact_days_default == 0 || a.artifact_days_default > a.artifact_days_max {
+        return Err("github actions needs a storage price and a retention inside its limit".into());
+    }
+    let mut action_ids = HashSet::new();
+    if a.plans.is_empty() || a.plans.iter().any(|p| !action_ids.insert(p.id.as_str()) || p.included_usd <= 0.0 || p.storage_mb == 0) {
+        return Err("github actions has a duplicate plan, or one that includes nothing".into());
+    }
+    if a.runners.is_empty() || a.runners.iter().any(|r| !action_ids.insert(r.id.as_str()) || r.usd_per_minute <= 0.0 || r.max_minutes == 0 || r.label.is_none() != r.larger) {
+        return Err("github actions has a duplicate runner, or one without a price, limit or label".into());
+    }
+    for r in &ds.log_costs {
+        validate_date(&r.last_verified, &r.id)?;
+        if !log_ids.insert(r.id.as_str()) || r.plans.is_empty() || r.sources.is_empty() || r.sources.iter().any(|u| !u.starts_with("https://")) || !matches!(r.kind.as_str(), "platform" | "tool") {
+            return Err(format!("log rule {} is a duplicate, or has no plan, no https:// source or no known kind", r.id));
+        }
+        if r.service_id.as_ref().is_some_and(|id| !ds.services.iter().any(|s| s.id == *id)) {
+            return Err(format!("log rule {} names an unknown service", r.id));
+        }
+        for p in &r.plans {
+            for steps in [&p.gb_steps, &p.gb_month_steps, &p.error_steps] {
+                let ends: Vec<u64> = steps.iter().map(|s| if s.up_to == 0 { u64::MAX } else { s.up_to }).collect();
+                if ends.windows(2).any(|w| w[0] >= w[1]) || ends.last().is_some_and(|e| (*e == u64::MAX) == p.stops_at_included) {
+                    return Err(format!("log rule {} plan {} has steps out of order or without the right end", r.id, p.name));
+                }
+            }
+            if (p.kept_days > 0.0) == p.gb_month_steps.is_empty() {
+                return Err(format!("log rule {} plan {} needs the days it bills for", r.id, p.name));
+            }
+        }
+    }
+
+    let mut transcription_ids = HashSet::new();
+    for m in &ds.transcription {
+        validate_date(&m.last_verified, &m.id)?;
+        if !transcription_ids.insert(m.id.as_str()) || !m.source_url.starts_with("https://") {
+            return Err(format!("speech-to-text model {} is a duplicate or has no https:// source", m.id));
+        }
+        if !paid_to_the_end(&m.minute_steps) {
+            return Err(format!("speech-to-text model {} needs price steps in order, the last one paid and without an end", m.id));
+        }
+        if m.plan_usd < 0.0 || (m.plan_usd > 0.0 && m.minute_steps[0].usd > 0.0) || [m.speaker_labels_usd_per_minute, m.translation_usd_per_minute].iter().flatten().any(|usd| *usd < 0.0) {
+            return Err(format!("speech-to-text model {} has a negative price, or a plan without free minutes", m.id));
+        }
+        if m.translation_timestamps.is_some() && m.translation_usd_per_minute.is_none() {
+            return Err(format!("speech-to-text model {} has times for a translation it does not make", m.id));
+        }
+        if let Some(day) = &m.closes {
+            validate_closing(ds, day, &m.id, &m.name)?;
+        }
+    }
+
+    let mut speech_ids = HashSet::new();
+    for m in &ds.text_to_speech {
+        validate_date(&m.last_verified, &m.id)?;
+        if !speech_ids.insert(m.id.as_str()) || !m.source_url.starts_with("https://") {
+            return Err(format!("text-to-speech model {} is a duplicate or has no https:// source", m.id));
+        }
+        if !paid_to_the_end(&m.million_character_steps) {
+            return Err(format!("text-to-speech model {} needs price steps in order, the last one paid and without an end", m.id));
+        }
+        if m.usd_per_audio_minute < 0.0 || m.plan_usd < 0.0 || (m.plan_usd > 0.0 && m.million_character_steps[0].usd > 0.0) {
+            return Err(format!("text-to-speech model {} has a negative price, or a plan without free characters", m.id));
+        }
+        if let Some(day) = &m.closes {
+            validate_closing(ds, day, &m.id, &m.name)?;
+        }
+    }
+
+    let mut image_ids = HashSet::new();
+    for m in &ds.image_generation {
+        validate_date(&m.last_verified, &m.id)?;
+        if !image_ids.insert(m.id.as_str()) || !m.source_url.starts_with("https://") || m.api_names.is_empty() {
+            return Err(format!("image model {} is a duplicate or has no API name or https:// source", m.id));
+        }
+        let prices: Vec<f64> = [m.usd_1k, m.usd_2k, m.usd_4k].into_iter().flatten().collect();
+        if prices.is_empty() || prices.iter().any(|usd| *usd <= 0.0) {
+            return Err(format!("image model {} needs a price for one size, and only prices above zero", m.id));
+        }
+        if m.free_usd_per_day < 0.0 || m.plan_usd < 0.0 || (m.plan_usd > 0.0 && m.free_usd_per_day == 0.0) || m.batch_discount_pct.is_some_and(|pct| !(pct > 0.0 && pct < 100.0)) {
+            return Err(format!("image model {} has a plan without free pictures, or a discount outside 0 to 100", m.id));
+        }
+        if let Some(day) = &m.closes {
+            validate_closing(ds, day, &m.id, &m.api_names[0])?;
+        }
+    }
+
+    let mut embedding_ids = HashSet::new();
+    for m in &ds.embeddings {
+        validate_date(&m.last_verified, &m.id)?;
+        if !embedding_ids.insert(m.id.as_str()) || !m.source_url.starts_with("https://") || m.api_name.is_empty() {
+            return Err(format!("embedding model {} is a duplicate or has no API name or https:// source", m.id));
+        }
+        if m.usd_per_1m_tokens <= 0.0 || m.dimensions == 0 || m.max_input_tokens == Some(0) {
+            return Err(format!("embedding model {} needs a price, a vector length and an input limit above zero", m.id));
+        }
+        if m.free_usd_per_day < 0.0 || m.free_tokens_once < 0.0 || m.plan_usd < 0.0 || (m.plan_usd > 0.0 && m.free_usd_per_day == 0.0) || m.batch_discount_pct.is_some_and(|pct| !(pct > 0.0 && pct < 100.0)) {
+            return Err(format!("embedding model {} has a plan without free tokens, or a discount outside 0 to 100", m.id));
+        }
+        if let Some(day) = &m.closes {
+            validate_closing(ds, day, &m.id, &m.api_name)?;
+        }
+    }
+
+    let mut store_ids = HashSet::new();
+    for s in &ds.vector_stores {
+        validate_date(&s.last_verified, &s.id)?;
+        if !store_ids.insert(s.id.as_str()) || s.plans.is_empty() || s.sources.is_empty() || s.sources.iter().any(|url| !url.starts_with("https://")) {
+            return Err(format!("vector database {} is a duplicate or has no plans or https:// source", s.id));
+        }
+        let ordered = |ends: &[u64]| ends.last() == Some(&0) && ends[..ends.len() - 1].iter().all(|end| *end > 0) && ends[..ends.len() - 1].windows(2).all(|w| w[0] < w[1]);
+        let scan: Vec<u64> = s.scan.steps.iter().map(|step| step.up_to).collect();
+        if !ordered(&scan) || s.scan.minimum_gb < 0.0 || s.scan.steps.iter().any(|step| !(step.share > 0.0 && step.share <= 1.0)) {
+            return Err(format!("vector database {} needs search steps in order, the last one without an end, with shares up to 1", s.id));
+        }
+        for p in &s.plans {
+            if p.base_usd < 0.0 || p.minimum_usd < 0.0 || p.meters.iter().any(|m| !ordered(&m.steps.iter().map(|step| step.up_to).collect::<Vec<_>>()) || m.steps.iter().any(|step| step.usd < 0.0) || m.limit.is_some_and(|most| most <= 0.0)) {
+                return Err(format!("plan {} of {} has a negative price, a limit of zero, or price steps out of order", p.name, s.id));
+            }
+            for server in &p.servers {
+                if server.extra_usd < 0.0 || server.holds.is_empty() || server.holds.windows(2).any(|w| w[0].dimensions >= w[1].dimensions || w[0].vectors < w[1].vectors) {
+                    return Err(format!("server {} of {} needs vector lengths in order, longer ones with no more vectors", server.name, s.id));
+                }
+            }
+            if p.servers.windows(2).any(|w| w[0].extra_usd >= w[1].extra_usd) {
+                return Err(format!("servers of {} are not in order of price", s.id));
+            }
+        }
+    }
+
+    let mut sandbox_ids = HashSet::new();
+    for b in &ds.sandboxes {
+        validate_date(&b.last_verified, &b.id)?;
+        if !sandbox_ids.insert(b.id.as_str()) || b.plans.is_empty() || b.sources.is_empty() || b.sources.iter().any(|url| !url.starts_with("https://")) {
+            return Err(format!("sandbox {} is a duplicate or has no plans or https:// source", b.id));
+        }
+        let share = |s: f64| (0.0..=1.0).contains(&s);
+        let prices = [b.cpu.usd_per_hour, b.cpu.kept_min, b.memory.usd_per_hour, b.memory.kept_min, b.disk.usd_per_gb, b.disk.free_gb, b.start_usd, b.once_usd];
+        if prices.iter().any(|n| *n < 0.0) || !share(b.cpu.kept_share) || !share(b.memory.kept_share) || b.cpu.vcpus <= 0.0 || b.disk.hours <= 0.0 {
+            return Err(format!("sandbox {} has a negative price, a share outside 0 to 1, or a price for no vCPU or no time", b.id));
+        }
+        for p in &b.plans {
+            let limits = [p.max_vcpu, p.max_memory_gb, p.max_minutes, p.max_open, p.pool_vcpu, p.pool_memory_gb];
+            if p.name.is_empty() || p.base_usd < 0.0 || p.credit_usd < 0.0 || p.min_minutes < 0.0 || limits.iter().flatten().any(|most| *most <= 0.0) {
+                return Err(format!("plan {} of {} has no name, a negative price or a limit of zero", p.name, b.id));
+            }
+            // The first size that is big enough has to be the cheapest one.
+            let bigger = |w: &[SandboxSize]| w[1].memory_gb >= w[0].memory_gb && w[1].vcpu >= w[0].vcpu && w[1].usd_per_hour >= w[0].usd_per_hour && w[1].cpu_usd_per_hour >= w[0].cpu_usd_per_hour;
+            if p.sizes.windows(2).any(|w| !bigger(w)) {
+                return Err(format!("sizes of {} on {} are not in order", b.id, p.name));
+            }
+            // Without a price for an hour or for the processor, a sandbox would look free.
+            if p.sizes.iter().any(|s| s.usd_per_hour.is_none() && s.cpu_usd_per_hour.is_none() && b.cpu.usd_per_hour == 0.0) || (p.sizes.is_empty() && b.cpu.usd_per_hour == 0.0) {
+                return Err(format!("a size of {} on {} has no price", b.id, p.name));
+            }
+        }
+    }
+
+    let mut rule_ids = HashSet::new();
+    for r in &ds.project_rules {
+        validate_date(&r.last_verified, &r.service_id)?;
+        let Some(svc) = ds.services.iter().find(|s| s.id == r.service_id) else {
+            return Err(format!("project rule for unknown service {}", r.service_id));
+        };
+        if !rule_ids.insert(r.service_id.as_str()) || r.plans.is_empty() || r.sources.is_empty() || r.sources.iter().any(|u| !u.starts_with("https://")) {
+            return Err(format!("project rule {} is a duplicate, or has no plan or no https:// source", r.service_id));
+        }
+        let servers = r.plans.iter().filter(|p| p.billing == ProjectBilling::Server).count();
+        if servers > 0 && servers < r.plans.len() {
+            return Err(format!("project rule {} mixes servers with other plans", r.service_id));
+        }
+        for p in &r.plans {
+            let Some(tier) = svc.tiers.iter().find(|t| t.id == p.tier_id) else {
+                return Err(format!("project rule {} names unknown plan {}", r.service_id, p.tier_id));
+            };
+            let ok = match p.billing {
+                ProjectBilling::Pooled => p.fee_usd == 0.0 && p.hour_usd == 0.0,
+                ProjectBilling::Each => p.fee_usd <= tier.base_usd && p.hour_usd == 0.0,
+                ProjectBilling::Hourly => p.hour_usd > 0.0,
+                ProjectBilling::Server => p.max_projects > 0 && p.fee_usd == 0.0,
+            };
+            if !ok || (p.beside_paid && p.billing != ProjectBilling::Each) || p.fee_usd < 0.0 || p.credit_usd < 0.0 || p.storage_per_gb_usd < 0.0 {
+                return Err(format!("project rule {} plan {} has a value that does not go with its billing", r.service_id, p.tier_id));
             }
         }
     }
@@ -220,13 +467,36 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
             validate_date(&p.effective_date, &format!("{} scheduled_price", m.id))?;
         }
     }
-    if let Some(m) = ds.models.iter().find(|m| m.successor_id.is_some() || m.successor_extra_tokens_pct.is_some()) {
+    if let Some(m) = ds.models.iter().find(|m| m.successor_id.is_some() || m.successor_extra_tokens_pct.is_some() || m.shutdown.is_some()) {
         return Err(format!("model {} has a successor, so it belongs in older_models.json", m.id));
     }
     for m in &ds.older_models {
         let next = ds.models.iter().find(|x| Some(&x.id) == m.successor_id.as_ref());
         if next.is_none_or(|x| x.provider != m.provider) {
             return Err(format!("older model {} needs a successor_id among the current models of its vendor", m.id));
+        }
+        if let Some(s) = &m.shutdown {
+            validate_date(&s.date, &format!("{} shutdown", m.id))?;
+            if s.api_names.is_empty() || !s.source_url.starts_with("https://") || !m.successor_recommended {
+                return Err(format!("the shutdown of {} needs its API names, a source and the replacement its vendor recommends", m.id));
+            }
+        }
+    }
+    let mut closing = HashSet::new();
+    for c in &ds.closing_models {
+        validate_date(&c.last_verified, &c.id)?;
+        validate_date(&c.date, &c.id)?;
+        if !closing.insert(c.id.as_str()) {
+            return Err(format!("duplicate closing model id {}", c.id));
+        }
+        if c.api_names.is_empty() || !c.source_url.starts_with("https://") || (c.replacement.is_empty() && c.note.is_empty()) {
+            return Err(format!("closing model {} needs its API names, a source and a replacement or a note", c.id));
+        }
+    }
+    let mut names = HashSet::new();
+    for n in ds.closing_models.iter().flat_map(|c| &c.api_names).chain(ds.older_models.iter().filter_map(|m| m.shutdown.as_ref()).flat_map(|s| &s.api_names)) {
+        if !names.insert(n.as_str()) {
+            return Err(format!("the closing model name {} is listed twice", n));
         }
     }
     for m in ds.models.iter().chain(&ds.older_models) {

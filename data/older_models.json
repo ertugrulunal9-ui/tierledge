@@ -155,6 +155,38 @@
     "field_note": "Claude Opus 5, 4.8, 4.7 and 4.6 have the same rates."
   },
   {
+    "id": "anthropic/claude-opus-4.5",
+    "provider": "Anthropic",
+    "name": "Claude Opus 4.5",
+    "input_per_1m_usd": 5.0,
+    "output_per_1m_usd": 25.0,
+    "cached_input_per_1m_usd": 0.5,
+    "long_context_threshold_tokens": null,
+    "long_context_input_per_1m_usd": null,
+    "long_context_output_per_1m_usd": null,
+    "long_context_cached_input_per_1m_usd": null,
+    "cache_write_per_1m_usd": 6.25,
+    "long_context_cache_write_per_1m_usd": null,
+    "cache_write_ttl_minutes": 5,
+    "batch_discount_pct": 50,
+    "official_url": "https://www.anthropic.com/pricing",
+    "last_verified": "2026-12-25",
+    "successor_id": "anthropic/claude-opus-5.6",
+    "successor_recommended": true,
+    "cheaper_alternative_id": null,
+    "field_note": "Anthropic lists the same rates for Claude Opus 5, 4.8, 4.7 and 4.6.",
+    "successor_extra_tokens_pct": 30,
+    "shutdown": {
+      "date": "2027-01-22",
+      "api_names": [
+        "claude-opus-4-5",
+        "claude-opus-4-5-20251101"
+      ],
+      "source_url": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+      "switching_note": "Claude Opus 4.5 thinks only when you ask for it. Claude Opus 5.6 always does, at medium effort unless you set another, and Anthropic bills thinking as output. Claude Opus 5.6 also asks for 30-day data retention. If your organization cannot allow that, Anthropic names Claude Opus 5.5."
+    }
+  },
+  {
     "id": "anthropic/claude-sonnet-5",
     "provider": "Anthropic",
     "name": "Claude Sonnet 5",
@@ -434,6 +466,227 @@
     "field_note": "OpenAI bills no cache writes on this model."
   },
   {
+    "id": "openai/gpt-5.4-nano",
+    "provider": "OpenAI",
+    "name": "GPT-5.4 nano",
+    "input_per_1m_usd": 0.2,
+    "output_per_1m_usd": 1.25,
+    "cached_input_per_1m_usd": 0.02,
+    "long_context_threshold_tokens": null,
+    "long_context_input_per_1m_usd": null,
+    "long_context_output_per_1m_usd": null,
+    "long_context_cached_input_per_1m_usd": null,
+    "cache_write_per_1m_usd": null,
+    "long_context_cache_write_per_1m_usd": null,
+    "cache_write_ttl_minutes": null,
+    "batch_discount_pct": 50,
+    "official_url": "https://developers.openai.com/api/docs/pricing",
+    "last_verified": "2026-12-25",
+    "successor_id": "openai/gpt-6-luna",
+    "successor_recommended": true,
+    "cheaper_alternative_id": null,
+    "field_note": "It takes at most 272,000 input tokens. OpenAI bills no cache writes on this model.",
+    "shutdown": {
+      "date": "2027-04-01",
+      "api_names": [
+        "gpt-5.4-nano",
+        "gpt-5.4-nano-2026-03-17"
+      ],
+      "source_url": "https://developers.openai.com/api/docs/deprecations",
+      "switching_note": "GPT-5.4 nano does not think unless you ask for it. GPT-6 Luna thinks before it answers, at medium effort, unless you set the reasoning effort to none. OpenAI bills thinking as output. In Chat Completions, GPT-6 Luna takes function calls only with the effort set to none."
+    }
+  },
+  {
+    "id": "openai/gpt-5.3-codex",
+    "provider": "OpenAI",
+    "name": "GPT-5.3-Codex",
+    "input_per_1m_usd": 1.75,
+    "output_per_1m_usd": 14.0,
+    "cached_input_per_1m_usd": 0.175,
+    "long_context_threshold_tokens": null,
+    "long_context_input_per_1m_usd": null,
+    "long_context_output_per_1m_usd": null,
+    "long_context_cached_input_per_1m_usd": null,
+    "cache_write_per_1m_usd": null,
+    "long_context_cache_write_per_1m_usd": null,
+    "cache_write_ttl_minutes": null,
+    "batch_discount_pct": null,
+    "official_url": "https://developers.openai.com/api/docs/pricing",
+    "last_verified": "2026-12-25",
+    "successor_id": "openai/gpt-6.2-sol",
+    "successor_recommended": true,
+    "cheaper_alternative_id": null,
+    "field_note": "It takes at most 272,000 input tokens. The batch API does not offer it. OpenAI bills no cache writes on this model.",
+    "shutdown": {
+      "date": "2027-04-01",
+      "api_names": [
+        "gpt-5.3-codex"
+      ],
+      "source_url": "https://developers.openai.com/api/docs/deprecations",
+      "switching_note": "Both models think before they answer, and OpenAI bills that as output. GPT-6.2 Sol may think more or less than GPT-5.3-Codex on the same task."
+    }
+  },
+  {
+    "id": "openai/gpt-5.1",
+    "provider": "OpenAI",
+    "name": "GPT-5.1",
+    "input_per_1m_usd": 1.25,
+    "output_per_1m_usd": 10.0,
+    "cached_input_per_1m_usd": 0.125,
+    "long_context_threshold_tokens": null,
+    "long_context_input_per_1m_usd": null,
+    "long_context_output_per_1m_usd": null,
+    "long_context_cached_input_per_1m_usd": null,
+    "cache_write_per_1m_usd": null,
+    "long_context_cache_write_per_1m_usd": null,
+    "cache_write_ttl_minutes": null,
+    "batch_discount_pct": 50,
+    "official_url": "https://developers.openai.com/api/docs/pricing",
+    "last_verified": "2026-12-25",
+    "successor_id": "openai/gpt-6.2-sol",
+    "successor_recommended": true,
+    "cheaper_alternative_id": null,
+    "field_note": "OpenAI bills no cache writes on this model.",
+    "shutdown": {
+      "date": "2027-04-01",
+      "api_names": [
+        "gpt-5.1",
+        "gpt-5.1-2025-11-13"
+      ],
+      "source_url": "https://developers.openai.com/api/docs/deprecations",
+      "switching_note": "GPT-5.1 does not think unless you ask for it. GPT-6.2 Sol thinks before every answer and rejects the reasoning effort none. OpenAI bills thinking as output."
+    }
+  },
+  {
+    "id": "openai/gpt-4o",
+    "provider": "OpenAI",
+    "name": "GPT-4o",
+    "input_per_1m_usd": 2.5,
+    "output_per_1m_usd": 10.0,
+    "cached_input_per_1m_usd": 1.25,
+    "long_context_threshold_tokens": null,
+    "long_context_input_per_1m_usd": null,
+    "long_context_output_per_1m_usd": null,
+    "long_context_cached_input_per_1m_usd": null,
+    "cache_write_per_1m_usd": null,
+    "long_context_cache_write_per_1m_usd": null,
+    "cache_write_ttl_minutes": null,
+    "batch_discount_pct": 50,
+    "official_url": "https://developers.openai.com/api/docs/pricing",
+    "last_verified": "2026-12-25",
+    "successor_id": "openai/gpt-6-luna",
+    "successor_recommended": true,
+    "cheaper_alternative_id": null,
+    "field_note": "OpenAI bills no cache writes on this model. Its batch API has no lower rate for cached input.",
+    "batch_no_cache_discount": true,
+    "shutdown": {
+      "date": "2027-01-14",
+      "api_names": [
+        "gpt-4o",
+        "gpt-4o-2024-08-06",
+        "gpt-4o-2024-11-20"
+      ],
+      "source_url": "https://developers.openai.com/api/docs/deprecations",
+      "switching_note": "GPT-4o answers without thinking first. GPT-6 Luna thinks before it answers, at medium effort, unless you set the reasoning effort to none. OpenAI bills thinking as output. In Chat Completions, GPT-6 Luna takes function calls only with the effort set to none."
+    }
+  },
+  {
+    "id": "openai/gpt-4o-mini",
+    "provider": "OpenAI",
+    "name": "GPT-4o mini",
+    "input_per_1m_usd": 0.15,
+    "output_per_1m_usd": 0.6,
+    "cached_input_per_1m_usd": 0.075,
+    "long_context_threshold_tokens": null,
+    "long_context_input_per_1m_usd": null,
+    "long_context_output_per_1m_usd": null,
+    "long_context_cached_input_per_1m_usd": null,
+    "cache_write_per_1m_usd": null,
+    "long_context_cache_write_per_1m_usd": null,
+    "cache_write_ttl_minutes": null,
+    "batch_discount_pct": 50,
+    "official_url": "https://developers.openai.com/api/docs/pricing",
+    "last_verified": "2026-12-25",
+    "successor_id": "openai/gpt-6-luna",
+    "successor_recommended": true,
+    "cheaper_alternative_id": null,
+    "field_note": "OpenAI bills no cache writes on this model. Its batch API has no lower rate for cached input.",
+    "batch_no_cache_discount": true,
+    "shutdown": {
+      "date": "2027-01-14",
+      "api_names": [
+        "gpt-4o-mini",
+        "gpt-4o-mini-2024-07-18"
+      ],
+      "source_url": "https://developers.openai.com/api/docs/deprecations",
+      "switching_note": "GPT-4o mini answers without thinking first. GPT-6 Luna thinks before it answers, at medium effort, unless you set the reasoning effort to none. OpenAI bills thinking as output. In Chat Completions, GPT-6 Luna takes function calls only with the effort set to none."
+    }
+  },
+  {
+    "id": "openai/gpt-4.1",
+    "provider": "OpenAI",
+    "name": "GPT-4.1",
+    "input_per_1m_usd": 2.0,
+    "output_per_1m_usd": 8.0,
+    "cached_input_per_1m_usd": 0.5,
+    "long_context_threshold_tokens": null,
+    "long_context_input_per_1m_usd": null,
+    "long_context_output_per_1m_usd": null,
+    "long_context_cached_input_per_1m_usd": null,
+    "cache_write_per_1m_usd": null,
+    "long_context_cache_write_per_1m_usd": null,
+    "cache_write_ttl_minutes": null,
+    "batch_discount_pct": 50,
+    "official_url": "https://developers.openai.com/api/docs/pricing",
+    "last_verified": "2026-12-25",
+    "successor_id": "openai/gpt-6-luna",
+    "successor_recommended": true,
+    "cheaper_alternative_id": null,
+    "field_note": "OpenAI bills no cache writes on this model. Its batch API has no lower rate for cached input.",
+    "batch_no_cache_discount": true,
+    "shutdown": {
+      "date": "2027-01-14",
+      "api_names": [
+        "gpt-4.1",
+        "gpt-4.1-2025-04-14"
+      ],
+      "source_url": "https://developers.openai.com/api/docs/deprecations",
+      "switching_note": "GPT-4.1 answers without thinking first. GPT-6 Luna thinks before it answers, at medium effort, unless you set the reasoning effort to none. OpenAI bills thinking as output. In Chat Completions, GPT-6 Luna takes function calls only with the effort set to none."
+    }
+  },
+  {
+    "id": "openai/gpt-4.1-mini",
+    "provider": "OpenAI",
+    "name": "GPT-4.1 mini",
+    "input_per_1m_usd": 0.4,
+    "output_per_1m_usd": 1.6,
+    "cached_input_per_1m_usd": 0.1,
+    "long_context_threshold_tokens": null,
+    "long_context_input_per_1m_usd": null,
+    "long_context_output_per_1m_usd": null,
+    "long_context_cached_input_per_1m_usd": null,
+    "cache_write_per_1m_usd": null,
+    "long_context_cache_write_per_1m_usd": null,
+    "cache_write_ttl_minutes": null,
+    "batch_discount_pct": 50,
+    "official_url": "https://developers.openai.com/api/docs/pricing",
+    "last_verified": "2026-12-25",
+    "successor_id": "openai/gpt-6-luna",
+    "successor_recommended": true,
+    "cheaper_alternative_id": null,
+    "field_note": "OpenAI bills no cache writes on this model. Its batch API has no lower rate for cached input.",
+    "batch_no_cache_discount": true,
+    "shutdown": {
+      "date": "2027-01-14",
+      "api_names": [
+        "gpt-4.1-mini",
+        "gpt-4.1-mini-2025-04-14"
+      ],
+      "source_url": "https://developers.openai.com/api/docs/deprecations",
+      "switching_note": "GPT-4.1 mini answers without thinking first. GPT-6 Luna thinks before it answers, at medium effort, unless you set the reasoning effort to none. OpenAI bills thinking as output. In Chat Completions, GPT-6 Luna takes function calls only with the effort set to none."
+    }
+  },
+  {
     "id": "google/gemini-4-hydrogen",
     "provider": "Google",
     "name": "Gemini Hydrogen",
@@ -510,6 +763,15 @@
     "successor_id": "google/gemini-3.5-flash-lite",
     "successor_recommended": true,
     "cheaper_alternative_id": null,
-    "field_note": "Rates for text. Audio input costs $0.50. Google gives May 7, 2027 as the earliest date it may switch this model off."
+    "field_note": "Rates for text. Audio input costs $0.50.",
+    "shutdown": {
+      "date": "2027-05-07",
+      "api_names": [
+        "gemini-3.1-flash-lite"
+      ],
+      "source_url": "https://ai.google.dev/gemini-api/docs/deprecations",
+      "switching_note": "Both models think at the minimal level unless you set another, which Google calls near-off. Thinking tokens are billed as output.",
+      "earliest": true
+    }
   }
 ]

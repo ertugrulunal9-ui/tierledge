@@ -1,0 +1,29 @@
+{
+  "id": "deepgram-startup-program",
+  "name": "Deepgram for Startups",
+  "provider": "Deepgram",
+  "category": "ai",
+  "status": "open",
+  "headline_value_usd": 100000,
+  "realistic_solo_value_usd": 1000,
+  "realistic_funded_value_usd": 1000,
+  "expiry_months": 12,
+  "company_requirement": "not_stated",
+  "funding_requirement": "bootstrapped",
+  "student_or_oss_only": false,
+  "requires_custom_domain_email": null,
+  "requires_live_website": null,
+  "covers_service_ids": [],
+  "exclusions": [
+    "Startups that apply by themselves start at $1,000. Deepgram says higher tiers, up to $100,000, come as you grow and use more.",
+    "Partner investors and accelerators offer more to their portfolio. Deepgram lists those amounts only on the partners' own pages.",
+    "Each grant expires 12 months after it is issued."
+  ],
+  "common_rejection_reasons": [
+    "An agency or a consultant that builds for clients.",
+    "Not in production and no launch planned in the next 6 months."
+  ],
+  "official_url": "https://deepgram.com/startup-program",
+  "last_verified": "2026-12-26",
+  "field_note": "The $1,000 is the start for a direct application. With a partner investor it can be more, but Deepgram does not publish those amounts. $1,000 pays for about 3,900 hours of recordings on Nova-3 Monolingual. Every new account gets $200 without applying. Startups that raised more than $10M can still ask: Deepgram decides case by case."
+}

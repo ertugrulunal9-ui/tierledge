@@ -6,8 +6,8 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use tierledge_engine::credits::evaluate_credits;
 use tierledge_engine::loader::load_dataset;
-use tierledge_engine::pricing::{apply_scheduled_prices, estimate_payments, estimate_sso, estimate_storage, simulate_stack};
-use tierledge_engine::schema::{CreditProfile, PaymentUse, StackInput, StorageUse};
+use tierledge_engine::pricing::{apply_scheduled_prices, estimate_actions, estimate_copilot, estimate_embeddings, estimate_images, estimate_logs, estimate_payments, estimate_projects, estimate_sandbox, estimate_speech, estimate_sso, estimate_storage, estimate_transcription, estimate_vectors, simulate_stack};
+use tierledge_engine::schema::{ActionsUse, CopilotUse, CreditProfile, EmbeddingUse, ImageUse, LogUse, PaymentUse, ProjectUse, SandboxUse, SpeechUse, StackInput, StorageUse, TranscriptionUse, VectorUse};
 
 fn arg_val(args: &[String], flag: &str) -> Option<String> {
     args.windows(2).find(|w| w[0] == flag).map(|w| w[1].clone())
@@ -36,13 +36,24 @@ fn run() -> Result<(), String> {
         "validate" => {
             let ds = load_dataset(&data_dir)?;
             println!(
-                "OK: {} services, {} storage services, {} payment services, {} models, {} older models, {} spending limits, {} credits, {} presets, {} changelog entries, {} updates",
+                "OK: {} services, {} storage services, {} payment services, {} models, {} older models, {} other closing models, {} spending limits, {} project rules, {} Copilot models, {} Actions runners, {} log rules, {} speech-to-text models, {} text-to-speech models, {} image prices, {} embedding models, {} vector databases, {} sandboxes, {} credits, {} presets, {} changelog entries, {} updates",
                 ds.services.len(),
                 ds.storage.len(),
                 ds.payments.len(),
                 ds.models.len(),
                 ds.older_models.len(),
+                ds.closing_models.len(),
                 ds.spend_limits.len(),
+                ds.project_rules.len(),
+                ds.copilot.models.len(),
+                ds.github_actions.runners.len(),
+                ds.log_costs.len(),
+                ds.transcription.len(),
+                ds.text_to_speech.len(),
+                ds.image_generation.len(),
+                ds.embeddings.len(),
+                ds.vector_stores.len(),
+                ds.sandboxes.len(),
                 ds.credits.len(),
                 ds.presets.len(),
                 ds.changelog.len(),
@@ -112,8 +123,108 @@ fn run() -> Result<(), String> {
             let rows: std::collections::BTreeMap<_, _> = ds.payments.iter().map(|s| (s.id.clone(), estimate_payments(s, usage))).collect();
             println!("{}", serde_json::to_string_pretty(&rows).map_err(|e| e.to_string())?);
         }
+        "copilot" => {
+            let ds = load_dataset(&data_dir)?;
+            let number = |flag: &str| arg_val(&args, flag).and_then(|s| s.parse::<f64>().ok()).ok_or_else(|| format!("{} <number> required", flag));
+            let usage = CopilotUse {
+                tasks: number("--tasks")? as u32,
+                calls: number("--calls")? as u32,
+                input_tokens: number("--input")? as u64,
+                cached_pct: number("--cached")?,
+                output_tokens: number("--output")? as u64,
+                lite: number("--lite")? as u32,
+                balanced: number("--balanced")? as u32,
+                max: number("--max")? as u32,
+            };
+            let rows: std::collections::BTreeMap<_, _> = ds
+                .copilot
+                .models
+                .iter()
+                .map(|m| (&m.id, ds.copilot.plans.iter().map(|p| (&p.id, estimate_copilot(&ds.copilot, m, p, usage))).collect::<std::collections::BTreeMap<_, _>>()))
+                .collect();
+            println!("{}", serde_json::to_string_pretty(&rows).map_err(|e| e.to_string())?);
+        }
+        "actions" => {
+            let rules = load_dataset(&data_dir)?.github_actions;
+            let raw = arg_val(&args, "--use").ok_or("--use <json> required")?;
+            let usage: ActionsUse = serde_json::from_str(&raw).map_err(|e| e.to_string())?;
+            let rows: std::collections::BTreeMap<_, _> = rules.plans.iter().map(|p| (&p.id, estimate_actions(&rules, p, &usage))).collect();
+            println!("{}", serde_json::to_string_pretty(&rows).map_err(|e| e.to_string())?);
+        }
+        "speech" => {
+            let ds = load_dataset(&data_dir)?;
+            let raw = arg_val(&args, "--use").ok_or("--use <json> required")?;
+            let usage: SpeechUse = serde_json::from_str(&raw).map_err(|e| e.to_string())?;
+            let rows: std::collections::BTreeMap<_, _> = ds.text_to_speech.iter().map(|m| (&m.id, estimate_speech(m, usage))).collect();
+            println!("{}", serde_json::to_string_pretty(&rows).map_err(|e| e.to_string())?);
+        }
+        "images" => {
+            let ds = load_dataset(&data_dir)?;
+            let raw = arg_val(&args, "--use").ok_or("--use <json> required")?;
+            let usage: ImageUse = serde_json::from_str(&raw).map_err(|e| e.to_string())?;
+            let rows: std::collections::BTreeMap<_, _> = ds.image_generation.iter().map(|m| (&m.id, estimate_images(m, usage))).collect();
+            println!("{}", serde_json::to_string_pretty(&rows).map_err(|e| e.to_string())?);
+        }
+        "embeddings" => {
+            let ds = load_dataset(&data_dir)?;
+            let raw = arg_val(&args, "--use").ok_or("--use <json> required")?;
+            let usage: EmbeddingUse = serde_json::from_str(&raw).map_err(|e| e.to_string())?;
+            let rows: std::collections::BTreeMap<_, _> = ds.embeddings.iter().map(|m| (&m.id, estimate_embeddings(m, usage))).collect();
+            println!("{}", serde_json::to_string_pretty(&rows).map_err(|e| e.to_string())?);
+        }
+        "vectors" => {
+            let ds = load_dataset(&data_dir)?;
+            let raw = arg_val(&args, "--use").ok_or("--use <json> required")?;
+            let usage: VectorUse = serde_json::from_str(&raw).map_err(|e| e.to_string())?;
+            let rows: std::collections::BTreeMap<_, _> = ds.vector_stores.iter().map(|s| (&s.id, estimate_vectors(s, usage))).collect();
+            println!("{}", serde_json::to_string_pretty(&rows).map_err(|e| e.to_string())?);
+        }
+        "sandboxes" => {
+            let ds = load_dataset(&data_dir)?;
+            let raw = arg_val(&args, "--use").ok_or("--use <json> required")?;
+            let usage: SandboxUse = serde_json::from_str(&raw).map_err(|e| e.to_string())?;
+            let rows: std::collections::BTreeMap<_, _> = ds.sandboxes.iter().map(|b| (&b.id, estimate_sandbox(b, usage))).collect();
+            println!("{}", serde_json::to_string_pretty(&rows).map_err(|e| e.to_string())?);
+        }
+        "transcription" => {
+            let ds = load_dataset(&data_dir)?;
+            let raw = arg_val(&args, "--use").ok_or("--use <json> required")?;
+            let usage: TranscriptionUse = serde_json::from_str(&raw).map_err(|e| e.to_string())?;
+            let rows: std::collections::BTreeMap<_, _> = ds.transcription.iter().map(|m| (&m.id, estimate_transcription(m, usage))).collect();
+            println!("{}", serde_json::to_string_pretty(&rows).map_err(|e| e.to_string())?);
+        }
+        "logs" => {
+            let ds = load_dataset(&data_dir)?;
+            let number = |flag: &str| arg_val(&args, flag).and_then(|s| s.parse::<f64>().ok()).ok_or_else(|| format!("{} <number> required", flag));
+            let usage = LogUse {
+                requests: number("--requests")? as u64,
+                kb_per_request: number("--kb")?,
+                events_per_request: number("--events")? as u32,
+                errors: number("--errors")? as u64,
+            };
+            let rows: std::collections::BTreeMap<_, _> = ds.log_costs.iter().map(|r| (&r.id, estimate_logs(r, usage))).collect();
+            println!("{}", serde_json::to_string_pretty(&rows).map_err(|e| e.to_string())?);
+        }
+        "projects" => {
+            let ds = load_dataset(&data_dir)?;
+            let number = |flag: &str| arg_val(&args, flag).and_then(|s| s.parse::<f64>().ok()).ok_or_else(|| format!("{} <number> required", flag));
+            let usage = ProjectUse {
+                projects: number("--count")? as u32,
+                mau: number("--mau")? as u64,
+                db_gb: number("--db")?,
+                egress_gb: number("--egress")?,
+                awake_hours: number("--hours")?,
+                commercial: number("--commercial")? > 0.0,
+            };
+            let rows: std::collections::BTreeMap<_, _> = ds
+                .project_rules
+                .iter()
+                .filter_map(|r| ds.services.iter().find(|s| s.id == r.service_id).map(|s| (s.id.clone(), estimate_projects(s, r, usage))))
+                .collect();
+            println!("{}", serde_json::to_string_pretty(&rows).map_err(|e| e.to_string())?);
+        }
         _ => {
-            println!("Usage: tierledge-engine <validate|export|simulate|credits|sso|storage|payments> [--data data]");
+            println!("Usage: tierledge-engine <validate|export|simulate|credits|sso|storage|payments|projects|copilot|actions|logs|transcription|speech|images|embeddings|vectors|sandboxes> [--data data]");
         }
     }
     Ok(())

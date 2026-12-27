@@ -101,6 +101,7 @@ const jsonLd = [
         then {rate(m.scheduled_price.input_per_1m_usd)} in / {rate(m.scheduled_price.output_per_1m_usd)} out from {m.scheduled_price.effective_date}. The table uses the price in effect today.
       </p>
     ))}
+    <p class="field-note" style="margin:10px 0 0;">On GPT-4o, GPT-4.1 or another older model? <a href="/llm/shutdown-dates/">Shutdown dates and what the replacement costs</a>.</p>
     <p class="field-note" style="margin:10px 0 0;">For a spreadsheet: <a href="/data/llm-prices.csv" download>token prices of {ds.models.length} current and {ds.older_models.length} older models (CSV)</a>.</p>
     <div class="action-row" style="margin:10px 0 0;">
       <button type="button" class="btn" id="llm-copy">Copy link to this estimate</button>

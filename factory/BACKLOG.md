@@ -4,24 +4,43 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
 
 ## Sıradaki
 
-0. **27 Aralık sürümü yayınlanırken** `data/updates.json` içindeki 27 Aralık tarihli Anthropic kaydına yayın gününü yaz ve paketi yeniden çıkar.
+0. **1 Ocak sürümü tek sürümdür** ve `claude/adoring-ritchie-9e3f67` dalındaki güven düzeltmelerini de içerir (sahibinin kararı, 27 Aralık). O dal, `claude/admiring-ritchie-ujpe5r`
+   dalının `e73e5c7` hâlini çakışmaları çözülmüş olarak içeriyor. Yayınlarken `data/updates.json` içindeki 27 Aralık tarihli Anthropic kaydına yayın gününü yaz,
+   Gemini değişikliğini `vendor_change` olarak ekle ve paketi yeniden çıkar.
 1. **Tarihi belli fiyat değişiklikleri.** Her birini satıcının sayfasında doğrula, sonra kaydı güncelle ve
    `data/updates.json` içine `vendor_change` olarak yaz:
+   - 1 Ocak sürümünden önce: `release-reviewer` ajanı `3182c2b..HEAD` aralığını incelesin (yedinci incelemenin düzeltmeleri ve sonrası). Öncesi incelendi.
    - 1 Ocak 2027: Gemini 3.8 Flash iki katına çıkıyor. Yeni fiyatı ana fiyat yap, `scheduled_price` alanını kaldır,
      `data/older_models.json` içindeki Gemini 3.6 Flash için de aynısını yap. Gemini 3.8 Flash ve Gemini Helium notlarındaki "From Jan 1" cümlesini geçmişe çevir, yayınla.
+     `data/text_to_speech.json` içindeki iki Gemini 3.8 TTS kaydı şimdiden yeni fiyatla yazıldı ("since January 1, 2027"): yayından önce Google'ın sayfasında doğrula, değişmediyse düzelt. Bu yüzden 1 Ocak'tan önce yayınlama.
      Aynı gün Clerk dizin eşitlemesini (SCIM) ücretlendirmeye başlıyor: Clerk SSO notundaki ve `/sso-pricing/` sayfasındaki "from January 1, 2027" ifadesini şimdiki zamana çevir.
+   - 6 Ocak 2027: tts-1, tts-1-hd ve gpt-4o-mini-tts kapanıyor. `/text-to-speech-pricing/` hesaplayıcısı onları o gün bırakıyor. Metinler tarihten sonra da doğru okunuyor; sonraki yayında cevap kutusunu, soruları, açıklamayı ve paylaşım kartını geçmiş zamana çevir.
+   - 28 Ocak 2027: Google Cloud'un Long Audio Synthesis yolu kapanıyor. `/text-to-speech-pricing/` içindeki cümleyi kaldır. 30 Ocak'ta eski Gemini TTS önizlemeleri kapanıyor.
+   - Metinden sese, buradan okunamayanlar: Deepgram Aura-1'in dilleri, Polly ve Deepgram'ın istek sınırları, Polly Standard'ın ücretsiz hakkının süresi (Amazon'un sayfaları çelişiyor), Speechmatics çevirisinin zaman bilgisi. Bir sayfa bunu açıkça söylerse kaydı tamamla.
    - 12 Ocak 2027: Gemini 4 modellerinde önbelleğe yazma 1,25 kat. Sayfalar bunu tarihiyle söylüyor. O gün doğrula, `scheduled_cache_write` değerini `cache_write_*` alanlarına taşı
      (Gemini Hydrogen dahil). Google, Helium'u Gemini 4 modelleri arasında sayıyor ama duyuruda adını vermiyor: ücret alınıyorsa ekle, notunu düzelt.
    - 15 Mart 2027: Cloudflare R2'nin eski abonelikleri de GB başına 0,0185 dolara geçiyor. `cloudflare-r2` notundaki "Older ones pay" cümlesini ve `web/src/lib/shareCards.ts` içindeki `r2Price` notunu kaldır.
    - 31 Mart 2027: Lemon Squeezy kapanıyor. O günden sonra `/payment-fees/` metinlerini geçmiş zamana çevir. 1 Aralık 2027'de Stripe'ın geçiş indirimi bitiyor.
+   - 20 Ocak 2027: Vercel, Flat Rate CDN'deki ekiplerde de ISR yazmalarını Observability Plus olayı olarak faturalıyor. `/log-pricing/` içindeki "free until January 19, 2027" ayracını kaldır.
+   - 14 Ocak, 22 Ocak ve 1 Nisan 2027: `/llm/shutdown-dates/` tarihlerini kaynak sayfalarda yeniden oku (`older_models.json` `shutdown`, `closing_models.json`). Metinler tarihten sonra da doğru kalacak biçimde yazıldı. Kapanan modelin fiyatı satıcının sayfasından silinirse kaydı olduğu gibi bırak, `last_verified` değişmez.
+   - 1 Ocak sürümünden önce: FLUX 3.1 Image'ın %25 tanıtım indirimi 31 Aralık'ta bitiyor. `data/image_generation.json` şimdiden indirimsiz fiyatla yazıldı: bfl.ai/pricing sayfasında doğrula.
+   - 1 Ocak'tan sonra: Azure MAI-Transcribe-2'nin saati 31 Aralık'a kadar kampanyayla $0.10. Yeni fiyatı oku ve modeli `data/transcription.json`'a ekle, kampanya bitmeden ekleme.
+   - 13 Şubat 2027: Deepgram'ın canlı ses kampanyası bitiyor (Nova-3 $0.0048, öncesi $0.0077). Fiyatı ve notu yeniden oku.
+   - 10 Şubat 2027: gpt-image-2 kapanıyor. `/image-generation-pricing/` hesaplayıcısı onu o gün bırakıyor. Sonraki yayında cevap kutusunu, taşınma tablosunu, soruları ve açıklamayı geçmiş zamana çevir. 15 Mart'ta Gemini 2.5 Flash Image için de.
+   - Görsel üretme: GPT-Image-2.6'nın model sayfası Batch'i desteklenmiyor diyor, fiyat listesinde Batch fiyatı var. Model sayfası değişince `batch_discount_pct` değerini 50 yap ve sayfadaki cümleyi kaldır.
+   - 26 Şubat 2027: whisper-1 ve üç gpt-4o yazıya dökme modeli kapanıyor. `/speech-to-text-pricing/` hesaplayıcısı onları o gün kendiliğinden bırakıyor. Yazıları yeniden oku: tablo ve sorular geçmiş zamana, açıklamadaki whisper-1 fiyatı çıkmalı, paylaşım kartına yeni bir satır gelmeli.
+   - 5 ve 17 Şubat 2027: Anthropic, Claude Opus 4.6 ve Sonnet 4.6 için en erken bu günleri veriyor. Kesin tarih duyurulduysa `shutdown` ekle.
+   - 14 Ocak 2027: Copilot kod incelemesinde varsayılan Balanced yerine Adaptive oluyor. GitHub'ın belgesinde doğrula, `/github-copilot-credits/` cümlesini şimdiki zamana çevir.
+   - 17 Mayıs 2027: Copilot'ta MAI Code 2 ve MAI Code 2 Flash iki katına çıkıyor (`data/copilot.json`).
+   - 2027 başı (günü belli değil): Supabase kayıtları faturalamaya başlıyor. `data/log_costs.json` içindeki `not_yet` alanını kaldır, `/log-pricing/` cevabını ve Supabase kaydının notunu şimdiki zamana çevir.
+     Neon da beta bitince kayıtlara fiyat koyacak.
    - 1 Şubat 2027'ye kadar: MongoDB Atlas artışı bitiyor; kayıtta yeni fiyatlar var, artış cümlesini kaldır.
 2. **Hetzner CX serisi.** 24 Aralık'ta satışta değildi, bu yüzden CPX fiyatlanıyor. Her vardiyada bak; geri gelirse
    CX23 ve CX33'ü geri ekle.
 3. **Auth0 50.000 kullanıcı üstü.** Auth0 bu sınırın üstünde fiyat yayınlamıyor (30.000 üstü yalnızca auth0.com/pricing.md içinde),
    hesap "uyan plan yok" diyor. Sayfa değişirse ekle. Firebase'in ücretli Identity Platform eki (MFA, SAML) de hesapta seçilemiyor.
 4. **Mistral 5 Flash ve Nano.** Fiyatları yayınlandı ama ikisi de önizlemede. Önizleme bitince ekle.
-5. Supabase Pro'da ek proje başına işlem ücreti (ayda 10 dolardan) metinde var, hesapta yok.
-6. **Scaleway kredi programı.** Sayfası otomatik okumayı reddediyor (403), kayıt 20 Aralık'tan kalma. Arama sonuçları
+5. **Scaleway kredi programı.** Sayfası otomatik okumayı reddediyor (403), kayıt 20 Aralık'tan kalma. Arama sonuçları
    Founders için 1.000 avro, Early için 9.000 avro ve Growth için 36.000 avroya kadar gösteriyor. Sayfa bir tarayıcıda okunmadan kayıt değişmez.
    Kayıt denetlenince `/about/` ve `/corrections/` sayfalarındaki "could not recheck" cümlesi kendiliğinden kalkar.
 
@@ -36,11 +55,22 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
   `website-price-api.hetzner.com/api/v1/products/CLOUD_84` (85: ek depolama, 86: ek trafik) adresinde; sayfanın düz metni yalnızca avro gösteriyor.
 - Harcama sınırları: Cloudflare sınırı başka ürünlere de getireceğini yazıyor (R2 gelirse kayıt değişir). AWS'nin eski hesaplara sınır verip vermediği,
   duraklatılan projede S3 dosyalarının faturalanıp faturalanmadığı ve OpenAI otomatik yüklemesinin varsayılanı belgelerinde bulunamadı (`docs.aws.amazon.com` ve `help.openai.com` bu ortamdan açılmıyor).
-- Supabase kayıt (log) ücretini duyurdu, 2027 başında faturalamaya başlayacak: Pro ve Team'de 20 GB üstü GB başına 0,50 dolar. Tarih belli olunca kaydı güncelle.
 - SSO müşteri sayısı ana hesaplayıcıda da seçilebilsin; şimdilik yalnızca `/sso-pricing/` sayfasında. O sayfaya AWS Cognito gibi yeni kimlik servisleri eklenebilir.
 - DeepSeek için yoğun olmayan saat payı: şu an bütün gün yoğun saat fiyatı kullanılıyor.
-- Kodlama aboneliği mi API mi (Copilot, Claude Code, Codex): API tarafı hesaplanabiliyor ama satıcılar abonelik kotasını token olarak yazmıyor, kesin başa baş noktası verilemez.
-- Hata izleme ve kayıt saklama (Sentry, Better Stack, Axiom, Grafana Cloud, PostHog, Datadog): talep var, birimleri farklı olduğu için iş büyük.
+- Kodlama aboneliği mi API mi: Copilot artık kredisini token fiyatıyla yayınlıyor ve sayfası var (`/github-copilot-credits/`). Claude Code ve Codex kotalarını token olarak yazmıyor, onlar için başa baş noktası verilemez.
+- Vektör sayfalarında olmayanlar: Cohere (fiyat sayfası çağrı başına fiyat göstermiyor), Jina (sitesi otomatik okumayı reddediyor), Qdrant Cloud (fiyat yalnızca hesaplayıcısında),
+  Amazon'un gömme modelleri (fiyatlar sayfaya ayrıca yükleniyor). Eklenebilecekler: Neon ve başka Postgres sunucuları (kendi ölçümleri gerekir), MongoDB Atlas Vector Search.
+- 14 Mayıs 2028: gemini-embedding-001 kapanıyor. `/embedding-pricing/` hesaplayıcısı onu o gün bırakıyor.
+- `/sandbox-pricing/` sayfasında olmayanlar: Northflank, Blaxel, Beam ve Runloop (fiyat sayfaları okunmadı). AWS AgentCore'un en büyük boyu yalnızca `docs.aws.amazon.com`'da
+  (bu ortamdan açılmıyor); hesap AWS'nin kendi örneğindeki 2 vCPU ve 4 GB'ta bitiyor. DigitalOcean Harness Runtime önizlemeden çıkınca notunu güncelle.
+  Daytona Tier 1'in belleği aynı sayfada hem 10 hem 20 GB yazıyor (10 kullanıyoruz); AWS Lambda MicroVMs'in en küçük taban boyu da yalnız o kapalı belgede.
+- Doğrulanacak ipuçları: Tigris'i Dropbox aldı, Better Auth Vercel'e katılıyor (kayıtların notlarına), MongoDB Atlas ocakta ücretsiz geliştirici desteği ekliyor.
+- Vercel Cron Jobs yerini Schedules'a bırakıyor (beta; 30 Haziran 2027'den sonra kendiliğinden geçiş): Hobby ayda 5.000 çalıştırma, Pro milyonda 5 dolardan başlıyor. Zamanlanmış iş fiyatları sayfası olabilir.
+- Vercel Token Pass (18 Aralık'ta değişti): 5 dolara ayda 100, 20 dolara 200 dolarlık açık model kullanımı. Copilot sayfasına benzer bir hesap olabilir.
+- Cloudflare Email Service beta'dan çıkınca kaydın notunu, SOC 2 listesine girince `soc2_included` alanını güncelle.
+- `/log-pricing/`: Sentry'nin kayıt saklama süresi fiyat sayfasında yazmıyor (`docs.sentry.io` bu ortamdan açılmıyor). Better Stack, Axiom, Grafana Cloud ve Datadog eklenebilir; sayfaları buradan okunamadı.
+- Deno Deploy (nisanda kapanıyor) ve Val Town (10 Ocak) taşınma sayfası: talep zayıf, tarihler yalnızca arama sonucundan.
+- Hetzner'den ucuz sunucular; AWS RDS'in eski Postgres sürümleri için 1 Mart'ta başlayan ücreti (siteye uyumu zayıf).
 - Heroku Postgres Advanced'ın ek depolaması faturalama belgesinde GB başına 0,30 dolar, eklenti sayfasında 0,20 dolar. Kayıt 0,30 kullanıyor; satıcı düzeltince güncelle.
   Heroku Performance dyno'ları taşınma hesaplayıcısında yok: kendi işlemcileri var, bellekle karşılaştırılamaz.
 - `/payment-fees/`: Creem kayıtlı kart taşımayı geliştiriyor, Dodo'nun fiyat sayfası ile soru sayfası PayPal konusunda çelişiyor. Kayıtlar kontrol edilirken ikisine de bak.

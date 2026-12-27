@@ -2,6 +2,7 @@
 import NeedsScript from '../components/NeedsScript.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import rawBundle from '../data/bundle.json';
+import { CALCULATOR_GROUPS } from '../lib/calculators';
 import { BUILD_DATE, listNames, shortName } from '../lib/display';
 import { applyScheduledPrices } from '../lib/pricing';
 import { DEFAULT_PROFILE } from '../lib/profileStore';
@@ -34,6 +35,16 @@ const dbs = byCat('database');
 const auth = byCat('auth');
 const email = byCat('email');
 
+/** The questions people bring most often, by the words they use. */
+const QUICK = [
+  ['/llm/', 'LLM APIs'],
+  ['/bandwidth/', 'Bandwidth'],
+  ['/storage-pricing/', 'File storage'],
+  ['/image-generation-pricing/', 'Image generation'],
+  ['/github-actions-pricing/', 'GitHub Actions'],
+  ['/payment-fees/', 'Payment fees'],
+];
+
 const faqs = [
   {
     q: 'How does TierLedge calculate monthly SaaS and AI bills?',
@@ -65,6 +76,11 @@ const jsonLd = [buildWebAppSchema(), buildFaqSchema(faqs)];
   <p class="subtitle">
     Pick your services and usage to get the monthly bill, the point where each free tier runs out, and the price of every alternative.
     The arithmetic is open and runs in your browser.
+  </p>
+  <p class="quick-links">
+    Only one question?
+    {QUICK.map(([path, label]) => <a href={path}>{label}</a>)}
+    <a href="/calculators/"><strong>All calculators</strong></a>
   </p>
 
   <NeedsScript />
@@ -242,18 +258,17 @@ const jsonLd = [buildWebAppSchema(), buildFaqSchema(faqs)];
       </div>
 
       <div class="panel" style="margin-top:16px;">
-        <h2>Look something up</h2>
-        <div class="link-grid">
-          <a class="link-card" href="/llm/"><strong>LLM API prices</strong><div class="field-note">{bundle.models.length} models on your own token volume.</div></a>
-          <a class="link-card" href="/free-tiers/"><strong>Free tiers compared</strong><div class="field-note">Limits, commercial use and the next plan's price.</div></a>
-          <a class="link-card" href="/bandwidth/"><strong>Bandwidth pricing</strong><div class="field-note">What 1 TB of traffic costs on each host.</div></a>
-          <a class="link-card" href="/storage-pricing/"><strong>Object storage pricing</strong><div class="field-note">S3, R2 and {bundle.storage.length - 3} more on your own files and traffic.</div></a>
-          <a class="link-card" href="/sso-pricing/"><strong>SSO pricing</strong><div class="field-note">What SAML costs for each business customer.</div></a>
-          <a class="link-card" href="/spending-limits/"><strong>Spending limits</strong><div class="field-note">Who stops at your budget and who sends the bill.</div></a>
-          <a class="link-card" href="/payment-fees/"><strong>Payment fees</strong><div class="field-note">Lemon Squeezy closes in March. What the others take.</div></a>
-          <a class="link-card" href="/heroku-migration/"><strong>Leaving Heroku?</strong><div class="field-note">The same dynos and database on other hosts.</div></a>
-          <a class="link-card" href="/compare/"><strong>Head-to-head comparisons</strong><div class="field-note">Vercel vs Cloudflare, Supabase vs Neon and more.</div></a>
-          <a class="link-card" href="/credits/"><strong>Startup credits</strong><div class="field-note">{bundle.credits.length} programs and who really qualifies.</div></a>
+        <div class="toolbar-inline">
+          <h2 style="margin:0;">Price one thing</h2>
+          <a href="/calculators/" style="font-size:12px;">All calculators with short answers</a>
+        </div>
+        <div class="tool-groups">
+          {CALCULATOR_GROUPS.map((g) => (
+            <div>
+              <h3>{g.name}</h3>
+              <ul>{g.items.map((c) => <li><a href={c.path}>{c.name}</a><div class="field-note">{c.note}</div></li>)}</ul>
+            </div>
+          ))}
         </div>
       </div>
 

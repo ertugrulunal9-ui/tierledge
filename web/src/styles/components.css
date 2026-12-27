@@ -359,7 +359,33 @@ a.btn { text-decoration: none; }
 .faq-item h3 { margin: 0 0 4px; font-size: 13.5px; color: var(--ink); }
 .faq-item p { margin: 0; font-size: 13px; color: var(--ink-secondary); overflow-wrap: anywhere; }
 
-.footer-links { display: flex; gap: 12px; flex-wrap: wrap; font-family: var(--font-mono); font-size: 11.5px; }
+.footer-about { margin: 0 0 16px; }
+.footer-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px; }
+.footer-links h2 { font-size: 12px; margin: 0 0 4px; color: var(--ink-secondary); }
+.footer-links ul { list-style: none; margin: 0; padding: 0; }
+.footer-links a { display: inline-block; padding: 3px 0; }
+
+.quick-links { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: -8px 0 16px; font-size: 13px; color: var(--ink-secondary); }
+
+.tool-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 24px; }
+.tool-groups h3 { margin: 0 0 4px; font-size: 13px; color: var(--ink-secondary); }
+.tool-groups ul { list-style: none; margin: 0; padding: 0; }
+.tool-groups li { padding: 7px 0; border-top: 1px solid var(--border); }
+.tool-groups li a { font-weight: 600; }
+
+.fact-group { margin-bottom: 24px; }
+.fact-card { position: relative; background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; }
+.fact-card:hover { border-color: var(--accent); }
+.fact-card h3 { margin: 0; font-size: 15px; }
+/* The whole card leads to the calculator. */
+.fact-card h3 a::after { content: ""; position: absolute; inset: 0; }
+.fact-question { margin: 6px 0 2px; }
+.facts { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
+.facts th { font-weight: 400; text-align: left; }
+.facts th, .facts td { padding: 4px 0; border-top: 1px solid var(--border); vertical-align: top; }
+.facts td, .facts thead th { text-align: right; padding-left: 12px; font-family: var(--font-mono); white-space: nowrap; }
+.facts thead th { font-size: 11px; color: var(--ink-secondary); }
+.facts thead th, .facts thead td { border-top: 0; }
 
 .compare-grid + .panel, .panel + .compare-grid, .answer-box + .panel { margin-top: 16px; }
 
@@ -383,6 +409,8 @@ a.btn { text-decoration: none; }
 }
 
 .calc-controls .control-group { margin-bottom: 0; }
+.job-row { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+.job-row .job-name { margin: 0; align-self: center; font-size: 13px; font-weight: 600; }
 
 .calc-result { margin: 14px 0; padding: 12px 14px; background: var(--bg-muted); border-radius: var(--radius); }
 .calc-result .formula-line { margin: 6px 0 0; font-size: 12px; overflow-wrap: anywhere; }
@@ -422,6 +450,7 @@ a.btn { text-decoration: none; }
 
 @media (max-width: 920px) {
   .calc-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .job-row .job-name, .job-row .job-runner { grid-column: 1 / -1; }
   /* Keeps the focused control clear of the bar fixed to the bottom edge. */
   html:has(.bill-bar) { scroll-padding-bottom: 64px; }
   .bill-bar {
@@ -448,6 +477,7 @@ a.btn { text-decoration: none; }
 @media (max-width: 920px) {
   .sim-layout { grid-template-columns: 1fr; }
   .charts-grid, .credit-grid, .link-grid, .compare-grid { grid-template-columns: 1fr; }
+  .tool-groups { grid-template-columns: 1fr; }
   .filter-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
@@ -490,3 +520,6 @@ a.btn { text-decoration: none; }
     color: var(--ink-muted);
   }
 }
+
+.toggle-row { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.toggle { display: inline-flex; align-items: baseline; gap: 6px; }

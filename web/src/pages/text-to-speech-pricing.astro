@@ -1,0 +1,193 @@
+---
+import NeedsScript from '../components/NeedsScript.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import rawBundle from '../data/bundle.json';
+import { checkedSpan, datedTitle, latestOf, listNames, longDate, usd } from '../lib/display';
+import { buildBreadcrumbSchema, buildFaqSchema } from '../lib/seo';
+import { closingBadge, EXAMPLE_NOTE, MAX_CHARACTERS, MAX_SPEED, millionPrice, MIN_SPEED, perMillion, rankSpeech, SPEECH_EXAMPLES, speechCells, speechHeadline, speechName, speechUse, SPEED, spokenTime } from '../lib/speech';
+import type { Dataset, SpeechModel } from '../lib/types';
+
+const ds = rawBundle as unknown as Dataset;
+const all = ds.text_to_speech;
+const model = (id: string) => all.find((m) => m.id === id)!;
+const start = SPEECH_EXAMPLES[0].state;
+const rows = rankSpeech(ds, speechUse(start));
+const checked = all.map((m) => m.last_verified);
+
+const [tts, hd, realtime, assembly, groq, chirp, wavenet, polly, gemini] = ['openai-tts-1', 'openai-tts-1-hd', 'openai-realtime-mini', 'assemblyai-tts', 'groq-orpheus', 'google-chirp', 'google-wavenet', 'polly-standard', 'gemini-flash-tts'].map(model);
+const day = longDate(tts.closes!);
+const closing = ds.closing_models.find((c) => c.api_names.includes('tts-1'))!;
+// The text below speaks about these models by name, so the data has to agree with it.
+if (all.filter((m) => m.closes).length !== 2 || hd.closes !== tts.closes || closing.replacement !== realtime.name || !closing.api_names.includes('gpt-4o-mini-tts')) throw new Error('The text-to-speech page says tts-1, tts-1-hd and gpt-4o-mini-tts close on one day and names their replacement');
+if (listNames(all.filter((m) => m.openai_request && !m.closes).map((m) => m.provider)) !== 'AssemblyAI and Groq') throw new Error('The text-to-speech page says AssemblyAI and Groq take the request of OpenAI');
+if (!polly.free!.startsWith('5 million characters a month. ')) throw new Error('The text-to-speech page says how much Amazon gives away');
+if (perMillion(wavenet) !== perMillion(polly) || all.some((m) => perMillion(m) < perMillion(wavenet))) throw new Error('The text-to-speech page says the older voices of Google Cloud and Amazon are the cheapest');
+
+const HOUR = SPEED * 60;
+const hour = (m: SpeechModel) => usd((perMillion(m) * HOUR) / 1e6);
+const againstTts = (m: SpeechModel): string => {
+  const pct = Math.round((perMillion(m) / perMillion(tts) - 1) * 100);
+  return pct === 0 ? 'same as tts-1' : `${pct > 0 ? '+' : '−'}${Math.abs(pct)}% vs tts-1`;
+};
+if (Math.abs(perMillion(realtime) / perMillion(hd) - 1) > 0.05) throw new Error('The text-to-speech page says the replacement costs about as much as tts-1-hd');
+const free = (id: string) => model(id).million_character_steps[0].up_to / 1e6;
+/** The lowest prices among the newer voices, one for each vendor. */
+const modern = all.filter((m) => !m.closes && m !== wavenet && m !== polly && !/older model/.test(m.note)).sort((a, b) => perMillion(a) - perMillion(b));
+const lowest = modern.filter((m, i) => modern.findIndex((x) => x.provider === m.provider) === i && perMillion(m) <= perMillion(tts));
+const sources = [...new Map(all.map((m) => [m.provider, m.source_url] as const))];
+
+const moves = [
+  {
+    m: realtime,
+    change: "The code. It works in OpenAI's Realtime API only, so one request becomes a WebSocket or WebRTC session.",
+    differs: 'It is a reasoning model for voice conversations. Set the lowest reasoning effort, because thinking is billed too, and check that it says your text word for word. The voices fable, nova and onyx do not exist there.',
+  },
+  {
+    m: assembly,
+    change: 'The base URL, the key and the model name. For text that is not English also send the language, or it is read as English.',
+    differs: "Every OpenAI voice name gives the same voice in a language, so pick one of theirs. No Opus, AAC or FLAC, and no other speed than 1. Up to 5,000 characters a request.",
+  },
+  {
+    m: groq,
+    change: 'The base URL, the key, the model name, the voice, and response_format to wav.',
+    differs: 'Groq calls it a preview model that is not for production and may stop at short notice. Up to 200 characters a request, so a longer text has to be cut and the pieces joined. This model speaks English only.',
+  },
+];
+
+const faqs = [
+  {
+    q: 'When does tts-1 shut down?',
+    a: `OpenAI shuts down tts-1, tts-1-hd and gpt-4o-mini-tts in its API on ${day}. No model is left on the endpoint /v1/audio/speech after that. OpenAI names ${realtime.name} as the replacement.`,
+  },
+  {
+    q: 'Does the replacement work on /v1/audio/speech?',
+    a: `No. OpenAI says that ${realtime.name} is not supported there: it works in the Realtime API, over WebSocket or WebRTC. If you want to keep your code, AssemblyAI (${millionPrice(assembly)} for a million characters) and Groq (${millionPrice(groq)}, a preview model) take the same request at their own address.`,
+  },
+  {
+    q: 'How much does OpenAI text-to-speech cost?',
+    a: `Until ${day}, tts-1 costs ${usd(perMillion(tts))} for a million characters and tts-1-hd ${usd(perMillion(hd))}, which is ${hour(tts)} and ${hour(hd)} for an hour of speech at ${SPEED} characters a minute. ${realtime.name} bills the audio instead: $${realtime.usd_per_audio_minute} for a minute, plus a little for the text. Without any thinking that is about ${hour(realtime)} an hour or ${usd(perMillion(realtime))} for a million characters at that speed.`,
+  },
+  {
+    q: 'What is the cheapest text-to-speech API?',
+    a: `The older voices of Google Cloud (WaveNet and Standard) and Amazon (Standard) cost ${usd(perMillion(wavenet))} for a million characters. Among newer voices the lowest list prices are ${listNames(lowest.map((m) => `${speechName(m)} at ${millionPrice(m)}`))}. The price does not tell you how a voice sounds: listen to the samples of two or three of them first.`,
+  },
+  {
+    q: 'Is there a free text-to-speech API?',
+    a: `Within limits, yes. Google Cloud gives ${free('google-wavenet')} million characters a month on WaveNet and Standard voices and ${free('google-chirp')} million on Chirp 3 HD. Amazon Polly lists 5 million on Standard voices, but its pages disagree on whether that ends after 12 months. New AWS customers also get up to $200 of credit. Azure: ${model('azure-neural').free} ElevenLabs: ${model('elevenlabs-v4').free} Cloudflare: ${model('cloudflare-aura-1').free!.replace('this model', 'Deepgram aura-1')} Gemini API: ${gemini.free}`,
+  },
+  {
+    q: 'How long is a million characters of speech?',
+    a: `Vendors count differently. Amazon puts it at 23 hours and 8 minutes, Speechmatics at about 20 hours, and ElevenLabs counts about 1,000 characters to the minute, which makes 16 hours and 40 minutes. We calculate with ${SPEED} characters a minute, ${spokenTime(1e6, SPEED)}. You can change that in the calculator.`,
+  },
+];
+
+const title = datedTitle('Text-to-Speech API Pricing After tts-1', latestOf(...checked));
+const desc = `tts-1 is ${usd(perMillion(tts))} per million characters until ${day}. Compare ${all.filter((m) => !m.closes).length} other text-to-speech models by price and see which ones keep your code.`;
+const jsonLd = [
+  buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Calculators', path: '/calculators/' }, { name: 'Text-to-speech pricing', path: '/text-to-speech-pricing/' }]),
+  buildFaqSchema(faqs),
+];
+---
+<BaseLayout title={title} description={desc} active="calculators" canonicalPath="/text-to-speech-pricing/" jsonLd={jsonLd}>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/calculators/">Calculators</a> / Text-to-speech pricing</nav>
+  <h1>What does a million characters of speech cost?</h1>
+  <p class="subtitle">Some vendors bill the text you send, others the audio you get back. Here is everything per million characters. Last checked {checkedSpan(checked)}.</p>
+
+  <div class="answer-box">
+    <strong>Direct answer:</strong> Until {day}, OpenAI's tts-1 costs {usd(perMillion(tts))} for a million characters, {spokenTime(1e6, SPEED)} of speech. Then it shuts down. The model OpenAI names instead, {realtime.name}, costs {millionPrice(realtime)} and needs new code. AssemblyAI ({millionPrice(assembly)}) and Groq ({millionPrice(groq)}, a preview model) take the same request as tts-1. The older voices of Google Cloud and Amazon cost {usd(perMillion(wavenet))}.
+  </div>
+
+  <div class="panel stack-gap" id="calculator">
+    <h2>Your text for a month, cheapest first</h2>
+    <NeedsScript />
+    <div class="action-row" role="group" aria-label="Examples">
+      {SPEECH_EXAMPLES.map((e, i) => <button type="button" class:list={['preset-btn', { active: i === 0 }]} aria-pressed={i === 0 ? 'true' : 'false'} data-example={e.id}>{e.label}</button>)}
+    </div>
+    <div class="calc-controls">
+      <div class="control-group">
+        <label for="ts-characters">Characters a month</label>
+        <input id="ts-characters" type="number" min="0" max={MAX_CHARACTERS} step="1" value={start.characters} />
+      </div>
+      <div class="control-group">
+        <label for="ts-speed">Characters spoken in a minute</label>
+        <input id="ts-speed" type="number" min={MIN_SPEED} max={MAX_SPEED} step="1" value={start.speed} />
+      </div>
+    </div>
+    <div class="toggle-row" style="margin-top:10px;">
+      <label class="toggle"><input id="ts-openai" type="checkbox" checked={start.openai === 1} /> Takes the same request as tts-1</label>
+      <label class="toggle"><input id="ts-language" type="checkbox" checked={start.language === 1} /> Speaks more than English</label>
+    </div>
+    <p class="visually-hidden" role="status" id="ts-status"></p>
+    <div class="calc-result"><strong id="ts-headline">{speechHeadline(rows, start)}</strong></div>
+    <div class="table-scroll">
+      <table class="ledger versus">
+        <thead><tr><th>Model</th><th class="num">1M characters</th><th class="num">Your month</th></tr></thead>
+        <tbody id="ts-rows">
+          {rows.map((r) => {
+            const c = speechCells(r, start.characters);
+            return (
+              <tr>
+                <td><strong>{r.m.name}</strong> · {r.m.provider}{r.m.closes && <> <span class="badge badge-cliff">{closingBadge(r.m)}</span></>}<div class="field-note">{c.detail}</div></td>
+                <td class="num">{millionPrice(r.m)}</td>
+                <td class:list={['num', { words: r.cost === undefined }]}>{r.cost === undefined ? c.price : <strong>{c.price}</strong>}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+    <p class="field-note" style="margin:10px 0;">List prices without tax or volume contracts. "1M characters" is the price before free characters. "Your month" has the monthly free characters of Google Cloud, Cloudflare's daily free Neurons (used evenly over 30 days, on nothing else) and its $5 plan in it. Other free amounts are named but not taken off. "About" marks models that bill audio: their price follows from how fast the voice speaks. {EXAMPLE_NOTE}</p>
+    <button type="button" class="btn" id="ts-copy">Copy link to this estimate</button>
+  </div>
+
+  <div class="panel" id="tts-1">
+    <h2>Where your tts-1 code can go</h2>
+    <p class="field-note panel-note">OpenAI shuts down tts-1, tts-1-hd and gpt-4o-mini-tts on {day}. These are the replacement it names and the two vendors in our list that take the same request.</p>
+    <div class="table-scroll">
+      <table class="ledger stack">
+        <thead><tr><th>Move to</th><th class="num">1M characters</th><th>What you change</th><th>What is different</th></tr></thead>
+        <tbody>
+          {moves.map(({ m, change, differs }) => (
+            <tr>
+              <td><strong>{m.name}</strong> · {m.provider}</td>
+              <td class="num" data-label="1M characters">{millionPrice(m)}<div class="field-note">{againstTts(m)}</div></td>
+              <td class="full" data-label="What you change">{change}</td>
+              <td class="full" data-label="What is different">{differs}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p style="margin:10px 0 0;">Coming from tts-1-hd ({usd(perMillion(hd))})? Then {realtime.name} costs about the same, and so do Google's Chirp 3 HD voices ({millionPrice(chirp)}). Both need new code. gpt-4o-mini-tts has no price per character: it costs $12 for a million tokens of audio, and OpenAI does not say how many of them a minute has. All dates are in our <a href="/llm/shutdown-dates/">list of closing models</a>.</p>
+  </div>
+
+  <div class="panel">
+    <h2>What the price of a million characters leaves out</h2>
+    <ul style="margin:0; padding-left:20px;">
+      <li><strong>The speed of the voice.</strong> OpenAI's {realtime.name} and Gemini bill the audio. At 1,000 characters a minute, a million of them cost {usd(perMillion(realtime, 1000))} on {realtime.name}, at 600 they cost {usd(perMillion(realtime, 600))}. Slow, dramatic reading is dearer there. Everywhere else it costs the same.</li>
+      <li><strong>What counts as a character.</strong> Spaces and line breaks do. Google Cloud and Azure also bill most SSML tags, so a text full of pauses and accents costs more than it looks. On Azure every Chinese character counts as two.</li>
+      <li><strong>Long texts.</strong> One request takes 200 characters on Groq, 4,096 on tts-1, 5,000 on AssemblyAI and 100,000 on Eleven v4. Google Cloud takes 5,000 bytes, and an accented letter has two of them. Its Long Audio Synthesis, which took a million, shuts down on January 28, 2027. Longer texts have to be cut at the end of a sentence.</li>
+      <li><strong>Reading the same text twice.</strong> A second request costs the full price again. Save the audio: Amazon says in its price list that you may store and replay it for free.</li>
+      <li><strong>Silence.</strong> Azure bills the characters even when no audio comes out because the voice does not speak the language of the text.</li>
+      <li><strong>Commercial use.</strong> The Free plan of ElevenLabs has no commercial license.</li>
+      <li><strong>Prices that changed.</strong> The two Gemini 3.8 speech models cost twice as much since January 1, 2027. Older comparisons still show {usd(perMillion(gemini) / 2)} for Gemini 3.8 Flash TTS.</li>
+    </ul>
+  </div>
+
+  <div class="panel">
+    <h2>Questions about text-to-speech prices</h2>
+    <div class="faq-list">
+      {faqs.map((f) => (<div class="faq-item"><h3>{f.q}</h3><p>{f.a}</p></div>))}
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Sources and the next step</h2>
+    <p style="margin:0;">Prices: {sources.map(([provider, url], i) => <>{i > 0 && ', '}<a href={url} target="_blank" rel="noopener noreferrer">{provider}</a></>)}. A voice agent also has to listen and to think: see <a href="/speech-to-text-pricing/">what an hour of speech-to-text costs</a> and compare models in <a href="/llm/">the LLM price calculator</a>.</p>
+    <p style="margin:10px 0 0;">Building a voice product? Startups without investors can apply for credits at <a href="/credits/assemblyai-startup-program/">AssemblyAI</a>, <a href="/credits/elevenlabs-grants/">ElevenLabs</a> and <a href="/credits/deepgram-startup-program/">Deepgram</a>.</p>
+  </div>
+
+  <script>
+    import '../scripts/speechCalculator';
+  </script>
+</BaseLayout>

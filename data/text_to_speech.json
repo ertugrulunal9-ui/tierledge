@@ -1,0 +1,572 @@
+[
+  {
+    "id": "openai-tts-1",
+    "provider": "OpenAI",
+    "name": "tts-1",
+    "million_character_steps": [
+      {
+        "up_to": 0,
+        "usd": 15
+      }
+    ],
+    "usd_per_audio_minute": 0,
+    "plan_usd": 0,
+    "openai_request": true,
+    "english_only": false,
+    "preview": false,
+    "closes": "2027-01-06",
+    "note": "Up to 4,096 characters a request.",
+    "free": null,
+    "source_url": "https://developers.openai.com/api/docs/pricing",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "openai-tts-1-hd",
+    "provider": "OpenAI",
+    "name": "tts-1-hd",
+    "million_character_steps": [
+      {
+        "up_to": 0,
+        "usd": 30
+      }
+    ],
+    "usd_per_audio_minute": 0,
+    "plan_usd": 0,
+    "openai_request": true,
+    "english_only": false,
+    "preview": false,
+    "closes": "2027-01-06",
+    "note": "Up to 4,096 characters a request.",
+    "free": null,
+    "source_url": "https://developers.openai.com/api/docs/pricing",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "openai-realtime-mini",
+    "provider": "OpenAI",
+    "name": "gpt-realtime-2.1-mini",
+    "million_character_steps": [
+      {
+        "up_to": 0,
+        "usd": 0.75
+      }
+    ],
+    "usd_per_audio_minute": 0.024,
+    "plan_usd": 0,
+    "openai_request": false,
+    "english_only": false,
+    "preview": false,
+    "closes": null,
+    "note": "OpenAI's replacement for tts-1. Billed in tokens: $20 per million of audio, 1,200 of them for a minute. The text goes in at $0.60 per million and comes back as a transcript at $2.40. Thinking, instructions and earlier turns of a session cost extra. Works in the Realtime API only.",
+    "free": null,
+    "source_url": "https://developers.openai.com/api/docs/pricing",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "gemini-flash-tts",
+    "provider": "Google Gemini API",
+    "name": "Gemini 3.8 Flash TTS",
+    "million_character_steps": [
+      {
+        "up_to": 0,
+        "usd": 0.25
+      }
+    ],
+    "usd_per_audio_minute": 0.027,
+    "plan_usd": 0,
+    "openai_request": false,
+    "english_only": false,
+    "preview": false,
+    "closes": null,
+    "note": "Billed in tokens: $18.00 per million of audio, 1,500 of them for a minute, and $1.00 per million of text. This is the price since January 1, 2027, twice the one before. Half of it in the Batch API. Up to 8,192 tokens of text and about 11 minutes of audio a request.",
+    "free": "on the free tier, within its rate limits. Google uses what you send there to improve its products.",
+    "source_url": "https://ai.google.dev/gemini-api/docs/pricing",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "gemini-flash-lite-tts",
+    "provider": "Google Gemini API",
+    "name": "Gemini 3.8 Flash-Lite TTS",
+    "million_character_steps": [
+      {
+        "up_to": 0,
+        "usd": 0.25
+      }
+    ],
+    "usd_per_audio_minute": 0.018,
+    "plan_usd": 0,
+    "openai_request": false,
+    "english_only": false,
+    "preview": false,
+    "closes": null,
+    "note": "Billed in tokens: $12.00 per million of audio, 1,500 of them for a minute, and $1.00 per million of text. This is the price since January 1, 2027, twice the one before. Half of it in the Batch API. Up to 8,192 tokens of text and about 11 minutes of audio a request.",
+    "free": "on the free tier, within its rate limits. Google uses what you send there to improve its products.",
+    "source_url": "https://ai.google.dev/gemini-api/docs/pricing",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "google-chirp",
+    "provider": "Google Cloud",
+    "name": "Chirp 3 HD voices",
+    "million_character_steps": [
+      {
+        "up_to": 1000000,
+        "usd": 0
+      },
+      {
+        "up_to": 0,
+        "usd": 30
+      }
+    ],
+    "usd_per_audio_minute": 0,
+    "plan_usd": 0,
+    "openai_request": false,
+    "english_only": false,
+    "preview": false,
+    "closes": null,
+    "note": "Up to 5,000 bytes a request. A custom voice costs $60 and has no free characters.",
+    "free": "1 million characters a month.",
+    "source_url": "https://cloud.google.com/text-to-speech/pricing",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "google-neural2",
+    "provider": "Google Cloud",
+    "name": "Neural2 voices",
+    "million_character_steps": [
+      {
+        "up_to": 1000000,
+        "usd": 0
+      },
+      {
+        "up_to": 0,
+        "usd": 16
+      }
+    ],
+    "usd_per_audio_minute": 0,
+    "plan_usd": 0,
+    "openai_request": false,
+    "english_only": false,
+    "preview": false,
+    "closes": null,
+    "note": "Google lists it as a legacy model. Up to 5,000 bytes a request.",
+    "free": "1 million characters a month.",
+    "source_url": "https://cloud.google.com/text-to-speech/pricing",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "google-wavenet",
+    "provider": "Google Cloud",
+    "name": "WaveNet voices",
+    "million_character_steps": [
+      {
+        "up_to": 4000000,
+        "usd": 0
+      },
+      {
+        "up_to": 0,
+        "usd": 4
+      }
+    ],
+    "usd_per_audio_minute": 0,
+    "plan_usd": 0,
+    "openai_request": false,
+    "english_only": false,
+    "preview": false,
+    "closes": null,
+    "note": "Google lists it as a legacy model. Standard voices cost the same. Up to 5,000 bytes a request.",
+    "free": "4 million characters a month.",
+    "source_url": "https://cloud.google.com/text-to-speech/pricing",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "google-studio",
+    "provider": "Google Cloud",
+    "name": "Studio voices",
+    "million_character_steps": [
+      {
+        "up_to": 1000000,
+        "usd": 0
+      },
+      {
+        "up_to": 0,
+        "usd": 160
+      }
+    ],
+    "usd_per_audio_minute": 0,
+    "plan_usd": 0,
+    "openai_request": false,
+    "english_only": false,
+    "preview": false,
+    "closes": null,
+    "note": "Made for news and broadcast. Google lists it as a legacy model. Up to 5,000 bytes a request.",
+    "free": "1 million characters a month.",
+    "source_url": "https://cloud.google.com/text-to-speech/pricing",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "polly-standard",
+    "provider": "Amazon Polly",
+    "name": "Standard voices",
+    "million_character_steps": [
+      {
+        "up_to": 0,
+        "usd": 4
+      }
+    ],
+    "usd_per_audio_minute": 0,
+    "plan_usd": 0,
+    "openai_request": false,
+    "english_only": false,
+    "preview": false,
+    "closes": null,
+    "note": "An older kind of voice.",
+    "free": "5 million characters a month. Amazon's pages disagree on whether that ends after 12 months.",
+    "source_url": "https://aws.amazon.com/polly/pricing/",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "polly-neural",
+    "provider": "Amazon Polly",
+    "name": "Neural voices",
+    "million_character_steps": [
+      {
+        "up_to": 0,
+        "usd": 16
+      }
+    ],
+    "usd_per_audio_minute": 0,
+    "plan_usd": 0,
+    "openai_request": false,
+    "english_only": false,
+    "preview": false,
+    "closes": null,
+    "note": "Amy and Brian speak as Standard, Neural and Generative voices, so you can compare the three.",
+    "free": "1 million characters a month in the first 12 months.",
+    "source_url": "https://aws.amazon.com/polly/pricing/",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "polly-generative",
+    "provider": "Amazon Polly",
+    "name": "Generative voices",
+    "million_character_steps": [
+      {
+        "up_to": 0,
+        "usd": 30
+      }
+    ],
+    "usd_per_audio_minute": 0,
+    "plan_usd": 0,
+    "openai_request": false,
+    "english_only": false,
+    "preview": false,
+    "closes": null,
+    "note": "A cloned voice costs the same.",
+    "free": "100,000 characters a month in the first 12 months.",
+    "source_url": "https://aws.amazon.com/polly/pricing/",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "polly-long-form",
+    "provider": "Amazon Polly",
+    "name": "Long-Form voices",
+    "million_character_steps": [
+      {
+        "up_to": 0,
+        "usd": 100
+      }
+    ],
+    "usd_per_audio_minute": 0,
+    "plan_usd": 0,
+    "openai_request": false,
+    "english_only": false,
+    "preview": false,
+    "closes": null,
+    "note": "Made for long texts. US English and Spanish.",
+    "free": "500,000 characters a month in the first 12 months.",
+    "source_url": "https://aws.amazon.com/polly/pricing/",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "azure-neural",
+    "provider": "Microsoft Azure",
+    "name": "Neural voices",
+    "million_character_steps": [
+      {
+        "up_to": 0,
+        "usd": 15
+      }
+    ],
+    "usd_per_audio_minute": 0,
+    "plan_usd": 0,
+    "openai_request": false,
+    "english_only": false,
+    "preview": false,
+    "closes": null,
+    "note": "Price in US East. A Chinese character counts as two, in Japanese and Korean text too. Up to 10 minutes of audio a request. Neural HD Flash costs the same.",
+    "free": "500,000 characters a month on the Free tier.",
+    "source_url": "https://azure.microsoft.com/en-us/pricing/details/speech/",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "azure-neural-hd",
+    "provider": "Microsoft Azure",
+    "name": "Neural HD voices",
+    "million_character_steps": [
+      {
+        "up_to": 0,
+        "usd": 22
+      }
+    ],
+    "usd_per_audio_minute": 0,
+    "plan_usd": 0,
+    "openai_request": false,
+    "english_only": false,
+    "preview": false,
+    "closes": null,
+    "note": "Price in US East. A Chinese character counts as two, in Japanese and Korean text too. Up to 10 minutes of audio a request. MAI-Voice costs the same.",
+    "free": null,
+    "source_url": "https://azure.microsoft.com/en-us/pricing/details/speech/",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "elevenlabs-v4",
+    "provider": "ElevenLabs",
+    "name": "Eleven v4",
+    "million_character_steps": [
+      {
+        "up_to": 0,
+        "usd": 80
+      }
+    ],
+    "usd_per_audio_minute": 0,
+    "plan_usd": 0,
+    "openai_request": false,
+    "english_only": false,
+    "preview": false,
+    "closes": null,
+    "note": "Eleven v3 and Multilingual v2 cost the same. Up to 100,000 characters a request.",
+    "free": "10,000 characters a month on the Free plan, without a commercial license.",
+    "source_url": "https://elevenlabs.io/pricing/api",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "elevenlabs-turbo",
+    "provider": "ElevenLabs",
+    "name": "Eleven v4 Turbo",
+    "million_character_steps": [
+      {
+        "up_to": 0,
+        "usd": 40
+      }
+    ],
+    "usd_per_audio_minute": 0,
+    "plan_usd": 0,
+    "openai_request": false,
+    "english_only": false,
+    "preview": false,
+    "closes": null,
+    "note": "Made for live conversations. Flash v2.5 and v3 Conversational cost the same.",
+    "free": "20,000 characters a month on the Free plan, without a commercial license.",
+    "source_url": "https://elevenlabs.io/pricing/api",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "deepgram-flux",
+    "provider": "Deepgram",
+    "name": "Flux TTS",
+    "million_character_steps": [
+      {
+        "up_to": 0,
+        "usd": 45
+      }
+    ],
+    "usd_per_audio_minute": 0,
+    "plan_usd": 0,
+    "openai_request": false,
+    "english_only": false,
+    "preview": false,
+    "closes": null,
+    "note": "Made for voice agents. English and 10 more languages.",
+    "free": "$200 of credit once, which does not expire.",
+    "source_url": "https://deepgram.com/pricing",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "deepgram-aura-2",
+    "provider": "Deepgram",
+    "name": "Aura-2",
+    "million_character_steps": [
+      {
+        "up_to": 0,
+        "usd": 30
+      }
+    ],
+    "usd_per_audio_minute": 0,
+    "plan_usd": 0,
+    "openai_request": false,
+    "english_only": false,
+    "preview": false,
+    "closes": null,
+    "note": "Made for voice agents.",
+    "free": "$200 of credit once, which does not expire.",
+    "source_url": "https://deepgram.com/pricing",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "deepgram-aura-1",
+    "provider": "Deepgram",
+    "name": "Aura-1",
+    "million_character_steps": [
+      {
+        "up_to": 0,
+        "usd": 15
+      }
+    ],
+    "usd_per_audio_minute": 0,
+    "plan_usd": 0,
+    "openai_request": false,
+    "english_only": null,
+    "preview": false,
+    "closes": null,
+    "note": "The older model.",
+    "free": "$200 of credit once, which does not expire.",
+    "source_url": "https://deepgram.com/pricing",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "cloudflare-aura-1",
+    "provider": "Cloudflare Workers AI",
+    "name": "Deepgram aura-1",
+    "million_character_steps": [
+      {
+        "up_to": 219990,
+        "usd": 0
+      },
+      {
+        "up_to": 0,
+        "usd": 15
+      }
+    ],
+    "usd_per_audio_minute": 0,
+    "plan_usd": 5,
+    "openai_request": false,
+    "english_only": null,
+    "preview": false,
+    "closes": null,
+    "note": "The older model. Beyond the free characters you need Workers Paid at $5 a month.",
+    "free": "10,000 Neurons a day, 7,333 characters on this model.",
+    "source_url": "https://developers.cloudflare.com/workers-ai/platform/pricing/",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "cloudflare-aura-2",
+    "provider": "Cloudflare Workers AI",
+    "name": "Deepgram aura-2",
+    "million_character_steps": [
+      {
+        "up_to": 109980,
+        "usd": 0
+      },
+      {
+        "up_to": 0,
+        "usd": 30
+      }
+    ],
+    "usd_per_audio_minute": 0,
+    "plan_usd": 5,
+    "openai_request": false,
+    "english_only": false,
+    "preview": false,
+    "closes": null,
+    "note": "English and Spanish. Beyond the free characters you need Workers Paid at $5 a month.",
+    "free": "10,000 Neurons a day, 3,666 characters on this model.",
+    "source_url": "https://developers.cloudflare.com/workers-ai/platform/pricing/",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "assemblyai-tts",
+    "provider": "AssemblyAI",
+    "name": "AssemblyAI-TTS-1.1",
+    "million_character_steps": [
+      {
+        "up_to": 0,
+        "usd": 15
+      }
+    ],
+    "usd_per_audio_minute": 0,
+    "plan_usd": 0,
+    "openai_request": true,
+    "english_only": false,
+    "preview": false,
+    "closes": null,
+    "note": "Takes OpenAI's request at another address. 25 languages: text is read as English unless you send the language or a voice recorded in another one. Up to 5,000 characters a request. Returns MP3, WAV or PCM, not Opus, AAC or FLAC.",
+    "free": "$50 of credit once, which does not expire.",
+    "source_url": "https://www.assemblyai.com/pricing",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "mistral-tts",
+    "provider": "Mistral",
+    "name": "Voxtral Mini TTS 3",
+    "million_character_steps": [
+      {
+        "up_to": 0,
+        "usd": 13
+      }
+    ],
+    "usd_per_audio_minute": 0,
+    "plan_usd": 0,
+    "openai_request": false,
+    "english_only": false,
+    "preview": true,
+    "closes": null,
+    "note": "In public preview. Voxtral Mini TTS 3.1 costs the same. 39 languages. Its path is the one of OpenAI, but the answer is JSON with the audio inside.",
+    "free": null,
+    "source_url": "https://docs.mistral.ai/inference/pricing",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "groq-orpheus",
+    "provider": "Groq",
+    "name": "Orpheus V1 English",
+    "million_character_steps": [
+      {
+        "up_to": 0,
+        "usd": 22
+      }
+    ],
+    "usd_per_audio_minute": 0,
+    "plan_usd": 0,
+    "openai_request": true,
+    "english_only": true,
+    "preview": true,
+    "closes": null,
+    "note": "A preview model: Groq says not to use it in production, because it may stop at short notice. Takes OpenAI's request at another address. Up to 200 characters a request, and WAV only. The Arabic model costs $40.",
+    "free": "100 requests a day on the Free plan.",
+    "source_url": "https://console.groq.com/docs/models",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "speechmatics-tts",
+    "provider": "Speechmatics",
+    "name": "Text to Speech",
+    "million_character_steps": [
+      {
+        "up_to": 0,
+        "usd": 11
+      }
+    ],
+    "usd_per_audio_minute": 0,
+    "plan_usd": 0,
+    "openai_request": false,
+    "english_only": true,
+    "preview": false,
+    "closes": null,
+    "note": "Made for voice agents. British and American voices.",
+    "free": "the first 1 million characters.",
+    "source_url": "https://www.speechmatics.com/pricing",
+    "last_verified": "2026-12-26"
+  }
+]

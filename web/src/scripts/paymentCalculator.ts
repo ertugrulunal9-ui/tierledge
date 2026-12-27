@@ -1,11 +1,10 @@
-import rawBundle from '../data/bundle.json';
+import payments from 'virtual:data/payments';
 import { esc, usd } from '../lib/display';
 import { describeSales, formulaText, lemonSqueezy, PAYMENT_START, paymentCells, rankPayments, shareOf } from '../lib/payments';
 import { estimatePayments } from '../lib/pricing';
-import type { Dataset } from '../lib/types';
 import { announce, bindNumberInputs } from './numberInputs';
 
-const ds = rawBundle as Dataset;
+const ds = { payments };
 const state = { ...PAYMENT_START };
 const el = (id: string) => document.getElementById(id)!;
 

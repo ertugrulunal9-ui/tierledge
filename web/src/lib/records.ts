@@ -64,7 +64,7 @@ export function launchRecord(ds: Dataset): { total: number; corrected: number } 
 }
 
 /** Its page refuses our agents, so nobody has compared the record with it since launch. Undefined once that changes. */
-export const uncheckedSinceLaunch = (ds: Dataset) => ds.credits.find((c) => c.id === 'scaleway-startup' && c.last_verified === '2026-12-20');
+export const uncheckedSinceLaunch = (ds: Pick<Dataset, 'credits'>) => ds.credits.find((c) => c.id === 'scaleway-startup' && c.last_verified === '2026-12-20');
 
 /** How many records of each kind we had to correct. A record that was wrong twice counts once. */
 export function correctedRecords(ds: Dataset): (kind: TrackedRecord['kind']) => number {

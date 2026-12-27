@@ -84,7 +84,7 @@ const jsonLd = [
                   </td>
                   <td class="full wide-text" data-label="Limits">{first.caveat}</td>
                   <td data-label="Commercial use">{first.testing_only ? <span class="badge badge-warn">Testing only</span> : first.commercial_allowed ? <span class="badge badge-ok">Allowed</span> : <span class="badge badge-cliff">Not allowed</span>}</td>
-                  <td data-label="Next plan">{next ? <>{next.name}<div class="field-note mono">{next.price}</div></> : <span class="field-note">No plan above this one</span>}</td>
+                  <td data-label="Next plan">{next ? <>{next.name}<div class="field-note mono">{next.price}</div></> : <span class="field-note">None in our list</span>}</td>
                   <td class="num" data-label="Checked">{s.last_verified}</td>
                 </tr>
               );

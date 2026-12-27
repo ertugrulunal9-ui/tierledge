@@ -1,12 +1,19 @@
+import { embeddingBadge, embeddingPrice } from '../lib/embeddings';
+import { billedFor, rankSandboxes, SANDBOX_EXAMPLES } from '../lib/sandboxes';
+import { rankVectors, VECTOR_EXAMPLES } from '../lib/vectors';
 import bundle from '../data/bundle.json';
-import { verifiedRange } from '../lib/display';
+import { rate, shutdownDay, verifiedRange } from '../lib/display';
 import { lastDayBefore } from '../lib/pricing';
 import { publicUpdates, UPDATE_LABEL, uncheckedSinceLaunch } from '../lib/records';
-import { SITE_NAME, SITE_URL } from '../lib/siteConfig';
+import { DATA_LICENSE, SITE_NAME, SITE_URL } from '../lib/siteConfig';
 import { growth, growthFaq } from '../lib/serviceCalculator';
 import { CONTROL, switchedOn } from '../lib/spendLimits';
 import { rateLabel } from '../lib/payments';
 import { planLine } from '../lib/storage';
+import { IMAGE_SIZES, imageBadge, imageLabel } from '../lib/images';
+import { pictureUsd } from '../lib/pricing';
+import { closingBadge, millionPrice, speechDetail, speechName, SPEED } from '../lib/speech';
+import { audioDetail, closeBadge, fullName, hourPrice } from '../lib/transcription';
 import type { Dataset, Service } from '../lib/types';
 
 export async function GET(): Promise<Response> {
@@ -14,7 +21,7 @@ export async function GET(): Promise<Response> {
   const lines: string[] = [
     `# ${SITE_NAME} — Full Pricing & Credit Datasheet`,
     '',
-    `Source: ${SITE_URL}/ | Last updated: ${latest} | License: Informational snapshot; always confirm official vendor pages.`,
+    `Source: ${SITE_URL}/ | Last updated: ${latest} | License: ${DATA_LICENSE.name} (${DATA_LICENSE.url}), credit ${SITE_NAME} with a link | Informational snapshot; always confirm official vendor pages.`,
     '',
     `## Services (${bundle.services.length})`,
     '',
@@ -61,10 +68,69 @@ export async function GET(): Promise<Response> {
     const next = m.scheduled_price
       ? ` through ${lastDayBefore(m.scheduled_price.effective_date)} | from ${m.scheduled_price.effective_date}: $${m.scheduled_price.input_per_1m_usd} in / $${m.scheduled_price.output_per_1m_usd} out / $${m.scheduled_price.cached_input_per_1m_usd} cached`
       : '';
-    const older = m.successor_id ? ` | older model, newer: \`${m.successor_id}\`${m.successor_extra_tokens_pct ? `, which counts about ${m.successor_extra_tokens_pct}% more tokens for the same text` : ''}` : '';
+    const older = m.successor_id ? ` | older model, newer: \`${m.successor_id}\`${m.successor_extra_tokens_pct ? `, which counts about ${m.successor_extra_tokens_pct}% more tokens for the same text` : ''}${m.shutdown ? ` | shutdown date: ${shutdownDay(m.shutdown)} (${m.shutdown.api_names.join(', ')})` : ''}` : '';
     const alt = m.cheaper_alternative_id ? ` | cheaper alt: \`${m.cheaper_alternative_id}\`` : '';
     lines.push(`- **${m.provider} ${m.name}** (\`${m.id}\`): $${m.input_per_1m_usd} in / $${m.output_per_1m_usd} out / $${m.cached_input_per_1m_usd} cached per 1M${next}${lc}${older}${alt}. Verified ${m.last_verified}. ${m.field_note}`);
   }
+  lines.push('');
+
+  lines.push(`## Other Closing LLM Models (${bundle.closing_models.length} entries)`, '');
+  for (const c of bundle.closing_models) lines.push(`- **${c.api_names.join(', ')}** (${c.provider}, ${c.kind.toLowerCase()}): ${shutdownDay(c)}. Instead: ${c.replacement || 'nothing named'}.${c.note ? ` ${c.note}` : ''} Checked ${c.last_verified} at ${c.source_url}`);
+  lines.push('');
+
+  lines.push(`## Cost of Several Projects (${bundle.project_rules.length} services)`, '', 'Does the vendor charge for the account or for every project?', '');
+  for (const r of bundle.project_rules) {
+    const name = bundle.services.find((s) => s.id === r.service_id)!.name;
+    lines.push(`- **${name}**: ${r.summary} ${r.watch_out} Checked ${r.last_verified} at ${r.sources[0]}`);
+  }
+  lines.push('');
+
+  const speech = (bundle as unknown as Dataset).transcription;
+  lines.push(`## Speech to Text (${speech.length} models)`, '', 'Price for an hour of audio, before free minutes and volume discounts.', '');
+  for (const m of speech) lines.push(`- **${fullName(m)}**, ${m.mode === 'live' ? 'live audio' : 'recorded files'}: ${hourPrice(m)}. ${audioDetail(m)}${m.closes ? ` ${closeBadge(m)}.` : ''} Checked ${m.last_verified} at ${m.source_url}`);
+  lines.push('');
+
+  const voices = (bundle as unknown as Dataset).text_to_speech;
+  lines.push(`## Text to Speech (${voices.length} models)`, '', `Price for a million characters, before free ones. "About" marks models that bill audio: at ${SPEED} characters spoken in a minute.`, '');
+  for (const m of voices) lines.push(`- **${speechName(m)}**: ${millionPrice(m)}. ${speechDetail(m)}${m.closes ? ` ${closingBadge(m)}.` : ''} Checked ${m.last_verified} at ${m.source_url}`);
+  lines.push('');
+
+  const pictures = (bundle as unknown as Dataset).image_generation;
+  lines.push(`## Image Generation (${pictures.length} prices)`, '', 'Price of one image, without the prompt, thinking and images sent along.', '');
+  for (const m of pictures) lines.push(`- **${imageLabel(m)} (${m.provider})**: ${IMAGE_SIZES.filter((s) => pictureUsd(m, s.value) !== undefined).map((s) => `${s.short} ${rate(pictureUsd(m, s.value)!)}`).join(', ')}. ${m.note}${m.free ? ` Free: ${m.free}` : ''}${m.batch_discount_pct ? ` ${m.batch_discount_pct}% less as a batch.` : ''}${m.closes ? ` ${imageBadge(m)}.` : ''} Checked ${m.last_verified} at ${m.source_url}`);
+  lines.push('');
+
+  const embeddings = (bundle as unknown as Dataset).embeddings;
+  lines.push(`## Embeddings (${embeddings.length} models)`, '', 'Price for a million tokens of text.', '');
+  for (const m of embeddings) lines.push(`- **${m.name} (${m.provider})**: ${embeddingPrice(m)}. ${m.dimensions} numbers per vector. ${m.note}${m.free ? ` Free: ${m.free}` : ''}${m.batch_discount_pct ? ` ${m.batch_discount_pct}% less as a batch.` : ''}${m.closes ? ` ${embeddingBadge(m)}.` : ''} Checked ${m.last_verified} at ${m.source_url}`);
+  lines.push('');
+
+  const vectors = rankVectors(bundle as unknown as Dataset, VECTOR_EXAMPLES[0].state);
+  lines.push(`## Vector Databases (${vectors.length} vendors)`, '', 'A month with a million vectors of 1,536 numbers, 1,000 bytes of text next to each, 100,000 searches and 10,000 new vectors.', '');
+  for (const { store: s, est } of vectors) lines.push(`- **${s.name}**: $${est!.monthly_usd.toFixed(2)} on ${est!.plan} (${est!.formula}). ${s.note} Checked ${s.last_verified} at ${s.sources[0]}`);
+  lines.push('');
+
+  const sandboxes = rankSandboxes(bundle as unknown as Dataset, SANDBOX_EXAMPLES[0].state);
+  lines.push(`## AI Sandboxes (${sandboxes.length} products)`, '', 'A month with 1,000 runs of 10 minutes, 2 vCPU and 4 GB. The CPU works 20% of the time, half of the memory is in use, and at most 5 are open at a time.', '');
+  for (const { box: b, est } of sandboxes) lines.push(`- **${b.name}**: $${est!.monthly_usd.toFixed(2)} on ${est!.plan}${est!.formula ? ` (${est!.formula})` : ''}, ${rate(est!.hour_usd)} an hour. Billed: ${billedFor(b).toLowerCase().replace('cpu', 'CPU')}. ${b.note} Checked ${b.last_verified} at ${b.sources[0]}`);
+  lines.push('');
+
+  const logs = (bundle as unknown as Dataset).log_costs;
+  lines.push(`## Log Pricing (${logs.length} entries)`, '');
+  for (const l of logs) lines.push(`- **${l.name}**: ${l.summary}${l.kept ? ` Kept: ${l.kept}.` : ''} To pay less: ${l.pay_less} Checked ${l.last_verified} at ${l.sources[0]}`);
+  lines.push('');
+
+  const copilot = (bundle as unknown as Dataset).copilot;
+  lines.push(`## GitHub Copilot Credits (${copilot.models.length} models)`, '', `1 AI credit = $${copilot.credit_usd}. Tokens are counted at the rates below. Checked ${copilot.last_verified} at ${copilot.sources.models}`, '');
+  for (const p of copilot.plans) lines.push(`- **${p.name}**: $${p.price_usd} a month${p.sold_to === 'seat' ? ' for each seat' : ''}, ${p.credits} credits. ${p.note}`.trim());
+  for (const r of copilot.reviews) lines.push(`- **${r.name} code review**: $${r.average_usd} on average, usually $${r.low_usd} to $${r.high_usd}, plus GitHub Actions minutes`);
+  for (const m of copilot.models) lines.push(`- **${m.name}** in Copilot: $${m.input_per_1m_usd} in / $${m.output_per_1m_usd} out / $${m.cached_input_per_1m_usd} cached per 1M. Plans: ${m.plans.map((id) => copilot.plans.find((p) => p.id === id)!.name.replace('Copilot ', '')).join(', ')}`);
+  lines.push('');
+
+  const actions = (bundle as unknown as Dataset).github_actions;
+  lines.push(`## GitHub Actions (${actions.runners.length} runners)`, '', `For private repositories. Every job is rounded up to a whole minute. Artifacts beyond the plan cost $${actions.storage_usd_per_gb_month} per GB a month. Checked ${actions.last_verified} at ${actions.sources.rates}`, '');
+  for (const p of actions.plans) lines.push(`- **${p.name}**: $${p.included_usd} of runner time a month, ${p.storage_mb} MB of artifacts${p.larger_runners ? ', larger runners available' : ''}`);
+  for (const r of actions.runners) lines.push(`- **${r.name}**${r.larger ? (r.name.includes('larger') ? '' : ' (larger runner)') : ` (${r.label})`}: $${r.usd_per_minute} a minute`);
   lines.push('');
 
   lines.push(`## Spending Limits (${bundle.spend_limits.length} services)`, '', 'Can it stop at your budget?', '');

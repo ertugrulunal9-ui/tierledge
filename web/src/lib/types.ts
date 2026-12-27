@@ -77,6 +77,34 @@ export interface ScheduledPrice {
   cached_input_per_1m_usd: number;
 }
 
+/** The end of a model in its vendor's own API. Cloud platforms that resell it can have other dates. */
+export interface Shutdown {
+  date: string;
+  /** The vendor gives the earliest possible date, not a fixed one. */
+  earliest: boolean;
+  /** The model names that stop working. */
+  api_names: string[];
+  source_url: string;
+  /** What the recommended model does differently that changes the bill. */
+  switching_note: string;
+}
+
+/** A closing model whose price we do not track, such as speech and image models. */
+export interface ClosingModel {
+  id: string;
+  provider: string;
+  /** What it is for, such as "Text to speech". */
+  kind: string;
+  api_names: string[];
+  date: string;
+  earliest: boolean;
+  /** What the vendor recommends instead; empty when it names nothing. */
+  replacement: string;
+  note: string;
+  source_url: string;
+  last_verified: string;
+}
+
 export interface LlmModel {
   id: string;
   provider: string;
@@ -100,6 +128,8 @@ export interface LlmModel {
   batch_discount_pct: number | null;
   /** The batch API bills no cache writes, whatever the standard API charges for them. */
   batch_cache_writes_free: boolean;
+  /** The batch API lists no cached rate, so cached input costs as much there as other input. */
+  batch_no_cache_discount: boolean;
   /** The hours these rates apply to, for vendors that charge half at all other times. */
   peak_hours: string | null;
   /** Vendor-announced price change that takes over on its effective date. */
@@ -110,6 +140,8 @@ export interface LlmModel {
   successor_recommended: boolean;
   /** How many percent more tokens that model counts for the same text, where the vendor says so. */
   successor_extra_tokens_pct: number | null;
+  /** Older models only: when the vendor stops serving it. */
+  shutdown: Shutdown | null;
   official_url: string;
   last_verified: string;
   cheaper_alternative_id: string | null;
@@ -280,6 +312,553 @@ export interface PaymentEstimate {
 
 export type SpendControl = 'stops' | 'prepaid' | 'free' | 'partly' | 'traffic' | 'alerts' | 'none';
 
+/** What a plan of a tracked service charges and allows for several small projects. */
+export interface ProjectPlan {
+  tier_id: string;
+  /** pooled: all share the plan. each: every project pays, less `fee_usd` once. hourly: per awake hour. server: shared machines. */
+  billing: 'pooled' | 'each' | 'hourly' | 'server';
+  fee_usd: number;
+  /** Hourly plans: usage the fee pays for. */
+  credit_usd: number;
+  credit_is_cap: boolean;
+  hour_usd: number;
+  storage_per_gb_usd: number;
+  egress_per_gb_usd: number;
+  /** 0 when the vendor names no limit. On a server, how many we count as fitting. */
+  max_projects: number;
+  max_total_db_gb: number;
+  hours_each: number;
+  hours_total: number;
+  always_sleeps: boolean;
+  egress_shared: boolean;
+  /** Some projects can stay on this plan while the others are on a paid one. */
+  beside_paid: boolean;
+  note: string;
+}
+
+/** How a tracked service charges for more than one project (data/project_rules.json). */
+export interface ProjectRule {
+  service_id: string;
+  last_verified: string;
+  summary: string;
+  watch_out: string;
+  plans: ProjectPlan[];
+  sources: string[];
+}
+
+/** Price of each unit by its position, counted from the first one. `up_to` is 0 on a last step without an end. */
+export interface PriceStep {
+  up_to: number;
+  usd: number;
+}
+
+/** What a plan charges for logs and errors. An empty list means it does not bill them. */
+export interface LogPlan {
+  name: string;
+  /** Tools only. A host's own plan fee is not a cost of its logs. */
+  base_usd: number;
+  /** Each GB received, with the included ones as a first step at $0. */
+  gb_steps: PriceStep[];
+  /** Days the logs are kept, where keeping them is billed. */
+  kept_days: number;
+  /** Each GB kept for a month of 30 days. */
+  gb_month_steps: PriceStep[];
+  usd_per_1m_events: number;
+  error_steps: PriceStep[];
+  /** The plan takes no more than its last steps. */
+  stops_at_included: boolean;
+}
+
+/** Whether a vendor charges for logs (data/log_costs.json). */
+export interface LogRule {
+  id: string;
+  name: string;
+  service_id: string | null;
+  /** A host or database that logs what it runs, or a tool you send logs to. */
+  kind: 'platform' | 'tool';
+  last_verified: string;
+  plans: LogPlan[];
+  /** Why the price is not billed yet, where it is not. */
+  not_yet: string | null;
+  /** How long the logs can be read, in words, where the vendor's pages we read say so. */
+  kept: string | null;
+  summary: string;
+  pay_less: string;
+  sources: string[];
+}
+
+/** One month of an app. */
+export interface LogUse {
+  requests: number;
+  kb_per_request: number;
+  /** Events of one request, as Vercel counts them. */
+  events_per_request: number;
+  errors: number;
+}
+
+export interface LogEstimate {
+  plan: string;
+  monthly_usd: number;
+  formula: string;
+}
+
+/** Token rates per 1M, as an API vendor or GitHub lists them. */
+export type TokenRates = Pick<
+  LlmModel,
+  | 'input_per_1m_usd' | 'cached_input_per_1m_usd' | 'cache_write_per_1m_usd' | 'output_per_1m_usd' | 'long_context_threshold_tokens'
+  | 'long_context_input_per_1m_usd' | 'long_context_cached_input_per_1m_usd' | 'long_context_cache_write_per_1m_usd' | 'long_context_output_per_1m_usd'
+>;
+
+/** The token rates GitHub turns into credits. They can differ from the vendor's own API prices. */
+export interface CopilotModel extends TokenRates {
+  id: string;
+  vendor: string;
+  name: string;
+  /** The same model in our own lists, where we track it. */
+  model_id: string | null;
+  /** Ids of the plans that offer it. */
+  plans: string[];
+  note: string;
+}
+
+export interface CopilotPlan {
+  id: string;
+  name: string;
+  /** Bought by one person for themselves, or by an organization for each seat. */
+  sold_to: 'person' | 'seat';
+  price_usd: number;
+  /** All credits of a month, with the flex part that GitHub can change. */
+  credits: number;
+  flex_credits: number;
+  note: string;
+}
+
+/** GitHub Copilot's billing in AI credits (data/copilot.json). */
+export interface CopilotRules {
+  last_verified: string;
+  credit_usd: number;
+  /** Off the model rates on paid plans when Copilot picks the model itself. Not in our totals. */
+  auto_discount_pct: number;
+  plans: CopilotPlan[];
+  /** What one code review costs on average, by GitHub's own estimate. */
+  reviews: { id: 'lite' | 'balanced' | 'max'; name: string; average_usd: number; low_usd: number; high_usd: number }[];
+  models: CopilotModel[];
+  sources: Record<'models' | 'plans' | 'individuals' | 'organizations' | 'reviews' | 'review_default', string>;
+}
+
+/** One person's month. A task is a series of model calls that each send the whole context again. */
+export interface CopilotUse {
+  tasks: number;
+  calls: number;
+  input_tokens: number;
+  cached_pct: number;
+  output_tokens: number;
+  lite: number;
+  balanced: number;
+  max: number;
+}
+
+export interface CopilotEstimate {
+  credits_used: number;
+  /** Used beyond what the plan includes. */
+  credits_extra: number;
+  monthly_usd: number;
+}
+
+export interface ActionsPlan {
+  id: string;
+  name: string;
+  /** Runner time included each month, in dollars. */
+  included_usd: number;
+  storage_mb: number;
+  larger_runners: boolean;
+}
+
+export interface ActionsRunner {
+  /** GitHub's billing SKU. */
+  id: string;
+  name: string;
+  /** One workflow label that starts it. Larger runners are named by their owner. */
+  label: string | null;
+  usd_per_minute: number;
+  larger: boolean;
+  /** GitHub stops a job after this time. */
+  max_minutes: number;
+}
+
+export type AudioMode = 'recorded' | 'live';
+/** How exactly a transcript says when something was spoken. Each one includes the one before it. */
+export type Timestamps = 'none' | 'segment' | 'word';
+
+/** What a speech-to-text model charges for a minute of audio (data/transcription.json). */
+export interface TranscriptionModel {
+  id: string;
+  provider: string;
+  name: string;
+  mode: AudioMode;
+  /** Dollars for each minute of audio in a month, with the free ones as a first step at $0. */
+  minute_steps: PriceStep[];
+  /** The vendor bills tokens and gives the price of a minute as an estimate. */
+  estimated: boolean;
+  /** Monthly plan that is needed once the free minutes are used up. */
+  plan_usd: number;
+  /** 0 when they are part of the price, null when the model has none. */
+  speaker_labels_usd_per_minute: number | null;
+  /** Null when the vendor's pages we read do not say. */
+  timestamps: Timestamps | null;
+  /** Speech in another language into English text: 0 when the price stays the same, null when the model cannot. */
+  translation_usd_per_minute: number | null;
+  /** The times in a translated text. Null when the model does not translate or the vendor's pages do not say. */
+  translation_timestamps: Timestamps | null;
+  /** The day the vendor shuts it down. */
+  closes: string | null;
+  note: string;
+  /** What costs nothing, as the end of a sentence. Only daily amounts of free minutes are in `minute_steps`. */
+  free: string | null;
+  source_url: string;
+  last_verified: string;
+}
+
+/** What a text-to-speech model charges for reading text aloud (data/text_to_speech.json). */
+export interface SpeechModel {
+  id: string;
+  provider: string;
+  name: string;
+  /** Dollars for a million characters. `up_to` is in characters, with the free ones of a month as a first step at $0. */
+  million_character_steps: PriceStep[];
+  /** Dollars for each minute of audio, for models that bill it in tokens. 0 for the others. */
+  usd_per_audio_minute: number;
+  /** Monthly plan that is needed once the free characters are used up. */
+  plan_usd: number;
+  /** Answers the request of OpenAI's /v1/audio/speech, so only the address, key, model and voice change. */
+  openai_request: boolean;
+  /** Null when the vendor's pages we read do not say. */
+  english_only: boolean | null;
+  /** The vendor calls it a preview, so it can change or stop at short notice. */
+  preview: boolean;
+  /** The day the vendor shuts it down. */
+  closes: string | null;
+  note: string;
+  /** What costs nothing, as the end of a sentence. Only monthly amounts without an end are in `million_character_steps`. */
+  free: string | null;
+  source_url: string;
+  last_verified: string;
+}
+
+/** One month of text and what the model must do. */
+export interface SpeechUse {
+  characters: number;
+  /** How fast the voice speaks. It decides how much audio the text makes. */
+  characters_per_minute: number;
+  openai_request: boolean;
+  other_language: boolean;
+}
+
+/** What an image model charges for one picture at one quality setting (data/image_generation.json). */
+export interface ImageModel {
+  id: string;
+  provider: string;
+  name: string;
+  /** The quality setting this price is for. Null when the model has none. */
+  quality: string | null;
+  api_names: string[];
+  /** Dollars for a picture of 1024 x 1024, of 2048 x 2048 and of 4K. Null when the model does not make that size. */
+  usd_1k: number | null;
+  usd_2k: number | null;
+  usd_4k: number | null;
+  /** Taken off when the pictures may take up to a day. Null when there is no such price. */
+  batch_discount_pct: number | null;
+  /** What each day is free, in dollars at the prices above. Only whole pictures count. */
+  free_usd_per_day: number;
+  /** Monthly plan that is needed once the free pictures are used up. */
+  plan_usd: number;
+  /** The day the vendor shuts it down. */
+  closes: string | null;
+  note: string;
+  free: string | null;
+  source_url: string;
+  last_verified: string;
+}
+
+/** What a model charges for turning text into a vector that can be searched (data/embeddings.json). */
+export interface EmbeddingModel {
+  id: string;
+  provider: string;
+  name: string;
+  api_name: string;
+  usd_per_1m_tokens: number;
+  /** Taken off when the vectors may take up to a day. Null when there is no such price. */
+  batch_discount_pct: number | null;
+  /** How many numbers a vector has when you ask for nothing else. */
+  dimensions: number;
+  /** The API can return vectors with fewer numbers. */
+  shorter_vectors: boolean;
+  /** The longest text for one vector. Null when the vendor's own pages disagree. */
+  max_input_tokens: number | null;
+  /** What each day is free, in dollars at the price above. */
+  free_usd_per_day: number;
+  /** Tokens that each account gets for nothing one time. They do not count for the batch price. */
+  free_tokens_once: number;
+  /** Monthly plan that is needed once the free tokens are used up. */
+  plan_usd: number;
+  /** The day the vendor shuts it down. */
+  closes: string | null;
+  note: string;
+  free: string | null;
+  source_url: string;
+  last_verified: string;
+}
+
+/** Text that is turned into vectors: all of it once, on one day, and then some every month. */
+export interface EmbeddingUse {
+  tokens_once: number;
+  tokens_per_month: number;
+  /** The first load may take up to a day. New texts and searches do not wait. */
+  batch: boolean;
+}
+
+export interface EmbeddingEstimate {
+  once_usd: number;
+  monthly_usd: number;
+}
+
+/** What a vector database bills. The Rust schema says what each unit counts. */
+export type VectorUnit = 'stored_gb' | 'text_gb' | 'stored_numbers' | 'searched_numbers' | 'scanned_gb' | 'searches' | 'requests' | 'written_gb' | 'returned_gb';
+
+export interface VectorMeter {
+  unit: VectorUnit;
+  steps: PriceStep[];
+  /** The plan takes no more than this in a month. */
+  limit: number | null;
+}
+
+/** A database server and the vectors that the vendor's own benchmark keeps in it. */
+export interface VectorServer {
+  name: string;
+  memory_gb: number;
+  /** On top of the plan. */
+  extra_usd: number;
+  holds: { dimensions: number; vectors: number }[];
+}
+
+export interface VectorPlan {
+  name: string;
+  base_usd: number;
+  /** The least a month costs. Usage counts towards it. */
+  minimum_usd: number;
+  max_dimensions: number | null;
+  /** The most vectors in one index. */
+  max_vectors: number | null;
+  meters: VectorMeter[];
+  servers: VectorServer[];
+}
+
+/** What a vector database charges for keeping and searching vectors (data/vector_stores.json). */
+export interface VectorStore {
+  id: string;
+  provider: string;
+  name: string;
+  /** The vendor counts 1,024 bytes as a kilobyte. */
+  binary_gb: boolean;
+  /** Collections too big for every plan have a price on request. */
+  bigger_on_request: boolean;
+  /** How much of the index counts for one search. */
+  scan: { minimum_gb: number; steps_in_vectors: boolean; without_text: boolean; steps: { up_to: number; share: number }[] };
+  plans: VectorPlan[];
+  note: string;
+  sources: string[];
+  last_verified: string;
+}
+
+/** A collection of vectors in one index and a month of work on it. */
+export interface VectorUse {
+  vectors: number;
+  dimensions: number;
+  /** Text and other fields stored next to each vector. */
+  text_bytes: number;
+  searches: number;
+  new_vectors: number;
+}
+
+export interface VectorEstimate {
+  plan: string;
+  monthly_usd: number;
+  formula: string;
+}
+
+/** What an hour of one vCPU or one GB of memory costs in a sandbox. */
+export interface SandboxRate {
+  usd_per_hour: number;
+  /** The part of the size that is billed even when nothing uses it: 1 when the vendor bills the size, 0 when it bills the use. */
+  kept_share: number;
+  /** The least that is billed, in vCPU or GB. */
+  kept_min: number;
+}
+
+export interface SandboxSize {
+  /** Null when the vendor does not say it. */
+  vcpu: number | null;
+  memory_gb: number;
+  /** One price for everything, however hard the sandbox works. */
+  usd_per_hour: number | null;
+  /** When a vCPU-hour costs something else in this size. */
+  cpu_usd_per_hour: number | null;
+}
+
+export interface SandboxPlan {
+  name: string;
+  base_usd: number;
+  /** Usage that the plan includes each month, in dollars. */
+  credit_usd: number;
+  /** The plan ends when the included usage is gone, and the whole month is on another plan. */
+  hard_stop: boolean;
+  max_vcpu: number | null;
+  max_memory_gb: number | null;
+  /** The longest run without a pause. */
+  max_minutes: number | null;
+  /** Sandboxes at the same time. */
+  max_open: number | null;
+  /** vCPU and memory of all sandboxes that are open at the same time. */
+  pool_vcpu: number | null;
+  pool_memory_gb: number | null;
+  /** Shorter runs are billed as this many minutes. */
+  min_minutes: number;
+  /** From small to big. Empty when every size up to the maximum can be had. */
+  sizes: SandboxSize[];
+  /** `hours` are those of a sandbox with one price for everything. */
+  included: { cpu_hours: number; memory_gb_hours: number; disk_gb_hours: number; hours: number; starts: number };
+}
+
+/** A vendor of temporary machines in which an agent runs code (data/sandboxes.json). */
+export interface Sandbox {
+  id: string;
+  provider: string;
+  name: string;
+  /** Set for a tool inside a model API: "Claude models". */
+  only_with: string | null;
+  /** The vendor's price page does not say how big a sandbox can be. */
+  size_unconfirmed: boolean;
+  /** What the limits on sandboxes at a time count for, when that is not the account: "in each environment". */
+  open_scope: string | null;
+  /** `vcpus` is how many vCPU the price is for. */
+  cpu: SandboxRate & { vcpus: number };
+  memory: SandboxRate;
+  /** The price is for `hours` hours: 1, or 730 for a month. */
+  disk: { usd_per_gb: number; hours: number; free_gb: number };
+  /** For each sandbox that is started. */
+  start_usd: number;
+  /** Free usage that a new account gets one time. */
+  once_usd: number;
+  plans: SandboxPlan[];
+  /** When a forgotten sandbox closes, as the end of a sentence. Null when the vendor's pages do not say it. */
+  closes: string | null;
+  note: string;
+  sources: string[];
+  last_verified: string;
+}
+
+/** One month of sandboxes that all have the same size. */
+export interface SandboxUse {
+  sessions: number;
+  minutes: number;
+  vcpu: number;
+  memory_gb: number;
+  /** The part of the time in which all vCPU work, in percent. The program waits for the rest. */
+  cpu_pct: number;
+  /** The part of the memory that is in use on average, in percent. */
+  memory_pct: number;
+  /** The most sandboxes at the same time. */
+  open: number;
+}
+
+export interface SandboxEstimate {
+  plan: string;
+  monthly_usd: number;
+  /** One hour of one sandbox at the plan's rates, without the fee and without what is included. */
+  hour_usd: number;
+  /** The size that is billed. The vendor may have no size as small as asked for. */
+  vcpu: number | null;
+  memory_gb: number;
+  formula: string;
+}
+
+/** One month of pictures. */
+export interface ImageUse {
+  images: number;
+  /** 1, 2 or 4 for 1K, 2K and 4K. */
+  size_k: number;
+  batch: boolean;
+}
+
+/** One month of audio and what the transcripts must have. */
+export interface TranscriptionUse {
+  mode: AudioMode;
+  hours: number;
+  speaker_labels: boolean;
+  timestamps: Timestamps;
+  translate: boolean;
+}
+
+/** How GitHub bills Actions in private repositories (data/github_actions.json). */
+export interface ActionsRules {
+  last_verified: string;
+  storage_usd_per_gb_month: number;
+  /** Cache beyond the 10 GB of a repository, for owners who raised that limit. */
+  cache_usd_per_gb_month: number;
+  /** How long artifacts are kept unless someone changes it, and the longest a private repository allows. */
+  artifact_days_default: number;
+  artifact_days_max: number;
+  plans: ActionsPlan[];
+  runners: ActionsRunner[];
+  sources: Record<'rates' | 'billing' | 'runners' | 'limits' | 'budgets' | 'artifacts', string>;
+}
+
+export interface ActionsJob {
+  runner: string;
+  /** Jobs of this kind in one workflow run. */
+  per_run: number;
+  seconds: number;
+}
+
+export interface ActionsUse {
+  runs: number;
+  jobs: ActionsJob[];
+  /** Uploaded by one run. */
+  artifact_mb: number;
+  kept_days: number;
+}
+
+export interface ActionsEstimate {
+  billed_minutes: number;
+  /** Before the included amount. */
+  compute_usd: number;
+  compute_extra_usd: number;
+  /** Artifacts stored at any time, once the first ones start to expire. */
+  storage_mb: number;
+  storage_extra_usd: number;
+  monthly_usd: number;
+}
+
+/** Several small projects of the same size, for one person. Everything but `projects` is per project. */
+export interface ProjectUse {
+  projects: number;
+  mau: number;
+  db_gb: number;
+  egress_gb: number;
+  /** Hours a day it is awake. 24 means it must never sleep. */
+  awake_hours: number;
+  /** 1 when at least one project makes money, else 0. */
+  commercial: number;
+}
+
+export interface ProjectEstimate {
+  /** One plan, or the free one and the paid one side by side, or the sizes of the servers. */
+  tier_ids: string[];
+  plan: string;
+  monthly_usd: number;
+  formula: string;
+}
+
 /** Whether a vendor stops at your budget (data/spend_limits.json). */
 export interface SpendLimit {
   id: string;
@@ -380,13 +959,27 @@ export interface Dataset {
   models: LlmModel[];
   /** Models that a newer one replaced and that the vendor still serves. Rankings and the simulator leave them out. */
   older_models: LlmModel[];
+  closing_models: ClosingModel[];
   spend_limits: SpendLimit[];
+  project_rules: ProjectRule[];
+  copilot: CopilotRules;
+  github_actions: ActionsRules;
+  log_costs: LogRule[];
+  transcription: TranscriptionModel[];
+  text_to_speech: SpeechModel[];
+  image_generation: ImageModel[];
+  embeddings: EmbeddingModel[];
+  vector_stores: VectorStore[];
+  sandboxes: Sandbox[];
   credits: CreditProgram[];
   presets: Preset[];
   changelog: ChangelogEntry[];
   /** Newest first. */
   updates: RecordUpdate[];
 }
+
+/** What the bill of a whole stack is made from. */
+export type StackData = Pick<Dataset, 'services' | 'models'>;
 
 export interface TriggeredCliff {
   service_id: string;

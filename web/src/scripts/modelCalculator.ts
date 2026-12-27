@@ -1,11 +1,11 @@
-import rawBundle from '../data/bundle.json';
+import modelPrices from 'virtual:data/models';
+import olderModels from 'virtual:data/older_models';
 import { esc, modelSlug } from '../lib/display';
 import { modelBill } from '../lib/llm';
 import { applyScheduledPrices } from '../lib/pricing';
-import type { Dataset } from '../lib/types';
 import { bindLlm } from './llmControls';
 
-const { models: current, older_models } = applyScheduledPrices(rawBundle as Dataset, new Date().toISOString().slice(0, 10));
+const { models: current, older_models } = applyScheduledPrices({ models: modelPrices, older_models: olderModels }, new Date().toISOString().slice(0, 10));
 const m = [...current, ...older_models].find((x) => x.id === document.getElementById('calculator')!.dataset.model)!;
 const models = m.successor_id ? [...current, m] : current;
 const body = document.getElementById('calc-body')!;

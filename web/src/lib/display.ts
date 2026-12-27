@@ -1,5 +1,5 @@
 import { REQUESTS_PER_USER, round2 } from './pricing';
-import type { Dataset, LlmModel, Service, Tier } from './types';
+import type { Dataset, LlmModel, Service, Shutdown, Tier } from './types';
 
 /** UTC date of this build; static pages price scheduled changes as of this day. */
 export const BUILD_DATE = new Date().toISOString().slice(0, 10);
@@ -25,6 +25,14 @@ export function datedTitle(base: string, date: string): string {
 export function monthYear(date: string): string {
   return new Date(`${date}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
 }
+
+/** "2027-01-14" -> "January 14, 2027". */
+export function longDate(date: string): string {
+  return new Date(`${date}T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+}
+
+/** The day a model closes, or the first day it may close. */
+export const shutdownDay = (s: Pick<Shutdown, 'date' | 'earliest'>): string => `${s.earliest ? 'not before ' : ''}${longDate(s.date)}`;
 
 export function latestOf(...dates: string[]): string {
   return dates.reduce((a, b) => (b > a ? b : a));
@@ -105,11 +113,12 @@ export function bundleNote(ds: Pick<Dataset, 'services'>, svc: Service): string 
   return `${shortName(svc.name)} is only sold as part of ${seller}, so its price here includes the ${seller} plan it needs. If ${seller} is already your database, you pay for that plan once.`;
 }
 
-/** For a database that lives in the same workspace as a host: what a team pays when it uses only one of the two. */
+/** For a service that lives in the same workspace as a host: what a team pays when it uses only one of the two. */
 export function workspaceNote(ds: Pick<Dataset, 'services'>, svc: Service): string {
   const host = ds.services.find((s) => s.id === svc.shares_workspace_with_id);
   const fee = Math.max(0, ...svc.tiers.map((t) => t.workspace_fee_usd));
   if (!host || fee === 0) return '';
+  if (svc.category === 'email') return `${shortName(svc.name)} prices include the ${usd(fee)}/mo Workers Paid plan. If your app already runs on Workers Paid, you pay for that plan once.`;
   return `${shortName(svc.name)} prices for a team or with SOC2 include the ${usd(fee)}/mo ${shortName(host.name)} workspace fee. If ${shortName(host.name)} also hosts your app, you pay that fee once, and traffic between the app and the database is free.`;
 }
 

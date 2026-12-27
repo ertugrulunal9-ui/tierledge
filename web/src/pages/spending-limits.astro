@@ -44,12 +44,12 @@ const faqs = [
 const title = pageTitle(`Which Hosts Stop at Your Budget? (${monthYear(latest)})`);
 const desc = `Spending limits of ${all.length} hosting, database, LLM and email services: which ones stop at your budget, which only send an email, and what they still bill.`;
 const jsonLd = [
-  buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Spending limits', path: '/spending-limits/' }]),
+  buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Calculators', path: '/calculators/' }, { name: 'Spending limits', path: '/spending-limits/' }]),
   buildFaqSchema(faqs),
 ];
 ---
-<BaseLayout title={title} description={desc} active="none" canonicalPath="/spending-limits/" jsonLd={jsonLd}>
-  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / Spending limits</nav>
+<BaseLayout title={title} description={desc} active="calculators" canonicalPath="/spending-limits/" jsonLd={jsonLd}>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/calculators/">Calculators</a> / Spending limits</nav>
   <h1>Spending limits: who stops at your budget?</h1>
   <p class="subtitle">A traffic spike, a loop or a leaked key can run up a bill overnight. This page shows what each vendor lets you do about it, from the vendors' own docs. Checked {checkedSpan(all.map((l) => l.last_verified))}.</p>
 

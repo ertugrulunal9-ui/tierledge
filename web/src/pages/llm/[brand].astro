@@ -200,6 +200,7 @@ const jsonLd = [
     {older.length > 0 && (
       <>
         <h3>Still on an older {brand.name} model?</h3>
+        {older.some((m) => m.shutdown) && <p class="field-note panel-note">{brand.provider} has given shutdown dates for some of them. <a href="/llm/shutdown-dates/">All dates, and the bill with thinking tokens</a>.</p>}
         <div class="table-scroll">
           <table class="ledger versus">
             <thead><tr><th>Model</th><th class="num">Monthly</th><th class="num">On the newer model</th></tr></thead>
