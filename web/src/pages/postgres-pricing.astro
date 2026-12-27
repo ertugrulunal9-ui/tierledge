@@ -52,6 +52,10 @@ const standby = [
   { s: atlas, one: undefined, two: month(atlas, steady)!, note: 'MongoDB, not Postgres. Every dedicated cluster runs on several servers.' },
 ];
 
+// The first paragraph gives the range for the servers it names. Heroku's is $200 instead of $50.
+const ratios = [50 / month(planetscale)!, (renderFee + 2 * (month(render)! - renderFee)) / month(render)!, 2, 200 / month(heroku)!];
+if (Math.min(...ratios).toFixed(1) !== '1.6' || Math.max(...ratios) !== 4) throw new Error('The Postgres page says how much a standby adds');
+
 // Neon bills the hours a database is awake.
 const awake = tier(neon, 'launch-always-on');
 const cuHour = Math.round(((awake.base_usd - awake.db_overage_per_gb_usd) / 190) * 1000) / 1000;
@@ -109,7 +113,7 @@ const jsonLd = [
   <p class="subtitle">The same database on {postgres.length} Postgres services, cheapest first, with MongoDB Atlas and Turso one click away. Last checked {checkedSpan(checked)}.</p>
 
   <div class="answer-box">
-    <strong>Direct answer:</strong> An always-on database with 2 GB of memory and 10 GB of data costs {price(planetscale)} a month on PlanetScale, {price(supabase)} on Supabase, {price(digitalocean)} on DigitalOcean, {price(neon)} on Neon, {price(heroku)} on Heroku (with 4 GB) and {price(render)} on Render for a team. Neon is the one that can sleep: awake 8 hours a day, the same database costs {planPrice(neonAwake(240, 2))}. These are single servers. A standby that takes over makes them about 1.75 to 3 times as expensive.
+    <strong>Direct answer:</strong> An always-on database with 2 GB of memory and 10 GB of data costs {price(planetscale)} a month on PlanetScale, {price(supabase)} on Supabase, {price(digitalocean)} on DigitalOcean, {price(neon)} on Neon, {price(heroku)} on Heroku (with 4 GB) and {price(render)} on Render for a team. Neon is the one that can sleep: awake 8 hours a day, the same database costs {planPrice(neonAwake(240, 2))}. These are single servers. With a <a href="#standby">standby that takes over</a>, where it is for sale, you pay about 1.6 to 4 times as much.
   </div>
 
   <div class="panel stack-gap" id="calculator">
@@ -247,7 +251,7 @@ const jsonLd = [
     <ul style="margin:0; padding-left:20px;">
       <li><strong>Traffic out.</strong> DigitalOcean and Heroku do not charge for it. PlanetScale takes {perGb(planetscale, 'single')}, Neon {perGb(neon, 'launch-always-on')}, Supabase {perGb(supabase, 'pro')}, and Render {perGb(render, 'pro')} (5 GB for one person) for apps outside Render.</li>
       <li><strong>A second project.</strong> With its own database it needs a second server almost everywhere. On Neon it costs only its own hours and storage. The <a href="/side-projects/">page for several projects</a> adds them up.</li>
-      <li><strong>Going back in time.</strong> Neon bills the change history that makes this possible at $0.20 per GB a month, and our totals leave it out. Supabase Pro and DigitalOcean include daily backups for 7 days.</li>
+      <li><strong>Going back in time.</strong> DigitalOcean lets you return to any moment of the last 7 days at no extra cost. Supabase Pro includes a backup a day for 7 days, and any moment of them costs $100 a month more. Neon bills the change history at $0.20 per GB a month. Our totals leave both charges out.</li>
       <li><strong>Read replicas.</strong> A copy that only answers queries costs about as much as a server of its size.</li>
       <li><strong>Growth you did not plan.</strong> Only some vendors can stop at a budget. See <a href="/spending-limits/">who does</a>.</li>
     </ul>

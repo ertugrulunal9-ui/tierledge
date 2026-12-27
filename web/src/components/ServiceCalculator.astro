@@ -76,7 +76,7 @@ const count = (n: number) => n.toLocaleString('en-US');
           {grown.rows.map((r) => (
             <tr>
               <td><strong>{count(r.size)}</strong>{r.usage && <div class="field-note">{r.usage}</div>}</td>
-              <td>{r.est.fits ? r.est.selected_tier : 'No published plan'}</td>
+              <td>{r.est.fits ? r.est.selected_tier : 'No published plan'}{r.team && <div class="field-note">With {grown.seats} people: {r.team.selected_tier}, {usd(r.team.monthly_usd)}</div>}</td>
               <td class="num">{r.est.fits ? usd(r.est.monthly_usd) : '–'}</td>
             </tr>
           ))}

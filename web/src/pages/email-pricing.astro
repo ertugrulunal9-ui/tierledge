@@ -32,24 +32,25 @@ const people = (n: number) => `${n} ${n === 1 ? 'person' : 'people'}`;
 
 // The text below names these relations, so the data has to agree with them.
 if (order.map((s) => s.id).join() !== [ses, sendgrid, resend, cloudflare, mailgun, postmark].map((s) => s.id).join()) throw new Error('The email page lists the services at 100,000 emails');
-if (sizes.some((n) => !cheap(ses, { emails: n }))) throw new Error('The email page says that Amazon SES is the cheapest at every size');
+if (sizes.some((n) => !cheap(ses, { emails: n }))) throw new Error('The email page says that Amazon SES is the cheapest above the free plans');
+if (!cheap(ses, { emails: 1_201, seats: 1 }) || !cheap(cloudflare, { emails: 4_100, workers: 1 }) || !cheap(ses, { emails: 4_300, workers: 1 })) throw new Error('The email page says from where on Amazon SES is the cheapest');
 if (month(resend, { emails: 1_200 }) !== 0 || month(resend, { emails: 1_201 }) === 0 || month(mailgun, { emails: 1_200, seats: 1 }) !== 0) throw new Error('The email page says where the free plans stop');
 if (tier(postmark, 'dev').max_emails_per_month !== 100 || tier(resend, 'free').max_emails_per_day !== 100 || tier(mailgun, 'free').max_emails_per_day !== 100) throw new Error('The email page names the free plans');
 if (tier(sendgrid, 'essentials-100k').included_seats !== 2 || tier(mailgun, 'basic').included_seats !== 1 || tier(postmark, 'basic-10k').included_seats !== 4 || tier(postmark, 'pro-10k').included_seats !== 6) throw new Error('The email page says how many people a plan allows');
 
 const extras = [
   { s: ses, free: 'None', logs: 'Needs Virtual Deliverability Manager: part of Essentials, $0.07 per 1,000 à la carte', ip: '$24.95 a month each' },
-  { s: sendgrid, free: '60-day trial, 100 a day', logs: '3 days, 7 on Pro', ip: 'One included in Pro' },
+  { s: sendgrid, free: '60-day trial, 100 a day', logs: '3 days, 7 on Pro, more for a fee', ip: 'One included in Pro' },
   { s: resend, free: '3,000 a month, 100 a day', logs: '30 days', ip: '$30 a month, on Scale and above 3,000 emails a day' },
   { s: cloudflare, free: 'To your own verified addresses', logs: '30 days', ip: 'Not in its docs' },
   { s: mailgun, free: '3,000 a month, 100 a day, one user', logs: '1 day, 5 on Foundation, 30 on Scale', ip: 'One included from Foundation 100K, $59 for another' },
-  { s: postmark, free: '100 a month', logs: '45 days', ip: '$50 a month, from the 300,000 plan' },
+  { s: postmark, free: '100 a month', logs: '45 days, up to 365 from $5 a month on Pro and Platform', ip: '$50 a month, on Pro and Platform from 300,000 emails' },
 ];
 
 const faqs = [
   {
     q: 'What is the cheapest way to send email from an app?',
-    a: `Amazon SES, at every size: ${price(ses)} a month for 100,000 emails and ${price(ses, { emails: 1e6 })} for a million at $0.10 per 1,000. A new account starts on Essentials at $0.16 and has to switch to à la carte itself. It also starts in a sandbox that sends only to addresses you verified, until AWS reviews your request. For fewer than about 1,200 emails a month, Resend is free.`,
+    a: `Up to about 1,200 emails a month Resend is free, and so is Mailgun for one person. Above that it is Amazon SES: ${price(ses)} a month for 100,000 emails and ${price(ses, { emails: 1e6 })} for a million at $0.10 per 1,000. Only if you already pay for Cloudflare Workers is Cloudflare cheaper, up to about 4,200 emails. A new SES account starts on Essentials at $0.16 and has to switch to à la carte itself. It also starts in a sandbox that sends only to addresses you verified, until AWS reviews your request.`,
   },
   {
     q: 'Is SendGrid still free?',
@@ -57,11 +58,11 @@ const faqs = [
   },
   {
     q: 'How much does Resend cost?',
-    a: `Free covers 3,000 emails a month, but at most 100 a day. Pro costs ${planPrice(tier(resend, 'pro').base_usd)} for 50,000 emails or ${planPrice(tier(resend, 'pro-100k').base_usd)} for 100,000. A million emails cost ${price(resend, { emails: 1e6 })}. Emails past the plan cost $0.90 per 1,000 on Pro, once you turn on pay-as-you-go. Without it, sending stops.`,
+    a: `Free covers 3,000 emails a month, but at most 100 a day. Pro costs ${planPrice(tier(resend, 'pro').base_usd)} for 50,000 emails or ${planPrice(tier(resend, 'pro-100k').base_usd)} for 100,000. A million emails cost ${price(resend, { emails: 1e6 })}. Emails past the plan cost $0.90 per 1,000 on Pro, in full blocks of 1,000, once you turn on pay-as-you-go. Without it, sending stops.`,
   },
   {
     q: 'Resend or SendGrid?',
-    a: `For one or two people the price is almost the same: ${price(resend)} and ${price(sendgrid)} for 100,000 emails. With a third person SendGrid needs Pro at ${price(sendgrid, { seats: 3 })}, which adds a dedicated IP address and SSO. Resend has no limit on people. It keeps your logs for 30 days, SendGrid for 3 days on Essentials and 7 on Pro.`,
+    a: `For one or two people the price is almost the same: ${price(resend)} and ${price(sendgrid)} for 100,000 emails. With a third person SendGrid needs Pro at ${price(sendgrid, { seats: 3 })}, which adds a dedicated IP address and SSO. Resend names no limit on people. It keeps your logs for 30 days, SendGrid for 3 days on Essentials and 7 on Pro.`,
   },
   {
     q: 'What counts as one email?',
@@ -201,7 +202,7 @@ const jsonLd = [
       <li><strong>What happens past the plan.</strong> Postmark and SendGrid keep sending and bill the extra emails. Resend stops unless you turned on pay-as-you-go. The free plans stop.</li>
       <li><strong>Waiting for approval.</strong> A new Amazon SES account sends only to addresses you verified until AWS reviews it. Cloudflare starts you with a daily limit that rises over time, and does not say how high it is.</li>
       <li><strong>Newsletters.</strong> Cloudflare allows transactional email only: receipts, sign-in codes and other answers to something a user did.</li>
-      <li><strong>Single sign-on for your team.</strong> It costs $150 a month extra on Resend, comes with Pro on SendGrid ({planPrice(tier(sendgrid, 'pro-100k').base_usd)}) and with Scale on Mailgun ({planPrice(tier(mailgun, 'scale-100k').base_usd)}).</li>
+      <li><strong>Single sign-on for your team.</strong> On Resend it is an extra of $150 a month for the Scale plan, so {planPrice(tier(resend, 'scale').base_usd + 150)} in total. It comes with Pro on SendGrid ({planPrice(tier(sendgrid, 'pro-100k').base_usd)}) and with Scale on Mailgun ({planPrice(tier(mailgun, 'scale-100k').base_usd)}).</li>
       <li><strong>SOC2.</strong> The report of Cloudflare does not list Email Service. The other five vendors have one that covers every plan here.</li>
     </ul>
   </div>

@@ -65,6 +65,9 @@ pub struct Tier {
     pub max_emails_per_day: u64,
     pub included_emails_per_month: u64,
     pub overage_email_per_1k_usd: f64,
+    /// Extra emails are billed in blocks of this many. 0 when each one counts.
+    #[serde(default)]
+    pub overage_email_step: u64,
     pub mau_overage_after: u64,
     pub mau_overage_usd: f64,
     pub db_overage_per_gb_usd: f64,

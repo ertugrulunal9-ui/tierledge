@@ -671,6 +671,8 @@ fn resend_picks_the_cheapest_volume_plan() {
     };
     assert_eq!(resend(1_000), ("Free".into(), 0.0));
     assert_eq!(resend(60_000), ("Pro".into(), 29.0));
+    assert_eq!(resend(50_001), ("Pro".into(), 20.9)); // extra emails come in blocks of 1,000
+    assert_eq!(resend(51_001), ("Pro".into(), 21.8));
     assert_eq!(resend(100_000), ("Pro 100K".into(), 35.0));
     assert_eq!(resend(150_000), ("Pro 100K".into(), 80.0));
     assert_eq!(resend(300_000), ("Pro 100K".into(), 215.0));

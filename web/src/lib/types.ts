@@ -14,6 +14,8 @@ export interface Tier {
   max_emails_per_day: number;
   included_emails_per_month: number;
   overage_email_per_1k_usd: number;
+  /** Extra emails are billed in blocks of this many. 0 when each one counts. */
+  overage_email_step: number;
   mau_overage_after: number;
   mau_overage_usd: number;
   db_overage_per_gb_usd: number;

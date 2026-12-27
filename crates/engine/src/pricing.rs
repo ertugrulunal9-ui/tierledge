@@ -179,7 +179,8 @@ fn price_tier(tier: &Tier, inp: &StackInput, cat: &str, by_request: bool) -> Tie
         total += mau_usd;
         parts.push(format!("{} = ${}", metered_units(mau_over, tier.mau_overage_usd, by_request, "extra MAU"), fixed(mau_usd, 2)));
     }
-    let emails_over = if cat == "email" { inp.emails_per_month.saturating_sub(tier.included_emails_per_month) } else { 0 };
+    let sent_over = if cat == "email" { inp.emails_per_month.saturating_sub(tier.included_emails_per_month) } else { 0 };
+    let emails_over = sent_over.next_multiple_of(tier.overage_email_step.max(1));
     if emails_over > 0 && tier.overage_email_per_1k_usd > 0.0 {
         let add = (emails_over as f64 / 1000.0) * tier.overage_email_per_1k_usd;
         total += add;

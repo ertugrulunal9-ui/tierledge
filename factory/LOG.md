@@ -8,6 +8,7 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
 - Yaklaşan değişiklikler artık ilgili hizmetin ve karşılaştırmanın sayfasında da duruyor (`service_ids`, `AnnouncedChanges.astro`); ana sayfa sıradaki üç günü gösteriyor.
 - `/email-pricing/`: aynı sayıda e-posta altı hizmette, gönderim hacmine ve hesaptaki kişi sayısına göre. Ücretsiz planlar, kayıt süresi, özel IP ve bir e-postanın nasıl sayıldığı da var
   (`web/src/lib/emailPrices.ts`). Twilio SendGrid ve Mailgun veriye eklendi, dört yeni karşılaştırma sayfası açıldı.
+- E-posta sayfasının incelemesinden: Resend aşımı 1.000'lik bloklarla faturalıyor (`overage_email_step`); hizmet sayfalarındaki e-posta tablosu önce tek kişi için, ekip farkı altında.
 - Amazon SES: ek dosya ücreti Essentials planında da var; eskiden yalnız à la carte için yazıyordu.
 - `/postgres-pricing/` bağımsız incelemesinden: DigitalOcean'ın 16 ve 32 GB için daha ucuz olan Storage Optimized türü ve Premium Intel sunucuları eksikti. 4 GB sınırının henüz az hesapta
   olduğu, PlanetScale'in daha az işlemci verdiği ve Neon'un geri alma geçmişini ayrı faturaladığı artık yazıyor.

@@ -137,7 +137,7 @@ for (const [hosting_id, auth_id, mau, seats, commercial] of [['render', 'auth0',
 }
 
 // Email plans that allow a few people, stop at a number of emails a day, or bill extra emails.
-for (const [email_id, emails_per_month, seats] of [['sendgrid', 300_000, 2], ['sendgrid', 1_000_000, 3], ['mailgun', 1_200, 1], ['mailgun', 1_201, 1], ['mailgun', 300_000, 5], ['postmark', 60_000, 5], ['cloudflare-email', 100_000, 2]]) {
+for (const [email_id, emails_per_month, seats] of [['resend', 50_500, 2], ['sendgrid', 300_000, 2], ['sendgrid', 1_000_000, 3], ['mailgun', 1_200, 1], ['mailgun', 1_201, 1], ['mailgun', 300_000, 5], ['postmark', 60_000, 5], ['cloudflare-email', 100_000, 2]]) {
   cases.push({
     label: `email:${email_id}-${emails_per_month}-${seats}`,
     inp: {

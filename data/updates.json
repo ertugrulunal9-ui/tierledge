@@ -21,6 +21,13 @@
     "after": "They cost $0.12/GB on Essentials too."
   },
   {
+    "date": "2026-12-27",
+    "record_id": "resend",
+    "kind": "correction",
+    "before": "Extra emails were priced one by one.",
+    "after": "Resend bills them in blocks of 1,000, so a started block counts in full. A bill rises by less than $0.90 a month."
+  },
+  {
     "date": "2026-12-25",
     "record_id": "vercel",
     "kind": "correction",

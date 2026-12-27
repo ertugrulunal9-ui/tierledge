@@ -139,32 +139,39 @@ export interface GrowthRow {
   /** What the size stands for besides users, such as "80 GB of traffic". */
   usage: string;
   est: LayerEstimate;
+  /** The bill of a team, where more people in the account cost more. */
+  team?: LayerEstimate;
 }
 
 export interface Growth {
   unit: 'users' | 'emails a month';
   /** "a commercial app with 3 developers". */
   who: string;
+  /** People in the bill of a team. */
+  seats: number;
   rows: GrowthRow[];
 }
 
 const gb = (n: number) => `${n.toLocaleString('en-US', { maximumFractionDigits: 1 })} GB`;
 
-/** The bill at five sizes, with traffic and data growing in proportion to users. */
+/** The bill at five sizes, with traffic and data growing in proportion to users. Email plans are priced for one person first. */
 export function growth(ds: Pick<Dataset, 'services'>, svc: Service): Growth {
   const commercial = allowsCommercial(svc);
   const byEmail = svc.category === 'email';
+  const seats = buildScenarioInputs()[2].input.seats;
   const rows = (byEmail ? EMAIL_SIZES : USER_SIZES).map((size) => {
     const inp: StackInput = byEmail
-      ? { ...buildScenarioInputs()[2].input, emails_per_month: size, commercial }
+      ? { ...buildScenarioInputs()[2].input, emails_per_month: size, commercial, seats: 1 }
       : { ...scaledTeamInput(size), commercial };
     const usage = svc.category === 'hosting'
       ? `${gb(inp.egress_gb)} of traffic`
       : svc.category === 'database' ? `${gb(inp.db_gb)} of data and ${gb(inp.egress_gb)} of traffic` : '';
-    return { size, usage, est: estimateLayer(ds, svc, inp) };
+    const est = estimateLayer(ds, svc, inp);
+    const team = estimateLayer(ds, svc, { ...inp, seats });
+    return { size, usage, est, team: byEmail && team.fits && team.monthly_usd > est.monthly_usd ? team : undefined };
   });
-  const team = buildScenarioInputs()[2].input.seats;
-  return { unit: byEmail ? 'emails a month' : 'users', who: `a ${commercial ? 'commercial app' : 'non-commercial project'} with ${team} developers`, rows };
+  const who = byEmail ? 'one person in the account' : `${seats} developers`;
+  return { unit: byEmail ? 'emails a month' : 'users', who: `a ${commercial ? 'commercial app' : 'non-commercial project'} with ${who}`, seats, rows };
 }
 
 const count = (n: number) => n.toLocaleString('en-US');
@@ -172,7 +179,7 @@ const count = (n: number) => n.toLocaleString('en-US');
 /** The one price of every size, or undefined when the bill changes with size. */
 export function flatPrice(g: Growth): string | undefined {
   const [first, ...rest] = g.rows;
-  return first.est.fits && rest.every((r) => r.est.fits && r.est.monthly_usd === first.est.monthly_usd) ? planPrice(first.est.monthly_usd) : undefined;
+  return first.est.fits && g.rows.every((r) => !r.team) && rest.every((r) => r.est.fits && r.est.monthly_usd === first.est.monthly_usd) ? planPrice(first.est.monthly_usd) : undefined;
 }
 
 /** Question and answer about a large size, for the page and for search results. */
@@ -189,5 +196,8 @@ export function growthFaq(svc: Service, g: Growth): { q: string; a: string } {
   }
   const bill = main.est.monthly_usd === 0 ? 'Nothing' : `${usd(main.est.monthly_usd)} a month`;
   const big = large.est.fits ? `${count(large.size)} cost ${price(large)}` : `no published plan covers ${count(large.size)}`;
-  return { q, a: `${bill} on ${main.est.selected_tier.endsWith(' plan') ? 'the ' : ''}${main.est.selected_tier}, for ${g.who}${main.usage && `${main.usage.includes(' and ') ? ',' : ' and'} ${main.usage}`}. ${count(small.size)} ${g.unit} cost ${price(small)}, and ${big}. ${main.est.caveat}` };
+  const team = [small, main].filter((r) => r.team);
+  const same = team.length === 2 && small.team!.monthly_usd === main.team!.monthly_usd;
+  const more = team.length === 0 ? '' : ` With ${g.seats} people ${same ? `both cost ${usd(main.team!.monthly_usd)}` : `it is ${listNames(team.map((r) => `${usd(r.team!.monthly_usd)} for ${count(r.size)}`))}`}.`;
+  return { q, a: `${bill} on ${main.est.selected_tier.endsWith(' plan') ? 'the ' : ''}${main.est.selected_tier}, for ${g.who}${main.usage && `${main.usage.includes(' and ') ? ',' : ' and'} ${main.usage}`}. ${count(small.size)} ${g.unit} cost ${price(small)}, and ${big}.${more} ${main.est.caveat}` };
 }

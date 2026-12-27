@@ -199,7 +199,9 @@ function priceTier(tier: Tier, inp: StackInput, cat: string, byRequest: boolean)
     total += mauUsd;
     parts.push(`${meteredUnits(mauOver, tier.mau_overage_usd, byRequest, 'extra MAU')} = $${fixed(mauUsd, 2)}`);
   }
-  const emailsOver = cat === 'email' ? Math.max(0, inp.emails_per_month - tier.included_emails_per_month) : 0;
+  const sentOver = cat === 'email' ? Math.max(0, inp.emails_per_month - tier.included_emails_per_month) : 0;
+  const block = Math.max(1, tier.overage_email_step);
+  const emailsOver = Math.ceil(sentOver / block) * block;
   if (emailsOver > 0 && tier.overage_email_per_1k_usd > 0) {
     const add = (emailsOver / 1000) * tier.overage_email_per_1k_usd;
     total += add;
