@@ -9044,8 +9044,8 @@
       "date": "2026-12-25",
       "record_id": "netlify",
       "kind": "correction",
-      "before": "Requests and functions were not counted.",
-      "after": "Requests (2 credits per 10,000) and functions (10 credits per GB-hour) use the same credits as traffic."
+      "before": "Requests and functions were not counted, so Free looked enough for 25,000 users.",
+      "after": "Requests (2 credits per 10,000) and functions (10 credits per GB-hour) use the same credits as traffic. By our estimate Free lasts for about 4,000 users."
     },
     {
       "date": "2026-12-25",
@@ -9059,21 +9059,21 @@
       "record_id": "anthropic-startup-program",
       "kind": "correction",
       "before": "Up to $25,000, valid for 12 months. We also listed a live website and an email address on your own domain as required.",
-      "after": "Up to $100,000 through a partner investor, with no expiry stated. New applications are closed. The vendor states no such requirement."
+      "after": "Up to $100,000 through a partner investor, with no expiry stated. New applications are closed. Anthropic does not say whether you need a live website or an email address on your own domain."
     },
     {
       "date": "2026-12-25",
       "record_id": "aws-activate-founders",
       "kind": "correction",
       "before": "Credits last 24 months. We also listed a registered company as required.",
-      "after": "Count on 12 months. AWS says credits usually expire within 1 to 2 years, depending on the package. The vendor states no such requirement."
+      "after": "Count on 12 months. AWS says credits usually expire within 1 to 2 years, depending on the package. AWS does not say whether you need a registered company."
     },
     {
       "date": "2026-12-25",
       "record_id": "aws-activate-portfolio",
       "kind": "correction",
       "before": "Credits last 24 months. We also listed a registered company as required.",
-      "after": "Count on 12 months. AWS says credits usually expire within 1 to 2 years, depending on the package. The vendor states no such requirement."
+      "after": "Count on 12 months. AWS says credits usually expire within 1 to 2 years, depending on the package. AWS does not say whether you need a registered company."
     },
     {
       "date": "2026-12-25",
@@ -9087,14 +9087,14 @@
       "record_id": "digitalocean-hatch",
       "kind": "correction",
       "before": "Up to $100,000, for self-funded startups too. We also listed a registered company as required.",
-      "after": "DigitalOcean publishes no amount and gives the credits through approved partners. Applications are still paused. The vendor states no such requirement."
+      "after": "DigitalOcean publishes no amount and gives the credits through approved partners. Applications are still paused. DigitalOcean does not say whether you need a registered company."
     },
     {
       "date": "2026-12-25",
       "record_id": "elevenlabs-grants",
       "kind": "correction",
       "before": "Worth $4,000 to a founder without investors. We also listed a registered company and a live website as required.",
-      "after": "Worth $5,500, with or without investors. The vendor states no such requirement."
+      "after": "Worth $5,500, with or without investors. ElevenLabs does not say whether the company must be registered or have a live website."
     },
     {
       "date": "2026-12-25",
@@ -9108,84 +9108,84 @@
       "record_id": "google-cloud-scale",
       "kind": "correction",
       "before": "Up to $200,000. We also listed a registered company as required.",
-      "after": "Up to $350,000 for AI startups and $200,000 for others. The vendor states no such requirement."
+      "after": "Up to $350,000 for AI startups and $200,000 for others. Google does not say whether you need a registered company."
     },
     {
       "date": "2026-12-25",
       "record_id": "google-cloud-start",
       "kind": "correction",
       "before": "$2,000 for startups that already raised money, too. We also listed a registered company as required.",
-      "after": "Only for founders who have not raised yet. Funded startups are sent to the Scale tier. The vendor states no such requirement."
+      "after": "Only for founders who have not raised yet. Funded startups are sent to the Scale tier. Google does not say whether you need a registered company."
     },
     {
       "date": "2026-12-25",
       "record_id": "microsoft-founders-hub",
       "kind": "correction",
       "before": "$25,000 for a funded startup, valid for 12 months. We also listed a registered company, a live website and an email address on your own domain as required.",
-      "after": "Up to $5,000 after business verification. More unlocks as your Azure usage grows, and no expiry is stated. The vendor states no such requirement."
+      "after": "Up to $5,000 after business verification. Microsoft does not say whether that needs a registered company, a live website or an email address on your own domain. More unlocks as your Azure usage grows, and no expiry is stated."
     },
     {
       "date": "2026-12-25",
       "record_id": "mongodb-for-startups",
       "kind": "correction",
       "before": "$5,000 for a funded startup, valid for 12 months. We also listed a registered company as required.",
-      "after": "$500, valid for 6 months. Larger amounts depend on your investment partner. The vendor states no such requirement."
+      "after": "$500, valid for 6 months. Larger amounts depend on your investment partner. MongoDB does not say whether you need a registered company."
     },
     {
       "date": "2026-12-25",
       "record_id": "neon-startup-program",
       "kind": "correction",
       "before": "Up to $100,000, and nothing for founders without investors. We also listed a registered company, a live website and an email address on your own domain as required.",
-      "after": "Up to $200,000, shared with Databricks, and up to $1,000 for self-funded founders. The vendor states no such requirement."
+      "after": "Up to $200,000, shared with Databricks, and up to $1,000 for self-funded founders. Neon does not say whether you need a registered company, a live website or an email address on your own domain."
     },
     {
       "date": "2026-12-25",
       "record_id": "notion-for-startups",
       "kind": "correction",
-      "before": "Worth $600 to a small team, with 6 months of free use. We also listed a registered company as required.",
-      "after": "Teams with fewer than 10 employees get 1 month, worth $20 for each member. Startups without a partner get up to 3 months, and those with a partner get 6. The vendor states no such requirement."
+      "before": "Worth $600 to a small team, with a 6-month expiry. We also listed a registered company as required.",
+      "after": "Teams with fewer than 10 employees get 1 month, worth $20 for each member. Startups without a partner get up to 3 months, and those with a partner get 6. Notion does not say whether you need a registered company."
     },
     {
       "date": "2026-12-25",
       "record_id": "nvidia-inception",
       "kind": "correction",
       "before": "Membership expires after 12 months. We also listed an email address on your own domain as required.",
-      "after": "NVIDIA states no expiry. The vendor states no such requirement."
+      "after": "NVIDIA states no expiry. NVIDIA does not say whether you need an email address on your own domain."
     },
     {
       "date": "2026-12-25",
       "record_id": "openai-startup-credits",
       "kind": "correction",
       "before": "Up to $2,500. We also listed a registered company and a live website as required.",
-      "after": "OpenAI publishes no amount. The vendor states no such requirement."
+      "after": "OpenAI publishes no amount. OpenAI does not say whether you need a registered company or a live website."
     },
     {
       "date": "2026-12-25",
       "record_id": "ovhcloud-startup",
       "kind": "correction",
       "before": "$20,000 for a funded startup. We also listed a registered company, a live website and an email address on your own domain as required.",
-      "after": "€10,000 for pre-seed and seed startups. Larger amounts are for startups at Series A or beyond. The vendor states no such requirement."
+      "after": "€10,000 for pre-seed and seed startups. Larger amounts are for startups at Series A or beyond. OVHcloud does not say whether you need a registered company, a live website or an email address on your own domain."
     },
     {
       "date": "2026-12-25",
       "record_id": "posthog-for-startups",
       "kind": "correction",
       "before": "The limits on AI tools were missing. We also listed a registered company and a live website as required.",
-      "after": "Since September 14, 2026, credits do not cover AI tools such as PostHog AI. The vendor states no such requirement."
+      "after": "Since September 14, 2026, credits do not cover AI tools such as PostHog AI. PostHog does not say whether the company must be registered or have a live website."
     },
     {
       "date": "2026-12-25",
       "record_id": "sentry-for-startups",
       "kind": "correction",
       "before": "$500 for founders without investors. We also listed a registered company, a live website and an email address on your own domain as required.",
-      "after": "The full $5,000 is open to founders without investors. The vendor states no such requirement."
+      "after": "The full $5,000 is open to founders without investors. Sentry does not say whether you need a registered company, a live website or an email address on your own domain."
     },
     {
       "date": "2026-12-25",
       "record_id": "supabase-startups",
       "kind": "correction",
       "before": "An open program with up to $10,000. We also listed a registered company, a live website and an email address on your own domain as required.",
-      "after": "Marked unconfirmed, with no amount. We found no Supabase page that confirms the program. The vendor states no such requirement."
+      "after": "Marked unconfirmed, with no amount. We found no Supabase page that confirms the program or its rules."
     },
     {
       "date": "2026-12-24",
@@ -9200,6 +9200,13 @@
       "kind": "correction",
       "before": "The $25 Pro plan covered SOC2, no plan had a limit on dashboard seats, and users above 100,000 cost $0.02 each.",
       "after": "The SOC2 report needs Business at $300. Free and Pro include up to 3 dashboard seats. Users above 100,000 cost $0.018 each."
+    },
+    {
+      "date": "2026-12-24",
+      "record_id": "supabase-auth",
+      "kind": "correction",
+      "before": "Priced on its own at $0 up to 100,000 users, with SOC2 included, whichever database you picked.",
+      "after": "Above 50,000 users it needs the Supabase Pro plan at $25 a month, and SOC2 needs Team at $599."
     },
     {
       "date": "2026-12-24",
@@ -9254,8 +9261,8 @@
       "date": "2026-12-24",
       "record_id": "cloudflare",
       "kind": "correction",
-      "before": "Workers Free stopped at 5,000 GB of traffic and was not covered by SOC2.",
-      "after": "Cloudflare does not bill or cap traffic on Workers, and SOC2 covers the free plan."
+      "before": "Workers Free stopped at 5,000 GB of traffic and was not covered by SOC2. We said commercial use was allowed and named no limits.",
+      "after": "Cloudflare does not bill or cap traffic on Workers, and SOC2 covers the free plan. Commercial sites are allowed, but the terms ban collecting card numbers on sites using free services."
     },
     {
       "date": "2026-12-24",

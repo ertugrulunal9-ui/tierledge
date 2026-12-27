@@ -2,7 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import rawBundle from '../data/bundle.json';
 import { verifiedRange } from '../lib/display';
-import { correctedRecords, LAUNCH, trackedRecords, uncheckedSinceLaunch } from '../lib/records';
+import { launchRecord, trackedRecords, uncheckedSinceLaunch } from '../lib/records';
 import { buildBreadcrumbSchema } from '../lib/seo';
 import { GITHUB_REPO, OWNER, reportIssueUrl } from '../lib/siteConfig';
 import type { Dataset } from '../lib/types';
@@ -10,7 +10,7 @@ import type { Dataset } from '../lib/types';
 const bundle = rawBundle as Dataset;
 const records = trackedRecords(bundle);
 const { oldest, newest } = verifiedRange(bundle);
-const corrected = correctedRecords(bundle);
+const launch = launchRecord(bundle);
 const unchecked = uncheckedSinceLaunch(bundle);
 const jsonLd = buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'About', path: '/about/' }]);
 ---
@@ -62,7 +62,7 @@ const jsonLd = buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Abou
   <div class="panel">
     <h2>What can go wrong</h2>
     <p>
-      This process makes mistakes. We launched with {LAUNCH.credits} startup credit programs and {LAUNCH.services} services, and have since corrected {corrected('credit')} programs and {corrected('service')} services.
+      This process makes mistakes. We launched with {launch.total} records of services, AI models and startup credit programs, and have since corrected {launch.corrected} of them.
       {unchecked && `We could not recheck ${unchecked.name}, because its page blocks our agents.`} The <a href="/corrections/">corrections page</a> has the old and the new value of each.
       Always confirm a price on the vendor's page before you commit to it.
     </p>

@@ -44,8 +44,24 @@ export function publicUpdates(ds: Dataset): PublicUpdate[] {
   }));
 }
 
-/** The first data set, December 20, 2026. Counts of corrections are read against it, not against records added later. */
-export const LAUNCH = { services: 17, models: 12, credits: 20 };
+/** The first data set, December 20, 2026. Its error rate is counted on these ids only, not on records added later. */
+const LAUNCH_IDS = new Set([
+  'aws-ses', 'better-auth', 'clerk', 'cloudflare', 'flyio', 'github-pages', 'hetzner', 'mongodb-atlas', 'neon', 'netlify', 'postmark',
+  'railway', 'resend', 'supabase', 'supabase-auth', 'turso', 'vercel',
+  'openai/gpt-6.2-astra', 'openai/gpt-6.2-sol', 'openai/gpt-6-luna', 'anthropic/claude-fable-5.2', 'anthropic/claude-sonnet-5.5',
+  'anthropic/claude-haiku-5.5', 'google/gemini-4-carbon', 'google/gemini-4-neon', 'google/gemini-3.8-flash', 'deepseek/deepseek-v4.1-flash',
+  'deepseek/deepseek-v4-pro', 'mistral/mistral-large-4',
+  'anthropic-startup-program', 'aws-activate-founders', 'aws-activate-portfolio', 'cloudflare-for-startups', 'digitalocean-hatch',
+  'elevenlabs-grants', 'github-student-and-startups', 'google-cloud-scale', 'google-cloud-start', 'microsoft-founders-hub',
+  'mongodb-for-startups', 'neon-startup-program', 'notion-for-startups', 'nvidia-inception', 'openai-startup-credits', 'ovhcloud-startup',
+  'posthog-for-startups', 'scaleway-startup', 'sentry-for-startups', 'supabase-startups',
+]);
+
+/** Of the records we launched with, how many needed a correction since. */
+export function launchRecord(ds: Dataset): { total: number; corrected: number } {
+  const wrong = new Set(ds.updates.filter((u) => u.kind === 'correction').map((u) => u.record_id));
+  return { total: LAUNCH_IDS.size, corrected: [...LAUNCH_IDS].filter((id) => wrong.has(id)).length };
+}
 
 /** Its page refuses our agents, so nobody has compared the record with it since launch. Undefined once that changes. */
 export const uncheckedSinceLaunch = (ds: Dataset) => ds.credits.find((c) => c.id === 'scaleway-startup' && c.last_verified === '2026-12-20');

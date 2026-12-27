@@ -29,7 +29,8 @@ If the live site is down or paused, that is the whole shift: find out why and te
 - Collect the records the issue points to, plus the 8 with the oldest `last_verified`. Hand them to `price-auditor`.
 - Apply `CHANGED` results that cite the vendor. Set `last_verified` on `CONFIRMED` and applied records only.
 - For every applied change that alters a published price, limit or rule, add an entry to `data/updates.json`: `correction` if we
-  were wrong, `vendor_change` if the vendor changed it. Date it with the day of the release.
+  were wrong, `vendor_change` if the vendor changed it. Date it with the day of the release, and
+  change the date if the release waits.
 - Re-export the bundle. Check whether any `scheduled_price` date has passed.
 
 A wrong price costs more trust than a missing page. Finish this step before building.

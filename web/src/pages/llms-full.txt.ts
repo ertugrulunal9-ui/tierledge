@@ -1,7 +1,7 @@
 import bundle from '../data/bundle.json';
 import { verifiedRange } from '../lib/display';
 import { lastDayBefore } from '../lib/pricing';
-import { publicUpdates, UPDATE_LABEL } from '../lib/records';
+import { publicUpdates, UPDATE_LABEL, uncheckedSinceLaunch } from '../lib/records';
 import { SITE_NAME, SITE_URL } from '../lib/siteConfig';
 import { growth, growthFaq } from '../lib/serviceCalculator';
 import { CONTROL, switchedOn } from '../lib/spendLimits';
@@ -75,9 +75,11 @@ export async function GET(): Promise<Response> {
   lines.push('');
 
   lines.push(`## Startup Credit Programs (${bundle.credits.length})`, '');
+  const unchecked = uncheckedSinceLaunch(bundle as Dataset);
   for (const c of bundle.credits) {
     lines.push(`### ${c.name} (\`${c.id}\`, status: ${c.status})`);
     lines.push(`- URL: ${SITE_URL}/credits/${c.id}/ | Official: ${c.official_url} | Verified: ${c.last_verified}`);
+    if (c.id === unchecked?.id) lines.push(`- Not rechecked since launch: ${c.provider}'s page blocks our agents. Confirm the amounts and rules there.`);
     lines.push(`- Amounts: Headline $${c.headline_value_usd.toLocaleString('en-US')} | Realistic solo $${c.realistic_solo_value_usd.toLocaleString('en-US')} | Realistic funded $${c.realistic_funded_value_usd.toLocaleString('en-US')} | Expiry: ${c.expiry_months === null ? 'not stated' : `${c.expiry_months} months`}`);
     lines.push(`- Requirements: company=${c.company_requirement}, funding=${c.funding_requirement}, student_or_oss_only=${c.student_or_oss_only}, custom_domain_email=${c.requires_custom_domain_email ?? 'not stated'}, live_website=${c.requires_live_website ?? 'not stated'}`);
     lines.push(`- Field note: ${c.field_note}`);

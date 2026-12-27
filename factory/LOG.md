@@ -5,7 +5,7 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
 ## Vardiya arası: 27 Aralık 2026 (yayın bekliyor)
 
 **Üretilen:**
-- `/corrections/`: yayında yanlış duran fiyat, limit ve şartlar, 48 düzeltme; eski değeri, yeni değeri ve düzeldiği günle. Kredi programlarının 19'u, hizmetlerin 14'ü,
+- `/corrections/`: yayında yanlış duran fiyat, limit ve şartlar, 49 düzeltme; eski değeri, yeni değeri ve düzeldiği günle. Kredi programlarının 19'u, hizmetlerin 15'i,
   LLM modellerinin 5'i. Liste git geçmişindeki kayıt farklarından çıkarıldı, `data/updates.json` içinde duruyor. RSS artık bunu yayınlıyor.
 - `/about/`: siteyi kimin yürüttüğü, fiyatları yapay zekâ ajanlarının denetlediği, ajanların Claude kullandığı ve Anthropic modellerinin de listede olduğu.
 - "Human-verified" ifadesi siteden, RSS'ten ve `llms.txt` içinden kalktı.

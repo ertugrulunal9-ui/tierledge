@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import rawBundle from '../../data/bundle.json';
 import { pageTitle } from '../../lib/display';
+import { uncheckedSinceLaunch } from '../../lib/records';
 import { buildBreadcrumbSchema, buildFaqSchema, buildTechArticleSchema } from '../../lib/seo';
 import { reportIssueUrl } from '../../lib/siteConfig';
 import type { CreditProgram, Dataset } from '../../lib/types';
@@ -14,6 +15,8 @@ export async function getStaticPaths() {
 interface Props { credit: CreditProgram; }
 const { credit } = Astro.props;
 const ds = rawBundle as Dataset;
+
+const unchecked = uncheckedSinceLaunch(ds)?.id === credit.id;
 
 const companyLabel = credit.company_requirement === 'not_stated'
   ? 'Not stated by the vendor'
@@ -94,10 +97,11 @@ const issueUrl = reportIssueUrl(`Outdated credit rule: ${credit.id}`, `Source: $
     <a href="/">Home</a> / <a href="/credits/">Credits</a> / {credit.name}
   </nav>
   <h1>{credit.name} <span class={`badge ${badgeCls}`} style="vertical-align:middle;">{credit.status}</span></h1>
-  <p class="subtitle">{credit.provider} · Category: <span class="mono">{credit.category}</span> · Verified <span class="mono">{credit.last_verified}</span></p>
+  <p class="subtitle">{credit.provider} · Category: <span class="mono">{credit.category}</span> · {unchecked ? 'Not rechecked since' : 'Verified'} <span class="mono">{credit.last_verified}</span></p>
 
   <div class="answer-box">
     <strong>Direct answer:</strong> {answerSummary}
+    {unchecked && <Fragment> <strong>We have not rechecked this record since launch</strong>, because {credit.provider}'s page blocks our agents. Confirm the amounts and rules there first.</Fragment>}
   </div>
 
   <div class="kpi-strip">
