@@ -6,7 +6,9 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
 
 **Üretilen:**
 - `/services/hetzner/`: Hetzner Cloud'un 26 sunucusunun hepsi, dört bölgede dolar ve avro fiyatı, içindeki trafik ve satışta olup olmadığıyla (`data/server_lists.json`). Sayfa eskiden yalnız
-  Helsinki'deki yedi CPX boyunu gösteriyordu. Kapalı sunucunun, yedeğin ve eski fiyatlı sunucunun nasıl faturalandığı da Hetzner'in kendi belgesinden. `scripts/check-hetzner.mjs` listeyi iki saniyede satıcıyla karşılaştırıyor.
+  Helsinki'deki yedi CPX boyunu gösteriyordu. Kapalı sunucunun, yedeğin ve eski fiyatlı sunucunun nasıl faturalandığı da Hetzner'in kendi belgesinden. `scripts/check-servers.mjs` listeleri birkaç saniyede satıcıyla karşılaştırıyor.
+- `/services/digitalocean/`: 55 Droplet boyu, kapalı Droplet'in faturası ve saatlik v5 Droplet'lerin fiyatı. DigitalOcean'ın sayfası normal işlemcili listeyle açılıyor; 8 GB için daha ucuz olan
+  AMD boyu orada görünmüyor. İki liste yan yana gelince çıkan sonuç: Hetzner Avrupa'da 2 GB'tan sonra, ABD'de ancak 32 GB'tan sonra daha ucuz. Barındırma ve karşılaştırma sayfaları da artık bunu söylüyor.
 - Fiyat denetimi (on iki kayıt): hiçbir satıcı fiyat değiştirmemiş. İki metin düzeldi: MongoDB'nin SOC 2 raporu Atlas'ın tamamını kapsıyor, ayrılmış sunucu şart değil;
   Dodo Payments uluslararası SWIFT transferinden kendisi de ücret kesiyor.
 - `/hosting-pricing/`: aynı uygulama on barındırma hizmetinde. Konteyner ve sunucular belleğe göre, Vercel, Netlify ve Cloudflare istek sayısına göre; trafik, ekip ve SOC2 ile.

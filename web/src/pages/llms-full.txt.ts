@@ -123,8 +123,13 @@ export async function GET(): Promise<Response> {
 
   const all = bundle as unknown as Dataset;
   for (const l of all.server_lists) {
-    lines.push(`## ${l.name} (${l.servers.length} sizes)`, '', `A month with an IPv4 address ($${l.ipv4_usd.toFixed(2)}), before VAT. ${l.note} Backups add ${l.backup_pct}%. Traffic above what is included: ${l.regions.map((r) => `${r.name} $${r.extra_tb_usd.toFixed(2)} per TB`).join(', ')}. Checked ${l.last_verified} at ${l.sources.join(', ')}`, '');
-    for (const s of l.servers) lines.push(`- **${s.name}** (${s.line}${s.dedicated ? ', dedicated CPUs' : ''}${s.available ? '' : ', marked not available'}): ${specs(s)}. ${s.prices.map((p) => `${l.regions.find((r) => r.id === p.region)!.name} $${p.usd.toFixed(2)} or \u20ac${p.eur.toFixed(2)}, ${p.included_tb} TB`).join('; ')}`);
+    const h = l.hourly;
+    const extra = l.regions.map((r) => `${l.regions.length > 1 ? `${r.name} ` : ''}$${r.extra_traffic_usd.toFixed(2)} per ${l.traffic_unit}`).join(', ');
+    lines.push(`## ${l.name} (${l.servers.length} sizes)`, '', `A month with an IPv4 address (${l.ipv4_usd > 0 ? `$${l.ipv4_usd.toFixed(2)}` : 'in the price'}), before tax. ${l.note} Weekly backups add ${l.backup_pct}%. Traffic above what is included: ${extra}.${h ? ` ${h.name} are billed by the hour for each part: $${h.shared_vcpu_usd} for a shared vCPU, $${h.dedicated_vcpu_usd} for a dedicated one, $${h.memory_gb_usd} for a GB of memory and $${h.disk_gb_usd} for a GB of disk.` : ''} Checked ${l.last_verified} at ${l.sources.join(', ')}`, '');
+    for (const s of l.servers) {
+      const prices = s.prices.map((q) => `${l.regions.length > 1 ? `${l.regions.find((r) => r.id === q.region)!.name} ` : ''}$${q.usd.toFixed(2)}${q.eur === null ? '' : ` or \u20ac${q.eur.toFixed(2)}`}, ${q.included_traffic.toLocaleString('en-US')} ${l.traffic_unit}`);
+      lines.push(`- **${s.name}** (${s.line}${s.dedicated ? ', dedicated CPUs' : ''}${s.available ? '' : ', marked not available'}): ${specs(s)}. ${prices.join('; ')}`);
+    }
     lines.push('');
   }
   const sandboxes = rankSandboxes(bundle as unknown as Dataset, SANDBOX_EXAMPLES[0].state);

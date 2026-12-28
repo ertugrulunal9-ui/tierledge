@@ -1389,11 +1389,17 @@ pub struct ServerList {
     pub service_id: String,
     pub name: String,
     pub regions: Vec<ServerRegion>,
-    /// Monthly price of an IPv4 address. The prices of the servers include one.
+    /// The region whose prices the plans of the service use.
+    pub plan_region: String,
+    /// How the vendor counts traffic: TB or GiB.
+    pub traffic_unit: String,
+    /// Monthly price of an IPv4 address, 0 if every server comes with one. The prices of the servers include one.
     pub ipv4_usd: f64,
     /// What backups add, in percent of the server's price.
     pub backup_pct: f64,
     pub servers: Vec<ListedServer>,
+    /// Servers that the vendor puts together and bills by the hour.
+    pub hourly: Option<HourlyServer>,
     pub note: String,
     pub sources: Vec<String>,
     pub last_verified: String,
@@ -1405,8 +1411,19 @@ pub struct ServerRegion {
     pub id: String,
     pub name: String,
     pub cities: String,
-    /// Price of a TB above the traffic that the server includes.
-    pub extra_tb_usd: f64,
+    /// Price of one TB or GiB above the traffic that the server includes.
+    pub extra_traffic_usd: f64,
+}
+
+/// Hourly price of each part of a server that the customer puts together.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct HourlyServer {
+    pub name: String,
+    pub shared_vcpu_usd: f64,
+    pub dedicated_vcpu_usd: f64,
+    pub memory_gb_usd: f64,
+    pub disk_gb_usd: f64,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -1431,8 +1448,9 @@ pub struct ListedServer {
 pub struct ServerPrice {
     pub region: String,
     pub usd: f64,
-    pub eur: f64,
-    pub included_tb: f64,
+    /// Null when the vendor names no price in euros.
+    pub eur: Option<f64>,
+    pub included_traffic: f64,
 }
 
 /// Where a program can run all month, by the memory it gets (data/app_hosts.json).

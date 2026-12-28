@@ -1,0 +1,123 @@
+#!/usr/bin/env node
+// Compares data/server_lists.json with the vendors' own pages.
+// Hetzner: sizes, locations, traffic and availability come from the three product pages, dollar and euro prices from the
+// price service that those pages load. DigitalOcean: everything comes from the data inside the Droplet price page, which
+// also holds the lists that open only after a click.
+//   node scripts/check-servers.mjs    prints every difference; exit code 1 if there is one
+// It changes nothing. After an edit to the data, set last_verified yourself.
+import { execFile } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { promisify } from 'node:util';
+
+const run = promisify(execFile);
+const get = async (url) => (await run('curl', ['-sSfL', '-m', '40', url], { maxBuffer: 2 ** 26 })).stdout;
+const lists = JSON.parse(readFileSync(new URL('../data/server_lists.json', import.meta.url), 'utf8'));
+const list = lists.find((l) => l.id === 'hetzner-servers');
+const droplets = lists.find((l) => l.id === 'digitalocean-droplets-list');
+const CITY = { HEL1: 'Helsinki', NBG1: 'Nuremberg', FSN1: 'Falkenstein', ASH: 'Ashburn', HIL: 'Hillsboro', SIN: 'Singapore' };
+const PAGES = { 'cost-optimized': 'Cost-Optimized', 'regular-performance': 'Regular Performance', 'general-purpose': 'General Purpose' };
+const REGION = { HEL1: 'finland', NBG1: 'germany', FSN1: 'germany', ASH: 'usa', HIL: 'usa', SIN: 'singapore' };
+const EXTRA_TRAFFIC = 'CLOUD_66';
+const differences = [];
+const compare = (what, ours, theirs) => {
+  if (ours !== theirs) differences.push(`${what}: we have ${ours}, the vendor has ${theirs}`);
+};
+
+const text = (html) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+const pages = await Promise.all(Object.keys(PAGES).map(async (p) => [PAGES[p], await get(`https://www.hetzner.com/cloud/${p}/`)]));
+const found = pages.flatMap(([line, page]) => page.replace(/<svg.*?<\/svg>/gs, '').split(/(?=<div\s+class="cloud-matrix-product\s)/).slice(1).map((card) => {
+  const cell = (name) => text(card.match(new RegExp(`class="cell ${name}"[^>]*>(.*?)(?=<div class="cell|<div class="label-cell)`, 's'))[1]);
+  const places = card.split(/(?=<div class="location-box)/).slice(1).flatMap((box) => {
+    const detail = box.split('class="detail-price"')[1];
+    const tag = detail?.match(/<ho-price-container([^>]*)>/)?.[1];
+    if (!tag) return [];
+    const traffic = box.match(/traffic-info-amount">\s*([\d.]+)\s*(TB|GB)/);
+    return tag.match(/location="([^"]+)"/)[1].split(',').map((place) => ({
+      place,
+      codes: tag.match(/product-key="([^"]+)"/)[1].split('+'),
+      eur: Number(detail.match(/hidden">\u20ac ([\d.,]+) per month/)[1].replace(/,/g, '')),
+      tb: Number(traffic[1]) / (traffic[2] === 'GB' ? 1000 : 1),
+    }));
+  });
+  return { name: cell('name-cell').split(' ')[0], available: !/^<div\s+class="[^"]*not-available/.test(card), line, vcpus: parseInt(cell('cpu-cell')), cpu: cell('cpu-cell').replace(/^\d+ /, '').replaceAll('\u00ae', ''), memory: parseInt(cell('ram-cell')), disk: parseInt(cell('drive-cell')), places };
+}));
+if (found.length < 20 || found.some((s) => s.places.length === 0)) throw new Error('Hetzner changed its pages: this script no longer finds every server');
+
+const codes = [...new Set([EXTRA_TRAFFIC, ...found.flatMap((s) => s.places.flatMap((p) => p.codes))])];
+const prices = Object.fromEntries(await Promise.all(codes.map(async (code) => [code, JSON.parse(await get(`https://website-price-api.hetzner.com/api/v1/products/${code}`)).locations.filter((l) => l.active)])));
+const priceOf = (code, place, period) => {
+  const at = prices[code].find((l) => l.datacenter === place) ?? prices[code].find((l) => l.datacenter === 'ALL');
+  return at.prices[period];
+};
+const sum = (codes, place, currency) => Math.round(codes.reduce((s, code) => s + Number(priceOf(code, place, 'monthly')[currency]), 0) * 100) / 100;
+
+for (const name of new Set([...list.servers, ...found].map((s) => s.name))) {
+  const [ours, theirs] = [list.servers, found].map((all) => all.find((s) => s.name === name));
+  if (!ours || !theirs) {
+    differences.push(`${name}: ${ours ? 'no longer on the pages' : 'new'}`);
+    continue;
+  }
+  compare(`${name} available`, ours.available, theirs.available);
+  compare(`${name} vCPUs`, ours.vcpus, theirs.vcpus);
+  compare(`${name} processor`, { 'Intel or AMD': 'Intel/AMD', 'Ampere Arm': 'Ampere' }[ours.cpu] ?? ours.cpu, theirs.cpu);
+  compare(`${name} group`, ours.line.replace(' in the USA', ''), theirs.line);
+  compare(`${name} dedicated`, ours.dedicated, theirs.line === PAGES['general-purpose']);
+  compare(`${name} memory`, ours.memory_gb, theirs.memory);
+  compare(`${name} disk`, ours.disk_gb, theirs.disk);
+  // Falkenstein has few servers: the note of the list names them.
+  const cities = list.regions.filter((r) => ours.prices.some((p) => p.region === r.id)).flatMap((r) => r.cities.split(' and ')).concat(list.note.includes(name) ? 'Falkenstein' : []);
+  compare(`${name} cities`, cities.sort().join(', '), theirs.places.map((p) => CITY[p.place]).sort().join(', '));
+  compare(`${name} regions`, ours.prices.map((p) => p.region).sort().join(', '), [...new Set(theirs.places.map((p) => REGION[p.place]))].sort().join(', '));
+  for (const p of theirs.places) {
+    const row = ours.prices.find((r) => r.region === REGION[p.place]);
+    if (!row) continue;
+    compare(`${name} in ${p.place}, dollars`, row.usd, sum(p.codes, p.place, 'USD'));
+    compare(`${name} in ${p.place}, euros`, row.eur, sum(p.codes, p.place, 'EUR'));
+    compare(`${name} in ${p.place}, TB of traffic`, row.included_traffic, p.tb);
+    if (sum(p.codes, p.place, 'EUR') !== p.eur) differences.push(`${name} in ${p.place}: Hetzner's page says ${p.eur} euros and its price service ${sum(p.codes, p.place, 'EUR')}`);
+  }
+}
+compare('Hetzner IPv4', list.ipv4_usd, sum(['CLOUD_21'], 'ALL', 'USD'));
+const billing = text(await get('https://docs.hetzner.com/cloud/billing/faq/'));
+compare('Hetzner backups, percent', list.backup_pct, Number(billing.match(/Backups with a monthly flat price, which is (\d+)% of the price/)?.[1]));
+for (const [place, region] of Object.entries(REGION)) compare(`A TB more in ${place}`, list.regions.find((r) => r.id === region).extra_traffic_usd, Number(priceOf(EXTRA_TRAFFIC, place, 'hourly').USD));
+
+const html = await get('https://www.digitalocean.com/pricing/droplets');
+const flight = [...html.matchAll(/self\.__next_f\.push\((\[1,.*?\])\)<\/script>/gs)].map((m) => JSON.parse(m[1])[1]).join('');
+// The data ends where its line ends: one JSON value on each line.
+const line = flight.split('\n').find((l) => l.includes('{"data":{"basic"'));
+if (!line) throw new Error('DigitalOcean changed its page: this script no longer finds the prices');
+const page = JSON.parse(line.slice(line.indexOf('['))).find((part) => part?.data?.basic).data;
+const CPU = { regular: 'Regular', premiumAMD: 'Premium AMD', premiumIntel: 'Premium Intel' };
+const KIND = { generalPurpose: 'General Purpose', cpuOptimized: 'CPU-Optimized', memoryOptimized: 'Memory-Optimized', storageOptimized: 'Storage-Optimized' };
+const sizes = Object.keys(CPU).flatMap((cpu) => page.basic[cpu].map((s) => ({ ...s, cpu: CPU[cpu], line: `Basic, ${cpu === 'regular' ? 'regular CPU' : CPU[cpu]}` })))
+  .concat(Object.keys(KIND).flatMap((kind) => page[kind].regular.filter((s) => s.disk.variant === 1).map((s) => ({ ...s, cpu: CPU.regular, line: KIND[kind] }))));
+for (const name of new Set([...droplets.servers.map((s) => s.name), ...sizes.map((s) => s.slug)])) {
+  const [ours, theirs] = [droplets.servers.find((s) => s.name === name), sizes.find((s) => s.slug === name)];
+  if (!ours || !theirs) {
+    differences.push(`${name}: ${ours ? 'no longer on the page' : 'new'}`);
+    continue;
+  }
+  compare(`${name} vCPUs`, ours.vcpus, theirs.cpus);
+  compare(`${name} processor`, ours.cpu, theirs.cpu);
+  compare(`${name} group`, ours.line, theirs.line);
+  compare(`${name} dedicated`, ours.dedicated, !theirs.line.startsWith('Basic'));
+  compare(`${name} memory`, ours.memory_gb, theirs.memory);
+  compare(`${name} disk`, ours.disk_gb, theirs.disk.boot);
+  compare(`${name}, dollars`, ours.prices[0].usd, theirs.price.monthly);
+  compare(`${name}, GiB of traffic`, ours.prices[0].included_traffic, theirs.price.transferQuota);
+}
+compare('DigitalOcean IPv4 in the price', droplets.ipv4_usd === 0, /For Bundled Plans, a public IPv4 is included at no extra cost/.test(text(html)));
+compare('DigitalOcean weekly backups, percent', droplets.backup_pct, Math.round(page.extras.backup.weekly.limit * page.extras.backup.weekly.price.multiplier * 100));
+compare('A GiB more', droplets.regions[0].extra_traffic_usd, page.extras.bandwidth.price);
+// The page rounds the hourly prices of v5 to six digits, the docs name seven.
+const near = (what, ours, theirs) => Math.abs(ours - theirs) > 1.5e-6 && differences.push(`${what}: we have ${ours}, the vendor has ${theirs}`);
+near('v5 shared vCPU', droplets.hourly.shared_vcpu_usd, page.v5Rates.shared.cpu);
+near('v5 dedicated vCPU', droplets.hourly.dedicated_vcpu_usd, page.v5Rates.generalPurpose.cpu);
+near('v5 memory', droplets.hourly.memory_gb_usd, page.v5Rates.shared.memory);
+near('v5 disk', droplets.hourly.disk_gb_usd, page.v5Rates.shared.disk);
+
+// The rules in words have no field to compare.
+console.log('Read by hand before you renew last_verified: the billing rules in web/src/lib/serverLists.ts, at the sources of each list.');
+console.log(differences.length === 0 ? `No difference: ${found.length} servers at Hetzner and ${sizes.length} at DigitalOcean, checked on ${new Date().toISOString().slice(0, 10)}.` : differences.join('\n'));
+process.exit(differences.length === 0 ? 0 : 1);

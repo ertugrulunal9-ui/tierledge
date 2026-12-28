@@ -2117,6 +2117,12 @@ fn server_lists_are_checked() {
     fails(|l| l.servers[1].name = l.servers[0].name.clone(), "a duplicate or has a missing value");
     fails(|l| l.servers[0].prices[0].region = "mars".into(), "in an unknown region");
     fails(|l| l.servers[0].prices[1].region = l.servers[0].prices[0].region.clone(), "doubled");
+    fails(|l| l.traffic_unit = "MB".into(), "wrong unit or price for traffic");
+    fails(|l| l.regions[1].id = "finland".into(), "doubled, unnamed or without a server");
+    fails(|l| l.regions[0].cities.clear(), "doubled, unnamed or without a server");
+    fails(|l| l.backup_pct = 0.0, "no name or price for backups");
+    // Germany costs more: the plans have to name the prices of Helsinki.
+    fails(|l| l.plan_region = "germany".into(), "not in the server list at its price");
     // CPX02, the first plan of the calculators.
     fails(|l| l.servers.iter_mut().find(|s| s.name == "CPX02").unwrap().prices[0].usd = 6.0, "not in the server list at its price");
     fails(|l| l.servers.iter_mut().find(|s| s.name == "CPX02").unwrap().available = false, "is sold out");
@@ -2125,10 +2131,23 @@ fn server_lists_are_checked() {
 #[test]
 fn hetzner_hosts_and_server_list_agree() {
     let d = ds();
-    let list = &d.server_lists[0];
+    let list = d.server_lists.iter().find(|l| l.service_id == "hetzner").unwrap();
     for size in &d.app_hosts.iter().find(|h| h.id == "hetzner-cloud").unwrap().sizes {
         let server = list.servers.iter().find(|s| s.name == size.name).unwrap();
         let price = server.prices.iter().find(|p| p.region == "finland").unwrap();
-        assert_eq!((server.memory_gb, price.usd, price.included_tb * 1_000.0), (size.memory_gb, size.usd, size.included_gb), "{}", size.name);
+        assert_eq!((server.memory_gb, price.usd, price.included_traffic * 1_000.0), (size.memory_gb, size.usd, size.included_gb), "{}", size.name);
     }
+}
+
+#[test]
+fn droplet_sizes_are_the_cheapest_with_their_memory() {
+    let d = ds();
+    let list = d.server_lists.iter().find(|l| l.service_id == "digitalocean").unwrap();
+    for size in &d.app_hosts.iter().find(|h| h.id == "digitalocean-droplets").unwrap().sizes {
+        let cheapest = list.servers.iter().filter(|s| s.memory_gb == size.memory_gb).map(|s| &s.prices[0]).min_by(|a, b| a.usd.total_cmp(&b.usd)).unwrap();
+        assert_eq!((cheapest.usd, cheapest.included_traffic), (size.usd, size.included_gb), "{}", size.name);
+    }
+    // DigitalOcean's own example: 8 shared vCPUs, 16 GiB and a 30 GiB disk cost about $0.1953 an hour.
+    let h = list.hourly.as_ref().unwrap();
+    assert!((8.0 * h.shared_vcpu_usd + 16.0 * h.memory_gb_usd + 30.0 * h.disk_gb_usd - 0.1953).abs() < 0.0001);
 }

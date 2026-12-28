@@ -17,7 +17,7 @@ import { growth, growthFaq } from '../../lib/serviceCalculator';
 import { reportIssueUrl } from '../../lib/siteConfig';
 import { logRules } from '../../lib/logs';
 import { projectRule } from '../../lib/projects';
-import { hetznerAnswer, hetznerFaqs, serverListOf } from '../../lib/serverLists';
+import { serverListOf, serverTexts } from '../../lib/serverLists';
 import { limitOf } from '../../lib/spendLimits';
 import { paidPlan } from '../../lib/storage';
 import type { Dataset, Service } from '../../lib/types';
@@ -51,13 +51,13 @@ const limit = limitOf(ds, svc.id);
 const rule = projectRule(ds, svc.id);
 const logs = logRules(ds, svc.id);
 const servers = serverListOf(ds, svc.id);
-if (servers && svc.id !== 'hetzner') throw new Error('Write the questions about the servers of this vendor');
+const texts = servers && serverTexts(ds, servers);
 
 const metered = first.overage_email_per_1k_usd > 0 || first.mau_overage_usd > 0 || first.overage_egress_per_gb_usd > 0;
-const answerSummary = servers ? hetznerAnswer(servers) : `${name} starts with ${first.name} (${planPrice(first.base_usd)}/mo)${first.testing_only ? ', which is for testing and not for production' : first.commercial_allowed ? ', which allows commercial projects' : ', which does NOT allow commercial projects'}. ${nextPaid ? `${nextPaid.intro || 'The next paid tier is'} ${nextPaid.name}${nextPaid.intro ? ':' : ' at'} ${nextPaid.price}${nextPaid.tier.per_seat_usd > 0 ? ` plus $${nextPaid.tier.per_seat_usd}/extra seat` : ''}.` : metered ? (first.included_emails_per_month > 0 || first.included_egress_gb > 0 ? 'Beyond what is included you pay for what you use.' : 'You pay for what you use.') : 'We list no bigger plan.'} Verified against official pricing docs on ${svc.last_verified}.`;
+const answerSummary = texts ? texts.answer : `${name} starts with ${first.name} (${planPrice(first.base_usd)}/mo)${first.testing_only ? ', which is for testing and not for production' : first.commercial_allowed ? ', which allows commercial projects' : ', which does NOT allow commercial projects'}. ${nextPaid ? `${nextPaid.intro || 'The next paid tier is'} ${nextPaid.name}${nextPaid.intro ? ':' : ' at'} ${nextPaid.price}${nextPaid.tier.per_seat_usd > 0 ? ` plus $${nextPaid.tier.per_seat_usd}/extra seat` : ''}.` : metered ? (first.included_emails_per_month > 0 || first.included_egress_gb > 0 ? 'Beyond what is included you pay for what you use.' : 'You pay for what you use.') : 'We list no bigger plan.'} Verified against official pricing docs on ${svc.last_verified}.`;
 
 const faqs = [
-  ...(servers ? hetznerFaqs(servers) : []),
+  ...(texts?.faqs ?? []),
   growthFaq(svc, grown),
   {
     q: `Does ${name} allow commercial apps on its entry tier (${first.name})?`,
@@ -83,9 +83,9 @@ const faqs = [
 
 const CATEGORY: Record<string, string> = { hosting: 'host', database: 'database', auth: 'auth service', email: 'email service' };
 const pagePath = `/services/${svc.id}/`;
-const title = datedTitle(servers ? `${name} Pricing: Every Server & Calculator` : `${name} Pricing Calculator & Limits`, svc.last_verified);
+const title = datedTitle(servers ? `${name} Pricing: Every Size & Calculator` : `${name} Pricing Calculator & Limits`, svc.last_verified);
 const desc = servers
-  ? `All ${servers.servers.length} ${name} servers in dollars and euros for each location, a cost calculator, and the rules for traffic, backups and price changes. Checked ${servers.last_verified}.`
+  ? `${servers.servers.length} ${servers.name} with memory, processors, traffic and monthly price, a cost calculator, and what backups and more traffic add. Checked ${servers.last_verified}.`
   : `Enter your usage to see the monthly ${name} bill, next to every other ${CATEGORY[svc.category]} we track. Plans, limits and price jumps. Checked ${svc.last_verified}.`;
 const jsonLd = [
   buildTechArticleSchema({ title, description: desc, path: pagePath, dateModified: svc.last_verified, citationUrl: svc.official_url }),
@@ -102,7 +102,7 @@ const issueUrl = reportIssueUrl(`Outdated price: ${svc.id}`, `Source: ${svc.offi
   <nav class="breadcrumbs" aria-label="Breadcrumb">
     <a href="/">Home</a> / <a href="/services/">Services</a> / {name}
   </nav>
-  <h1>{servers ? `${name} Pricing: Every Server and a Calculator` : `${name} Pricing Calculator and Plan Limits`}</h1>
+  <h1>{servers ? `${name} Pricing: Every Size and a Calculator` : `${name} Pricing Calculator and Plan Limits`}</h1>
   <p class="subtitle">Category: <span class="mono">{svc.category}</span> · Verified <span class="mono">{svc.last_verified}</span> · Zero affiliate weighting.</p>
 
   <div class="answer-box">
@@ -111,13 +111,13 @@ const issueUrl = reportIssueUrl(`Outdated price: ${svc.id}`, `Source: ${svc.offi
 
   <div class="action-row">
     <a href="#calculator" class="btn btn-primary">Calculate with my numbers</a>
-    {servers && <a href="#servers" class="btn">See all servers</a>}
+    {servers && <a href="#servers" class="btn">See all sizes</a>}
     {svc.id.startsWith('heroku') && <a href="/heroku-migration/" class="btn">Price my dynos elsewhere</a>}
     <a href={svc.official_url} target="_blank" rel="noopener noreferrer" class="btn">Official Pricing Page</a>
     <a href={issueUrl} target="_blank" rel="noopener noreferrer" class="btn">Report Outdated Price</a>
   </div>
 
-  {servers && <ServerPriceList name={name} list={servers} />}
+  {servers && <ServerPriceList list={servers} notes={texts!.notes} />}
 
   <ServiceCalculator ds={ds} svc={svc} grown={grown} />
 

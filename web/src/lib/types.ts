@@ -822,12 +822,18 @@ export interface ServerList {
   id: string;
   service_id: string;
   name: string;
-  regions: { id: string; name: string; cities: string; /** Price of a TB above the traffic that the server includes. */ extra_tb_usd: number }[];
-  /** Monthly price of an IPv4 address. The prices of the servers include one. */
+  regions: { id: string; name: string; cities: string; /** Price of one TB or GiB above the traffic that the server includes. */ extra_traffic_usd: number }[];
+  /** The region whose prices the plans of the service use. */
+  plan_region: string;
+  /** How the vendor counts traffic. */
+  traffic_unit: 'TB' | 'GiB';
+  /** Monthly price of an IPv4 address, 0 if every server comes with one. The prices of the servers include one. */
   ipv4_usd: number;
   /** What backups add, in percent of the server's price. */
   backup_pct: number;
   servers: ListedServer[];
+  /** Hourly price of each part of a server that the customer puts together. */
+  hourly: { name: string; shared_vcpu_usd: number; dedicated_vcpu_usd: number; memory_gb_usd: number; disk_gb_usd: number } | null;
   note: string;
   sources: string[];
   last_verified: string;
@@ -845,7 +851,8 @@ export interface ListedServer {
   disk_gb: number;
   /** False when the vendor marked it as sold out on the day of the check. */
   available: boolean;
-  prices: { region: string; usd: number; eur: number; included_tb: number }[];
+  /** `eur` is null when the vendor names no price in euros. */
+  prices: { region: string; usd: number; eur: number | null; included_traffic: number }[];
 }
 
 /** Where a program can run all month, by the memory it gets (data/app_hosts.json). */

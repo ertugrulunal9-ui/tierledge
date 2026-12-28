@@ -345,28 +345,44 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
         }
     }
 
+    let mut listed_services = HashSet::new();
     for l in &ds.server_lists {
         validate_date(&l.last_verified, &l.id)?;
         let Some(service) = ds.services.iter().find(|s| s.id == l.service_id) else {
             return Err(format!("server list {} belongs to a service that is not tracked", l.id));
         };
+        if !["TB", "GiB"].contains(&l.traffic_unit.as_str()) || l.ipv4_usd < 0.0 || l.regions.iter().any(|r| r.extra_traffic_usd <= 0.0) {
+            return Err(format!("server list {} has a wrong unit or price for traffic or addresses", l.id));
+        }
+        if l.hourly.as_ref().is_some_and(|h| [h.shared_vcpu_usd, h.dedicated_vcpu_usd, h.memory_gb_usd, h.disk_gb_usd].iter().any(|usd| *usd <= 0.0)) {
+            return Err(format!("server list {} has an hourly price that is missing", l.id));
+        }
+        let regions: HashSet<_> = l.regions.iter().map(|r| r.id.as_str()).collect();
+        if regions.len() != l.regions.len() || !regions.contains(l.plan_region.as_str()) || l.regions.iter().any(|r| r.name.is_empty() || r.cities.is_empty() || !l.servers.iter().any(|s| s.prices.iter().any(|p| p.region == r.id))) {
+            return Err(format!("server list {} has a region that is doubled, unnamed or without a server", l.id));
+        }
+        if !listed_services.insert(l.service_id.as_str()) || l.backup_pct <= 0.0 || l.name.is_empty() {
+            return Err(format!("server list {} is the second one of its service, or has no name or price for backups", l.id));
+        }
         if l.regions.is_empty() || l.servers.is_empty() || l.sources.is_empty() || l.sources.iter().any(|url| !url.starts_with("https://")) {
             return Err(format!("server list {} has no region, server or https:// source", l.id));
         }
         let mut names = HashSet::new();
         for s in &l.servers {
-            if !names.insert(s.name.as_str()) || s.line.is_empty() || s.cpu.is_empty() || s.vcpus == 0 || s.memory_gb <= 0.0 || s.disk_gb <= 0.0 || s.prices.is_empty() {
+            if s.name.is_empty() || !names.insert(s.name.as_str()) || s.line.is_empty() || s.cpu.is_empty() || s.vcpus == 0 || s.memory_gb <= 0.0 || s.disk_gb <= 0.0 || s.prices.is_empty() {
                 return Err(format!("server {} of {} is a duplicate or has a missing value", s.name, l.id));
             }
             let mut regions = HashSet::new();
-            if s.prices.iter().any(|p| p.usd <= 0.0 || p.eur <= 0.0 || p.included_tb <= 0.0 || !regions.insert(p.region.as_str()) || !l.regions.iter().any(|r| r.id == p.region)) {
+            if s.prices.iter().any(|p| p.usd <= 0.0 || p.eur.is_some_and(|eur| eur <= 0.0) || p.included_traffic <= 0.0 || !regions.insert(p.region.as_str()) || !l.regions.iter().any(|r| r.id == p.region)) {
                 return Err(format!("server {} of {} has a price that is missing, doubled or in an unknown region", s.name, l.id));
             }
         }
         // The calculators use the plans of the service, so both have to name the same price.
         for t in &service.tiers {
-            let listed = l.servers.iter().find(|s| t.name.split(' ').next() == Some(s.name.as_str()));
-            if !listed.is_some_and(|s| s.available && s.prices.iter().any(|p| (p.usd - t.base_usd).abs() < 1e-9)) {
+            let listed = l.servers.iter().any(|s| {
+                s.available && t.name.contains(&format!("({} vCPU / {} GB)", s.vcpus, s.memory_gb)) && s.prices.iter().any(|p| p.region == l.plan_region && (p.usd - t.base_usd).abs() < 1e-9)
+            });
+            if !listed {
                 return Err(format!("plan {} of {} is not in the server list at its price, or is sold out", t.name, service.id));
             }
         }
