@@ -90,6 +90,7 @@
       }
     ],
     "metered": null,
+    "system_gb": 0,
     "note": "The second person needs the Pro plan.",
     "sources": [
       "https://render.com/pricing"
@@ -132,6 +133,7 @@
       "memory_usd_per_gb": 10,
       "cpu_usd": 20
     },
+    "system_gb": 0,
     "note": "Railway bills the memory and processor time that the app really uses. Here it uses all the memory you chose.",
     "sources": [
       "https://railway.com/pricing",
@@ -184,28 +186,28 @@
     ],
     "sizes": [
       {
-        "name": "shared-cpu-2x with 512 MB",
+        "name": "shared-cpu-1x with 512 MB",
         "memory_gb": 0.5,
-        "cpu": "2 shared CPUs",
-        "usd": 4.39,
+        "cpu": "1 shared CPU",
+        "usd": 3.7,
         "included_gb": 0,
         "max_containers": null,
         "single_copy": false
       },
       {
-        "name": "shared-cpu-2x with 1 GB",
+        "name": "shared-cpu-1x with 1 GB",
         "memory_gb": 1,
-        "cpu": "2 shared CPUs",
-        "usd": 7.39,
+        "cpu": "1 shared CPU",
+        "usd": 6.7,
         "included_gb": 0,
         "max_containers": null,
         "single_copy": false
       },
       {
-        "name": "shared-cpu-2x with 2 GB",
+        "name": "shared-cpu-1x with 2 GB",
         "memory_gb": 2,
-        "cpu": "2 shared CPUs",
-        "usd": 13.39,
+        "cpu": "1 shared CPU",
+        "usd": 12.7,
         "included_gb": 0,
         "max_containers": null,
         "single_copy": false
@@ -232,16 +234,18 @@
         "name": "shared-cpu-8x with 16 GB",
         "memory_gb": 16,
         "cpu": "8 shared CPUs",
-        "usd": 101.55,
+        "usd": 101.56,
         "included_gb": 0,
         "max_containers": null,
         "single_copy": false
       }
     ],
     "metered": null,
-    "note": "Prices for Ashburn, Virginia, with traffic to North America and Europe. Memory above the standard of a machine costs $6 per GB.",
+    "system_gb": 0,
+    "note": "Prices for Ashburn, Virginia, with traffic to North America and Europe. Memory costs $6 per GB, however many processors you take.",
     "sources": [
-      "https://fly.io/pricing/"
+      "https://fly.io/pricing/",
+      "https://fly.io/calculator/"
     ],
     "last_verified": "2026-12-28"
   },
@@ -321,11 +325,13 @@
       }
     ],
     "metered": null,
-    "note": "",
+    "system_gb": 0,
+    "note": "Dynos with 2.5 GB and more go only to customers with an established payment history.",
     "sources": [
       "https://www.heroku.com/pricing/",
       "https://devcenter.heroku.com/articles/limits",
-      "https://devcenter.heroku.com/articles/heroku-teams"
+      "https://devcenter.heroku.com/articles/heroku-teams",
+      "https://devcenter.heroku.com/articles/dyno-sizes"
     ],
     "last_verified": "2026-12-28"
   },
@@ -405,6 +411,7 @@
       }
     ],
     "metered": null,
+    "system_gb": 0,
     "note": "",
     "sources": [
       "https://docs.digitalocean.com/products/app-platform/details/pricing/"
@@ -431,15 +438,6 @@
       }
     ],
     "sizes": [
-      {
-        "name": "512 MB Droplet",
-        "memory_gb": 0.5,
-        "cpu": "1 shared CPU",
-        "usd": 4,
-        "included_gb": 500,
-        "max_containers": null,
-        "single_copy": false
-      },
       {
         "name": "1 GB Droplet",
         "memory_gb": 1,
@@ -484,10 +482,20 @@
         "included_gb": 8000,
         "max_containers": null,
         "single_copy": false
+      },
+      {
+        "name": "32 GB Droplet",
+        "memory_gb": 32,
+        "cpu": "8 shared CPUs",
+        "usd": 168,
+        "included_gb": 10000,
+        "max_containers": null,
+        "single_copy": false
       }
     ],
     "metered": null,
-    "note": "You install and update the system, which needs part of the memory.",
+    "system_gb": 0.5,
+    "note": "You install and update the system yourself.",
     "sources": [
       "https://www.digitalocean.com/pricing/droplets"
     ],
@@ -557,10 +565,29 @@
         "included_gb": 20000,
         "max_containers": null,
         "single_copy": false
+      },
+      {
+        "name": "CPX52",
+        "memory_gb": 24,
+        "cpu": "12 shared CPUs",
+        "usd": 101.59,
+        "included_gb": 20000,
+        "max_containers": null,
+        "single_copy": false
+      },
+      {
+        "name": "CPX62",
+        "memory_gb": 32,
+        "cpu": "16 shared CPUs",
+        "usd": 130.59,
+        "included_gb": 20000,
+        "max_containers": null,
+        "single_copy": false
       }
     ],
     "metered": null,
-    "note": "Price in Helsinki before VAT. You install and update the system, which needs part of the memory.",
+    "system_gb": 0.5,
+    "note": "Price in Helsinki before VAT. You install and update the system yourself.",
     "sources": [
       "https://www.hetzner.com/cloud/regular-performance"
     ],

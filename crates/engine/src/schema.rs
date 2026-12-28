@@ -70,6 +70,14 @@ pub struct Tier {
     pub overage_email_step: u64,
     pub mau_overage_after: u64,
     pub mau_overage_usd: f64,
+    /// Processor time that a request takes, when the vendor bills it apart from the request. 0 otherwise.
+    #[serde(default)]
+    pub cpu_ms_per_request: f64,
+    /// Milliseconds a month that the plan includes.
+    #[serde(default)]
+    pub included_cpu_ms: f64,
+    #[serde(default)]
+    pub cpu_usd_per_1m_ms: f64,
     pub db_overage_per_gb_usd: f64,
     /// Dollars of traffic and compute the plan fee pays for. Both draw on the same credit.
     #[serde(default)]
@@ -1385,6 +1393,8 @@ pub struct AppHost {
     /// From small to big. Empty when the vendor bills what is used.
     pub sizes: Vec<AppSize>,
     pub metered: Option<AppMeter>,
+    /// Memory that the system of a server needs, on top of the app. 0 for containers.
+    pub system_gb: f64,
     /// What the price does not show; may be empty.
     pub note: String,
     /// The vendor's own pages, the one with the prices first.
@@ -1396,7 +1406,7 @@ pub struct AppHost {
 #[derive(Debug, Clone, Copy, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct AppUse {
-    /// Memory of each container or server.
+    /// Memory that the app needs in each container or server.
     pub memory_gb: f64,
     pub containers: u32,
     /// Processors that each container keeps busy on average. Only a vendor that bills use asks for it.

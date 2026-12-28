@@ -203,6 +203,12 @@ function priceTier(tier: Tier, inp: StackInput, cat: string, byRequest: boolean)
     total += mauUsd;
     parts.push(`${meteredUnits(mauOver, tier.mau_overage_usd, byRequest, 'extra MAU')} = $${fixed(mauUsd, 2)}`);
   }
+  const cpuOver = Math.max(0, inp.mau * REQUESTS_PER_USER * tier.cpu_ms_per_request - tier.included_cpu_ms) / 1e6;
+  if (cpuOver > 0 && tier.cpu_usd_per_1m_ms > 0) {
+    const add = cpuOver * tier.cpu_usd_per_1m_ms;
+    total += add;
+    parts.push(`${fixed(cpuOver, 1)}M CPU-ms x $${fixed(tier.cpu_usd_per_1m_ms, 2)} per 1M = $${fixed(add, 2)}`);
+  }
   const sentOver = cat === 'email' ? Math.max(0, inp.emails_per_month - tier.included_emails_per_month) : 0;
   const block = Math.max(1, tier.overage_email_step);
   const emailsOver = Math.ceil(sentOver / block) * block;
@@ -837,14 +843,14 @@ export function estimateVectors(store: VectorStore, u: VectorUse): VectorEstimat
 }
 
 /** The cheapest plan for a month of containers or servers that never sleep. Undefined when no plan takes them. */
-export function estimateApp(h: Pick<AppHost, 'plans' | 'sizes' | 'metered'>, u: AppUse): AppEstimate | undefined {
+export function estimateApp(h: Pick<AppHost, 'plans' | 'sizes' | 'metered' | 'system_gb'>, u: AppUse): AppEstimate | undefined {
   const over = (most: number | null, n: number) => most !== null && n > most;
   const times = (usd: number) => (u.containers > 1 ? `${u.containers} x $${fixed(usd, 2)}` : `$${fixed(usd, 2)}`);
   let best: AppEstimate | undefined;
   for (const p of h.plans) {
     if (over(p.max_people, u.people) || over(p.max_containers, u.containers) || (u.soc2 && !p.soc2) || over(p.max_memory_gb, u.memory_gb)) continue;
     let size: AppSize | undefined;
-    for (const s of h.sizes) if (s.memory_gb >= u.memory_gb && !over(s.max_containers, u.containers) && (!size || s.usd < size.usd)) size = s;
+    for (const s of h.sizes) if (s.memory_gb >= u.memory_gb + h.system_gb && !over(s.max_containers, u.containers) && (!size || s.usd < size.usd)) size = s;
     if (!size && !h.metered) continue;
     const each = size ? size.usd : u.memory_gb * h.metered!.memory_usd_per_gb + u.cpu * h.metered!.cpu_usd;
     const extra = Math.max(0, u.egress_gb - p.included_gb - u.containers * (size?.included_gb ?? 0));

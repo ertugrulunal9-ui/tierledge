@@ -1083,8 +1083,8 @@ fn request_hosts_have_no_user_limit_of_ours() {
     for id in ["cloudflare", "vercel", "netlify"] {
         assert!(estimate_service(service(&d, id), &inp).fits, "{id}");
     }
-    // $5 + 1,240M requests x ($0.30 + 7 ms x $0.02) per million.
-    assert_eq!(estimate_service(service(&d, "cloudflare"), &inp).monthly_usd, 550.6);
+    // $5 + 1,240M requests x $0.30 + (1,250M x 7 ms - 30M ms) x $0.02 per million.
+    assert_eq!(estimate_service(service(&d, "cloudflare"), &inp).monthly_usd, 551.4);
 }
 
 #[test]
@@ -1097,8 +1097,11 @@ fn requests_per_user_change_only_the_hosts_that_bill_requests() {
         assert!(est.fits);
         (est.selected_tier, est.monthly_usd)
     };
-    // 40,000 users with 1,000 requests each: 30M above the 10M that $5 includes, at $0.30 plus 7 ms x $0.02 each million.
-    assert_eq!(price("cloudflare", 40_000, 1_000), ("Workers Paid".into(), 18.2));
+    // 40,000 users with 1,000 requests each: 30M above the 10M that $5 includes at $0.30, and 280M CPU-ms with 30M included at $0.02.
+    assert_eq!(price("cloudflare", 40_000, 1_000), ("Workers Paid".into(), 19.0));
+    // Cloudflare's own example: 15M requests with 7 ms each cost $8. The included CPU time ends before the included requests.
+    assert_eq!((price("cloudflare", 150_000, 100).1, price("cloudflare", 100_000, 100).1), (8.0, 5.8));
+    assert_eq!((price("cloudflare", 42_857, 100).1, price("cloudflare", 50_000, 100).1), (5.0, 5.1));
     assert_eq!(price("cloudflare", 40_000, 50).1, 0.0); // 2M requests fit the free plan
     // 25M requests with little traffic are cheapest on-demand: $20 + 25 x $6.928 + 10 GB x $0.15 - $20 credit.
     // The $100 CDN tier would cost $120 + 25 x $4.928 - $20 = $223.20.
@@ -2056,8 +2059,8 @@ fn app_bills_match_the_vendors_price_lists() {
 
     // Fly.io: the free $5 last for one 512 MB machine. More memory costs $6 per GB, and the fourth person $250.
     assert_eq!(bill("flyio-machines", 0.5, 1, 0.0, 1, false).map(|e| (e.plan, e.monthly_usd)), Some(("Free".into(), 0.0)));
-    assert_eq!(usd("flyio-machines", 0.5, 1, 100.0, 1, false), Some(6.39));
-    assert_eq!(usd("flyio-machines", 1.0, 1, 0.0, 1, false), Some(7.39));
+    assert_eq!(usd("flyio-machines", 0.5, 1, 100.0, 1, false), Some(5.7));
+    assert_eq!(usd("flyio-machines", 1.0, 1, 0.0, 1, false), Some(6.7));
     assert_eq!(usd("flyio-machines", 4.0, 1, 0.0, 3, false), Some(25.39));
     assert_eq!(usd("flyio-machines", 1.0, 1, 0.0, 4, false), Some(250.0));
 
@@ -2072,9 +2075,12 @@ fn app_bills_match_the_vendors_price_lists() {
     // DigitalOcean: each container and each server brings its own traffic.
     assert_eq!(usd("digitalocean-app-platform", 1.0, 2, 250.0, 9, true), Some(2.0 * 10.0 + 50.0 * 0.02));
     assert_eq!(usd("digitalocean-app-platform", 4.0, 1, 0.0, 1, false), Some(49.0));
-    assert_eq!(usd("digitalocean-droplets", 0.5, 1, 600.0, 1, false), Some(5.0));
-    assert_eq!(usd("digitalocean-droplets", 4.0, 1, 0.0, 1, true), Some(24.0));
-    assert_eq!(usd("hetzner-cloud", 4.0, 1, 20_000.0, 1, false), Some(20.09));
+    // The system of a server needs 0.5 GB too, so an app with 4 GB goes on a server with 8 GB.
+    assert_eq!(usd("digitalocean-droplets", 0.5, 1, 1_100.0, 1, false), Some(7.0));
+    assert_eq!(usd("digitalocean-droplets", 4.0, 1, 0.0, 1, true), Some(42.0));
+    assert_eq!(usd("digitalocean-droplets", 3.5, 1, 0.0, 1, true), Some(24.0));
+    assert_eq!(usd("hetzner-cloud", 4.0, 1, 20_000.0, 1, false), Some(36.09));
+    assert_eq!(bill("hetzner-cloud", 16.0, 1, 0.0, 1, false).map(|e| (e.size, e.memory_gb, e.monthly_usd)), Some(("CPX52".into(), 24.0, 101.59)));
     assert_eq!(usd("hetzner-cloud", 4.0, 1, 0.0, 1, true), None);
 }
 
@@ -2087,6 +2093,7 @@ fn app_hosts_are_checked() {
         let error = validate_dataset(&data).expect_err(text);
         assert!(error.contains(text), "{error}");
     };
+    fails(|h| h.system_gb = 0.5, "leave memory for the system");
     fails(|h| h.sizes.clear(), "either sizes or a price for use");
     fails(|h| h.sizes.swap(0, 1), "not from small to big");
     fails(|h| h.sizes[0].usd = 0.0, "without memory, CPU or price");

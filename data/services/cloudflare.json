@@ -47,7 +47,10 @@
       "included_emails_per_month": 0,
       "overage_email_per_1k_usd": 0,
       "mau_overage_after": 100000,
-      "mau_overage_usd": 4.4e-05,
+      "mau_overage_usd": 3e-05,
+      "cpu_ms_per_request": 7,
+      "included_cpu_ms": 30000000,
+      "cpu_usd_per_1m_ms": 0.02,
       "db_overage_per_gb_usd": 0,
       "caveat": "10M requests/mo included, then $0.30 per million (modeled at 100 requests per user). 30M CPU-ms included, then $0.02 per million (modeled at 7 ms per request). No bandwidth charge."
     }

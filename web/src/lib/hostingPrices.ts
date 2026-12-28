@@ -24,6 +24,21 @@ export const HOSTING_EXAMPLES: { id: string; label: string; state: HostingState 
 /** Hosts that run your code only while a request waits. */
 export const REQUEST_HOSTS = ['cloudflare', 'netlify', 'vercel'];
 
+const REQUEST_NOTES: Record<string, { free: string; paid: string }> = {
+  cloudflare: {
+    free: '100,000 requests a day with 10 ms of processor time each. Static files and traffic are free. The terms ban collecting card numbers on sites that use free services.',
+    paid: '10 million requests and 30 million CPU-ms a month are included. We take 7 ms for each request, as in Cloudflare\'s examples. Static files and traffic are free.',
+  },
+  netlify: {
+    free: 'Traffic, requests and functions use up the same 300 credits a month. At 0 all your sites pause.',
+    paid: 'Traffic, requests and functions use up the same credits. We take 50 GB-hours of functions for a million requests.',
+  },
+  vercel: {
+    free: 'For non-commercial projects only: 1 million requests and 100 GB of traffic a month.',
+    paid: 'Pro includes 1 million requests and 1 TB of traffic a month. Past either you need a bigger CDN tier or pay by use. We take 4 CPU-hours and 360 GB-hours of functions for a million requests.',
+  },
+};
+
 /** Railway bills the processor by use. We take a tenth of one for each container. */
 export const CPU_SHARE = 0.1;
 
@@ -61,7 +76,7 @@ function appRow(h: AppHost, s: HostingState): HostRow {
     const why = s.soc2 === 1 && !h.plans.some((p) => p.soc2) ? 'None of its plans comes with a SOC2 report.' : 'It names no price for so much traffic.';
     return { ...row, usd: undefined, plan: '', formula: '', detail: why };
   }
-  const more = est.memory_gb > s.memory ? `The smallest size with enough memory has ${memoryText(est.memory_gb)}.` : '';
+  const more = h.system_gb > 0 ? `The system needs about ${memoryText(h.system_gb)} of it.` : est.memory_gb > s.memory ? `The smallest size with enough memory has ${memoryText(est.memory_gb)}.` : '';
   const single = h.sizes.find((x) => x.name === est.size)?.single_copy ? (s.containers > 1 ? 'Each has to run a different program, such as web and worker.' : 'It cannot run a second copy.') : '';
   const cpu = est.cpu ? `${memoryText(est.memory_gb)} and ${est.cpu}${s.containers > 1 ? ' each' : ''}.` : `We take ${CPU_SHARE} of a processor for each container.`;
   return {
@@ -79,7 +94,7 @@ export function rankHosts(ds: Data, s: HostingState): HostRow[] {
     const est = estimateLayer(ds, svc, input);
     const row = { id, name: shortName(svc.name), href: `/services/${id}/`, kind: 'requests' as const };
     return est.fits
-      ? { ...row, usd: est.monthly_usd, plan: est.selected_tier, formula: est.formula, detail: est.caveat }
+      ? { ...row, usd: est.monthly_usd, plan: est.selected_tier, formula: est.formula, detail: REQUEST_NOTES[id][est.selected_tier === svc.tiers[0].name ? 'free' : 'paid'] }
       : { ...row, usd: undefined, plan: '', formula: '', detail: est.cliffs[0].headline };
   });
   return [...ds.app_hosts.map((h) => appRow(h, s)), ...byRequest].sort((a, b) => (a.usd ?? Infinity) - (b.usd ?? Infinity) || a.name.localeCompare(b.name));
@@ -97,8 +112,8 @@ export function hostingHeadline(rows: HostRow[], s: HostingState): string {
   };
   const one = s.containers === 1;
   return [
-    say('container', `${count(s.containers, 'container')} with ${memoryText(s.memory)}${one ? ' costs' : ' each cost'}`),
-    say('server', `${one ? 'A server' : 'Servers'} you run yourself cost${one ? 's' : ''}`),
+    say('container', `${one ? 'A container' : `${s.containers} containers`} with ${memoryText(s.memory)}${one ? ' costs' : ' each cost'}`),
+    say('server', `${one ? 'A server' : 'Servers'} for the same app cost${one ? 's' : ''}`),
     say('requests', `${count(s.requests, 'request')} ${s.requests === 1 ? 'costs' : 'cost'}`),
   ].filter(Boolean).join(' ');
 }

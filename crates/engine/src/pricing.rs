@@ -179,6 +179,12 @@ fn price_tier(tier: &Tier, inp: &StackInput, cat: &str, by_request: bool) -> Tie
         total += mau_usd;
         parts.push(format!("{} = ${}", metered_units(mau_over, tier.mau_overage_usd, by_request, "extra MAU"), fixed(mau_usd, 2)));
     }
+    let cpu_over = (inp.mau as f64 * REQUESTS_PER_USER as f64 * tier.cpu_ms_per_request - tier.included_cpu_ms).max(0.0) / 1_000_000.0;
+    if cpu_over > 0.0 && tier.cpu_usd_per_1m_ms > 0.0 {
+        let add = cpu_over * tier.cpu_usd_per_1m_ms;
+        total += add;
+        parts.push(format!("{}M CPU-ms x ${} per 1M = ${}", fixed(cpu_over, 1), fixed(tier.cpu_usd_per_1m_ms, 2), fixed(add, 2)));
+    }
     let sent_over = if cat == "email" { inp.emails_per_month.saturating_sub(tier.included_emails_per_month) } else { 0 };
     let emails_over = sent_over.next_multiple_of(tier.overage_email_step.max(1));
     if emails_over > 0 && tier.overage_email_per_1k_usd > 0.0 {
@@ -1128,7 +1134,7 @@ pub fn estimate_app(h: &AppHost, u: AppUse) -> Option<AppEstimate> {
             continue;
         }
         let mut size: Option<&AppSize> = None;
-        for s in h.sizes.iter().filter(|s| s.memory_gb >= u.memory_gb && !over(s.max_containers, u.containers)) {
+        for s in h.sizes.iter().filter(|s| s.memory_gb >= u.memory_gb + h.system_gb && !over(s.max_containers, u.containers)) {
             if size.is_none_or(|b| s.usd < b.usd) {
                 size = Some(s);
             }

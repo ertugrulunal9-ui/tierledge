@@ -1,5 +1,12 @@
 [
   {
+    "date": "2026-12-28",
+    "record_id": "cloudflare",
+    "kind": "correction",
+    "before": "The 30M CPU-ms of Workers Paid lasted as long as its 10M requests, which left out up to $0.80 a month.",
+    "after": "At 7 ms a request they are used up after about 4.3M requests. From there we add $0.02 per million CPU-ms, as in Cloudflare's own example."
+  },
+  {
     "date": "2026-12-27",
     "record_id": "anthropic-startup-program",
     "kind": "correction",

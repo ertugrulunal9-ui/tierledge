@@ -35,9 +35,11 @@ const four = { memory: 4, traffic: 0 };
 
 // The text below names these relations, so the data has to agree with them.
 const cheapest = (id: string, all: string[], change: Partial<HostingState>) => month(id, change) === least(all, change);
-if (!cheapest('flyio-machines', containers, start) || !cheapest('digitalocean-droplets', servers, start) || !cheapest('cloudflare', REQUEST_HOSTS, start)) throw new Error('The hosting page names the cheapest host of each kind');
+if (!cheapest('flyio-machines', containers, start) || !cheapest('hetzner-cloud', servers, start) || !cheapest('cloudflare', REQUEST_HOSTS, start)) throw new Error('The hosting page names the cheapest host of each kind');
 if (month('flyio-machines', { people: 4 }) !== 250 || month('flyio-machines', { people: 3 }) !== month('flyio-machines')) throw new Error('The hosting page says what the fourth person costs on Fly.io');
 if (month('vercel', { people: 3 }) !== 60 || month('render-web', { people: 2 })! <= month('render-web')! || month('render-web', { people: 10 }) !== month('render-web', { people: 2 })) throw new Error('The hosting page says how teams are billed');
+if (month('digitalocean-app-platform', quiet) !== [...containers].map((id) => month(id, quiet)!).sort((x, y) => x - y)[1] || month('hetzner-cloud', quiet)! <= month('digitalocean-app-platform', quiet)! || month('flyio-machines', four)! >= month('hetzner-cloud', four)!) throw new Error('The hosting page says when a server is not the cheapest');
+if (month('netlify', { people: 10, ...quiet }) !== 20 || month('railway-services', { people: 10, ...quiet }) !== 20) throw new Error('The hosting page says what a team pays on Netlify and Railway');
 if (month('hetzner-cloud', { soc2: 1 }) !== undefined || month('netlify', { soc2: 1 }) !== undefined) throw new Error('The hosting page names the hosts without a SOC2 report');
 const heroku = ds.app_hosts.find((h) => h.id === 'heroku-dynos')!.sizes.map((s) => s.memory_gb);
 if (heroku.find((gb) => gb > 2.5) !== 14 || heroku.find((gb) => gb > 1) !== 2.5 || month('flyio-machines', { memory: 0.5, traffic: 0 }) !== 0) throw new Error('The hosting page names the sizes of Heroku and the free machine of Fly.io');
@@ -46,7 +48,7 @@ const plans = [
   { name: 'Cloudflare Workers', free: '100,000 requests a day', idle: 'Runs by request', soc2: 'Every plan' },
   { name: 'Netlify', free: '300 credits a month, 15 GB of traffic at most', idle: 'Runs by request', soc2: 'Enterprise only' },
   { name: 'Vercel', free: 'Hobby: 1 million requests, for personal projects only', idle: 'Runs by request', soc2: 'Pro' },
-  { name: 'Fly.io', free: '$5 of usage a month, one person', idle: 'Always on, unless you set it to stop', soc2: 'Developer, without a fee' },
+  { name: 'Fly.io', free: '$5 of usage a month, one person', idle: 'Runs on or stops, as you set it', soc2: 'Every paid plan' },
   { name: 'Railway', free: '$5 of usage a month, 512 MB of memory', idle: 'Free sleeps after 5 to 10 idle minutes', soc2: 'Pro' },
   { name: 'Render', free: '512 MB for tests', idle: 'Free sleeps after 15 idle minutes', soc2: 'Pro' },
   { name: 'Heroku', free: 'None', idle: 'Eco ($5) sleeps after 30 idle minutes', soc2: 'Every plan' },
@@ -57,19 +59,19 @@ const plans = [
 const faqs = [
   {
     q: 'What is the cheapest way to host a web app?',
-    a: `If it can run as functions, Cloudflare Workers: free up to 100,000 requests a day, then ${price('cloudflare', { requests: 5e6 })} a month for 10 million. If it has to run all the time, a small server you look after yourself: ${price('digitalocean-droplets')} at DigitalOcean or ${price('hetzner-cloud')} at Hetzner with 1 GB of memory. If somebody else should run it, Fly.io costs ${price('flyio-machines', quiet)} for 1 GB, DigitalOcean App Platform ${price('digitalocean-app-platform', quiet)} and Railway about ${price('railway-services', quiet)}.`,
+    a: `If it can run as functions, Cloudflare Workers: free up to 100,000 requests a day, then about ${price('cloudflare', { requests: 1e7 })} a month for 10 million. If it has to run all the time and needs 1 GB of memory, Fly.io at ${price('flyio-machines', quiet)} before traffic, then DigitalOcean App Platform at ${price('digitalocean-app-platform', quiet)}. A server you look after yourself costs ${price('hetzner-cloud', quiet)} at Hetzner or ${price('digitalocean-droplets', quiet)} at DigitalOcean for the same app. It pays off when several apps share it or when you have a lot of traffic.`,
   },
   {
     q: 'How much does Vercel cost for a team?',
-    a: `${planPrice(vercel.tiers.find((t) => t.id === 'pro')!.per_seat_usd)} a month for each person who deploys: ${price('vercel', { people: 3 })} for three people and ${price('vercel', { people: 10 })} for ten, up to 1 million requests a month. With 5 million requests three people pay ${price('vercel', { people: 3, requests: 5e6 })}. Most other hosts here charge a team once: Netlify and Railway ${price('netlify', { people: 10, ...quiet })}, Render $25 plus the containers.`,
+    a: `${planPrice(vercel.tiers.find((t) => t.id === 'pro')!.per_seat_usd)} a month for each person who deploys: ${price('vercel', { people: 3 })} for three people and ${price('vercel', { people: 10 })} for ten, up to 1 million requests a month. With 5 million requests three people pay ${price('vercel', { people: 3, requests: 5e6 })}. No other host here charges for every person. A team pays ${price('netlify', { people: 10, ...quiet })} on Netlify or Railway before more usage, $25 plus the containers on Render, and $250 on Fly.io from the fourth person on.`,
   },
   {
     q: 'Can I host a commercial site for free?',
-    a: `Yes on Cloudflare and Netlify, and on Fly.io as long as the $5 of usage lasts. Cloudflare's terms do not allow sites that collect card numbers on its free services. Vercel's Hobby plan is for non-commercial projects only, so a business starts at ${price('vercel')} there. Render has a free instance too, but says not to use it for production.`,
+    a: `Yes on Cloudflare and Netlify, and on Fly.io and Railway as long as their $5 of usage a month lasts. Free apps on Railway sleep when nobody visits. Cloudflare's terms do not allow sites that collect card numbers on its free services. Vercel's Hobby plan is for non-commercial projects only, so a business starts at ${price('vercel')} there. Render has a free instance too, but says not to use it for production.`,
   },
   {
     q: 'Is a server cheaper than Render, Railway or Heroku?',
-    a: `Yes, and the gap grows with memory. 4 GB cost ${price('hetzner-cloud', four)} at Hetzner and ${price('digitalocean-droplets', four)} at DigitalOcean. The same memory costs ${price('railway-services', four)} on Railway, ${price('render-web', four)} on Render and ${price('heroku-dynos', four)} on Heroku, whose next size after 2.5 GB has 14 GB. In return you install updates, set up deploys and make backups yourself.`,
+    a: `For one app less often than you would think, because the system needs memory too. An app that needs 4 GB goes on a server with 8 GB: ${price('hetzner-cloud', four)} at Hetzner, ${price('digitalocean-droplets', four)} at DigitalOcean. A container with 4 GB costs ${price('flyio-machines', four)} on Fly.io, ${price('railway-services', four)} on Railway, ${price('render-web', four)} on Render and ${price('heroku-dynos', four)} on Heroku, whose next size after 2.5 GB has 14 GB. A server wins when several apps share it, or with a lot of traffic: Hetzner includes 20 TB. In return you install updates, set up deploys and make backups yourself.`,
   },
   {
     q: 'What does the price on Railway depend on?',
@@ -78,7 +80,7 @@ const faqs = [
 ];
 
 const title = datedTitle('App Hosting Pricing: Vercel, Render, Fly.io', latestOf(...checked));
-const desc = `An app with 1 GB of memory costs ${price('flyio-machines', quiet)} a month on Fly.io, ${price('railway-services', quiet)} on Railway, ${price('render-web', quiet)} on Render and ${price('heroku-dynos', quiet)} on Heroku. Vercel is ${price('vercel')} per person.`;
+const desc = `Before traffic, an app with 1 GB of memory costs ${price('flyio-machines', quiet)} a month on Fly.io, ${price('railway-services', quiet)} on Railway, ${price('render-web', quiet)} on Render and ${price('heroku-dynos', quiet)} on Heroku. Vercel is ${price('vercel')} per person.`;
 const jsonLd = [
   buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Calculators', path: '/calculators/' }, { name: 'Hosting pricing', path: '/hosting-pricing/' }]),
   buildFaqSchema(faqs),
@@ -90,7 +92,7 @@ const jsonLd = [
   <p class="subtitle">The same app on {rows.length} hosts: as a container, on a server you run, or billed by request. Last checked {checkedSpan(checked)}.</p>
 
   <div class="answer-box">
-    <strong>Direct answer:</strong> A container with 1 GB of memory that is always on costs {price('flyio-machines', quiet)} a month on Fly.io, {price('digitalocean-app-platform', quiet)} on DigitalOcean App Platform, about {price('railway-services', quiet)} on Railway, {price('render-web', quiet)} on Render (with 2 GB) and {price('heroku-dynos', quiet)} on Heroku. A server you run yourself costs {price('digitalocean-droplets', quiet)}. Vercel, Netlify and Cloudflare bill requests instead: a million cost a company {price('vercel')}, {price('netlify')} and {price('cloudflare')} with 50 GB of traffic.
+    <strong>Direct answer:</strong> A container with 1 GB of memory that is always on costs, before traffic, {price('flyio-machines', quiet)} a month on Fly.io, {price('digitalocean-app-platform', quiet)} on DigitalOcean App Platform, about {price('railway-services', quiet)} on Railway, {price('render-web', quiet)} on Render (with 2 GB) and {price('heroku-dynos', quiet)} on Heroku. A server for the same app costs {price('hetzner-cloud', quiet)} at Hetzner and {price('digitalocean-droplets', quiet)} at DigitalOcean, and you run it yourself. Vercel, Netlify and Cloudflare bill requests instead: a million with 50 GB of traffic cost a company {price('vercel')}, {price('netlify')} and {price('cloudflare')}.
   </div>
 
   <div class="panel stack-gap" id="calculator">
@@ -101,7 +103,7 @@ const jsonLd = [
     </div>
     <div class="calc-controls">
       <div class="control-group">
-        <label for="ho-memory">Memory of each container</label>
+        <label for="ho-memory">Memory your app needs</label>
         <select id="ho-memory" aria-describedby="ho-help">
           {MEMORY_SIZES.map((gb) => <option value={gb} selected={gb === start.memory}>{memoryText(gb)}</option>)}
         </select>
@@ -127,7 +129,7 @@ const jsonLd = [
       <label><input id="ho-commercial" type="checkbox" checked={start.commercial === 1} /> Commercial project</label>
       <label><input id="ho-soc2" type="checkbox" checked={start.soc2 === 1} /> Need a SOC2 report</label>
     </div>
-    <p class="field-note" id="ho-help" style="margin:10px 0;">Memory sets the price of containers and servers, requests that of Cloudflare, Netlify and Vercel. A web process and a background worker are two containers. If you do not know how much memory you need, look at what your app uses now. Our other pages count 512 MB for every 10,000 monthly users.</p>
+    <p class="field-note" id="ho-help" style="margin:10px 0;">Memory sets the price of containers and servers, requests that of Cloudflare, Netlify and Vercel. A web process and a background worker are two containers. On a server we leave 512 MB for the system, so an app with 1 GB gets a server with 2 GB. If you do not know how much memory you need, look at what your app uses now. Our other pages count 512 MB for every 10,000 monthly users.</p>
     <p class="visually-hidden" role="status" id="ho-status"></p>
     <div class="calc-result"><strong id="ho-headline">{hostingHeadline(rows, start)}</strong></div>
     <div class="table-scroll">
@@ -149,7 +151,7 @@ const jsonLd = [
 
   <div class="panel" id="by-memory">
     <h2>Always on, by memory</h2>
-    <p class="field-note panel-note">Dollars a month for one container or server and one person, before traffic. Green marks the lowest price among containers and among servers.</p>
+    <p class="field-note panel-note">Dollars a month for an app that needs this much memory, for one person and before traffic. Green marks the lowest price among containers and among servers.</p>
     <div class="table-scroll">
       <table class="ledger stack">
         <thead><tr><th>Host</th>{MEMORY_SIZES.map((gb) => <th class="num">{memoryText(gb)}</th>)}</tr></thead>
@@ -163,7 +165,7 @@ const jsonLd = [
         </tbody>
       </table>
     </div>
-    <p style="margin:10px 0 0;">Where a host does not sell a size, you see the next one up: 2 GB instead of 1 GB on Render, 14 GB instead of 4 or 8 GB on Heroku. The smallest machine on Fly.io is free for one person as long as machine and traffic stay below $5. Railway bills what the app uses, so its prices are for an app that fills its memory and keeps {CPU_SHARE} of a processor busy. The other hosts bill the size, however little of it you use.</p>
+    <p style="margin:10px 0 0;">A server needs about 512 MB for its system, so you see the next size up. The same goes for sizes that a host does not sell: 2 GB instead of 1 GB on Render, 14 GB instead of 4 or 8 GB on Heroku. Heroku sells its dynos from 2.5 GB up only to customers with an established payment history. The smallest machine on Fly.io is free for one person as long as machine and traffic stay below $5. Railway bills what the app uses, so its prices are for an app that fills its memory and keeps {CPU_SHARE} of a processor busy. The other hosts bill the size, however little of it you use.</p>
   </div>
 
   <div class="panel" id="by-requests">
@@ -182,7 +184,7 @@ const jsonLd = [
         </tbody>
       </table>
     </div>
-    <p style="margin:10px 0 0;">Every request counts, also for images and scripts, and a page can need dozens of them. Each host measures the work of your functions in its own way; <a href="/methodology/">how we calculate</a> says what we assume. A container has no price per request, but at some point it needs more memory or a second copy.</p>
+    <p style="margin:10px 0 0;">Vercel counts every file a page loads as a request, images and scripts included. Cloudflare counts only requests that run your code, and static files are free, so the same site can need far fewer there. Each host measures the work of your functions in its own way; <a href="/methodology/">how we calculate</a> says what we assume. A container has no price per request, but at some point it needs more memory or a second copy.</p>
   </div>
 
   <div class="panel" id="by-team">
@@ -227,10 +229,11 @@ const jsonLd = [
     <h2>What to check before you choose</h2>
     <ul style="margin:0; padding-left:20px;">
       <li><strong>Traffic.</strong> Render bills $0.15 for each GB after the first 5 or 25, Railway $0.05, Fly.io $0.02. Hetzner includes 20 TB. For large files, see <a href="/bandwidth/">bandwidth pricing by host</a>.</li>
-      <li><strong>The database.</strong> It is a bill of its own on every host here. See <a href="/postgres-pricing/">what Postgres costs</a>.</li>
+      <li><strong>The database.</strong> On a server you can run it next to your app. Everywhere else it is a bill of its own. See <a href="/postgres-pricing/">what Postgres costs</a>.</li>
       <li><strong>The processor.</strong> The small sizes of Fly.io, Heroku and DigitalOcean share it with other customers, and Render's $7 size has half of one. An app that computes a lot needs a bigger or dedicated size, which costs more.</li>
       <li><strong>Several apps.</strong> A server can run many of them for one price, and most containers are billed one by one. See <a href="/side-projects/">who charges for every project</a>.</li>
       <li><strong>A limit on the bill.</strong> Not every host stops when your budget is used up. See <a href="/spending-limits/">spending limits</a>.</li>
+      <li><strong>Containers on Netlify.</strong> Netlify Server runs a program by memory too: 3 credits an hour for 1 GB, so 2,190 of the 3,000 credits in Pro for a full month. An instance stops after 5 minutes without visitors. Accounts created before December 16, 2026 pay from January 7, 2027.</li>
     </ul>
   </div>
 

@@ -18,6 +18,11 @@ export interface Tier {
   overage_email_step: number;
   mau_overage_after: number;
   mau_overage_usd: number;
+  /** Processor time that a request takes, when the vendor bills it apart from the request. 0 otherwise. */
+  cpu_ms_per_request: number;
+  /** Milliseconds a month that the plan includes. */
+  included_cpu_ms: number;
+  cpu_usd_per_1m_ms: number;
   db_overage_per_gb_usd: number;
   /** Dollars of traffic and compute the plan fee pays for. Both draw on the same credit. */
   usage_credit_usd: number;
@@ -825,6 +830,8 @@ export interface AppHost {
   sizes: AppSize[];
   /** The price of a month when the vendor bills what an app uses. */
   metered: { memory_usd_per_gb: number; cpu_usd: number } | null;
+  /** Memory that the system of a server needs, on top of the app. 0 for containers. */
+  system_gb: number;
   /** What the price does not show; may be empty. */
   note: string;
   /** The vendor's own pages, the one with the prices first. */
@@ -834,7 +841,7 @@ export interface AppHost {
 
 /** One month of an app that never sleeps. */
 export interface AppUse {
-  /** Memory of each container or server. */
+  /** Memory that the app needs in each container or server. */
   memory_gb: number;
   containers: number;
   /** Processors that each container keeps busy on average. Only a vendor that bills use asks for it. */

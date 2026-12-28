@@ -2,7 +2,7 @@ use std::collections::HashSet;
 use std::fs;
 use std::path::Path;
 
-use crate::schema::{ActionsRules, AppHost, ChangelogEntry, ClosingModel, ComingChange, CopilotRules, CreditProgram, Dataset, EmbeddingModel, ImageModel, LlmModel, LogRule, PaymentService, Preset, PriceStep, ProjectBilling, ProjectRule, RecordUpdate, Sandbox, SandboxSize, SearchApi, Service, SpeechModel, SpendControl, SpendLimit, StorageService, TranscriptionModel, VectorStore};
+use crate::schema::{ActionsRules, AppHost, AppHostKind, ChangelogEntry, ClosingModel, ComingChange, CopilotRules, CreditProgram, Dataset, EmbeddingModel, ImageModel, LlmModel, LogRule, PaymentService, Preset, PriceStep, ProjectBilling, ProjectRule, RecordUpdate, Sandbox, SandboxSize, SearchApi, Service, SpeechModel, SpendControl, SpendLimit, StorageService, TranscriptionModel, VectorStore};
 
 pub fn load_dataset(data_dir: &Path) -> Result<Dataset, String> {
     let mut services: Vec<Service> = load_dir(&data_dir.join("services"))?;
@@ -352,6 +352,9 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
         }
         if h.service_id.as_ref().is_some_and(|id| !ds.services.iter().any(|s| s.id == *id && s.category == "hosting")) {
             return Err(format!("app host {} belongs to a hosting service that is not tracked", h.id));
+        }
+        if (h.kind == AppHostKind::Server) != (h.system_gb > 0.0) || h.system_gb < 0.0 {
+            return Err(format!("app host {} has to leave memory for the system of a server, and only there", h.id));
         }
         // Without a size or a meter, an app would look free.
         if h.sizes.is_empty() != h.metered.is_some() {

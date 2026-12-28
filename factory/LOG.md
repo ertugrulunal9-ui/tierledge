@@ -7,6 +7,8 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
 **Üretilen:**
 - `/hosting-pricing/`: aynı uygulama on barındırma hizmetinde. Konteyner ve sunucular belleğe göre, Vercel, Netlify ve Cloudflare istek sayısına göre; trafik, ekip ve SOC2 ile.
   Diğer sayfalar uygulamayı kullanıcı sayısından boyutlandırıyor, burada satıcının gerçek boyları var (`data/app_hosts.json`, `estimate_app`). DigitalOcean App Platform ilk kez fiyatlandı.
+- Barındırma sayfasının incelemesinden: Fly.io'nun tek işlemcili daha ucuz boyu eksikti; sunucuda sistemin payı (0,5 GB) sayılmıyordu, bu yüzden sunucular olduğundan ucuz görünüyordu.
+  Cloudflare'in işlemci süresi artık kendi payıyla hesaplanıyor (`cpu_ms_per_request`): satıcının 8 dolarlık örneği testte.
 - Yaklaşan değişiklikler panelinin incelemesinden: MongoDB sayfasında panel, yeni fiyatların hesapta olmadığını söylüyordu, oysa vardı (`in_totals`). Biten kampanya artık yeni yayın
   beklemeden kayboluyor. SendGrid sorusundaki "both" yanlış iki boyu anlatıyordu. Supabase'in kayıt ücreti Supabase Auth sayfasında da görünüyor.
 - Yaklaşan değişiklikler artık ilgili hizmetin ve karşılaştırmanın sayfasında da duruyor (`service_ids`, `AnnouncedChanges.astro`); ana sayfa sıradaki üç günü gösteriyor.
