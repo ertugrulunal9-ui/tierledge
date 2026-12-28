@@ -1,6 +1,10 @@
 import type {
   AgentEstimate,
   AgentUse,
+  AppEstimate,
+  AppHost,
+  AppSize,
+  AppUse,
   ActionsEstimate,
   ActionsPlan,
   ActionsRules,
@@ -828,6 +832,36 @@ export function estimateVectors(store: VectorStore, u: VectorUse): VectorEstimat
       const formula = parts.filter(([, usd]) => usd > 0).map(([name, usd]) => `${name} $${fixed(usd, 2)}`).join(' + ');
       best = { plan: server ? `${p.name}, ${server.name} server` : p.name, monthly_usd, formula };
     }
+  }
+  return best;
+}
+
+/** The cheapest plan for a month of containers or servers that never sleep. Undefined when no plan takes them. */
+export function estimateApp(h: Pick<AppHost, 'plans' | 'sizes' | 'metered'>, u: AppUse): AppEstimate | undefined {
+  const over = (most: number | null, n: number) => most !== null && n > most;
+  const times = (usd: number) => (u.containers > 1 ? `${u.containers} x $${fixed(usd, 2)}` : `$${fixed(usd, 2)}`);
+  let best: AppEstimate | undefined;
+  for (const p of h.plans) {
+    if (over(p.max_people, u.people) || over(p.max_containers, u.containers) || (u.soc2 && !p.soc2) || over(p.max_memory_gb, u.memory_gb)) continue;
+    let size: AppSize | undefined;
+    for (const s of h.sizes) if (s.memory_gb >= u.memory_gb && !over(s.max_containers, u.containers) && (!size || s.usd < size.usd)) size = s;
+    if (!size && !h.metered) continue;
+    const each = size ? size.usd : u.memory_gb * h.metered!.memory_usd_per_gb + u.cpu * h.metered!.cpu_usd;
+    const extra = Math.max(0, u.egress_gb - p.included_gb - u.containers * (size?.included_gb ?? 0));
+    if (extra > 0 && p.egress_usd_per_gb === null) continue;
+    const traffic = extra * (p.egress_usd_per_gb ?? 0);
+    const usage = u.containers * each + traffic;
+    if (p.hard_stop && usage > p.credit_usd + 1e-9) continue;
+    const credit = Math.min(usage, p.credit_usd);
+    const monthly_usd = round2(p.fee_usd + usage - credit);
+    if (best && monthly_usd >= best.monthly_usd) continue;
+    const parts = [
+      p.fee_usd > 0 ? `${p.name} plan $${fixed(p.fee_usd, 2)}` : '',
+      size ? times(each) : `${times(each)} for memory and CPU`,
+      traffic > 0 ? `$${fixed(traffic, 2)} for ${fixed(extra, 0)} GB of traffic` : '',
+    ];
+    const formula = `${parts.filter(Boolean).join(' + ')}${credit > 0 ? `, less $${fixed(credit, 2)} included` : ''}`;
+    best = { plan: p.name, size: size?.name ?? '', memory_gb: size?.memory_gb ?? u.memory_gb, cpu: size?.cpu ?? '', monthly_usd, formula };
   }
   return best;
 }

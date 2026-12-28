@@ -11,10 +11,10 @@ const rows = changesOf(ds, ids, BUILD_DATE);
 {rows.length > 0 && (
   <div class="panel" id="announced">
     <h2>Announced changes</h2>
-    <p class="field-note panel-note">Read on the vendor's own page, and not part of the totals here. All vendors: <a href="/price-changes/">coming price changes</a>.</p>
+    <p class="field-note panel-note">Read on the vendor's own page. All vendors: <a href="/price-changes/">coming price changes</a>.</p>
     <ol class="change-list">
       {rows.map((c) => (
-        <li>
+        <li data-change={JSON.stringify([c.kind, c.date, c.until])}>
           <div class="change-day">{isDated(c) ? <time datetime={c.date}>{dayLabel(c)}, {(c.until ?? c.date).slice(0, 4)}</time> : c.when}</div>
           <div>
             <h3>{c.vendor}: {c.title}{' '}<span class={`badge ${KIND[c.kind].badge}`}>{kindLabel(c.kind, stageOn(c, BUILD_DATE))}</span></h3>
@@ -22,10 +22,22 @@ const rows = changesOf(ds, ids, BUILD_DATE);
             <p>{c.change}</p>
             <p><strong>Who:</strong>{' '}{c.who}</p>
             {c.action && <p><strong>What to do:</strong>{' '}{c.action}</p>}
-            <p class="field-note"><a href={c.sources[0]} target="_blank" rel="noopener noreferrer">{c.vendor}'s page</a> · checked {c.verified}</p>
+            <p class="field-note"><a href={c.sources[0]} target="_blank" rel="noopener noreferrer">{c.vendor}'s page</a> · checked {c.verified} · {c.in_totals ? 'our totals use the new prices already' : 'not part of our totals'}</p>
           </div>
         </li>
       ))}
     </ol>
   </div>
 )}
+<script>
+  import { isCurrent } from '../lib/comingChanges';
+
+  // The page may be older than the last day of an offer.
+  const today = new Date().toISOString().slice(0, 10);
+  const rows = [...document.querySelectorAll<HTMLElement>('#announced [data-change]')];
+  for (const li of rows) {
+    const [kind, date, until] = JSON.parse(li.dataset.change!);
+    li.hidden = !isCurrent({ kind, date, until, earliest: false }, today);
+  }
+  if (rows.every((li) => li.hidden)) document.getElementById('announced')?.setAttribute('hidden', '');
+</script>

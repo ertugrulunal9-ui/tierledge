@@ -68,6 +68,7 @@ export function plannedChanges(ds: Pick<Dataset, 'coming_changes' | 'closing_mod
       action: '',
       path: group.length === 1 ? `/llm/${modelSlug(m)}/` : '/llm/shutdown-dates/',
       service_ids: [],
+      in_totals: false,
       sources: [m.shutdown.source_url],
       earliest: m.shutdown.earliest,
       names: group.flatMap((x) => x.shutdown.api_names),
@@ -89,6 +90,7 @@ export function plannedChanges(ds: Pick<Dataset, 'coming_changes' | 'closing_mod
       action: '',
       path: KIND_PATH[c.kind] ?? '/llm/shutdown-dates/',
       service_ids: [],
+      in_totals: false,
       sources: [c.source_url],
       earliest: c.earliest,
       names: plainNames(c.api_names).length < c.api_names.length ? c.api_names : [],
@@ -139,13 +141,15 @@ export function dueText({ date, earliest, until }: Timed & { date: string }, tod
   return n < 60 ? `in ${n} days` : `in ${Math.round(n / 30.44)} months`;
 }
 
-/** What the vendors of some services have announced, without what is long in effect and without offers that are over. */
-export function changesOf(ds: Parameters<typeof plannedChanges>[0], ids: string[], today: string): PlannedChange[] {
-  return plannedChanges(ds).filter((c) => {
-    const stage = stageOn(c, today);
-    return c.service_ids.some((id) => ids.includes(id)) && stage !== 'past' && !(c.kind === 'offer' && stage === 'recent');
-  });
-}
+/** A service page leaves out what is long in effect, and offers that are over. */
+export const isCurrent = (c: Timed & Pick<PlannedChange, 'kind'>, today: string): boolean => {
+  const stage = stageOn(c, today);
+  return stage !== 'past' && !(c.kind === 'offer' && stage === 'recent');
+};
+
+/** What the vendors of some services have announced. */
+export const changesOf = (ds: Parameters<typeof plannedChanges>[0], ids: string[], today: string): PlannedChange[] =>
+  plannedChanges(ds).filter((c) => c.service_ids.some((id) => ids.includes(id)) && isCurrent(c, today));
 
 const lower = (s: string) => (/^(The|Some|Writing|Lower|Fast|Logs|Promotional) /.test(s) ? s[0].toLowerCase() + s.slice(1) : s);
 /** A change inside a sentence. */
@@ -204,9 +208,9 @@ export function eventTitle(c: DatedChange): string {
   }
 }
 
-/** The next days on which something changes, with the first two headlines of each. */
-export function nextDays(rows: DatedChange[], today: string, max: number): { date: string; titles: string[]; more: number }[] {
-  const days = [...new Set(rows.map((r) => r.date))].filter((d) => d >= today).slice(0, max);
+/** The days ahead on which something changes, with the first two headlines of each. */
+export function nextDays(rows: DatedChange[], today: string): { date: string; titles: string[]; more: number }[] {
+  const days = [...new Set(rows.map((r) => r.date))].filter((d) => d >= today);
   return days.map((date) => {
     const titles = rows.filter((r) => r.date === date).map(eventTitle);
     return { date, titles: titles.length === 3 ? titles : titles.slice(0, 2), more: titles.length > 3 ? titles.length - 2 : 0 };

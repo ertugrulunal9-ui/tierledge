@@ -71,3 +71,7 @@ declare module 'virtual:data/vector_stores' {
   const part: import('./lib/types').Dataset['vector_stores'];
   export default part;
 }
+declare module 'virtual:data/app_hosts' {
+  const part: import('./lib/types').Dataset['app_hosts'];
+  export default part;
+}

@@ -10320,6 +10320,7 @@
       "action": "Expect the same work to use about 43% more credits.",
       "path": "/github-copilot-credits/",
       "service_ids": [],
+      "in_totals": false,
       "sources": [
         "https://docs.github.com/en/copilot/concepts/billing/usage-based-billing-for-individuals",
         "https://docs.github.com/en/copilot/concepts/agents/code-review"
@@ -10356,6 +10357,7 @@
       "action": "Compare it with other models on your own volume before your January bill.",
       "path": "/llm/gemini-3-8-flash/",
       "service_ids": [],
+      "in_totals": false,
       "sources": [
         "https://ai.google.dev/gemini-api/docs/pricing",
         "https://cloud.google.com/vertex-ai/generative-ai/pricing"
@@ -10392,6 +10394,7 @@
       "action": "",
       "path": "/text-to-speech-pricing/",
       "service_ids": [],
+      "in_totals": false,
       "sources": [
         "https://cloud.google.com/text-to-speech/pricing",
         "https://ai.google.dev/gemini-api/docs/pricing"
@@ -10423,6 +10426,7 @@
       "action": "",
       "path": "",
       "service_ids": [],
+      "in_totals": false,
       "sources": [
         "https://ai.google.dev/gemini-api/docs/pricing"
       ],
@@ -10442,6 +10446,7 @@
       "action": "Move to another search API.",
       "path": "/search-api-pricing/",
       "service_ids": [],
+      "in_totals": false,
       "sources": [
         "https://developers.google.com/custom-search/v1/overview"
       ],
@@ -10467,6 +10472,7 @@
       "action": "Upgrade the instance to MySQL 8.4.",
       "path": "",
       "service_ids": [],
+      "in_totals": false,
       "sources": [
         "https://docs.cloud.google.com/sql/docs/mysql/db-versions",
         "https://cloud.google.com/sql/pricing"
@@ -10487,6 +10493,7 @@
       "action": "Choose Business Support+ yourself. AWS does not move you by itself, and Developer Support customers fall back to the free Basic Support.",
       "path": "",
       "service_ids": [],
+      "in_totals": false,
       "sources": [
         "https://aws.amazon.com/premiumsupport/faqs/",
         "https://aws.amazon.com/premiumsupport/pricing/"
@@ -10515,6 +10522,7 @@
       "service_ids": [
         "cloudflare"
       ],
+      "in_totals": false,
       "sources": [
         "https://developers.cloudflare.com/r2/pricing/",
         "https://developers.cloudflare.com/changelog/post/2026-12-08-r2-pricing-update/"
@@ -10543,6 +10551,7 @@
       "service_ids": [
         "clerk"
       ],
+      "in_totals": false,
       "sources": [
         "https://clerk.com/pricing"
       ],
@@ -10564,6 +10573,7 @@
       "service_ids": [
         "mongodb-atlas"
       ],
+      "in_totals": true,
       "sources": [
         "https://www.mongodb.com/pricing.md",
         "https://www.mongodb.com/pricing"
@@ -10586,6 +10596,7 @@
       "service_ids": [
         "vercel"
       ],
+      "in_totals": false,
       "sources": [
         "https://vercel.com/docs/plans/pro-plan/holiday-bundle"
       ],
@@ -10601,12 +10612,13 @@
       "kind": "billing",
       "prices": [],
       "change": "A running instance uses 3 credits an hour for each GB of memory. The 300 credits of the Free plan last 100 hours with 1 GB, and then all projects of the team pause until the next cycle.",
-      "who": "Accounts created before December 16, 2026. Newer ones pay already.",
+      "who": "Accounts created before December 16, 2026. Newer ones pay from their first day.",
       "action": "Check that your servers can fall asleep: an instance stops after 5 idle minutes.",
       "path": "/services/netlify/",
       "service_ids": [
         "netlify"
       ],
+      "in_totals": false,
       "sources": [
         "https://www.netlify.com/changelog/2026-12-08-netlify-server-pricing/"
       ],
@@ -10626,6 +10638,7 @@
       "action": "Use the default tier, or a GPT-6.2 model.",
       "path": "/llm/openai/",
       "service_ids": [],
+      "in_totals": false,
       "sources": [
         "https://developers.openai.com/api/docs/deprecations"
       ],
@@ -10645,6 +10658,7 @@
       "action": "Turn cache writes off for prompts that never repeat.",
       "path": "/ai-agent-cost/",
       "service_ids": [],
+      "in_totals": false,
       "sources": [
         "https://ai.google.dev/gemini-api/docs/caching"
       ],
@@ -10664,6 +10678,7 @@
       "action": "Set an effort yourself to keep the price predictable.",
       "path": "/github-copilot-credits/",
       "service_ids": [],
+      "in_totals": false,
       "sources": [
         "https://github.com/orgs/community/discussions/215301"
       ],
@@ -10691,6 +10706,7 @@
       "service_ids": [
         "vercel"
       ],
+      "in_totals": false,
       "sources": [
         "https://vercel.com/docs/pricing/flat-rate-cdn",
         "https://vercel.com/docs/observability/observability-plus"
@@ -10711,6 +10727,7 @@
       "action": "Split long texts in your own code.",
       "path": "/text-to-speech-pricing/",
       "service_ids": [],
+      "in_totals": false,
       "sources": [
         "https://docs.cloud.google.com/text-to-speech/docs/create-audio-text-long-audio-synthesis"
       ],
@@ -10736,6 +10753,7 @@
       "action": "Upgrade the instance. PostgreSQL 15 has time until February 1, 2028.",
       "path": "",
       "service_ids": [],
+      "in_totals": false,
       "sources": [
         "https://docs.cloud.google.com/sql/docs/postgres/db-versions",
         "https://cloud.google.com/sql/pricing"
@@ -10758,6 +10776,7 @@
       "service_ids": [
         "netlify"
       ],
+      "in_totals": false,
       "sources": [
         "https://www.netlify.com/changelog/2026-11-10-visual-editor-deprecation/"
       ],
@@ -10793,6 +10812,7 @@
       "action": "",
       "path": "/speech-to-text-pricing/",
       "service_ids": [],
+      "in_totals": false,
       "sources": [
         "https://deepgram.com/pricing"
       ],
@@ -10833,6 +10853,7 @@
       "action": "Fast mode costs twice the standard price.",
       "path": "/llm/gpt-6-2-sol/",
       "service_ids": [],
+      "in_totals": false,
       "sources": [
         "https://developers.openai.com/api/docs/models/gpt-6.2-sol.md",
         "https://developers.openai.com/api/docs/pricing"
@@ -10861,6 +10882,7 @@
       "service_ids": [
         "cloudflare"
       ],
+      "in_totals": false,
       "sources": [
         "https://developers.cloudflare.com/r2/pricing/",
         "https://developers.cloudflare.com/changelog/post/2026-12-08-r2-pricing-update/"
@@ -10881,6 +10903,7 @@
       "action": "",
       "path": "",
       "service_ids": [],
+      "in_totals": false,
       "sources": [
         "https://developers.openai.com/api/docs/pricing"
       ],
@@ -10900,6 +10923,7 @@
       "action": "Start to move now. Lemon Squeezy says that it can take up to 8 weeks.",
       "path": "/payment-fees/",
       "service_ids": [],
+      "in_totals": false,
       "sources": [
         "https://docs.lemonsqueezy.com/migration"
       ],
@@ -10921,6 +10945,7 @@
       "service_ids": [
         "heroku"
       ],
+      "in_totals": false,
       "sources": [
         "https://devcenter.heroku.com/articles/heroku-22-stack"
       ],
@@ -10961,6 +10986,7 @@
       "action": "",
       "path": "/github-copilot-credits/",
       "service_ids": [],
+      "in_totals": false,
       "sources": [
         "https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing"
       ],
@@ -10980,6 +11006,7 @@
       "action": "",
       "path": "",
       "service_ids": [],
+      "in_totals": false,
       "sources": [
         "https://firebase.google.com/docs/test-lab"
       ],
@@ -10999,6 +11026,7 @@
       "action": "",
       "path": "/payment-fees/",
       "service_ids": [],
+      "in_totals": false,
       "sources": [
         "https://docs.lemonsqueezy.com/migration",
         "https://stripe.com/managed-payments"
@@ -11019,6 +11047,7 @@
       "action": "",
       "path": "",
       "service_ids": [],
+      "in_totals": false,
       "sources": [
         "https://developers.openai.com/api/docs/pricing"
       ],
@@ -11044,8 +11073,10 @@
       "action": "Look at your log volume now, while it costs nothing.",
       "path": "/log-pricing/",
       "service_ids": [
-        "supabase"
+        "supabase",
+        "supabase-auth"
       ],
+      "in_totals": false,
       "sources": [
         "https://supabase.com/docs/guides/platform/manage-your-usage/logs-ingest"
       ],
@@ -20606,6 +20637,575 @@
         "https://www.microsoft.com/en-us/bing/apis/grounding-pricing",
         "https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/bing-tools"
       ]
+    }
+  ],
+  "app_hosts": [
+    {
+      "id": "render-web",
+      "name": "Render",
+      "service_id": "render",
+      "kind": "container",
+      "plans": [
+        {
+          "name": "Hobby",
+          "fee_usd": 0.0,
+          "credit_usd": 0.0,
+          "hard_stop": false,
+          "max_people": 1,
+          "soc2": false,
+          "included_gb": 5.0,
+          "egress_usd_per_gb": 0.15,
+          "max_memory_gb": null,
+          "max_containers": 25
+        },
+        {
+          "name": "Pro",
+          "fee_usd": 25.0,
+          "credit_usd": 0.0,
+          "hard_stop": false,
+          "max_people": null,
+          "soc2": true,
+          "included_gb": 25.0,
+          "egress_usd_per_gb": 0.15,
+          "max_memory_gb": null,
+          "max_containers": null
+        },
+        {
+          "name": "Scale",
+          "fee_usd": 499.0,
+          "credit_usd": 0.0,
+          "hard_stop": false,
+          "max_people": null,
+          "soc2": true,
+          "included_gb": 1000.0,
+          "egress_usd_per_gb": 0.15,
+          "max_memory_gb": null,
+          "max_containers": null
+        }
+      ],
+      "sizes": [
+        {
+          "name": "512 MB",
+          "memory_gb": 0.5,
+          "cpu": "0.5 CPU",
+          "usd": 7.0,
+          "included_gb": 0.0,
+          "max_containers": null,
+          "single_copy": false
+        },
+        {
+          "name": "2 GB",
+          "memory_gb": 2.0,
+          "cpu": "1 CPU",
+          "usd": 25.0,
+          "included_gb": 0.0,
+          "max_containers": null,
+          "single_copy": false
+        },
+        {
+          "name": "4 GB",
+          "memory_gb": 4.0,
+          "cpu": "2 CPUs",
+          "usd": 85.0,
+          "included_gb": 0.0,
+          "max_containers": null,
+          "single_copy": false
+        },
+        {
+          "name": "8 GB",
+          "memory_gb": 8.0,
+          "cpu": "2 CPUs",
+          "usd": 135.0,
+          "included_gb": 0.0,
+          "max_containers": null,
+          "single_copy": false
+        },
+        {
+          "name": "16 GB",
+          "memory_gb": 16.0,
+          "cpu": "2 CPUs",
+          "usd": 200.0,
+          "included_gb": 0.0,
+          "max_containers": null,
+          "single_copy": false
+        }
+      ],
+      "metered": null,
+      "note": "The second person needs the Pro plan.",
+      "sources": [
+        "https://render.com/pricing"
+      ],
+      "last_verified": "2026-12-28"
+    },
+    {
+      "id": "railway-services",
+      "name": "Railway",
+      "service_id": "railway",
+      "kind": "container",
+      "plans": [
+        {
+          "name": "Hobby",
+          "fee_usd": 5.0,
+          "credit_usd": 5.0,
+          "hard_stop": false,
+          "max_people": 3,
+          "soc2": false,
+          "included_gb": 0.0,
+          "egress_usd_per_gb": 0.05,
+          "max_memory_gb": 8.0,
+          "max_containers": null
+        },
+        {
+          "name": "Pro",
+          "fee_usd": 20.0,
+          "credit_usd": 20.0,
+          "hard_stop": false,
+          "max_people": null,
+          "soc2": true,
+          "included_gb": 0.0,
+          "egress_usd_per_gb": 0.05,
+          "max_memory_gb": 24.0,
+          "max_containers": null
+        }
+      ],
+      "sizes": [],
+      "metered": {
+        "memory_usd_per_gb": 10.0,
+        "cpu_usd": 20.0
+      },
+      "note": "Railway bills the memory and processor time that the app really uses. Here it uses all the memory you chose.",
+      "sources": [
+        "https://railway.com/pricing",
+        "https://docs.railway.com/pricing/plans"
+      ],
+      "last_verified": "2026-12-28"
+    },
+    {
+      "id": "flyio-machines",
+      "name": "Fly.io",
+      "service_id": "flyio",
+      "kind": "container",
+      "plans": [
+        {
+          "name": "Free",
+          "fee_usd": 0.0,
+          "credit_usd": 5.0,
+          "hard_stop": true,
+          "max_people": 1,
+          "soc2": false,
+          "included_gb": 0.0,
+          "egress_usd_per_gb": 0.02,
+          "max_memory_gb": null,
+          "max_containers": 3
+        },
+        {
+          "name": "Developer",
+          "fee_usd": 0.0,
+          "credit_usd": 0.0,
+          "hard_stop": false,
+          "max_people": 3,
+          "soc2": true,
+          "included_gb": 0.0,
+          "egress_usd_per_gb": 0.02,
+          "max_memory_gb": null,
+          "max_containers": 100
+        },
+        {
+          "name": "Team",
+          "fee_usd": 250.0,
+          "credit_usd": 150.0,
+          "hard_stop": false,
+          "max_people": null,
+          "soc2": true,
+          "included_gb": 0.0,
+          "egress_usd_per_gb": 0.02,
+          "max_memory_gb": null,
+          "max_containers": 2500
+        }
+      ],
+      "sizes": [
+        {
+          "name": "shared-cpu-2x with 512 MB",
+          "memory_gb": 0.5,
+          "cpu": "2 shared CPUs",
+          "usd": 4.39,
+          "included_gb": 0.0,
+          "max_containers": null,
+          "single_copy": false
+        },
+        {
+          "name": "shared-cpu-2x with 1 GB",
+          "memory_gb": 1.0,
+          "cpu": "2 shared CPUs",
+          "usd": 7.39,
+          "included_gb": 0.0,
+          "max_containers": null,
+          "single_copy": false
+        },
+        {
+          "name": "shared-cpu-2x with 2 GB",
+          "memory_gb": 2.0,
+          "cpu": "2 shared CPUs",
+          "usd": 13.39,
+          "included_gb": 0.0,
+          "max_containers": null,
+          "single_copy": false
+        },
+        {
+          "name": "shared-cpu-2x with 4 GB",
+          "memory_gb": 4.0,
+          "cpu": "2 shared CPUs",
+          "usd": 25.39,
+          "included_gb": 0.0,
+          "max_containers": null,
+          "single_copy": false
+        },
+        {
+          "name": "shared-cpu-4x with 8 GB",
+          "memory_gb": 8.0,
+          "cpu": "4 shared CPUs",
+          "usd": 50.78,
+          "included_gb": 0.0,
+          "max_containers": null,
+          "single_copy": false
+        },
+        {
+          "name": "shared-cpu-8x with 16 GB",
+          "memory_gb": 16.0,
+          "cpu": "8 shared CPUs",
+          "usd": 101.55,
+          "included_gb": 0.0,
+          "max_containers": null,
+          "single_copy": false
+        }
+      ],
+      "metered": null,
+      "note": "Prices for Ashburn, Virginia, with traffic to North America and Europe. Memory above the standard of a machine costs $6 per GB.",
+      "sources": [
+        "https://fly.io/pricing/"
+      ],
+      "last_verified": "2026-12-28"
+    },
+    {
+      "id": "heroku-dynos",
+      "name": "Heroku",
+      "service_id": "heroku",
+      "kind": "container",
+      "plans": [
+        {
+          "name": "Pay per dyno",
+          "fee_usd": 0.0,
+          "credit_usd": 0.0,
+          "hard_stop": false,
+          "max_people": 25,
+          "soc2": true,
+          "included_gb": 2000.0,
+          "egress_usd_per_gb": null,
+          "max_memory_gb": null,
+          "max_containers": null
+        }
+      ],
+      "sizes": [
+        {
+          "name": "Basic",
+          "memory_gb": 0.5,
+          "cpu": "shared CPU",
+          "usd": 7.0,
+          "included_gb": 0.0,
+          "max_containers": 10,
+          "single_copy": true
+        },
+        {
+          "name": "Standard-1X",
+          "memory_gb": 0.5,
+          "cpu": "shared CPU",
+          "usd": 25.0,
+          "included_gb": 0.0,
+          "max_containers": null,
+          "single_copy": false
+        },
+        {
+          "name": "Standard-2X",
+          "memory_gb": 1.0,
+          "cpu": "shared CPU",
+          "usd": 50.0,
+          "included_gb": 0.0,
+          "max_containers": null,
+          "single_copy": false
+        },
+        {
+          "name": "Performance-M",
+          "memory_gb": 2.5,
+          "cpu": "dedicated CPU",
+          "usd": 250.0,
+          "included_gb": 0.0,
+          "max_containers": null,
+          "single_copy": false
+        },
+        {
+          "name": "Performance-L",
+          "memory_gb": 14.0,
+          "cpu": "dedicated CPU",
+          "usd": 500.0,
+          "included_gb": 0.0,
+          "max_containers": null,
+          "single_copy": false
+        },
+        {
+          "name": "Performance-L-RAM",
+          "memory_gb": 30.0,
+          "cpu": "dedicated CPU",
+          "usd": 500.0,
+          "included_gb": 0.0,
+          "max_containers": null,
+          "single_copy": false
+        }
+      ],
+      "metered": null,
+      "note": "",
+      "sources": [
+        "https://www.heroku.com/pricing/",
+        "https://devcenter.heroku.com/articles/limits",
+        "https://devcenter.heroku.com/articles/heroku-teams"
+      ],
+      "last_verified": "2026-12-28"
+    },
+    {
+      "id": "digitalocean-app-platform",
+      "name": "DigitalOcean App Platform",
+      "service_id": null,
+      "kind": "container",
+      "plans": [
+        {
+          "name": "App Platform",
+          "fee_usd": 0.0,
+          "credit_usd": 0.0,
+          "hard_stop": false,
+          "max_people": null,
+          "soc2": true,
+          "included_gb": 0.0,
+          "egress_usd_per_gb": 0.02,
+          "max_memory_gb": null,
+          "max_containers": null
+        }
+      ],
+      "sizes": [
+        {
+          "name": "512 MB",
+          "memory_gb": 0.5,
+          "cpu": "1 shared CPU",
+          "usd": 5.0,
+          "included_gb": 50.0,
+          "max_containers": null,
+          "single_copy": true
+        },
+        {
+          "name": "1 GB, fixed",
+          "memory_gb": 1.0,
+          "cpu": "1 shared CPU",
+          "usd": 10.0,
+          "included_gb": 100.0,
+          "max_containers": null,
+          "single_copy": true
+        },
+        {
+          "name": "2 GB",
+          "memory_gb": 2.0,
+          "cpu": "1 shared CPU",
+          "usd": 25.0,
+          "included_gb": 200.0,
+          "max_containers": null,
+          "single_copy": false
+        },
+        {
+          "name": "4 GB",
+          "memory_gb": 4.0,
+          "cpu": "1 dedicated CPU",
+          "usd": 49.0,
+          "included_gb": 400.0,
+          "max_containers": null,
+          "single_copy": false
+        },
+        {
+          "name": "8 GB",
+          "memory_gb": 8.0,
+          "cpu": "2 dedicated CPUs",
+          "usd": 98.0,
+          "included_gb": 600.0,
+          "max_containers": null,
+          "single_copy": false
+        },
+        {
+          "name": "16 GB",
+          "memory_gb": 16.0,
+          "cpu": "4 dedicated CPUs",
+          "usd": 196.0,
+          "included_gb": 800.0,
+          "max_containers": null,
+          "single_copy": false
+        }
+      ],
+      "metered": null,
+      "note": "",
+      "sources": [
+        "https://docs.digitalocean.com/products/app-platform/details/pricing/"
+      ],
+      "last_verified": "2026-12-28"
+    },
+    {
+      "id": "digitalocean-droplets",
+      "name": "DigitalOcean Droplets",
+      "service_id": "digitalocean",
+      "kind": "server",
+      "plans": [
+        {
+          "name": "Basic Droplet",
+          "fee_usd": 0.0,
+          "credit_usd": 0.0,
+          "hard_stop": false,
+          "max_people": null,
+          "soc2": true,
+          "included_gb": 0.0,
+          "egress_usd_per_gb": 0.01,
+          "max_memory_gb": null,
+          "max_containers": null
+        }
+      ],
+      "sizes": [
+        {
+          "name": "512 MB Droplet",
+          "memory_gb": 0.5,
+          "cpu": "1 shared CPU",
+          "usd": 4.0,
+          "included_gb": 500.0,
+          "max_containers": null,
+          "single_copy": false
+        },
+        {
+          "name": "1 GB Droplet",
+          "memory_gb": 1.0,
+          "cpu": "1 shared CPU",
+          "usd": 6.0,
+          "included_gb": 1000.0,
+          "max_containers": null,
+          "single_copy": false
+        },
+        {
+          "name": "2 GB Droplet",
+          "memory_gb": 2.0,
+          "cpu": "1 shared CPU",
+          "usd": 12.0,
+          "included_gb": 2000.0,
+          "max_containers": null,
+          "single_copy": false
+        },
+        {
+          "name": "4 GB Droplet",
+          "memory_gb": 4.0,
+          "cpu": "2 shared CPUs",
+          "usd": 24.0,
+          "included_gb": 4000.0,
+          "max_containers": null,
+          "single_copy": false
+        },
+        {
+          "name": "8 GB Droplet",
+          "memory_gb": 8.0,
+          "cpu": "2 shared CPUs",
+          "usd": 42.0,
+          "included_gb": 5000.0,
+          "max_containers": null,
+          "single_copy": false
+        },
+        {
+          "name": "16 GB Droplet",
+          "memory_gb": 16.0,
+          "cpu": "4 shared CPUs",
+          "usd": 84.0,
+          "included_gb": 8000.0,
+          "max_containers": null,
+          "single_copy": false
+        }
+      ],
+      "metered": null,
+      "note": "You install and update the system, which needs part of the memory.",
+      "sources": [
+        "https://www.digitalocean.com/pricing/droplets"
+      ],
+      "last_verified": "2026-12-28"
+    },
+    {
+      "id": "hetzner-cloud",
+      "name": "Hetzner Cloud",
+      "service_id": "hetzner",
+      "kind": "server",
+      "plans": [
+        {
+          "name": "Regular Performance",
+          "fee_usd": 0.0,
+          "credit_usd": 0.0,
+          "hard_stop": false,
+          "max_people": null,
+          "soc2": false,
+          "included_gb": 0.0,
+          "egress_usd_per_gb": 0.0012,
+          "max_memory_gb": null,
+          "max_containers": null
+        }
+      ],
+      "sizes": [
+        {
+          "name": "CPX02",
+          "memory_gb": 1.0,
+          "cpu": "1 shared CPU",
+          "usd": 6.59,
+          "included_gb": 20000.0,
+          "max_containers": null,
+          "single_copy": false
+        },
+        {
+          "name": "CPX12",
+          "memory_gb": 2.0,
+          "cpu": "1 shared CPU",
+          "usd": 11.59,
+          "included_gb": 20000.0,
+          "max_containers": null,
+          "single_copy": false
+        },
+        {
+          "name": "CPX22",
+          "memory_gb": 4.0,
+          "cpu": "2 shared CPUs",
+          "usd": 20.09,
+          "included_gb": 20000.0,
+          "max_containers": null,
+          "single_copy": false
+        },
+        {
+          "name": "CPX32",
+          "memory_gb": 8.0,
+          "cpu": "4 shared CPUs",
+          "usd": 36.09,
+          "included_gb": 20000.0,
+          "max_containers": null,
+          "single_copy": false
+        },
+        {
+          "name": "CPX42",
+          "memory_gb": 16.0,
+          "cpu": "8 shared CPUs",
+          "usd": 70.09,
+          "included_gb": 20000.0,
+          "max_containers": null,
+          "single_copy": false
+        }
+      ],
+      "metered": null,
+      "note": "Price in Helsinki before VAT. You install and update the system, which needs part of the memory.",
+      "sources": [
+        "https://www.hetzner.com/cloud/regular-performance"
+      ],
+      "last_verified": "2026-12-25"
     }
   ],
   "credits": [

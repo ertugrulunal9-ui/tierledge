@@ -15,7 +15,7 @@ fs.mkdirSync(tmpDir, { recursive: true });
 fs.writeFileSync(path.join(tmpDir, 'pricing.ts'), tsPricing);
 fs.writeFileSync(path.join(tmpDir, 'credits.ts'), tsCredits);
 
-const { applyScheduledPrices, estimateActions, estimateAgent, estimateCopilot, estimateEmbeddings, estimateImages, estimateLogs, estimateSpeech, estimateSso, estimatePayments, estimateProjects, estimateSandbox, estimateSearch, estimateStorage, estimateTranscription, estimateVectors, simulateStack } = await import(path.join(tmpDir, 'pricing.ts'));
+const { applyScheduledPrices, estimateActions, estimateAgent, estimateApp, estimateCopilot, estimateEmbeddings, estimateImages, estimateLogs, estimateSpeech, estimateSso, estimatePayments, estimateProjects, estimateSandbox, estimateSearch, estimateStorage, estimateTranscription, estimateVectors, simulateStack } = await import(path.join(tmpDir, 'pricing.ts'));
 const { evaluateCredits } = await import(path.join(tmpDir, 'credits.ts'));
 
 function runRust(args) {
@@ -503,6 +503,22 @@ for (const [tasks, steps, start_tokens, result_tokens, output_tokens] of [[0, 5,
     }
   }
   if (failed === failedBefore) console.log(`PARITY OK: ${tasks} agent tasks of ${steps} calls`);
+}
+
+for (const memory_gb of [0.25, 0.5, 1, 2, 4, 8, 16, 30, 64]) {
+  const failedBefore = failed;
+  for (const [containers, cpu, egress_gb, people, soc2] of [[1, 0, 0, 1, false], [1, 0.1, 100, 2, false], [2, 0.25, 777, 3, true], [3, 0.1, 30, 1, false], [10, 1, 2500, 4, false], [11, 0.33, 12_345.6, 25, true], [1, 0.1, 30.5, 26, false], [26, 0, 5, 1, false]]) {
+    const use = { memory_gb, containers, cpu, egress_gb, people, soc2 };
+    const rust = runRust(['apps', '--data', 'data', '--use', JSON.stringify(use)]);
+    for (const h of bundle.app_hosts) {
+      const [a, b] = [JSON.stringify(rust[h.id]), JSON.stringify(estimateApp(h, use) ?? null)];
+      if (a !== b) {
+        console.error(`MISMATCH apps ${h.id} ${JSON.stringify(use)}: rust=${a} ts=${b}`);
+        failed++;
+      }
+    }
+  }
+  if (failed === failedBefore) console.log(`PARITY OK: apps with ${memory_gb} GB of memory`);
 }
 
 for (const searches of [0, 1, 250, 999, 1000, 1428, 1429, 2501, 5000, 7777, 10_000, 45_678, 50_000, 100_000, 300_001, 777_777, 1_000_000, 9_999_999]) {

@@ -40,6 +40,8 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
    - DigitalOcean Postgres: plan değişikliği bütün hesaplara ulaşınca (`https://docs.digitalocean.com/release-notes/upcoming/dbaas-plan-changes/`) `digitalocean-postgres` notundaki
      "account by account" cümlesini kaldır. Yayılma geri çekilirse 8 GB ve üstü Standard fiyatlarını ekle.
    - Veritabanı sayfasında eksik olanlar: Amazon RDS ve Aurora (AWS fiyatı sayfaya betikle yüklüyor, düz yazı değil), Google Cloud SQL, Railway ve Fly.io Postgres.
+   - Barındırma sayfasında eksik olabilecekler: Google Cloud Run, AWS (App Runner, Lightsail, Fargate), Azure, Coolify. `data/app_hosts.json` içindeki boylar satıcının listesinden elle seçildi;
+     satıcı yeni bir boy eklerse kayıt kendiliğinden öğrenmez. Hetzner CX geri gelirse orada da CPX yerine CX yazılır.
    - E-posta sayfasında eksik olabilecekler: Brevo, MailerSend, Mailtrap, Loops. SendGrid aşım fiyatları Twilio'nun PDF'inden geliyor (fiyat sayfasındaki "Download PDF"); her kontrolde oraya da bak.
 3. **Auth0 50.000 kullanıcı üstü.** Auth0 bu sınırın üstünde fiyat yayınlamıyor (30.000 üstü yalnızca auth0.com/pricing.md içinde),
    hesap "uyan plan yok" diyor. Sayfa değişirse ekle. Cognito Lite'ın 1 milyon üstü fiyatı AWS sayfasında düz yazı değil; hesap 1 milyonda duruyor.

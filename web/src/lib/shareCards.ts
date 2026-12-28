@@ -5,6 +5,7 @@ import { buildScenarioInputs, COMPARISONS } from './comparisons';
 import { evaluateCredits } from './credits';
 import { BUILD_DATE, freeTierKind, isPeakPriced, latestOf, longDate, modelSlug, monthYear, rate, shortName, usd } from './display';
 import { EMAIL_EXAMPLES, rankEmail } from './emailPrices';
+import { HOSTING_EXAMPLES, rankHosts } from './hostingPrices';
 import { describeApp, HEROKU_START, priceMove } from './heroku';
 import { describeSales, PAYMENT_START, rankPayments } from './payments';
 import { count as creditCount, COPILOT_TASKS, copilotStart, modelRows } from './copilot';
@@ -226,6 +227,15 @@ cards.set('/auth-pricing/', {
   note: `A month with 100,000 users. ${authBills.filter((r) => r.est.monthly_usd === 0).length} of ${authBills.length} priced services cost nothing.`,
   checked: month(...authBills.map((r) => r.svc.last_verified)),
   rows: authBills.slice(-4).map((r) => ({ label: shortName(r.svc.name), values: [`${usd(r.est.monthly_usd)}/mo`] })),
+});
+
+const appBills = rankHosts(ds, { ...HOSTING_EXAMPLES[0].state, traffic: 0 }).filter((r) => r.kind === 'container');
+cards.set('/hosting-pricing/', {
+  section: 'Hosting pricing',
+  title: 'What does it cost to host a web app?',
+  note: sentence('One container with 1 GB of memory, always on.', ofMany(appBills.map((r) => r.usd!), 'hosts')),
+  checked: month(...ds.app_hosts.map((h) => h.last_verified)),
+  rows: spread(appBills).map((r) => ({ label: r.name, values: [`${usd(r.usd!)}/mo`] })),
 });
 
 const emailBills = rankEmail(ds, EMAIL_EXAMPLES[0].state).filter((r) => r.est.fits);

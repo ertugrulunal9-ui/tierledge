@@ -1,5 +1,5 @@
 use crate::schema::{
-    AgentEstimate, AgentUse,
+    AgentEstimate, AgentUse, AppEstimate, AppHost, AppSize, AppUse,
     ActionsEstimate, ActionsPlan, ActionsRules, ActionsUse, AlternativeSummary, CopilotEstimate, CopilotModel, CopilotPlan, CopilotRules, CopilotUse,
     Dataset, EmbeddingEstimate, EmbeddingModel, EmbeddingUse, ExpiryPoint, ImageModel, ImageUse, LayerEstimate, LlmModel, LogEstimate, LogRule, LogUse, PaymentEstimate, PaymentService, PaymentUse,
     PriceStep, ProjectBilling, ProjectEstimate, ProjectPlan, ProjectRule, ProjectUse, REQUESTS_PER_USER, Sandbox, SandboxEstimate, SandboxSize, SandboxUse, ScalingPoint, SearchApi, SearchEstimate, SearchUse, Service, SimulationOutput,
@@ -1112,6 +1112,68 @@ pub fn estimate_vectors(store: &VectorStore, u: VectorUse) -> Option<VectorEstim
         if best.as_ref().is_none_or(|b| monthly_usd < b.monthly_usd) {
             let formula = parts.iter().filter(|(_, usd)| *usd > 0.0).map(|(name, usd)| format!("{} ${}", name, fixed(*usd, 2))).collect::<Vec<_>>().join(" + ");
             best = Some(VectorEstimate { plan, monthly_usd, formula });
+        }
+    }
+    best
+}
+
+/// The cheapest plan for a month of containers or servers that never sleep. `None` when no plan takes them.
+pub fn estimate_app(h: &AppHost, u: AppUse) -> Option<AppEstimate> {
+    let n = f64::from(u.containers);
+    let times = |usd: f64| if u.containers > 1 { format!("{} x ${}", u.containers, fixed(usd, 2)) } else { format!("${}", fixed(usd, 2)) };
+    let mut best: Option<AppEstimate> = None;
+    for p in &h.plans {
+        let over = |most: Option<u32>, n: u32| most.is_some_and(|most| n > most);
+        if over(p.max_people, u.people) || over(p.max_containers, u.containers) || (u.soc2 && !p.soc2) || p.max_memory_gb.is_some_and(|most| u.memory_gb > most) {
+            continue;
+        }
+        let mut size: Option<&AppSize> = None;
+        for s in h.sizes.iter().filter(|s| s.memory_gb >= u.memory_gb && !over(s.max_containers, u.containers)) {
+            if size.is_none_or(|b| s.usd < b.usd) {
+                size = Some(s);
+            }
+        }
+        let (compute, text) = match (size, &h.metered) {
+            (Some(s), _) => (n * s.usd, times(s.usd)),
+            (None, Some(m)) => {
+                let each = u.memory_gb * m.memory_usd_per_gb + u.cpu * m.cpu_usd;
+                (n * each, format!("{} for memory and CPU", times(each)))
+            }
+            (None, None) => continue,
+        };
+        let extra = (u.egress_gb - p.included_gb - n * size.map_or(0.0, |s| s.included_gb)).max(0.0);
+        let traffic = match p.egress_usd_per_gb {
+            Some(usd) => extra * usd,
+            None if extra > 0.0 => continue,
+            None => 0.0,
+        };
+        let usage = compute + traffic;
+        if p.hard_stop && usage > p.credit_usd + 1e-9 {
+            continue;
+        }
+        let credit = usage.min(p.credit_usd);
+        let monthly_usd = round2(p.fee_usd + usage - credit);
+        if best.as_ref().is_none_or(|b| monthly_usd < b.monthly_usd) {
+            let mut parts = vec![];
+            if p.fee_usd > 0.0 {
+                parts.push(format!("{} plan ${}", p.name, fixed(p.fee_usd, 2)));
+            }
+            parts.push(text);
+            if traffic > 0.0 {
+                parts.push(format!("${} for {} GB of traffic", fixed(traffic, 2), fixed(extra, 0)));
+            }
+            let mut formula = parts.join(" + ");
+            if credit > 0.0 {
+                formula.push_str(&format!(", less ${} included", fixed(credit, 2)));
+            }
+            best = Some(AppEstimate {
+                plan: p.name.clone(),
+                size: size.map_or(String::new(), |s| s.name.clone()),
+                memory_gb: size.map_or(u.memory_gb, |s| s.memory_gb),
+                cpu: size.map_or(String::new(), |s| s.cpu.clone()),
+                monthly_usd,
+                formula,
+            });
         }
     }
     best

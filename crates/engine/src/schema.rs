@@ -308,6 +308,9 @@ pub struct ComingChange {
     /// The services whose pages show it.
     #[serde(default)]
     pub service_ids: Vec<String>,
+    /// Our totals use the new prices already.
+    #[serde(default)]
+    pub in_totals: bool,
     /// The vendor's own pages, the one with the date first.
     pub sources: Vec<String>,
     pub last_verified: String,
@@ -947,6 +950,7 @@ pub struct Dataset {
     pub vector_stores: Vec<VectorStore>,
     pub sandboxes: Vec<Sandbox>,
     pub search_apis: Vec<SearchApi>,
+    pub app_hosts: Vec<AppHost>,
     pub credits: Vec<CreditProgram>,
     pub presets: Vec<Preset>,
     pub changelog: Vec<ChangelogEntry>,
@@ -1315,6 +1319,102 @@ pub struct SandboxPlan {
     /// From small to big. Empty when every size up to the maximum can be had.
     pub sizes: Vec<SandboxSize>,
     pub included: SandboxIncluded,
+}
+
+/// A plan of a host. The containers or servers come on top of its fee.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct AppPlan {
+    pub name: String,
+    pub fee_usd: f64,
+    /// Usage that the fee pays for.
+    pub credit_usd: f64,
+    /// The plan ends when the credit is gone, and the whole month is on another plan.
+    pub hard_stop: bool,
+    pub max_people: Option<u32>,
+    pub soc2: bool,
+    /// Traffic to the internet that the plan includes, on top of what each container brings.
+    pub included_gb: f64,
+    /// Null when the vendor names no price for more.
+    pub egress_usd_per_gb: Option<f64>,
+    /// The most memory of one container.
+    pub max_memory_gb: Option<f64>,
+    pub max_containers: Option<u32>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct AppSize {
+    pub name: String,
+    pub memory_gb: f64,
+    /// In the words of the vendor: "2 shared CPUs".
+    pub cpu: String,
+    pub usd: f64,
+    pub included_gb: f64,
+    pub max_containers: Option<u32>,
+    /// Several containers of this size have to be different programs, such as web and worker.
+    pub single_copy: bool,
+}
+
+/// The price of a month when the vendor bills what an app uses.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct AppMeter {
+    pub memory_usd_per_gb: f64,
+    pub cpu_usd: f64,
+}
+
+/// "container": the vendor runs it. "server": you look after the whole machine.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum AppHostKind {
+    Container,
+    Server,
+}
+
+/// Where a program can run all month, by the memory it gets (data/app_hosts.json).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct AppHost {
+    pub id: String,
+    pub name: String,
+    /// The hosting service with a page of its own, if there is one.
+    pub service_id: Option<String>,
+    pub kind: AppHostKind,
+    pub plans: Vec<AppPlan>,
+    /// From small to big. Empty when the vendor bills what is used.
+    pub sizes: Vec<AppSize>,
+    pub metered: Option<AppMeter>,
+    /// What the price does not show; may be empty.
+    pub note: String,
+    /// The vendor's own pages, the one with the prices first.
+    pub sources: Vec<String>,
+    pub last_verified: String,
+}
+
+/// One month of an app that never sleeps.
+#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct AppUse {
+    /// Memory of each container or server.
+    pub memory_gb: f64,
+    pub containers: u32,
+    /// Processors that each container keeps busy on average. Only a vendor that bills use asks for it.
+    pub cpu: f64,
+    pub egress_gb: f64,
+    pub people: u32,
+    pub soc2: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct AppEstimate {
+    pub plan: String,
+    /// Empty when the vendor bills what is used.
+    pub size: String,
+    pub memory_gb: f64,
+    pub cpu: String,
+    pub monthly_usd: f64,
+    pub formula: String,
 }
 
 /// A vendor of temporary machines in which an agent runs code (data/sandboxes.json).

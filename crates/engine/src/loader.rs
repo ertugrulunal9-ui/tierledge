@@ -2,7 +2,7 @@ use std::collections::HashSet;
 use std::fs;
 use std::path::Path;
 
-use crate::schema::{ActionsRules, ChangelogEntry, ClosingModel, ComingChange, CopilotRules, CreditProgram, Dataset, EmbeddingModel, ImageModel, LlmModel, LogRule, PaymentService, Preset, PriceStep, ProjectBilling, ProjectRule, RecordUpdate, Sandbox, SandboxSize, SearchApi, Service, SpeechModel, SpendControl, SpendLimit, StorageService, TranscriptionModel, VectorStore};
+use crate::schema::{ActionsRules, AppHost, ChangelogEntry, ClosingModel, ComingChange, CopilotRules, CreditProgram, Dataset, EmbeddingModel, ImageModel, LlmModel, LogRule, PaymentService, Preset, PriceStep, ProjectBilling, ProjectRule, RecordUpdate, Sandbox, SandboxSize, SearchApi, Service, SpeechModel, SpendControl, SpendLimit, StorageService, TranscriptionModel, VectorStore};
 
 pub fn load_dataset(data_dir: &Path) -> Result<Dataset, String> {
     let mut services: Vec<Service> = load_dir(&data_dir.join("services"))?;
@@ -31,9 +31,10 @@ pub fn load_dataset(data_dir: &Path) -> Result<Dataset, String> {
     let search_apis: Vec<SearchApi> = load_file(&data_dir.join("search_apis.json"))?;
     let presets: Vec<Preset> = load_file(&data_dir.join("presets.json"))?;
     let changelog: Vec<ChangelogEntry> = load_file(&data_dir.join("changelog.json"))?;
+    let app_hosts: Vec<AppHost> = load_file(&data_dir.join("app_hosts.json"))?;
     let mut updates: Vec<RecordUpdate> = load_file(&data_dir.join("updates.json"))?;
     updates.sort_by(|a, b| b.date.cmp(&a.date));
-    let ds = Dataset { services, storage, payments, models, older_models, closing_models, coming_changes, spend_limits, project_rules, copilot, github_actions, log_costs, transcription, text_to_speech, image_generation, embeddings, vector_stores, sandboxes, search_apis, credits, presets, changelog, updates };
+    let ds = Dataset { services, storage, payments, models, older_models, closing_models, coming_changes, spend_limits, project_rules, copilot, github_actions, log_costs, transcription, text_to_speech, image_generation, embeddings, vector_stores, sandboxes, search_apis, app_hosts, credits, presets, changelog, updates };
     validate_dataset(&ds)?;
     Ok(ds)
 }
@@ -343,6 +344,29 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
         }
     }
 
+    let mut app_ids = HashSet::new();
+    for h in &ds.app_hosts {
+        validate_date(&h.last_verified, &h.id)?;
+        if !app_ids.insert(h.id.as_str()) || h.name.is_empty() || h.plans.is_empty() || h.sources.is_empty() || h.sources.iter().any(|url| !url.starts_with("https://")) {
+            return Err(format!("app host {} is a duplicate or has no name, plan or https:// source", h.id));
+        }
+        if h.service_id.as_ref().is_some_and(|id| !ds.services.iter().any(|s| s.id == *id && s.category == "hosting")) {
+            return Err(format!("app host {} belongs to a hosting service that is not tracked", h.id));
+        }
+        // Without a size or a meter, an app would look free.
+        if h.sizes.is_empty() != h.metered.is_some() {
+            return Err(format!("app host {} needs either sizes or a price for use", h.id));
+        }
+        if h.sizes.windows(2).any(|w| w[0].memory_gb > w[1].memory_gb) || h.sizes.iter().any(|s| s.memory_gb <= 0.0 || s.usd <= 0.0 || s.included_gb < 0.0 || s.cpu.is_empty()) {
+            return Err(format!("app host {} has a size without memory, CPU or price, or not from small to big", h.id));
+        }
+        if h.metered.as_ref().is_some_and(|m| m.memory_usd_per_gb <= 0.0 || m.cpu_usd <= 0.0) {
+            return Err(format!("app host {} has a meter without a price", h.id));
+        }
+        if h.plans.iter().any(|p| p.name.is_empty() || p.fee_usd < 0.0 || p.credit_usd < 0.0 || p.included_gb < 0.0 || p.egress_usd_per_gb.is_some_and(|usd| usd <= 0.0) || (p.hard_stop && p.credit_usd == 0.0)) {
+            return Err(format!("app host {} has a plan with a negative or missing value", h.id));
+        }
+    }
     let mut sandbox_ids = HashSet::new();
     for b in &ds.sandboxes {
         validate_date(&b.last_verified, &b.id)?;
@@ -634,6 +658,7 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
         .chain(ds.vector_stores.iter().map(|x| &x.id).map(within("vector_stores")))
         .chain(ds.sandboxes.iter().map(|x| &x.id).map(within("sandboxes")))
         .chain(ds.search_apis.iter().map(|x| &x.id).map(within("search_apis")))
+        .chain(ds.app_hosts.iter().map(|x| &x.id).map(within("app_hosts")))
         .chain(ds.log_costs.iter().map(|x| &x.id).map(within("log_costs")))
         .chain(ds.spend_limits.iter().map(|x| &x.id).map(within("spend_limits")))
         .chain(ds.project_rules.iter().map(|x| &x.service_id).map(within("project_rules")))

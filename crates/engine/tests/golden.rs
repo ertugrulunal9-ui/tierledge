@@ -2029,3 +2029,68 @@ fn an_agent_pays_again_for_what_it_already_said() {
     let one = estimate_agent(&model, AgentUse { steps: 1, ..task });
     assert_eq!((one.task_usd, one.longest_prompt), (0.025, 10_000.0));
 }
+
+#[test]
+fn app_bills_match_the_vendors_price_lists() {
+    use tierledge_engine::pricing::estimate_app;
+    use tierledge_engine::schema::AppUse;
+    let data = ds();
+    let bill = |id: &str, memory_gb: f64, containers: u32, egress_gb: f64, people: u32, soc2: bool| {
+        let host = data.app_hosts.iter().find(|h| h.id == id).unwrap_or_else(|| panic!("no host {id}"));
+        estimate_app(host, AppUse { memory_gb, containers, cpu: 0.1, egress_gb, people, soc2 })
+    };
+    let usd = |id: &str, memory_gb: f64, containers: u32, egress_gb: f64, people: u32, soc2: bool| bill(id, memory_gb, containers, egress_gb, people, soc2).map(|e| e.monthly_usd);
+
+    // Render: a 1 GB app gets the 2 GB size. The second person, or an auditor, needs the $25 plan.
+    assert_eq!(usd("render-web", 0.5, 1, 5.0, 1, false), Some(7.0));
+    assert_eq!(usd("render-web", 1.0, 1, 30.0, 1, false), Some(28.75));
+    assert_eq!(usd("render-web", 1.0, 1, 5.0, 2, false), Some(50.0));
+    assert_eq!(usd("render-web", 4.0, 2, 125.0, 1, true), Some(25.0 + 2.0 * 85.0 + 100.0 * 0.15));
+    assert_eq!(usd("render-web", 30.0, 1, 0.0, 1, false), None);
+
+    // Railway: $10 for each GB and $20 for each vCPU that works. The fee pays for the first $5 or $20 of it.
+    assert_eq!(usd("railway-services", 0.25, 1, 0.0, 1, false), Some(5.0));
+    assert_eq!(usd("railway-services", 1.0, 1, 100.0, 1, false), Some(10.0 + 2.0 + 5.0));
+    assert_eq!(usd("railway-services", 1.0, 1, 0.0, 4, false), Some(20.0));
+    assert_eq!(bill("railway-services", 16.0, 1, 0.0, 1, false).unwrap().formula, "Pro plan $20.00 + $162.00 for memory and CPU, less $20.00 included");
+
+    // Fly.io: the free $5 last for one 512 MB machine. More memory costs $6 per GB, and the fourth person $250.
+    assert_eq!(bill("flyio-machines", 0.5, 1, 0.0, 1, false).map(|e| (e.plan, e.monthly_usd)), Some(("Free".into(), 0.0)));
+    assert_eq!(usd("flyio-machines", 0.5, 1, 100.0, 1, false), Some(6.39));
+    assert_eq!(usd("flyio-machines", 1.0, 1, 0.0, 1, false), Some(7.39));
+    assert_eq!(usd("flyio-machines", 4.0, 1, 0.0, 3, false), Some(25.39));
+    assert_eq!(usd("flyio-machines", 1.0, 1, 0.0, 4, false), Some(250.0));
+
+    // Heroku: Basic runs ten different jobs, and 2.5 GB is the size after 1 GB. Two sizes cost $500, and the smaller comes first.
+    assert_eq!(usd("heroku-dynos", 0.5, 10, 0.0, 1, false), Some(70.0));
+    assert_eq!(usd("heroku-dynos", 0.5, 11, 0.0, 1, false), Some(275.0));
+    assert_eq!(usd("heroku-dynos", 2.0, 1, 0.0, 1, false), Some(250.0));
+    assert_eq!(bill("heroku-dynos", 4.0, 1, 0.0, 1, false).map(|e| (e.memory_gb, e.monthly_usd)), Some((14.0, 500.0)));
+    // It names no price above 2 TB.
+    assert_eq!(usd("heroku-dynos", 0.5, 1, 2001.0, 1, false), None);
+
+    // DigitalOcean: each container and each server brings its own traffic.
+    assert_eq!(usd("digitalocean-app-platform", 1.0, 2, 250.0, 9, true), Some(2.0 * 10.0 + 50.0 * 0.02));
+    assert_eq!(usd("digitalocean-app-platform", 4.0, 1, 0.0, 1, false), Some(49.0));
+    assert_eq!(usd("digitalocean-droplets", 0.5, 1, 600.0, 1, false), Some(5.0));
+    assert_eq!(usd("digitalocean-droplets", 4.0, 1, 0.0, 1, true), Some(24.0));
+    assert_eq!(usd("hetzner-cloud", 4.0, 1, 20_000.0, 1, false), Some(20.09));
+    assert_eq!(usd("hetzner-cloud", 4.0, 1, 0.0, 1, true), None);
+}
+
+#[test]
+fn app_hosts_are_checked() {
+    use tierledge_engine::schema::AppHost;
+    let fails = |change: fn(&mut AppHost), text: &str| {
+        let mut data = ds();
+        change(&mut data.app_hosts[0]);
+        let error = validate_dataset(&data).expect_err(text);
+        assert!(error.contains(text), "{error}");
+    };
+    fails(|h| h.sizes.clear(), "either sizes or a price for use");
+    fails(|h| h.sizes.swap(0, 1), "not from small to big");
+    fails(|h| h.sizes[0].usd = 0.0, "without memory, CPU or price");
+    fails(|h| h.plans[0].hard_stop = true, "negative or missing value");
+    fails(|h| h.service_id = Some("nobody".into()), "not tracked");
+    fails(|h| h.sources[0] = "http://render.com".into(), "https:// source");
+}

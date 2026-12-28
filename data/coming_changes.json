@@ -227,6 +227,7 @@
     "service_ids": [
       "mongodb-atlas"
     ],
+    "in_totals": true,
     "sources": [
       "https://www.mongodb.com/pricing.md",
       "https://www.mongodb.com/pricing"
@@ -259,7 +260,7 @@
     "kind": "billing",
     "prices": [],
     "change": "A running instance uses 3 credits an hour for each GB of memory. The 300 credits of the Free plan last 100 hours with 1 GB, and then all projects of the team pause until the next cycle.",
-    "who": "Accounts created before December 16, 2026. Newer ones pay already.",
+    "who": "Accounts created before December 16, 2026. Newer ones pay from their first day.",
     "action": "Check that your servers can fall asleep: an instance stops after 5 idle minutes.",
     "path": "/services/netlify/",
     "service_ids": [
@@ -647,7 +648,8 @@
     "action": "Look at your log volume now, while it costs nothing.",
     "path": "/log-pricing/",
     "service_ids": [
-      "supabase"
+      "supabase",
+      "supabase-auth"
     ],
     "sources": [
       "https://supabase.com/docs/guides/platform/manage-your-usage/logs-ingest"

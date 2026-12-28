@@ -50,6 +50,7 @@ export async function GET(): Promise<Response> {
     `- [LLM API Price Calculator](${SITE_URL}/llm/): Monthly cost of ${models.length} models at any token volume.`,
     ...LLM_BRANDS.map((b) => `- [${b.name} API Pricing Calculator](${SITE_URL}${b.path}): Monthly cost of ${models.filter((m) => m.provider === b.provider).length} ${b.name} models, with ${pricedExtras(models.filter((m) => m.provider === b.provider))}.`),
     `- [LLM Shutdown Dates](${SITE_URL}/llm/shutdown-dates/): When ${older_models.filter((m) => m.shutdown).map((m) => m.name).join(', ')} and speech and image models close, and what the replacement costs with thinking tokens.`,
+    `- [Hosting Pricing](${SITE_URL}/hosting-pricing/): Monthly cost of the same app on ${listNames([...bundle.app_hosts.map((h) => h.name), 'Cloudflare Workers', 'Netlify', 'Vercel'])}: containers and servers by memory, the others by requests, with traffic, team size and SOC2.`,
     `- [Bandwidth Pricing](${SITE_URL}/bandwidth/): Monthly cost of 100 GB, 500 GB, 1 TB and 5 TB of traffic on each host.`,
     `- [Object Storage Pricing](${SITE_URL}/storage-pricing/): Monthly cost of stored files, traffic and requests on ${bundle.storage.map((s) => s.name).join(', ')}.`,
     `- [Postgres Pricing](${SITE_URL}/postgres-pricing/): Monthly cost of a managed database on ${bundle.services.filter((s) => s.category === 'database').length} services by server memory, data, traffic and team, with SOC2, a standby server, and the hours a sleeping Neon database is awake.`,

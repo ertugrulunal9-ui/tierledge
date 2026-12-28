@@ -1,0 +1,252 @@
+---
+import NeedsScript from '../components/NeedsScript.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import rawBundle from '../data/bundle.json';
+import { checkedSpan, datedTitle, latestOf, planPrice, shortName, usd } from '../lib/display';
+import { CPU_SHARE, HOST_KIND, HOSTING_EXAMPLES, hostingHeadline, hostPrice, MAX_HOSTING, MEMORY_SIZES, memoryText, rankHosts, REQUEST_HOSTS, type HostingState } from '../lib/hostingPrices';
+import { buildBreadcrumbSchema, buildFaqSchema } from '../lib/seo';
+import type { Dataset } from '../lib/types';
+
+const ds = rawBundle as unknown as Dataset;
+const start = HOSTING_EXAMPLES[0].state;
+const rows = rankHosts(ds, start);
+const byRequest = REQUEST_HOSTS.map((id) => ds.services.find((s) => s.id === id)!);
+const checked = [...ds.app_hosts, ...byRequest].map((h) => h.last_verified);
+const vercel = ds.services.find((s) => s.id === 'vercel')!;
+
+const month = (id: string, change: Partial<HostingState> = {}): number | undefined => rankHosts(ds, { ...start, ...change }).find((r) => r.id === id)!.usd;
+const price = (id: string, change: Partial<HostingState> = {}): string => {
+  const n = month(id, change);
+  if (n === undefined) throw new Error(`The hosting page shows a price of ${id} that does not exist`);
+  return planPrice(n);
+};
+const cell = (id: string, change: Partial<HostingState>): string => hostPrice({ usd: month(id, change) }).replace('No plan fits', 'None');
+/** The lowest price among some hosts. */
+const least = (ids: string[], change: Partial<HostingState>) => Math.min(...ids.map((id) => month(id, change) ?? Infinity));
+
+const ids = (kind: 'container' | 'server') => rankHosts(ds, { ...start, memory: 2, traffic: 0 }).filter((r) => r.kind === kind).map((r) => r.id);
+const [containers, servers] = [ids('container'), ids('server')];
+const nameOf = (id: string) => rows.find((r) => r.id === id)!.name;
+const requests = [1e6, 5e6, 1e7, 5e7, 1e8].map((n) => ({ label: `${n / 1e6} million`, change: { requests: n, traffic: (n / 1e6) * 50 } }));
+const teams = [1, 2, 3, 4, 10];
+const people = (n: number) => `${n} ${n === 1 ? 'person' : 'people'}`;
+const quiet = { traffic: 0 };
+const four = { memory: 4, traffic: 0 };
+
+// The text below names these relations, so the data has to agree with them.
+const cheapest = (id: string, all: string[], change: Partial<HostingState>) => month(id, change) === least(all, change);
+if (!cheapest('flyio-machines', containers, start) || !cheapest('digitalocean-droplets', servers, start) || !cheapest('cloudflare', REQUEST_HOSTS, start)) throw new Error('The hosting page names the cheapest host of each kind');
+if (month('flyio-machines', { people: 4 }) !== 250 || month('flyio-machines', { people: 3 }) !== month('flyio-machines')) throw new Error('The hosting page says what the fourth person costs on Fly.io');
+if (month('vercel', { people: 3 }) !== 60 || month('render-web', { people: 2 })! <= month('render-web')! || month('render-web', { people: 10 }) !== month('render-web', { people: 2 })) throw new Error('The hosting page says how teams are billed');
+if (month('hetzner-cloud', { soc2: 1 }) !== undefined || month('netlify', { soc2: 1 }) !== undefined) throw new Error('The hosting page names the hosts without a SOC2 report');
+const heroku = ds.app_hosts.find((h) => h.id === 'heroku-dynos')!.sizes.map((s) => s.memory_gb);
+if (heroku.find((gb) => gb > 2.5) !== 14 || heroku.find((gb) => gb > 1) !== 2.5 || month('flyio-machines', { memory: 0.5, traffic: 0 }) !== 0) throw new Error('The hosting page names the sizes of Heroku and the free machine of Fly.io');
+
+const plans = [
+  { name: 'Cloudflare Workers', free: '100,000 requests a day', idle: 'Runs by request', soc2: 'Every plan' },
+  { name: 'Netlify', free: '300 credits a month, 15 GB of traffic at most', idle: 'Runs by request', soc2: 'Enterprise only' },
+  { name: 'Vercel', free: 'Hobby: 1 million requests, for personal projects only', idle: 'Runs by request', soc2: 'Pro' },
+  { name: 'Fly.io', free: '$5 of usage a month, one person', idle: 'Always on, unless you set it to stop', soc2: 'Developer, without a fee' },
+  { name: 'Railway', free: '$5 of usage a month, 512 MB of memory', idle: 'Free sleeps after 5 to 10 idle minutes', soc2: 'Pro' },
+  { name: 'Render', free: '512 MB for tests', idle: 'Free sleeps after 15 idle minutes', soc2: 'Pro' },
+  { name: 'Heroku', free: 'None', idle: 'Eco ($5) sleeps after 30 idle minutes', soc2: 'Every plan' },
+  { name: 'DigitalOcean App Platform', free: 'Three static sites, no containers', idle: 'Always on, unless you turn on sleep', soc2: 'The company has one' },
+  { name: 'Droplets and Hetzner', free: 'None', idle: 'Always on', soc2: 'DigitalOcean yes, Hetzner no' },
+];
+
+const faqs = [
+  {
+    q: 'What is the cheapest way to host a web app?',
+    a: `If it can run as functions, Cloudflare Workers: free up to 100,000 requests a day, then ${price('cloudflare', { requests: 5e6 })} a month for 10 million. If it has to run all the time, a small server you look after yourself: ${price('digitalocean-droplets')} at DigitalOcean or ${price('hetzner-cloud')} at Hetzner with 1 GB of memory. If somebody else should run it, Fly.io costs ${price('flyio-machines', quiet)} for 1 GB, DigitalOcean App Platform ${price('digitalocean-app-platform', quiet)} and Railway about ${price('railway-services', quiet)}.`,
+  },
+  {
+    q: 'How much does Vercel cost for a team?',
+    a: `${planPrice(vercel.tiers.find((t) => t.id === 'pro')!.per_seat_usd)} a month for each person who deploys: ${price('vercel', { people: 3 })} for three people and ${price('vercel', { people: 10 })} for ten, up to 1 million requests a month. With 5 million requests three people pay ${price('vercel', { people: 3, requests: 5e6 })}. Most other hosts here charge a team once: Netlify and Railway ${price('netlify', { people: 10, ...quiet })}, Render $25 plus the containers.`,
+  },
+  {
+    q: 'Can I host a commercial site for free?',
+    a: `Yes on Cloudflare and Netlify, and on Fly.io as long as the $5 of usage lasts. Cloudflare's terms do not allow sites that collect card numbers on its free services. Vercel's Hobby plan is for non-commercial projects only, so a business starts at ${price('vercel')} there. Render has a free instance too, but says not to use it for production.`,
+  },
+  {
+    q: 'Is a server cheaper than Render, Railway or Heroku?',
+    a: `Yes, and the gap grows with memory. 4 GB cost ${price('hetzner-cloud', four)} at Hetzner and ${price('digitalocean-droplets', four)} at DigitalOcean. The same memory costs ${price('railway-services', four)} on Railway, ${price('render-web', four)} on Render and ${price('heroku-dynos', four)} on Heroku, whose next size after 2.5 GB has 14 GB. In return you install updates, set up deploys and make backups yourself.`,
+  },
+  {
+    q: 'What does the price on Railway depend on?',
+    a: `On what your app uses, not on a size you choose: $10 a month for each GB of memory in use, $20 for each processor kept busy and $0.05 for each GB of traffic. The $5 of Hobby and the $20 of Pro count towards it. An app that keeps 1 GB in use and a tenth of a processor busy costs ${price('railway-services', quiet)} a month before traffic.`,
+  },
+];
+
+const title = datedTitle('App Hosting Pricing: Vercel, Render, Fly.io', latestOf(...checked));
+const desc = `An app with 1 GB of memory costs ${price('flyio-machines', quiet)} a month on Fly.io, ${price('railway-services', quiet)} on Railway, ${price('render-web', quiet)} on Render and ${price('heroku-dynos', quiet)} on Heroku. Vercel is ${price('vercel')} per person.`;
+const jsonLd = [
+  buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Calculators', path: '/calculators/' }, { name: 'Hosting pricing', path: '/hosting-pricing/' }]),
+  buildFaqSchema(faqs),
+];
+---
+<BaseLayout title={title} description={desc} active="calculators" canonicalPath="/hosting-pricing/" jsonLd={jsonLd}>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/calculators/">Calculators</a> / Hosting pricing</nav>
+  <h1>What does it cost to host a web app?</h1>
+  <p class="subtitle">The same app on {rows.length} hosts: as a container, on a server you run, or billed by request. Last checked {checkedSpan(checked)}.</p>
+
+  <div class="answer-box">
+    <strong>Direct answer:</strong> A container with 1 GB of memory that is always on costs {price('flyio-machines', quiet)} a month on Fly.io, {price('digitalocean-app-platform', quiet)} on DigitalOcean App Platform, about {price('railway-services', quiet)} on Railway, {price('render-web', quiet)} on Render (with 2 GB) and {price('heroku-dynos', quiet)} on Heroku. A server you run yourself costs {price('digitalocean-droplets', quiet)}. Vercel, Netlify and Cloudflare bill requests instead: a million cost a company {price('vercel')}, {price('netlify')} and {price('cloudflare')} with 50 GB of traffic.
+  </div>
+
+  <div class="panel stack-gap" id="calculator">
+    <h2>Your app for a month, cheapest first</h2>
+    <NeedsScript />
+    <div class="action-row" role="group" aria-label="Examples">
+      {HOSTING_EXAMPLES.map((e, i) => <button type="button" class:list={['preset-btn', { active: i === 0 }]} aria-pressed={i === 0 ? 'true' : 'false'} data-example={e.id}>{e.label}</button>)}
+    </div>
+    <div class="calc-controls">
+      <div class="control-group">
+        <label for="ho-memory">Memory of each container</label>
+        <select id="ho-memory" aria-describedby="ho-help">
+          {MEMORY_SIZES.map((gb) => <option value={gb} selected={gb === start.memory}>{memoryText(gb)}</option>)}
+        </select>
+      </div>
+      <div class="control-group">
+        <label for="ho-containers">Containers or servers</label>
+        <input id="ho-containers" type="number" min="1" max={MAX_HOSTING.containers} step="1" value={start.containers} />
+      </div>
+      <div class="control-group">
+        <label for="ho-requests">Requests a month</label>
+        <input id="ho-requests" type="number" min="0" max={MAX_HOSTING.requests} step="1" value={start.requests} />
+      </div>
+      <div class="control-group">
+        <label for="ho-traffic">Traffic to visitors (GB)</label>
+        <input id="ho-traffic" type="number" min="0" max={MAX_HOSTING.traffic} step="any" value={start.traffic} />
+      </div>
+      <div class="control-group">
+        <label for="ho-people">People who deploy</label>
+        <input id="ho-people" type="number" min="1" max={MAX_HOSTING.people} step="1" value={start.people} />
+      </div>
+    </div>
+    <div class="check-row">
+      <label><input id="ho-commercial" type="checkbox" checked={start.commercial === 1} /> Commercial project</label>
+      <label><input id="ho-soc2" type="checkbox" checked={start.soc2 === 1} /> Need a SOC2 report</label>
+    </div>
+    <p class="field-note" id="ho-help" style="margin:10px 0;">Memory sets the price of containers and servers, requests that of Cloudflare, Netlify and Vercel. A web process and a background worker are two containers. If you do not know how much memory you need, look at what your app uses now. Our other pages count 512 MB for every 10,000 monthly users.</p>
+    <p class="visually-hidden" role="status" id="ho-status"></p>
+    <div class="calc-result"><strong id="ho-headline">{hostingHeadline(rows, start)}</strong></div>
+    <div class="table-scroll">
+      <table class="ledger versus">
+        <thead><tr><th>Host and plan</th><th class="num">Your month</th></tr></thead>
+        <tbody id="ho-rows">
+          {rows.map((r) => (
+            <tr>
+              <td>{r.href ? <a href={r.href}><strong>{r.name}</strong></a> : <strong>{r.name}</strong>}{r.plan && ` · ${r.plan}`}{' '}<span class="badge badge-neutral">{HOST_KIND[r.kind]}</span><div class="field-note">{r.detail}</div>{r.formula && <div class="field-note mono">{r.formula}</div>}</td>
+              <td class:list={['num', { words: r.usd === undefined }]}>{r.usd === undefined ? hostPrice(r) : <strong>{hostPrice(r)}</strong>}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="field-note" style="margin:10px 0;">US prices for a full month, without tax and without a database. Fly.io is priced in Virginia and Hetzner in Helsinki.</p>
+    <button type="button" class="btn" id="ho-copy">Copy link to this estimate</button>
+  </div>
+
+  <div class="panel" id="by-memory">
+    <h2>Always on, by memory</h2>
+    <p class="field-note panel-note">Dollars a month for one container or server and one person, before traffic. Green marks the lowest price among containers and among servers.</p>
+    <div class="table-scroll">
+      <table class="ledger stack">
+        <thead><tr><th>Host</th>{MEMORY_SIZES.map((gb) => <th class="num">{memoryText(gb)}</th>)}</tr></thead>
+        <tbody>
+          {[containers, servers].flatMap((group) => group.map((id) => (
+            <tr>
+              <td><strong>{nameOf(id)}</strong>{group === servers && ', a server you run'}</td>
+              {MEMORY_SIZES.map((memory) => <td class:list={['num', { cheapest: cheapest(id, group, { memory, traffic: 0 }) }]} data-label={memoryText(memory)}>{cell(id, { memory, traffic: 0 })}</td>)}
+            </tr>
+          )))}
+        </tbody>
+      </table>
+    </div>
+    <p style="margin:10px 0 0;">Where a host does not sell a size, you see the next one up: 2 GB instead of 1 GB on Render, 14 GB instead of 4 or 8 GB on Heroku. The smallest machine on Fly.io is free for one person as long as machine and traffic stay below $5. Railway bills what the app uses, so its prices are for an app that fills its memory and keeps {CPU_SHARE} of a processor busy. The other hosts bill the size, however little of it you use.</p>
+  </div>
+
+  <div class="panel" id="by-requests">
+    <h2>Billed by request</h2>
+    <p class="field-note panel-note">Dollars a month for a commercial project of one person, with 50 KB of traffic for each request.</p>
+    <div class="table-scroll">
+      <table class="ledger stack">
+        <thead><tr><th>Host</th>{requests.map((r) => <th class="num">{r.label}</th>)}</tr></thead>
+        <tbody>
+          {byRequest.map((s) => (
+            <tr>
+              <td><strong>{shortName(s.name)}</strong></td>
+              {requests.map((r) => <td class:list={['num', { cheapest: cheapest(s.id, REQUEST_HOSTS, r.change) }]} data-label={r.label}>{cell(s.id, r.change)}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p style="margin:10px 0 0;">Every request counts, also for images and scripts, and a page can need dozens of them. Each host measures the work of your functions in its own way; <a href="/methodology/">how we calculate</a> says what we assume. A container has no price per request, but at some point it needs more memory or a second copy.</p>
+  </div>
+
+  <div class="panel" id="by-team">
+    <h2>What each new person costs</h2>
+    <p class="field-note panel-note">The app from the first example, with more people who deploy. Bold means more than for one person.</p>
+    <div class="table-scroll">
+      <table class="ledger stack">
+        <thead><tr><th>Host</th>{teams.map((n) => <th class="num">{people(n)}</th>)}</tr></thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr>
+              <td><strong>{r.name}</strong></td>
+              {teams.map((n) => <td class="num" data-label={people(n)}>{month(r.id, { people: n })! > r.usd! ? <strong>{cell(r.id, { people: n })}</strong> : cell(r.id, { people: n })}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p style="margin:10px 0 0;">Vercel is the only host here that charges for every person. Render adds its Pro plan with the second, and Fly.io its Team plan for $250 with the fourth, of which $150 pay for usage. A Heroku Team is free for up to 25 people.</p>
+  </div>
+
+  <div class="panel" id="what-you-get">
+    <h2>Free plans, sleep and SOC2</h2>
+    <div class="table-scroll">
+      <table class="ledger stack">
+        <thead><tr><th>Host</th><th>Free plan</th><th>When nobody visits</th><th>SOC2 report</th></tr></thead>
+        <tbody>
+          {plans.map((p) => (
+            <tr>
+              <td><strong>{p.name}</strong></td>
+              <td data-label="Free plan">{p.free}</td>
+              <td data-label="When nobody visits">{p.idle}</td>
+              <td data-label="SOC2 report">{p.soc2}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel" id="not-included">
+    <h2>What to check before you choose</h2>
+    <ul style="margin:0; padding-left:20px;">
+      <li><strong>Traffic.</strong> Render bills $0.15 for each GB after the first 5 or 25, Railway $0.05, Fly.io $0.02. Hetzner includes 20 TB. For large files, see <a href="/bandwidth/">bandwidth pricing by host</a>.</li>
+      <li><strong>The database.</strong> It is a bill of its own on every host here. See <a href="/postgres-pricing/">what Postgres costs</a>.</li>
+      <li><strong>The processor.</strong> The small sizes of Fly.io, Heroku and DigitalOcean share it with other customers, and Render's $7 size has half of one. An app that computes a lot needs a bigger or dedicated size, which costs more.</li>
+      <li><strong>Several apps.</strong> A server can run many of them for one price, and most containers are billed one by one. See <a href="/side-projects/">who charges for every project</a>.</li>
+      <li><strong>A limit on the bill.</strong> Not every host stops when your budget is used up. See <a href="/spending-limits/">spending limits</a>.</li>
+    </ul>
+  </div>
+
+  <div class="panel">
+    <h2>Questions about hosting prices</h2>
+    <div class="faq-list">
+      {faqs.map((f) => (<div class="faq-item"><h3>{f.q}</h3><p>{f.a}</p></div>))}
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Sources and the next step</h2>
+    <p style="margin:0;">Prices: {[...ds.app_hosts.map((h) => ({ name: h.name, url: h.sources[0] })), ...byRequest.map((s) => ({ name: shortName(s.name), url: s.official_url }))].map((x, i) => <>{i > 0 && ', '}<a href={x.url} target="_blank" rel="noopener noreferrer">{x.name}</a></>)}. Next: compare two hosts, such as <a href="/compare/render-vs-railway/">Render and Railway</a> or <a href="/compare/vercel-vs-netlify/">Vercel and Netlify</a>, <a href="/heroku-migration/">move away from Heroku</a>, or <a href="/">price the whole stack</a>.</p>
+  </div>
+
+  <script>
+    import '../scripts/hostingCalculator';
+  </script>
+</BaseLayout>

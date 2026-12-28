@@ -2,9 +2,13 @@
 
 En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı rakamları sohbetteki raporda kalır.
 
-## Vardiya arası: 27 Aralık 2026 (1 Ocak sürümüne girecek)
+## Vardiya arası: 27 ve 28 Aralık 2026 (1 Ocak sürümüne girecek)
 
 **Üretilen:**
+- `/hosting-pricing/`: aynı uygulama on barındırma hizmetinde. Konteyner ve sunucular belleğe göre, Vercel, Netlify ve Cloudflare istek sayısına göre; trafik, ekip ve SOC2 ile.
+  Diğer sayfalar uygulamayı kullanıcı sayısından boyutlandırıyor, burada satıcının gerçek boyları var (`data/app_hosts.json`, `estimate_app`). DigitalOcean App Platform ilk kez fiyatlandı.
+- Yaklaşan değişiklikler panelinin incelemesinden: MongoDB sayfasında panel, yeni fiyatların hesapta olmadığını söylüyordu, oysa vardı (`in_totals`). Biten kampanya artık yeni yayın
+  beklemeden kayboluyor. SendGrid sorusundaki "both" yanlış iki boyu anlatıyordu. Supabase'in kayıt ücreti Supabase Auth sayfasında da görünüyor.
 - Yaklaşan değişiklikler artık ilgili hizmetin ve karşılaştırmanın sayfasında da duruyor (`service_ids`, `AnnouncedChanges.astro`); ana sayfa sıradaki üç günü gösteriyor.
 - `/email-pricing/`: aynı sayıda e-posta altı hizmette, gönderim hacmine ve hesaptaki kişi sayısına göre. Ücretsiz planlar, kayıt süresi, özel IP ve bir e-postanın nasıl sayıldığı da var
   (`web/src/lib/emailPrices.ts`). Twilio SendGrid ve Mailgun veriye eklendi, dört yeni karşılaştırma sayfası açıldı.

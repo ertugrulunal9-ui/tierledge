@@ -119,6 +119,8 @@ export interface ComingChange {
   path: string;
   /** The services whose pages show it. */
   service_ids: string[];
+  /** Our totals use the new prices already. */
+  in_totals: boolean;
   sources: string[];
   last_verified: string;
 }
@@ -779,6 +781,79 @@ export interface SandboxPlan {
   included: { cpu_hours: number; memory_gb_hours: number; disk_gb_hours: number; hours: number; starts: number };
 }
 
+/** A plan of a host. The containers or servers come on top of its fee. */
+export interface AppPlan {
+  name: string;
+  fee_usd: number;
+  /** Usage that the fee pays for. */
+  credit_usd: number;
+  /** The plan ends when the credit is gone, and the whole month is on another plan. */
+  hard_stop: boolean;
+  max_people: number | null;
+  soc2: boolean;
+  /** Traffic to the internet that the plan includes, on top of what each container brings. */
+  included_gb: number;
+  /** Null when the vendor names no price for more. */
+  egress_usd_per_gb: number | null;
+  /** The most memory of one container. */
+  max_memory_gb: number | null;
+  max_containers: number | null;
+}
+
+export interface AppSize {
+  name: string;
+  memory_gb: number;
+  /** In the words of the vendor: "2 shared CPUs". */
+  cpu: string;
+  usd: number;
+  included_gb: number;
+  max_containers: number | null;
+  /** Several containers of this size have to be different programs, such as web and worker. */
+  single_copy: boolean;
+}
+
+/** Where a program can run all month, by the memory it gets (data/app_hosts.json). */
+export interface AppHost {
+  id: string;
+  name: string;
+  /** The hosting service with a page of its own, if there is one. */
+  service_id: string | null;
+  /** "container": the vendor runs it. "server": you look after the whole machine. */
+  kind: 'container' | 'server';
+  plans: AppPlan[];
+  /** From small to big. Empty when the vendor bills what is used. */
+  sizes: AppSize[];
+  /** The price of a month when the vendor bills what an app uses. */
+  metered: { memory_usd_per_gb: number; cpu_usd: number } | null;
+  /** What the price does not show; may be empty. */
+  note: string;
+  /** The vendor's own pages, the one with the prices first. */
+  sources: string[];
+  last_verified: string;
+}
+
+/** One month of an app that never sleeps. */
+export interface AppUse {
+  /** Memory of each container or server. */
+  memory_gb: number;
+  containers: number;
+  /** Processors that each container keeps busy on average. Only a vendor that bills use asks for it. */
+  cpu: number;
+  egress_gb: number;
+  people: number;
+  soc2: boolean;
+}
+
+export interface AppEstimate {
+  plan: string;
+  /** Empty when the vendor bills what is used. */
+  size: string;
+  memory_gb: number;
+  cpu: string;
+  monthly_usd: number;
+  formula: string;
+}
+
 /** A vendor of temporary machines in which an agent runs code (data/sandboxes.json). */
 export interface Sandbox {
   id: string;
@@ -1092,6 +1167,7 @@ export interface Dataset {
   vector_stores: VectorStore[];
   sandboxes: Sandbox[];
   search_apis: SearchApi[];
+  app_hosts: AppHost[];
   credits: CreditProgram[];
   presets: Preset[];
   changelog: ChangelogEntry[];

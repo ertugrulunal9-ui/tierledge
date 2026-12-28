@@ -198,6 +198,6 @@ export function growthFaq(svc: Service, g: Growth): { q: string; a: string } {
   const big = large.est.fits ? `${count(large.size)} cost ${price(large)}` : `no published plan covers ${count(large.size)}`;
   const team = [small, main].filter((r) => r.team);
   const same = team.length === 2 && small.team!.monthly_usd === main.team!.monthly_usd;
-  const more = team.length === 0 ? '' : ` With ${g.seats} people ${same ? `both cost ${usd(main.team!.monthly_usd)}` : `it is ${listNames(team.map((r) => `${usd(r.team!.monthly_usd)} for ${count(r.size)}`))}`}.`;
+  const more = team.length === 0 ? '' : ` With ${g.seats} people${same ? ',' : ''} ${same ? `${listNames(team.map((r) => count(r.size)))} both cost ${usd(main.team!.monthly_usd)}` : `it is ${listNames(team.map((r) => `${usd(r.team!.monthly_usd)} for ${count(r.size)}`))}`}.`;
   return { q, a: `${bill} on ${main.est.selected_tier.endsWith(' plan') ? 'the ' : ''}${main.est.selected_tier}, for ${g.who}${main.usage && `${main.usage.includes(' and ') ? ',' : ' and'} ${main.usage}`}. ${count(small.size)} ${g.unit} cost ${price(small)}, and ${big}.${more} ${main.est.caveat}` };
 }

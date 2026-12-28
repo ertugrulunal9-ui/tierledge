@@ -1,4 +1,5 @@
 import { embeddingBadge, embeddingPrice } from '../lib/embeddings';
+import { HOSTING_EXAMPLES, MEMORY_SIZES, memoryText, rankHosts } from '../lib/hostingPrices';
 import { billedFor, rankSandboxes, SANDBOX_EXAMPLES, sandboxUse } from '../lib/sandboxes';
 import { AGENT_EXAMPLES, rankAgents } from '../lib/agents';
 import { eventLines, kindLabel, plannedChanges, stageOn } from '../lib/comingChanges';
@@ -121,6 +122,12 @@ export async function GET(): Promise<Response> {
 
   const all = bundle as unknown as Dataset;
   const sandboxes = rankSandboxes(bundle as unknown as Dataset, SANDBOX_EXAMPLES[0].state);
+  lines.push(`## App Hosts by Memory (${all.app_hosts.length} products)`, '', 'One container or server that is always on, for one person, before traffic. Railway bills use: here the app fills its memory and keeps a tenth of a processor busy.', '');
+  for (const h of all.app_hosts) {
+    const bill = (memory: number) => rankHosts(all, { ...HOSTING_EXAMPLES[0].state, memory, traffic: 0 }).find((r) => r.id === h.id)!.usd!;
+    lines.push(`- **${h.name}**: ${MEMORY_SIZES.map((gb) => `${memoryText(gb)} $${bill(gb).toFixed(2)}`).join(', ')}.${h.note && ` ${h.note}`} Checked ${h.last_verified} at ${h.sources[0]}`);
+  }
+  lines.push('');
   lines.push(`## AI Sandboxes (${all.sandboxes.length} products)`, '', 'A month with 1,000 runs of 10 minutes, 2 vCPU and 4 GB. The CPU works 20% of the time, half of the memory is in use, and at most 5 are open at a time.', '');
   for (const { box: b, est } of sandboxes) lines.push(`- **${b.name}**: $${est!.monthly_usd.toFixed(2)} on ${est!.plan}${est!.formula ? ` (${est!.formula})` : ''}, ${rate(est!.hour_usd)} an hour. Billed: ${billedFor(b).toLowerCase().replace('cpu', 'CPU')}. ${b.note} Checked ${b.last_verified} at ${b.sources[0]}`);
   for (const b of all.sandboxes.filter((x) => x.only_with)) {
