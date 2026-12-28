@@ -4,7 +4,7 @@
   "category": "auth",
   "official_url": "https://firebase.google.com/pricing",
   "rss_url": null,
-  "last_verified": "2026-12-24",
+  "last_verified": "2026-12-28",
   "cheaper_alternative_id": null,
   "field_note": "The base product has no fee per user on either Firebase plan. Only SMS messages cost money. MFA, SAML and audit logs need the optional Identity Platform upgrade, which bills users past 50,000.",
   "tiers": [

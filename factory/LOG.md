@@ -5,6 +5,10 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
 ## Vardiya arası: 27 ve 28 Aralık 2026 (1 Ocak sürümüne girecek)
 
 **Üretilen:**
+- `/services/hetzner/`: Hetzner Cloud'un 26 sunucusunun hepsi, dört bölgede dolar ve avro fiyatı, içindeki trafik ve satışta olup olmadığıyla (`data/server_lists.json`). Sayfa eskiden yalnız
+  Helsinki'deki yedi CPX boyunu gösteriyordu. Kapalı sunucunun, yedeğin ve eski fiyatlı sunucunun nasıl faturalandığı da Hetzner'in kendi belgesinden. `scripts/check-hetzner.mjs` listeyi iki saniyede satıcıyla karşılaştırıyor.
+- Fiyat denetimi (on iki kayıt): hiçbir satıcı fiyat değiştirmemiş. İki metin düzeldi: MongoDB'nin SOC 2 raporu Atlas'ın tamamını kapsıyor, ayrılmış sunucu şart değil;
+  Dodo Payments uluslararası SWIFT transferinden kendisi de ücret kesiyor.
 - `/hosting-pricing/`: aynı uygulama on barındırma hizmetinde. Konteyner ve sunucular belleğe göre, Vercel, Netlify ve Cloudflare istek sayısına göre; trafik, ekip ve SOC2 ile.
   Diğer sayfalar uygulamayı kullanıcı sayısından boyutlandırıyor, burada satıcının gerçek boyları var (`data/app_hosts.json`, `estimate_app`). DigitalOcean App Platform ilk kez fiyatlandı.
 - Barındırma sayfasının incelemesinden: Fly.io'nun tek işlemcili daha ucuz boyu eksikti; sunucuda sistemin payı (0,5 GB) sayılmıyordu, bu yüzden sunucular olduğundan ucuz görünüyordu.

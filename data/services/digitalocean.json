@@ -4,7 +4,7 @@
   "category": "hosting",
   "official_url": "https://www.digitalocean.com/pricing/droplets",
   "rss_url": null,
-  "last_verified": "2026-12-24",
+  "last_verified": "2026-12-28",
   "cheaper_alternative_id": "hetzner",
   "field_note": "A Droplet is a server you run yourself. The $4 size has 512 MB, too little for the system and an app in our estimate, so prices here start at $6. If you do not want to manage a server, App Platform starts at $5/mo for a 512 MB container.",
   "tiers": [

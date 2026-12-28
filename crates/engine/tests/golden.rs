@@ -476,6 +476,7 @@ fn atlas_dedicated_bills_egress_from_the_first_gb_and_keeps_preview_out_of_soc2(
         (est.selected_tier, est.monthly_usd, est.fits)
     };
     assert_eq!(atlas(5.0, false), ("Flex (Usage Est.)".into(), 8.0, true));
+    assert_eq!(atlas(5.0, true), ("Flex (Usage Est.)".into(), 8.0, true)); // the SOC 2 report covers Atlas
     assert_eq!(atlas(10.0, true), ("Dedicated M10".into(), 57.84, true)); // 10 GB x $0.09
     assert_eq!(atlas(50.0, false), ("Dedicated M10 Infinite (Preview)".into(), 80.14, true));
     assert_eq!(atlas(20.0, true), ("Dedicated M20".into(), 146.9, true));
@@ -2100,4 +2101,34 @@ fn app_hosts_are_checked() {
     fails(|h| h.plans[0].hard_stop = true, "negative or missing value");
     fails(|h| h.service_id = Some("nobody".into()), "not tracked");
     fails(|h| h.sources[0] = "http://render.com".into(), "https:// source");
+}
+
+#[test]
+fn server_lists_are_checked() {
+    use tierledge_engine::schema::ServerList;
+    let fails = |change: fn(&mut ServerList), text: &str| {
+        let mut data = ds();
+        change(&mut data.server_lists[0]);
+        let error = validate_dataset(&data).expect_err(text);
+        assert!(error.contains(text), "{error}");
+    };
+    fails(|l| l.service_id = "nobody".into(), "not tracked");
+    fails(|l| l.sources[0] = "http://www.hetzner.com".into(), "https:// source");
+    fails(|l| l.servers[1].name = l.servers[0].name.clone(), "a duplicate or has a missing value");
+    fails(|l| l.servers[0].prices[0].region = "mars".into(), "in an unknown region");
+    fails(|l| l.servers[0].prices[1].region = l.servers[0].prices[0].region.clone(), "doubled");
+    // CPX02, the first plan of the calculators.
+    fails(|l| l.servers.iter_mut().find(|s| s.name == "CPX02").unwrap().prices[0].usd = 6.0, "not in the server list at its price");
+    fails(|l| l.servers.iter_mut().find(|s| s.name == "CPX02").unwrap().available = false, "is sold out");
+}
+
+#[test]
+fn hetzner_hosts_and_server_list_agree() {
+    let d = ds();
+    let list = &d.server_lists[0];
+    for size in &d.app_hosts.iter().find(|h| h.id == "hetzner-cloud").unwrap().sizes {
+        let server = list.servers.iter().find(|s| s.name == size.name).unwrap();
+        let price = server.prices.iter().find(|p| p.region == "finland").unwrap();
+        assert_eq!((server.memory_gb, price.usd, price.included_tb * 1_000.0), (size.memory_gb, size.usd, size.included_gb), "{}", size.name);
+    }
 }

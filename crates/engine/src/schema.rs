@@ -959,6 +959,7 @@ pub struct Dataset {
     pub sandboxes: Vec<Sandbox>,
     pub search_apis: Vec<SearchApi>,
     pub app_hosts: Vec<AppHost>,
+    pub server_lists: Vec<ServerList>,
     pub credits: Vec<CreditProgram>,
     pub presets: Vec<Preset>,
     pub changelog: Vec<ChangelogEntry>,
@@ -1378,6 +1379,60 @@ pub struct AppMeter {
 pub enum AppHostKind {
     Container,
     Server,
+}
+
+/// Every server that a vendor lists, with its price in each region (data/server_lists.json).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ServerList {
+    pub id: String,
+    pub service_id: String,
+    pub name: String,
+    pub regions: Vec<ServerRegion>,
+    /// Monthly price of an IPv4 address. The prices of the servers include one.
+    pub ipv4_usd: f64,
+    /// What backups add, in percent of the server's price.
+    pub backup_pct: f64,
+    pub servers: Vec<ListedServer>,
+    pub note: String,
+    pub sources: Vec<String>,
+    pub last_verified: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ServerRegion {
+    pub id: String,
+    pub name: String,
+    pub cities: String,
+    /// Price of a TB above the traffic that the server includes.
+    pub extra_tb_usd: f64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ListedServer {
+    pub name: String,
+    /// The vendor's name for this group of servers.
+    pub line: String,
+    pub vcpus: u32,
+    pub cpu: String,
+    /// Whether the processors are for this server alone.
+    pub dedicated: bool,
+    pub memory_gb: f64,
+    pub disk_gb: f64,
+    /// False when the vendor marked it as sold out on the day of the check.
+    pub available: bool,
+    pub prices: Vec<ServerPrice>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ServerPrice {
+    pub region: String,
+    pub usd: f64,
+    pub eur: f64,
+    pub included_tb: f64,
 }
 
 /// Where a program can run all month, by the memory it gets (data/app_hosts.json).

@@ -1,6 +1,20 @@
 [
   {
     "date": "2026-12-28",
+    "record_id": "mongodb-atlas",
+    "kind": "correction",
+    "before": "A SOC2 report was said to need a dedicated cluster, from $56.94 a month.",
+    "after": "MongoDB's report covers Atlas and leaves out only previews. The Free and Flex clusters now count as covered."
+  },
+  {
+    "date": "2026-12-28",
+    "record_id": "dodo-payments",
+    "kind": "correction",
+    "before": "Only your bank was said to charge for a wire outside the US.",
+    "after": "Dodo also takes a fee from an international SWIFT wire. A transfer to a local account avoids it."
+  },
+  {
+    "date": "2026-12-28",
     "record_id": "flyio",
     "kind": "correction",
     "before": "A machine with 512 MB was priced at $4.39 a month, the price with two shared processors.",

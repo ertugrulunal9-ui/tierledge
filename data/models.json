@@ -395,7 +395,7 @@
     "context_source_url": "https://docs.mistral.ai/models/mistral-large-4-0",
     "cache_rules": { "min_tokens": 64, "tail_tokens": 0, "keeps_replies": false, "source_url": "https://docs.mistral.ai/inference/conversations/advanced/prompt-caching" },
     "official_url": "https://docs.mistral.ai/inference/pricing",
-    "last_verified": "2026-12-24",
+    "last_verified": "2026-12-28",
     "cheaper_alternative_id": "deepseek/deepseek-v4.1-flash",
     "field_note": "Standard global rates. EU or other regional inference costs 10% more, and priority processing is priced separately."
   }

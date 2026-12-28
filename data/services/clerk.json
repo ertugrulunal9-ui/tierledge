@@ -4,7 +4,7 @@
   "category": "auth",
   "official_url": "https://clerk.com/pricing",
   "rss_url": "https://clerk.com/changelog/rss.xml",
-  "last_verified": "2026-12-24",
+  "last_verified": "2026-12-28",
   "cheaper_alternative_id": "better-auth",
   "field_note": "Free up to 50,000 monthly retained users, then $0.02 each. At 100K users Pro costs $1,025/mo. The SOC2 report, or a fourth dashboard seat, needs Business at $300/mo.",
   "tiers": [

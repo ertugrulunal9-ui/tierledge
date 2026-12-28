@@ -4,7 +4,7 @@
   "category": "hosting",
   "official_url": "https://render.com/pricing",
   "rss_url": "https://render.com/changelog/feed.rss",
-  "last_verified": "2026-12-24",
+  "last_verified": "2026-12-28",
   "cheaper_alternative_id": "hetzner",
   "field_note": "You pay a workspace plan plus compute for each service. Render says not to use free instances for production, so commercial projects are priced on the $7 instance. Static sites are free, but their traffic counts toward the bandwidth limit.",
   "tiers": [

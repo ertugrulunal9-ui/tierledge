@@ -1,0 +1,423 @@
+[
+  {
+    "id": "hetzner-servers",
+    "service_id": "hetzner",
+    "name": "Hetzner Cloud servers",
+    "regions": [
+      {
+        "id": "finland",
+        "name": "Finland",
+        "cities": "Helsinki",
+        "extra_tb_usd": 1.2
+      },
+      {
+        "id": "germany",
+        "name": "Germany",
+        "cities": "Nuremberg",
+        "extra_tb_usd": 1.2
+      },
+      {
+        "id": "usa",
+        "name": "USA",
+        "cities": "Ashburn and Hillsboro",
+        "extra_tb_usd": 1.2
+      },
+      {
+        "id": "singapore",
+        "name": "Singapore",
+        "cities": "Singapore",
+        "extra_tb_usd": 8.3
+      }
+    ],
+    "ipv4_usd": 0.6,
+    "backup_pct": 20,
+    "servers": [
+      {
+        "name": "CX23",
+        "line": "Cost-Optimized",
+        "vcpus": 2,
+        "cpu": "Intel or AMD",
+        "dedicated": false,
+        "memory_gb": 4,
+        "disk_gb": 40,
+        "available": false,
+        "prices": [
+          { "region": "finland", "usd": 7.09, "eur": 5.99, "included_tb": 20 },
+          { "region": "germany", "usd": 7.09, "eur": 5.99, "included_tb": 20 }
+        ]
+      },
+      {
+        "name": "CAX11",
+        "line": "Cost-Optimized",
+        "vcpus": 2,
+        "cpu": "Arm (Ampere)",
+        "dedicated": false,
+        "memory_gb": 4,
+        "disk_gb": 40,
+        "available": false,
+        "prices": [
+          { "region": "finland", "usd": 7.59, "eur": 6.49, "included_tb": 20 },
+          { "region": "germany", "usd": 7.59, "eur": 6.49, "included_tb": 20 }
+        ]
+      },
+      {
+        "name": "CX33",
+        "line": "Cost-Optimized",
+        "vcpus": 4,
+        "cpu": "Intel or AMD",
+        "dedicated": false,
+        "memory_gb": 8,
+        "disk_gb": 80,
+        "available": false,
+        "prices": [
+          { "region": "finland", "usd": 10.59, "eur": 8.99, "included_tb": 20 },
+          { "region": "germany", "usd": 10.59, "eur": 8.99, "included_tb": 20 }
+        ]
+      },
+      {
+        "name": "CAX21",
+        "line": "Cost-Optimized",
+        "vcpus": 4,
+        "cpu": "Arm (Ampere)",
+        "dedicated": false,
+        "memory_gb": 8,
+        "disk_gb": 80,
+        "available": false,
+        "prices": [
+          { "region": "finland", "usd": 13.09, "eur": 10.99, "included_tb": 20 },
+          { "region": "germany", "usd": 13.09, "eur": 10.99, "included_tb": 20 }
+        ]
+      },
+      {
+        "name": "CX43",
+        "line": "Cost-Optimized",
+        "vcpus": 8,
+        "cpu": "Intel or AMD",
+        "dedicated": false,
+        "memory_gb": 16,
+        "disk_gb": 160,
+        "available": false,
+        "prices": [
+          { "region": "finland", "usd": 19.09, "eur": 16.49, "included_tb": 20 },
+          { "region": "germany", "usd": 19.09, "eur": 16.49, "included_tb": 20 }
+        ]
+      },
+      {
+        "name": "CAX31",
+        "line": "Cost-Optimized",
+        "vcpus": 8,
+        "cpu": "Arm (Ampere)",
+        "dedicated": false,
+        "memory_gb": 16,
+        "disk_gb": 160,
+        "available": false,
+        "prices": [
+          { "region": "finland", "usd": 25.59, "eur": 21.49, "included_tb": 20 },
+          { "region": "germany", "usd": 25.59, "eur": 21.49, "included_tb": 20 }
+        ]
+      },
+      {
+        "name": "CX53",
+        "line": "Cost-Optimized",
+        "vcpus": 16,
+        "cpu": "Intel or AMD",
+        "dedicated": false,
+        "memory_gb": 32,
+        "disk_gb": 320,
+        "available": false,
+        "prices": [
+          { "region": "finland", "usd": 35.59, "eur": 29.99, "included_tb": 20 },
+          { "region": "germany", "usd": 35.59, "eur": 29.99, "included_tb": 20 }
+        ]
+      },
+      {
+        "name": "CAX41",
+        "line": "Cost-Optimized",
+        "vcpus": 16,
+        "cpu": "Arm (Ampere)",
+        "dedicated": false,
+        "memory_gb": 32,
+        "disk_gb": 320,
+        "available": false,
+        "prices": [
+          { "region": "finland", "usd": 49.09, "eur": 41.49, "included_tb": 20 },
+          { "region": "germany", "usd": 49.09, "eur": 41.49, "included_tb": 20 }
+        ]
+      },
+      {
+        "name": "CPX02",
+        "line": "Regular Performance",
+        "vcpus": 1,
+        "cpu": "AMD",
+        "dedicated": false,
+        "memory_gb": 1,
+        "disk_gb": 20,
+        "available": true,
+        "prices": [
+          { "region": "finland", "usd": 6.59, "eur": 5.49, "included_tb": 20 },
+          { "region": "germany", "usd": 8.09, "eur": 6.49, "included_tb": 20 },
+          { "region": "singapore", "usd": 9.59, "eur": 7.99, "included_tb": 0.5 }
+        ]
+      },
+      {
+        "name": "CPX12",
+        "line": "Regular Performance",
+        "vcpus": 1,
+        "cpu": "AMD",
+        "dedicated": false,
+        "memory_gb": 2,
+        "disk_gb": 40,
+        "available": true,
+        "prices": [
+          { "region": "finland", "usd": 11.59, "eur": 9.99, "included_tb": 20 },
+          { "region": "germany", "usd": 14.09, "eur": 11.99, "included_tb": 20 },
+          { "region": "singapore", "usd": 18.59, "eur": 15.99, "included_tb": 0.5 }
+        ]
+      },
+      {
+        "name": "CPX22",
+        "line": "Regular Performance",
+        "vcpus": 2,
+        "cpu": "AMD",
+        "dedicated": false,
+        "memory_gb": 4,
+        "disk_gb": 80,
+        "available": true,
+        "prices": [
+          { "region": "finland", "usd": 20.09, "eur": 16.99, "included_tb": 20 },
+          { "region": "germany", "usd": 23.59, "eur": 19.99, "included_tb": 20 },
+          { "region": "singapore", "usd": 31.59, "eur": 26.99, "included_tb": 1 }
+        ]
+      },
+      {
+        "name": "CPX32",
+        "line": "Regular Performance",
+        "vcpus": 4,
+        "cpu": "AMD",
+        "dedicated": false,
+        "memory_gb": 8,
+        "disk_gb": 160,
+        "available": true,
+        "prices": [
+          { "region": "finland", "usd": 36.09, "eur": 30.49, "included_tb": 20 },
+          { "region": "germany", "usd": 42.59, "eur": 35.99, "included_tb": 20 },
+          { "region": "singapore", "usd": 58.59, "eur": 49.49, "included_tb": 2 }
+        ]
+      },
+      {
+        "name": "CPX42",
+        "line": "Regular Performance",
+        "vcpus": 8,
+        "cpu": "AMD",
+        "dedicated": false,
+        "memory_gb": 16,
+        "disk_gb": 320,
+        "available": true,
+        "prices": [
+          { "region": "finland", "usd": 70.09, "eur": 59.49, "included_tb": 20 },
+          { "region": "germany", "usd": 82.59, "eur": 69.99, "included_tb": 20 },
+          { "region": "singapore", "usd": 110.59, "eur": 93.99, "included_tb": 3 }
+        ]
+      },
+      {
+        "name": "CPX52",
+        "line": "Regular Performance",
+        "vcpus": 12,
+        "cpu": "AMD",
+        "dedicated": false,
+        "memory_gb": 24,
+        "disk_gb": 480,
+        "available": true,
+        "prices": [
+          { "region": "finland", "usd": 101.59, "eur": 85.49, "included_tb": 20 },
+          { "region": "germany", "usd": 119.59, "eur": 100.99, "included_tb": 20 },
+          { "region": "singapore", "usd": 159.09, "eur": 134.99, "included_tb": 4 }
+        ]
+      },
+      {
+        "name": "CPX62",
+        "line": "Regular Performance",
+        "vcpus": 16,
+        "cpu": "AMD",
+        "dedicated": false,
+        "memory_gb": 32,
+        "disk_gb": 640,
+        "available": true,
+        "prices": [
+          { "region": "finland", "usd": 130.59, "eur": 110.99, "included_tb": 20 },
+          { "region": "germany", "usd": 153.59, "eur": 130.49, "included_tb": 20 },
+          { "region": "singapore", "usd": 203.59, "eur": 172.49, "included_tb": 5 }
+        ]
+      },
+      {
+        "name": "CPX11",
+        "line": "Regular Performance in the USA",
+        "vcpus": 2,
+        "cpu": "AMD",
+        "dedicated": false,
+        "memory_gb": 2,
+        "disk_gb": 40,
+        "available": true,
+        "prices": [
+          { "region": "usa", "usd": 21.09, "eur": 17.99, "included_tb": 1 }
+        ]
+      },
+      {
+        "name": "CPX21",
+        "line": "Regular Performance in the USA",
+        "vcpus": 3,
+        "cpu": "AMD",
+        "dedicated": false,
+        "memory_gb": 4,
+        "disk_gb": 80,
+        "available": true,
+        "prices": [
+          { "region": "usa", "usd": 38.09, "eur": 32.49, "included_tb": 2 }
+        ]
+      },
+      {
+        "name": "CPX31",
+        "line": "Regular Performance in the USA",
+        "vcpus": 4,
+        "cpu": "AMD",
+        "dedicated": false,
+        "memory_gb": 8,
+        "disk_gb": 160,
+        "available": true,
+        "prices": [
+          { "region": "usa", "usd": 74.09, "eur": 62.99, "included_tb": 3 }
+        ]
+      },
+      {
+        "name": "CPX41",
+        "line": "Regular Performance in the USA",
+        "vcpus": 8,
+        "cpu": "AMD",
+        "dedicated": false,
+        "memory_gb": 16,
+        "disk_gb": 240,
+        "available": true,
+        "prices": [
+          { "region": "usa", "usd": 142.09, "eur": 120.99, "included_tb": 4 }
+        ]
+      },
+      {
+        "name": "CPX51",
+        "line": "Regular Performance in the USA",
+        "vcpus": 16,
+        "cpu": "AMD",
+        "dedicated": false,
+        "memory_gb": 32,
+        "disk_gb": 360,
+        "available": true,
+        "prices": [
+          { "region": "usa", "usd": 280.09, "eur": 238.49, "included_tb": 5 }
+        ]
+      },
+      {
+        "name": "CCX13",
+        "line": "General Purpose",
+        "vcpus": 2,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 8,
+        "disk_gb": 80,
+        "available": true,
+        "prices": [
+          { "region": "finland", "usd": 43.09, "eur": 36.99, "included_tb": 20 },
+          { "region": "germany", "usd": 51.09, "eur": 43.49, "included_tb": 20 },
+          { "region": "usa", "usd": 51.59, "eur": 43.99, "included_tb": 1 },
+          { "region": "singapore", "usd": 64.09, "eur": 54.49, "included_tb": 1 }
+        ]
+      },
+      {
+        "name": "CCX23",
+        "line": "General Purpose",
+        "vcpus": 4,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 16,
+        "disk_gb": 160,
+        "available": true,
+        "prices": [
+          { "region": "finland", "usd": 86.59, "eur": 73.49, "included_tb": 20 },
+          { "region": "germany", "usd": 102.09, "eur": 86.49, "included_tb": 20 },
+          { "region": "usa", "usd": 103.59, "eur": 87.99, "included_tb": 2 },
+          { "region": "singapore", "usd": 128.59, "eur": 108.99, "included_tb": 2 }
+        ]
+      },
+      {
+        "name": "CCX33",
+        "line": "General Purpose",
+        "vcpus": 8,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 32,
+        "disk_gb": 240,
+        "available": true,
+        "prices": [
+          { "region": "finland", "usd": 139.09, "eur": 117.99, "included_tb": 30 },
+          { "region": "germany", "usd": 163.59, "eur": 138.99, "included_tb": 30 },
+          { "region": "usa", "usd": 166.59, "eur": 141.49, "included_tb": 3 },
+          { "region": "singapore", "usd": 206.59, "eur": 174.99, "included_tb": 3 }
+        ]
+      },
+      {
+        "name": "CCX43",
+        "line": "General Purpose",
+        "vcpus": 16,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 64,
+        "disk_gb": 360,
+        "available": true,
+        "prices": [
+          { "region": "finland", "usd": 277.09, "eur": 234.99, "included_tb": 40 },
+          { "region": "germany", "usd": 326.09, "eur": 276.49, "included_tb": 40 },
+          { "region": "usa", "usd": 330.09, "eur": 279.99, "included_tb": 4 },
+          { "region": "singapore", "usd": 402.59, "eur": 341.49, "included_tb": 4 }
+        ]
+      },
+      {
+        "name": "CCX53",
+        "line": "General Purpose",
+        "vcpus": 32,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 128,
+        "disk_gb": 600,
+        "available": true,
+        "prices": [
+          { "region": "finland", "usd": 535.59, "eur": 453.49, "included_tb": 50 },
+          { "region": "germany", "usd": 630.09, "eur": 533.99, "included_tb": 50 },
+          { "region": "usa", "usd": 636.09, "eur": 538.99, "included_tb": 6 },
+          { "region": "singapore", "usd": 770.09, "eur": 652.49, "included_tb": 6 }
+        ]
+      },
+      {
+        "name": "CCX63",
+        "line": "General Purpose",
+        "vcpus": 48,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 192,
+        "disk_gb": 960,
+        "available": true,
+        "prices": [
+          { "region": "finland", "usd": 856.09, "eur": 725.49, "included_tb": 60 },
+          { "region": "germany", "usd": 1007.59, "eur": 853.99, "included_tb": 60 },
+          { "region": "usa", "usd": 1015.09, "eur": 860.49, "included_tb": 8 },
+          { "region": "singapore", "usd": 1224.09, "eur": 1036.99, "included_tb": 8 }
+        ]
+      }
+    ],
+    "note": "Falkenstein, the second German location, lists only CPX02 and CPX12, at the prices of Nuremberg.",
+    "sources": [
+      "https://www.hetzner.com/cloud/cost-optimized/",
+      "https://www.hetzner.com/cloud/regular-performance/",
+      "https://www.hetzner.com/cloud/general-purpose/",
+      "https://docs.hetzner.com/cloud/billing/faq/"
+    ],
+    "last_verified": "2026-12-28"
+  }
+]

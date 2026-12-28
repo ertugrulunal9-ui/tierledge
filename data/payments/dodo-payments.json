@@ -2,7 +2,7 @@
   "id": "dodo-payments",
   "name": "Dodo Payments",
   "official_url": "https://dodopayments.com/pricing",
-  "last_verified": "2026-12-25",
+  "last_verified": "2026-12-28",
   "merchant_of_record": true,
   "closes_on": null,
   "plans": [
@@ -22,7 +22,7 @@
     "small_below_usd": 1000,
     "small_usd": 5,
     "min_balance_usd": 100,
-    "note": "Free from $1,000, $5 below that. You can lower the minimum balance to $50. Your bank can charge for a wire outside the US."
+    "note": "Free from $1,000, $5 below that. You can lower the minimum balance to $50. Dodo takes a fee from an international SWIFT wire without publishing the amount, and banks can charge on top. A transfer to a local account avoids it."
   },
   "moving_offer": null,
   "dispute": "$30",
@@ -34,9 +34,10 @@
     "saved_cards": "Most"
   },
   "moves": "Moves saved cards with their subscriptions through an encrypted card export. A tool moves products, customers and license keys, but customers have to activate their keys again.",
-  "note": "License keys, file delivery and a storefront are in the price. Each refund costs $1. Its price page lists PayPal at 3% extra, but its FAQ says PayPal is paused.",
+  "note": "License keys, file delivery and a storefront are in the price. Each refund costs $1. Bank debits (ACH and SEPA) cost 1.5% instead of the card rate, at most $15 or €15 a sale. Its price page lists PayPal at 3% extra, but its FAQ says PayPal is paused.",
   "sources": [
     "https://dodopayments.com/pricing",
+    "https://docs.dodopayments.com/features/payouts/payout-structure",
     "https://docs.dodopayments.com/miscellaneous/faq",
     "https://docs.dodopayments.com/miscellaneous/subscription-migration"
   ]

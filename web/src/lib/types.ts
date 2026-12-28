@@ -817,6 +817,37 @@ export interface AppSize {
   single_copy: boolean;
 }
 
+/** Every server that a vendor lists, with its price in each region (data/server_lists.json). */
+export interface ServerList {
+  id: string;
+  service_id: string;
+  name: string;
+  regions: { id: string; name: string; cities: string; /** Price of a TB above the traffic that the server includes. */ extra_tb_usd: number }[];
+  /** Monthly price of an IPv4 address. The prices of the servers include one. */
+  ipv4_usd: number;
+  /** What backups add, in percent of the server's price. */
+  backup_pct: number;
+  servers: ListedServer[];
+  note: string;
+  sources: string[];
+  last_verified: string;
+}
+
+export interface ListedServer {
+  name: string;
+  /** The vendor's name for this group of servers. */
+  line: string;
+  vcpus: number;
+  cpu: string;
+  /** Whether the processors are for this server alone. */
+  dedicated: boolean;
+  memory_gb: number;
+  disk_gb: number;
+  /** False when the vendor marked it as sold out on the day of the check. */
+  available: boolean;
+  prices: { region: string; usd: number; eur: number; included_tb: number }[];
+}
+
 /** Where a program can run all month, by the memory it gets (data/app_hosts.json). */
 export interface AppHost {
   id: string;
@@ -1175,6 +1206,7 @@ export interface Dataset {
   sandboxes: Sandbox[];
   search_apis: SearchApi[];
   app_hosts: AppHost[];
+  server_lists: ServerList[];
   credits: CreditProgram[];
   presets: Preset[];
   changelog: ChangelogEntry[];

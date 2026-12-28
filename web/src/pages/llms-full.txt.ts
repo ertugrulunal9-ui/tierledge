@@ -1,3 +1,4 @@
+import { specs } from '../lib/serverLists';
 import { embeddingBadge, embeddingPrice } from '../lib/embeddings';
 import { HOSTING_EXAMPLES, MEMORY_SIZES, memoryText, rankHosts } from '../lib/hostingPrices';
 import { billedFor, rankSandboxes, SANDBOX_EXAMPLES, sandboxUse } from '../lib/sandboxes';
@@ -121,6 +122,11 @@ export async function GET(): Promise<Response> {
   lines.push('');
 
   const all = bundle as unknown as Dataset;
+  for (const l of all.server_lists) {
+    lines.push(`## ${l.name} (${l.servers.length} sizes)`, '', `A month with an IPv4 address ($${l.ipv4_usd.toFixed(2)}), before VAT. ${l.note} Backups add ${l.backup_pct}%. Traffic above what is included: ${l.regions.map((r) => `${r.name} $${r.extra_tb_usd.toFixed(2)} per TB`).join(', ')}. Checked ${l.last_verified} at ${l.sources.join(', ')}`, '');
+    for (const s of l.servers) lines.push(`- **${s.name}** (${s.line}${s.dedicated ? ', dedicated CPUs' : ''}${s.available ? '' : ', marked not available'}): ${specs(s)}. ${s.prices.map((p) => `${l.regions.find((r) => r.id === p.region)!.name} $${p.usd.toFixed(2)} or \u20ac${p.eur.toFixed(2)}, ${p.included_tb} TB`).join('; ')}`);
+    lines.push('');
+  }
   const sandboxes = rankSandboxes(bundle as unknown as Dataset, SANDBOX_EXAMPLES[0].state);
   lines.push(`## App Hosts by Memory (${all.app_hosts.length} products)`, '', 'For an app that needs this much memory and is always on, for one person, before traffic. A server has 0.5 GB more for its system. Railway bills use: here the app fills its memory and keeps a tenth of a processor busy.', '');
   for (const h of all.app_hosts) {

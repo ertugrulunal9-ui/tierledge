@@ -4,7 +4,7 @@
   "category": "auth",
   "official_url": "https://auth0.com/pricing",
   "rss_url": "https://auth0.com/changelog/rss.xml",
-  "last_verified": "2026-12-24",
+  "last_verified": "2026-12-28",
   "cheaper_alternative_id": "workos",
   "field_note": "Free covers 25,000 monthly active users, but paid plans are sold by user quota from the first user. These are the monthly prices for consumer (B2C) apps. Essentials for business (B2B) apps starts at $150/mo for 500 users.",
   "tiers": [

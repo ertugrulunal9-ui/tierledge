@@ -35,6 +35,7 @@ export async function GET(): Promise<Response> {
       sandboxes: bundle.sandboxes.length,
       search_apis: bundle.search_apis.length,
       app_hosts: bundle.app_hosts.length,
+      server_lists: bundle.server_lists.length,
       credits: bundle.credits.length,
       presets: bundle.presets.length,
       changelog: bundle.changelog.length,
