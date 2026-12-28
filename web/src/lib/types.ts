@@ -829,8 +829,10 @@ export interface ServerList {
   traffic_unit: 'TB' | 'GiB';
   /** Monthly price of an IPv4 address, 0 if every server comes with one. The prices of the servers include one. */
   ipv4_usd: number;
-  /** What backups add, in percent of the server's price. */
-  backup_pct: number;
+  /** Whether the list has every size that the vendor sells. */
+  complete: boolean;
+  /** What automatic backups add, in percent of the server's price. */
+  backups: { name: string; pct: number }[];
   servers: ListedServer[];
   /** Hourly price of each part of a server that the customer puts together. */
   hourly: { name: string; shared_vcpu_usd: number; dedicated_vcpu_usd: number; memory_gb_usd: number; disk_gb_usd: number } | null;

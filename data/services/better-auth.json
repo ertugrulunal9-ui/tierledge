@@ -6,7 +6,7 @@
   "rss_url": null,
   "last_verified": "2026-12-28",
   "cheaper_alternative_id": null,
-  "field_note": "MIT open-source library that runs in your app and your own database, so there is no per-user fee. You trade that for setup time and security updates. An optional hosted dashboard is free for one person and costs $20/mo for a team.",
+  "field_note": "MIT open-source library that runs in your app and your own database, so there is no per-user fee. You trade that for setup time and security updates. The team joined Vercel in July 2026 and says the library stays open source. An optional hosted dashboard is free for one person and costs $20/mo for a team.",
   "tiers": [
     {
       "id": "oss",

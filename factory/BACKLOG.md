@@ -80,7 +80,7 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
 - `/search-api-pricing/`: metinler Google'ın 1 Ocak 2027 kapanışını tarihe bakarak kendiliğinden geçmiş zamana çeviriyor; o günden sonraki ilk yayında Google'ın sayfasını yeniden oku.
   Olmayanlar: Mistral'ın web araması (fiyatı sayfasından okunamadı), Exa ve Linkup'ın derin aramaları, Bright Data, DataForSEO, SearchApi (okunmadı). Cloudflare'in arama API'si beta'dan çıkınca fiyatını yeniden oku.
   Sonuç başına ek ücret (Exa, Parallel, Firecrawl) hesaplayıcıda yok, tabloda yazıyor.
-- Doğrulanacak ipuçları: Tigris'i Dropbox aldı, Better Auth Vercel'e katılıyor (kendi blogunda, 7 Temmuz 2026; kayıtların notlarına), MongoDB Atlas ocakta ücretsiz geliştirici desteği ekliyor.
+- Ocakta MongoDB Atlas'ın ayrılmış sunucularına ücretsiz Developer desteği geliyor (mongodb.com/pricing.md). Başlayınca kaydın notuna ekle.
 - Vercel Cron Jobs yerini Schedules'a bırakıyor (beta; 30 Haziran 2027'den sonra kendiliğinden geçiş): Hobby ayda 5.000 çalıştırma, Pro milyonda 5 dolardan başlıyor. Zamanlanmış iş fiyatları sayfası olabilir.
 - Vercel Token Pass (18 Aralık'ta değişti): 5 dolara ayda 100, 20 dolara 200 dolarlık açık model kullanımı. Copilot sayfasına benzer bir hesap olabilir.
 - Cloudflare Email Service beta'dan çıkınca kaydın notunu, SOC 2 listesine girince `soc2_included` alanını güncelle.

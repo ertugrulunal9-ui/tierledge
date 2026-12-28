@@ -78,7 +78,7 @@ export const COMPARISONS: ComparisonDef[] = [
     leftId: 'hetzner',
     rightId: 'digitalocean',
     category: 'hosting',
-    angle: 'Compares two servers you run yourself: Hetzner from $6.59/mo in Helsinki with 20 TB of traffic, but dearer in the USA, and DigitalOcean from $6/mo with 1 TB.',
+    angle: 'Compares two servers you run yourself: Hetzner from $6.59/mo in Helsinki with 20 TB of traffic, dearer in its other locations, and DigitalOcean from $6/mo with 1 TB.',
   },
   {
     slug: 'vercel-vs-digitalocean',

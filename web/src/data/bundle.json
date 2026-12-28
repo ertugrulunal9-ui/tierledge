@@ -898,7 +898,7 @@
         ]
       },
       "free_trial": null,
-      "field_note": "MIT open-source library that runs in your app and your own database, so there is no per-user fee. You trade that for setup time and security updates. An optional hosted dashboard is free for one person and costs $20/mo for a team.",
+      "field_note": "MIT open-source library that runs in your app and your own database, so there is no per-user fee. You trade that for setup time and security updates. The team joined Vercel in July 2026 and says the library stays open source. An optional hosted dashboard is free for one person and costs $20/mo for a team.",
       "tiers": [
         {
           "id": "oss",
@@ -8182,9 +8182,9 @@
       "vendor": "Tigris",
       "service_id": null,
       "official_url": "https://www.tigrisdata.com/pricing/",
-      "last_verified": "2026-12-24",
+      "last_verified": "2026-12-28",
       "advises_cdn": false,
-      "note": "Standard storage, spread over regions by default at the same price. Traffic out is free. Each month 5 GB, 10,000 uploads and 100,000 downloads are free.",
+      "note": "Standard storage, spread over regions by default at the same price. Traffic out is free. Dropbox has bought Tigris, which says that prices and product stay the same. Each month 5 GB, 10,000 uploads and 100,000 downloads are free.",
       "plans": [
         {
           "name": "Pay as you go",
@@ -21780,7 +21780,13 @@
       "plan_region": "finland",
       "traffic_unit": "TB",
       "ipv4_usd": 0.6,
-      "backup_pct": 20.0,
+      "complete": true,
+      "backups": [
+        {
+          "name": "Daily backups",
+          "pct": 20.0
+        }
+      ],
       "servers": [
         {
           "name": "CX23",
@@ -22498,6 +22504,7 @@
         "https://www.hetzner.com/cloud/regular-performance/",
         "https://www.hetzner.com/cloud/general-purpose/",
         "https://docs.hetzner.com/cloud/billing/faq/",
+        "https://docs.hetzner.com/cloud/servers/backups-snapshots/overview/",
         "https://www.hetzner.com/pressroom/statement-price-adjustment/",
         "https://www.hetzner.com/pressroom/standardization-and-price-adjustment-of-our-server-products/",
         "https://www.hetzner.com/pressroom/price-reduction-cloud-servers-in-helsinki-now-15-percent-cheaper/"
@@ -22519,7 +22526,17 @@
       "plan_region": "all",
       "traffic_unit": "GiB",
       "ipv4_usd": 0.0,
-      "backup_pct": 20.0,
+      "complete": false,
+      "backups": [
+        {
+          "name": "Weekly backups",
+          "pct": 20.0
+        },
+        {
+          "name": "Daily backups",
+          "pct": 30.0
+        }
+      ],
       "servers": [
         {
           "name": "s-1vcpu-512mb-10gb",
@@ -23519,11 +23536,12 @@
         "memory_gb_usd": 0.0040411,
         "disk_gb_usd": 0.000137
       },
-      "note": "The four dedicated groups are also sold with Premium Intel processors or a bigger disk, which costs the same or more.",
+      "note": "This list leaves out the dedicated Droplets with Premium Intel processors, which go up to 60 processors and 384 GB of memory, and those with a bigger disk. With the same processors and memory they cost the same or more.",
       "sources": [
         "https://www.digitalocean.com/pricing/droplets",
         "https://docs.digitalocean.com/products/droplets/details/pricing/",
-        "https://docs.digitalocean.com/platform/billing/bandwidth/"
+        "https://docs.digitalocean.com/platform/billing/bandwidth/",
+        "https://docs.digitalocean.com/products/droplets/details/availability/"
       ],
       "last_verified": "2026-12-28"
     }

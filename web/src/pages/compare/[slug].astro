@@ -1,5 +1,6 @@
 ---
 import AnnouncedChanges from '../../components/AnnouncedChanges.astro';
+import HetznerNextToDroplets from '../../components/HetznerNextToDroplets.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import rawBundle from '../../data/bundle.json';
 import { buildScenarioInputs, COMPARISONS, type ComparisonDef } from '../../lib/comparisons';
@@ -217,7 +218,7 @@ const jsonLd = [
     </div>
   )}
 
-  {servers && (
+  {cmp.slug === 'hetzner-vs-digitalocean' ? <HetznerNextToDroplets ds={ds} /> : servers && (
     <div class="panel">
       <h2>Price by server size</h2>
       <p class="field-note panel-note">The cheapest server you can order with this much memory on each host. A month of running around the clock, before tax.</p>

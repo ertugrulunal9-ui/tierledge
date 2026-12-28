@@ -32,7 +32,10 @@
     "plan_region": "finland",
     "traffic_unit": "TB",
     "ipv4_usd": 0.6,
-    "backup_pct": 20,
+    "complete": true,
+    "backups": [
+      { "name": "Daily backups", "pct": 20 }
+    ],
     "servers": [
       {
         "name": "CX23",
@@ -420,6 +423,7 @@
       "https://www.hetzner.com/cloud/regular-performance/",
       "https://www.hetzner.com/cloud/general-purpose/",
       "https://docs.hetzner.com/cloud/billing/faq/",
+      "https://docs.hetzner.com/cloud/servers/backups-snapshots/overview/",
       "https://www.hetzner.com/pressroom/statement-price-adjustment/",
       "https://www.hetzner.com/pressroom/standardization-and-price-adjustment-of-our-server-products/",
       "https://www.hetzner.com/pressroom/price-reduction-cloud-servers-in-helsinki-now-15-percent-cheaper/"
@@ -441,7 +445,11 @@
     "plan_region": "all",
     "traffic_unit": "GiB",
     "ipv4_usd": 0,
-    "backup_pct": 20,
+    "complete": false,
+    "backups": [
+      { "name": "Weekly backups", "pct": 20 },
+      { "name": "Daily backups", "pct": 30 }
+    ],
     "servers": [
       {
         "name": "s-1vcpu-512mb-10gb",
@@ -1166,11 +1174,12 @@
       "memory_gb_usd": 0.0040411,
       "disk_gb_usd": 0.000137
     },
-    "note": "The four dedicated groups are also sold with Premium Intel processors or a bigger disk, which costs the same or more.",
+    "note": "This list leaves out the dedicated Droplets with Premium Intel processors, which go up to 60 processors and 384 GB of memory, and those with a bigger disk. With the same processors and memory they cost the same or more.",
     "sources": [
       "https://www.digitalocean.com/pricing/droplets",
       "https://docs.digitalocean.com/products/droplets/details/pricing/",
-      "https://docs.digitalocean.com/platform/billing/bandwidth/"
+      "https://docs.digitalocean.com/platform/billing/bandwidth/",
+      "https://docs.digitalocean.com/products/droplets/details/availability/"
     ],
     "last_verified": "2026-12-28"
   }

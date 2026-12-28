@@ -12,7 +12,7 @@ const euros = list.servers.some((s) => s.prices.some((p) => p.eur !== null));
 const euro = (n: number) => `\u20ac${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 ---
 <div class="panel" id="servers">
-  <h2>All {list.name.replace(' servers', '')} {/ servers$/.test(list.name) && 'servers '}and prices</h2>
+  <h2>{list.complete ? `All ${list.name} and prices` : `${list.name}: sizes and prices`}</h2>
   <p class="field-note" style="margin:0 0 10px;">Full price for a month with an IPv4 address, before tax. {single ? 'Traffic is the outgoing traffic it includes.' : `Below each price: ${euros ? 'the price in euros and ' : ''}the outgoing traffic it includes.`} Checked {list.last_verified}.</p>
   {groups.map((g) => (
     <>

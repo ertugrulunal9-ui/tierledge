@@ -361,7 +361,7 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
         if regions.len() != l.regions.len() || !regions.contains(l.plan_region.as_str()) || l.regions.iter().any(|r| r.name.is_empty() || r.cities.is_empty() || !l.servers.iter().any(|s| s.prices.iter().any(|p| p.region == r.id))) {
             return Err(format!("server list {} has a region that is doubled, unnamed or without a server", l.id));
         }
-        if !listed_services.insert(l.service_id.as_str()) || l.backup_pct <= 0.0 || l.name.is_empty() {
+        if !listed_services.insert(l.service_id.as_str()) || l.backups.is_empty() || l.backups.iter().any(|b| b.name.is_empty() || b.pct <= 0.0) || l.name.is_empty() {
             return Err(format!("server list {} is the second one of its service, or has no name or price for backups", l.id));
         }
         if l.regions.is_empty() || l.servers.is_empty() || l.sources.is_empty() || l.sources.iter().any(|url| !url.starts_with("https://")) {
@@ -377,10 +377,11 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
                 return Err(format!("server {} of {} has a price that is missing, doubled or in an unknown region", s.name, l.id));
             }
         }
-        // The calculators use the plans of the service, so both have to name the same price.
+        // The calculators use the plans of the service, so both have to name the same price. Names like CPX22 have to agree too.
+        let coded = l.servers.iter().all(|s| s.name.chars().all(|c| c.is_ascii_uppercase() || c.is_ascii_digit()));
         for t in &service.tiers {
             let listed = l.servers.iter().any(|s| {
-                s.available && t.name.contains(&format!("({} vCPU / {} GB)", s.vcpus, s.memory_gb)) && s.prices.iter().any(|p| p.region == l.plan_region && (p.usd - t.base_usd).abs() < 1e-9)
+                s.available && (!coded || t.name.split(' ').next() == Some(s.name.as_str())) && t.name.contains(&format!("({} vCPU / {} GB)", s.vcpus, s.memory_gb)) && s.prices.iter().any(|p| p.region == l.plan_region && (p.usd - t.base_usd).abs() < 1e-9)
             });
             if !listed {
                 return Err(format!("plan {} of {} is not in the server list at its price, or is sold out", t.name, service.id));

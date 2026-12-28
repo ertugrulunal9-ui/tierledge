@@ -1,0 +1,30 @@
+---
+import { usd } from '../lib/display';
+import { hetznerNextToDroplets } from '../lib/serverLists';
+import type { Dataset } from '../lib/types';
+
+interface Props { ds: Dataset; }
+const { ds } = Astro.props;
+const { regions, rows } = hetznerNextToDroplets(ds);
+---
+<div class="panel" id="by-memory">
+  <h2>The cheapest server by memory and location</h2>
+  <p class="field-note" style="margin:0 0 10px;">A month with an IPv4 address, before tax. The cheapest server on sale with at least this much memory. Green: Hetzner costs less there than the Droplet.</p>
+  <div class="table-scroll">
+    <table class="ledger stack">
+      <thead><tr><th>Memory</th><th class="num">Droplet</th>{regions.map((r) => <th class="num">Hetzner, {r.name}</th>)}</tr></thead>
+      <tbody>
+        {rows.map((row) => (
+          <tr>
+            <td><strong>{row.gb} GB</strong></td>
+            <td class="num mono" data-label="Droplet">{row.droplet.text}<div class="field-note">{row.droplet.traffic}</div></td>
+            {row.places.map((p, i) => (
+              <td class:list={['num', 'mono', { cheapest: p.cheaper }]} data-label={`Hetzner, ${regions[i].name}`}>{p.server ? <>{usd(p.server.usd)}<div class="field-note">{p.server.name}, {p.server.traffic}</div></> : '\u2014'}</td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p class="field-note" style="margin:10px 0 0;">The second line is the outgoing traffic in the price. Processors differ, so the same number of them does not mean the same speed. More sizes: <a href="/services/hetzner/#servers">Hetzner</a>, <a href="/services/digitalocean/#servers">Droplets</a>.</p>
+</div>

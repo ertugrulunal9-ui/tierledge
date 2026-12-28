@@ -83,7 +83,7 @@ const faqs = [
 
 const CATEGORY: Record<string, string> = { hosting: 'host', database: 'database', auth: 'auth service', email: 'email service' };
 const pagePath = `/services/${svc.id}/`;
-const title = datedTitle(servers ? `${name} Pricing: Every Size & Calculator` : `${name} Pricing Calculator & Limits`, svc.last_verified);
+const title = datedTitle(servers ? `${name} Pricing: ${servers.complete ? 'Every Size' : 'Sizes'} & Calculator` : `${name} Pricing Calculator & Limits`, svc.last_verified);
 const desc = servers
   ? `${servers.servers.length} ${servers.name} with memory, processors, traffic and monthly price, a cost calculator, and what backups and more traffic add. Checked ${servers.last_verified}.`
   : `Enter your usage to see the monthly ${name} bill, next to every other ${CATEGORY[svc.category]} we track. Plans, limits and price jumps. Checked ${svc.last_verified}.`;
@@ -102,7 +102,7 @@ const issueUrl = reportIssueUrl(`Outdated price: ${svc.id}`, `Source: ${svc.offi
   <nav class="breadcrumbs" aria-label="Breadcrumb">
     <a href="/">Home</a> / <a href="/services/">Services</a> / {name}
   </nav>
-  <h1>{servers ? `${name} Pricing: Every Size and a Calculator` : `${name} Pricing Calculator and Plan Limits`}</h1>
+  <h1>{servers ? `${name} Pricing: ${servers.complete ? 'Every Size' : 'Sizes'} and a Calculator` : `${name} Pricing Calculator and Plan Limits`}</h1>
   <p class="subtitle">Category: <span class="mono">{svc.category}</span> · Verified <span class="mono">{svc.last_verified}</span> · Zero affiliate weighting.</p>
 
   <div class="answer-box">
@@ -111,7 +111,7 @@ const issueUrl = reportIssueUrl(`Outdated price: ${svc.id}`, `Source: ${svc.offi
 
   <div class="action-row">
     <a href="#calculator" class="btn btn-primary">Calculate with my numbers</a>
-    {servers && <a href="#servers" class="btn">See all sizes</a>}
+    {servers && <a href="#servers" class="btn">See the sizes</a>}
     {svc.id.startsWith('heroku') && <a href="/heroku-migration/" class="btn">Price my dynos elsewhere</a>}
     <a href={svc.official_url} target="_blank" rel="noopener noreferrer" class="btn">Official Pricing Page</a>
     <a href={issueUrl} target="_blank" rel="noopener noreferrer" class="btn">Report Outdated Price</a>

@@ -32,20 +32,27 @@ export function serverGroups(l: ServerList) {
 }
 
 type Priced = ListedServer & { usd: number; text: string; traffic: string };
+type Lists = Pick<Dataset, 'server_lists'>;
 
-/** Looks up one server, so that a text about it stops the build when the list changes. */
-function find(l: ServerList, name: string, region: string): Priced {
-  const server = l.servers.find((s) => s.name === name);
-  const price = server && priceIn(server, region);
-  if (!server || !price) throw new Error(`The text about ${l.name} names ${name}, which is not in the list`);
+function priced(l: ServerList, server: ListedServer, region: string): Priced {
+  const price = priceIn(server, region)!;
   return { ...server, usd: price.usd, text: usd(price.usd), traffic: traffic(l, price.included_traffic) };
 }
 
-/** The cheapest server on sale in a region with this much memory, with the traffic that comes with it. */
-function cheapest(l: ServerList, region: string, gb: number, dedicated = false): Priced {
-  const sold = l.servers.filter((s) => s.available && s.memory_gb >= gb && (!dedicated || s.dedicated) && priceIn(s, region));
-  return find(l, sold.sort((a, b) => priceIn(a, region)!.usd - priceIn(b, region)!.usd)[0].name, region);
+/** The cheapest server on sale in a region with at least this much memory. */
+export function cheapest(l: ServerList, region: string, gb: number, only: (s: ListedServer) => boolean = () => true): Priced | undefined {
+  const sold = l.servers.filter((s) => s.available && s.memory_gb >= gb && priceIn(s, region) && only(s)).map((s) => priced(l, s, region));
+  return sold.sort((a, b) => a.usd - b.usd)[0];
 }
+
+/** For a text that makes no sense without this server. */
+function must<T>(value: T | undefined, what: string): T {
+  if (value === undefined) throw new Error(`No server on sale for the text about ${what}: rewrite it in web/src/lib/serverLists.ts`);
+  return value;
+}
+
+/** The price of that server, as text. */
+export const cheapestPrice = (l: ServerList, region: string, gb: number) => must(cheapest(l, region, gb), `${l.name} in ${region} with ${gb} GB`).text;
 
 type Faq = { q: string; a: string };
 export interface ServerTexts {
@@ -57,54 +64,67 @@ export interface ServerTexts {
   notes: Faq[];
 }
 
-const SIZES = [1, 2, 4, 8, 16, 32];
+export const placeOf = (r: ServerList['regions'][number]) => (r.cities.includes(' and ') ? `the ${r.name}` : r.cities);
 
-/** From how much memory up Hetzner costs less than DigitalOcean, in Europe and in the USA. */
-export function hetznerWinsFrom(ds: Pick<Dataset, 'server_lists'>) {
+const COMPARED_SIZES = [1, 2, 4, 8, 16, 32];
+
+/** The cheapest server by memory in each location of Hetzner, next to the cheapest Droplet. */
+export function hetznerNextToDroplets(ds: Lists) {
   const [hetzner, droplets] = [serverListOf(ds, 'hetzner')!, serverListOf(ds, 'digitalocean')!];
-  const from = (region: string) => {
-    const wins = SIZES.map((gb) => cheapest(hetzner, region, gb).usd < cheapest(droplets, 'all', gb).usd);
-    const first = wins.indexOf(true);
-    if (first < 1 || wins.slice(first).includes(false)) throw new Error('The texts say from which size up Hetzner is cheaper than DigitalOcean');
-    return { from: SIZES[first], dearerUpTo: SIZES[first - 1] };
-  };
-  return { europe: from('finland'), usa: from('usa') };
+  const rows = COMPARED_SIZES.map((gb) => {
+    const droplet = must(cheapest(droplets, 'all', gb), `Droplets with ${gb} GB`);
+    const places = hetzner.regions.map((r) => {
+      const server = cheapest(hetzner, r.id, gb);
+      return { region: r.id, server, cheaper: server !== undefined && server.usd < droplet.usd };
+    });
+    return { gb, droplet, places };
+  });
+  return { regions: hetzner.regions, rows };
 }
 
-function hetznerOrDroplets(ds: Pick<Dataset, 'server_lists'>): Faq {
-  const [hetzner, droplets] = [serverListOf(ds, 'hetzner')!, serverListOf(ds, 'digitalocean')!];
-  const { europe, usa } = hetznerWinsFrom(ds);
-  const rows = [4, 8, 16].map((gb) => ({ gb, eu: cheapest(hetzner, 'finland', gb), us: cheapest(hetzner, 'usa', gb), drop: cheapest(droplets, 'all', gb) }));
-  if (rows.some((r) => [r.eu, r.us, r.drop].some((s) => s.memory_gb !== r.gb))) throw new Error('The text about Hetzner and DigitalOcean compares servers with the same memory');
+function hetznerOrDroplets(ds: Lists): Faq {
+  const { regions, rows } = hetznerNextToDroplets(ds);
+  const wins = regions.map((r) => {
+    const sizes = rows.filter((row) => row.places.find((p) => p.region === r.id)!.cheaper).map((row) => `${row.gb}`);
+    return `in ${placeOf(r)} with ${sizes.length === 0 ? 'none of them' : sizes.length === rows.length ? 'all of them' : `${listNames(sizes)} GB`}`;
+  });
+  const four = rows.find((row) => row.gb === 4)!;
+  const prices = regions.flatMap((r) => {
+    const server = four.places.find((p) => p.region === r.id)!.server;
+    return server ? [`${server.text} with ${server.traffic} of traffic in ${placeOf(r)}`] : [];
+  });
   return {
     q: 'Is Hetzner cheaper than DigitalOcean?',
-    a: `In Europe yes, from ${europe.from} GB of memory up. In the USA only from ${usa.from} GB up. ${listNames(rows.map((r) => `${r.gb} GB`))} cost at least ${listNames(rows.map((r) => r.eu.text))} a month in Helsinki and ${listNames(rows.map((r) => r.us.text))} in Ashburn or Hillsboro. At DigitalOcean they start at ${listNames(rows.map((r) => r.drop.text))}. The server with 4 GB includes ${rows[0].eu.traffic} of traffic in Helsinki and ${rows[0].us.traffic} in the USA, the Droplet ${rows[0].drop.traffic}.`,
+    a: `That depends on the location. We took the cheapest server on sale with ${listNames(rows.map((row) => `${row.gb}`))} GB of memory. Hetzner costs less ${listNames(wins)}. With 4 GB it asks ${listNames(prices)}. The Droplet costs ${four.droplet.text} with ${four.droplet.traffic}.`,
   };
 }
 
-function hetznerTexts(ds: Pick<Dataset, 'server_lists'>, l: ServerList): ServerTexts {
-  const at = (name: string, region = 'finland') => find(l, name, region);
-  const [start, ...sizes] = [1, 4, 8, 16].map((gb) => cheapest(l, 'finland', gb));
-  const [small, smallUs] = [at('CPX22'), at('CPX21', 'usa')];
-  const cheap = l.servers.filter((s) => s.memory_gb === 4 && !s.available);
-  const [shared, sharedUs, own, ownUs] = [at('CPX32'), at('CPX31', 'usa'), at('CCX13'), at('CCX13', 'usa')];
-  const out = serverGroups(l).filter((g) => g.soldOut);
-  if ([small, smallUs].some((s) => s.memory_gb !== 4 || !s.available) || cheap.length !== 2 || out.length !== 1) throw new Error('The text about Hetzner names its servers with 4 GB');
-  if ([shared, sharedUs, own, ownUs].some((s) => s.memory_gb !== 8) || shared.vcpus !== 4 || sharedUs.vcpus !== 4 || ownUs.usd >= sharedUs.usd || own.usd <= shared.usd) throw new Error('The text about Hetzner compares its servers with 8 GB');
-  const own8 = l.servers.filter((s) => s.dedicated).map((s) => priceIn(s, 'usa')!.usd / priceIn(s, 'germany')!.usd);
-  if (own8.some((r) => r < 1 || r > 1.02)) throw new Error('The text about Hetzner says that its dedicated servers cost almost the same in the USA and in Germany');
-  const dear = l.regions.filter((r) => r.extra_traffic_usd > l.regions[0].extra_traffic_usd);
-  if (dear.length !== 1) throw new Error('The text about Hetzner names one region where more traffic costs more');
+function hetznerTexts(ds: Lists, l: ServerList): ServerTexts {
+  const inHelsinki = (gb: number) => must(cheapest(l, 'finland', gb), `Hetzner in Helsinki with ${gb} GB`);
+  const [start, ...sizes] = [1, 4, 8, 16].map(inHelsinki);
+  // Sold out, and cheaper than what is left with the same memory.
+  const missed = l.servers.filter((s) => !s.available && priceIn(s, 'finland') && priceIn(s, 'finland')!.usd < inHelsinki(s.memory_gb).usd);
+  const groups = listNames([...new Set(missed.map((s) => s.name.replace(/\d+$/, '')))]);
+  const dearerElsewhere = l.regions.filter((r) => r.id !== 'finland').every((r) => [start, ...sizes].every((s) => (cheapest(l, r.id, s.memory_gb)?.usd ?? Infinity) > s.usd));
+  const four = l.regions.flatMap((r) => {
+    const server = cheapest(l, r.id, 4);
+    return server ? [`${server.text} in ${placeOf(r)} (${server.name})`] : [];
+  });
+  const missedFour = missed.filter((s) => s.memory_gb === 4).map((s) => `${s.name} (${usd(priceIn(s, 'finland')!.usd)})`);
+  const eight = (region: string, dedicated: boolean) => must(cheapest(l, region, 8, (s) => s.dedicated === dedicated), `8 GB at Hetzner in ${region}`);
+  const [shared, sharedUs, own, ownDe, ownUs] = [eight('finland', false), eight('usa', false), eight('finland', true), eight('germany', true), eight('usa', true)];
+  const extra = l.regions.map((r) => r.extra_traffic_usd);
+  const dear = l.regions.filter((r) => r.extra_traffic_usd > Math.min(...extra));
   return {
-    answer: `The cheapest Hetzner Cloud server you can order is ${start.name} with ${start.memory_gb} GB of memory for ${start.text} a month in Helsinki. ${listNames(sizes.map((s, i) => `${s.memory_gb} GB${i === 0 ? ' cost' : ''} ${s.text} (${s.name})`))}. With the same memory, the ${out[0].title.split(':')[0]} servers cost less, but Hetzner marked them as not available. Prices include an IPv4 address and leave out VAT. Checked on ${l.last_verified}.`,
+    answer: `The cheapest Hetzner Cloud server you can order is ${start.name} with ${start.memory_gb} GB of memory for ${start.text} a month in Helsinki. ${listNames(sizes.map((s, i) => `${s.memory_gb} GB${i === 0 ? ' cost' : ''} ${s.text} (${s.name})`))}. ${missed.length > 0 ? `With the same memory, the ${groups} servers cost less, but Hetzner marked them as not available. ` : ''}${dearerElsewhere ? 'Other locations cost more. ' : ''}Prices include an IPv4 address and leave out VAT. Checked on ${l.last_verified}.`,
     faqs: [
       {
         q: 'What does a Hetzner server with 4 GB of memory cost?',
-        a: `${small.name} with ${small.vcpus} processors costs ${small.text} a month in Helsinki, ${at('CPX22', 'germany').text} in Nuremberg and ${at('CPX22', 'singapore').text} in Singapore. In the USA the size with 4 GB is ${smallUs.name} for ${smallUs.text}. ${listNames(cheap.map((s) => `${s.name} (${usd(s.prices[0].usd)})`))} cost less, but Hetzner marked them as not available on ${l.last_verified}. These prices include an IPv4 address and leave out VAT.`,
+        a: `The cheapest one you can order costs ${listNames(four)} a month. ${missedFour.length > 0 ? `${listNames(missedFour)} cost${missedFour.length === 1 ? 's' : ''} less, but Hetzner marked ${missedFour.length === 1 ? 'it' : 'them'} as not available on ${l.last_verified}. ` : ''}These prices include an IPv4 address and leave out VAT.`,
       },
       {
-        q: 'Is Hetzner more expensive in the USA?',
-        a: `Compared with Helsinki, yes. 8 GB of memory with 4 shared processors cost ${sharedUs.text} a month in Ashburn or Hillsboro (${sharedUs.name}) and ${shared.text} in Helsinki (${shared.name}). The American server includes ${sharedUs.traffic} of traffic instead of ${shared.traffic}. If 2 processors are enough, look at ${ownUs.name}: it has 8 GB and processors of its own for ${ownUs.text} in the USA and ${own.text} in Helsinki. In Nuremberg the servers with their own processors cost almost as much as in the USA.`,
+        q: 'What do Hetzner servers cost in the USA?',
+        a: `With 8 GB of memory and shared processors, ${sharedUs.text} a month in Ashburn or Hillsboro (${sharedUs.name}, ${cores(sharedUs)}), against ${shared.text} in Helsinki (${shared.name}, ${cores(shared)}). The American server includes ${sharedUs.traffic} of traffic, the one in Helsinki ${shared.traffic}. With processors of its own, 8 GB cost ${ownUs.text} in the USA, ${ownDe.text} in Nuremberg and ${own.text} in Helsinki (${ownUs.name}, ${cores(ownUs)}).`,
       },
       hetznerOrDroplets(ds),
       {
@@ -113,39 +133,38 @@ function hetznerTexts(ds: Pick<Dataset, 'server_lists'>, l: ServerList): ServerT
       },
       {
         q: 'Can the price of my Hetzner server change?',
-        a: 'Yes. On April 1, 2026 Hetzner raised the prices of existing products too. The increase of June 15, 2026 left rented servers alone, and the 15% cut in Helsinki of November 10, 2026 was only for new orders and rescales. So an older server can cost more or less than this list says. It moves to the current price when you make it bigger or smaller, restore it after deleting it, or move it to a project in another currency. Rebuilding it, or moving it to a project in the same currency, changes nothing.',
+        a: 'Yes. On April 1, 2026 Hetzner raised the prices of existing products too. The increase of June 15, 2026 left rented servers alone, and the 15% cut for CPX and CCX servers in Helsinki of November 10, 2026 was only for new orders and rescales. So an older server can cost more or less than this list says. It moves to the current price when you make it bigger or smaller, restore it after deleting it, or move it to a project in another currency. Rebuilding it, or moving it to a project in the same currency, changes nothing.',
       },
     ],
     notes: [
       { q: 'Where.', a: `${l.regions.filter((r) => r.cities !== r.name).map((r) => `${r.name}: ${r.cities}.`).join(' ')} ${l.note}` },
       { q: 'Without IPv4', a: `every server costs ${usd(l.ipv4_usd)} less. IPv6 is free.` },
-      { q: 'Backups', a: `add ${l.backup_pct}% to the price of the server.` },
-      { q: 'More traffic', a: `costs ${usd(l.regions[0].extra_traffic_usd)} per TB, and ${usd(dear[0].extra_traffic_usd)} in ${dear[0].name}. Only outgoing traffic counts, and nothing stops it at the limit.` },
+      ...backupNotes(l),
+      { q: 'More traffic', a: `costs ${usd(Math.min(...extra))} per ${l.traffic_unit}${dear.map((r) => `, and ${usd(r.extra_traffic_usd)} in ${placeOf(r)}`).join('')}. Only outgoing traffic counts, and nothing stops it at the limit.` },
     ],
   };
 }
 
-function dropletTexts(ds: Pick<Dataset, 'server_lists'>, l: ServerList): ServerTexts {
-  const at = (name: string) => find(l, name, 'all');
-  const h = l.hourly;
-  const [regular, amd, intel, own] = [at('s-2vcpu-4gb'), at('s-2vcpu-4gb-amd'), at('s-2vcpu-4gb-intel'), cheapest(l, 'all', 4, true)];
-  const [bigAmd, big] = [at('s-2vcpu-8gb-amd'), at('s-4vcpu-8gb')];
-  if (!h || amd.usd !== intel.usd || own.memory_gb !== 4 || own.vcpus !== 2) throw new Error('The text about Droplets names the sizes with 4 GB');
-  if (bigAmd.name !== cheapest(l, 'all', 8).name || big.vcpus !== 4) throw new Error('The text about Droplets names the cheapest one with 8 GB');
-  const hour = (vcpu: number, cpus: number, gb: number, disk: number) => cpus * vcpu + gb * h.memory_gb_usd + disk * h.disk_gb_usd;
-  const month = hour(h.shared_vcpu_usd, 2, 4, regular.disk_gb) * 730;
-  if (month <= amd.usd) throw new Error('The text about Droplets says that v5 costs more');
-  const small = l.servers.reduce((a, b) => (b.prices[0].usd < a.prices[0].usd ? b : a));
+const backupNotes = (l: ServerList) => l.backups.map((b) => ({ q: b.name, a: `add ${b.pct}% to the price of the server.` }));
+
+function dropletTexts(ds: Lists, l: ServerList): ServerTexts {
+  const size = (gb: number, only?: (s: ListedServer) => boolean) => must(cheapest(l, 'all', gb, only), `Droplets with ${gb} GB`);
+  const shared = (cpu: string) => (s: ListedServer) => !s.dedicated && s.cpu === cpu;
+  const h = must(l.hourly ?? undefined, 'v5 Droplets');
+  const small = size(0);
+  const [regular, amd, intel, own] = [size(4, shared('Regular')), size(4, shared('Premium AMD')), size(4, shared('Premium Intel')), size(4, (s) => s.dedicated)];
+  const [best8, regular8] = [size(8), size(8, shared('Regular'))];
+  const month = 730 * (2 * h.shared_vcpu_usd + 4 * h.memory_gb_usd + regular.disk_gb * h.disk_gb_usd);
   return {
-    answer: `Droplets start at ${usd(small.prices[0].usd)} a month with ${ram(small.memory_gb)} of memory. 1 GB costs ${cheapest(l, 'all', 1).text}, 2 GB ${cheapest(l, 'all', 2).text}, 4 GB ${regular.text}, 8 GB ${bigAmd.text} and 16 GB ${cheapest(l, 'all', 16).text}, with shared processors. Dedicated processors start at ${cheapest(l, 'all', 0, true).text}. Every price includes an IPv4 address and leaves out tax. Checked on ${l.last_verified}.`,
+    answer: `Droplets start at ${small.text} a month with ${ram(small.memory_gb)} of memory. ${listNames([1, 2, 4, 8, 16].map((gb, i) => `${gb} GB ${i === 0 ? 'costs ' : ''}${size(gb).text}`))}. Processors of your own start at ${size(0, (s) => s.dedicated).text}. Every price includes an IPv4 address and leaves out tax. Checked on ${l.last_verified}.`,
     faqs: [
       {
         q: 'What does a Droplet with 4 GB of memory cost?',
-        a: `${regular.text} a month with 2 shared regular processors and ${amd.text} with Premium AMD or Intel ones. A CPU-Optimized Droplet, with 2 processors of its own, costs ${own.text}. All of them include ${regular.traffic} of outgoing traffic.`,
+        a: `With shared processors ${regular.text} a month (regular), ${amd.text} (Premium AMD) or ${intel.text} (Premium Intel). With ${own.vcpus} processors of its own, ${own.text} (${own.line}). The regular one includes ${regular.traffic} of outgoing traffic.`,
       },
       {
         q: 'Which Droplet with 8 GB is the cheapest?',
-        a: `The Basic one with 2 shared Premium AMD processors, for ${bigAmd.text} a month. The regular Droplet with 8 GB costs ${big.text}, but has 4 processors. DigitalOcean's page opens with the regular list, so the cheaper one is easy to miss.`,
+        a: `The one with ${cores(best8)} in the group \u201c${best8.line}\u201d, for ${best8.text} a month.${best8.name === regular8.name ? '' : ` The regular Droplet with 8 GB costs ${regular8.text} and has ${cores(regular8)}. DigitalOcean's page opens with the regular list; the other processors are behind a button.`}`,
       },
       hetznerOrDroplets(ds),
       {
@@ -153,20 +172,20 @@ function dropletTexts(ds: Pick<Dataset, 'server_lists'>, l: ServerList): ServerT
         a: 'Yes. DigitalOcean keeps the processor and memory reserved, so billing ends only when you destroy the Droplet. The Droplets in our table are billed by the second and stop at 672 hours, which is the monthly price: a month with 730 hours costs no more than one with 672.',
       },
       {
-        q: 'What are v5 Droplets, and do they cost more?',
-        a: `You choose processors, memory and disk one by one and pay for each by the hour: $${h.shared_vcpu_usd} for a shared processor, $${h.dedicated_vcpu_usd} for a dedicated one, $${h.memory_gb_usd} for a GB of memory and $${h.disk_gb_usd} for a GB of disk. 2 shared processors with 4 GB and an ${regular.disk_gb} GB disk come to about ${usd(month)} in 730 hours, against ${regular.text} for the regular Droplet and ${amd.text} for a Premium one. There is no monthly cap. In return you get newer AMD processors, and not every location has them.`,
+        q: 'What are v5 Droplets, and what do they cost?',
+        a: `You choose processors, memory and disk one by one and pay for each by the hour: $${h.shared_vcpu_usd} for a shared processor, $${h.dedicated_vcpu_usd} for a dedicated one, $${h.memory_gb_usd} for a GB of memory and $${h.disk_gb_usd} for a GB of disk. 2 shared processors with 4 GB and a disk of ${regular.disk_gb} GB come to about ${usd(month)} in 730 hours. The regular Droplet of that size costs ${regular.text}, the one with Premium AMD ${amd.text}. v5 has newer AMD processors and no monthly cap. DigitalOcean lists it in six data centers, all in the USA: New York (NYC2), San Francisco (SFO3), Atlanta, Richmond, Kansas City and Memphis.`,
       },
     ],
     notes: [
-      { q: 'One price.', a: `DigitalOcean's list has no prices by location. ${l.note}` },
-      { q: 'Backups', a: `add ${l.backup_pct}% to the price for weekly ones and 30% for daily ones.` },
-      { q: 'More traffic', a: `costs ${usd(l.regions[0].extra_traffic_usd)} per GiB. The included traffic of all Droplets of a team is added up, incoming traffic is free, and what you do not use does not move to the next month.` },
+      { q: 'Not every size everywhere.', a: `DigitalOcean's list has one price for all locations. But Richmond and Kansas City sell only Premium Intel, Atlanta only Premium processors, SFO2 no Premium AMD, and Memphis only v5. ${l.note}` },
+      ...backupNotes(l),
+      { q: 'More traffic', a: `costs ${usd(l.regions[0].extra_traffic_usd)} per ${l.traffic_unit}. The included traffic of all Droplets of a team is added up, incoming traffic is free, and what you do not use does not move to the next month.` },
     ],
   };
 }
 
 /** Everything a page says about the list of its vendor. */
-export function serverTexts(ds: Pick<Dataset, 'server_lists'>, l: ServerList): ServerTexts {
+export function serverTexts(ds: Lists, l: ServerList): ServerTexts {
   if (l.service_id === 'hetzner') return hetznerTexts(ds, l);
   if (l.service_id === 'digitalocean') return dropletTexts(ds, l);
   throw new Error(`Write the texts about ${l.name}`);

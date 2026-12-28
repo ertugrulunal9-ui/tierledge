@@ -2120,7 +2120,8 @@ fn server_lists_are_checked() {
     fails(|l| l.traffic_unit = "MB".into(), "wrong unit or price for traffic");
     fails(|l| l.regions[1].id = "finland".into(), "doubled, unnamed or without a server");
     fails(|l| l.regions[0].cities.clear(), "doubled, unnamed or without a server");
-    fails(|l| l.backup_pct = 0.0, "no name or price for backups");
+    fails(|l| l.backups[0].pct = 0.0, "no name or price for backups");
+    fails(|l| l.servers.iter_mut().find(|s| s.name == "CPX22").unwrap().name = "CPX99".into(), "plan CPX22");
     // Germany costs more: the plans have to name the prices of Helsinki.
     fails(|l| l.plan_region = "germany".into(), "not in the server list at its price");
     // CPX02, the first plan of the calculators.

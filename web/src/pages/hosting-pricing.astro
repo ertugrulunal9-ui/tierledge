@@ -5,7 +5,7 @@ import rawBundle from '../data/bundle.json';
 import { checkedSpan, datedTitle, latestOf, planPrice, shortName, usd } from '../lib/display';
 import { CPU_SHARE, HOST_KIND, HOSTING_EXAMPLES, hostingHeadline, hostPrice, MAX_HOSTING, MEMORY_SIZES, memoryText, rankHosts, REQUEST_HOSTS, type HostingState } from '../lib/hostingPrices';
 import { buildBreadcrumbSchema, buildFaqSchema } from '../lib/seo';
-import { hetznerWinsFrom } from '../lib/serverLists';
+import { cheapestPrice, serverListOf } from '../lib/serverLists';
 import type { Dataset } from '../lib/types';
 
 const ds = rawBundle as unknown as Dataset;
@@ -33,6 +33,8 @@ const teams = [1, 2, 3, 4, 10];
 const people = (n: number) => `${n} ${n === 1 ? 'person' : 'people'}`;
 const quiet = { traffic: 0 };
 const four = { memory: 4, traffic: 0 };
+
+const hetznerWith8 = (region: string) => cheapestPrice(serverListOf(ds, 'hetzner')!, region, 8);
 
 // The text below names these relations, so the data has to agree with them.
 const cheapest = (id: string, all: string[], change: Partial<HostingState>) => month(id, change) === least(all, change);
@@ -73,7 +75,7 @@ const faqs = [
   },
   {
     q: 'Is a server cheaper than Render, Railway or Heroku?',
-    a: `At Hetzner yes, for every size in our table. An app that needs 4 GB costs ${price('hetzner-cloud', four)} there and ${price('digitalocean-droplets', four)} at DigitalOcean, on a server with 8 GB because the system needs memory too. That is Hetzner's price in Helsinki: in the USA its servers cost more than DigitalOcean's up to ${hetznerWinsFrom(ds).usa.dearerUpTo} GB. A container with 4 GB costs ${price('railway-services', four)} on Railway, ${price('render-web', four)} on Render and ${price('heroku-dynos', four)} on Heroku, whose next size after 2.5 GB has 14 GB. Fly.io is cheaper than either server at ${price('flyio-machines', four)}, and there you do not look after a system. A server saves most when several apps share it, or with a lot of traffic: Hetzner includes 20 TB. In return you install updates, set up deploys and make backups yourself.`,
+    a: `At Hetzner in Helsinki yes, for every size in our table. An app that needs 4 GB costs ${price('hetzner-cloud', four)} there and ${price('digitalocean-droplets', four)} at DigitalOcean, on a server with 8 GB because the system needs memory too. For 8 GB Hetzner asks at least ${hetznerWith8('germany')} in Nuremberg and ${hetznerWith8('usa')} in the USA. A container with 4 GB costs ${price('railway-services', four)} on Railway, ${price('render-web', four)} on Render and ${price('heroku-dynos', four)} on Heroku, whose next size after 2.5 GB has 14 GB. Fly.io is cheaper than either server at ${price('flyio-machines', four)}, and there you do not look after a system. A server saves most when several apps share it, or with a lot of traffic: Hetzner includes 20 TB. In return you install updates, set up deploys and make backups yourself.`,
   },
   {
     q: 'What does the price on Railway depend on?',
@@ -147,7 +149,7 @@ const jsonLd = [
         </tbody>
       </table>
     </div>
-    <p class="field-note" style="margin:10px 0;">US prices for a full month, without tax and without a database. Fly.io is priced in Virginia and Hetzner in Helsinki (every size and country: <a href="/services/hetzner/#servers">Hetzner</a>, <a href="/services/digitalocean/#servers">Droplets</a>).</p>
+    <p class="field-note" style="margin:10px 0;">US prices for a full month, without tax and without a database. Fly.io is priced in Virginia and Hetzner in Helsinki (sizes and countries: <a href="/services/hetzner/#servers">Hetzner</a>, <a href="/services/digitalocean/#servers">Droplets</a>).</p>
     <button type="button" class="btn" id="ho-copy">Copy link to this estimate</button>
   </div>
 

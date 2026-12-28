@@ -79,7 +79,7 @@ for (const name of new Set([...list.servers, ...found].map((s) => s.name))) {
 }
 compare('Hetzner IPv4', list.ipv4_usd, sum(['CLOUD_21'], 'ALL', 'USD'));
 const billing = text(await get('https://docs.hetzner.com/cloud/billing/faq/'));
-compare('Hetzner backups, percent', list.backup_pct, Number(billing.match(/Backups with a monthly flat price, which is (\d+)% of the price/)?.[1]));
+compare('Hetzner backups, percent', list.backups[0].pct, Number(billing.match(/Backups with a monthly flat price, which is (\d+)% of the price/)?.[1]));
 for (const [place, region] of Object.entries(REGION)) compare(`A TB more in ${place}`, list.regions.find((r) => r.id === region).extra_traffic_usd, Number(priceOf(EXTRA_TRAFFIC, place, 'hourly').USD));
 
 const html = await get('https://www.digitalocean.com/pricing/droplets');
@@ -108,7 +108,10 @@ for (const name of new Set([...droplets.servers.map((s) => s.name), ...sizes.map
   compare(`${name}, GiB of traffic`, ours.prices[0].included_traffic, theirs.price.transferQuota);
 }
 compare('DigitalOcean IPv4 in the price', droplets.ipv4_usd === 0, /For Bundled Plans, a public IPv4 is included at no extra cost/.test(text(html)));
-compare('DigitalOcean weekly backups, percent', droplets.backup_pct, Math.round(page.extras.backup.weekly.limit * page.extras.backup.weekly.price.multiplier * 100));
+for (const [name, period] of [['Weekly backups', 'weekly'], ['Daily backups', 'daily']]) {
+  const { price } = page.extras.backup[period];
+  compare(`DigitalOcean ${period} backups, percent`, droplets.backups.find((b) => b.name === name)?.pct, Math.round(price.allowance * price.multiplier * 100));
+}
 compare('A GiB more', droplets.regions[0].extra_traffic_usd, page.extras.bandwidth.price);
 // The page rounds the hourly prices of v5 to six digits, the docs name seven.
 const near = (what, ours, theirs) => Math.abs(ours - theirs) > 1.5e-6 && differences.push(`${what}: we have ${ours}, the vendor has ${theirs}`);

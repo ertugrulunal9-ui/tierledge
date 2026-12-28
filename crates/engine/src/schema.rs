@@ -1395,8 +1395,9 @@ pub struct ServerList {
     pub traffic_unit: String,
     /// Monthly price of an IPv4 address, 0 if every server comes with one. The prices of the servers include one.
     pub ipv4_usd: f64,
-    /// What backups add, in percent of the server's price.
-    pub backup_pct: f64,
+    /// Whether the list has every size that the vendor sells.
+    pub complete: bool,
+    pub backups: Vec<ServerBackup>,
     pub servers: Vec<ListedServer>,
     /// Servers that the vendor puts together and bills by the hour.
     pub hourly: Option<HourlyServer>,
@@ -1413,6 +1414,14 @@ pub struct ServerRegion {
     pub cities: String,
     /// Price of one TB or GiB above the traffic that the server includes.
     pub extra_traffic_usd: f64,
+}
+
+/// What automatic backups add, in percent of the server's price.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ServerBackup {
+    pub name: String,
+    pub pct: f64,
 }
 
 /// Hourly price of each part of a server that the customer puts together.
