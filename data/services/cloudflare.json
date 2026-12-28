@@ -7,7 +7,7 @@
   "last_verified": "2026-12-24",
   "cheaper_alternative_id": null,
   "bills_requests": true,
-  "field_note": "Free for commercial sites, with no bandwidth charge, but the terms ban collecting card numbers on sites using free services. Workers Paid ($5/mo) covers 10M requests a month.",
+  "field_note": "Free for commercial sites, with no bandwidth charge, but the terms ban collecting card numbers on sites using free services. Workers Paid ($5/mo) includes 10M requests and 30M CPU-ms a month.",
   "tiers": [
     {
       "id": "free",

@@ -4,7 +4,7 @@
   "category": "hosting",
   "official_url": "https://fly.io/pricing/",
   "rss_url": null,
-  "last_verified": "2026-12-24",
+  "last_verified": "2026-12-28",
   "cheaper_alternative_id": "cloudflare",
   "field_note": "The free plan is back since November 2026: $5 of usage a month for one user. Go past it and you pay for the whole month, not just the excess. A fourth user means the $250 Team plan.",
   "tiers": [
@@ -18,7 +18,7 @@
       "soc2_included": false,
       "max_mau": 10000,
       "max_db_gb": 0,
-      "included_egress_gb": 30,
+      "included_egress_gb": 65,
       "overage_egress_per_gb_usd": 0,
       "max_emails_per_month": 0,
       "max_emails_per_day": 0,
@@ -27,12 +27,12 @@
       "mau_overage_after": 0,
       "mau_overage_usd": 0,
       "db_overage_per_gb_usd": 0,
-      "caveat": "$5 of usage a month, card required. Modeled as one shared-cpu-2x 512 MB machine ($4.39) plus 30 GB of egress. 1 user, 3 machines."
+      "caveat": "$5 of usage a month, card required. Modeled as one shared-cpu-1x machine with 512 MB ($3.70) plus 65 GB of egress. 1 user, 3 machines."
     },
     {
       "id": "developer",
       "name": "Developer (Usage Est.)",
-      "base_usd": 4.39,
+      "base_usd": 3.7,
       "per_seat_usd": 0,
       "included_seats": 3,
       "commercial_allowed": true,
@@ -46,9 +46,9 @@
       "included_emails_per_month": 0,
       "overage_email_per_1k_usd": 0,
       "mau_overage_after": 10000,
-      "mau_overage_usd": 0.000439,
+      "mau_overage_usd": 0.00037,
       "db_overage_per_gb_usd": 0,
-      "caveat": "No plan fee. Modeled as one shared-cpu-2x 512 MB machine ($4.39/mo in Ashburn) per 10,000 users. Egress is $0.02/GB in North America and Europe, more elsewhere. Up to 3 users."
+      "caveat": "No plan fee. Modeled as one shared-cpu-1x machine with 512 MB ($3.70/mo in Ashburn) per 10,000 users. Egress is $0.02/GB in North America and Europe, more elsewhere. Up to 3 users."
     },
     {
       "id": "team",
@@ -67,7 +67,7 @@
       "included_emails_per_month": 0,
       "overage_email_per_1k_usd": 0,
       "mau_overage_after": 0,
-      "mau_overage_usd": 0.000439,
+      "mau_overage_usd": 0.00037,
       "db_overage_per_gb_usd": 0,
       "usage_credit_usd": 150,
       "caveat": "The fee pays for the first $150 of usage, counted as on Developer. Unlimited users and standard support."

@@ -112,7 +112,7 @@ export function hostingHeadline(rows: HostRow[], s: HostingState): string {
   };
   const one = s.containers === 1;
   return [
-    say('container', `${one ? 'A container' : `${s.containers} containers`} with ${memoryText(s.memory)}${one ? ' costs' : ' each cost'}`),
+    say('container', one ? `A container with ${memoryText(s.memory)} costs` : `Together, ${s.containers} containers with ${memoryText(s.memory)} each cost`),
     say('server', `${one ? 'A server' : 'Servers'} for the same app cost${one ? 's' : ''}`),
     say('requests', `${count(s.requests, 'request')} ${s.requests === 1 ? 'costs' : 'cost'}`),
   ].filter(Boolean).join(' ');

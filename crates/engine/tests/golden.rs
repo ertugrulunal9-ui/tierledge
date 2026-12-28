@@ -721,14 +721,14 @@ fn flyio_free_allowance_is_lost_once_passed_and_a_fourth_user_needs_team() {
         let est = estimate_service(service(&d, "flyio"), &inp);
         (est.selected_tier, est.monthly_usd)
     };
-    assert_eq!(fly(10_000, 30.0, 1), ("Free".into(), 0.0));
-    // One $4.39 machine plus every GB at $0.02, not just the GB above the free $5.
-    assert_eq!(fly(10_000, 31.0, 1), ("Developer (Usage Est.)".into(), 5.01));
-    assert_eq!(fly(100_000, 100.0, 3), ("Developer (Usage Est.)".into(), 45.9));
+    assert_eq!(fly(10_000, 65.0, 1), ("Free".into(), 0.0));
+    // One $3.70 machine plus every GB at $0.02, not just the GB above the free $5.
+    assert_eq!(fly(10_000, 66.0, 1), ("Developer (Usage Est.)".into(), 5.02));
+    assert_eq!(fly(100_000, 100.0, 3), ("Developer (Usage Est.)".into(), 39.0));
     assert_eq!(fly(10_000, 30.0, 4), ("Team".into(), 250.0));
-    // The $150 credit covers any mix: 300,000 users are $131.70 of machines, 5,000 GB is $100.
+    // The $150 credit covers any mix: 300,000 users are $111 of machines, 5,000 GB is $100.
     assert_eq!(fly(300_000, 0.0, 4), ("Team".into(), 250.0));
-    assert_eq!(fly(300_000, 5_000.0, 4), ("Team".into(), 331.7));
+    assert_eq!(fly(300_000, 5_000.0, 4), ("Team".into(), 311.0));
 }
 
 #[test]

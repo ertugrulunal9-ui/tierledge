@@ -183,7 +183,9 @@ fn price_tier(tier: &Tier, inp: &StackInput, cat: &str, by_request: bool) -> Tie
     if cpu_over > 0.0 && tier.cpu_usd_per_1m_ms > 0.0 {
         let add = cpu_over * tier.cpu_usd_per_1m_ms;
         total += add;
-        parts.push(format!("{}M CPU-ms x ${} per 1M = ${}", fixed(cpu_over, 1), fixed(tier.cpu_usd_per_1m_ms, 2), fixed(add, 2)));
+        if add >= 0.005 {
+            parts.push(format!("{}M CPU-ms x ${} per 1M = ${}", fixed(cpu_over, 1), fixed(tier.cpu_usd_per_1m_ms, 2), fixed(add, 2)));
+        }
     }
     let sent_over = if cat == "email" { inp.emails_per_month.saturating_sub(tier.included_emails_per_month) } else { 0 };
     let emails_over = sent_over.next_multiple_of(tier.overage_email_step.max(1));

@@ -466,7 +466,7 @@
         "single_copy": false
       },
       {
-        "name": "8 GB Droplet",
+        "name": "8 GB Premium AMD Droplet",
         "memory_gb": 8,
         "cpu": "2 shared CPUs",
         "usd": 42,
@@ -475,7 +475,7 @@
         "single_copy": false
       },
       {
-        "name": "16 GB Droplet",
+        "name": "16 GB Premium AMD Droplet",
         "memory_gb": 16,
         "cpu": "4 shared CPUs",
         "usd": 84,
@@ -484,7 +484,7 @@
         "single_copy": false
       },
       {
-        "name": "32 GB Droplet",
+        "name": "32 GB Premium AMD Droplet",
         "memory_gb": 32,
         "cpu": "8 shared CPUs",
         "usd": 168,

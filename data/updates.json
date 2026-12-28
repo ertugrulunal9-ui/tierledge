@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-12-28",
+    "record_id": "flyio",
+    "kind": "correction",
+    "before": "A machine with 512 MB was priced at $4.39 a month, the price with two shared processors.",
+    "after": "With one shared processor it costs $3.70, so we use that. The $5 of free usage then also covers 65 GB of traffic instead of 30 GB."
+  },
+  {
+    "date": "2026-12-28",
     "record_id": "cloudflare",
     "kind": "correction",
     "before": "The 30M CPU-ms of Workers Paid lasted as long as its 10M requests, which left out up to $0.80 a month.",

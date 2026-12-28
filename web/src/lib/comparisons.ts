@@ -71,7 +71,7 @@ export const COMPARISONS: ComparisonDef[] = [
     leftId: 'flyio',
     rightId: 'hetzner',
     category: 'hosting',
-    angle: 'Compares always-on Fly.io machines (about $4.39/mo for 512 MB) against a self-managed Hetzner VPS from $6.59/mo with 20 TB of traffic.',
+    angle: 'Compares always-on Fly.io machines ($3.70/mo for 512 MB) against a self-managed Hetzner VPS from $6.59/mo with 20 TB of traffic.',
   },
   {
     slug: 'hetzner-vs-digitalocean',
@@ -141,7 +141,7 @@ export const COMPARISONS: ComparisonDef[] = [
     leftId: 'heroku',
     rightId: 'flyio',
     category: 'hosting',
-    angle: 'Compares Heroku dynos (512 MB from $7/mo, no price per GB of traffic) against Fly.io machines (512 MB for $4.39/mo, traffic at $0.02/GB).',
+    angle: 'Compares Heroku dynos (512 MB from $7/mo, no price per GB of traffic) against Fly.io machines (512 MB for $3.70/mo, traffic at $0.02/GB).',
   },
   {
     slug: 'vercel-vs-heroku',

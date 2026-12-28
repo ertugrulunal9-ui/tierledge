@@ -762,7 +762,7 @@
   {
     "service_id": "flyio",
     "last_verified": "2026-12-25",
-    "summary": "Every app runs on its own machine, billed by the second. A small one (512 MB) costs $4.39 a month if it never stops. There is no account fee.",
+    "summary": "Every app runs on its own machine, billed by the second. A small one (512 MB) costs $3.70 a month if it never stops. There is no account fee.",
     "watch_out": "A stopped machine still costs $0.15 a month per GB of its disk image, which is not in our totals. Go past the $5 of free usage and you pay for the whole month.",
     "plans": [
       {
@@ -771,7 +771,7 @@
         "fee_usd": 0,
         "credit_usd": 5,
         "credit_is_cap": true,
-        "hour_usd": 0.0060137,
+        "hour_usd": 0.0050685,
         "storage_per_gb_usd": 0,
         "egress_per_gb_usd": 0.02,
         "max_projects": 3,
@@ -789,7 +789,7 @@
         "fee_usd": 0,
         "credit_usd": 0,
         "credit_is_cap": false,
-        "hour_usd": 0.0060137,
+        "hour_usd": 0.0050685,
         "storage_per_gb_usd": 0,
         "egress_per_gb_usd": 0.02,
         "max_projects": 100,
@@ -807,7 +807,7 @@
         "fee_usd": 250,
         "credit_usd": 150,
         "credit_is_cap": false,
-        "hour_usd": 0.0060137,
+        "hour_usd": 0.0050685,
         "storage_per_gb_usd": 0,
         "egress_per_gb_usd": 0.02,
         "max_projects": 2500,

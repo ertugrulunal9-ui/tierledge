@@ -39,7 +39,8 @@ if (!cheapest('flyio-machines', containers, start) || !cheapest('hetzner-cloud',
 if (month('flyio-machines', { people: 4 }) !== 250 || month('flyio-machines', { people: 3 }) !== month('flyio-machines')) throw new Error('The hosting page says what the fourth person costs on Fly.io');
 if (month('vercel', { people: 3 }) !== 60 || month('render-web', { people: 2 })! <= month('render-web')! || month('render-web', { people: 10 }) !== month('render-web', { people: 2 })) throw new Error('The hosting page says how teams are billed');
 if (month('digitalocean-app-platform', quiet) !== [...containers].map((id) => month(id, quiet)!).sort((x, y) => x - y)[1] || month('hetzner-cloud', quiet)! <= month('digitalocean-app-platform', quiet)! || month('flyio-machines', four)! >= month('hetzner-cloud', four)!) throw new Error('The hosting page says when a server is not the cheapest');
-if (month('netlify', { people: 10, ...quiet }) !== 20 || month('railway-services', { people: 10, ...quiet }) !== 20) throw new Error('The hosting page says what a team pays on Netlify and Railway');
+if (MEMORY_SIZES.some((memory) => ['railway-services', 'render-web', 'heroku-dynos'].some((id) => month(id, { memory, traffic: 0 })! <= month('hetzner-cloud', { memory, traffic: 0 })!)) || month('digitalocean-droplets', four)! <= month('flyio-machines', four)!) throw new Error('The hosting page says that a server at Hetzner costs less than Railway, Render and Heroku');
+if (month('netlify', { people: 10, ...quiet }) !== 20 || month('railway-services', { people: 3, ...quiet }) !== month('railway-services', quiet) || [4, 10].some((n) => month('railway-services', { people: n, ...quiet }) !== 20)) throw new Error('The hosting page says what a team pays on Netlify and Railway');
 if (month('hetzner-cloud', { soc2: 1 }) !== undefined || month('netlify', { soc2: 1 }) !== undefined) throw new Error('The hosting page names the hosts without a SOC2 report');
 const heroku = ds.app_hosts.find((h) => h.id === 'heroku-dynos')!.sizes.map((s) => s.memory_gb);
 if (heroku.find((gb) => gb > 2.5) !== 14 || heroku.find((gb) => gb > 1) !== 2.5 || month('flyio-machines', { memory: 0.5, traffic: 0 }) !== 0) throw new Error('The hosting page names the sizes of Heroku and the free machine of Fly.io');
@@ -63,7 +64,7 @@ const faqs = [
   },
   {
     q: 'How much does Vercel cost for a team?',
-    a: `${planPrice(vercel.tiers.find((t) => t.id === 'pro')!.per_seat_usd)} a month for each person who deploys: ${price('vercel', { people: 3 })} for three people and ${price('vercel', { people: 10 })} for ten, up to 1 million requests a month. With 5 million requests three people pay ${price('vercel', { people: 3, requests: 5e6 })}. No other host here charges for every person. A team pays ${price('netlify', { people: 10, ...quiet })} on Netlify or Railway before more usage, $25 plus the containers on Render, and $250 on Fly.io from the fourth person on.`,
+    a: `${planPrice(vercel.tiers.find((t) => t.id === 'pro')!.per_seat_usd)} a month for each person who deploys: ${price('vercel', { people: 3 })} for three people and ${price('vercel', { people: 10 })} for ten, up to 1 million requests a month. With 5 million requests three people pay ${price('vercel', { people: 3, requests: 5e6 })}. No other host here charges for every person. Before more usage, a team pays ${price('netlify', { people: 10, ...quiet })} on Netlify, the same on Railway from the fourth person on, $25 plus the containers on Render, and $250 on Fly.io from the fourth person on.`,
   },
   {
     q: 'Can I host a commercial site for free?',
@@ -71,7 +72,7 @@ const faqs = [
   },
   {
     q: 'Is a server cheaper than Render, Railway or Heroku?',
-    a: `For one app less often than you would think, because the system needs memory too. An app that needs 4 GB goes on a server with 8 GB: ${price('hetzner-cloud', four)} at Hetzner, ${price('digitalocean-droplets', four)} at DigitalOcean. A container with 4 GB costs ${price('flyio-machines', four)} on Fly.io, ${price('railway-services', four)} on Railway, ${price('render-web', four)} on Render and ${price('heroku-dynos', four)} on Heroku, whose next size after 2.5 GB has 14 GB. A server wins when several apps share it, or with a lot of traffic: Hetzner includes 20 TB. In return you install updates, set up deploys and make backups yourself.`,
+    a: `At Hetzner yes, for every size in our table. An app that needs 4 GB costs ${price('hetzner-cloud', four)} there and ${price('digitalocean-droplets', four)} at DigitalOcean, on a server with 8 GB because the system needs memory too. A container with 4 GB costs ${price('railway-services', four)} on Railway, ${price('render-web', four)} on Render and ${price('heroku-dynos', four)} on Heroku, whose next size after 2.5 GB has 14 GB. Fly.io is cheaper than either server at ${price('flyio-machines', four)}, and there you do not look after a system. A server saves most when several apps share it, or with a lot of traffic: Hetzner includes 20 TB. In return you install updates, set up deploys and make backups yourself.`,
   },
   {
     q: 'What does the price on Railway depend on?',
@@ -184,7 +185,7 @@ const jsonLd = [
         </tbody>
       </table>
     </div>
-    <p style="margin:10px 0 0;">Vercel counts every file a page loads as a request, images and scripts included. Cloudflare counts only requests that run your code, and static files are free, so the same site can need far fewer there. Each host measures the work of your functions in its own way; <a href="/methodology/">how we calculate</a> says what we assume. A container has no price per request, but at some point it needs more memory or a second copy.</p>
+    <p style="margin:10px 0 0;">Vercel counts every file a page loads as a request, images and scripts included. Cloudflare counts the requests that run your code. Static files are free there unless you turn on Workers Caching, so the same site can need far fewer requests. Each host measures the work of your functions in its own way; <a href="/methodology/">how we calculate</a> says what we assume. A container has no price per request, but at some point it needs more memory or a second copy.</p>
   </div>
 
   <div class="panel" id="by-team">
@@ -229,11 +230,11 @@ const jsonLd = [
     <h2>What to check before you choose</h2>
     <ul style="margin:0; padding-left:20px;">
       <li><strong>Traffic.</strong> Render bills $0.15 for each GB after the first 5 or 25, Railway $0.05, Fly.io $0.02. Hetzner includes 20 TB. For large files, see <a href="/bandwidth/">bandwidth pricing by host</a>.</li>
-      <li><strong>The database.</strong> On a server you can run it next to your app. Everywhere else it is a bill of its own. See <a href="/postgres-pricing/">what Postgres costs</a>.</li>
+      <li><strong>The database.</strong> On a server you can run it next to your app. Elsewhere it is billed on top or uses up what the plan includes. See <a href="/postgres-pricing/">what Postgres costs</a>.</li>
       <li><strong>The processor.</strong> The small sizes of Fly.io, Heroku and DigitalOcean share it with other customers, and Render's $7 size has half of one. An app that computes a lot needs a bigger or dedicated size, which costs more.</li>
       <li><strong>Several apps.</strong> A server can run many of them for one price, and most containers are billed one by one. See <a href="/side-projects/">who charges for every project</a>.</li>
       <li><strong>A limit on the bill.</strong> Not every host stops when your budget is used up. See <a href="/spending-limits/">spending limits</a>.</li>
-      <li><strong>Containers on Netlify.</strong> Netlify Server runs a program by memory too: 3 credits an hour for 1 GB, so 2,190 of the 3,000 credits in Pro for a full month. An instance stops after 5 minutes without visitors. Accounts created before December 16, 2026 pay from January 7, 2027.</li>
+      <li><strong>Netlify Server.</strong> Netlify can also keep a Node.js server running, billed by memory: 3 credits an hour for 1 GB, so 2,190 of the 3,000 credits in Pro for a full month. An instance stops after 5 minutes without visitors. Accounts created before December 16, 2026 pay from January 7, 2027.</li>
     </ul>
   </div>
 

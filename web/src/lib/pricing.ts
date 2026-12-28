@@ -207,7 +207,7 @@ function priceTier(tier: Tier, inp: StackInput, cat: string, byRequest: boolean)
   if (cpuOver > 0 && tier.cpu_usd_per_1m_ms > 0) {
     const add = cpuOver * tier.cpu_usd_per_1m_ms;
     total += add;
-    parts.push(`${fixed(cpuOver, 1)}M CPU-ms x $${fixed(tier.cpu_usd_per_1m_ms, 2)} per 1M = $${fixed(add, 2)}`);
+    if (add >= 0.005) parts.push(`${fixed(cpuOver, 1)}M CPU-ms x $${fixed(tier.cpu_usd_per_1m_ms, 2)} per 1M = $${fixed(add, 2)}`);
   }
   const sentOver = cat === 'email' ? Math.max(0, inp.emails_per_month - tier.included_emails_per_month) : 0;
   const block = Math.max(1, tier.overage_email_step);
