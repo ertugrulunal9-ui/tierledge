@@ -416,7 +416,7 @@ export function estimateLlm(model: LlmModel, inp: LlmVolume): LayerEstimate {
     ? [{
         service_id: model.id,
         severity: 'critical',
-        headline: `${model.name} long-context rate cliff triggered`,
+        headline: `${model.name} costs more for prompts this long`,
         detail: `Avg input exceeds ${model.long_context_threshold_tokens ?? 0} tokens; rates jumped to $${exact(inRate)}/$${exact(outRate)} per 1M.`,
         official_url: model.official_url,
       }]

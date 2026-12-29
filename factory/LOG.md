@@ -2,9 +2,13 @@
 
 En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı rakamları sohbetteki raporda kalır.
 
-## Vardiya arası: 27 ve 28 Aralık 2026 (1 Ocak sürümüne girecek)
+## Vardiya arası: 27, 28 ve 29 Aralık 2026 (1 Ocak sürümüne girecek)
 
 **Üretilen:**
+- Ana sayfa ve fiyat uyarıları sade İngilizceye çevrildi: "CLIFF / NOTICE / CLEAR" yerine uyarı sayısı ve uyarılara bağlantı, "Per-seat deploying tax" yerine "Each person who deploys costs $20/mo".
+  Önce sert sınırlar listeleniyor. Kredi grafiği eskiden kredi 2. ayda bitse bile çizgiyi 12. aya koyuyordu; artık bittiği ayı söylüyor. Aynı metinler hizmet, karşılaştırma ve alternatif sayfalarında da değişti; rakamlar aynı.
+- Recraft V2'nin kapanışı (31 Aralık) eklendi: `scan-dates.mjs` göstermişti.
+- 1 Ocak veri değişikliği bir kopyada, saat o güne alınarak prova edildi. Bir Rust testi canlı Gemini fiyatına bağlıydı; artık kendi verisini kullanıyor.
 - `/vps-pricing/`: aynı sunucu altı satıcıda, belleğe, işlemciye, diske, trafiğe ve konuma göre (`estimate_server`). Vultr (105 boy), Linode (31), Amazon Lightsail (25) ve OVHcloud (4)
   için ayrı fiyat sayfaları. Satıcının tükendi dediği boyun fiyatı görünüyor ama hiçbir zaman "en ucuz" sayılmıyor.
 - OVHcloud'un fiyatı rakiplerinin dörtte biri, ama kendi stok servisi neredeyse her boyu tükenmiş gösteriyor; Kanada'daki son boy bir saat içinde bitip geri geldi. Ucuz bir fiyat,

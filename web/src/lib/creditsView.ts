@@ -43,8 +43,8 @@ export function creditsView(ds: Pick<Dataset, 'credits'>, profile: CreditProfile
         <span class="badge ${badgeCls}">${esc(badgeTxt)}</span>
       </div>
       <div class="credit-money">
-        <div><span class="field-note">Headline</span><div>${item.headline_value_usd > 0 ? usd(item.headline_value_usd) : 'None published'}</div></div>
-        <div><span class="field-note">Realistic for you</span><div><strong>${usd(item.realistic_value_usd)}</strong></div></div>
+        <div><span class="field-note">Advertised</span><div>${item.headline_value_usd > 0 ? usd(item.headline_value_usd) : 'None published'}</div></div>
+        <div><span class="field-note">For you, our estimate</span><div><strong>${usd(item.realistic_value_usd)}</strong></div></div>
       </div>
       <p class="field-note" style="margin:6px 0;">${esc(full.field_note)}</p>
       <div style="font-size:11.5px;color:var(--ink-muted);">Check: ${esc(item.reason)} · ${unchecked?.id === full.id ? 'Not rechecked since' : 'Verified'} ${esc(full.last_verified)}</div>

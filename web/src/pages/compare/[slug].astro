@@ -92,7 +92,7 @@ const faqs = [
   },
   {
     q: `What happens at 100K MAU with SOC2 compliance required?`,
-    a: `${costSentence(leftName, scale.l)} while ${costSentence(rightName, scale.r)}. Check triggered cliffs below for non-linear jumps.`,
+    a: `${costSentence(leftName, scale.l)} while ${costSentence(rightName, scale.r)}. The price warnings on this page say why a bill jumps.`,
   },
   ...(at8 ? [{
     q: `How much does an 8 GB database cost on ${listNames(sized.map((s) => shortName(s.name)))}?`,
@@ -245,10 +245,10 @@ const jsonLd = [
 
   <div class="compare-grid">
     <div class="panel" style="margin:0;">
-      <h2>{leftName} Cliffs ({left.cliffs.length})</h2>
+      <h2>{leftName}: price warnings ({left.cliffs.length})</h2>
       <p class="field-note" style="margin:0 0 8px;">{left.field_note}</p>
       {left.cliffs.length === 0 ? (
-        <div class="field-note">No sharp cliffs flagged.</div>
+        <div class="field-note">We know of no limit or rule that makes the price jump.</div>
       ) : (
         <div class="cliff-list">
           {left.cliffs.map((c) => (
@@ -258,10 +258,10 @@ const jsonLd = [
       )}
     </div>
     <div class="panel" style="margin:0;">
-      <h2>{rightName} Cliffs ({right.cliffs.length})</h2>
+      <h2>{rightName}: price warnings ({right.cliffs.length})</h2>
       <p class="field-note" style="margin:0 0 8px;">{right.field_note}</p>
       {right.cliffs.length === 0 ? (
-        <div class="field-note">No sharp cliffs flagged.</div>
+        <div class="field-note">We know of no limit or rule that makes the price jump.</div>
       ) : (
         <div class="cliff-list">
           {right.cliffs.map((c) => (

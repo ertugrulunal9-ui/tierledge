@@ -89,7 +89,7 @@ const faqs = [
   { q: `What is the cheapest alternative to ${name}?`, a: answer },
   {
     q: `What raises the bill on ${name}?`,
-    a: svc.cliffs.map((c) => `${c.headline}: ${c.detail}`).join(' ') || svc.field_note,
+    a: svc.cliffs.map((c) => `${c.headline}. ${c.detail}`).join(' ') || svc.field_note,
   },
   {
     q: `When is ${name} still the cheapest option?`,

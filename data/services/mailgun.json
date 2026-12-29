@@ -231,8 +231,8 @@
       "id": "mailgun-daily-cap",
       "severity": "warning",
       "trigger": "daily_email_cap",
-      "headline": "100 emails/day cap ends the free plan",
-      "detail": "The free plan stops at 100 emails a day. Basic has no daily limit and costs $15/mo with 10,000 emails for one user."
+      "headline": "The free plan stops at 100 emails a day",
+      "detail": "Basic has no daily limit and costs $15/mo with 10,000 emails for one user."
     }
   ]
 }

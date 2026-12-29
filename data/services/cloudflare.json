@@ -60,8 +60,8 @@
       "id": "cf-workers-daily",
       "severity": "info",
       "trigger": "paid_tier_jump",
-      "headline": "Moved to Workers Paid ($5/mo)",
-      "detail": "Workers Free stops at 100,000 Worker requests a day, about 3M a month. Workers Paid removes that cap for $5/mo."
+      "headline": "The free plan stops at 100,000 requests a day",
+      "detail": "That is about 3M Worker requests a month. Workers Paid removes the cap for $5/mo."
     }
   ]
 }

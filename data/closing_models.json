@@ -14,6 +14,20 @@
     "last_verified": "2026-12-25"
   },
   {
+    "id": "recraft-v2",
+    "provider": "Recraft",
+    "kind": "Images",
+    "api_names": [
+      "recraftv2",
+      "recraftv2_vector"
+    ],
+    "date": "2026-12-31",
+    "replacement": "",
+    "note": "Recraft names no replacement. Its newer models cost from $0.007 an image, and from $0.05 for a vector file.",
+    "source_url": "https://www.recraft.ai/docs/api-reference/pricing",
+    "last_verified": "2026-12-29"
+  },
+  {
     "id": "openai-tts",
     "provider": "OpenAI",
     "kind": "Text to speech",

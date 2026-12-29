@@ -22,7 +22,7 @@ export const COMPARISONS: ComparisonDef[] = [
     leftId: 'netlify',
     rightId: 'cloudflare',
     category: 'hosting',
-    angle: 'Compares Netlify 300-credit (~15 GB) hard pause and 20 credits/GB bandwidth rates against Cloudflare Pages.',
+    angle: 'Netlify Free pauses your sites at 300 credits (15 GB of traffic at most). Cloudflare does not charge for traffic.',
   },
   {
     slug: 'vercel-vs-netlify',
@@ -155,7 +155,7 @@ export const COMPARISONS: ComparisonDef[] = [
     leftId: 'supabase',
     rightId: 'neon',
     category: 'database',
-    angle: 'Compares Supabase Pro/Team flat tiers ($25 and $599 SOC2 cliff) against Neon serverless CU-hour pricing.',
+    angle: 'Supabase has flat plans at $25 and, with a SOC2 report, $599. Neon bills each hour that the database works.',
   },
   {
     slug: 'supabase-vs-turso',
@@ -232,7 +232,7 @@ export const COMPARISONS: ComparisonDef[] = [
     leftId: 'clerk',
     rightId: 'better-auth',
     category: 'auth',
-    angle: 'Contrasts Clerk 50K MRU tax ($1,025/mo at 100K) against self-hosted open-source Better Auth ($0 license).',
+    angle: 'Clerk costs $1,025/mo with 100,000 retained users. Better Auth is open source and runs on your own server, without a license fee.',
   },
   {
     slug: 'clerk-vs-supabase-auth',

@@ -423,7 +423,7 @@ pub fn estimate_llm(model: &LlmModel, inp: &StackInput) -> LayerEstimate {
         cliffs.push(TriggeredCliff {
             service_id: model.id.clone(),
             severity: "critical".into(),
-            headline: format!("{} long-context rate cliff triggered", model.name),
+            headline: format!("{} costs more for prompts this long", model.name),
             detail: format!("Avg input exceeds {} tokens; rates jumped to ${}/${} per 1M.", model.long_context_threshold_tokens.unwrap_or(0), exact(in_rate), exact(out_rate)),
             official_url: model.official_url.clone(),
         });

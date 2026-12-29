@@ -68,10 +68,10 @@ const faqs = [
       : `No. ${first.name} restricts usage to non-commercial projects. Commercial apps must upgrade to ${nextPaid ? `${nextPaid.name} (${nextPaid.price})` : 'a commercial tier'}.`,
   },
   {
-    q: `What is the main pricing cliff on ${name}?`,
+    q: `When does the price of ${name} jump?`,
     a: svc.cliffs.length > 0
-      ? `${svc.cliffs[0].headline}: ${svc.cliffs[0].detail}`
-      : `No sharp tier cliff is currently flagged for ${name}; costs scale predictably per published usage (${first.caveat}).`,
+      ? `${svc.cliffs[0].headline}. ${svc.cliffs[0].detail}`
+      : `We know of no limit or rule that makes it jump. ${first.name}: ${first.caveat}`,
   },
   {
     q: `Is there a cheaper alternative to ${name} tracked on TierLedge?`,
@@ -124,8 +124,8 @@ const issueUrl = reportIssueUrl(`Outdated price: ${svc.id}`, `Source: ${svc.offi
   <AnnouncedChanges ds={ds} ids={[svc.id]} />
 
   <div class="panel">
-    <h2>Tier Breakdown &amp; Hard Limits</h2>
-    <p class="field-note" style="margin:0 0 10px;"><strong>Field note:</strong> {svc.field_note}</p>
+    <h2>Plans and limits</h2>
+    <p class="field-note" style="margin:0 0 10px;"><strong>Note:</strong> {svc.field_note}</p>
     <div class="table-scroll">
       <table class="ledger stack">
         <thead>
@@ -159,9 +159,9 @@ const issueUrl = reportIssueUrl(`Outdated price: ${svc.id}`, `Source: ${svc.offi
   {logs.length > 0 && <LogRulePanel name={name} rules={logs} />}
 
   <div class="panel">
-    <h2>Documented Pricing Cliffs ({svc.cliffs.length})</h2>
+    <h2>Price warnings ({svc.cliffs.length})</h2>
     {svc.cliffs.length === 0 ? (
-      <p class="field-note" style="margin:0;">No sudden tier cliffs are currently flagged for {name}. Monitor usage rates on the official page above.</p>
+      <p class="field-note" style="margin:0;">We know of no limit or rule that makes the price of {name} jump. The rates are on the official page above.</p>
     ) : (
       <div class="cliff-list">
         {svc.cliffs.map((c) => (
@@ -175,7 +175,7 @@ const issueUrl = reportIssueUrl(`Outdated price: ${svc.id}`, `Source: ${svc.offi
   </div>
 
   <div class="panel">
-    <h2>Pre-Computed Cost Scenarios</h2>
+    <h2>What it costs in four examples</h2>
     <div class="table-scroll">
       <table class="ledger stack">
         <thead>

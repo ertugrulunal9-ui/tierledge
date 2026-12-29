@@ -37,7 +37,7 @@ export async function GET(): Promise<Response> {
     lines.push(`### ${s.name} (\`${s.id}\`, ${s.category})`);
     lines.push(`- URL: ${SITE_URL}/services/${s.id}/ | Official: ${s.official_url} | Verified: ${s.last_verified}`);
     if (s.cheaper_alternative_id) lines.push(`- Cheaper alternative: \`${s.cheaper_alternative_id}\``);
-    lines.push(`- Field note: ${s.field_note}`);
+    lines.push(`- Note: ${s.field_note}`);
     lines.push('- Tiers:');
     for (const t of s.tiers) {
       lines.push(`  - **${t.name}**: base $${t.base_usd}/mo, per-seat $${t.per_seat_usd} (${t.included_seats} incl.), commercial=${t.commercial_allowed}, soc2=${t.soc2_included}${t.testing_only ? ', testing only' : ''}. ${t.caveat}`);
@@ -45,7 +45,7 @@ export async function GET(): Promise<Response> {
     const { q, a } = growthFaq(s as Service, growth(bundle as Dataset, s as Service));
     lines.push(`- ${q} ${a}`);
     if (s.cliffs.length > 0) {
-      lines.push('- Cliffs:');
+      lines.push('- Price warnings:');
       for (const cl of s.cliffs) {
         lines.push(`  - [${cl.severity.toUpperCase()}] ${cl.headline}: ${cl.detail}`);
       }
@@ -196,7 +196,7 @@ export async function GET(): Promise<Response> {
     if (c.id === unchecked?.id) lines.push(`- Not rechecked since launch: ${c.provider}'s page blocks our agents. Confirm the amounts and rules there.`);
     lines.push(`- Amounts: Headline $${c.headline_value_usd.toLocaleString('en-US')} | Realistic solo $${c.realistic_solo_value_usd.toLocaleString('en-US')} | Realistic funded $${c.realistic_funded_value_usd.toLocaleString('en-US')} | Expiry: ${c.expiry_months === null ? 'not stated' : `${c.expiry_months} months`}`);
     lines.push(`- Requirements: company=${c.company_requirement}, funding=${c.funding_requirement}, student_or_oss_only=${c.student_or_oss_only}, custom_domain_email=${c.requires_custom_domain_email ?? 'not stated'}, live_website=${c.requires_live_website ?? 'not stated'}`);
-    lines.push(`- Field note: ${c.field_note}`);
+    lines.push(`- Note: ${c.field_note}`);
     if (c.exclusions.length > 0) lines.push(`- Exclusions: ${c.exclusions.join(' ')}`);
     if (c.common_rejection_reasons.length > 0) lines.push(`- Common rejections: ${c.common_rejection_reasons.join(' ')}`);
     lines.push('');

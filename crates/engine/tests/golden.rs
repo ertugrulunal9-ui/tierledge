@@ -262,6 +262,10 @@ fn llm_input(input_tokens: u64, cache_hit_pct: f64) -> StackInput {
 fn announced_price_change_applies_on_its_effective_date() {
     let gemini = |today: &str| {
         let mut d = ds();
+        let m = d.models.iter_mut().find(|x| x.id == "google/gemini-3.8-flash").unwrap();
+        // Google's price until the end of 2026, and the one after it.
+        (m.input_per_1m_usd, m.output_per_1m_usd, m.cached_input_per_1m_usd) = (0.75, 3.75, 0.075);
+        m.scheduled_price = Some(ScheduledPrice { effective_date: "2027-01-01".into(), input_per_1m_usd: 1.5, output_per_1m_usd: 7.5, cached_input_per_1m_usd: 0.15 });
         apply_scheduled_prices(&mut d, today);
         let m = d.models.iter().find(|x| x.id == "google/gemini-3.8-flash").unwrap();
         // 300M in (half cached) + 30M out per month
@@ -836,7 +840,7 @@ fn netlify_free_15gb_cliff_and_flat_pro_seats() {
     let personal = estimate_service(svc, &inp);
     assert_eq!(personal.selected_tier, "Personal (1K Credits)");
     assert_eq!(personal.monthly_usd, 9.0);
-    assert!(personal.cliffs.iter().any(|c| c.headline.contains("300-credit")));
+    assert!(personal.cliffs.iter().any(|c| c.headline.contains("300 credits")));
 
     inp.seats = 3;
     let pro = estimate_service(svc, &inp);
@@ -1127,13 +1131,13 @@ fn warnings_name_the_usage_that_caused_them() {
     assert!(has(&users, "1M CDN requests") && !has(&users, "Traffic calls"));
 
     let traffic = headlines("digitalocean", 1_000, 1_700.0);
-    assert!(has(&traffic, "Traffic makes") && !has(&traffic, "Stepped up"));
+    assert!(has(&traffic, "Traffic makes") && !has(&traffic, "More users need"));
     let users = headlines("digitalocean", 60_000, 10.0);
-    assert!(has(&users, "Stepped up") && !has(&users, "Traffic makes"));
+    assert!(has(&users, "More users need") && !has(&users, "Traffic makes"));
 
     // Either one would have been enough for the $12 Droplet, so both are named.
     let both = headlines("digitalocean", 12_000, 1_700.0);
-    assert!(has(&both, "Stepped up") && has(&both, "Traffic makes"));
+    assert!(has(&both, "More users need") && has(&both, "Traffic makes"));
 
     // Requests alone can use up the credits.
     assert!(has(&headlines("netlify", 100_000, 0.0), "same credits"));

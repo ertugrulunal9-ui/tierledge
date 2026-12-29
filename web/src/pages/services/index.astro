@@ -40,7 +40,7 @@ const jsonLd = [
   </p>
 
   <div class="answer-box">
-    <strong>Quick summary ({latest}):</strong> TierLedge tracks <strong>{ds.services.length} developer infrastructure services</strong> across hosting, databases, auth, and transactional email, plus <strong>{ds.models.length} LLM API models</strong> with prompt-caching and long-context cliff tracking.
+    <strong>Quick summary ({latest}):</strong> TierLedge tracks <strong>{ds.services.length} developer infrastructure services</strong> across hosting, databases, auth, and transactional email, plus <strong>{ds.models.length} LLM API models</strong>, with their prices for cached input and for long prompts.
   </div>
   <p class="field-note" style="margin:0 0 16px;">For a spreadsheet: <a href="/data/service-plans.csv" download>all service plans (CSV)</a> and <a href="/data/llm-prices.csv" download>LLM token prices (CSV)</a>.</p>
 
@@ -54,9 +54,9 @@ const jsonLd = [
             <thead>
               <tr>
                 <th>Service</th>
-                <th>Entry Tier</th>
-                <th class="num">Next Paid Base</th>
-                <th>Primary Cliff</th>
+                <th>First plan</th>
+                <th class="num">Next paid plan</th>
+                <th>First price warning</th>
                 <th class="num">Verified</th>
               </tr>
             </thead>
@@ -64,16 +64,16 @@ const jsonLd = [
               {items.map((s) => {
                 const first = s.tiers[0];
                 const nextPaid = s.tiers.find((t) => t.base_usd > 0);
-                const topCliff = s.cliffs[0]?.headline ?? 'No cliff flagged';
+                const topCliff = s.cliffs[0]?.headline ?? 'None that we know of';
                 return (
                   <tr>
                     <td>
                       <a href={`/services/${s.id}/`}><strong>{s.name}</strong></a>
-                      {!first.commercial_allowed && <span class="badge badge-cliff" style="margin-left:6px;">No commercial free</span>}
+                      {!first.commercial_allowed && <span class="badge badge-cliff" style="margin-left:6px;">Free plan not for business</span>}
                     </td>
-                    <td data-label="Entry Tier">{first.name} ({planPrice(first.base_usd)}/mo)</td>
-                    <td class="num mono" data-label="Next Paid Base">{nextPaid ? `${planPrice(nextPaid.base_usd)}/mo` : 'Usage / OSS'}</td>
-                    <td style="font-size:12px;" data-label="Primary Cliff">{topCliff}</td>
+                    <td data-label="First plan">{first.name} ({planPrice(first.base_usd)}/mo)</td>
+                    <td class="num mono" data-label="Next paid plan">{nextPaid ? `${planPrice(nextPaid.base_usd)}/mo` : 'Usage or open source'}</td>
+                    <td style="font-size:12px;" data-label="First price warning">{topCliff}</td>
                     <td class="num mono" data-label="Verified">{s.last_verified}</td>
                   </tr>
                 );
@@ -88,7 +88,7 @@ const jsonLd = [
   <div class="panel" id="llm-models">
     <h2>LLM API Pricing Table ({ds.models.length} Models)</h2>
     <p class="field-note" style="margin:0 0 10px;">
-      Rates listed per 1M tokens (USD). Long-context thresholds trigger automatic critical cliff warnings in the live simulator.
+      Rates listed per 1M tokens (USD). Some models cost more when a prompt is longer than a set number of tokens.
     </p>
     <div class="table-scroll">
       <table class="ledger stack three">
@@ -98,7 +98,7 @@ const jsonLd = [
             <th class="num">Input / 1M</th>
             <th class="num">Cached / 1M</th>
             <th class="num">Output / 1M</th>
-            <th>Cliff / Cheaper Swap</th>
+            <th>Long prompts, cheaper model</th>
             <th class="num">Verified</th>
           </tr>
         </thead>
@@ -121,11 +121,11 @@ const jsonLd = [
                   )}
                 </td>
               ))}
-              <td style="font-size:12px;" data-label="Cliff / Cheaper Swap">
+              <td style="font-size:12px;" data-label="Long prompts, cheaper model">
                 {m.long_context_threshold_tokens
-                  ? <span class="badge badge-cliff">&gt;{m.long_context_threshold_tokens / 1000}K cliff</span>
-                  : <span class="badge badge-ok">Flat rate</span>}
-                {m.cheaper_alternative_id && <div class="field-note mono">alt: {m.cheaper_alternative_id.split('/')[1]}</div>}
+                  ? <span class="badge badge-cliff">More above {m.long_context_threshold_tokens / 1000}K</span>
+                  : <span class="badge badge-ok">One rate</span>}
+                {m.cheaper_alternative_id && <div class="field-note mono">cheaper: {m.cheaper_alternative_id.split('/')[1]}</div>}
               </td>
               <td class="num mono" data-label="Verified">{m.last_verified}</td>
             </tr>

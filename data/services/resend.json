@@ -211,15 +211,15 @@
       "id": "resend-daily-cap",
       "severity": "critical",
       "trigger": "daily_email_cap",
-      "headline": "100 emails/day cap triggers $20/mo Pro",
-      "detail": "Peak daily send (modeled at 2.5x average daily volume) exceeds Resend's 100/day Free limit."
+      "headline": "The free plan stops at 100 emails a day",
+      "detail": "You would pass that on a busy day: we count 2.5 times your daily average. Pro has no daily limit and costs $20/mo."
     },
     {
       "id": "resend-scale-jump",
       "severity": "warning",
       "trigger": "paid_tier_jump",
-      "headline": "Stepped to Resend paid tier",
-      "detail": "Amazon SES sends 100K emails for about $10 a la carte or $16 on Essentials, against $35/mo on Resend Pro 100K."
+      "headline": "At volume, Amazon SES costs less",
+      "detail": "100,000 emails are $35/mo on Resend. At Amazon SES they cost about $10 as you go, or $16 on Essentials."
     }
   ]
 }

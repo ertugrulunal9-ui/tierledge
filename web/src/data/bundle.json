@@ -1164,15 +1164,15 @@
           "id": "clerk-50k-cliff",
           "severity": "critical",
           "trigger": "mau_overage",
-          "headline": "Clerk 50K MRU cliff: $0.02 per extra user",
-          "detail": "At 100K retained users, auth alone costs $1,025/mo ($25 + 50,000 x $0.02). Self-hosted Better Auth is $0."
+          "headline": "Past 50,000 users, each extra one costs $0.02",
+          "detail": "Clerk counts monthly retained users (MRU). With 100,000 of them, auth alone costs $1,025/mo: $25 plus 50,000 x $0.02. Better Auth runs on your own server and has no license fee."
         },
         {
           "id": "clerk-soc2",
           "severity": "critical",
           "trigger": "soc2_required",
-          "headline": "SOC2 needs Clerk Business ($300/mo)",
-          "detail": "The SOC2 report is not part of Hobby or Pro. Business costs $300/mo, or $250/mo billed yearly."
+          "headline": "The SOC2 report needs Clerk Business ($300/mo)",
+          "detail": "It is not part of Hobby or Pro. Business costs $300/mo, or $250/mo billed yearly."
         },
         {
           "id": "clerk-seats",
@@ -1276,8 +1276,8 @@
           "id": "cf-workers-daily",
           "severity": "info",
           "trigger": "paid_tier_jump",
-          "headline": "Moved to Workers Paid ($5/mo)",
-          "detail": "Workers Free stops at 100,000 Worker requests a day, about 3M a month. Workers Paid removes that cap for $5/mo."
+          "headline": "The free plan stops at 100,000 requests a day",
+          "detail": "That is about 3M Worker requests a month. Workers Paid removes the cap for $5/mo."
         }
       ]
     },
@@ -1577,7 +1577,7 @@
           "id": "digitalocean-resize",
           "severity": "info",
           "trigger": "users_tier_jump",
-          "headline": "Stepped up to a bigger Droplet",
+          "headline": "More users need a bigger Droplet",
           "detail": "One server needs 0.5 GB of memory for the system and, in our estimate, 0.5 GB per 10,000 users: 2 GB above 10K users, 4 GB ($24/mo) above 30K and 8 GB ($42/mo) above 70K."
         },
         {
@@ -2452,8 +2452,8 @@
           "id": "ghpages-noncommercial",
           "severity": "critical",
           "trigger": "commercial_disallowed",
-          "headline": "Not permitted for commercial online businesses",
-          "detail": "GitHub Pages limits specify it is not intended as free web hosting to run an online business; use Cloudflare Pages Free instead."
+          "headline": "Not for commercial websites",
+          "detail": "GitHub's limits say that Pages is not meant as free hosting for an online business. The free plan of Cloudflare allows commercial sites."
         }
       ]
     },
@@ -3305,7 +3305,7 @@
           "id": "hetzner-resize",
           "severity": "info",
           "trigger": "users_tier_jump",
-          "headline": "Stepped up to a bigger CPX server",
+          "headline": "More users need a bigger CPX server",
           "detail": "One server needs 0.5 GB of memory for the system and, in our estimate, 0.5 GB per 10,000 users: 2 GB above 10K users, 4 GB ($20.09/mo) above 30K and 8 GB ($36.09/mo) above 70K."
         }
       ]
@@ -3690,8 +3690,8 @@
           "id": "mailgun-daily-cap",
           "severity": "warning",
           "trigger": "daily_email_cap",
-          "headline": "100 emails/day cap ends the free plan",
-          "detail": "The free plan stops at 100 emails a day. Basic has no daily limit and costs $15/mo with 10,000 emails for one user."
+          "headline": "The free plan stops at 100 emails a day",
+          "detail": "Basic has no daily limit and costs $15/mo with 10,000 emails for one user."
         }
       ]
     },
@@ -3998,8 +3998,8 @@
           "id": "mongo-m10-jump",
           "severity": "warning",
           "trigger": "paid_tier_jump",
-          "headline": "Dedicated M10 starts at $56.94/mo",
-          "detail": "Outgrowing Flex (more than 5 GB or private networking) moves you to a dedicated cluster."
+          "headline": "A dedicated server starts at $56.94/mo",
+          "detail": "More than 5 GB of data, or a private network, moves you from Flex to the dedicated M10."
         }
       ]
     },
@@ -4243,8 +4243,8 @@
           "id": "neon-scale-rate",
           "severity": "warning",
           "trigger": "soc2_required",
-          "headline": "SOC2 needs Scale: CU-hours go from $0.106 to $0.222",
-          "detail": "The SOC2 report, HIPAA and an uptime SLA are only on Scale, where every hour of compute costs about twice the Launch rate."
+          "headline": "The SOC2 report needs Scale: an hour of compute costs $0.222, not $0.106",
+          "detail": "The SOC2 report, HIPAA and an uptime SLA are only on Scale. The hour is one of a compute unit (CU-hour), and it costs about twice the Launch rate."
         }
       ]
     },
@@ -4516,8 +4516,8 @@
           "id": "netlify-free-pause",
           "severity": "critical",
           "trigger": "paid_tier_jump",
-          "headline": "300-credit (~15 GB) hard pause on Free",
-          "detail": "New accounts cap at 300 credits/mo (20 credits/GB, 15/deploy). Hitting 0 pauses all sites until next cycle or upgrade."
+          "headline": "Free pauses all your sites at 300 credits",
+          "detail": "New accounts get 300 credits a month. A GB of traffic takes 20 of them (15 GB at most) and a production deploy takes 15. At 0, every site is off until the next cycle or an upgrade."
         },
         {
           "id": "netlify-egress",
@@ -4740,7 +4740,7 @@
           "id": "planetscale-egress",
           "severity": "warning",
           "trigger": "egress_overage",
-          "headline": "Egress is $0.06/GB past the included amount",
+          "headline": "Traffic past the included amount is $0.06/GB",
           "detail": "The $5 size includes 10 GB of public traffic a month and larger sizes include 100 GB."
         }
       ]
@@ -5433,8 +5433,8 @@
           "id": "postmark-dev-cap",
           "severity": "warning",
           "trigger": "paid_tier_jump",
-          "headline": "Outgrew the 100 emails/mo free plan",
-          "detail": "The free plan has no overage, so production email starts at $15/mo for 10,000 emails, or $55/mo for 50,000."
+          "headline": "The free plan stops at 100 emails a month",
+          "detail": "It has no paid extra emails, so real use starts at $15/mo for 10,000 emails, or $55/mo for 50,000."
         }
       ]
     },
@@ -5573,8 +5573,8 @@
           "id": "railway-egress",
           "severity": "warning",
           "trigger": "egress_overage",
-          "headline": "Service egress is metered at $0.05/GB",
-          "detail": "Traffic from your services uses up the included credit first. Static websites on the Railway CDN have free bandwidth."
+          "headline": "Traffic out of your services is $0.05/GB",
+          "detail": "It uses up the included credit first. Static websites on the Railway CDN have free bandwidth."
         }
       ]
     },
@@ -6336,15 +6336,15 @@
           "id": "resend-daily-cap",
           "severity": "critical",
           "trigger": "daily_email_cap",
-          "headline": "100 emails/day cap triggers $20/mo Pro",
-          "detail": "Peak daily send (modeled at 2.5x average daily volume) exceeds Resend's 100/day Free limit."
+          "headline": "The free plan stops at 100 emails a day",
+          "detail": "You would pass that on a busy day: we count 2.5 times your daily average. Pro has no daily limit and costs $20/mo."
         },
         {
           "id": "resend-scale-jump",
           "severity": "warning",
           "trigger": "paid_tier_jump",
-          "headline": "Stepped to Resend paid tier",
-          "detail": "Amazon SES sends 100K emails for about $10 a la carte or $16 on Essentials, against $35/mo on Resend Pro 100K."
+          "headline": "At volume, Amazon SES costs less",
+          "detail": "100,000 emails are $35/mo on Resend. At Amazon SES they cost about $10 as you go, or $16 on Essentials."
         }
       ]
     },
@@ -6791,22 +6791,22 @@
           "id": "supabase-db-limit",
           "severity": "warning",
           "trigger": "paid_tier_jump",
-          "headline": "500 MB / 5 GB egress triggers $25 Pro",
-          "detail": "Crossing 500 MB storage, 5 GB egress, or needing non-pausing backups jumps from $0 to $25/mo."
+          "headline": "Free stops at 500 MB of data or 5 GB of traffic",
+          "detail": "Past either you pay $25/mo for Pro. You also need it for daily backups, and for a project that does not pause after 7 idle days."
         },
         {
           "id": "supabase-soc2",
           "severity": "critical",
           "trigger": "soc2_required",
-          "headline": "SOC2 compliance cliff: $25 to $599/mo",
-          "detail": "Supabase Team ($599/mo) is required for SOC2 reports—a 24x jump from Pro."
+          "headline": "The SOC2 report needs the Team plan ($599/mo)",
+          "detail": "That is 24 times the price of Pro ($25/mo)."
         },
         {
           "id": "supabase-egress",
           "severity": "warning",
           "trigger": "egress_overage",
-          "headline": "Egress overage at $0.09/GB",
-          "detail": "Pro and Team include 250 GB of uncached egress, then $0.09/GB. Cached egress has its own 250 GB, then $0.03/GB. Pro has a spend cap that is on by default."
+          "headline": "Traffic past the included 250 GB is $0.09/GB",
+          "detail": "Pro and Team include 250 GB of uncached traffic out. Cached traffic has its own 250 GB, then costs $0.03/GB. Pro has a spend cap that is on by default."
         }
       ]
     },
@@ -6918,7 +6918,7 @@
           "id": "sb-auth-overage",
           "severity": "info",
           "trigger": "mau_overage",
-          "headline": "Exceeded 100K MAU ($0.00325/MAU)",
+          "headline": "Past 100,000 users, each extra one costs $0.00325",
           "detail": "Paid Supabase plans include 100,000 monthly active users for Auth. Each extra one is billed."
         }
       ]
@@ -7093,14 +7093,14 @@
           "id": "turso-soc2",
           "severity": "critical",
           "trigger": "soc2_required",
-          "headline": "SOC2 needs Turso Pro ($499/mo)",
+          "headline": "The SOC2 report needs Turso Pro ($499/mo)",
           "detail": "No plan below Pro includes SOC2, so the step up from Scaler is $29 to $499/mo."
         },
         {
           "id": "turso-scaler-jump",
           "severity": "info",
           "trigger": "paid_tier_jump",
-          "headline": "Stepped to a paid Turso plan",
+          "headline": "Past the free plan, Turso starts at $5.99/mo",
           "detail": "Paid plans run from $5.99 (Developer) to $29 (Scaler) and $499 (Pro). Usage above a plan is blocked unless you turn overages on."
         }
       ]
@@ -7338,15 +7338,15 @@
           "id": "vercel-commercial",
           "severity": "critical",
           "trigger": "commercial_disallowed",
-          "headline": "Hobby forbids commercial use",
-          "detail": "Monetized apps must run on Pro ($20/seat/mo) even at 100 users."
+          "headline": "The free Hobby plan forbids commercial use",
+          "detail": "An app that earns money needs Pro, $20/mo for each person who deploys, even with 100 users."
         },
         {
           "id": "vercel-extra-seat",
           "severity": "warning",
           "trigger": "extra_seats",
-          "headline": "Per-seat deploying tax",
-          "detail": "Each additional deploying team member adds $20/mo on Pro."
+          "headline": "Each person who deploys costs $20/mo",
+          "detail": "On Pro every team member who deploys needs a paid seat."
         },
         {
           "id": "vercel-egress",
@@ -10565,6 +10565,21 @@
       "note": "Mistral names no replacement.",
       "source_url": "https://docs.mistral.ai/getting-started/models/models_overview/",
       "last_verified": "2026-12-25"
+    },
+    {
+      "id": "recraft-v2",
+      "provider": "Recraft",
+      "kind": "Images",
+      "api_names": [
+        "recraftv2",
+        "recraftv2_vector"
+      ],
+      "date": "2026-12-31",
+      "earliest": false,
+      "replacement": "",
+      "note": "Recraft names no replacement. Its newer models cost from $0.007 an image, and from $0.05 for a vector file.",
+      "source_url": "https://www.recraft.ai/docs/api-reference/pricing",
+      "last_verified": "2026-12-29"
     },
     {
       "id": "openai-tts",

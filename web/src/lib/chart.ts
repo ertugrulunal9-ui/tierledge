@@ -41,7 +41,7 @@ export function renderScalingSvg(points: ScalingPoint[]): string {
     ${yTicks}
     <path d="${path}" fill="none" stroke="#1e3a5f" stroke-width="2"/>
     ${dots}
-    <text x="${padL + innerW / 2}" y="${h - 6}" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="10.5" fill="#78716c">Monthly Active Users (MAU)</text>
+    <text x="${padL + innerW / 2}" y="${h - 6}" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="10.5" fill="#78716c">Users a month</text>
   </svg>`;
 }
 
@@ -73,32 +73,28 @@ export function renderExpirySvg(points: ExpiryPoint[], expiryMonths = 12): strin
     const offsetH = (p.offset_usd / maxY) * innerH;
     const billedY = padT + innerH - billedH;
     const offsetY = billedY - offsetH;
-    const isCliffCash = hasCredit && (p.month > expiryMonths || (p.offset_usd === 0 && p.billed_usd > 0));
     const label = p.month === 1 || p.month === 6 || p.month === 12 || p.month === 18 || p.month === 24
       ? `<text x="${(x + barW / 2).toFixed(1)}" y="${h - 24}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#57534e">M${p.month}</text>`
       : '';
     return `<rect x="${x.toFixed(1)}" y="${offsetY.toFixed(1)}" width="${barW.toFixed(1)}" height="${offsetH.toFixed(1)}" fill="#bbf7d0" rx="1"/>
-      <rect x="${x.toFixed(1)}" y="${billedY.toFixed(1)}" width="${barW.toFixed(1)}" height="${billedH.toFixed(1)}" fill="${isCliffCash ? '#b91c1c' : '#1e3a5f'}" rx="1"/>
+      <rect x="${x.toFixed(1)}" y="${billedY.toFixed(1)}" width="${barW.toFixed(1)}" height="${billedH.toFixed(1)}" fill="#1e3a5f" rx="1"/>
       ${label}`;
   }).join('');
 
-  let markerSvg = '';
-  if (hasCredit && expiryMonths < 24) {
-    const expiryX = (padL + expiryMonths * slotW).toFixed(1);
-    markerSvg = `<line x1="${expiryX}" y1="${padT - 4}" x2="${expiryX}" y2="${padT + innerH}" stroke="#b91c1c" stroke-width="1" stroke-dasharray="3,2"/>
-      <text x="${expiryX}" y="${padT - 8}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="#b91c1c">${expiryMonths}m cliff</text>`;
-  } else if (hasCredit && exhausted) {
-    const outX = (padL + (exhausted.month - 1) * slotW).toFixed(1);
-    markerSvg = `<line x1="${outX}" y1="${padT - 4}" x2="${outX}" y2="${padT + innerH}" stroke="#b91c1c" stroke-width="1" stroke-dasharray="3,2"/>
-      <text x="${outX}" y="${padT - 8}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="#b91c1c">M${exhausted.month} out</text>`;
-  } else if (hasCredit) {
-    markerSvg = `<text x="${w - padR}" y="${padT - 8}" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="9" fill="#15803d">24m credit window</text>`;
-  }
+  let marker: [month: number, text: string] | undefined;
+  if (exhausted && exhausted.month <= expiryMonths) marker = [exhausted.month - 1, `Credit used up in month ${exhausted.month - 1}`];
+  else if (hasCredit && expiryMonths < points.length) marker = [expiryMonths, `Credit expires after month ${expiryMonths}`];
+  const mark = ([month, text]: [number, string]) => {
+    const x = padL + month * slotW;
+    const right = x > padL + innerW / 2;
+    return `<line x1="${x.toFixed(1)}" y1="${padT - 12}" x2="${x.toFixed(1)}" y2="${padT + innerH}" stroke="#b91c1c" stroke-width="1" stroke-dasharray="3,2"/>
+      <text x="${(x + (right ? -5 : 5)).toFixed(1)}" y="${padT - 5}" text-anchor="${right ? 'end' : 'start'}" font-family="IBM Plex Sans, sans-serif" font-size="10.5" fill="#b91c1c">${text}</text>`;
+  };
 
-  return `<svg class="svg-chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="24-month cash bill and credit expiry cliff">
+  return `<svg class="svg-chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="The bill of the next 24 months, and how much of it the credit pays${marker ? `. ${marker[1]}` : ''}">
     ${yTicks}
     ${bars}
-    ${markerSvg}
-    <text x="${padL + innerW / 2}" y="${h - 6}" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="10.5" fill="#78716c">Green = credit covered | Blue/Red = billed cash</text>
+    ${marker ? mark(marker) : ''}
+    <text x="${padL + innerW / 2}" y="${h - 6}" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="10.5" fill="#78716c">${hasCredit ? 'Green: the credit pays. Blue: you pay.' : 'You pay all of it.'}</text>
   </svg>`;
 }

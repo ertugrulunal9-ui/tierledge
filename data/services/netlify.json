@@ -176,8 +176,8 @@
       "id": "netlify-free-pause",
       "severity": "critical",
       "trigger": "paid_tier_jump",
-      "headline": "300-credit (~15 GB) hard pause on Free",
-      "detail": "New accounts cap at 300 credits/mo (20 credits/GB, 15/deploy). Hitting 0 pauses all sites until next cycle or upgrade."
+      "headline": "Free pauses all your sites at 300 credits",
+      "detail": "New accounts get 300 credits a month. A GB of traffic takes 20 of them (15 GB at most) and a production deploy takes 15. At 0, every site is off until the next cycle or an upgrade."
     },
     {
       "id": "netlify-egress",

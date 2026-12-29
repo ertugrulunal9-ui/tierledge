@@ -25,7 +25,7 @@ export function buildWebAppSchema(): Record<string, unknown> {
       price: '0',
       priceCurrency: 'USD',
     },
-    description: 'Open-math full-stack cloud, LLM API, and startup credit pricing cliff simulator with zero paywalls.',
+    description: 'Calculates the monthly bill of hosting, database, auth, email and LLM APIs, with the formula behind every number. Free, without an account.',
     image: shareImage('/').url,
   };
 }
@@ -35,7 +35,7 @@ export function buildDatasetSchema(totalRecords: number, lastVerified: string): 
     '@context': 'https://schema.org',
     '@type': 'Dataset',
     name: `${SITE_NAME} Cloud, LLM & Startup Credit Pricing Dataset`,
-    description: `Structured pricing tiers, jump cliffs, LLM token rates, and startup credit eligibility rules covering ${totalRecords} tracked vendor records.`,
+    description: `Plans, limits, price warnings, LLM token rates and the rules of startup credits in ${totalRecords} tracked vendor records.`,
     url: canonicalUrl('/methodology/'),
     license: DATA_LICENSE.url,
     dateModified: lastVerified,

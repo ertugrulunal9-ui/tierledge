@@ -476,7 +476,7 @@ a.btn { text-decoration: none; }
 
 @media (max-width: 920px) {
   .sim-layout { grid-template-columns: 1fr; }
-  .charts-grid, .credit-grid, .link-grid, .compare-grid { grid-template-columns: 1fr; }
+  .charts-grid, .credit-grid, .link-grid, .compare-grid { grid-template-columns: minmax(0, 1fr); }
   .tool-groups { grid-template-columns: 1fr; }
   .filter-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

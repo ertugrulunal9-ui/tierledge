@@ -106,14 +106,14 @@
       "id": "turso-soc2",
       "severity": "critical",
       "trigger": "soc2_required",
-      "headline": "SOC2 needs Turso Pro ($499/mo)",
+      "headline": "The SOC2 report needs Turso Pro ($499/mo)",
       "detail": "No plan below Pro includes SOC2, so the step up from Scaler is $29 to $499/mo."
     },
     {
       "id": "turso-scaler-jump",
       "severity": "info",
       "trigger": "paid_tier_jump",
-      "headline": "Stepped to a paid Turso plan",
+      "headline": "Past the free plan, Turso starts at $5.99/mo",
       "detail": "Paid plans run from $5.99 (Developer) to $29 (Scaler) and $499 (Pro). Usage above a plan is blocked unless you turn overages on."
     }
   ]

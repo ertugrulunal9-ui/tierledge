@@ -146,15 +146,15 @@
       "id": "vercel-commercial",
       "severity": "critical",
       "trigger": "commercial_disallowed",
-      "headline": "Hobby forbids commercial use",
-      "detail": "Monetized apps must run on Pro ($20/seat/mo) even at 100 users."
+      "headline": "The free Hobby plan forbids commercial use",
+      "detail": "An app that earns money needs Pro, $20/mo for each person who deploys, even with 100 users."
     },
     {
       "id": "vercel-extra-seat",
       "severity": "warning",
       "trigger": "extra_seats",
-      "headline": "Per-seat deploying tax",
-      "detail": "Each additional deploying team member adds $20/mo on Pro."
+      "headline": "Each person who deploys costs $20/mo",
+      "detail": "On Pro every team member who deploys needs a paid seat."
     },
     {
       "id": "vercel-egress",

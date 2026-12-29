@@ -59,7 +59,7 @@
       "id": "sb-auth-overage",
       "severity": "info",
       "trigger": "mau_overage",
-      "headline": "Exceeded 100K MAU ($0.00325/MAU)",
+      "headline": "Past 100,000 users, each extra one costs $0.00325",
       "detail": "Paid Supabase plans include 100,000 monthly active users for Auth. Each extra one is billed."
     }
   ],
