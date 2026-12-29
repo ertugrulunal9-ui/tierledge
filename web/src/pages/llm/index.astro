@@ -2,7 +2,7 @@
 import LlmControls from '../../components/LlmControls.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import rawBundle from '../../data/bundle.json';
-import { BUILD_DATE, cacheWriteNote, checkedSpan, latestOf, listNames, modelSlug, monthYear, pageTitle, peakRateNote, rate, shortName, usd } from '../../lib/display';
+import { BUILD_DATE, cacheWriteNote, checkedSpan, latestOf, listNames, longFrom, modelSlug, monthYear, pageTitle, peakRateNote, rate, shortName, usd } from '../../lib/display';
 import { describeUsage, rankModels, tiedModels, WORKLOADS, type RankedModel } from '../../lib/llm';
 import { LLM_BRANDS } from '../../lib/llmBrands';
 import { llmPairs } from '../../lib/llmCompare';
@@ -22,11 +22,12 @@ const winners = WORKLOADS.map((w) => {
 });
 
 const modelName = (r: RankedModel) => r.model.name;
-const discounts = [...new Set(ds.models.flatMap((m) => m.batch_discount_pct ?? []))];
-if (discounts.length !== 1) throw new Error('Batch discounts differ by model: rewrite the batch answer');
-const batchVendors = [...new Set(ds.models.filter((m) => m.batch_discount_pct !== null).map((m) => m.provider))].sort();
+const discounts = [...new Set(ds.models.flatMap((m) => m.batch_discount_pct ?? []))].sort((a, b) => b - a);
+const vendorsWith = (pct: number) => [...new Set(ds.models.filter((m) => m.batch_discount_pct === pct).map((m) => m.provider))].sort();
+const taken = discounts.map((pct) => ({ pct, vendors: vendorsWith(pct) }));
+if (new Set(taken.flatMap((d) => d.vendors)).size !== taken.flatMap((d) => d.vendors).length) throw new Error('One vendor has two batch discounts: rewrite the batch answer');
 const noBatch = [...new Set(ds.models.filter((m) => m.batch_discount_pct === null).map((m) => m.provider))].sort();
-const batchAnswer = `${listNames(batchVendors)} take ${discounts[0]}% off every token rate for requests sent through their batch APIs, where results can take up to 24 hours.${noBatch.length > 0 ? ` ${listNames(noBatch)} publishes no batch price.` : ''}`;
+const batchAnswer = `${taken.map(({ pct, vendors }) => `${listNames(vendors)} take${vendors.length === 1 ? 's' : ''} ${pct}% off`).join(', and ')} every token rate for requests sent through the batch API, where results can take up to 24 hours.${noBatch.length > 0 ? ` ${listNames(noBatch)} publishes no batch price.` : ''}`;
 
 const faqs = [
   {
@@ -43,11 +44,11 @@ const faqs = [
   },
   {
     q: 'Which models charge more for long prompts?',
-    a: withCliff.map((m) => `${m.name} above ${(m.long_context_threshold_tokens ?? 0).toLocaleString('en-US')} input tokens`).join('; ') + '. The higher rate applies to the whole request in our model.',
+    a: withCliff.map((m) => `${m.name} ${longFrom(m.long_context_threshold_tokens ?? 0)} input tokens`).join('; ') + '. The higher rate applies to the whole request in our model.',
   },
 ];
 const title = pageTitle(`LLM API Pricing Calculator: ${ds.models.length} Models (${monthYear(latest)})`);
-const desc = `Compare ${ds.models.length} LLM APIs on your own token volume. Monthly cost for GPT, Claude, Gemini, DeepSeek and Mistral, with caching and long-context rates.`;
+const desc = `Compare ${ds.models.length} LLM APIs on your own token volume. Monthly cost for GPT, Claude, Gemini, Grok, DeepSeek and Mistral, with caching and long-context rates.`;
 const jsonLd = [
   buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'LLM prices', path: '/llm/' }]),
   buildFaqSchema(faqs),

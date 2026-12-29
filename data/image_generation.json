@@ -507,7 +507,7 @@
     "note": "Every picture you send along adds $0.01.",
     "free": null,
     "source_url": "https://docs.grok.com/developers/pricing",
-    "last_verified": "2026-12-26"
+    "last_verified": "2026-12-29"
   },
   {
     "id": "xai-imagine-2-medium",
@@ -527,7 +527,7 @@
     "note": "Every picture you send along adds $0.01.",
     "free": null,
     "source_url": "https://docs.grok.com/developers/pricing",
-    "last_verified": "2026-12-26"
+    "last_verified": "2026-12-29"
   },
   {
     "id": "xai-imagine",
@@ -547,7 +547,7 @@
     "note": "2K costs the same as 1K. Every picture you send along adds $0.002.",
     "free": null,
     "source_url": "https://docs.grok.com/developers/pricing",
-    "last_verified": "2026-12-26"
+    "last_verified": "2026-12-29"
   },
   {
     "id": "bfl-flux-3.1-fast",

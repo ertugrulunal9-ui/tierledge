@@ -96,7 +96,8 @@ const LONG_KEYS = ['long_context_threshold_tokens', 'long_context_input_per_1m_u
 
 /** How GitHub's price for a model differs from the vendor's: in the plain rates, only in the long-context price, only in the charge for cache writes, or not at all. */
 export function rateGap(m: CopilotModel, api: LlmModel): 'rates' | 'long' | 'write' | undefined {
-  const differs = (keys: readonly (keyof CopilotModel & keyof LlmModel)[]) => keys.some((k) => (m[k] ?? null) !== (api[k] ?? null));
+  // One token is no difference: GitHub charges for long prompts above 200,000 tokens, xAI from 200,000 on.
+  const differs = (keys: readonly (keyof CopilotModel & keyof LlmModel)[]) => keys.some((k) => (k === 'long_context_threshold_tokens' ? Math.abs((m[k] ?? 0) - (api[k] ?? 0)) > 1 : (m[k] ?? null) !== (api[k] ?? null)));
   return differs(RATE_KEYS) ? 'rates' : differs(LONG_KEYS) ? 'long' : differs(['cache_write_per_1m_usd', 'long_context_cache_write_per_1m_usd']) ? 'write' : undefined;
 }
 

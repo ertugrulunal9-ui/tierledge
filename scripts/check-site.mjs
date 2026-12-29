@@ -211,7 +211,7 @@ const QUESTIONS = {
   hetzner: '/services/hetzner/', versel: '/services/vercel/', 'vercel pricing': '/services/vercel/', 'cloudflare vs vercel': '/compare/vercel-vs-cloudflare/',
   'how much does claude cost': '/llm/claude/', gpt4o: '/llm/gpt-4o/', 'gpt 4o mini': '/llm/gpt-4o-mini/', openai: '/llm/openai/', 'whisper-1': '/speech-to-text-pricing/',
   's3 vs r2': '/storage-pricing/amazon-s3-vs-cloudflare-r2/', saml: '/sso-pricing/', 'vps 4 gb': '/vps-pricing/', 'free postgres': '/postgres-pricing/',
-  egress: '/bandwidth/', 'heroku alternatives': '/alternatives/heroku/', copilot: '/github-copilot-credits/',
+  egress: '/bandwidth/', 'heroku alternatives': '/alternatives/heroku/', copilot: '/github-copilot-credits/', grok: '/llm/grok/', 'grok 4.7': '/llm/grok-4-7/',
   'vercel pro': '/services/vercel/', 'supabase pro': '/services/supabase/', 'clerk pro': '/services/clerk/', 'resend pro': '/services/resend/', postgresql: '/postgres-pricing/',
   'text to speech': '/text-to-speech-pricing/', 'speech to text': '/speech-to-text-pricing/', 'hetzner 4gb': '/services/hetzner/', 'hetzner kubernetes': '/services/hetzner/', dalle: '/image-generation-pricing/', cx23: '/services/hetzner/#servers',
 };

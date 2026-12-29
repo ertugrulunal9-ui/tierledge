@@ -49,6 +49,9 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
 3. **Auth0 50.000 kullanıcı üstü.** Auth0 bu sınırın üstünde fiyat yayınlamıyor (30.000 üstü yalnızca auth0.com/pricing.md içinde),
    hesap "uyan plan yok" diyor. Sayfa değişirse ekle. Cognito Lite'ın 1 milyon üstü fiyatı AWS sayfasında düz yazı değil; hesap 1 milyonda duruyor.
 4. **Mistral 5 Flash ve Nano.** Fiyatları yayınlandı ama ikisi de önizlemede. Önizleme bitince ekle.
+   - **Açık modeller.** Arama "llama", "kimi", "qwen", "glm" ve "minimax" için hiç dil modeli bulmuyor. Aynı açık modelin barındıran şirkete göre fiyatı (Groq, Cloudflare Workers AI, Together, Fireworks, DeepInfra)
+     bir sayfa eder. Groq'un belgesi okunuyor: gpt-oss-120b $0.33/$0.71, gpt-oss-20b $0.17/$0.36; Llama modelleri yalnız kurumsal, fiyatsız.
+   - Grok: `docs.grok.com` sayfalarının sonuna `.md` yazınca düz metin geliyor. Fiyatlar `developers/pricing`, kapanan adlar `developers/migration` altında.
 5. **Scaleway kredi programı.** Sayfası otomatik okumayı reddediyor (403), kayıt 20 Aralık'tan kalma. Arama sonuçları
    Founders için 1.000 avro, Early için 9.000 avro ve Growth için 36.000 avroya kadar gösteriyor. Sayfa bir tarayıcıda okunmadan kayıt değişmez.
    Kayıt denetlenince `/about/` ve `/corrections/` sayfalarındaki "could not recheck" cümlesi kendiliğinden kalkar.

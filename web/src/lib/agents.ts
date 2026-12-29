@@ -1,5 +1,5 @@
 import type { NumberField } from '../scripts/numberInputs';
-import { isPeakPriced, listNames, rate, shortName, usd } from './display';
+import { isPeakPriced, listNames, longFrom, rate, shortName, usd } from './display';
 import { offPeakPrices, requestLimit, takesPrompt } from './llm';
 import { estimateAgent } from './pricing';
 import type { AgentEstimate, AgentUse, LlmModel } from './types';
@@ -76,7 +76,7 @@ export function agentCells(r: AgentRow, s: AgentState): { task: string; month: s
     detail: [
       s.cached === 1 && est.cached_tokens > 0 ? `${perTask(estimateAgent(model, { ...agentUse(s), cached: false }).task_usd)} a task without the cache` : '',
       s.cached === 1 && est.cached_tokens === 0 && s.steps > 1 ? missReason(model, s) : '',
-      est.long_context ? `${from === 1 ? 'All prompts are' : `From call ${from} on, prompts are`} over ${count(model.long_context_threshold_tokens!)} tokens and cost more` : '',
+      est.long_context ? `${from === 1 ? 'All prompts are' : `From call ${from} on, prompts are`} ${longFrom(model.long_context_threshold_tokens!).replace('from', 'at least').replace('above', 'over')} tokens and cost more` : '',
       isPeakPriced(model) ? `${perTask(offPeak(r, s).task_usd)} outside peak hours` : '',
     ].filter(Boolean).join('. '),
   };

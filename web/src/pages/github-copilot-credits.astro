@@ -24,8 +24,10 @@ if (rules.models.some((m) => LARGE.test(m.name) === m.plans.includes('pro'))) th
 const tracked = rules.models.filter((m) => apiModel(ds, m));
 const gaps = tracked.map((m) => ({ m, api: apiModel(ds, m)!, gap: rateGap(m, apiModel(ds, m)!) }));
 const sameRates = gaps.filter((g) => !g.gap).length;
-const [cheaper, ...others] = gaps.filter((g) => g.gap === 'rates');
-if (others.length > 0 || cheaper.m.name !== 'GPT-5.6 Sol' || cheaper.m.input_per_1m_usd >= cheaper.api.input_per_1m_usd) throw new Error('The Copilot page names GPT-5.6 Sol as the only model with other rates, and as cheaper');
+const otherRates = gaps.filter((g) => g.gap === 'rates');
+const [cheaper, dearer] = ['GPT-5.6 Sol', 'Grok 4.5'].map((name) => otherRates.find((g) => g.m.name === name)!);
+if (otherRates.length !== 2 || !cheaper || !dearer || cheaper.m.input_per_1m_usd >= cheaper.api.input_per_1m_usd) throw new Error('The Copilot page names GPT-5.6 Sol and Grok 4.5 as the only models with other rates, and the first as cheaper');
+if (dearer.m.input_per_1m_usd !== dearer.api.input_per_1m_usd || dearer.m.output_per_1m_usd !== dearer.api.output_per_1m_usd || dearer.m.cached_input_per_1m_usd <= dearer.api.cached_input_per_1m_usd) throw new Error('The Copilot page says that only the cached input of Grok 4.5 costs more');
 const longer = gaps.filter((g) => g.gap === 'long');
 if (longer.some((g) => !(g.m.long_context_threshold_tokens! < g.api.long_context_threshold_tokens!))) throw new Error('The Copilot page says GitHub starts the long-context price earlier');
 /** Google starts to charge for cache writes on a date, and GitHub lists no such rate for its models. */
@@ -207,7 +209,7 @@ const GROUPS = [
 
   <div class="panel">
     <h2>GitHub's rates per 1M tokens</h2>
-    <p class="field-note panel-note">Of the {tracked.length} models whose vendor price we track, {sameRates} cost the same here as through the vendor's API. {cheaper.m.name} is cheaper in Copilot: {rate(cheaper.m.input_per_1m_usd)} in and {rate(cheaper.m.output_per_1m_usd)} out, where {cheaper.api.provider} lists {rate(cheaper.api.input_per_1m_usd)} and {rate(cheaper.api.output_per_1m_usd)}.{longer.map((g) => ` ${g.m.name} has the same rates, but GitHub charges its higher long-context price above ${count(g.m.long_context_threshold_tokens!)} input tokens and ${g.api.provider} above ${count(g.api.long_context_threshold_tokens!)}.`)}{writeDate && ` ${BUILD_DATE < writeDate ? 'From' : 'Since'} ${writeDate} Google also charges for cache writes on ${listNames(writeCharged.map((x) => x.m.name))}. GitHub lists no such rate for them.`}</p>
+    <p class="field-note panel-note">Of the {tracked.length} models whose vendor price we track, {sameRates} cost the same here as through the vendor's API. {cheaper.m.name} is cheaper in Copilot: {rate(cheaper.m.input_per_1m_usd)} in and {rate(cheaper.m.output_per_1m_usd)} out, where {cheaper.api.provider} lists {rate(cheaper.api.input_per_1m_usd)} and {rate(cheaper.api.output_per_1m_usd)}. Cached input on {dearer.m.name} costs more: {rate(dearer.m.cached_input_per_1m_usd)}, where {dearer.api.provider} lists {rate(dearer.api.cached_input_per_1m_usd)}.{longer.map((g) => ` ${g.m.name} has the same rates, but GitHub charges its higher long-context price above ${count(g.m.long_context_threshold_tokens!)} input tokens and ${g.api.provider} above ${count(g.api.long_context_threshold_tokens!)}.`)}{writeDate && ` ${BUILD_DATE < writeDate ? 'From' : 'Since'} ${writeDate} Google also charges for cache writes on ${listNames(writeCharged.map((x) => x.m.name))}. GitHub lists no such rate for them.`}</p>
     <div class="table-scroll">
       <table class="ledger versus">
         <thead><tr><th>Model</th><th class="num">Input</th><th class="num">Cached</th><th class="num">Output</th></tr></thead>

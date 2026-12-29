@@ -1,4 +1,4 @@
-import { isPeakPriced, modelSlug, rate, usd } from './display';
+import { isPeakPriced, longFrom, modelSlug, rate, usd } from './display';
 import { estimateLlm, llmCost, round2 } from './pricing';
 import type { LayerEstimate, LlmModel } from './types';
 
@@ -189,7 +189,7 @@ export function modelBill(models: LlmModel[], id: string, s: LlmState): ModelBil
     formula: `${est.formula.split(' => ')[0]} => ${usd(cost)}/mo`,
     notes: [
       newer && newerNote(m, newer.model, cost, s),
-      est.cliffs.length > 0 && `Prompts above ${(m.long_context_threshold_tokens ?? 0).toLocaleString('en-US')} tokens are billed at the long-context rate.`,
+      est.cliffs.length > 0 && `Prompts ${longFrom(m.long_context_threshold_tokens ?? 0)} tokens are billed at the long-context rate.`,
       writes > 0 && `Writing the rest of the input to the cache can add up to ${usd(writes)}/mo.`,
       batch && m.batch_discount_pct === null && `${m.provider} publishes no batch price for this model, so this is the standard price.`,
       longPromptNote([m, ...(newer ? [newer.model] : [])], s),

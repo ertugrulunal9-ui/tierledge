@@ -9222,6 +9222,82 @@
       "field_note": "Cost-efficient model for high-volume agent tasks, translation and simple data processing. Free tier available."
     },
     {
+      "id": "xai/grok-4.7",
+      "provider": "xAI",
+      "name": "Grok 4.7",
+      "input_per_1m_usd": 2.0,
+      "output_per_1m_usd": 6.0,
+      "cached_input_per_1m_usd": 0.5,
+      "context_window_tokens": 500000,
+      "max_input_tokens": null,
+      "context_source_url": "https://docs.grok.com/developers/models/grok-4.7",
+      "cache_rules": {
+        "min_tokens": 0,
+        "tail_tokens": 0,
+        "keeps_replies": false,
+        "source_url": "https://docs.grok.com/developers/advanced-api-usage/prompt-caching/usage-and-pricing"
+      },
+      "long_context_threshold_tokens": 199999,
+      "long_context_input_per_1m_usd": 4.0,
+      "long_context_output_per_1m_usd": 12.0,
+      "long_context_cached_input_per_1m_usd": 1.0,
+      "cache_write_per_1m_usd": null,
+      "long_context_cache_write_per_1m_usd": null,
+      "cache_write_ttl_minutes": null,
+      "scheduled_cache_write": null,
+      "batch_discount_pct": 20.0,
+      "batch_cache_writes_free": false,
+      "batch_no_cache_discount": false,
+      "peak_hours": null,
+      "scheduled_price": null,
+      "successor_id": null,
+      "successor_recommended": false,
+      "successor_extra_tokens_pct": null,
+      "shutdown": null,
+      "official_url": "https://docs.grok.com/developers/pricing",
+      "last_verified": "2026-12-29",
+      "cheaper_alternative_id": "xai/grok-4.3",
+      "field_note": "A prompt of 200K tokens or more bills the whole request at $4/$12. The US regional endpoint costs 10% more, priority processing twice as much."
+    },
+    {
+      "id": "xai/grok-4.3",
+      "provider": "xAI",
+      "name": "Grok 4.3",
+      "input_per_1m_usd": 1.25,
+      "output_per_1m_usd": 2.5,
+      "cached_input_per_1m_usd": 0.2,
+      "context_window_tokens": 1000000,
+      "max_input_tokens": null,
+      "context_source_url": "https://docs.grok.com/developers/models/grok-4.3",
+      "cache_rules": {
+        "min_tokens": 0,
+        "tail_tokens": 0,
+        "keeps_replies": false,
+        "source_url": "https://docs.grok.com/developers/advanced-api-usage/prompt-caching/usage-and-pricing"
+      },
+      "long_context_threshold_tokens": 199999,
+      "long_context_input_per_1m_usd": 2.5,
+      "long_context_output_per_1m_usd": 5.0,
+      "long_context_cached_input_per_1m_usd": 0.4,
+      "cache_write_per_1m_usd": null,
+      "long_context_cache_write_per_1m_usd": null,
+      "cache_write_ttl_minutes": null,
+      "scheduled_cache_write": null,
+      "batch_discount_pct": 20.0,
+      "batch_cache_writes_free": false,
+      "batch_no_cache_discount": false,
+      "peak_hours": null,
+      "scheduled_price": null,
+      "successor_id": null,
+      "successor_recommended": false,
+      "successor_extra_tokens_pct": null,
+      "shutdown": null,
+      "official_url": "https://docs.grok.com/developers/pricing",
+      "last_verified": "2026-12-29",
+      "cheaper_alternative_id": "deepseek/deepseek-v4.1-flash",
+      "field_note": "The cheaper Grok, with twice the context window of Grok 4.7. A prompt of 200K tokens or more bills the whole request at $2.50/$5. Some older names, such as grok-3 and grok-4-0709, are served by this model at its price."
+    },
+    {
       "id": "deepseek/deepseek-v4.1-flash",
       "provider": "DeepSeek",
       "name": "DeepSeek V4.1 Flash (Peak)",
@@ -10548,6 +10624,82 @@
       "last_verified": "2026-12-25",
       "cheaper_alternative_id": null,
       "field_note": "Rates for text. Audio input costs $0.50."
+    },
+    {
+      "id": "xai/grok-4.6",
+      "provider": "xAI",
+      "name": "Grok 4.6",
+      "input_per_1m_usd": 2.0,
+      "output_per_1m_usd": 6.0,
+      "cached_input_per_1m_usd": 0.5,
+      "context_window_tokens": 500000,
+      "max_input_tokens": null,
+      "context_source_url": "https://docs.grok.com/developers/models/grok-4.6",
+      "cache_rules": {
+        "min_tokens": 0,
+        "tail_tokens": 0,
+        "keeps_replies": false,
+        "source_url": "https://docs.grok.com/developers/advanced-api-usage/prompt-caching/usage-and-pricing"
+      },
+      "long_context_threshold_tokens": 199999,
+      "long_context_input_per_1m_usd": 4.0,
+      "long_context_output_per_1m_usd": 12.0,
+      "long_context_cached_input_per_1m_usd": 1.0,
+      "cache_write_per_1m_usd": null,
+      "long_context_cache_write_per_1m_usd": null,
+      "cache_write_ttl_minutes": null,
+      "scheduled_cache_write": null,
+      "batch_discount_pct": 20.0,
+      "batch_cache_writes_free": false,
+      "batch_no_cache_discount": false,
+      "peak_hours": null,
+      "scheduled_price": null,
+      "successor_id": "xai/grok-4.7",
+      "successor_recommended": false,
+      "successor_extra_tokens_pct": null,
+      "shutdown": null,
+      "official_url": "https://docs.grok.com/developers/pricing",
+      "last_verified": "2026-12-29",
+      "cheaper_alternative_id": null,
+      "field_note": "Same rates as Grok 4.7."
+    },
+    {
+      "id": "xai/grok-4.5",
+      "provider": "xAI",
+      "name": "Grok 4.5",
+      "input_per_1m_usd": 2.0,
+      "output_per_1m_usd": 6.0,
+      "cached_input_per_1m_usd": 0.3,
+      "context_window_tokens": 500000,
+      "max_input_tokens": null,
+      "context_source_url": "https://docs.grok.com/developers/models/grok-4.5",
+      "cache_rules": {
+        "min_tokens": 0,
+        "tail_tokens": 0,
+        "keeps_replies": false,
+        "source_url": "https://docs.grok.com/developers/advanced-api-usage/prompt-caching/usage-and-pricing"
+      },
+      "long_context_threshold_tokens": 199999,
+      "long_context_input_per_1m_usd": 4.0,
+      "long_context_output_per_1m_usd": 12.0,
+      "long_context_cached_input_per_1m_usd": 0.6,
+      "cache_write_per_1m_usd": null,
+      "long_context_cache_write_per_1m_usd": null,
+      "cache_write_ttl_minutes": null,
+      "scheduled_cache_write": null,
+      "batch_discount_pct": 20.0,
+      "batch_cache_writes_free": false,
+      "batch_no_cache_discount": false,
+      "peak_hours": null,
+      "scheduled_price": null,
+      "successor_id": "xai/grok-4.7",
+      "successor_recommended": false,
+      "successor_extra_tokens_pct": null,
+      "shutdown": null,
+      "official_url": "https://docs.grok.com/developers/pricing",
+      "last_verified": "2026-12-29",
+      "cheaper_alternative_id": null,
+      "field_note": "Cached input costs $0.30 here and $0.50 on Grok 4.7. The other rates are the same."
     }
   ],
   "closing_models": [
@@ -12044,6 +12196,27 @@
         "https://ai.google.dev/gemini-api/docs/api-errors"
       ],
       "last_verified": "2026-12-25"
+    },
+    {
+      "id": "xai",
+      "name": "Grok API (xAI)",
+      "group": "llm",
+      "covers": [
+        "xAI"
+      ],
+      "control": "prepaid",
+      "on_by_default": null,
+      "summary": "You buy credits first, and requests are rejected when they are used up. That is the default: the limit for monthly invoices is $0 until you ask xAI to raise it.",
+      "free_plan": null,
+      "still_billed": "With auto top-up switched on, xAI buys more credits, up to the most a month that you set.",
+      "delay": null,
+      "resume": "Buy credits, or raise the limit for invoices.",
+      "setup": "Billing > API spend management",
+      "promise": null,
+      "sources": [
+        "https://docs.grok.com/console/billing"
+      ],
+      "last_verified": "2026-12-29"
     },
     {
       "id": "deepseek",
@@ -14247,7 +14420,7 @@
         "id": "grok-4.5",
         "vendor": "xAI",
         "name": "Grok 4.5",
-        "model_id": null,
+        "model_id": "xai/grok-4.5",
         "plans": [
           "pro",
           "pro-plus",
@@ -14272,7 +14445,7 @@
         "id": "grok-4.7",
         "vendor": "xAI",
         "name": "Grok 4.7",
-        "model_id": null,
+        "model_id": "xai/grok-4.7",
         "plans": [
           "pro",
           "pro-plus",
@@ -16047,6 +16220,52 @@
       "free": "$100 of credit once, good for 12 months.",
       "source_url": "https://www.speechmatics.com/pricing",
       "last_verified": "2026-12-26"
+    },
+    {
+      "id": "xai",
+      "provider": "xAI",
+      "name": "Grok Voice Transcribe 2.0",
+      "mode": "recorded",
+      "minute_steps": [
+        {
+          "up_to": 0,
+          "usd": 0.0016666666666666668
+        }
+      ],
+      "estimated": false,
+      "plan_usd": 0.0,
+      "speaker_labels_usd_per_minute": 0.0,
+      "timestamps": "word",
+      "translation_usd_per_minute": null,
+      "translation_timestamps": null,
+      "closes": null,
+      "note": "Files up to 500 MB. Redacting names or card numbers adds $0.05 an hour.",
+      "free": null,
+      "source_url": "https://docs.grok.com/developers/pricing",
+      "last_verified": "2026-12-29"
+    },
+    {
+      "id": "xai-live",
+      "provider": "xAI",
+      "name": "Grok Voice Transcribe 2.0 Live",
+      "mode": "live",
+      "minute_steps": [
+        {
+          "up_to": 0,
+          "usd": 0.0033333333333333335
+        }
+      ],
+      "estimated": false,
+      "plan_usd": 0.0,
+      "speaker_labels_usd_per_minute": 0.0,
+      "timestamps": "word",
+      "translation_usd_per_minute": null,
+      "translation_timestamps": null,
+      "closes": null,
+      "note": "Over a WebSocket. Redacting names or card numbers adds $0.05 an hour.",
+      "free": null,
+      "source_url": "https://docs.grok.com/developers/pricing",
+      "last_verified": "2026-12-29"
     }
   ],
   "text_to_speech": [
@@ -16619,6 +16838,27 @@
       "free": "the first 1 million characters.",
       "source_url": "https://www.speechmatics.com/pricing",
       "last_verified": "2026-12-26"
+    },
+    {
+      "id": "xai-tts",
+      "provider": "xAI",
+      "name": "Grok Text to Speech",
+      "million_character_steps": [
+        {
+          "up_to": 0,
+          "usd": 15.0
+        }
+      ],
+      "usd_per_audio_minute": 0.0,
+      "plan_usd": 0.0,
+      "openai_request": false,
+      "english_only": false,
+      "preview": false,
+      "closes": null,
+      "note": "In 20 languages. Up to 60,000 characters a request, and no limit over a WebSocket.",
+      "free": null,
+      "source_url": "https://docs.grok.com/developers/pricing",
+      "last_verified": "2026-12-29"
     }
   ],
   "image_generation": [
@@ -17130,7 +17370,7 @@
       "note": "Every picture you send along adds $0.01.",
       "free": null,
       "source_url": "https://docs.grok.com/developers/pricing",
-      "last_verified": "2026-12-26"
+      "last_verified": "2026-12-29"
     },
     {
       "id": "xai-imagine-2-medium",
@@ -17150,7 +17390,7 @@
       "note": "Every picture you send along adds $0.01.",
       "free": null,
       "source_url": "https://docs.grok.com/developers/pricing",
-      "last_verified": "2026-12-26"
+      "last_verified": "2026-12-29"
     },
     {
       "id": "xai-imagine",
@@ -17170,7 +17410,7 @@
       "note": "2K costs the same as 1K. Every picture you send along adds $0.002.",
       "free": null,
       "source_url": "https://docs.grok.com/developers/pricing",
-      "last_verified": "2026-12-26"
+      "last_verified": "2026-12-29"
     },
     {
       "id": "bfl-flux-3.1-fast",
@@ -21068,9 +21308,9 @@
       ],
       "note": "For Grok models.",
       "closes": null,
-      "last_verified": "2026-12-27",
+      "last_verified": "2026-12-29",
       "sources": [
-        "https://docs.x.ai/developers/pricing"
+        "https://docs.grok.com/developers/pricing"
       ]
     },
     {

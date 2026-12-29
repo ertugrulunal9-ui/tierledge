@@ -75,6 +75,10 @@ export function listNames(names: string[]): string {
 }
 
 /** Token rates below a cent keep their significant digits: $0.006, not $0.01. */
+/** Where the price for long prompts starts. Most vendors charge it above a round number, xAI from one on (200,000 is stored as above 199,999). */
+export const longFrom = (above: number): string => (above % 1000 === 999 ? `from ${(above + 1).toLocaleString('en-US')}` : `above ${above.toLocaleString('en-US')}`);
+export const capitalized = (s: string): string => s[0].toUpperCase() + s.slice(1);
+
 export function rate(n: number): string {
   if (n > 0 && n < 0.00005) return 'under $0.0001';
   // Halves go up, also when the computed number falls a hair below them.

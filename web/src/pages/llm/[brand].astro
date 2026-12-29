@@ -3,7 +3,7 @@ import LlmControls from '../../components/LlmControls.astro';
 import SpendLimitPanel from '../../components/SpendLimitPanel.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import rawBundle from '../../data/bundle.json';
-import { BUILD_DATE, checkedSpan, datedTitle, latestOf, listNames, modelSlug, peakRateNote, rate, scheduledWriteNote, shortName, usd } from '../../lib/display';
+import { BUILD_DATE, capitalized, checkedSpan, datedTitle, latestOf, listNames, longFrom, modelSlug, peakRateNote, rate, scheduledWriteNote, shortName, usd } from '../../lib/display';
 import { cacheWriteCeiling, describeUsage, inWords, LLM_START, rankModels, tiedModels, WORKLOADS, type RankedModel } from '../../lib/llm';
 import { brandBill, LLM_BRANDS, rateRows, type LlmBrand } from '../../lib/llmBrands';
 import { llmPairs } from '../../lib/llmCompare';
@@ -52,7 +52,7 @@ const longSentence = thresholds.map((t) => {
   const at = stepped.filter((m) => m.long_context_threshold_tokens === t);
   const top = at.reduce((a, b) => (b.long_context_input_per_1m_usd! > a.long_context_input_per_1m_usd! ? b : a));
   const rates = `${rate(top.long_context_input_per_1m_usd!)} in and ${rate(top.long_context_output_per_1m_usd!)} out`;
-  return `Above ${t.toLocaleString('en-US')} input tokens ${at.length === models.length ? `every one of them costs more, up to ${rates}` : `${listNames(at.map((m) => shortName(m.name)))} costs ${at.length === 1 ? '' : 'up to '}${rates}`}. `;
+  return `${capitalized(longFrom(t))} input tokens ${at.length === models.length ? `every one of them costs more, up to ${rates}` : `${listNames(at.map((m) => shortName(m.name)))} costs ${at.length === 1 ? '' : 'up to '}${rates}`}. `;
 }).join('');
 const priceRange = dated((ms) => {
   const { low, high } = ends(ms, start);
@@ -106,7 +106,7 @@ const longAnswer = stepped.length === 0
   ? `We have not recorded a separate rate for long prompts on any ${brand.name} model listed here.`
   : `Yes. ${thresholds.map((t) => {
     const at = stepped.filter((m) => m.long_context_threshold_tokens === t);
-    return `Above ${t.toLocaleString('en-US')} input tokens, ${at.length === models.length ? 'every current model' : listNames(at.map((m) => shortName(m.name)))} bills the whole request at a higher rate`;
+    return `${capitalized(longFrom(t))} input tokens, ${at.length === models.length ? 'every current model' : listNames(at.map((m) => shortName(m.name)))} bills the whole request at a higher rate`;
   }).join('. ')}.${stepped.length < models.length ? ` We have not recorded one for the other current ${brand.name} models.` : ''}${stepped.length > 0 ? ' The rates on this page show it for every model that has one.' : ''}`;
 
 const peakHours = models.find((m) => m.peak_hours)?.peak_hours;

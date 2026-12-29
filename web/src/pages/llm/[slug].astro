@@ -2,7 +2,7 @@
 import ModelCalculator from '../../components/ModelCalculator.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import rawBundle from '../../data/bundle.json';
-import { BUILD_DATE, datedTitle, isPeakPriced, modelSlug, peakRateNote, rate, scheduledWriteNote, shutdownDay, usd } from '../../lib/display';
+import { BUILD_DATE, capitalized, datedTitle, isPeakPriced, longFrom, modelSlug, peakRateNote, rate, scheduledWriteNote, shutdownDay, usd } from '../../lib/display';
 import { batchPrices, cacheWriteCeiling, describeUsage, extraTokensNote, inWords, longestPrompt, onSuccessor, priceGap, priceRank, rankModels, requestLimit, tiedModels, WORKLOADS } from '../../lib/llm';
 import { brandOf } from '../../lib/llmBrands';
 import { llmPairs } from '../../lib/llmCompare';
@@ -52,6 +52,7 @@ const longCached = m.long_context_cached_input_per_1m_usd ?? m.cached_input_per_
 
 const inCopilot = ds.copilot.models.find((x) => x.model_id === m.id);
 const copilotGap = inCopilot && rateGap(inCopilot, m);
+const cachedOnly = inCopilot && inCopilot.input_per_1m_usd === m.input_per_1m_usd && inCopilot.output_per_1m_usd === m.output_per_1m_usd;
 const pairs = llmPairs(ds.models).filter((p) => p.left.id === m.id || p.right.id === m.id);
 const agent = WORKLOADS.find((w) => w.id === 'agent')!;
 
@@ -112,7 +113,7 @@ const faqs = [
   {
     q: `Does ${m.name} charge more for long prompts?`,
     a: threshold
-      ? `Yes. Above ${threshold.toLocaleString('en-US')} input tokens the rates are ${rate(longIn)} in and ${rate(longOut)} out per 1M tokens.`
+      ? `Yes. ${capitalized(longFrom(threshold))} input tokens the rates are ${rate(longIn)} in and ${rate(longOut)} out per 1M tokens.`
       : `We have not recorded a separate long-context rate for ${m.name}. Input and output are billed at one rate each.`,
   },
   {
@@ -165,7 +166,7 @@ const jsonLd = [
           )}
           {threshold && (
             <tr>
-              <td><strong>Long context</strong><div class="field-note">above {threshold.toLocaleString('en-US')} input tokens</div></td>
+              <td><strong>Long context</strong><div class="field-note">{longFrom(threshold)} input tokens</div></td>
               <td class="num">{rate(longIn)}</td><td class="num">{rate(longCached)}</td><td class="num">{rate(longOut)}</td>
             </tr>
           )}
@@ -183,7 +184,7 @@ const jsonLd = [
           )}
           {threshold && m.batch_discount_pct !== null && (
             <tr>
-              <td><strong>Batch, long context</strong><div class="field-note">above {threshold.toLocaleString('en-US')} input tokens</div></td>
+              <td><strong>Batch, long context</strong><div class="field-note">{longFrom(threshold)} input tokens</div></td>
               <td class="num">{rate(batch.long_context_input_per_1m_usd ?? batch.input_per_1m_usd)}</td><td class="num">{rate(batch.long_context_cached_input_per_1m_usd ?? batch.cached_input_per_1m_usd)}</td><td class="num">{rate(batch.long_context_output_per_1m_usd ?? batch.output_per_1m_usd)}</td>
             </tr>
           )}
@@ -198,7 +199,7 @@ const jsonLd = [
     )}
     {inCopilot && (
       <p class="field-note" style="margin:10px 0 0;">
-        Inside GitHub Copilot, {m.name} is billed at {copilotGap === 'rates' ? `${rate(inCopilot.input_per_1m_usd)} in and ${rate(inCopilot.output_per_1m_usd)} out` : 'these same rates'}{copilotGap === 'long' && `, but the long-context price starts above ${inCopilot.long_context_threshold_tokens!.toLocaleString('en-US')} input tokens`}{copilotGap === 'write' && ' without a charge for cache writes'}, paid with AI credits{!inCopilot.plans.includes('pro') && ', and it needs Pro+ or a bigger plan'}. <a href="/github-copilot-credits/">See what your credits buy</a>.
+        Inside GitHub Copilot, {m.name} is billed at {copilotGap !== 'rates' ? 'these same rates' : cachedOnly ? `these same rates, except cached input: ${rate(inCopilot.cached_input_per_1m_usd)}` : `${rate(inCopilot.input_per_1m_usd)} in and ${rate(inCopilot.output_per_1m_usd)} out`}{copilotGap === 'long' && `, but the long-context price starts above ${inCopilot.long_context_threshold_tokens!.toLocaleString('en-US')} input tokens`}{copilotGap === 'write' && ' without a charge for cache writes'}, paid with AI credits{!inCopilot.plans.includes('pro') && ', and it needs Pro+ or a bigger plan'}. <a href="/github-copilot-credits/">See what your credits buy</a>.
       </p>
     )}
     {m.scheduled_cache_write && <p class="field-note" style="margin:10px 0 0;">{scheduledWriteNote(m)} The totals below leave that out.</p>}

@@ -568,5 +568,26 @@
     "free": "the first 1 million characters.",
     "source_url": "https://www.speechmatics.com/pricing",
     "last_verified": "2026-12-26"
+  },
+  {
+    "id": "xai-tts",
+    "provider": "xAI",
+    "name": "Grok Text to Speech",
+    "million_character_steps": [
+      {
+        "up_to": 0,
+        "usd": 15
+      }
+    ],
+    "usd_per_audio_minute": 0,
+    "plan_usd": 0,
+    "openai_request": false,
+    "english_only": false,
+    "preview": false,
+    "closes": null,
+    "note": "In 20 languages. Up to 60,000 characters a request, and no limit over a WebSocket.",
+    "free": null,
+    "source_url": "https://docs.grok.com/developers/pricing",
+    "last_verified": "2026-12-29"
   }
 ]

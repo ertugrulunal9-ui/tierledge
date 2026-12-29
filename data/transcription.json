@@ -985,5 +985,51 @@
     "free": "$100 of credit once, good for 12 months.",
     "source_url": "https://www.speechmatics.com/pricing",
     "last_verified": "2026-12-26"
+  },
+  {
+    "id": "xai",
+    "provider": "xAI",
+    "name": "Grok Voice Transcribe 2.0",
+    "mode": "recorded",
+    "minute_steps": [
+      {
+        "up_to": 0,
+        "usd": 0.0016666666666666668
+      }
+    ],
+    "estimated": false,
+    "plan_usd": 0,
+    "speaker_labels_usd_per_minute": 0,
+    "timestamps": "word",
+    "translation_usd_per_minute": null,
+    "translation_timestamps": null,
+    "closes": null,
+    "note": "Files up to 500 MB. Redacting names or card numbers adds $0.05 an hour.",
+    "free": null,
+    "source_url": "https://docs.grok.com/developers/pricing",
+    "last_verified": "2026-12-29"
+  },
+  {
+    "id": "xai-live",
+    "provider": "xAI",
+    "name": "Grok Voice Transcribe 2.0 Live",
+    "mode": "live",
+    "minute_steps": [
+      {
+        "up_to": 0,
+        "usd": 0.0033333333333333335
+      }
+    ],
+    "estimated": false,
+    "plan_usd": 0,
+    "speaker_labels_usd_per_minute": 0,
+    "timestamps": "word",
+    "translation_usd_per_minute": null,
+    "translation_timestamps": null,
+    "closes": null,
+    "note": "Over a WebSocket. Redacting names or card numbers adds $0.05 an hour.",
+    "free": null,
+    "source_url": "https://docs.grok.com/developers/pricing",
+    "last_verified": "2026-12-29"
   }
 ]

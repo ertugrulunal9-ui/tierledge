@@ -5,6 +5,10 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
 ## Vardiya arası: 27, 28 ve 29 Aralık 2026 (1 Ocak sürümüne girecek)
 
 **Üretilen:**
+- xAI'ın Grok modelleri: `/llm/grok/`, Grok 4.7, 4.6, 4.5 ve 4.3 sayfaları, üç karşılaştırma, harcama sınırı ve ses modelleri (yazıya dökme saatte $0.10, canlı $0.20; metinden sese milyon karakter $15).
+  Arama "grok" için hiç dil modeli bulmuyordu. İki varsayım bozuldu ve sayfaların kendi denetimi ya da okuma gösterdi: toplu işlem indirimi herkeste %50 değil (xAI %20), uzun istem fiyatı
+  da xAI'da 200.000 token'ın üstünde değil, tam 200.000'de başlıyor. Eşik 199.999 olarak kayıtlı, sayfada "from 200,000" yazıyor (`longFrom`).
+- Copilot sayfası artık Grok'u xAI'ın kendi fiyatıyla karşılaştırıyor: Grok 4.5'te önbellekten okunan girdi Copilot'ta $0.50, xAI'da $0.30.
 - Her sayfanın üstünde arama kutusu ve `/search/` sayfası: hizmet, model, sunucu boyu, kredi programı ve kapanış tarihleri tek yerde, fiyatlarıyla. Yazım hatasını düzeltiyor ("versel"), "gpt4o" ile
   "gpt-4o" aynı. Liste derlemede veriden çıkıyor (`searchIndex.ts`, `/search.json`); `check-site.mjs` her sonucun var olan bir yere gittiğini, fiyatının o sayfada yazdığını ve 17 örnek sorunun doğru sayfayı
   bulduğunu denetliyor. Bu denetim, GitHub Actions'ın büyük makinelerinden dokuzunun fiyatının kendi sayfasında yazmadığını gösterdi; eklendi. "Son kontrol" tarihleri üst menüden alt bilgiye indi.

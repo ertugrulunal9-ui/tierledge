@@ -17,6 +17,9 @@ const PAIRS: [string, string][] = [
   ['deepseek/deepseek-v4-pro', 'openai/gpt-6.2-sol'],
   ['deepseek/deepseek-v4.1-flash', 'google/gemini-3.8-flash'],
   ['google/gemini-3.8-flash', 'openai/gpt-6.1-terra'],
+  ['anthropic/claude-sonnet-5.6', 'xai/grok-4.7'],
+  ['openai/gpt-6.2-sol', 'xai/grok-4.7'],
+  ['deepseek/deepseek-v4-pro', 'xai/grok-4.3'],
 ];
 
 export interface LlmPair {

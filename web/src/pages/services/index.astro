@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import rawBundle from '../../data/bundle.json';
-import { latestOf, modelSlug, pageTitle, planPrice } from '../../lib/display';
+import { latestOf, longFrom, modelSlug, pageTitle, planPrice } from '../../lib/display';
 import { buildBreadcrumbSchema, buildDatasetSchema } from '../../lib/seo';
 import { lastDayBefore } from '../../lib/pricing';
 import type { Dataset } from '../../lib/types';
@@ -123,7 +123,7 @@ const jsonLd = [
               ))}
               <td style="font-size:12px;" data-label="Long prompts, cheaper model">
                 {m.long_context_threshold_tokens
-                  ? <span class="badge badge-cliff">More above {m.long_context_threshold_tokens / 1000}K</span>
+                  ? <span class="badge badge-cliff">More {longFrom(m.long_context_threshold_tokens).replace(/,000$/, 'K')}</span>
                   : <span class="badge badge-ok">Same rate for long prompts</span>}
                 {m.cheaper_alternative_id && <div class="field-note mono">cheaper: {m.cheaper_alternative_id.split('/')[1]}</div>}
               </td>

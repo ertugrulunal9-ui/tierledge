@@ -2,7 +2,7 @@ import { ALTERNATIVE_PAGE_IDS } from './alternatives';
 import { CALCULATORS } from './calculators';
 import { closes, eventTitle, isDated, KIND, plannedChanges, stageOn } from './comingChanges';
 import { COMPARISONS } from './comparisons';
-import { BUILD_DATE, longDate, modelSlug, nextPlan, planPrice, rate, shortName, shutdownDay, usd } from './display';
+import { BUILD_DATE, longDate, longFrom, modelSlug, nextPlan, planPrice, rate, shortName, shutdownDay, usd } from './display';
 import { LLM_BRANDS } from './llmBrands';
 import { llmPairs } from './llmCompare';
 import { rateLabel } from './payments';
@@ -86,7 +86,7 @@ const minimum = (p: StoragePlan): string => {
 };
 
 function llmText(m: Pick<LlmModel, 'input_per_1m_usd' | 'output_per_1m_usd' | 'long_context_threshold_tokens'> & Partial<Pick<LlmModel, 'shutdown'>>): string {
-  return `${rate(m.input_per_1m_usd)} in, ${rate(m.output_per_1m_usd)} out per 1M tokens${m.long_context_threshold_tokens ? `, more for prompts over ${m.long_context_threshold_tokens.toLocaleString('en-US')} tokens` : ''}${m.shutdown ? `. Shutdown: ${shutdownDay(m.shutdown)}` : ''}`;
+  return `${rate(m.input_per_1m_usd)} in, ${rate(m.output_per_1m_usd)} out per 1M tokens${m.long_context_threshold_tokens ? `, more for prompts ${longFrom(m.long_context_threshold_tokens)} tokens` : ''}${m.shutdown ? `. Shutdown: ${shutdownDay(m.shutdown)}` : ''}`;
 }
 
 /** The models with the same name are one result, at the lowest price: "GPT-Image-2.6" in five qualities. */
@@ -99,7 +99,7 @@ function byName<T extends { provider: string; name: string }>(rows: T[]): { name
 const withVendor = (name: string, vendor: string): string => (vendor.split(' ').some((w) => w.length > 4 && name.toLowerCase().includes(w.toLowerCase())) ? name : `${vendor} ${name}`);
 
 /** Names of the same company. */
-const COMPANY: [RegExp, string][] = [[/\bamazon\b/i, 'aws'], [/\baws\b/i, 'amazon'], [/\bgoogle\b/i, 'gcp'], [/\bgemini\b/i, 'google'], [/\bmicrosoft\b/i, 'azure'], [/\blinode\b/i, 'akamai'], [/\bblack forest\b/i, 'bfl'], [/\bgpt\b/i, 'openai chatgpt'], [/\bclaude\b/i, 'anthropic']];
+const COMPANY: [RegExp, string][] = [[/\bamazon\b/i, 'aws'], [/\baws\b/i, 'amazon'], [/\bgoogle\b/i, 'gcp'], [/\bgemini\b/i, 'google'], [/\bmicrosoft\b/i, 'azure'], [/\blinode\b/i, 'akamai'], [/\bblack forest\b/i, 'bfl'], [/\bgpt\b/i, 'openai chatgpt'], [/\bclaude\b/i, 'anthropic'], [/\bgrok\b/i, 'spacexsi']];
 const closing = (date: string | null | undefined): string => (date ? `. Shutdown: ${longDate(date)}` : '');
 
 /** Everything on the site that has a name and a price. */

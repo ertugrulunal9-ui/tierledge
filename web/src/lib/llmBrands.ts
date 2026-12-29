@@ -1,4 +1,4 @@
-import { esc, listNames, modelSlug, rate, shutdownDay, usd } from './display';
+import { esc, listNames, longFrom, modelSlug, rate, shutdownDay, usd } from './display';
 import { batchPrices, describeUsage, longPromptNote, offPeakPrices, onSuccessor, priceGap, rankModels, tiedModels, type LlmState, type RankedModel } from './llm';
 import type { LlmModel } from './types';
 
@@ -8,7 +8,7 @@ export interface LlmBrand {
   /** What people call the API: "Claude", not "Anthropic". */
   name: string;
   path: string;
-  /** Charges on the vendor's pages that a price per token leaves out. Read on 25 December 2026. */
+  /** Charges on the vendor's pages that a price per token leaves out. Read on 25 December 2026, those of xAI on 29 December. */
   extra: string;
 }
 
@@ -17,6 +17,7 @@ export const LLM_BRANDS: LlmBrand[] = [
   { provider: 'OpenAI', slug: 'openai', name: 'OpenAI', extra: 'OpenAI adds 10% when requests have to be processed in one region, on models released since March 5, 2026.' },
   { provider: 'Anthropic', slug: 'claude', name: 'Claude', extra: 'Anthropic adds 10% if you ask for processing in the US only, on Claude 4.6 and later models.' },
   { provider: 'Google', slug: 'gemini', name: 'Gemini', extra: 'Google bills storage by the hour for caches you create yourself. Its automatic caching has no storage fee.' },
+  { provider: 'xAI', slug: 'grok', name: 'Grok', extra: 'xAI adds 10% when a request uses its US regional endpoint, and doubles every rate with priority processing. A request that breaks its usage rules is still billed, and one that its Responses API blocks before answering costs $0.05. The xAI docs now carry the company name SpaceXSI.' },
   { provider: 'DeepSeek', slug: 'deepseek', name: 'DeepSeek', extra: '' },
 ].map((b) => ({ ...b, path: `/llm/${b.slug}/` }));
 
@@ -56,7 +57,7 @@ export function rateRows(models: LlmModel[], lastDayBefore: (date: string) => st
     const conditions = [limit && `up to ${limit} input tokens`, next && `through ${lastDayBefore(next.effective_date)}`, offPeak !== m && 'peak hours'];
     return [
       row(m, conditions.filter(Boolean).join(', ')),
-      ...(limit ? [row(m, `above ${limit} input tokens`, true)] : []),
+      ...(limit ? [row(m, `${longFrom(m.long_context_threshold_tokens!)} input tokens`, true)] : []),
       ...(next ? [row({ ...m, ...next }, `from ${next.effective_date}`)] : []),
       ...(offPeak !== m ? [row(offPeak, 'off-peak')] : []),
     ];
