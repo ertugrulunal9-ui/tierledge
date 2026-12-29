@@ -9,26 +9,32 @@ const groups = serverGroups(list);
 // With one price for (almost) all locations, a server fits on two lines, also on a phone. The notes name the others.
 const main = list.regions.length === 1 ? list.regions[0].id : list.regions[0].id === 'most' ? 'most' : null;
 const single = main !== null;
+/** The vendor tells its stock for each region. We ask for Linux. */
+const stocked = list.servers.some((s) => s.prices.some((p) => p.sold_out));
+const shown = (s: ServerList['servers'][number]) => priceIn(s, main!) ?? s.prices[0];
+/** The vendor's own name, where it says more than the memory: not "4 GB". */
+const code = (s: ServerList['servers'][number]) => !list.service_id && !s.name.startsWith(`${s.memory_gb} GB`);
+const place = (s: ServerList['servers'][number]) => (priceIn(s, main!) ? '' : list.regions.find((r) => r.id === s.prices[0].region)!.name);
 const euros = list.servers.some((s) => s.prices.some((p) => p.eur !== null));
 const euro = (n: number) => `\u20ac${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 ---
 <div class="panel" id="servers">
   <h2>{list.complete ? `All ${list.name} and prices` : `${list.name}: sizes and prices`}</h2>
-  <p class="field-note" style="margin:0 0 10px;">Full price for a month with an IPv4 address, before tax{main === 'most' && `, in ${list.regions[0].cities}`}. {single ? 'Traffic is the outgoing traffic it includes.' : `Below each price: ${euros ? 'the price in euros and ' : ''}the outgoing traffic it includes.`} Checked {list.last_verified}.</p>
+  <p class="field-note" style="margin:0 0 10px;">Full price for a month with an IPv4 address, before tax{main === 'most' && `, in ${list.regions[0].cities}${list.servers.some((s) => place(s)) ? '. Where a size names a place, only that place has it' : ''}`}. {single ? (list.inbound_counts ? 'Outgoing and incoming traffic both use up the traffic it includes.' : 'Traffic is the outgoing traffic it includes.') : `Below each price: ${euros ? 'the price in euros and ' : ''}the outgoing traffic it includes.`} {stocked && 'Sold out means sold out with Linux. '}Checked {list.last_verified}.</p>
   {groups.map((g) => (
     <>
       <h3>{g.title}</h3>
-      <p class="field-note" style="margin:0 0 8px;">{g.dedicated ? 'The processors work only for your server.' : 'You share the processors with other customers.'}{g.soldOut && <>{' '}<strong>All of them were marked as not available on {list.last_verified}.</strong></>}</p>
+      <p class="field-note" style="margin:0 0 8px;">{g.dedicated ? 'The processors work only for your server.' : 'You share the processors with other customers.'}{g.soldOut && <>{' '}<strong>{stocked ? 'With Linux, all of them were sold out' : 'All of them were marked as not available'} on {list.last_verified}.</strong></>}</p>
       <div class="table-scroll">
         {single ? (
           <table class="ledger">
             <thead><tr><th>Size</th><th class="num">Traffic</th><th class="num">{main === 'most' ? 'A month' : list.regions[0].name}</th></tr></thead>
             <tbody>
-              {g.servers.filter((s) => priceIn(s, main!)).map((s) => (
+              {g.servers.map((s) => (
                 <tr>
-                  <td><strong>{ram(s.memory_gb)}, {cores(s)}</strong><div class="field-note">{s.disk_gb.toLocaleString('en-US')} GB disk{!list.service_id && <>{' \u00b7 '}<span style="white-space:nowrap;">{s.name}</span></>}</div></td>
-                  <td class="num mono">{traffic(list, priceIn(s, main!)!.included_traffic)}</td>
-                  <td class="num mono">{usd(priceIn(s, main!)!.usd)}</td>
+                  <td><strong>{ram(s.memory_gb)}, {cores(s)}</strong><div class="field-note">{s.disk_gb.toLocaleString('en-US')} GB disk{code(s) && ` \u00b7 ${s.name}`}{place(s) && ` \u00b7 ${place(s)}`}</div></td>
+                  <td class="num mono">{traffic(list, shown(s).included_traffic)}</td>
+                  <td class="num mono">{usd(shown(s).usd)}</td>
                 </tr>
               ))}
             </tbody>

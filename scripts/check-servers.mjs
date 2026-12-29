@@ -139,7 +139,7 @@ function compareList(list, sizes) {
       compare(`${what} in ${p.region}, dollars`, p.usd, price.usd);
       if (price.eur !== undefined) compare(`${what} in ${p.region}, euros`, p.eur, price.eur);
       compare(`${what} in ${p.region}, traffic`, p.included_traffic, price.traffic);
-      compare(`${what} in ${p.region}, sold out`, p.sold_out === true, price.soldOut === true);
+      if (price.soldOut !== undefined) compare(`${what} in ${p.region}, sold out`, p.sold_out === true || !ours.available, price.soldOut);
     }
   }
 }
@@ -156,15 +156,18 @@ const [vultrPlans, vultrRegions, linodeTypes, linodeTraffic, lightsail, ovhUs, o
 ]);
 
 const inUsa = new Set(vultrRegions.regions.filter((r) => r.country === 'US').map((r) => r.id));
-const vultr = vultrPlans.plans.filter((p) => ['vc2', 'vhf', 'vhp', 'voc'].includes(p.type) && !/-(free|v6)$/.test(p.id));
+// VX1 only with a disk of its own, and only what a city has right now.
+const vultr = vultrPlans.plans.filter((p) => (['vc2', 'vhf', 'vhp', 'voc'].includes(p.type) && !/-(free|v6)$/.test(p.id)) || (p.type === 'vx1' && p.storage_type === 'local_and_block_storage' && p.locations.length > 0));
 compareList(byId('vultr-servers'), vultr.map((p) => {
   const row = (usd) => ({ usd, traffic: p.bandwidth });
   for (const place of Object.keys(p.location_cost ?? {})) if (place !== 'sao') differences.push(`Vultr ${p.id}: ${place} has a price of its own now`);
   return {
-    name: p.id, vcpus: p.vcpu_count, cpu: p.cpu_vendor, dedicated: p.type === 'voc', memory_gb: p.ram / 1024, disk_gb: p.disk * p.disk_count,
-    prices: p.locations.join() === 'ewr' ? { 'new-jersey': row(p.monthly_cost) } : { most: row(p.monthly_cost), ...(p.locations.includes('sao') && { 'sao-paulo': row(p.location_cost.sao.monthly_cost) }) },
+    name: p.id, vcpus: p.vcpu_count, cpu: p.cpu_vendor, dedicated: ['voc', 'vx1'].includes(p.type), memory_gb: p.ram / 1024, disk_gb: p.disk * p.disk_count,
+    prices: p.type === 'vx1' ? { [p.locations.every((id) => ['ord', 'sea'].includes(id)) ? 'chicago-seattle' : 'vx1']: row(p.monthly_cost) } : p.locations.join() === 'ewr' ? { 'new-jersey': row(p.monthly_cost) } : { most: row(p.monthly_cost), ...(p.locations.includes('sao') && { 'sao-paulo': row(p.location_cost.sao.monthly_cost) }) },
   };
 }));
+const vx1 = new Set(vultr.filter((p) => p.type === 'vx1').flatMap((p) => p.locations));
+compare('Vultr cities with VX1', byId('vultr-servers').regions.find((r) => r.id === 'vx1').name, `Up to ${vx1.size} cities`);
 const cities = vultr.find((p) => p.id === 'vc2-1c-1gb').locations.filter((id) => id !== 'sao');
 compare('Vultr cities', byId('vultr-servers').regions[0].cities, `${cities.length} cities, ${cities.filter((id) => inUsa.has(id)).length} of them in the USA`);
 
@@ -179,9 +182,9 @@ for (const [region, usd] of [['most', extra.price.hourly], ...extra.region_price
 }
 
 const bundles = text(lightsail).split('Bundles with public IPv4 address')[1].split('Windows General Purpose')[0];
-const found2 = bundles.split(/(?=General Purpose|Memory optimized|Compute Optimized)/).filter((part) => /^(General|Memory)/.test(part)).flatMap((part) => [...part.matchAll(/\$([\d,]+) USD\/mo ([\d.]+) ?(MB|GB) Memory (\d+) vCPUs\*{0,3} (\d+) GB SSD Disk (\d+) TB Transfer/g)].map((m) => {
+const found2 = bundles.split(/(?=General Purpose|Memory optimized|Compute Optimized)/).filter((part) => /^(General|Memory|Compute)/.test(part)).flatMap((part) => [...part.matchAll(/\$([\d,]+) USD\/mo ([\d.]+) ?(MB|GB) Memory (\d+) vCPUs\*{0,3} (\d+) GB SSD Disk (\d+) TB Transfer/g)].map((m) => {
   const row = { usd: Number(m[1].replace(/,/g, '')), traffic: Number(m[6]) };
-  return { name: `${m[2]} ${m[3]}${part.startsWith('Memory') ? ', memory-optimized' : ''}`, vcpus: Number(m[4]), memory_gb: Number(m[2]) / (m[3] === 'MB' ? 1024 : 1), disk_gb: Number(m[5]), prices: { most: row, singapore: row } };
+  return { name: `${m[2]} ${m[3]}${part.startsWith('Memory') ? ', memory-optimized' : part.startsWith('Compute') ? ', compute-optimized' : ''}`, dedicated: part.startsWith('Compute'), vcpus: Number(m[4]), memory_gb: Number(m[2]) / (m[3] === 'MB' ? 1024 : 1), disk_gb: Number(m[5]), prices: { most: row, singapore: row } };
 }));
 compareList(byId('lightsail-servers'), found2);
 const cell = (name, label) => {

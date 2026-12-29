@@ -5,11 +5,14 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
 ## Vardiya arası: 27 ve 28 Aralık 2026 (1 Ocak sürümüne girecek)
 
 **Üretilen:**
-- `/vps-pricing/`: aynı sunucu altı satıcıda, belleğe, işlemciye, diske, trafiğe ve konuma göre (`estimate_server`). Vultr (87 boy), Linode (31), Amazon Lightsail (18) ve OVHcloud (4)
+- `/vps-pricing/`: aynı sunucu altı satıcıda, belleğe, işlemciye, diske, trafiğe ve konuma göre (`estimate_server`). Vultr (105 boy), Linode (31), Amazon Lightsail (25) ve OVHcloud (4)
   için ayrı fiyat sayfaları. Satıcının tükendi dediği boyun fiyatı görünüyor ama hiçbir zaman "en ucuz" sayılmıyor.
-- OVHcloud'un fiyatı rakiplerinin dörtte biri, ama kendi stok servisi neredeyse her boyu tükenmiş gösteriyor. Kanada'daki son boy, ilk bakıştan bir saat geçmeden bitti: ucuz bir fiyat,
-  satın alınamıyorsa yanıltır. Fiyat eklerken stok da okunmalı.
-- `scripts/check-servers.mjs` artık altı satıcının 221 boyunu ve OVHcloud'un stoğunu yaklaşık 7 saniyede karşılaştırıyor. `check-parity.mjs` motoru bir kez derliyor: 55 saniyeden 22 saniyeye indi.
+- OVHcloud'un fiyatı rakiplerinin dörtte biri, ama kendi stok servisi neredeyse her boyu tükenmiş gösteriyor; Kanada'daki son boy bir saat içinde bitip geri geldi. Ucuz bir fiyat,
+  satın alınamıyorsa yanıltır: fiyat eklerken stok da okunmalı.
+- İki incelemeden: fiyatların hepsi doğruydu, ama Vultr'ın VX1 serisi (16 GB'tan sonra daha ucuz) ve Lightsail'in kendi işlemcili boyları eksikti, sayfa ikincisi için "satmıyor" diyordu.
+  OVHcloud'un tükenen fiyatları görünürken Hetzner'inkiler gizliydi; artık her satıcı için parantez içinde. Stok değişince yayını durduran denetim yerine cümle koşula bağlandı.
+  Canlıdaki "DigitalOcean 1 GB'ın üstünde daha pahalı" cümlesi yalnız Helsinki için doğruydu: düzeltme kaydı eklendi.
+- `scripts/check-servers.mjs` artık altı satıcının 246 boyunu ve OVHcloud'un stoğunu yaklaşık 7 saniyede karşılaştırıyor. `check-parity.mjs` motoru bir kez derliyor: 55 saniyeden 22 saniyeye indi.
 - `/services/hetzner/`: Hetzner Cloud'un 26 sunucusunun hepsi, dört bölgede dolar ve avro fiyatı, içindeki trafik ve satışta olup olmadığıyla (`data/server_lists.json`). Sayfa eskiden yalnız
   Helsinki'deki yedi CPX boyunu gösteriyordu. Kapalı sunucunun, yedeğin ve eski fiyatlı sunucunun nasıl faturalandığı da Hetzner'in kendi belgesinden. `scripts/check-servers.mjs` listeleri birkaç saniyede satıcıyla karşılaştırıyor.
 - `/services/digitalocean/`: 55 Droplet boyu, kapalı Droplet'in faturası ve saatlik v5 Droplet'lerin fiyatı. DigitalOcean'ın sayfası normal işlemcili listeyle açılıyor; 8 GB için daha ucuz olan

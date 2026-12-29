@@ -19,7 +19,7 @@ function render(): void {
   const headline = serverHeadline(rows, state);
   el('vp-headline').textContent = headline;
   el('vp-rows').innerHTML = rows.map((r) => `<tr>
-    <td><a href="${esc(r.href)}"><strong>${esc(r.vendor)}</strong></a>${r.est?.sold_out ? ' <span class="badge badge-warn">Sold out</span>' : ''}<div class="field-note">${esc(r.detail)}</div>${r.formula ? `<div class="field-note mono">${esc(r.formula)}</div>` : ''}</td>
+    <td><a href="${esc(r.href)}"><strong>${esc(r.vendor)}</strong></a>${r.est?.sold_out ? ' <span class="badge badge-warn">Not on sale</span>' : ''}<div class="field-note">${esc(r.detail)}</div>${r.formula ? `<div class="field-note mono">${esc(r.formula)}</div>` : ''}</td>
     <td class="num${r.est ? '' : ' words'}">${r.est && !r.est.sold_out ? `<strong>${serverPrice(r)}</strong>` : serverPrice(r)}</td>
   </tr>`).join('');
   announce('vp-status', headline);

@@ -382,8 +382,8 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
                 return Err(format!("server {} of {} has a price that is missing, doubled or in an unknown region", s.name, l.id));
             }
         }
-        if l.servers.iter().any(|s| s.available && s.prices.iter().all(|p| p.sold_out)) {
-            return Err(format!("server list {} has a server that is sold out in every region and still available", l.id));
+        if l.servers.iter().any(|s| s.prices.iter().any(|p| p.sold_out) && s.available != s.prices.iter().any(|p| !p.sold_out)) {
+            return Err(format!("server list {} has a server that is sold out in every region and still available, or on sale somewhere and not available", l.id));
         }
         let (Some(service), Some(plan_region)) = (service.flatten(), &l.plan_region) else { continue };
         // The calculators use the plans of the service, so both have to name the same price. Names like CPX22 have to agree too.

@@ -42,18 +42,25 @@ export interface ServerRow {
   href: string;
   /** Undefined when the vendor has no server like this there. */
   est: ServerEstimate | undefined;
+  /** What would be cheaper, but was not on sale when we checked. Undefined when `est` itself was not on sale. */
+  missed: ServerEstimate | undefined;
   detail: string;
   formula: string;
 }
 
+/** The same list as if the vendor had everything in stock. */
+const inStock = (l: ServerList): ServerList => ({ ...l, servers: l.servers.map((s) => ({ ...s, available: true, prices: s.prices.map((p) => ({ ...p, sold_out: false })) })) });
+
 function rowOf(l: ServerList, s: ServerState): ServerRow {
   const need = needOf(s);
   const est = estimateServer(l, need);
-  const row = { id: l.id, vendor: l.vendor, href: listPath(l), est, formula: '' };
+  const all = est && !est.sold_out ? estimateServer(inStock(l), need) : undefined;
+  const missed = all && all.monthly_usd < est!.monthly_usd ? all : undefined;
+  const row = { id: l.id, vendor: l.vendor, href: listPath(l), est, missed, formula: '' };
   if (!est) {
     // Without the traffic there may be one: then the limit is the reason.
     const size = estimateServer(l, { ...need, out_gb: 0 });
-    return { ...row, detail: size ? 'Its traffic ends before that, and more is not for sale there.' : s.own === 1 && !l.servers.some((x) => x.dedicated) ? 'It sells no servers with processors of their own.' : `It has no such server ${AREAS[s.area].label}.` };
+    return { ...row, detail: size ? 'The traffic it includes is less than that, and more is not for sale there.' : s.own === 1 && !l.servers.some((x) => x.dedicated) ? 'It sells no servers with processors of their own.' : `It has no such server ${AREAS[s.area].label}.` };
   }
   const server = l.servers.find((x) => x.name === est.server)!;
   const price = server.prices.find((p) => p.region === est.region)!;
@@ -61,7 +68,7 @@ function rowOf(l: ServerList, s: ServerState): ServerRow {
   const includes = price.included_traffic === null ? 'No limit on traffic.' : `Includes ${traffic(l, price.included_traffic)} of traffic${l.free_traffic > 0 ? `, and ${traffic(l, l.free_traffic)} for the account` : ''}.`;
   return {
     ...row,
-    detail: `${est.server}: ${specs(server)}. ${region.id === 'most' ? `Same price in ${region.name}` : region.id === 'all' ? 'Same price in every location' : `In ${region.cities}`}. ${includes}`,
+    detail: `${est.server}: ${specs(server)}. ${region.id === 'most' ? `Same price in ${region.name}` : region.id === 'all' ? 'Same price in every location' : `In ${region.cities}`}. ${includes}${missed ? ` ${missed.server} for ${usd(missed.monthly_usd)} was not on sale when we checked.` : ''}`,
     formula: est.traffic_usd > 0 ? `${usd(price.usd)} + ${usd(est.traffic_usd)} for traffic` : '',
   };
 }
@@ -74,7 +81,14 @@ export function rankServers(ds: Lists, s: ServerState): ServerRow[] {
 
 export const serverPrice = (r: Pick<ServerRow, 'est'>): string => (r.est ? usd(r.est.monthly_usd) : 'None');
 
-/** One sentence about the cheapest vendor, and one about a cheaper one that is sold out. */
+/** Lower prices than the cheapest server on sale, which nobody could buy when we checked: "$5.35 at OVHcloud". */
+export function notOnSale(rows: ServerRow[]): string[] {
+  const best = rows.find((r) => r.est && !r.est.sold_out)?.est!.monthly_usd ?? Infinity;
+  return rows.flatMap((r) => (r.est?.sold_out ? [{ vendor: r.vendor, usd: r.est.monthly_usd }] : r.missed ? [{ vendor: r.vendor, usd: r.missed.monthly_usd }] : []))
+    .filter((x) => x.usd < best).sort((a, b) => a.usd - b.usd).map((x) => `${usd(x.usd)} at ${x.vendor}`);
+}
+
+/** One sentence about the cheapest vendor, and one about lower prices that nobody can buy. */
 export function serverHeadline(rows: ServerRow[], s: ServerState): string {
   const place = AREAS[s.area].label;
   const [first] = rows;
@@ -82,6 +96,6 @@ export function serverHeadline(rows: ServerRow[], s: ServerState): string {
   if (!first.est || first.est.sold_out) return `We found no server like this on sale ${place}.`;
   const best = first.est.monthly_usd;
   const names = listNames(rows.filter((r) => r.est && !r.est.sold_out && r.est.monthly_usd === best).map((r) => r.vendor));
-  const missed = rows.find((r) => r.est?.sold_out && r.est.monthly_usd < best);
-  return `${what} costs least at ${names} ${place}: ${usd(best)} a month.${missed ? ` ${missed.vendor} asks ${usd(missed.est!.monthly_usd)}, but was sold out when we checked.` : ''}`;
+  const missed = notOnSale(rows);
+  return `${what} costs least at ${names} ${place}: ${usd(best)} a month.${missed.length > 0 ? ` Not on sale when we checked: ${listNames(missed)}.` : ''}`;
 }

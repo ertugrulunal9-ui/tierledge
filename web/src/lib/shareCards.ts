@@ -240,11 +240,11 @@ cards.set('/hosting-pricing/', {
   rows: spread(appBills).map((r) => ({ label: r.name, values: [`${usd(r.usd!)}/mo`] })),
 });
 
-const serverBills = rankServers(ds, { ...SERVER_EXAMPLES[0].state, out: 0, in: 0 }).filter((r) => r.est && !r.est.sold_out);
+const serverBills = rankServers(ds, { ...SERVER_EXAMPLES[0].state, memory: 8, out: 0, in: 0 }).filter((r) => r.est && !r.est.sold_out);
 cards.set('/vps-pricing/', {
   section: 'VPS pricing',
   title: 'What does a VPS cost, and where is it cheapest?',
-  note: sentence('A server with 4 GB of memory in the USA, before tax.', ofMany(serverBills.map((r) => r.est!.monthly_usd), 'vendors')),
+  note: sentence('A server with 8 GB of memory in the USA, before tax.', ofMany(serverBills.map((r) => r.est!.monthly_usd), 'vendors')),
   checked: month(...ds.server_lists.map((l) => l.last_verified)),
   rows: spread(serverBills).map((r) => ({ label: r.vendor, values: [`${usd(r.est!.monthly_usd)}/mo`] })),
 });

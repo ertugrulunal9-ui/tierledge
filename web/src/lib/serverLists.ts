@@ -202,27 +202,30 @@ function surcharge(l: ServerList, region: string): number {
 function nextToOthers(ds: Lists, l: ServerList, area: ServerArea, where: string): Faq {
   const at = (gb: number) => ds.server_lists.map((x) => ({ vendor: x.vendor, est: estimateServer(x, { area, memory_gb: gb, vcpus: 1, disk_gb: 0, dedicated: false, out_gb: 0, in_gb: 0 }) }))
     .filter((x) => x.est && !x.est.sold_out).sort((a, b) => a.est!.monthly_usd - b.est!.monthly_usd);
+  const mine = [4, 8].map((gb) => estimateServer(l, { area, memory_gb: gb, vcpus: 1, disk_gb: 0, dedicated: false, out_gb: 0, in_gb: 0 }));
+  const gone = mine.every((e) => e?.sold_out) ? ` ${l.vendor} asks ${usd(mine[0]!.monthly_usd)} and ${usd(mine[1]!.monthly_usd)}, but neither was on sale ${where} when we checked.` : '';
   const line = (gb: number) => listNames(at(gb).map((x) => `${usd(x.est!.monthly_usd)} at ${x.vendor}`));
-  return { q: `How does ${l.vendor} compare with other vendors?`, a: `The cheapest server on sale ${where} with 4 GB of memory costs ${line(4)}. With 8 GB it costs ${line(8)}. All of these prices are for a full month with an IPv4 address and before tax.` };
+  return { q: `How does ${l.vendor} compare with other vendors?`, a: `The cheapest server on sale ${where} with 4 GB of memory costs ${line(4)}. With 8 GB it costs ${line(8)}.${gone} All of these prices are for a full month with an IPv4 address and before tax.` };
 }
 
 function vultrTexts(ds: Lists, l: ServerList): ServerTexts {
-  const size = (gb: number, only?: (s: ListedServer) => boolean) => must(cheapest(l, 'most', gb, only), `Vultr with ${gb} GB`);
+  /** The cheapest size, also of the VX1 servers, which fewer cities have. */
+  const size = (gb: number, only?: (s: ListedServer) => boolean) => must(['most', 'vx1'].flatMap((region) => cheapest(l, region, gb, only) ?? []).sort((a, b) => a.usd - b.usd)[0], `Vultr with ${gb} GB`);
   const line = (name: string) => size(4, (s) => s.line === name);
   const tiny = must(cheapest(l, 'new-jersey', 0), 'Vultr in New Jersey');
   const shared = size(8, (s) => !s.dedicated);
   const [regular, fast, amd, own, own4] = [line('Regular Performance'), line('High Frequency'), line('High Performance, AMD'), size(8, (s) => s.dedicated), size(4, (s) => s.dedicated)];
   const more = extraTraffic(l.regions[0]);
   return {
-    answer: `Vultr servers start at ${size(1).text} a month with 1 GB of memory, and at ${tiny.text} with ${ram(tiny.memory_gb)} in New Jersey only. ${listNames([2, 4, 8, 16, 32].map((gb, i) => `${gb} GB ${i === 0 ? 'cost ' : ''}${size(gb).text}`))}. Processors of your own start at ${size(0, (s) => s.dedicated).text}. Prices include an IPv4 address and leave out tax. Checked on ${l.last_verified}.`,
+    answer: `Vultr servers start at ${size(1).text} a month with 1 GB of memory, and at ${tiny.text} with ${ram(tiny.memory_gb)} in New Jersey only. ${listNames([2, 4, 8, 16, 32].map((gb, i) => `${gb} GB ${i === 0 ? 'cost ' : ''}${size(gb).text}${size(gb).line === 'VX1' ? ' (VX1)' : ''}`))}. Processors of your own start at ${size(0, (s) => s.dedicated).text}. Prices include an IPv4 address and leave out tax. Checked on ${l.last_verified}.`,
     faqs: [
       { q: 'What does a Vultr server with 4 GB of memory cost?', a: `${regular.text} a month with ${cores(regular)} in Regular Performance, ${fast.text} in High Frequency and ${amd.text} in High Performance. With ${cores(own4)} of its own, ${own4.text}. With 8 GB you pay ${shared.text} for ${cores(shared)} that you share, and ${own.text} for ${own.vcpus} of your own.` },
-      { q: 'Do I pay for a Vultr server that is stopped?', a: 'Yes, the full price until you destroy it. Vultr counts hours and stops at 672 a month, which is the monthly price. So a server that runs for four weeks costs the same as one that runs all month.' },
+      { q: 'Do I pay for a Vultr server that is stopped?', a: 'Yes, the full price until you destroy it. Vultr bills by the hour, but at most 672 hours a month. So a server that runs for four weeks costs the same as one that runs all month. Only the VX1 servers have no such limit.' },
       { q: 'How much traffic is included at Vultr?', a: `The regular server with 4 GB includes ${regular.traffic}. Every account also gets ${traffic(l, l.free_traffic)} a month, shared by all its servers. After that a GB costs ${usd(more)}. Only outgoing traffic counts.` },
       nextToOthers(ds, l, 'usa', 'in the USA'),
     ],
     notes: [
-      { q: 'S\u00e3o Paulo', a: `costs ${surcharge(l, 'sao-paulo')}% more for every size. The other cities have the prices of this table.` },
+      { q: 'S\u00e3o Paulo', a: `costs ${surcharge(l, 'sao-paulo')}% more for every size it has, and it has no VX1. The other cities have the prices of this table.` },
       { q: 'More.', a: l.note },
       ...backupNotes(l),
     ],
@@ -234,20 +237,21 @@ function linodeTexts(ds: Lists, l: ServerList): ServerTexts {
   const own = (gb: number) => size(gb, (s) => s.dedicated);
   const plain = (gb: number) => size(gb, (s) => s.line.startsWith('Dedicated CPU'));
   const high = size(0, (s) => s.line === 'High Memory');
-  if (high.usd >= size(16, (s) => !s.dedicated).usd) throw new Error('The text about Linode says that High Memory costs less than a shared server with 16 GB');
+  const shared16 = size(16, (s) => !s.dedicated);
+  const bargain = high.memory_gb >= 16 && high.usd < shared16.usd;
   const [most, jakarta, sao] = l.regions.map(extraTraffic);
   return {
-    answer: `Linode servers from Akamai start at ${size(1).text} a month with 1 GB of memory. ${listNames([2, 4, 8].map((gb, i) => `${gb} GB ${i === 0 ? 'cost ' : ''}${size(gb).text}`))}. From 16 GB on, the High Memory servers are the cheapest: ${ram(high.memory_gb)} for ${high.text}. Processors of your own start at ${own(0).text} with 4 GB. Prices include an IPv4 address and leave out tax. Checked on ${l.last_verified}.`,
+    answer: `Linode servers from Akamai start at ${size(1).text} a month with 1 GB of memory. ${listNames([2, 4, 8].map((gb, i) => `${gb} GB ${i === 0 ? 'cost ' : ''}${size(gb).text}`))}. ${bargain ? `For more, the High Memory servers are the cheapest: ${ram(high.memory_gb)} for ${high.text}.` : `16 GB cost ${size(16).text}.`} Processors of your own start at ${own(0).text} with 4 GB. Prices include an IPv4 address and leave out tax. Checked on ${l.last_verified}.`,
     faqs: [
-      { q: 'What does a Linode with 4 GB of memory cost?', a: `${size(4).text} a month with ${cores(size(4))} that you share, or ${own(4).text} with ${cores(own(4))} of its own. With 8 GB, ${size(8, (s) => !s.dedicated).text} or ${plain(8).text}. One size stands out: the High Memory server with ${ram(high.memory_gb)} and ${cores(high)} of its own costs ${high.text}, less than a shared server with 16 GB (${size(16, (s) => !s.dedicated).text}). Its disk has only ${high.disk_gb} GB.` },
+      { q: 'What does a Linode with 4 GB of memory cost?', a: `${size(4).text} a month with ${cores(size(4))} that you share, or ${own(4).text} with ${cores(own(4))} of its own. With 8 GB, ${size(8, (s) => !s.dedicated).text} or ${plain(8).text}.${bargain ? ` One size stands out: the High Memory server with ${ram(high.memory_gb)} and ${cores(high)} of its own costs ${high.text}, less than a shared server with 16 GB (${shared16.text}). Its disk has only ${high.disk_gb} GB.` : ''}` },
       { q: 'Do I pay for a Linode that is powered off?', a: 'Yes, until you delete it. Akamai bills by the hour and never more than the monthly price. The exceptions are the G8 servers with processors of their own, the GPU servers and additional IPv4 addresses: since July 1, 2026 they have no monthly cap, so you pay for every hour of the month.' },
-      { q: 'How much traffic does a Linode include?', a: `The server with 4 GB includes ${size(4).traffic}. The traffic of all your servers is added up, and incoming traffic is free. After that a ${l.traffic_unit} costs $${most}, in Jakarta $${jakarta} and in S\u00e3o Paulo $${sao}.` },
+      { q: 'How much traffic does a Linode include?', a: `The server with 4 GB includes ${size(4).traffic}. The traffic of all your servers is added up, but Jakarta and S\u00e3o Paulo each count on their own. Incoming traffic is free. After that a ${l.traffic_unit} costs $${most}, in Jakarta $${jakarta} and in S\u00e3o Paulo $${sao}.` },
       nextToOthers(ds, l, 'usa', 'in the USA'),
     ],
     notes: [
       { q: 'Dearer places.', a: `Every size costs ${surcharge(l, 'jakarta')}% more in Jakarta and ${surcharge(l, 'sao-paulo')}% more in S\u00e3o Paulo.` },
       { q: 'More.', a: l.note },
-      { q: 'Backups', a: 'have a fixed price per size: $2 a month for 1 GB of memory, $2.50 for 2 GB, $5 for 4 GB, $10 for 8 GB and $20 for 16 GB.' },
+      { q: 'Backups', a: 'have a fixed price per size: $2 a month for 1 GB of memory, $2.50 for 2 GB, $5 for 4 GB, $10 for 8 GB and $20 for 16 GB. High Memory servers pay less for their size: $5 with 24 GB and $10 with 48 GB. In Jakarta and S\u00e3o Paulo backups cost more, like the servers.' },
     ],
   };
 }
@@ -255,18 +259,19 @@ function linodeTexts(ds: Lists, l: ServerList): ServerTexts {
 function lightsailTexts(ds: Lists, l: ServerList): ServerTexts {
   const size = (gb: number, only?: (s: ListedServer) => boolean) => must(cheapest(l, 'most', gb, only), `Lightsail with ${gb} GB`);
   const memory = size(16, (s) => s.line === 'Memory-optimized');
+  const own = size(0, (s) => s.dedicated);
   const [most, singapore] = l.regions.map(extraTraffic);
   const small = size(0);
   return {
-    answer: `Amazon Lightsail starts at ${small.text} a month with ${ram(small.memory_gb)} of memory on Linux. ${listNames([1, 2, 4, 8].map((gb, i) => `${gb} GB ${i === 0 ? 'costs ' : ''}${size(gb).text}`))}. With 16 GB you pay ${size(16).text} for ${cores(size(16))}. Prices include an IPv4 address and leave out tax. Checked on ${l.last_verified}.`,
+    answer: `Amazon Lightsail starts at ${small.text} a month with ${ram(small.memory_gb)} of memory on Linux. ${listNames([1, 2, 4, 8].map((gb, i) => `${gb} GB ${i === 0 ? 'costs ' : ''}${size(gb).text}`))}. With 16 GB you pay ${size(16).text} for ${cores(size(16))}. Processors of your own start at ${own.text} with ${ram(own.memory_gb)}. Prices include an IPv4 address and leave out tax. Checked on ${l.last_verified}.`,
     faqs: [
-      { q: 'What does Lightsail cost with 4 GB of memory?', a: `${size(4).text} a month with ${cores(size(4))}, ${size(4).disk_gb} GB of disk and ${size(4).traffic} of traffic. With 8 GB it is ${size(8).text}. With 16 GB there are two: ${memory.text} with ${cores(memory)} (memory-optimized) and ${size(16, (s) => s.line === 'General Purpose').text} with ${cores(size(16, (s) => s.line === 'General Purpose'))}.` },
+      { q: 'What does Lightsail cost with 4 GB of memory?', a: `${size(4).text} a month with ${cores(size(4))}, ${size(4).disk_gb} GB of disk and ${size(4).traffic} of traffic. With 8 GB it is ${size(8).text}. With 16 GB there are two with shared processors: ${memory.text} with ${cores(memory)} (memory-optimized) and ${size(16, (s) => s.line === 'General Purpose').text} with ${cores(size(16, (s) => s.line === 'General Purpose'))}.` },
       { q: 'Does stopping a Lightsail server save money?', a: 'No. AWS charges for a server while it runs and while it is stopped, until you delete it. A static IP address is free while it belongs to a server. Without one it costs $0.005 an hour, about $3.65 a month.' },
-      { q: 'What happens when I use more traffic than included?', a: `Incoming and outgoing traffic both use up the allowance, but only outgoing traffic above it is billed. A GB costs $${most / 1000} in the USA, Canada and most of Europe and $${singapore / 1000} in Singapore. That is ${usd(most)} for a TB, much more than at the other vendors here: ${listNames(ds.server_lists.filter((x) => x.id !== l.id && x.regions[0].extra_traffic_usd !== null).map((x) => `about ${usd(moreTrafficTb(x))} at ${x.vendor}`))}.` },
+      { q: 'What happens when I use more traffic than included?', a: `Incoming and outgoing traffic both use up the allowance, but only outgoing traffic above it is billed. Servers of the same size in one region share their allowance. A GB costs $${most / 1000} in the USA, Canada and most of Europe and $${singapore / 1000} in Singapore. That is ${usd(most)} for a TB, much more than at the other vendors here: ${listNames(ds.server_lists.filter((x) => x.id !== l.id && x.regions[0].extra_traffic_usd !== null).map((x) => `about ${usd(moreTrafficTb(x))} at ${x.vendor}`))}.` },
       nextToOthers(ds, l, 'usa', 'in the USA'),
     ],
     notes: [
-      { q: 'Shared processors.', a: 'Lightsail servers have a base speed and can go above it for a while. They are made for sites and small apps, not for work that keeps the processor busy.' },
+      { q: 'Shared processors.', a: `AWS says that Lightsail servers have a base speed and can go above it for a while. That suits sites and small apps. For work that keeps the processor busy there are the compute-optimized servers, whose processors are only yours. They start at ${own.text}.` },
       { q: 'Other places.', a: l.note },
       { q: 'Backups', a: 'are snapshots, also daily ones if you turn them on. You pay for the GB they take.' },
     ],
@@ -290,10 +295,11 @@ function ovhTexts(ds: Lists, l: ServerList): ServerTexts {
   const left = stock(l);
   const [small, eight] = [size(4), size(8)];
   if (new Set(l.servers.map((s) => new Set(s.prices.map((p) => p.usd)).size)).size !== 1) throw new Error('The text about OVHcloud says that all regions cost the same');
+  const elsewhere = ds.server_lists.filter((x) => x.id !== l.id).flatMap((x) => estimateServer(x, { area: '', memory_gb: 4, vcpus: 1, disk_gb: 0, dedicated: false, out_gb: 0, in_gb: 0 }) ?? []).filter((e) => !e.sold_out);
   return {
-    answer: `An OVHcloud VPS costs ${listNames(all)} a month without a commitment, in every region. That is far less than elsewhere.${left ? ` But when we checked, on ${l.last_verified}, ${left.long} for Linux.` : ''} Prices include an IPv4 address and leave out tax.`,
+    answer: `An OVHcloud VPS costs ${listNames(all)} a month without a commitment, in every region. The cheapest server on sale at the other vendors here costs ${usd(Math.min(...elsewhere.map((e) => e.monthly_usd)))} with 4 GB.${left ? ` But when we checked, on ${l.last_verified}, ${left.long} for Linux.` : ''} Prices include an IPv4 address and leave out tax.`,
     faqs: [
-      { q: 'Is the OVHcloud VPS in stock?', a: `${left ? `By OVHcloud's own stock list, ${left.long} for Linux on ${l.last_verified}.` : `Yes, by OVHcloud's own stock list every size was available for Linux in every region on ${l.last_verified}.`} On December 29, 2026 one size sold out within an hour of our first look, so this can change at any time. Look at the locations on the order page before you plan with it.` },
+      { q: 'Is the OVHcloud VPS in stock?', a: `${left ? `By OVHcloud's own stock list, ${left.long} for Linux on ${l.last_verified}.` : `Yes, by OVHcloud's own stock list every size was available for Linux in every region on ${l.last_verified}.`} This can change at any time: on December 29, 2026 one size sold out and came back within an hour. Look at the locations on the order page before you plan with it.` },
       { q: 'What does an OVHcloud VPS with 8 GB cost?', a: `${eight.name} has ${cores(eight)}, ${ram(eight.memory_gb)} of memory and ${eight.disk_gb} GB of disk for ${usd(eight.prices[0].usd)} a month. If you pay 12 months in advance it is 15% less, with 6 months 5%. ${small.name} with ${ram(small.memory_gb)} costs ${usd(small.prices[0].usd)}.` },
       { q: 'Is traffic really unlimited at OVHcloud?', a: `In the USA, Canada and Europe yes, at the speed of the size you rent. In Singapore, Sydney and Mumbai the two smaller sizes include 1 TB a month and the two bigger ones 3 TB. After that the connection drops to 10 Mbps, and more is not for sale.` },
       nextToOthers(ds, l, 'usa', 'in the USA'),

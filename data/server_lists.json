@@ -1230,6 +1230,20 @@
         "cities": "São Paulo",
         "areas": ["other"],
         "extra_traffic_usd": 0.01
+      },
+      {
+        "id": "vx1",
+        "name": "Up to 12 cities",
+        "cities": "up to 12 cities in the USA, Europe, Sydney and Tokyo",
+        "areas": ["usa", "europe", "asia"],
+        "extra_traffic_usd": 0.01
+      },
+      {
+        "id": "chicago-seattle",
+        "name": "Chicago and Seattle",
+        "cities": "Chicago and Seattle",
+        "areas": ["usa"],
+        "extra_traffic_usd": 0.01
       }
     ],
     "plan_region": null,
@@ -2454,10 +2468,244 @@
           { "region": "most", "usd": 2000, "eur": null, "included_traffic": 12288 },
           { "region": "sao-paulo", "usd": 3000, "eur": null, "included_traffic": 12288 }
         ]
+      },
+      {
+        "name": "vx1-c-2c-4g-120s",
+        "line": "VX1",
+        "vcpus": 2,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 4,
+        "disk_gb": 120,
+        "available": true,
+        "prices": [
+          { "region": "vx1", "usd": 41.2, "eur": null, "included_traffic": 5120 }
+        ]
+      },
+      {
+        "name": "vx1-g-2c-8g-120s",
+        "line": "VX1",
+        "vcpus": 2,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 8,
+        "disk_gb": 120,
+        "available": true,
+        "prices": [
+          { "region": "vx1", "usd": 55.48, "eur": null, "included_traffic": 5120 }
+        ]
+      },
+      {
+        "name": "vx1-c-4c-8g-240s",
+        "line": "VX1",
+        "vcpus": 4,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 8,
+        "disk_gb": 240,
+        "available": true,
+        "prices": [
+          { "region": "vx1", "usd": 82.4, "eur": null, "included_traffic": 6144 }
+        ]
+      },
+      {
+        "name": "vx1-m-2c-16g-120s",
+        "line": "VX1",
+        "vcpus": 2,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 16,
+        "disk_gb": 120,
+        "available": true,
+        "prices": [
+          { "region": "vx1", "usd": 70.08, "eur": null, "included_traffic": 5120 }
+        ]
+      },
+      {
+        "name": "vx1-g-4c-16g-240s",
+        "line": "VX1",
+        "vcpus": 4,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 16,
+        "disk_gb": 240,
+        "available": true,
+        "prices": [
+          { "region": "vx1", "usd": 111.69, "eur": null, "included_traffic": 6144 }
+        ]
+      },
+      {
+        "name": "vx1-c-8c-16g-480s",
+        "line": "VX1",
+        "vcpus": 8,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 16,
+        "disk_gb": 480,
+        "available": true,
+        "prices": [
+          { "region": "vx1", "usd": 164.8, "eur": null, "included_traffic": 7168 }
+        ]
+      },
+      {
+        "name": "vx1-m-4c-32g-240s",
+        "line": "VX1",
+        "vcpus": 4,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 32,
+        "disk_gb": 240,
+        "available": true,
+        "prices": [
+          { "region": "vx1", "usd": 140.89, "eur": null, "included_traffic": 6144 }
+        ]
+      },
+      {
+        "name": "vx1-g-8c-32g-480s",
+        "line": "VX1",
+        "vcpus": 8,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 32,
+        "disk_gb": 480,
+        "available": true,
+        "prices": [
+          { "region": "vx1", "usd": 223.38, "eur": null, "included_traffic": 7168 }
+        ]
+      },
+      {
+        "name": "vx1-c-16c-32g-960s",
+        "line": "VX1",
+        "vcpus": 16,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 32,
+        "disk_gb": 960,
+        "available": true,
+        "prices": [
+          { "region": "vx1", "usd": 329.6, "eur": null, "included_traffic": 8192 }
+        ]
+      },
+      {
+        "name": "vx1-m-8c-64g-480s",
+        "line": "VX1",
+        "vcpus": 8,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 64,
+        "disk_gb": 480,
+        "available": true,
+        "prices": [
+          { "region": "vx1", "usd": 281.78, "eur": null, "included_traffic": 7168 }
+        ]
+      },
+      {
+        "name": "vx1-g-16c-64g-960s",
+        "line": "VX1",
+        "vcpus": 16,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 64,
+        "disk_gb": 960,
+        "available": true,
+        "prices": [
+          { "region": "vx1", "usd": 446.76, "eur": null, "included_traffic": 8192 }
+        ]
+      },
+      {
+        "name": "vx1-c-32c-64g-1920s",
+        "line": "VX1",
+        "vcpus": 32,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 64,
+        "disk_gb": 1920,
+        "available": true,
+        "prices": [
+          { "region": "chicago-seattle", "usd": 659.2, "eur": null, "included_traffic": 9216 }
+        ]
+      },
+      {
+        "name": "vx1-c-48c-96g-2880s",
+        "line": "VX1",
+        "vcpus": 48,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 96,
+        "disk_gb": 2880,
+        "available": true,
+        "prices": [
+          { "region": "chicago-seattle", "usd": 988.8, "eur": null, "included_traffic": 9216 }
+        ]
+      },
+      {
+        "name": "vx1-m-16c-128g-960s",
+        "line": "VX1",
+        "vcpus": 16,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 128,
+        "disk_gb": 960,
+        "available": true,
+        "prices": [
+          { "region": "vx1", "usd": 563.56, "eur": null, "included_traffic": 8192 }
+        ]
+      },
+      {
+        "name": "vx1-g-32c-128g-1920s",
+        "line": "VX1",
+        "vcpus": 32,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 128,
+        "disk_gb": 1920,
+        "available": true,
+        "prices": [
+          { "region": "chicago-seattle", "usd": 892.79, "eur": null, "included_traffic": 9216 }
+        ]
+      },
+      {
+        "name": "vx1-g-48c-192g-2880s",
+        "line": "VX1",
+        "vcpus": 48,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 192,
+        "disk_gb": 2880,
+        "available": true,
+        "prices": [
+          { "region": "chicago-seattle", "usd": 1339.55, "eur": null, "included_traffic": 9216 }
+        ]
+      },
+      {
+        "name": "vx1-m-32c-256g-1920s",
+        "line": "VX1",
+        "vcpus": 32,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 256,
+        "disk_gb": 1920,
+        "available": true,
+        "prices": [
+          { "region": "chicago-seattle", "usd": 1126.39, "eur": null, "included_traffic": 9216 }
+        ]
+      },
+      {
+        "name": "vx1-m-48c-384g-2880s",
+        "line": "VX1",
+        "vcpus": 48,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 384,
+        "disk_gb": 2880,
+        "available": true,
+        "prices": [
+          { "region": "chicago-seattle", "usd": 1689.95, "eur": null, "included_traffic": 9216 }
+        ]
       }
     ],
     "hourly": null,
-    "note": "Not every city sells every size. This list leaves out the VX1 servers, which start from a disk that is billed apart, the bare metal and GPU servers, and two tiny sizes: 512 MB without an IPv4 address for $2.50 in New Jersey and Atlanta, and a free one with 512 MB.",
+    "note": "Not every city sells every size. The VX1 servers in this list have a disk of their own. Vultr bills them for every hour of the month, and their price here is for 730 hours. The list leaves out VX1 servers without a disk, which start from one that is billed apart, VX1 sizes that no city had when we checked, the bare metal and GPU servers, and two tiny sizes: 512 MB without an IPv4 address for $2.50 in New Jersey and Atlanta, and a free one with 512 MB.",
     "sources": [
       "https://api.vultr.com/v2/plans",
       "https://api.vultr.com/v2/regions",
@@ -2973,7 +3221,7 @@
       }
     ],
     "hourly": null,
-    "note": "The G7 servers are not sold in every location. This list leaves out GPU servers and the G8 servers with processors of their own. G8 is billed by the hour without a monthly cap and includes no traffic. In a month of 730 hours it costs more than the cheapest server here with the same memory.",
+    "note": "The G7 servers are not sold in every location. This list leaves out GPU and video servers and the G8 servers with processors of their own. G8 is billed by the hour without a monthly cap and includes no traffic. In a month of 730 hours it costs more than the cheapest server here with the same memory.",
     "sources": [
       "https://api.linode.com/v4/linode/types",
       "https://api.linode.com/v4/network-transfer/prices",
@@ -3268,13 +3516,112 @@
           { "region": "most", "usd": 2344, "eur": null, "included_traffic": 10 },
           { "region": "singapore", "usd": 2344, "eur": null, "included_traffic": 10 }
         ]
+      },
+      {
+        "name": "4 GB, compute-optimized",
+        "line": "Compute-optimized",
+        "vcpus": 2,
+        "cpu": null,
+        "dedicated": true,
+        "memory_gb": 4,
+        "disk_gb": 160,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 42, "eur": null, "included_traffic": 5 },
+          { "region": "singapore", "usd": 42, "eur": null, "included_traffic": 5 }
+        ]
+      },
+      {
+        "name": "8 GB, compute-optimized",
+        "line": "Compute-optimized",
+        "vcpus": 4,
+        "cpu": null,
+        "dedicated": true,
+        "memory_gb": 8,
+        "disk_gb": 320,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 84, "eur": null, "included_traffic": 6 },
+          { "region": "singapore", "usd": 84, "eur": null, "included_traffic": 6 }
+        ]
+      },
+      {
+        "name": "16 GB, compute-optimized",
+        "line": "Compute-optimized",
+        "vcpus": 8,
+        "cpu": null,
+        "dedicated": true,
+        "memory_gb": 16,
+        "disk_gb": 640,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 168, "eur": null, "included_traffic": 7 },
+          { "region": "singapore", "usd": 168, "eur": null, "included_traffic": 7 }
+        ]
+      },
+      {
+        "name": "32 GB, compute-optimized",
+        "line": "Compute-optimized",
+        "vcpus": 16,
+        "cpu": null,
+        "dedicated": true,
+        "memory_gb": 32,
+        "disk_gb": 1280,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 336, "eur": null, "included_traffic": 8 },
+          { "region": "singapore", "usd": 336, "eur": null, "included_traffic": 8 }
+        ]
+      },
+      {
+        "name": "72 GB, compute-optimized",
+        "line": "Compute-optimized",
+        "vcpus": 36,
+        "cpu": null,
+        "dedicated": true,
+        "memory_gb": 72,
+        "disk_gb": 1280,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 844, "eur": null, "included_traffic": 9 },
+          { "region": "singapore", "usd": 844, "eur": null, "included_traffic": 9 }
+        ]
+      },
+      {
+        "name": "96 GB, compute-optimized",
+        "line": "Compute-optimized",
+        "vcpus": 48,
+        "cpu": null,
+        "dedicated": true,
+        "memory_gb": 96,
+        "disk_gb": 1280,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 1126, "eur": null, "included_traffic": 10 },
+          { "region": "singapore", "usd": 1126, "eur": null, "included_traffic": 10 }
+        ]
+      },
+      {
+        "name": "144 GB, compute-optimized",
+        "line": "Compute-optimized",
+        "vcpus": 72,
+        "cpu": null,
+        "dedicated": true,
+        "memory_gb": 144,
+        "disk_gb": 1280,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 1688, "eur": null, "included_traffic": 10 },
+          { "region": "singapore", "usd": 1688, "eur": null, "included_traffic": 10 }
+        ]
       }
     ],
     "hourly": null,
-    "note": "These are the Linux servers. The same sizes cost the same in the other cities of Lightsail, but traffic does not: Mumbai, Sydney, Jakarta, Malaysia, Hong Kong and São Paulo include half as much. This list leaves out Windows and the compute-optimized servers, which start at $42 with 4 GB.",
+    "note": "These are the Linux servers. The same sizes cost the same in the other cities of Lightsail, but traffic does not: Mumbai, Sydney, Jakarta, Malaysia, Hong Kong and São Paulo include half as much. This list leaves out Windows and the servers without an IPv4 address, which start at $3.50 with 512 MB.",
     "sources": [
       "https://aws.amazon.com/lightsail/pricing/",
-      "https://aws.amazon.com/lightsail/faq/"
+      "https://aws.amazon.com/lightsail/faq/",
+      "https://aws.amazon.com/about-aws/whats-new/2026/04/lightsail-compute-optimized-instances/"
     ],
     "last_verified": "2026-12-29"
   },
@@ -3392,7 +3739,7 @@
       }
     ],
     "hourly": null,
-    "note": "Prices without a commitment. If you pay 6 months in advance they are 5% lower, and with 12 months 15%. Customers in the USA pay in dollars. The two smallest sizes are also sold in Local Zones, small sites in more cities.",
+    "note": "Prices without a commitment. If you pay 6 months in advance they are 5% lower, and with 12 months 15%. Customers in the USA pay in dollars. The two smallest sizes are also sold in Local Zones, small sites in more cities, where VPS-1 costs $6.54. OVHcloud tells customers in the USA that a VPS in another country cannot be changed or upgraded after delivery.",
     "sources": [
       "https://us.ovhcloud.com/vps/",
       "https://api.us.ovhcloud.com/1.0/order/catalog/public/vps?ovhSubsidiary=US",
