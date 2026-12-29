@@ -3,11 +3,12 @@
 // Fails on anything a visitor or a search engine would trip over: dead internal links,
 // missing or duplicate titles, wrong canonicals, broken JSON-LD, pages missing from the sitemap, unlabelled table cells,
 // parts that stay empty without scripts, pages that send too much script, share images that are missing or show other amounts than their page,
-// and prices quoted in text that no longer match the dataset.
+// prices quoted in text that no longer match the dataset, and a search that leads nowhere or misses what people type.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
+import { find, prepare } from '../web/src/lib/search.ts';
 
 const dist = join(fileURLToPath(new URL('.', import.meta.url)), '..', 'web', 'dist');
 const origin = 'https://tierledge.com';
@@ -187,6 +188,36 @@ for (const line of readFileSync(join(dist, 'llms.txt'), 'utf8').split('\n')) {
     if (!known.has(a)) fail('/llms.txt', `$${a} is not in the ${records.map((r) => r.id).join(' or ')} record: ${line.slice(0, 80)}`);
   }
 }
+
+// The search: each result leads to a page and a place that exist, and common questions find their page first.
+const entries = JSON.parse(readFileSync(join(dist, 'search.json'), 'utf8'));
+for (const e of entries) {
+  const [path, id] = e.path.split('#');
+  if (!byUrl.has(path)) fail('/search/', `"${e.name}" leads to ${path}, which is not built`);
+  else if (id && !byUrl.get(path).ids.has(id)) fail('/search/', `"${e.name}" leads to #${id}, which is not on ${path}`);
+  if (!e.name || !e.text || /undefined|NaN|Infinity/.test(e.name + e.text + e.words)) fail('/search/', `"${e.name}" has a hole: ${e.text}`);
+}
+// A price in a result is on the page it opens. These kinds are left out, because a script writes part of their prices.
+const BY_SCRIPT = ['Image model', 'Speech to text', 'Web search API'];
+const onPage = new Map();
+for (const e of entries.filter((x) => !BY_SCRIPT.includes(x.kind))) {
+  const path = e.path.split('#')[0];
+  if (!byUrl.has(path)) continue;
+  if (!onPage.has(path)) onPage.set(path, new Set(amounts(readFileSync(join(dist, path, 'index.html'), 'utf8').replace(/<[^>]+>/g, ''))));
+  for (const a of amounts(e.text)) if (!onPage.get(path).has(a)) fail('/search/', `$${a} of "${e.name}" is not on ${path}`);
+}
+const index = prepare(entries);
+const QUESTIONS = {
+  hetzner: '/services/hetzner/', versel: '/services/vercel/', 'vercel pricing': '/services/vercel/', 'cloudflare vs vercel': '/compare/vercel-vs-cloudflare/',
+  'how much does claude cost': '/llm/claude/', gpt4o: '/llm/gpt-4o/', 'gpt 4o mini': '/llm/gpt-4o-mini/', openai: '/llm/openai/', 'whisper-1': '/speech-to-text-pricing/',
+  's3 vs r2': '/storage-pricing/amazon-s3-vs-cloudflare-r2/', saml: '/sso-pricing/', 'vps 4 gb': '/vps-pricing/', 'free postgres': '/postgres-pricing/',
+  egress: '/bandwidth/', 'heroku alternatives': '/alternatives/heroku/', copilot: '/github-copilot-credits/', cx23: '/services/hetzner/#servers',
+};
+for (const [question, path] of Object.entries(QUESTIONS)) {
+  const [first] = find(index, question).entries;
+  if (first?.path !== path) fail('/search/', `"${question}" finds ${first?.path ?? 'nothing'} first, not ${path}`);
+}
+if (find(index, 'zzzzqqqq').match !== 'none') fail('/search/', 'nonsense finds something');
 
 if (errors.length > 0) {
   console.error(errors.join('\n'));

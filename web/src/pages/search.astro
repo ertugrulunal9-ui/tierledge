@@ -1,0 +1,65 @@
+---
+import SearchForm from '../components/SearchForm.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import bundle from '../data/bundle.json';
+import { pageTitle } from '../lib/display';
+import { searchEntries } from '../lib/searchIndex';
+import type { Dataset } from '../lib/types';
+
+const entries = searchEntries(bundle as Dataset);
+/** Every page once, under what it is. Records that share a page, such as server sizes, are only in the search. */
+const seen = new Set<string>();
+const pages = entries.filter((e) => !e.path.includes('#') && !seen.has(e.path) && seen.add(e.path));
+const GROUPS: [title: string, kinds: string[]][] = [
+  ['Calculators', ['Calculator']],
+  ['Hosting and servers', ['Hosting', 'Servers']],
+  ['Databases', ['Database']],
+  ['Sign-in', ['Sign-in']],
+  ['Email', ['Email']],
+  ['AI models', ['LLM API']],
+  ['Older AI models', ['Older LLM']],
+  ['Comparisons', ['Comparison']],
+  ['Alternatives', ['Alternatives']],
+  ['Startup credits', ['Startup credits']],
+  ['About the data', ['About the data']],
+];
+const groups = GROUPS.map(([title, kinds]) => ({ title, items: pages.filter((e) => kinds.includes(e.kind)) }));
+const left = pages.find((e) => !GROUPS.some(([, kinds]) => kinds.includes(e.kind)));
+if (left) throw new Error(`${left.path} is in no group of the search page`);
+const start = ['/', '/llm/', '/hosting-pricing/', '/vps-pricing/', '/postgres-pricing/', '/llm/shutdown-dates/', '/price-changes/', '/free-tiers/'].map((path) => entries.find((e) => e.path === path)!);
+const EXAMPLES = ['gpt-4o', 'hetzner cx23', 'vercel vs cloudflare', 's3', 'saml', 'whisper'];
+---
+<BaseLayout
+  title={pageTitle('Search Prices')}
+  description="Look up a service, an AI model, a server size or a startup credit program and see its price."
+  active="search"
+  canonicalPath="/search/"
+  noindex={true}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / Search</nav>
+  <h1>Find a price</h1>
+  <p class="subtitle">Type a service, an AI model, a server size or a question like "vercel vs cloudflare". {entries.length.toLocaleString('en-US')} prices and pages.</p>
+
+  <div class="search-main"><SearchForm id="search-q" label="Service, model or server" /></div>
+  <p class="quick-links" id="search-examples">Try {EXAMPLES.map((q) => <a href={`/search/?q=${encodeURIComponent(q)}`}>{q}</a>)}</p>
+  <noscript><p class="field-note">The search needs JavaScript. Without it, use the list of all pages below.</p></noscript>
+
+  <p id="search-status" class="field-note" role="status">Good places to start:</p>
+  <ol id="search-results" class="search-results">
+    {start.map((e) => <li><div><a href={e.path}>{e.name}</a>{' '}<span class="badge badge-neutral">{e.kind}</span></div><div class="field-note">{e.text}</div></li>)}
+  </ol>
+  <button id="search-more" class="btn" type="button" hidden>Show all results</button>
+
+  <section id="search-pages">
+    <h2>All pages</h2>
+    {groups.map(({ title, items }) => (
+      <details class="search-kind">
+        <summary>{title} ({items.length})</summary>
+        <ul>{items.map((e) => <li><a href={e.path}>{e.name}</a></li>)}</ul>
+      </details>
+    ))}
+  </section>
+</BaseLayout>
+<script>
+  import '../scripts/searchPage.ts';
+</script>

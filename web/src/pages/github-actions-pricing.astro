@@ -33,6 +33,7 @@ const larger = rules.runners
   .filter((r) => /_(4|8|16)_core(_arm)?$|^macos_/.test(r.id))
   .map((r) => ({ r, base: r.id.startsWith('mac') ? macos : runner(`actions_${r.id.split('_')[0]}${r.id.endsWith('_arm') ? '_arm' : ''}`) }))
   .map((x) => ({ ...x, times: x.r.usd_per_minute / x.base.usd_per_minute }));
+const allLarger = rules.runners.filter((r) => r.larger);
 const eight = larger.find((x) => x.r.id === 'linux_8_core')!;
 const sixteen = larger.find((x) => x.r.id === 'linux_16_core')!;
 const wholeMinutes = (times: number) => { const n = Math.floor(10 / times); return `${n} minute${n === 1 ? '' : 's'}`; };
@@ -214,6 +215,12 @@ const jsonLd = [
       </table>
     </div>
     <p class="field-note" style="margin:10px 0 0;">A test that takes 10 minutes on {linux.name} must finish in {wholeMinutes(eight.times)} on 8 cores, or {wholeMinutes(sixteen.times)} on 16, to cost no more, because GitHub rounds up to whole minutes. Larger runners come with GitHub Team and Enterprise Cloud, need a payment method, and are billed in public repositories too.</p>
+    <details style="margin-top:10px;">
+      <summary>A minute on all {allLarger.length} larger runners</summary>
+      <ul class="price-columns">
+        {allLarger.map((r) => <li>{r.name}: <strong>{perMinute(r.usd_per_minute)}</strong></li>)}
+      </ul>
+    </details>
   </div>
 
   <div class="panel">

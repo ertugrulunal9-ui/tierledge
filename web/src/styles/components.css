@@ -543,3 +543,16 @@ a.btn { text-decoration: none; }
   .change-list > li { grid-template-columns: minmax(0, 1fr); }
   .change-day { display: flex; gap: 10px; align-items: baseline; }
 }
+
+/* The search page. */
+.search-main { max-width: 620px; margin-bottom: 10px; }
+.search-main .site-search input { flex: 1; min-width: 0; font-size: 16px; padding: 10px 12px; }
+.search-main .site-search button { padding: 0 16px; }
+.search-results { list-style: none; margin: 8px 0 16px; padding: 0; background: var(--bg-surface); border: 1px solid var(--border); border-radius: var(--radius); }
+.search-results li { padding: 10px 14px; border-bottom: 1px solid var(--border); }
+.search-results li:last-child { border-bottom: 0; }
+.search-results a { font-weight: 600; }
+#search-pages { margin-top: 24px; }
+.search-kind { border-bottom: 1px solid var(--border); padding: 8px 0; }
+.search-kind summary { cursor: pointer; font-weight: 600; }
+.search-kind ul, .price-columns { columns: 3 220px; margin: 8px 0; padding-left: 18px; }

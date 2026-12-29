@@ -1,4 +1,5 @@
 ---
+import SearchForm from '../components/SearchForm.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 <BaseLayout
@@ -12,8 +13,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     <div class="mono" style="font-size:12px;color:var(--cliff);font-weight:600;">HTTP 404</div>
     <h1 style="margin-top:4px;">Page not found</h1>
     <p class="subtitle" style="margin-bottom:16px;">
-      There is no page at this address. One of these may have what you need.
+      There is no page at this address. Search for a service or a model, or start from one of these pages.
     </p>
+    <div class="search-main"><SearchForm id="missing-search" label="Service, model or server" /></div>
     <div class="action-row">
       <a href="/" class="btn btn-primary" style="text-decoration:none;">Stack simulator</a>
       <a href="/calculators/" class="btn" style="text-decoration:none;">All calculators</a>
