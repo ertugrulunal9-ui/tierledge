@@ -109,7 +109,7 @@ export function searchEntries(ds: Dataset): SearchEntry[] {
 
   add('Calculator', '/', 'Stack simulator', 'Hosting, database, sign-in, email and AI in one bill, on your own numbers.', 'calculator total infrastructure estimate', 5);
   for (const c of CALCULATORS) add('Calculator', c.path, c.name, c.note, ALSO[c.path], 8);
-  for (const b of LLM_BRANDS) add('LLM API', b.path, `${b.name} API pricing`, `Every ${b.name} model we track, with a calculator.`, b.provider, 11);
+  for (const b of LLM_BRANDS) add('LLM API', b.path, `${b.name} API pricing`, `Every ${b.name} model we track, with a calculator.`, `${b.provider} ${b.others?.names ?? ''}`.trim(), 11);
 
   for (const s of ds.services) {
     add(CATEGORY[s.category].kind, `/services/${s.id}/`, shortName(s.name), serviceText(ds, s), `${s.name} ${CATEGORY[s.category].words} ${s.database_engine ?? ''} ${s.database_engine === 'Postgres' ? 'postgresql' : ''} ${s.sso ? 'sso saml' : ''} ${s.tiers.some((t) => t.soc2_included) ? 'soc2 soc 2' : ''} ${s.tiers.map((t) => t.name).join(' ')}`, 7);

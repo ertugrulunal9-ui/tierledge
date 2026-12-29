@@ -412,12 +412,13 @@ export function llmCost(model: LlmModel, inp: LlmVolume) {
 export function estimateLlm(model: LlmModel, inp: LlmVolume): LayerEstimate {
   const { isLong, inRate, outRate, cachedRate, cacheFrac, inM, outM, cost } = llmCost(model, inp);
   const rounded = round2(cost);
+  const most = model.long_context_threshold_tokens ?? 0;
   const cliffs: TriggeredCliff[] = isLong
     ? [{
         service_id: model.id,
         severity: 'critical',
         headline: `${model.name} costs more for prompts this long`,
-        detail: `Avg input exceeds ${model.long_context_threshold_tokens ?? 0} tokens; rates jumped to $${exact(inRate)}/$${exact(outRate)} per 1M.`,
+        detail: `Avg input ${most % 1000 === 999 ? `reaches ${most + 1}` : `exceeds ${most}`} tokens; rates jumped to $${exact(inRate)}/$${exact(outRate)} per 1M.`,
         official_url: model.official_url,
       }]
     : [];

@@ -27,7 +27,7 @@ const vendorsWith = (pct: number) => [...new Set(ds.models.filter((m) => m.batch
 const taken = discounts.map((pct) => ({ pct, vendors: vendorsWith(pct) }));
 if (new Set(taken.flatMap((d) => d.vendors)).size !== taken.flatMap((d) => d.vendors).length) throw new Error('One vendor has two batch discounts: rewrite the batch answer');
 const noBatch = [...new Set(ds.models.filter((m) => m.batch_discount_pct === null).map((m) => m.provider))].sort();
-const batchAnswer = `${taken.map(({ pct, vendors }) => `${listNames(vendors)} take${vendors.length === 1 ? 's' : ''} ${pct}% off`).join(', and ')} every token rate for requests sent through the batch API, where results can take up to 24 hours.${noBatch.length > 0 ? ` ${listNames(noBatch)} publishes no batch price.` : ''}`;
+const batchAnswer = `${taken.map(({ pct, vendors }) => `${listNames(vendors)} take${vendors.length === 1 ? 's' : ''} ${pct}% off`).join(', and ')} every token rate for requests sent through the batch API, where results can take a day.${noBatch.length > 0 ? ` ${listNames(noBatch)} publishes no batch price.` : ''}`;
 
 const faqs = [
   {

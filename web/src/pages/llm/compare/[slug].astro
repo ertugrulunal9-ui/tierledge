@@ -87,11 +87,11 @@ function batchSentence(l: LlmModel, r: LlmModel): string {
   if (rest.length === 0) {
     const same = l.batch_discount_pct === r.batch_discount_pct && l.batch_no_cache_discount === r.batch_no_cache_discount;
     const lead = l.batch_discount_pct === r.batch_discount_pct
-      ? `Both cost ${pct}% less through their batch APIs, where results can take up to 24 hours.`
-      : `Through their batch APIs, where results can take up to 24 hours, ${leftName} costs ${l.batch_discount_pct}% less and ${rightName} ${r.batch_discount_pct}% less.`;
+      ? `Both cost ${pct}% less through their batch APIs, where results can take a day.`
+      : `Through their batch APIs, where results can take a day, ${leftName} costs ${l.batch_discount_pct}% less and ${rightName} ${r.batch_discount_pct}% less.`;
     return `${lead} Per 1M tokens, ${leftName} then costs ${prices[0]}, ${rightName} ${prices[1]}. ${same ? 'The discount is the same, so the comparison does not change.' : `At these batch prices, ${compareByLength(bl, br).map(rangeSentence).join(' ').replace(/^./, (c) => c.toLowerCase())}`}`;
   }
-  return `${name(batched[0])} costs ${pct}% less through its batch API, where results can take up to 24 hours: ${prices[0]} per 1M tokens. ${rest[0].provider} publishes no batch price. Against ${name(rest[0])}${isPeakPriced(rest[0]) ? ' at peak rates' : ''}: ${compareByLength(bl, br).map(rangeSentence).join(' ')}`;
+  return `${name(batched[0])} costs ${pct}% less through its batch API, where results can take a day: ${prices[0]} per 1M tokens. ${rest[0].provider} publishes no batch price. Against ${name(rest[0])}${isPeakPriced(rest[0]) ? ' at peak rates' : ''}: ${compareByLength(bl, br).map(rangeSentence).join(' ')}`;
 }
 const longSentence = both
   .filter((m) => m.long_context_threshold_tokens)
@@ -235,7 +235,7 @@ const RATE_ROWS: { label: string; note?: string; value: (m: LlmModel) => number 
             </tr>
           )}
           <tr>
-            <td><strong>Batch</strong><div class="field-note">input / output, results within 24 hours</div></td>
+            <td><strong>Batch</strong><div class="field-note">input / output, results can take a day</div></td>
             {both.map((m) => { const b = batchPrices(m); return <td class="num">{m.batch_discount_pct === null ? 'None listed' : `${rate(b.input_per_1m_usd)} / ${rate(b.output_per_1m_usd)}`}</td>; })}
           </tr>
           {changing?.scheduled_price && (

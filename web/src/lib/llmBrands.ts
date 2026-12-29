@@ -10,6 +10,12 @@ export interface LlmBrand {
   path: string;
   /** Charges on the vendor's pages that a price per token leaves out. Read on 25 December 2026, those of xAI on 29 December. */
   extra: string;
+  /** What the vendor says about the time a batch takes, where it promises none. */
+  batchNote?: string;
+  /** What its cache needs to work well. */
+  cacheNote?: string;
+  /** Models we do not price on their own: what they cost, and the names people search for. */
+  others?: { note: string; names: string };
 }
 
 /** Vendors with a page of their own: those with several tracked models. */
@@ -17,7 +23,13 @@ export const LLM_BRANDS: LlmBrand[] = [
   { provider: 'OpenAI', slug: 'openai', name: 'OpenAI', extra: 'OpenAI adds 10% when requests have to be processed in one region, on models released since March 5, 2026.' },
   { provider: 'Anthropic', slug: 'claude', name: 'Claude', extra: 'Anthropic adds 10% if you ask for processing in the US only, on Claude 4.6 and later models.' },
   { provider: 'Google', slug: 'gemini', name: 'Gemini', extra: 'Google bills storage by the hour for caches you create yourself. Its automatic caching has no storage fee.' },
-  { provider: 'xAI', slug: 'grok', name: 'Grok', extra: 'xAI adds 10% when a request uses its US regional endpoint, and doubles every rate with priority processing. A request that breaks its usage rules is still billed, and one that its Responses API blocks before answering costs $0.05. The xAI docs now carry the company name SpaceXSI.' },
+  { provider: 'xAI', slug: 'grok', name: 'Grok', extra: 'xAI adds 10% when a request uses its US regional endpoint, which serves only Grok 4.7 and 4.6, and doubles every rate with priority processing. A request that breaks its usage rules is still billed, and one that its Responses API blocks before answering costs $0.05. The xAI docs now carry the company name SpaceXSI.',
+    batchNote: 'xAI says that most batches are done within 24 hours, and guarantees no time.',
+    cacheNote: 'Send a prompt_cache_key with each request: xAI says that without it you often pay the full input price.',
+    others: {
+      note: 'xAI also sells three Grok 4.20 models at the rates of Grok 4.3. The old grok-3, grok-4-0709, grok-4-fast and grok-4-1-fast names still work, but Grok 4.3 answers them and you pay its rates.',
+      names: 'grok-4.20 grok-3 grok-4-0709 grok-4-fast grok-4-1-fast grok-code-fast-1 grok-build',
+    } },
   { provider: 'DeepSeek', slug: 'deepseek', name: 'DeepSeek', extra: '' },
 ].map((b) => ({ ...b, path: `/llm/${b.slug}/` }));
 

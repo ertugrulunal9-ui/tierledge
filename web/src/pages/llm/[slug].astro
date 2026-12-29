@@ -62,7 +62,7 @@ const bulk = rows.find((r) => r.w.id === 'classify')!;
 const [bulkBatch] = rankModels([batch], bulk.w);
 const batchAnswer = m.batch_discount_pct === null
   ? `${m.provider} publishes no batch price for ${m.name}.${isPeakPriced(m) ? ' Off-peak requests cost half.' : ''}`
-  : `Yes. Requests sent through the ${m.provider} batch API cost ${m.batch_discount_pct}% less: ${rate(batch.input_per_1m_usd)} in${m.batch_no_cache_discount ? '' : ','} ${m.batch_no_cache_discount ? `and ${rate(batch.output_per_1m_usd)} out per 1M tokens, with no lower rate for cached input` : `${rate(batch.output_per_1m_usd)} out and ${rate(batch.cached_input_per_1m_usd)} cached per 1M tokens`}${until}. Results can take up to 24 hours. Our ${bulk.w.label.toLowerCase()} example drops from ${usd(bulk.cost)} to ${usd(bulkBatch.cost)}/mo.`;
+  : `Yes. Requests sent through the ${m.provider} batch API cost ${m.batch_discount_pct}% less: ${rate(batch.input_per_1m_usd)} in${m.batch_no_cache_discount ? '' : ','} ${m.batch_no_cache_discount ? `and ${rate(batch.output_per_1m_usd)} out per 1M tokens, with no lower rate for cached input` : `${rate(batch.output_per_1m_usd)} out and ${rate(batch.cached_input_per_1m_usd)} cached per 1M tokens`}${until}. Results can take a day. Our ${bulk.w.label.toLowerCase()} example drops from ${usd(bulk.cost)} to ${usd(bulkBatch.cost)}/mo.`;
 
 const headline = `${m.name} costs ${rate(m.input_per_1m_usd)} per 1M input tokens and ${rate(m.output_per_1m_usd)} per 1M output tokens${until}. Cached input costs ${rate(m.cached_input_per_1m_usd)}.`;
 const nextSentence = next
@@ -172,7 +172,7 @@ const jsonLd = [
           )}
           {m.batch_discount_pct !== null && (
             <tr>
-              <td><strong>Batch</strong><div class="field-note">{threshold ? `up to ${threshold.toLocaleString('en-US')} input tokens` : 'results within 24 hours'}{lastDay && `, through ${lastDay}`}</div></td>
+              <td><strong>Batch</strong><div class="field-note">{threshold ? `up to ${threshold.toLocaleString('en-US')} input tokens` : 'results can take a day'}{lastDay && `, through ${lastDay}`}</div></td>
               <td class="num">{rate(batch.input_per_1m_usd)}</td><td class="num">{rate(batch.cached_input_per_1m_usd)}</td><td class="num">{rate(batch.output_per_1m_usd)}</td>
             </tr>
           )}
@@ -199,7 +199,7 @@ const jsonLd = [
     )}
     {inCopilot && (
       <p class="field-note" style="margin:10px 0 0;">
-        Inside GitHub Copilot, {m.name} is billed at {copilotGap !== 'rates' ? 'these same rates' : cachedOnly ? `these same rates, except cached input: ${rate(inCopilot.cached_input_per_1m_usd)}` : `${rate(inCopilot.input_per_1m_usd)} in and ${rate(inCopilot.output_per_1m_usd)} out`}{copilotGap === 'long' && `, but the long-context price starts above ${inCopilot.long_context_threshold_tokens!.toLocaleString('en-US')} input tokens`}{copilotGap === 'write' && ' without a charge for cache writes'}, paid with AI credits{!inCopilot.plans.includes('pro') && ', and it needs Pro+ or a bigger plan'}. <a href="/github-copilot-credits/">See what your credits buy</a>.
+        Inside GitHub Copilot, {m.name} is billed at {copilotGap !== 'rates' ? 'these same rates' : cachedOnly ? `these same rates, except cached input: ${rate(inCopilot.cached_input_per_1m_usd)}${inCopilot.long_context_cached_input_per_1m_usd ? `, and ${rate(inCopilot.long_context_cached_input_per_1m_usd)} for long prompts` : ''}` : `${rate(inCopilot.input_per_1m_usd)} in and ${rate(inCopilot.output_per_1m_usd)} out`}{copilotGap === 'long' && `, but the long-context price starts above ${inCopilot.long_context_threshold_tokens!.toLocaleString('en-US')} input tokens`}{copilotGap === 'write' && ' without a charge for cache writes'}, paid with AI credits{!inCopilot.plans.includes('pro') && ', and it needs Pro+ or a bigger plan'}. <a href="/github-copilot-credits/">See what your credits buy</a>.
       </p>
     )}
     {m.scheduled_cache_write && <p class="field-note" style="margin:10px 0 0;">{scheduledWriteNote(m)} The totals below leave that out.</p>}

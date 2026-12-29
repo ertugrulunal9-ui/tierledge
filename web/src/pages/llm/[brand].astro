@@ -82,7 +82,7 @@ const discounts = [...new Set(batched.map((m) => m.batch_discount_pct))];
 if (discounts.length > 1) throw new Error(`${brand.name} batch discounts differ by model: rewrite the batch answer`);
 const batchAnswer = batched.length === 0
   ? `No. ${brand.provider} publishes no batch price.${peak && ` ${peak}`}`
-  : `Yes. Requests sent through the ${brand.provider} batch API cost ${discounts[0]}% less${batched.length === all.length ? ' on every model listed here' : ` on ${listNames(batched.map((m) => shortName(m.name)))}`}. Results can take up to 24 hours.`;
+  : `Yes. Requests sent through the ${brand.provider} batch API cost ${discounts[0]}% less${batched.length === all.length ? ' on every model listed here' : ` on ${listNames(batched.map((m) => shortName(m.name)))}`}. Results can take a day.${brand.batchNote ? ` ${brand.batchNote}` : ''}`;
 
 const agent = WORKLOADS.find((w) => w.id === 'agent')!;
 const steady = rankModels(models.filter((m) => !m.scheduled_price), start);
@@ -99,6 +99,7 @@ const announcedWrites = announced.includes(example) ? cacheWriteCeiling({ ...exa
 const writeSentence = [
   writes > 0 ? ` Writing new input to the cache can add up to ${usd(writes)}/mo.` : writers.length > 0 && ` Writing new input to the cache costs extra on ${listNames(writers.map((m) => shortName(m.name)))}.`,
   announced.length > 0 && ` From ${writeDate}, writing new input to the cache costs extra on ${listNames(announced.map((m) => shortName(m.name)))}${announcedWrites > 0 ? `: up to ${usd(announcedWrites)}/mo more in this example` : ''}.`,
+  brand.cacheNote && ` ${brand.cacheNote}`,
 ].filter(Boolean).join('');
 const cachingAnswer = `Cached input costs ${share} of the normal input rate${shares[0] === shares[shares.length - 1] ? '' : ', depending on the model'}. Our coding agent example sends ${agent.requestsPerDay} requests a day with ${agent.inputTokens.toLocaleString('en-US')} input tokens each. On ${shortName(example.name)} it costs ${usd(monthly(agent.cachePct))}/mo with ${agent.cachePct}% of the input cached, and ${usd(monthly(0))}/mo without caching${atPeak && `, both${atPeak}`}.${writeSentence}`;
 
@@ -239,6 +240,7 @@ const jsonLd = [
         </div>
       </>
     ))}
+    {brand.others && <p class="field-note" style="margin:10px 0 0;">{brand.others.note}</p>}
     <div class="action-row" style="margin:10px 0 0;">
       <a class="btn" href={official} target="_blank" rel="noopener noreferrer">Official pricing page</a>
       <a class="btn" href={reportIssueUrl(`Outdated price: ${brand.name} API`, `Source: ${official}\nLast verified: ${latest}`)} target="_blank" rel="noopener noreferrer">Report an outdated price</a>

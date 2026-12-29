@@ -77,6 +77,18 @@ const cases = [
   },
 ];
 
+// The price for long prompts of every current model, on both sides of the prompt length where it starts.
+for (const m of bundle.models.filter((x) => x.long_context_threshold_tokens)) {
+  for (const avg_input_tokens of [m.long_context_threshold_tokens, m.long_context_threshold_tokens + 1]) {
+    cases.push({
+      label: `llm:${m.id}-${avg_input_tokens}`,
+      inp: { ...cases.find((c) => c.label === 'cliff:clerk-100k-haiku-long').inp, llm_model_id: m.id, avg_input_tokens },
+      credit: 0,
+      months: 1,
+    });
+  }
+}
+
 // Supabase Auth with and without Supabase as the database, across its user and SOC2 thresholds.
 for (const database_id of ['supabase', 'turso']) {
   for (const [mau, need_soc2] of [[40000, false], [60000, false], [150000, true]]) {
@@ -270,7 +282,7 @@ for (const c of cases) {
     ['layers', layerKey(rust), layerKey(ts)],
     ['swaps', swapKey(rust), swapKey(ts)],
     ['formulas', rust.layers.map((l) => l.formula).join('|'), ts.layers.map((l) => l.formula).join('|')],
-    ['cliffs', rust.cliffs.map((x) => x.headline).join('|'), ts.cliffs.map((x) => x.headline).join('|')],
+    ['cliffs', rust.cliffs.map((x) => `${x.headline} ${x.detail}`).join('|'), ts.cliffs.map((x) => `${x.headline} ${x.detail}`).join('|')],
     ['expiry_m13', rust.expiry_cliff_24m[12].billed_usd, ts.expiry_cliff_24m[12].billed_usd],
   ];
   for (let i = 0; i < rust.scaling_curve.length; i++) {

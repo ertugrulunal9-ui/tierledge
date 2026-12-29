@@ -276,6 +276,24 @@ fn announced_price_change_applies_on_its_effective_date() {
 }
 
 #[test]
+fn a_long_prompt_rate_can_start_at_a_round_number_or_above_it() {
+    let mut m = ds().models.into_iter().find(|x| x.id == "xai/grok-4.7").unwrap();
+    (m.input_per_1m_usd, m.output_per_1m_usd) = (2.0, 6.0);
+    (m.long_context_input_per_1m_usd, m.long_context_output_per_1m_usd) = (Some(4.0), Some(12.0));
+    let mut bill = |most: u64, tokens: u64| {
+        m.long_context_threshold_tokens = Some(most);
+        let est = estimate_llm(&m, &llm_input(tokens, 0.0));
+        (est.monthly_usd, est.cliffs.first().map(|c| c.detail.split(';').next().unwrap().to_string()))
+    };
+    // xAI: "≥ 200k prompt tokens". 6,000M in and 30M out a month.
+    assert_eq!(bill(199_999, 199_999), (12_179.94, None));
+    assert_eq!(bill(199_999, 200_000), (24_360.0, Some("Avg input reaches 200000 tokens".into())));
+    // OpenAI: more than 272,000.
+    assert_eq!(bill(272_000, 272_000), (16_500.0, None));
+    assert_eq!(bill(272_000, 272_001), (33_000.12, Some("Avg input exceeds 272000 tokens".into())));
+}
+
+#[test]
 fn announced_cache_write_charge_applies_on_its_effective_date() {
     let write_rate = |today: &str| {
         let mut d = ds();

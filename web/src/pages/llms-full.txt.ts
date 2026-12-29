@@ -69,7 +69,7 @@ export async function GET(): Promise<Response> {
   lines.push(`## LLM API Models (${bundle.models.length} current, ${bundle.older_models.length} older)`, '');
   for (const m of [...bundle.models, ...bundle.older_models]) {
     const lc = m.long_context_threshold_tokens
-      ? ` | long-context >${m.long_context_threshold_tokens} tok: $${m.long_context_input_per_1m_usd}/$${m.long_context_output_per_1m_usd}`
+      ? ` | long-context ${m.long_context_threshold_tokens % 1000 === 999 ? `>=${m.long_context_threshold_tokens + 1}` : `>${m.long_context_threshold_tokens}`} tok: $${m.long_context_input_per_1m_usd}/$${m.long_context_output_per_1m_usd}`
       : '';
     const next = m.scheduled_price
       ? ` through ${lastDayBefore(m.scheduled_price.effective_date)} | from ${m.scheduled_price.effective_date}: $${m.scheduled_price.input_per_1m_usd} in / $${m.scheduled_price.output_per_1m_usd} out / $${m.scheduled_price.cached_input_per_1m_usd} cached`

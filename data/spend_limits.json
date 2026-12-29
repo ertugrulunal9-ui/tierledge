@@ -445,7 +445,7 @@
     "on_by_default": null,
     "summary": "You buy credits first, and requests are rejected when they are used up. That is the default: the limit for monthly invoices is $0 until you ask xAI to raise it.",
     "free_plan": null,
-    "still_billed": "With auto top-up switched on, xAI buys more credits, up to the most a month that you set.",
+    "still_billed": "With auto top-up switched on, more credits are bought for you, up to the monthly maximum you set.",
     "delay": null,
     "resume": "Buy credits, or raise the limit for invoices.",
     "setup": "Billing > API spend management",

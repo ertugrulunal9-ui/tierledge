@@ -420,11 +420,13 @@ pub fn estimate_llm(model: &LlmModel, inp: &StackInput) -> LayerEstimate {
     let cost = in_m * (1.0 - cache_frac) * in_rate + in_m * cache_frac * cached_rate + out_m * out_rate;
     let mut cliffs = Vec::new();
     if is_long {
+        let most = model.long_context_threshold_tokens.unwrap_or(0);
+        let crossed = if most % 1000 == 999 { format!("reaches {}", most + 1) } else { format!("exceeds {most}") };
         cliffs.push(TriggeredCliff {
             service_id: model.id.clone(),
             severity: "critical".into(),
             headline: format!("{} costs more for prompts this long", model.name),
-            detail: format!("Avg input exceeds {} tokens; rates jumped to ${}/${} per 1M.", model.long_context_threshold_tokens.unwrap_or(0), exact(in_rate), exact(out_rate)),
+            detail: format!("Avg input {} tokens; rates jumped to ${}/${} per 1M.", crossed, exact(in_rate), exact(out_rate)),
             official_url: model.official_url.clone(),
         });
     }
