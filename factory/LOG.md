@@ -16,6 +16,8 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
 - İki incelemeden: fiyatların hepsi doğruydu, ama Vultr'ın VX1 serisi (16 GB'tan sonra daha ucuz) ve Lightsail'in kendi işlemcili boyları eksikti, sayfa ikincisi için "satmıyor" diyordu.
   OVHcloud'un tükenen fiyatları görünürken Hetzner'inkiler gizliydi; artık her satıcı için parantez içinde. Stok değişince yayını durduran denetim yerine cümle koşula bağlandı.
   Canlıdaki "DigitalOcean 1 GB'ın üstünde daha pahalı" cümlesi yalnız Helsinki için doğruydu: düzeltme kaydı eklendi.
+- Üçüncü inceleme: fiyatların hepsi yine doğru. VX1'in saatlik tavanı olmadığı fiyat satırında, Hetzner düzeltmesinde Nürnberg, OVHcloud cevabında stok cümlesinin yeri düzeldi. İki test ve sayfa açıklaması
+  satıcının o günkü stoğuna bağlıydı; Hetzner'in ucuz boyları geri gelse yayın dururdu. Artık stoğu değiştirilmiş bir kopyada da geçiyorlar.
 - `scripts/check-servers.mjs` artık altı satıcının 246 boyunu ve OVHcloud'un stoğunu yaklaşık 7 saniyede karşılaştırıyor. `check-parity.mjs` motoru bir kez derliyor: 55 saniyeden 22 saniyeye indi.
 - `/services/hetzner/`: Hetzner Cloud'un 26 sunucusunun hepsi, dört bölgede dolar ve avro fiyatı, içindeki trafik ve satışta olup olmadığıyla (`data/server_lists.json`). Sayfa eskiden yalnız
   Helsinki'deki yedi CPX boyunu gösteriyordu. Kapalı sunucunun, yedeğin ve eski fiyatlı sunucunun nasıl faturalandığı da Hetzner'in kendi belgesinden. `scripts/check-servers.mjs` listeleri birkaç saniyede satıcıyla karşılaştırıyor.

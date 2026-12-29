@@ -32,7 +32,7 @@ const euro = (n: number) => `\u20ac${n.toLocaleString('en-US', { minimumFraction
             <tbody>
               {g.servers.map((s) => (
                 <tr>
-                  <td><strong>{ram(s.memory_gb)}, {cores(s)}</strong><div class="field-note">{s.disk_gb.toLocaleString('en-US')} GB disk{code(s) && ` \u00b7 ${s.name}`}{place(s) && ` \u00b7 ${place(s)}`}</div></td>
+                  <td><strong>{ram(s.memory_gb)}, {cores(s)}</strong>{(!s.available || shown(s).sold_out) && !g.soldOut && <>{' '}<span class="badge badge-neutral">Not on sale</span></>}<div class="field-note">{s.disk_gb.toLocaleString('en-US')} GB disk{code(s) && ` \u00b7 ${s.name}`}{place(s) && ` \u00b7 ${place(s)}`}</div></td>
                   <td class="num mono">{traffic(list, shown(s).included_traffic)}</td>
                   <td class="num mono">{usd(shown(s).usd)}</td>
                 </tr>

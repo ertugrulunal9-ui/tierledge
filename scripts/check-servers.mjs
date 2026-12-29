@@ -166,6 +166,17 @@ compareList(byId('vultr-servers'), vultr.map((p) => {
     prices: p.type === 'vx1' ? { [p.locations.every((id) => ['ord', 'sea'].includes(id)) ? 'chicago-seattle' : 'vx1']: row(p.monthly_cost) } : p.locations.join() === 'ewr' ? { 'new-jersey': row(p.monthly_cost) } : { most: row(p.monthly_cost), ...(p.locations.includes('sao') && { 'sao-paulo': row(p.location_cost.sao.monthly_cost) }) },
   };
 }));
+// Our page prices the region "vx1" as a place in the USA, Europe and Asia-Pacific, so each size needs a city in all three.
+const EUROPE = ['NL', 'FR', 'DE', 'GB', 'ES', 'PL', 'SE', 'IT'];
+const countryOf = Object.fromEntries(vultrRegions.regions.map((r) => [r.id, r.country]));
+for (const p of vultr.filter((x) => x.type === 'vx1' && !x.locations.every((id) => ['ord', 'sea'].includes(id)))) {
+  const countries = p.locations.map((id) => countryOf[id]);
+  for (const [area, there] of [['the USA', countries.includes('US')], ['Europe', countries.some((c) => EUROPE.includes(c))], ['Asia-Pacific', countries.some((c) => ['AU', 'JP', 'SG', 'KR', 'IN'].includes(c))]]) {
+    if (!there) differences.push(`Vultr ${p.id}: no city in ${area} has it any more, but our list says so`);
+  }
+}
+const bare = vultrPlans.plans.find((p) => p.id === 'vx1-m-2c-16g');
+compare('Vultr VX1 without a disk, 16 GB, in the note', byId('vultr-servers').note.match(/16 GB of memory for \$([\d.]+)/)?.[1], bare?.monthly_cost.toFixed(2));
 const vx1 = new Set(vultr.filter((p) => p.type === 'vx1').flatMap((p) => p.locations));
 compare('Vultr cities with VX1', byId('vultr-servers').regions.find((r) => r.id === 'vx1').name, `Up to ${vx1.size} cities`);
 const cities = vultr.find((p) => p.id === 'vc2-1c-1gb').locations.filter((id) => id !== 'sao');

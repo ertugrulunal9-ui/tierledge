@@ -68,7 +68,7 @@ function rowOf(l: ServerList, s: ServerState): ServerRow {
   const includes = price.included_traffic === null ? 'No limit on traffic.' : `Includes ${traffic(l, price.included_traffic)} of traffic${l.free_traffic > 0 ? `, and ${traffic(l, l.free_traffic)} for the account` : ''}.`;
   return {
     ...row,
-    detail: `${est.server}: ${specs(server)}. ${region.id === 'most' ? `Same price in ${region.name}` : region.id === 'all' ? 'Same price in every location' : `In ${region.cities}`}. ${includes}${missed ? ` ${missed.server} for ${usd(missed.monthly_usd)} was not on sale when we checked.` : ''}`,
+    detail: `${est.server}: ${specs(server)}. ${region.id === 'most' ? `Same price in ${region.name}` : region.id === 'all' ? 'Same price in every location' : `In ${region.cities}`}. ${includes}${missed ? ` ${missed.server} ${missed.traffic_usd > 0 ? `would cost ${usd(missed.monthly_usd)} with this traffic, but` : `for ${usd(missed.monthly_usd)}`} was not on sale when we checked.` : ''}`,
     formula: est.traffic_usd > 0 ? `${usd(price.usd)} + ${usd(est.traffic_usd)} for traffic` : '',
   };
 }

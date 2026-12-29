@@ -2121,7 +2121,11 @@ fn server_lists_are_checked() {
     fails(|l| l.regions[0].areas = vec!["mars".into()], "doubled, unnamed or without a server");
     fails(|l| l.vendor = "Vultr".into(), "second one of its vendor");
     fails(|l| l.servers.iter_mut().filter(|s| s.available).take(1).for_each(|s| s.prices.iter_mut().for_each(|p| p.sold_out = true)), "sold out in every region");
-    fails(|l| { let s = l.servers.iter_mut().find(|s| !s.available && s.prices.len() > 1).unwrap(); s.prices[0].sold_out = true; }, "on sale somewhere and not available");
+    fails(|l| {
+        let s = l.servers.iter_mut().find(|s| s.prices.len() > 1).unwrap();
+        s.available = false;
+        (s.prices[0].sold_out, s.prices[1].sold_out) = (true, false);
+    }, "on sale somewhere and not available");
     fails(|l| l.sources[0] = "http://www.hetzner.com".into(), "https:// source");
     fails(|l| l.servers[1].name = l.servers[0].name.clone(), "a duplicate or has a missing value");
     fails(|l| l.servers[0].prices[0].region = "mars".into(), "in an unknown region");
@@ -2221,10 +2225,18 @@ fn servers_by_need() {
     assert_eq!(usd("Amazon Lightsail", ServerNeed { dedicated: true, ..need("usa", 8.0) }), Some(84.0));
     assert_eq!(usd("OVHcloud", ServerNeed { dedicated: true, ..need("usa", 8.0) }), None);
     // The VX1 servers of Vultr stand in the USA, Europe and Asia, the biggest only in the USA. Elsewhere there is the older kind.
-    let own = |area: &str, memory_gb: f64| at("Vultr", ServerNeed { dedicated: true, ..need(area, memory_gb) }).map(|e| e.server);
-    assert_eq!(own("europe", 16.0).as_deref(), Some("vx1-m-2c-16g-120s"));
-    assert_eq!(own("other", 16.0).as_deref(), Some("voc-m-2c-16gb-100s-amd"));
-    assert_eq!((own("usa", 384.0).as_deref(), own("europe", 384.0)), (Some("vx1-m-48c-384g-2880s"), None));
+    // Cities gain and lose them, so the test makes its own.
+    let mut vultr = d.server_lists.iter().find(|l| l.vendor == "Vultr").unwrap().clone();
+    vultr.servers.truncate(3);
+    for (s, (name, memory_gb, usd, region)) in vultr.servers.iter_mut().zip([("old", 16.0, 80.0, "most"), ("vx1", 16.0, 70.0, "vx1"), ("big", 384.0, 1500.0, "chicago-seattle")]) {
+        (s.name, s.memory_gb, s.dedicated, s.available) = (name.into(), memory_gb, true, true);
+        s.prices.truncate(1);
+        (s.prices[0].region, s.prices[0].usd) = (region.into(), usd);
+    }
+    let own = |area: &str, memory_gb: f64| estimate_server(&vultr, &ServerNeed { dedicated: true, ..need(area, memory_gb) }).map(|e| e.server);
+    assert_eq!(own("europe", 16.0).as_deref(), Some("vx1"));
+    assert_eq!(own("other", 16.0).as_deref(), Some("old"));
+    assert_eq!((own("usa", 384.0).as_deref(), own("europe", 384.0)), (Some("big"), None));
     assert_eq!(usd("Linode (Akamai)", ServerNeed { disk_gb: 100.0, ..need("usa", 1.0) }), Some(48.0));
     assert_eq!(usd("Linode (Akamai)", ServerNeed { vcpus: 4, ..need("usa", 1.0) }), Some(48.0));
 }

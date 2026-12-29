@@ -32,15 +32,15 @@ const lowest = (change: Partial<ServerState>) => {
 /** "$20.00 at Vultr" */
 const at = (r: ServerRow) => `${usd(r.est!.monthly_usd)} at ${r.vendor}`;
 const list = (id: string) => lists.find((l) => l.id === id)!;
-/** The three areas, together where the vendor and the price are the same: "$20.00 at Vultr in the USA and Europe" */
-const inUsaEuropeAsia = (memory: number) => {
-  const places = [[USA, 'the USA'], [EUROPE, 'Europe'], [ASIA, 'Asia-Pacific']] as const;
+const PLACES = [[USA, 'the USA'], [EUROPE, 'Europe'], [ASIA, 'Asia-Pacific']] as const;
+/** Areas with the same text stand together: "$20.00 at Vultr in the USA and Europe" */
+const byPlace = (places: readonly (readonly [number, string])[], texts: (area: number) => string[]) => {
   const by = new Map<string, string[]>();
-  for (const [area, name] of places) {
-    const text = lowest({ area, memory });
-    by.set(text, [...(by.get(text) ?? []), name]);
-  }
-  const parts = [...by].map(([text, names]) => `${text} in ${listNames(names)}`);
+  for (const [area, name] of places) for (const text of texts(area)) by.set(text, [...(by.get(text) ?? []), name]);
+  return [...by].map(([text, names]) => `${text} in ${listNames(names)}`);
+};
+const inUsaEuropeAsia = (memory: number) => {
+  const parts = byPlace(PLACES, (area) => [lowest({ area, memory })]);
   return parts.length > 2 ? listNames(parts) : parts.join(' and ');
 };
 
@@ -58,6 +58,11 @@ const tables = [
 const missing = (r: ServerRow) => (r.est?.sold_out ? r.est : r.missed);
 const brackets = tables.some((t) => t.sizes.some((s) => s.cells.some((c) => missing(c.row))));
 const missedEight = notOnSale(ranked({ area: EUROPE, memory: 8 }));
+/** Lower prices of servers that were not on sale, for the short answer: "with 4 GB $5.35 at OVHcloud in the USA and Europe" */
+const missedShort = [4, 8].flatMap((memory) => {
+  const texts = byPlace(PLACES, (area) => notOnSale(ranked({ area, memory })));
+  return texts.length > 0 ? [`with ${memory} GB ${listNames(texts)}`] : [];
+});
 const ovh = list('ovhcloud-servers');
 const ovhStock = stock(ovh);
 
@@ -91,7 +96,7 @@ const faqs = [
   },
   {
     q: 'What does a VPS with 8 GB of memory cost?',
-    a: `In the USA ${listNames(onSale(ranked({ memory: 8 })).map(at))}. In Europe the lowest price is ${lowest({ area: EUROPE, memory: 8 })}. With processors that no other customer uses you pay from ${own(USA)} in the USA and ${own(EUROPE)} in Europe.${missedEight.length > 0 ? ` Vendors also list lower prices in Europe that were not on sale when we checked: ${listNames(missedEight)}.` : ''}`,
+    a: `In the USA ${listNames(onSale(ranked({ memory: 8 })).map(at))}. In Europe the lowest price is ${lowest({ area: EUROPE, memory: 8 })}. With processors that no other customer uses you pay from ${byPlace(PLACES.slice(0, 2), (area) => [own(area)]).join(' and from ')}.${missedEight.length > 0 ? ` Vendors also list lower prices in Europe that were not on sale when we checked: ${listNames(missedEight)}.` : ''}`,
   },
   {
     q: 'Can I really get an OVHcloud VPS at that price?',
@@ -118,7 +123,12 @@ if (lists.some((l) => !/^Full price/.test(l.rules.stopped))) throw new Error('Th
 if (needOf(plain).area !== 'usa' || lists.length !== 6 || lists.some((l) => (l.rules.billed === 'By the month') !== (l === ovh))) throw new Error('The VPS page counts six vendors and names the one that sells whole months');
 
 const title = datedTitle('VPS Price Comparison by Memory and Region', latestOf(...checked));
-const desc = `The same server at Hetzner, DigitalOcean, Vultr, Linode, Lightsail and OVHcloud. With 4 GB: ${inUsaEuropeAsia(4)}.`;
+/** The prices can take many words when each area has another cheapest vendor. Search engines cut a long description. */
+const desc = [
+  `The same server at Hetzner, DigitalOcean, Vultr, Linode, Lightsail and OVHcloud. With 4 GB: ${inUsaEuropeAsia(4)}.`,
+  `The same server at Hetzner, DigitalOcean, Vultr, Linode, Lightsail and OVHcloud. 4 GB in the USA: ${lowest({ memory: 4 })}.`,
+  'The same server at Hetzner, DigitalOcean, Vultr, Linode, Lightsail and OVHcloud, by memory and place, with the full price for a month.',
+].find((text) => text.length <= 170)!;
 const jsonLd = [
   buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Calculators', path: '/calculators/' }, { name: 'VPS pricing', path: '/vps-pricing/' }]),
   buildFaqSchema(faqs),
@@ -130,7 +140,7 @@ const jsonLd = [
   <p class="subtitle">{lists.reduce((n, l) => n + l.servers.length, 0)} server sizes from {lists.length} vendors, by memory, place and traffic. Last checked {checkedSpan(checked)}.</p>
 
   <div class="answer-box">
-    <strong>Direct answer:</strong> The cheapest server on sale with 4 GB of memory costs {inUsaEuropeAsia(4)}. With 8 GB it is {inUsaEuropeAsia(8)}. Prices are for a full month with an IPv4 address, before tax.{missedEight.length > 0 && ` Vendors list lower prices too, but these servers were not on sale when we checked: with 8 GB in Europe, ${listNames(missedEight)}.`}
+    <strong>Direct answer:</strong> The cheapest server on sale with 4 GB of memory costs {inUsaEuropeAsia(4)}. With 8 GB it is {inUsaEuropeAsia(8)}. Prices are for a full month with an IPv4 address, before tax.{missedShort.length > 0 && ` Vendors list lower prices too, but these servers were not on sale when we checked: ${missedShort.join('; ')}.`}
   </div>
 
   <div class="panel stack-gap" id="calculator">
@@ -216,6 +226,7 @@ const jsonLd = [
       </>
     ))}
     {high && <p style="margin:10px 0 0;">With 16 GB or more, Linode's price is that of its High Memory servers. The first one has {ram(serverOf(high).memory_gb)}, but only {cores(serverOf(high))} and a disk of {serverOf(high).disk_gb} GB. If you need more of those, enter them in the calculator: the order changes.</p>}
+    <p style="margin:10px 0 0;">Every server here has a disk of its own. Vultr also sells VX1 servers without one: they cost less, but you pay for the volume they start from.</p>
     <p style="margin:10px 0 0;">All the sizes we track, with processors, disk and traffic: {lists.map((l, i) => <>{i > 0 && (i === lists.length - 1 ? ' and ' : ', ')}<a href={listPath(l)}>{l.vendor}</a></>)}.</p>
   </div>
 
