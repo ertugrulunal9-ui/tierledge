@@ -14,11 +14,11 @@ import { millionPrice } from './speech';
 import { paidPlan, perGb, trafficPrice } from './storage';
 import { storagePairs } from './storageCompare';
 import { hourPrice } from './transcription';
-import type { Dataset, LlmModel, Service } from './types';
+import type { Dataset, LlmModel, Service, StoragePlan, Tier } from './types';
 
 const CATEGORY: Record<string, { kind: string; words: string }> = {
   hosting: { kind: 'Hosting', words: 'host deploy app server website' },
-  database: { kind: 'Database', words: 'db sql postgres storage' },
+  database: { kind: 'Database', words: 'db sql storage' },
   auth: { kind: 'Sign-in', words: 'auth authentication login users' },
   email: { kind: 'Email', words: 'mail send transactional' },
 };
@@ -27,11 +27,11 @@ const CATEGORY: Record<string, { kind: string; words: string }> = {
 const ALSO: Record<string, string> = {
   '/llm/': 'ai model token tokens chatgpt',
   '/llm/shutdown-dates/': 'deprecated deprecation retired sunset end of life model closes',
-  '/image-generation-pricing/': 'picture photo dall-e nano banana',
+  '/image-generation-pricing/': 'picture photo dall-e dalle nano banana',
   '/speech-to-text-pricing/': 'stt transcription transcribe whisper audio subtitles',
   '/text-to-speech-pricing/': 'tts voice speech audio elevenlabs',
   '/embedding-pricing/': 'embeddings rag vectors',
-  '/vector-database-pricing/': 'rag vectors pgvector semantic',
+  '/vector-database-pricing/': 'rag vectors vectordb pgvector semantic',
   '/sandbox-pricing/': 'code interpreter execution microvm agent',
   '/search-api-pricing/': 'serp google bing results web',
   '/ai-agent-cost/': 'coding support bot claude code',
@@ -39,7 +39,7 @@ const ALSO: Record<string, string> = {
   '/hosting-pricing/': 'paas container deploy server app',
   '/vps-pricing/': 'virtual machine droplet cloud server memory ram 1 2 4 8 16 32 64 gb',
   '/bandwidth/': 'egress traffic transfer cdn',
-  '/postgres-pricing/': 'database sql',
+  '/postgres-pricing/': 'postgresql database sql soc2',
   '/storage-pricing/': 's3 bucket files blob egress',
   '/log-pricing/': 'logs observability errors monitoring',
   '/github-actions-pricing/': 'ci runner build',
@@ -51,13 +51,42 @@ const ALSO: Record<string, string> = {
   '/compare/': 'comparison',
   '/credits/': 'startup program',
   '/auth-pricing/': 'authentication login sign-in users mau',
-  '/sso-pricing/': 'saml scim okta enterprise',
+  '/sso-pricing/': 'saml scim okta enterprise soc2',
   '/email-pricing/': 'transactional send mail',
   '/payment-fees/': 'merchant of record tax checkout stripe paddle',
 };
 
-function llmText(m: Pick<LlmModel, 'input_per_1m_usd' | 'output_per_1m_usd'> & Partial<Pick<LlmModel, 'shutdown'>>): string {
-  return `${rate(m.input_per_1m_usd)} in, ${rate(m.output_per_1m_usd)} out per 1M tokens${m.shutdown ? `. Shutdown: ${shutdownDay(m.shutdown)}` : ''}`;
+/** One plan with what limits it, so that "$0/mo" never stands alone where it does not hold for everyone. */
+function planText(s: Service, t: Tier): string {
+  const users = (n: number) => `${n.toLocaleString('en-US')} users`;
+  // Only sign-in vendors set a limit in users. For the others `max_mau` is our own estimate of what fits.
+  const holds = s.category === 'auth' && t.max_mau > 0 && t.max_mau <= 1_000_000 ? ` up to ${users(t.max_mau)}`
+    : t.included_emails_per_month > 0 ? ` with ${t.included_emails_per_month.toLocaleString('en-US')} emails` : '';
+  const price = t.base_usd > 0
+    ? `${planPrice(t.base_usd)}/mo${s.category === 'email' ? holds : ''}${t.per_seat_usd > 0 ? ` plus ${planPrice(t.per_seat_usd)} for each extra seat` : ''}`
+    : t.mau_overage_usd > 0 && t.mau_overage_after > 0 ? `free up to ${users(t.mau_overage_after)}, then $${t.mau_overage_usd} each`
+      : t.overage_email_per_1k_usd > 0 && t.included_emails_per_month === 0 ? `${usd(t.overage_email_per_1k_usd)} per 1,000 emails`
+        : `$0/mo${holds}`;
+  return `${t.name}: ${price}${t.testing_only ? ', for testing only' : t.commercial_allowed ? '' : ', not for business'}`;
+}
+
+function serviceText(ds: Dataset, s: Service): string {
+  const [first] = s.tiers;
+  const next = nextPlan(ds, s);
+  if (!next) return planText(s, first);
+  // Where a free plan covers many users, the next plan of the same size is not the cheapest one.
+  const paid = s.tiers.filter((t) => t.base_usd > first.base_usd && t.commercial_allowed);
+  const cheapest = first.base_usd > 0 ? next.tier : paid.reduce((a, b) => (b.base_usd < a.base_usd ? b : a), next.tier);
+  return `${planText(s, first)}. ${s.bundled_with_id || next.tier.base_usd === 0 ? `${next.name}: ${next.price}` : planText(s, cheapest)}`;
+}
+
+const minimum = (p: StoragePlan): string => {
+  if (p.base_usd === 0) return p.minimum_usd > 0 ? `At least ${planPrice(p.minimum_usd)}/mo. ` : '';
+  return p.included_stored_gb > 0 ? `${planPrice(p.base_usd)}/mo with ${p.included_stored_gb.toLocaleString('en-US')} GB, then ` : `Needs the ${planPrice(p.base_usd)}/mo plan. `;
+};
+
+function llmText(m: Pick<LlmModel, 'input_per_1m_usd' | 'output_per_1m_usd' | 'long_context_threshold_tokens'> & Partial<Pick<LlmModel, 'shutdown'>>): string {
+  return `${rate(m.input_per_1m_usd)} in, ${rate(m.output_per_1m_usd)} out per 1M tokens${m.long_context_threshold_tokens ? `, more for prompts over ${m.long_context_threshold_tokens.toLocaleString('en-US')} tokens` : ''}${m.shutdown ? `. Shutdown: ${shutdownDay(m.shutdown)}` : ''}`;
 }
 
 /** The models with the same name are one result, at the lowest price: "GPT-Image-2.6" in five qualities. */
@@ -83,9 +112,7 @@ export function searchEntries(ds: Dataset): SearchEntry[] {
   for (const b of LLM_BRANDS) add('LLM API', b.path, `${b.name} API pricing`, `Every ${b.name} model we track, with a calculator.`, b.provider, 11);
 
   for (const s of ds.services) {
-    const [first] = s.tiers;
-    const next = nextPlan(ds, s);
-    add(CATEGORY[s.category].kind, `/services/${s.id}/`, shortName(s.name), `${first.name}: ${planPrice(first.base_usd)}/mo${next ? `. ${next.name}: ${next.price}` : ''}`, `${s.name} ${CATEGORY[s.category].words} ${s.database_engine ?? ''} ${s.sso ? 'sso saml' : ''}`, 7);
+    add(CATEGORY[s.category].kind, `/services/${s.id}/`, shortName(s.name), serviceText(ds, s), `${s.name} ${CATEGORY[s.category].words} ${s.database_engine ?? ''} ${s.database_engine === 'Postgres' ? 'postgresql' : ''} ${s.sso ? 'sso saml' : ''} ${s.tiers.some((t) => t.soc2_included) ? 'soc2 soc 2' : ''} ${s.tiers.map((t) => t.name).join(' ')}`, 7);
   }
   for (const id of ALTERNATIVE_PAGE_IDS) add('Alternatives', `/alternatives/${id}/`, `${shortName(ds.services.find((s) => s.id === id)!.name)} alternatives`, 'What the same usage costs elsewhere.', 'alternative instead replace', 2);
   const nameOf = (id: string) => shortName(ds.services.find((s) => s.id === id)!.name);
@@ -99,10 +126,10 @@ export function searchEntries(ds: Dataset): SearchEntry[] {
     const low = Math.min(...g.rows.map((r) => r.usd_1k ?? r.usd_2k ?? Infinity));
     add('Image model', '/image-generation-pricing/', withVendor(g.name, g.provider), `From ${rate(low)} an image${closing(g.rows[0].closes)}`, `${g.provider} ${g.rows.flatMap((r) => r.api_names).join(' ')} picture`, 2);
   }
-  for (const m of ds.transcription) add('Speech to text', '/speech-to-text-pricing/', withVendor(m.name, m.provider), `${m.estimated ? 'About ' : ''}${hourPrice(m)} an hour of ${m.mode === 'live' ? 'live audio' : 'audio'}${closing(m.closes)}`, `${m.provider} transcription transcribe stt ${m.mode === 'live' ? 'streaming' : ''}`, 2);
+  for (const m of ds.transcription) add('Speech to text', '/speech-to-text-pricing/', withVendor(m.name, m.provider), `${hourPrice(m).replace(/^a/, 'A')} an hour of ${m.mode === 'live' ? 'live audio' : 'audio'}${closing(m.closes)}`, `${m.provider} transcription transcribe stt ${m.mode === 'live' ? 'streaming' : ''}`, 2);
   for (const m of ds.text_to_speech) add('Text to speech', '/text-to-speech-pricing/', withVendor(m.name, m.provider), `${millionPrice(m).replace(/^a/, 'A')} per 1M characters${closing(m.closes)}`, `${m.provider} tts voice`, 2);
   for (const m of ds.embeddings) add('Embedding model', '/embedding-pricing/', withVendor(m.name, m.provider), `${rate(m.usd_per_1m_tokens)} per 1M tokens${closing(m.closes)}`, `${m.provider} ${m.api_name} embeddings vector`, 2);
-  for (const v of ds.vector_stores) add('Vector database', '/vector-database-pricing/', withVendor(v.name, v.provider), 'Its price for your number of vectors and searches.', `${v.provider} rag embeddings`);
+  for (const v of ds.vector_stores) add('Vector database', '/vector-database-pricing/', withVendor(v.name, v.provider), 'Its price for your number of vectors and searches.', `${v.provider} vectordb rag embeddings`);
   for (const b of ds.sandboxes) add('AI sandbox', '/sandbox-pricing/', b.name, 'Its price for your runs, minutes and memory.', `${b.provider} code execution agent`);
   for (const a of ds.search_apis) {
     const price = perThousand(a);
@@ -111,7 +138,7 @@ export function searchEntries(ds: Dataset): SearchEntry[] {
 
   for (const s of ds.storage) {
     const p = paidPlan(s);
-    add('File storage', '/storage-pricing/', s.name, `${p.stored_steps.length > 0 ? `${perGb(p.stored_steps[0].usd_per_gb)} per GB a month. ` : ''}Traffic: ${trafficPrice(p)}`, `${s.vendor} object bucket files blob s3 egress`);
+    add('File storage', '/storage-pricing/', s.name, `${minimum(p)}${p.stored_steps.length > 0 ? `${perGb(p.stored_steps[0].usd_per_gb)} per GB a month. ` : ''}Traffic: ${trafficPrice(p)}`, `${s.vendor} object bucket files blob s3 egress`);
   }
   for (const p of storagePairs(ds)) add('Comparison', p.path, p.title, 'The same files and traffic on both.', 'compare storage', 2);
   for (const l of ds.server_lists) {
@@ -119,17 +146,17 @@ export function searchEntries(ds: Dataset): SearchEntry[] {
     for (const s of l.servers) {
       const p = s.prices.find((x) => x.region === l.regions[0].id) ?? s.prices[0];
       const region = l.regions.find((r) => r.id === p.region)!;
-      const only = l.regions.length > 1 && region.id !== 'most' ? ` in ${region.name}` : '';
+      const only = l.regions.length > 1 && region.id !== 'most' ? ` in ${region.name.replace(/^Up to/, 'up to')}` : '';
       add('Server', listPath(l), s.name.toLowerCase().startsWith(l.vendor.split(' ')[0].toLowerCase()) ? s.name : `${l.vendor.replace(' (Akamai)', '')} ${s.name}`, `${usd(p.usd)}/mo${only}: ${s.vcpus} vCPU, ${ram(s.memory_gb)} of memory${s.available ? '' : '. Not on sale when we checked'}`, `${l.vendor} vps ${s.line} ${ram(s.memory_gb)}`, 1);
     }
   }
   for (const h of ds.app_hosts) if (!h.service_id) add('Hosting', '/hosting-pricing/', h.name, 'The same app next to the other hosts.', CATEGORY.hosting.words);
 
-  for (const s of ds.payments) add('Payments', `/payment-fees/#${s.id}`, s.name, rateLabel(s), 'fee checkout merchant of record');
+  for (const s of ds.payments) add('Payments', `/payment-fees/#${s.id}`, s.name, `${rateLabel(s)}${s.closes_on ? `. Stops on ${longDate(s.closes_on)}` : ''}`, 'fee checkout merchant of record');
   for (const l of ds.log_costs.filter((x) => !x.service_id)) add('Logs and errors', `/log-pricing/#${l.id}`, l.name, 'What its logs and errors cost.', 'monitoring observability');
   for (const r of ds.github_actions.runners) add('GitHub Actions', '/github-actions-pricing/', `GitHub Actions ${r.name}`, `${rate(r.usd_per_minute)} a minute`, `runner ci ${r.label ?? ''}`, 1);
   for (const p of ds.copilot.plans) add('GitHub Copilot', '/github-copilot-credits/', p.name, `${planPrice(p.price_usd)} a month${p.sold_to === 'person' ? '' : ' for each person'}`, 'github coding assistant', 1);
-  for (const l of ds.spend_limits) add('Spending limit', `/spending-limits/#${l.id}`, `${l.name} spending limit`, l.summary.split(/(?<=[.!?]"?) (?=[A-Z])/)[0], 'budget cap', 1);
+  for (const l of ds.spend_limits) add('Spending limit', `/spending-limits/#${l.id}`, `${l.name} spending limit`, l.summary, 'budget cap', 1);
   for (const c of ds.credits) add('Startup credits', `/credits/${c.id}/`, c.name, c.headline_value_usd > 0 ? `Up to ${planPrice(c.headline_value_usd)} advertised` : 'The vendor names no amount', `${c.provider} startup credit program`);
 
   const llms = new Set(ds.older_models.flatMap((m) => m.shutdown?.api_names ?? []));
@@ -138,6 +165,7 @@ export function searchEntries(ds: Dataset): SearchEntry[] {
     // The list drops a change 60 days after its day.
     const listed = !isDated(c) || stageOn(c, BUILD_DATE) !== 'past';
     if (!listed && !c.path) continue;
+    if (c.kind === 'offer' && isDated(c) && stageOn(c, BUILD_DATE) !== 'ahead') continue;
     add(KIND[c.kind].label, c.path || `/price-changes/#${c.id}`, isDated(c) ? eventTitle(c) : `${c.vendor}: ${c.title}`, isDated(c) ? `${c.earliest ? 'Not before ' : ''}${longDate(c.date)}` : c.when, `${c.names.join(' ')} price change${closes(c) ? ' shutdown deprecated' : ''}`, 2);
   }
   for (const [name, path, text] of [

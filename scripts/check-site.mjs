@@ -195,7 +195,7 @@ for (const e of entries) {
   const [path, id] = e.path.split('#');
   if (!byUrl.has(path)) fail('/search/', `"${e.name}" leads to ${path}, which is not built`);
   else if (id && !byUrl.get(path).ids.has(id)) fail('/search/', `"${e.name}" leads to #${id}, which is not on ${path}`);
-  if (!e.name || !e.text || /undefined|NaN|Infinity/.test(e.name + e.text + e.words)) fail('/search/', `"${e.name}" has a hole: ${e.text}`);
+  if (!e.name || !e.text || /undefined|NaN|Infinity/.test(e.name + e.text + e.words) || /\b([a-z]{2,}) \1\b/i.test(e.text)) fail('/search/', `"${e.name}" has a hole or a doubled word: ${e.text}`);
 }
 // A price in a result is on the page it opens. These kinds are left out, because a script writes part of their prices.
 const BY_SCRIPT = ['Image model', 'Speech to text', 'Web search API'];
@@ -211,7 +211,9 @@ const QUESTIONS = {
   hetzner: '/services/hetzner/', versel: '/services/vercel/', 'vercel pricing': '/services/vercel/', 'cloudflare vs vercel': '/compare/vercel-vs-cloudflare/',
   'how much does claude cost': '/llm/claude/', gpt4o: '/llm/gpt-4o/', 'gpt 4o mini': '/llm/gpt-4o-mini/', openai: '/llm/openai/', 'whisper-1': '/speech-to-text-pricing/',
   's3 vs r2': '/storage-pricing/amazon-s3-vs-cloudflare-r2/', saml: '/sso-pricing/', 'vps 4 gb': '/vps-pricing/', 'free postgres': '/postgres-pricing/',
-  egress: '/bandwidth/', 'heroku alternatives': '/alternatives/heroku/', copilot: '/github-copilot-credits/', cx23: '/services/hetzner/#servers',
+  egress: '/bandwidth/', 'heroku alternatives': '/alternatives/heroku/', copilot: '/github-copilot-credits/',
+  'vercel pro': '/services/vercel/', 'supabase pro': '/services/supabase/', 'clerk pro': '/services/clerk/', 'resend pro': '/services/resend/', postgresql: '/postgres-pricing/',
+  'text to speech': '/text-to-speech-pricing/', 'speech to text': '/speech-to-text-pricing/', 'hetzner 4gb': '/services/hetzner/', 'hetzner kubernetes': '/services/hetzner/', dalle: '/image-generation-pricing/', cx23: '/services/hetzner/#servers',
 };
 for (const [question, path] of Object.entries(QUESTIONS)) {
   const [first] = find(index, question).entries;

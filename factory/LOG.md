@@ -8,6 +8,8 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
 - Her sayfanın üstünde arama kutusu ve `/search/` sayfası: hizmet, model, sunucu boyu, kredi programı ve kapanış tarihleri tek yerde, fiyatlarıyla. Yazım hatasını düzeltiyor ("versel"), "gpt4o" ile
   "gpt-4o" aynı. Liste derlemede veriden çıkıyor (`searchIndex.ts`, `/search.json`); `check-site.mjs` her sonucun var olan bir yere gittiğini, fiyatının o sayfada yazdığını ve 17 örnek sorunun doğru sayfayı
   bulduğunu denetliyor. Bu denetim, GitHub Actions'ın büyük makinelerinden dokuzunun fiyatının kendi sayfasında yazmadığını gösterdi; eklendi. "Son kontrol" tarihleri üst menüden alt bilgiye indi.
+- Aramanın incelemesinden: fiyatlar doğruydu, ama kısaltırken koşullar düşmüştü. Wasabi "$0.0078/GB" görünüyordu, oysa en az $7.99; Auth0 için en ucuz ücretli plan yerine $2,100'lık plan yazıyordu.
+  "vercel pro" hizmet yerine bir kampanyayı buluyordu. Artık alt sınır, "not for business", kapanış tarihi ve ücretsiz kullanıcı sayısı sonuçta yazıyor, plan adları aranıyor, bu sorular denetimde.
 - Ana sayfa ve fiyat uyarıları sade İngilizceye çevrildi: "CLIFF / NOTICE / CLEAR" yerine uyarı sayısı ve uyarılara bağlantı, "Per-seat deploying tax" yerine "Each person who deploys costs $20/mo".
   Önce sert sınırlar listeleniyor. Kredi grafiği eskiden kredi 2. ayda bitse bile çizgiyi 12. aya koyuyordu; artık bittiği ayı söylüyor. Aynı metinler hizmet, karşılaştırma ve alternatif sayfalarında da değişti; rakamlar aynı.
 - Bu metinlerin incelemesinden: rakamlar doğruydu, sadeleştirirken bazı koşullar kaybolmuştu (Cloudflare'in sınırı yalnız Worker istekleri için, MongoDB'nin fiyatı bir küme için). Uyarısı olmayan hizmete
