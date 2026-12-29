@@ -1,0 +1,74 @@
+---
+import ServerPriceList from '../../components/ServerPriceList.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import rawBundle from '../../data/bundle.json';
+import { datedTitle, listNames, longDate, usd } from '../../lib/display';
+import { buildBreadcrumbSchema, buildFaqSchema } from '../../lib/seo';
+import { ownLists, ram, serverTexts } from '../../lib/serverLists';
+import { listPath, listSlug } from '../../lib/serverPrices';
+import type { Dataset, ServerList } from '../../lib/types';
+
+export function getStaticPaths() {
+  return ownLists(rawBundle as unknown as Dataset).map((l) => ({ params: { vendor: listSlug(l) }, props: { l } }));
+}
+
+interface Props { l: ServerList; }
+const { l } = Astro.props;
+const ds = rawBundle as unknown as Dataset;
+const path = listPath(l);
+const texts = serverTexts(ds, l);
+const others = ds.server_lists.filter((x) => x.id !== l.id);
+
+const biggest = l.servers.reduce((a, b) => (b.memory_gb > a.memory_gb ? b : a));
+const [smallest] = l.servers;
+const title = datedTitle(`${l.vendor.replace(' (Akamai)', '')} Pricing: ${l.servers.length} Server Sizes`, l.last_verified);
+const desc = `${l.name}: ${l.servers.length} sizes from ${usd(smallest.prices[0].usd)} a month with ${ram(smallest.memory_gb)} of memory to ${ram(biggest.memory_gb)}, with processors, disk, traffic and the rules of the bill.`;
+const jsonLd = [
+  buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'VPS pricing', path: '/vps-pricing/' }, { name: l.vendor, path }]),
+  buildFaqSchema(texts.faqs),
+];
+const noLimit = l.regions.filter((r) => l.servers.every((s) => s.prices.every((p) => p.region !== r.id || p.included_traffic === null))).map((r) => (r.name === 'USA' ? 'the USA' : r.name));
+const facts = [
+  ['Switched off', l.rules.stopped],
+  ['How it bills', l.rules.billed],
+  ['Traffic', noLimit.length > 0 ? `No limit in ${listNames(noLimit)}` : l.inbound_counts ? 'Incoming and outgoing traffic use up what is included' : 'Only outgoing traffic counts'],
+  ['More traffic', l.regions.every((r) => r.extra_traffic_usd === null) ? `Not for sale${noLimit.length > 0 ? ' where there is a limit' : ''}` : `$${l.regions[0].extra_traffic_usd} per ${l.traffic_unit}`],
+  ['Backups', l.rules.backup],
+  ['IPv4 address', 'In the price'],
+];
+---
+<BaseLayout title={title} description={desc} active="calculators" canonicalPath={path} jsonLd={jsonLd}>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/vps-pricing/">VPS pricing</a> / {l.vendor}</nav>
+  <h1>{l.vendor} pricing: every size we track</h1>
+  <p class="subtitle">{l.servers.length} sizes with memory, processors, disk and traffic. Checked {longDate(l.last_verified)} against the vendor's own list.</p>
+
+  <div class="answer-box"><strong>Direct answer:</strong> {texts.answer}</div>
+
+  <div class="action-row">
+    <a href="/vps-pricing/#calculator" class="btn btn-primary">Compare with other vendors</a>
+    <a href="#servers" class="btn">See the sizes</a>
+  </div>
+
+  <div class="panel" id="rules">
+    <h2>What the bill depends on</h2>
+    <div class="table-scroll">
+      <table class="ledger">
+        <tbody>{facts.map(([name, text]) => <tr><th scope="row">{name}</th><td>{text}</td></tr>)}</tbody>
+      </table>
+    </div>
+  </div>
+
+  <ServerPriceList list={l} notes={texts.notes} />
+
+  <div class="panel">
+    <h2>Questions about {l.vendor} prices</h2>
+    <div class="faq-list">
+      {texts.faqs.map((f) => (<div class="faq-item"><h3>{f.q}</h3><p>{f.a}</p></div>))}
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Other vendors</h2>
+    <p style="margin:0;">The full lists of {others.map((x, i) => <>{i > 0 && (i === others.length - 1 ? ' and ' : ', ')}<a href={listPath(x)}>{x.vendor}</a></>)}, or <a href="/vps-pricing/">all of them side by side by memory and place</a>. If you do not want to look after a server yourself, see <a href="/hosting-pricing/">what containers cost</a>.</p>
+  </div>
+</BaseLayout>

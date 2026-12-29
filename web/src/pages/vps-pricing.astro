@@ -1,0 +1,256 @@
+---
+import NeedsScript from '../components/NeedsScript.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import rawBundle from '../data/bundle.json';
+import { checkedSpan, datedTitle, latestOf, listNames, usd } from '../lib/display';
+import { buildBreadcrumbSchema, buildFaqSchema } from '../lib/seo';
+import { cores, moreTrafficTb, priceIn, ram, stock, traffic } from '../lib/serverLists';
+import { AREAS, CORE_CHOICES, listPath, MAX_SERVER, needOf, rankServers, SERVER_EXAMPLES, SERVER_SIZES, serverHeadline, serverPrice, type ServerRow, type ServerState } from '../lib/serverPrices';
+import type { Dataset } from '../lib/types';
+
+const ds = rawBundle as unknown as Dataset;
+const lists = ds.server_lists;
+const start = SERVER_EXAMPLES[0].state;
+const rows = rankServers(ds, start);
+const checked = lists.map((l) => l.last_verified);
+
+const plain: ServerState = { ...start, out: 0, in: 0 };
+const [USA, EUROPE, ASIA, ANYWHERE] = AREAS.map((_, i) => i);
+const ranked = (change: Partial<ServerState>) => rankServers(ds, { ...plain, ...change });
+const onSale = (rows: ServerRow[]) => rows.filter((r) => r.est && !r.est.sold_out);
+const best = (change: Partial<ServerState>): ServerRow => {
+  const [first] = onSale(ranked(change));
+  if (!first) throw new Error('The VPS page names the cheapest server of a size that nobody sells');
+  return first;
+};
+/** "$20.00 at Vultr" */
+const at = (r: ServerRow) => `${usd(r.est!.monthly_usd)} at ${r.vendor}`;
+const list = (id: string) => lists.find((l) => l.id === id)!;
+/** The three areas, together where the vendor and the price are the same: "$20.00 at Vultr in the USA and Europe" */
+const inUsaEuropeAsia = (memory: number) => {
+  const places = [[USA, 'the USA'], [EUROPE, 'Europe'], [ASIA, 'Asia-Pacific']] as const;
+  const by = new Map<string, string[]>();
+  for (const [area, name] of places) {
+    const text = at(best({ area, memory }));
+    by.set(text, [...(by.get(text) ?? []), name]);
+  }
+  return [...by].map(([text, names]) => `${text} in ${listNames(names)}`).join(' and ');
+};
+
+const TABLE_SIZES = [1, 2, 4, 8, 16, 32, 64];
+const tables = [
+  { area: USA, title: 'In the USA' },
+  { area: EUROPE, title: 'In Europe' },
+  { area: ASIA, title: 'In Asia-Pacific' },
+].map((t) => ({ ...t, sizes: TABLE_SIZES.map((memory) => {
+  const all = ranked({ area: t.area, memory });
+  const low = onSale(all)[0]?.est!.monthly_usd;
+  return { memory, cells: lists.map((l) => all.find((r) => r.id === l.id)!).map((r) => ({ row: r, low: r.est !== undefined && !r.est.sold_out && r.est.monthly_usd === low })) };
+}) }));
+
+const soldOut = lists.flatMap((l) => ranked({}).filter((r) => r.id === l.id && r.est?.sold_out).map(() => l));
+const ovh = list('ovhcloud-servers');
+const ovhEight = ranked({ memory: 8 }).find((r) => r.id === ovh.id)!;
+const ovhStock = stock(ovh);
+
+/** The size with 4 GB that the calculator picks in the USA, to show what traffic comes with it. */
+const facts = lists.map((l) => {
+  const est = ranked({}).find((r) => r.id === l.id)!.est!;
+  const server = l.servers.find((s) => s.name === est.server)!;
+  return {
+    l,
+    traffic: `${traffic(l, priceIn(server, est.region)!.included_traffic)}${l.free_traffic > 0 ? `, and ${traffic(l, l.free_traffic)} for the account` : ''}${l.inbound_counts ? ', both ways' : ''}`,
+    more: l.regions[0].extra_traffic_usd === null ? 'Not needed, except in Asia' : `About ${usd(moreTrafficTb(l))} per TB`,
+  };
+});
+
+const busy = (area: number) => onSale(ranked({ area, out: 20_000 })).map(at);
+const own = (area: number) => at(best({ area, memory: 8, own: 1 }));
+const small = best({ area: ANYWHERE, memory: 0.5 });
+
+const hetznerFour = (() => {
+  const row = ranked({ area: EUROPE }).find((r) => r.id === 'hetzner-servers')!;
+  return { est: row.est, traffic: traffic(list(row.id), priceIn(serverOf(row), row.est!.region)!.included_traffic) };
+})();
+/** From 16 GB on Linode wins with servers that have a lot of memory and little else. */
+const high = best({ area: USA, memory: 16 });
+if (high.id !== 'linode-servers' || serverOf(high).line !== 'High Memory' || TABLE_SIZES.filter((gb) => gb >= 16).some((memory) => [USA, EUROPE, ASIA].some((area) => best({ area, memory }).id !== high.id))) throw new Error('The VPS page explains why Linode is the cheapest from 16 GB on');
+
+const faqs = [
+  {
+    q: 'Which VPS is the cheapest?',
+    a: `Of the servers on sale when we checked, the cheapest of all costs ${at(small)}, with ${ram(serverOf(small).memory_gb)} of memory. For 4 GB the lowest prices are ${inUsaEuropeAsia(4)}. Hetzner asks ${usd(hetznerFour.est!.monthly_usd)} in Europe and includes ${hetznerFour.traffic} of traffic. For 16 GB they are ${inUsaEuropeAsia(16)}. These prices include an IPv4 address and leave out tax.`,
+  },
+  {
+    q: 'What does a VPS with 8 GB of memory cost?',
+    a: `In the USA ${listNames(onSale(ranked({ memory: 8 })).map(at))}. In Europe the lowest price is ${at(best({ area: EUROPE, memory: 8 }))}. With processors that no other customer uses you pay from ${own(USA)} in the USA and ${own(EUROPE)} in Europe.${ovhEight.est!.sold_out ? ` OVHcloud's price is ${usd(ovhEight.est!.monthly_usd)}, but the size was sold out.` : ''}`,
+  },
+  {
+    q: 'Can I really get an OVHcloud VPS at that price?',
+    a: `${ovhStock ? `When we checked, on ${ovh.last_verified}, ${ovhStock.long} for Linux, by OVHcloud's own stock list.` : `Yes: when we checked, on ${ovh.last_verified}, every size was on sale for Linux in every region, by OVHcloud's own stock list.`} We show its prices because the stock can change at any time, but we never call a sold out server the cheapest.`,
+  },
+  {
+    q: 'Do I pay for a server that is switched off?',
+    a: 'Yes, at all six vendors. The processors and the memory stay reserved for you. You stop paying when you delete the server, so take a snapshot or a backup first if you want to use it again.',
+  },
+  {
+    q: 'Which VPS is best for a lot of traffic?',
+    a: `For a server with 4 GB that sends 20 TB a month, traffic decides the price. In Europe it costs ${listNames(busy(EUROPE))}. In the USA it costs ${listNames(busy(USA))}. Hetzner includes 20 TB in Europe but far less in the USA and Singapore. OVHcloud sets no limit in Europe and North America${ovhStock ? `, but ${ovhStock.short} when we checked` : ''}.`,
+  },
+  {
+    q: 'Why are Contabo, netcup and Scaleway missing?',
+    a: 'We only list prices that we can check at the vendor. Contabo refuses automated reading of its site, so we cannot. The prices we found at netcup and Scaleway are in euros, and we do not convert currencies, because the result would be a price that nobody charges. If you pay in euros, look at both yourself.',
+  },
+];
+function serverOf(r: ServerRow) {
+  return list(r.id).servers.find((s) => s.name === r.est!.server)!;
+}
+// The text above says these things in words, so the data has to agree with them.
+if (lists.some((l) => !/^Full price/.test(l.rules.stopped))) throw new Error('The VPS page says that every vendor bills a server that is switched off');
+if (needOf(plain).area !== 'usa' || lists.length !== 6 || soldOut.some((l) => l !== ovh)) throw new Error('The VPS page counts six vendors and names the one that is sold out');
+
+const title = datedTitle('VPS Price Comparison by Memory and Region', latestOf(...checked));
+const desc = `The same server at Hetzner, DigitalOcean, Vultr, Linode, Lightsail and OVHcloud. With 4 GB: ${at(best({ area: USA }))} in the USA, ${at(best({ area: EUROPE }))} in Europe.`;
+const jsonLd = [
+  buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Calculators', path: '/calculators/' }, { name: 'VPS pricing', path: '/vps-pricing/' }]),
+  buildFaqSchema(faqs),
+];
+---
+<BaseLayout title={title} description={desc} active="calculators" canonicalPath="/vps-pricing/" jsonLd={jsonLd}>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/calculators/">Calculators</a> / VPS pricing</nav>
+  <h1>What does a VPS cost, and where is it cheapest?</h1>
+  <p class="subtitle">{lists.reduce((n, l) => n + l.servers.length, 0)} server sizes from {lists.length} vendors, by memory, place and traffic. Last checked {checkedSpan(checked)}.</p>
+
+  <div class="answer-box">
+    <strong>Direct answer:</strong> The cheapest server on sale with 4 GB of memory costs {inUsaEuropeAsia(4)}. With 8 GB it is {inUsaEuropeAsia(8)}. Prices are for a full month with an IPv4 address, before tax.{ovhEight.est!.sold_out && ` OVHcloud's prices are far lower (${usd(ovhEight.est!.monthly_usd)} for 8 GB), but ${ovhStock!.short} when we checked.`}
+  </div>
+
+  <div class="panel stack-gap" id="calculator">
+    <h2>Your server, cheapest first</h2>
+    <NeedsScript />
+    <div class="action-row" role="group" aria-label="Examples">
+      {SERVER_EXAMPLES.map((e, i) => <button type="button" class:list={['preset-btn', { active: i === 0 }]} aria-pressed={i === 0 ? 'true' : 'false'} data-example={e.id}>{e.label}</button>)}
+    </div>
+    <div class="calc-controls">
+      <div class="control-group">
+        <label for="vp-area">Where</label>
+        <select id="vp-area">
+          {AREAS.map((a, i) => <option value={i} data-name={a.name} selected={i === start.area}>{a.label.replace(/^in (the )?/, '').replace(/^a/, 'A')}</option>)}
+        </select>
+      </div>
+      <div class="control-group">
+        <label for="vp-memory">Memory, at least</label>
+        <select id="vp-memory">
+          {SERVER_SIZES.map((gb) => <option value={gb} selected={gb === start.memory}>{ram(gb)}</option>)}
+        </select>
+      </div>
+      <div class="control-group">
+        <label for="vp-vcpus">Processors, at least</label>
+        <select id="vp-vcpus">
+          {CORE_CHOICES.map((vcpus) => <option value={vcpus} selected={vcpus === start.vcpus}>{cores({ vcpus })}</option>)}
+        </select>
+      </div>
+      <div class="control-group">
+        <label for="vp-disk">Disk, at least (GB)</label>
+        <input id="vp-disk" type="number" min="0" max={MAX_SERVER.disk} step="1" value={start.disk} />
+      </div>
+      <div class="control-group">
+        <label for="vp-out">Outgoing traffic (GB)</label>
+        <input id="vp-out" type="number" min="0" max={MAX_SERVER.out} step="any" value={start.out} aria-describedby="vp-help" />
+      </div>
+      <div class="control-group">
+        <label for="vp-in">Incoming traffic (GB)</label>
+        <input id="vp-in" type="number" min="0" max={MAX_SERVER.in} step="any" value={start.in} aria-describedby="vp-help" />
+      </div>
+    </div>
+    <div class="check-row">
+      <label><input id="vp-own" type="checkbox" checked={start.own === 1} /> Processors that no other customer uses</label>
+    </div>
+    <p class="field-note" id="vp-help" style="margin:10px 0;">Traffic is for a month. Incoming traffic matters only at Lightsail, where it uses up the allowance too. For each vendor you see the size with the lowest total, which can have more memory than you asked for.</p>
+    <p class="visually-hidden" role="status" id="vp-status"></p>
+    <div class="calc-result"><strong id="vp-headline">{serverHeadline(rows, start)}</strong></div>
+    <div class="table-scroll">
+      <table class="ledger versus">
+        <thead><tr><th>Vendor and size</th><th class="num">Your month</th></tr></thead>
+        <tbody id="vp-rows">
+          {rows.map((r) => (
+            <tr>
+              <td><a href={r.href}><strong>{r.vendor}</strong></a>{r.est?.sold_out && <>{' '}<span class="badge badge-warn">Sold out</span></>}<div class="field-note">{r.detail}</div>{r.formula && <div class="field-note mono">{r.formula}</div>}</td>
+              <td class:list={['num', { words: !r.est }]}>{r.est && !r.est.sold_out ? <strong>{serverPrice(r)}</strong> : serverPrice(r)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="field-note" style="margin:10px 0;">Dollar prices for a full month with an IPv4 address, without a commitment and before tax. Not every city has every size, so check the vendor's order page.</p>
+    <button type="button" class="btn" id="vp-copy">Copy link to this estimate</button>
+  </div>
+
+  <div class="panel" id="by-memory">
+    <h2>VPS prices by memory</h2>
+    <p class="field-note panel-note">Dollars a month for the cheapest server with at least this much memory, before extra traffic. Green marks the lowest price on sale.{soldOut.length > 0 && ` Prices of ${listNames(soldOut.map((l) => l.vendor))} in brackets were sold out on ${ovh.last_verified}.`}</p>
+    {tables.map((t) => (
+      <>
+        <h3>{t.title}</h3>
+        <div class="table-scroll">
+          <table class="ledger stack">
+            <thead><tr><th>Memory</th>{lists.map((l) => <th class="num">{l.vendor}</th>)}</tr></thead>
+            <tbody>
+              {t.sizes.map((s) => (
+                <tr>
+                  <td><strong>{ram(s.memory)}</strong></td>
+                  {s.cells.map((c) => <td class:list={['num', { cheapest: c.low }]} data-label={c.row.vendor}>{c.row.est?.sold_out ? `(${serverPrice(c.row)})` : serverPrice(c.row)}</td>)}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </>
+    ))}
+    <p style="margin:10px 0 0;">From 16 GB on, Linode's price is that of its High Memory servers. The first one has {ram(serverOf(high).memory_gb)}, but only {cores(serverOf(high))} and a disk of {serverOf(high).disk_gb} GB. If you need more of those, enter them in the calculator: the order changes.</p>
+    <p style="margin:10px 0 0;">Every size with its processors, disk and traffic: {lists.map((l, i) => <>{i > 0 && (i === lists.length - 1 ? ' and ' : ', ')}<a href={listPath(l)}>{l.vendor}</a></>)}.</p>
+  </div>
+
+  <div class="panel" id="rules">
+    <h2>What the price does not show</h2>
+    <p class="field-note panel-note">Traffic is what comes with the size from the first example, 4 GB in the USA.</p>
+    <div class="table-scroll">
+      <table class="ledger stack">
+        <thead><tr><th>Vendor</th><th>Traffic with 4 GB</th><th>More traffic</th><th>How it bills</th><th>Backups</th></tr></thead>
+        <tbody>
+          {facts.map((f) => (
+            <tr>
+              <td><strong>{f.l.vendor}</strong></td>
+              <td data-label="Traffic with 4 GB">{f.traffic}</td>
+              <td data-label="More traffic">{f.more}</td>
+              <td data-label="How it bills">{f.l.rules.billed}</td>
+              <td data-label="Backups">{f.l.rules.backup}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <ul style="margin:12px 0 0; padding-left:20px;">
+      <li><strong>Switched off is not free.</strong> All six bill a server until you delete it, or until the month you ordered ends.</li>
+      <li><strong>Shared processors.</strong> The cheap sizes share them with other customers. Work that keeps a processor busy runs better on one of your own, which costs from {own(USA)} with 8 GB in the USA.</li>
+      <li><strong>Your time.</strong> You install updates, set up deploys and make backups yourself. If you would rather not, compare <a href="/hosting-pricing/">containers on Render, Railway or Fly.io</a>.</li>
+      <li><strong>Traffic elsewhere.</strong> For large files, see <a href="/bandwidth/">what a TB costs on each host</a> and <a href="/storage-pricing/">object storage</a>.</li>
+    </ul>
+  </div>
+
+  <div class="panel">
+    <h2>Questions about VPS prices</h2>
+    <div class="faq-list">
+      {faqs.map((f) => (<div class="faq-item"><h3>{f.q}</h3><p>{f.a}</p></div>))}
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Sources and the next step</h2>
+    <p style="margin:0;">Prices: {lists.map((l, i) => <>{i > 0 && ', '}<a href={l.sources[0]} target="_blank" rel="noopener noreferrer">{l.vendor}</a></>)}. Next: <a href="/compare/hetzner-vs-digitalocean/">Hetzner and DigitalOcean side by side</a>, <a href="/postgres-pricing/">what a managed Postgres costs</a> next to your server, or <a href="/">price the whole stack</a>.</p>
+  </div>
+
+  <script>
+    import '../scripts/serverCalculator';
+  </script>
+</BaseLayout>

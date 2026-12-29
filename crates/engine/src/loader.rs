@@ -59,6 +59,9 @@ fn load_dir<T: serde::de::DeserializeOwned>(dir: &Path) -> Result<Vec<T>, String
     Ok(out)
 }
 
+/// Parts of the world by which servers are compared. Asia includes Australia.
+const SERVER_AREAS: [&str; 4] = ["usa", "europe", "asia", "other"];
+
 pub fn validate_date(s: &str, ctx: &str) -> Result<(), String> {
     let b = s.as_bytes();
     let ok = b.len() == 10
@@ -345,43 +348,49 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
         }
     }
 
-    let mut listed_services = HashSet::new();
+    let mut listed_vendors = HashSet::new();
     for l in &ds.server_lists {
         validate_date(&l.last_verified, &l.id)?;
-        let Some(service) = ds.services.iter().find(|s| s.id == l.service_id) else {
+        let service = l.service_id.as_ref().map(|id| ds.services.iter().find(|s| s.id == *id));
+        if service.is_some_and(|s| s.is_none()) || l.plan_region.is_some() != l.service_id.is_some() {
             return Err(format!("server list {} belongs to a service that is not tracked", l.id));
-        };
-        if !["TB", "GiB"].contains(&l.traffic_unit.as_str()) || l.ipv4_usd < 0.0 || l.regions.iter().any(|r| r.extra_traffic_usd <= 0.0) {
+        }
+        if !["TB", "GB", "GiB"].contains(&l.traffic_unit.as_str()) || l.ipv4_usd < 0.0 || l.free_traffic < 0.0 || l.regions.iter().any(|r| r.extra_traffic_usd.is_some_and(|usd| usd <= 0.0)) {
             return Err(format!("server list {} has a wrong unit or price for traffic or addresses", l.id));
         }
         if l.hourly.as_ref().is_some_and(|h| [h.shared_vcpu_usd, h.dedicated_vcpu_usd, h.memory_gb_usd, h.disk_gb_usd].iter().any(|usd| *usd <= 0.0)) {
             return Err(format!("server list {} has an hourly price that is missing", l.id));
         }
         let regions: HashSet<_> = l.regions.iter().map(|r| r.id.as_str()).collect();
-        if regions.len() != l.regions.len() || !regions.contains(l.plan_region.as_str()) || l.regions.iter().any(|r| r.name.is_empty() || r.cities.is_empty() || !l.servers.iter().any(|s| s.prices.iter().any(|p| p.region == r.id))) {
+        if regions.len() != l.regions.len() || l.plan_region.as_ref().is_some_and(|id| !regions.contains(id.as_str())) || l.regions.iter().any(|r| r.name.is_empty() || r.cities.is_empty() || r.areas.is_empty() || r.areas.iter().any(|a| !SERVER_AREAS.contains(&a.as_str())) || !l.servers.iter().any(|s| s.prices.iter().any(|p| p.region == r.id))) {
             return Err(format!("server list {} has a region that is doubled, unnamed or without a server", l.id));
         }
-        if !listed_services.insert(l.service_id.as_str()) || l.backups.is_empty() || l.backups.iter().any(|b| b.name.is_empty() || b.pct <= 0.0) || l.name.is_empty() {
-            return Err(format!("server list {} is the second one of its service, or has no name or price for backups", l.id));
+        let nameless = [&l.name, &l.rules.stopped, &l.rules.billed, &l.rules.backup].iter().any(|text| text.is_empty());
+        if !listed_vendors.insert(l.vendor.as_str()) || l.vendor.is_empty() || l.backups.iter().any(|b| b.name.is_empty() || b.pct <= 0.0) || nameless {
+            return Err(format!("server list {} is the second one of its vendor, or has no name, rule or price for backups", l.id));
         }
         if l.regions.is_empty() || l.servers.is_empty() || l.sources.is_empty() || l.sources.iter().any(|url| !url.starts_with("https://")) {
             return Err(format!("server list {} has no region, server or https:// source", l.id));
         }
         let mut names = HashSet::new();
         for s in &l.servers {
-            if s.name.is_empty() || !names.insert(s.name.as_str()) || s.line.is_empty() || s.cpu.is_empty() || s.vcpus == 0 || s.memory_gb <= 0.0 || s.disk_gb <= 0.0 || s.prices.is_empty() {
+            if s.name.is_empty() || !names.insert(s.name.as_str()) || s.line.is_empty() || s.cpu.as_ref().is_some_and(|c| c.is_empty()) || s.vcpus == 0 || s.memory_gb <= 0.0 || s.disk_gb <= 0.0 || s.prices.is_empty() {
                 return Err(format!("server {} of {} is a duplicate or has a missing value", s.name, l.id));
             }
             let mut regions = HashSet::new();
-            if s.prices.iter().any(|p| p.usd <= 0.0 || p.eur.is_some_and(|eur| eur <= 0.0) || p.included_traffic <= 0.0 || !regions.insert(p.region.as_str()) || !l.regions.iter().any(|r| r.id == p.region)) {
+            if s.prices.iter().any(|p| p.usd <= 0.0 || p.eur.is_some_and(|eur| eur <= 0.0) || p.included_traffic.is_some_and(|n| n <= 0.0) || !regions.insert(p.region.as_str()) || !l.regions.iter().any(|r| r.id == p.region)) {
                 return Err(format!("server {} of {} has a price that is missing, doubled or in an unknown region", s.name, l.id));
             }
         }
+        if l.servers.iter().any(|s| s.available && s.prices.iter().all(|p| p.sold_out)) {
+            return Err(format!("server list {} has a server that is sold out in every region and still available", l.id));
+        }
+        let (Some(service), Some(plan_region)) = (service.flatten(), &l.plan_region) else { continue };
         // The calculators use the plans of the service, so both have to name the same price. Names like CPX22 have to agree too.
         let coded = l.servers.iter().all(|s| s.name.chars().all(|c| c.is_ascii_uppercase() || c.is_ascii_digit()));
         for t in &service.tiers {
             let listed = l.servers.iter().any(|s| {
-                s.available && (!coded || t.name.split(' ').next() == Some(s.name.as_str())) && t.name.contains(&format!("({} vCPU / {} GB)", s.vcpus, s.memory_gb)) && s.prices.iter().any(|p| p.region == l.plan_region && (p.usd - t.base_usd).abs() < 1e-9)
+                s.available && (!coded || t.name.split(' ').next() == Some(s.name.as_str())) && t.name.contains(&format!("({} vCPU / {} GB)", s.vcpus, s.memory_gb)) && s.prices.iter().any(|p| p.region == *plan_region && (p.usd - t.base_usd).abs() < 1e-9)
             });
             if !listed {
                 return Err(format!("plan {} of {} is not in the server list at its price, or is sold out", t.name, service.id));

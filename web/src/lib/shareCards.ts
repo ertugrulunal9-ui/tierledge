@@ -23,6 +23,8 @@ import { canonicalUrl } from './siteConfig';
 import { billOn, closingLlms, evenAt } from './shutdowns';
 import { AUTH_EXAMPLES, rankAuth } from './authPrices';
 import { DATABASE_EXAMPLES, rankDatabases } from './databasePrices';
+import { cores, ownLists, ram, stock } from './serverLists';
+import { listPath, rankServers, SERVER_EXAMPLES } from './serverPrices';
 import { describeSso, rankSso, SSO_START } from './sso';
 import { describeStorage, rankStorage, STORAGE_START, STORAGE_USES } from './storage';
 import { cheaperStorage, storagePairs } from './storageCompare';
@@ -237,6 +239,26 @@ cards.set('/hosting-pricing/', {
   checked: month(...ds.app_hosts.map((h) => h.last_verified)),
   rows: spread(appBills).map((r) => ({ label: r.name, values: [`${usd(r.usd!)}/mo`] })),
 });
+
+const serverBills = rankServers(ds, { ...SERVER_EXAMPLES[0].state, out: 0, in: 0 }).filter((r) => r.est && !r.est.sold_out);
+cards.set('/vps-pricing/', {
+  section: 'VPS pricing',
+  title: 'What does a VPS cost, and where is it cheapest?',
+  note: sentence('A server with 4 GB of memory in the USA, before tax.', ofMany(serverBills.map((r) => r.est!.monthly_usd), 'vendors')),
+  checked: month(...ds.server_lists.map((l) => l.last_verified)),
+  rows: spread(serverBills).map((r) => ({ label: r.vendor, values: [`${usd(r.est!.monthly_usd)}/mo`] })),
+});
+for (const l of ownLists(ds)) {
+  const sizes = [1, 2, 4, 8, 16, 24].flatMap((gb) => l.servers.find((s) => s.memory_gb === gb && !s.dedicated) ?? []).slice(-4);
+  const gone = stock(l)?.short;
+  cards.set(listPath(l), {
+    section: 'VPS pricing',
+    title: `${l.vendor} pricing`,
+    note: `${l.servers.length} sizes, before tax.${gone ? ` ${gone[0].toUpperCase()}${gone.slice(1)} when we checked.` : ''}`,
+    checked: month(l.last_verified),
+    rows: sizes.map((s) => ({ label: `${ram(s.memory_gb)}, ${cores(s)}`, values: [`${usd(s.prices[0].usd)}/mo`] })),
+  });
+}
 
 const emailBills = rankEmail(ds, EMAIL_EXAMPLES[0].state).filter((r) => r.est.fits);
 cards.set('/email-pricing/', {

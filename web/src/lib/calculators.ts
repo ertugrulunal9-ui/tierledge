@@ -29,6 +29,7 @@ export const CALCULATOR_GROUPS: { name: string; items: Calculator[] }[] = [
     name: 'Hosting and data',
     items: [
       { path: '/hosting-pricing/', name: 'Hosting pricing', note: 'The same app on Render, Railway, Fly.io, Vercel and six more.' },
+      { path: '/vps-pricing/', name: 'VPS pricing', note: `Hetzner, Vultr, Linode and ${bundle.server_lists.length - 3} more, by memory and place.` },
       { path: '/bandwidth/', name: 'Bandwidth pricing', note: 'What 1 TB of traffic costs on each host.' },
       { path: '/postgres-pricing/', name: 'Postgres pricing', note: 'Neon, Supabase, PlanetScale and three more, by server size.' },
       { path: '/storage-pricing/', name: 'Object storage pricing', note: `S3, R2 and ${bundle.storage.length - 3} more on your own files and traffic.` },

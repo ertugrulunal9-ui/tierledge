@@ -41,6 +41,9 @@ import type {
   SandboxUse,
   SearchApi,
   SearchEstimate,
+  ServerEstimate,
+  ServerList,
+  ServerNeed,
   ScalingPoint,
   Service,
   SimulationOutput,
@@ -837,6 +840,32 @@ export function estimateVectors(store: VectorStore, u: VectorUse): VectorEstimat
     if (!best || monthly_usd < best.monthly_usd) {
       const formula = parts.filter(([, usd]) => usd > 0).map(([name, usd]) => `${name} $${fixed(usd, 2)}`).join(' + ');
       best = { plan: server ? `${p.name}, ${server.name} server` : p.name, monthly_usd, formula };
+    }
+  }
+  return best;
+}
+
+const TRAFFIC_UNIT_GB = { TB: 1000, GB: 1, GiB: 1.073741824 };
+
+/**
+ * The cheapest server for this need, traffic included. What is sold out counts only when nothing else fits.
+ * Undefined when the vendor has no such server there, or sells no traffic above its limit.
+ */
+export function estimateServer(l: Pick<ServerList, 'servers' | 'regions' | 'traffic_unit' | 'free_traffic' | 'inbound_counts'>, n: ServerNeed): ServerEstimate | undefined {
+  const unit = TRAFFIC_UNIT_GB[l.traffic_unit];
+  const [out, inbound] = [n.out_gb / unit, l.inbound_counts ? n.in_gb / unit : 0];
+  let best: ServerEstimate | undefined;
+  for (const s of l.servers) {
+    if (s.memory_gb < n.memory_gb || s.vcpus < n.vcpus || s.disk_gb < n.disk_gb || (n.dedicated && !s.dedicated)) continue;
+    for (const p of s.prices) {
+      const region = l.regions.find((r) => r.id === p.region && (n.area === '' || r.areas.includes(n.area)));
+      if (!region) continue;
+      const extra = p.included_traffic === null ? 0 : Math.min(Math.max(out + inbound - p.included_traffic - l.free_traffic, 0), out);
+      if (extra > 0 && region.extra_traffic_usd === null) continue;
+      const traffic_usd = round2(extra * (region.extra_traffic_usd ?? 0));
+      const monthly_usd = round2(p.usd + traffic_usd);
+      const sold_out = p.sold_out === true || !s.available;
+      if (!best || (sold_out === best.sold_out ? monthly_usd < best.monthly_usd : best.sold_out)) best = { server: s.name, region: region.id, monthly_usd, traffic_usd, sold_out };
     }
   }
   return best;

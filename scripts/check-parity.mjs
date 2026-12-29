@@ -15,12 +15,15 @@ fs.mkdirSync(tmpDir, { recursive: true });
 fs.writeFileSync(path.join(tmpDir, 'pricing.ts'), tsPricing);
 fs.writeFileSync(path.join(tmpDir, 'credits.ts'), tsCredits);
 
-const { applyScheduledPrices, estimateActions, estimateAgent, estimateApp, estimateCopilot, estimateEmbeddings, estimateImages, estimateLogs, estimateSpeech, estimateSso, estimatePayments, estimateProjects, estimateSandbox, estimateSearch, estimateStorage, estimateTranscription, estimateVectors, simulateStack } = await import(path.join(tmpDir, 'pricing.ts'));
+const { applyScheduledPrices, estimateActions, estimateAgent, estimateApp, estimateCopilot, estimateEmbeddings, estimateImages, estimateLogs, estimateSpeech, estimateSso, estimatePayments, estimateProjects, estimateSandbox, estimateSearch, estimateServer, estimateStorage, estimateTranscription, estimateVectors, simulateStack } = await import(path.join(tmpDir, 'pricing.ts'));
 const { evaluateCredits } = await import(path.join(tmpDir, 'credits.ts'));
 
+// Built once and called directly: `cargo run` checks the whole workspace again on each of the hundreds of calls.
+const built = execFileSync('cargo', ['build', '-q', '-p', 'tierledge-engine', '--message-format=json'], { cwd: root, encoding: 'utf8', maxBuffer: 2 ** 26 });
+const engine = built.split('\n').filter(Boolean).map((line) => JSON.parse(line).executable).find(Boolean);
+
 function runRust(args) {
-  const out = execFileSync('cargo', ['run', '-q', '-p', 'tierledge-engine', '--', ...args], { cwd: root, encoding: 'utf8' });
-  return JSON.parse(out);
+  return JSON.parse(execFileSync(engine, args, { cwd: root, encoding: 'utf8' }));
 }
 
 const cases = [
@@ -519,6 +522,23 @@ for (const memory_gb of [0.25, 0.5, 1, 2, 4, 8, 16, 30, 64]) {
     }
   }
   if (failed === failedBefore) console.log(`PARITY OK: apps with ${memory_gb} GB of memory`);
+}
+
+{
+  const failedBefore = failed;
+  const loads = [[1, 0, false, 0, 0], [1, 0, true, 100, 10], [4, 100, false, 3172.5, 0], [2, 50, true, 12_345.6, 777], [8, 500, false, 1073.75, 9999], [1, 0, false, 60_000.01, 0]];
+  const needs = ['usa', 'europe', 'asia', 'other', ''].flatMap((area) => [0.5, 1, 2, 4, 7, 8, 16, 20, 32, 64, 100, 300, 1000].flatMap((memory_gb) =>
+    loads.map(([vcpus, disk_gb, dedicated, out_gb, in_gb]) => ({ area, memory_gb, vcpus, disk_gb, dedicated, out_gb, in_gb }))));
+  runRust(['servers', '--data', 'data', '--use', JSON.stringify(needs)]).forEach((rust, i) => {
+    for (const l of bundle.server_lists) {
+      const [a, b] = [JSON.stringify(rust[l.id]), JSON.stringify(estimateServer(l, needs[i]) ?? null)];
+      if (a !== b) {
+        console.error(`MISMATCH servers ${l.id} ${JSON.stringify(needs[i])}: rust=${a} ts=${b}`);
+        failed++;
+      }
+    }
+  });
+  if (failed === failedBefore) console.log(`PARITY OK: ${needs.length} needs on ${bundle.server_lists.length} server lists`);
 }
 
 for (const searches of [0, 1, 250, 999, 1000, 1428, 1429, 2501, 5000, 7777, 10_000, 45_678, 50_000, 100_000, 300_001, 777_777, 1_000_000, 9_999_999]) {

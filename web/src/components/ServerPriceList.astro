@@ -6,14 +6,15 @@ import type { ServerList } from '../lib/types';
 interface Props { list: ServerList; notes: ServerTexts['notes']; }
 const { list, notes } = Astro.props;
 const groups = serverGroups(list);
-// With one price for all locations, a server fits on two lines, also on a phone.
-const single = list.regions.length === 1;
+// With one price for (almost) all locations, a server fits on two lines, also on a phone. The notes name the others.
+const main = list.regions.length === 1 ? list.regions[0].id : list.regions[0].id === 'most' ? 'most' : null;
+const single = main !== null;
 const euros = list.servers.some((s) => s.prices.some((p) => p.eur !== null));
 const euro = (n: number) => `\u20ac${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 ---
 <div class="panel" id="servers">
   <h2>{list.complete ? `All ${list.name} and prices` : `${list.name}: sizes and prices`}</h2>
-  <p class="field-note" style="margin:0 0 10px;">Full price for a month with an IPv4 address, before tax. {single ? 'Traffic is the outgoing traffic it includes.' : `Below each price: ${euros ? 'the price in euros and ' : ''}the outgoing traffic it includes.`} Checked {list.last_verified}.</p>
+  <p class="field-note" style="margin:0 0 10px;">Full price for a month with an IPv4 address, before tax{main === 'most' && `, in ${list.regions[0].cities}`}. {single ? 'Traffic is the outgoing traffic it includes.' : `Below each price: ${euros ? 'the price in euros and ' : ''}the outgoing traffic it includes.`} Checked {list.last_verified}.</p>
   {groups.map((g) => (
     <>
       <h3>{g.title}</h3>
@@ -21,13 +22,13 @@ const euro = (n: number) => `\u20ac${n.toLocaleString('en-US', { minimumFraction
       <div class="table-scroll">
         {single ? (
           <table class="ledger">
-            <thead><tr><th>Size</th><th class="num">Traffic</th><th class="num">{list.regions[0].name}</th></tr></thead>
+            <thead><tr><th>Size</th><th class="num">Traffic</th><th class="num">{main === 'most' ? 'A month' : list.regions[0].name}</th></tr></thead>
             <tbody>
-              {g.servers.map((s) => (
+              {g.servers.filter((s) => priceIn(s, main!)).map((s) => (
                 <tr>
-                  <td><strong>{ram(s.memory_gb)}, {cores(s)}</strong><div class="field-note">{s.disk_gb.toLocaleString('en-US')} GB disk</div></td>
-                  <td class="num mono">{traffic(list, s.prices[0].included_traffic)}</td>
-                  <td class="num mono">{usd(s.prices[0].usd)}</td>
+                  <td><strong>{ram(s.memory_gb)}, {cores(s)}</strong><div class="field-note">{s.disk_gb.toLocaleString('en-US')} GB disk{!list.service_id && <>{' \u00b7 '}<span style="white-space:nowrap;">{s.name}</span></>}</div></td>
+                  <td class="num mono">{traffic(list, priceIn(s, main!)!.included_traffic)}</td>
+                  <td class="num mono">{usd(priceIn(s, main!)!.usd)}</td>
                 </tr>
               ))}
             </tbody>
@@ -37,10 +38,10 @@ const euro = (n: number) => `\u20ac${n.toLocaleString('en-US', { minimumFraction
           <tbody>
             {g.servers.map((s) => (
               <tr>
-                <td><strong>{s.name}</strong>{!s.available && !g.soldOut && <>{' '}<span class="badge badge-neutral">Not available</span></>}<div class="field-note">{specs(s)}</div></td>
+                <td><strong>{s.name}</strong>{!s.available && !g.soldOut && !s.prices.some((p) => p.sold_out) && <>{' '}<span class="badge badge-neutral">Not available</span></>}<div class="field-note">{specs(s)}</div></td>
                 {g.regions.map((r) => {
                   const p = priceIn(s, r.id);
-                  return <td class="num mono" data-label={r.name}>{p ? <>{usd(p.usd)}<div class="field-note">{p.eur !== null && `${euro(p.eur)} \u00b7 `}{traffic(list, p.included_traffic)}</div></> : '\u2014'}</td>;
+                  return <td class="num mono" data-label={r.name}>{p ? <>{usd(p.usd)}{p.sold_out && <>{' '}<span class="badge badge-neutral">Sold out</span></>}<div class="field-note">{p.eur !== null && `${euro(p.eur)} \u00b7 `}{traffic(list, p.included_traffic)}</div></> : '\u2014'}</td>;
                 })}
               </tr>
             ))}
@@ -52,5 +53,6 @@ const euro = (n: number) => `\u20ac${n.toLocaleString('en-US', { minimumFraction
   <ul style="margin:12px 0 0; padding-left:20px;">
     {notes.map((n) => <li><strong>{n.q}</strong>{' '}{n.a}</li>)}
   </ul>
+  {list.service_id && <p style="margin:12px 0 0;">Next to other vendors: <a href="/vps-pricing/">VPS prices by memory and place</a>.</p>}
   <p class="field-note" style="margin:10px 0 0;">Sources: {list.sources.map((url, i) => <>{i > 0 && ', '}<a href={url} target="_blank" rel="noopener noreferrer">{url.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '')}</a></>)}.</p>
 </div>

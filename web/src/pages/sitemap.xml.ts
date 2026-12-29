@@ -4,6 +4,8 @@ import { CALCULATORS } from '../lib/calculators';
 import { COMPARISONS } from '../lib/comparisons';
 import { LLM_BRANDS } from '../lib/llmBrands';
 import { llmPairs } from '../lib/llmCompare';
+import { ownLists } from '../lib/serverLists';
+import { listPath } from '../lib/serverPrices';
 import { storagePairs } from '../lib/storageCompare';
 import { latestOf, modelSlug, verifiedRange } from '../lib/display';
 import { canonicalUrl } from '../lib/siteConfig';
@@ -30,6 +32,7 @@ export async function GET(): Promise<Response> {
     ...[...ds.models, ...ds.older_models].map((m) => ({ path: `/llm/${modelSlug(m)}/`, lastmod: m.last_verified })),
     ...llmPairs(ds.models).map((p) => ({ path: p.path, lastmod: latestOf(p.left.last_verified, p.right.last_verified) })),
     ...storagePairs(ds).map((p) => ({ path: p.path, lastmod: p.last_verified })),
+    ...ownLists(ds).map((l) => ({ path: listPath(l), lastmod: l.last_verified })),
     ...ds.services.map((s) => ({ path: `/services/${s.id}/`, lastmod: s.last_verified })),
     ...ALTERNATIVE_PAGE_IDS.map((id) => ({ path: `/alternatives/${id}/`, lastmod: latestOf(...inCategory(id)) })),
     ...COMPARISONS.map((c) => ({ path: `/compare/${c.slug}/`, lastmod: latestOf(date(c.leftId), date(c.rightId)) })),

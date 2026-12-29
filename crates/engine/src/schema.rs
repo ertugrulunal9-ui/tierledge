@@ -1386,18 +1386,27 @@ pub enum AppHostKind {
 #[serde(deny_unknown_fields)]
 pub struct ServerList {
     pub id: String,
-    pub service_id: String,
+    /// The vendor's short name.
+    pub vendor: String,
+    /// The hosting service with a page of its own, if there is one.
+    pub service_id: Option<String>,
     pub name: String,
     pub regions: Vec<ServerRegion>,
-    /// The region whose prices the plans of the service use.
-    pub plan_region: String,
-    /// How the vendor counts traffic: TB or GiB.
+    /// The region whose prices the plans of the service use. Null without a service.
+    pub plan_region: Option<String>,
+    /// How the vendor counts traffic: TB, GB or GiB.
     pub traffic_unit: String,
+    /// Traffic that every account gets on top of what its servers include.
+    pub free_traffic: f64,
+    /// Whether incoming traffic uses up the included traffic too. Only outgoing traffic is ever billed.
+    pub inbound_counts: bool,
     /// Monthly price of an IPv4 address, 0 if every server comes with one. The prices of the servers include one.
     pub ipv4_usd: f64,
     /// Whether the list has every size that the vendor sells.
     pub complete: bool,
+    /// Empty when backups do not cost a share of the server's price.
     pub backups: Vec<ServerBackup>,
+    pub rules: ServerRules,
     pub servers: Vec<ListedServer>,
     /// Servers that the vendor puts together and bills by the hour.
     pub hourly: Option<HourlyServer>,
@@ -1412,8 +1421,20 @@ pub struct ServerRegion {
     pub id: String,
     pub name: String,
     pub cities: String,
-    /// Price of one TB or GiB above the traffic that the server includes.
-    pub extra_traffic_usd: f64,
+    /// The parts of the world it lies in: usa, europe, asia (with Australia) or other.
+    pub areas: Vec<String>,
+    /// Price of one TB, GB or GiB above the traffic that the server includes. Null when it cannot be bought.
+    pub extra_traffic_usd: Option<f64>,
+}
+
+/// Rules of the bill, each short enough for a cell of a table.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ServerRules {
+    /// What a server costs while it is switched off.
+    pub stopped: String,
+    pub billed: String,
+    pub backup: String,
 }
 
 /// What automatic backups add, in percent of the server's price.
@@ -1442,12 +1463,13 @@ pub struct ListedServer {
     /// The vendor's name for this group of servers.
     pub line: String,
     pub vcpus: u32,
-    pub cpu: String,
+    /// Null when the vendor's list does not name it.
+    pub cpu: Option<String>,
     /// Whether the processors are for this server alone.
     pub dedicated: bool,
     pub memory_gb: f64,
     pub disk_gb: f64,
-    /// False when the vendor marked it as sold out on the day of the check.
+    /// False when the vendor marked it as sold out everywhere on the day of the check.
     pub available: bool,
     pub prices: Vec<ServerPrice>,
 }
@@ -1459,7 +1481,36 @@ pub struct ServerPrice {
     pub usd: f64,
     /// Null when the vendor names no price in euros.
     pub eur: Option<f64>,
-    pub included_traffic: f64,
+    /// Null when traffic has no limit.
+    pub included_traffic: Option<f64>,
+    /// Sold out in this region on the day of the check.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub sold_out: bool,
+}
+
+/// What a server has to have, and the traffic of a month. An empty area means anywhere.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ServerNeed {
+    pub area: String,
+    pub memory_gb: f64,
+    pub vcpus: u32,
+    pub disk_gb: f64,
+    /// Processors that no other customer uses.
+    pub dedicated: bool,
+    pub out_gb: f64,
+    pub in_gb: f64,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct ServerEstimate {
+    pub server: String,
+    pub region: String,
+    pub monthly_usd: f64,
+    /// The part of the price that is traffic above what is included.
+    pub traffic_usd: f64,
+    /// True when the vendor has a fitting size, but none of them is on sale there.
+    pub sold_out: bool,
 }
 
 /// Where a program can run all month, by the memory it gets (data/app_hosts.json).

@@ -43,6 +43,10 @@ declare module 'virtual:data/project_rules' {
   const part: import('./lib/types').Dataset['project_rules'];
   export default part;
 }
+declare module 'virtual:data/server_lists' {
+  const part: import('./lib/types').Dataset['server_lists'];
+  export default part;
+}
 declare module 'virtual:data/services' {
   const part: import('./lib/types').Dataset['services'];
   export default part;

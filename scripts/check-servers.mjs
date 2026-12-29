@@ -2,7 +2,8 @@
 // Compares data/server_lists.json with the vendors' own pages.
 // Hetzner: sizes, locations, traffic and availability come from the three product pages, dollar and euro prices from the
 // price service that those pages load. DigitalOcean: everything comes from the data inside the Droplet price page, which
-// also holds the lists that open only after a click.
+// also holds the lists that open only after a click. Vultr, Linode and OVHcloud: their public APIs, for OVHcloud with the
+// stock of its order page. Amazon Lightsail: its price page.
 //   node scripts/check-servers.mjs    prints every difference; exit code 1 if there is one
 // It changes nothing. After an edit to the data, set last_verified yourself.
 import { execFile } from 'node:child_process';
@@ -10,7 +11,7 @@ import { readFileSync } from 'node:fs';
 import { promisify } from 'node:util';
 
 const run = promisify(execFile);
-const get = async (url) => (await run('curl', ['-sSfL', '-m', '40', url], { maxBuffer: 2 ** 26 })).stdout;
+const get = async (url) => (await run('curl', ['-sSfL', '--compressed', '-m', '60', url], { maxBuffer: 2 ** 26 })).stdout;
 const lists = JSON.parse(readFileSync(new URL('../data/server_lists.json', import.meta.url), 'utf8'));
 const list = lists.find((l) => l.id === 'hetzner-servers');
 const droplets = lists.find((l) => l.id === 'digitalocean-droplets-list');
@@ -23,7 +24,7 @@ const compare = (what, ours, theirs) => {
   if (ours !== theirs) differences.push(`${what}: we have ${ours}, the vendor has ${theirs}`);
 };
 
-const text = (html) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+const text = (html) => html.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
 const pages = await Promise.all(Object.keys(PAGES).map(async (p) => [PAGES[p], await get(`https://www.hetzner.com/cloud/${p}/`)]));
 const found = pages.flatMap(([line, page]) => page.replace(/<svg.*?<\/svg>/gs, '').split(/(?=<div\s+class="cloud-matrix-product\s)/).slice(1).map((card) => {
   const cell = (name) => text(card.match(new RegExp(`class="cell ${name}"[^>]*>(.*?)(?=<div class="cell|<div class="label-cell)`, 's'))[1]);
@@ -120,7 +121,101 @@ near('v5 dedicated vCPU', droplets.hourly.dedicated_vcpu_usd, page.v5Rates.gener
 near('v5 memory', droplets.hourly.memory_gb_usd, page.v5Rates.shared.memory);
 near('v5 disk', droplets.hourly.disk_gb_usd, page.v5Rates.shared.disk);
 
+// The lists below have one row for each size and only a few regions, so they share one comparison.
+const byId = (id) => lists.find((l) => l.id === id);
+function compareList(list, sizes) {
+  for (const name of new Set([...list.servers.map((s) => s.name), ...sizes.map((s) => s.name)])) {
+    const [ours, theirs] = [list.servers.find((s) => s.name === name), sizes.find((s) => s.name === name)];
+    const what = `${list.vendor} ${name}`;
+    if (!ours || !theirs) {
+      differences.push(`${what}: ${ours ? 'no longer sold' : 'new'}`);
+      continue;
+    }
+    for (const key of ['vcpus', 'cpu', 'dedicated', 'memory_gb', 'disk_gb']) if (theirs[key] !== undefined) compare(`${what}, ${key}`, ours[key], theirs[key]);
+    compare(`${what}, regions`, ours.prices.map((p) => p.region).sort().join(', '), Object.keys(theirs.prices).sort().join(', '));
+    for (const p of ours.prices) {
+      const price = theirs.prices[p.region];
+      if (!price) continue;
+      compare(`${what} in ${p.region}, dollars`, p.usd, price.usd);
+      if (price.eur !== undefined) compare(`${what} in ${p.region}, euros`, p.eur, price.eur);
+      compare(`${what} in ${p.region}, traffic`, p.included_traffic, price.traffic);
+      compare(`${what} in ${p.region}, sold out`, p.sold_out === true, price.soldOut === true);
+    }
+  }
+}
+const json = async (url) => JSON.parse(await get(url));
+
+const [vultrPlans, vultrRegions, linodeTypes, linodeTraffic, lightsail, ovhUs, ovhIe] = await Promise.all([
+  json('https://api.vultr.com/v2/plans?per_page=500'),
+  json('https://api.vultr.com/v2/regions?per_page=500'),
+  json('https://api.linode.com/v4/linode/types?page_size=500'),
+  json('https://api.linode.com/v4/network-transfer/prices'),
+  get('https://aws.amazon.com/lightsail/pricing/'),
+  json('https://api.us.ovhcloud.com/1.0/order/catalog/public/vps?ovhSubsidiary=US'),
+  json('https://api.ovh.com/1.0/order/catalog/public/vps?ovhSubsidiary=IE'),
+]);
+
+const inUsa = new Set(vultrRegions.regions.filter((r) => r.country === 'US').map((r) => r.id));
+const vultr = vultrPlans.plans.filter((p) => ['vc2', 'vhf', 'vhp', 'voc'].includes(p.type) && !/-(free|v6)$/.test(p.id));
+compareList(byId('vultr-servers'), vultr.map((p) => {
+  const row = (usd) => ({ usd, traffic: p.bandwidth });
+  for (const place of Object.keys(p.location_cost ?? {})) if (place !== 'sao') differences.push(`Vultr ${p.id}: ${place} has a price of its own now`);
+  return {
+    name: p.id, vcpus: p.vcpu_count, cpu: p.cpu_vendor, dedicated: p.type === 'voc', memory_gb: p.ram / 1024, disk_gb: p.disk * p.disk_count,
+    prices: p.locations.join() === 'ewr' ? { 'new-jersey': row(p.monthly_cost) } : { most: row(p.monthly_cost), ...(p.locations.includes('sao') && { 'sao-paulo': row(p.location_cost.sao.monthly_cost) }) },
+  };
+}));
+const cities = vultr.find((p) => p.id === 'vc2-1c-1gb').locations.filter((id) => id !== 'sao');
+compare('Vultr cities', byId('vultr-servers').regions[0].cities, `${cities.length} cities, ${cities.filter((id) => inUsa.has(id)).length} of them in the USA`);
+
+compareList(byId('linode-servers'), linodeTypes.data.filter((t) => ['nanode', 'standard', 'dedicated', 'highmem'].includes(t.class) && t.price.monthly !== null).map((t) => {
+  const at = Object.fromEntries(t.region_prices.map((p) => [p.id, p.monthly]));
+  const row = (usd) => ({ usd, traffic: t.transfer });
+  return { name: t.label, vcpus: t.vcpus, dedicated: ['dedicated', 'highmem'].includes(t.class), memory_gb: t.memory / 1024, disk_gb: t.disk / 1024, prices: { most: row(t.price.monthly), jakarta: row(at['id-cgk']), 'sao-paulo': row(at['br-gru']) } };
+}));
+const extra = linodeTraffic.data.find((t) => t.id === 'network_transfer');
+for (const [region, usd] of [['most', extra.price.hourly], ...extra.region_prices.map((p) => [{ 'id-cgk': 'jakarta', 'br-gru': 'sao-paulo' }[p.id] ?? p.id, p.hourly])]) {
+  compare(`Linode, a GiB more in ${region}`, byId('linode-servers').regions.find((r) => r.id === region)?.extra_traffic_usd, usd);
+}
+
+const bundles = text(lightsail).split('Bundles with public IPv4 address')[1].split('Windows General Purpose')[0];
+const found2 = bundles.split(/(?=General Purpose|Memory optimized|Compute Optimized)/).filter((part) => /^(General|Memory)/.test(part)).flatMap((part) => [...part.matchAll(/\$([\d,]+) USD\/mo ([\d.]+) ?(MB|GB) Memory (\d+) vCPUs\*{0,3} (\d+) GB SSD Disk (\d+) TB Transfer/g)].map((m) => {
+  const row = { usd: Number(m[1].replace(/,/g, '')), traffic: Number(m[6]) };
+  return { name: `${m[2]} ${m[3]}${part.startsWith('Memory') ? ', memory-optimized' : ''}`, vcpus: Number(m[4]), memory_gb: Number(m[2]) / (m[3] === 'MB' ? 1024 : 1), disk_gb: Number(m[5]), prices: { most: row, singapore: row } };
+}));
+compareList(byId('lightsail-servers'), found2);
+const cell = (name, label) => {
+  const table = [...lightsail.matchAll(/<table.*?<\/table>/gs)].map((m) => [...m[0].matchAll(/<tr.*?<\/tr>/gs)].map((tr) => [...tr[0].matchAll(/<t[dh].*?<\/t[dh]>/gs)].map((td) => text(td[0])))).find((rows) => rows[0]?.includes(name));
+  return Number(table.find((row) => row[0] === label)[table[0].indexOf(name)].match(/[\d.]+/)[0]);
+};
+for (const [region, city] of [['most', 'US East (N. Virginia)'], ['most', 'Europe (Frankfurt)'], ['most', 'Europe (Stockholm)'], ['singapore', 'Asia Pacific (Singapore)']]) {
+  compare(`Lightsail, a GB more in ${city}`, byId('lightsail-servers').regions.find((r) => r.id === region).extra_traffic_usd / 1000, cell(city, 'Transfer'));
+}
+
+// OVHcloud: one plan code for each part of the world. A region counts as sold out when none of its data centers has Linux in stock.
+const ovh = byId('ovhcloud-servers');
+const WHERE = { usa: ['', /^US-/], europe: ['-eu', /^(DE|UK|GRA|SBG|WAW|EU-)/], canada: ['-ca', /^BHS$/], asia: ['-ca', /^(SGP|SYD|YNM)$/] };
+const monthly = (catalog, code) => catalog.plans.find((p) => p.planCode === code).pricings.find((p) => p.capacities.includes('renew') && p.mode === 'default' && p.commitment === 0).price / 1e8;
+compareList(ovh, await Promise.all(ovh.servers.map(async (s) => {
+  const code = `vps-2027-model${s.name.slice(-1)}`;
+  const [us, world] = await Promise.all([['https://api.us.ovhcloud.com', 'US'], ['https://api.ovh.com', 'IE']].map(([host, country]) => json(`${host}/1.0/vps/order/rule/datacenter?ovhSubsidiary=${country}&planCode=${code}`)));
+  const stock = [...us.datacenters, ...world.datacenters];
+  return {
+    name: s.name,
+    prices: Object.fromEntries(Object.entries(WHERE).map(([region, [suffix, centers]]) => {
+      const there = stock.filter((d) => centers.test(d.datacenter));
+      if (there.length === 0) throw new Error(`OVHcloud's stock list no longer names a data center in ${region}`);
+      return [region, {
+        usd: monthly(ovhUs, code + suffix), eur: region === 'usa' ? null : monthly(ovhIe, code),
+        traffic: s.prices.find((p) => p.region === region).included_traffic, soldOut: there.every((d) => d.linuxStatus !== 'available'),
+      }];
+    })),
+  };
+})));
+const sold = ovhUs.plans.filter((p) => /^vps-\d+-model\d+$/.test(p.planCode) && p.blobs?.tags?.includes('order-funnel:show')).map((p) => p.invoiceName.replace(/ \d+$/, ''));
+compare('OVHcloud sizes', ovh.servers.map((s) => s.name).sort().join(', '), sold.sort().join(', '));
+
 // The rules in words have no field to compare.
 console.log('Read by hand before you renew last_verified: the billing rules in web/src/lib/serverLists.ts, at the sources of each list.');
-console.log(differences.length === 0 ? `No difference: ${found.length} servers at Hetzner and ${sizes.length} at DigitalOcean, checked on ${new Date().toISOString().slice(0, 10)}.` : differences.join('\n'));
+console.log(differences.length === 0 ? `No difference: ${lists.map((l) => `${l.servers.length} ${l.vendor}`).join(', ')}. Checked on ${new Date().toISOString().slice(0, 10)}.` : differences.join('\n'));
 process.exit(differences.length === 0 ? 0 : 1);

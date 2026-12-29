@@ -6,8 +6,8 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use tierledge_engine::credits::evaluate_credits;
 use tierledge_engine::loader::load_dataset;
-use tierledge_engine::pricing::{apply_scheduled_prices, estimate_actions, estimate_agent, estimate_app, estimate_copilot, estimate_embeddings, estimate_images, estimate_logs, estimate_payments, estimate_projects, estimate_sandbox, estimate_search, estimate_speech, estimate_sso, estimate_storage, estimate_transcription, estimate_vectors, simulate_stack};
-use tierledge_engine::schema::{ActionsUse, AgentUse, AppUse, CopilotUse, CreditProfile, EmbeddingUse, ImageUse, LogUse, PaymentUse, ProjectUse, SandboxUse, SearchUse, SpeechUse, StackInput, StorageUse, TranscriptionUse, VectorUse};
+use tierledge_engine::pricing::{apply_scheduled_prices, estimate_actions, estimate_agent, estimate_app, estimate_copilot, estimate_embeddings, estimate_images, estimate_logs, estimate_payments, estimate_projects, estimate_sandbox, estimate_search, estimate_server, estimate_speech, estimate_sso, estimate_storage, estimate_transcription, estimate_vectors, simulate_stack};
+use tierledge_engine::schema::{ActionsUse, AgentUse, AppUse, CopilotUse, CreditProfile, EmbeddingUse, ImageUse, LogUse, PaymentUse, ProjectUse, SandboxUse, SearchUse, ServerNeed, SpeechUse, StackInput, StorageUse, TranscriptionUse, VectorUse};
 
 fn arg_val(args: &[String], flag: &str) -> Option<String> {
     args.windows(2).find(|w| w[0] == flag).map(|w| w[1].clone())
@@ -202,6 +202,14 @@ fn run() -> Result<(), String> {
             let raw = arg_val(&args, "--use").ok_or("--use <json> required")?;
             let usage: AppUse = serde_json::from_str(&raw).map_err(|e| e.to_string())?;
             let rows: std::collections::BTreeMap<_, _> = ds.app_hosts.iter().map(|h| (&h.id, estimate_app(h, usage))).collect();
+            println!("{}", serde_json::to_string_pretty(&rows).map_err(|e| e.to_string())?);
+        }
+        "servers" => {
+            let ds = load_dataset(&data_dir)?;
+            let raw = arg_val(&args, "--use").ok_or("--use <json> required")?;
+            // Many needs in one call: each answer is a map from list to server.
+            let needs: Vec<ServerNeed> = serde_json::from_str(&raw).map_err(|e| e.to_string())?;
+            let rows: Vec<std::collections::BTreeMap<_, _>> = needs.iter().map(|n| ds.server_lists.iter().map(|l| (&l.id, estimate_server(l, n))).collect()).collect();
             println!("{}", serde_json::to_string_pretty(&rows).map_err(|e| e.to_string())?);
         }
         "sandboxes" => {

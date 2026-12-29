@@ -4,7 +4,7 @@ use crate::schema::{
     Dataset, EmbeddingEstimate, EmbeddingModel, EmbeddingUse, ExpiryPoint, ImageModel, ImageUse, LayerEstimate, LlmModel, LogEstimate, LogRule, LogUse, PaymentEstimate, PaymentService, PaymentUse,
     PriceStep, ProjectBilling, ProjectEstimate, ProjectPlan, ProjectRule, ProjectUse, REQUESTS_PER_USER, Sandbox, SandboxEstimate, SandboxSize, SandboxUse, ScalingPoint, SearchApi, SearchEstimate, SearchUse, Service, SimulationOutput,
     SsoEstimate, SsoPlan, StackInput, StorageEstimate, SpeechModel, SpeechUse, StoragePlan, StorageService, StorageStep, StorageUse, SwapPair, Tier,
-    Timestamps, TranscriptionModel, TranscriptionUse, TriggeredCliff, VectorEstimate, VectorServer, VectorStore, VectorUnit, VectorUse,
+    Timestamps, TranscriptionModel, TranscriptionUse, TriggeredCliff, VectorEstimate, VectorServer, VectorStore, VectorUnit, VectorUse, ServerEstimate, ServerList, ServerNeed,
 };
 
 /// Lifts a half that has no exact binary form (27.175) back to a half, so it rounds up as on an invoice.
@@ -1120,6 +1120,37 @@ pub fn estimate_vectors(store: &VectorStore, u: VectorUse) -> Option<VectorEstim
         if best.as_ref().is_none_or(|b| monthly_usd < b.monthly_usd) {
             let formula = parts.iter().filter(|(_, usd)| *usd > 0.0).map(|(name, usd)| format!("{} ${}", name, fixed(*usd, 2))).collect::<Vec<_>>().join(" + ");
             best = Some(VectorEstimate { plan, monthly_usd, formula });
+        }
+    }
+    best
+}
+
+/// The cheapest server for this need, traffic included. What is sold out counts only when nothing else fits.
+/// `None` when the vendor has no such server there, or sells no traffic above its limit.
+pub fn estimate_server(l: &ServerList, n: &ServerNeed) -> Option<ServerEstimate> {
+    let unit = match l.traffic_unit.as_str() {
+        "TB" => 1000.0,
+        "GiB" => 1.073741824,
+        _ => 1.0,
+    };
+    let (out, inbound) = (n.out_gb / unit, if l.inbound_counts { n.in_gb / unit } else { 0.0 });
+    let mut best: Option<ServerEstimate> = None;
+    for s in &l.servers {
+        if s.memory_gb < n.memory_gb || s.vcpus < n.vcpus || s.disk_gb < n.disk_gb || (n.dedicated && !s.dedicated) {
+            continue;
+        }
+        for p in &s.prices {
+            let Some(region) = l.regions.iter().find(|r| r.id == p.region && (n.area.is_empty() || r.areas.contains(&n.area))) else { continue };
+            let extra = p.included_traffic.map_or(0.0, |included| (out + inbound - included - l.free_traffic).max(0.0).min(out));
+            if extra > 0.0 && region.extra_traffic_usd.is_none() {
+                continue;
+            }
+            let traffic_usd = round2(extra * region.extra_traffic_usd.unwrap_or(0.0));
+            let monthly_usd = round2(p.usd + traffic_usd);
+            let sold_out = p.sold_out || !s.available;
+            if best.as_ref().is_none_or(|b| (sold_out, monthly_usd) < (b.sold_out, b.monthly_usd)) {
+                best = Some(ServerEstimate { server: s.name.clone(), region: region.id.clone(), monthly_usd, traffic_usd, sold_out });
+            }
         }
     }
     best

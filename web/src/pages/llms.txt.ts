@@ -12,6 +12,7 @@ import { openVoices } from '../lib/speech';
 import { DATA_LICENSE, SITE_NAME, SITE_URL } from '../lib/siteConfig';
 import { trackedRecords } from '../lib/records';
 import type { Dataset } from '../lib/types';
+import { listPath } from '../lib/serverPrices';
 
 export async function GET(): Promise<Response> {
   const { oldest, newest } = verifiedRange(bundle as Dataset);
@@ -51,6 +52,7 @@ export async function GET(): Promise<Response> {
     ...LLM_BRANDS.map((b) => `- [${b.name} API Pricing Calculator](${SITE_URL}${b.path}): Monthly cost of ${models.filter((m) => m.provider === b.provider).length} ${b.name} models, with ${pricedExtras(models.filter((m) => m.provider === b.provider))}.`),
     `- [LLM Shutdown Dates](${SITE_URL}/llm/shutdown-dates/): When ${older_models.filter((m) => m.shutdown).map((m) => m.name).join(', ')} and speech and image models close, and what the replacement costs with thinking tokens.`,
     `- [Hosting Pricing](${SITE_URL}/hosting-pricing/): Monthly cost of the same app on ${listNames([...bundle.app_hosts.map((h) => h.name), 'Cloudflare Workers', 'Netlify', 'Vercel'])}: containers and servers by memory, the others by requests, with traffic, team size and SOC2.`,
+    `- [VPS Pricing](${SITE_URL}/vps-pricing/): The cheapest server at ${listNames(bundle.server_lists.map((l) => l.vendor))} by memory, processors, disk, traffic and place (USA, Europe, Asia-Pacific), with what is sold out. Full lists: ${bundle.server_lists.map((l) => `${SITE_URL}${listPath(l)}`).join(', ')}`,
     `- [Bandwidth Pricing](${SITE_URL}/bandwidth/): Monthly cost of 100 GB, 500 GB, 1 TB and 5 TB of traffic on each host.`,
     `- [Object Storage Pricing](${SITE_URL}/storage-pricing/): Monthly cost of stored files, traffic and requests on ${bundle.storage.map((s) => s.name).join(', ')}.`,
     `- [Postgres Pricing](${SITE_URL}/postgres-pricing/): Monthly cost of a managed database on ${bundle.services.filter((s) => s.category === 'database').length} services by server memory, data, traffic and team, with SOC2, a standby server, and the hours a sleeping Neon database is awake.`,

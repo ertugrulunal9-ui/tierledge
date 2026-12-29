@@ -2,7 +2,7 @@ use std::path::Path;
 
 use tierledge_engine::credits::evaluate_credits;
 use tierledge_engine::loader::{load_dataset, validate_dataset};
-use tierledge_engine::pricing::{apply_scheduled_prices, estimate_layer, estimate_llm, estimate_payments, estimate_service, estimate_sso, estimate_storage, peak_daily_emails, round2, simulate_stack};
+use tierledge_engine::pricing::{apply_scheduled_prices, estimate_layer, estimate_llm, estimate_payments, estimate_server, estimate_service, estimate_sso, estimate_storage, peak_daily_emails, round2, simulate_stack};
 use tierledge_engine::schema::{CreditProfile, Dataset, PaymentUse, RecordUpdate, ScheduledCacheWrite, ScheduledPrice, StackInput, StorageService, StorageUse};
 
 fn ds() -> tierledge_engine::schema::Dataset {
@@ -2112,7 +2112,11 @@ fn server_lists_are_checked() {
         let error = validate_dataset(&data).expect_err(text);
         assert!(error.contains(text), "{error}");
     };
-    fails(|l| l.service_id = "nobody".into(), "not tracked");
+    fails(|l| l.service_id = Some("nobody".into()), "not tracked");
+    fails(|l| l.plan_region = None, "not tracked");
+    fails(|l| l.regions[0].areas = vec!["mars".into()], "doubled, unnamed or without a server");
+    fails(|l| l.vendor = "Vultr".into(), "second one of its vendor");
+    fails(|l| l.servers.iter_mut().filter(|s| s.available).take(1).for_each(|s| s.prices.iter_mut().for_each(|p| p.sold_out = true)), "sold out in every region");
     fails(|l| l.sources[0] = "http://www.hetzner.com".into(), "https:// source");
     fails(|l| l.servers[1].name = l.servers[0].name.clone(), "a duplicate or has a missing value");
     fails(|l| l.servers[0].prices[0].region = "mars".into(), "in an unknown region");
@@ -2120,10 +2124,10 @@ fn server_lists_are_checked() {
     fails(|l| l.traffic_unit = "MB".into(), "wrong unit or price for traffic");
     fails(|l| l.regions[1].id = "finland".into(), "doubled, unnamed or without a server");
     fails(|l| l.regions[0].cities.clear(), "doubled, unnamed or without a server");
-    fails(|l| l.backups[0].pct = 0.0, "no name or price for backups");
+    fails(|l| l.backups[0].pct = 0.0, "no name, rule or price for backups");
     fails(|l| l.servers.iter_mut().find(|s| s.name == "CPX22").unwrap().name = "CPX99".into(), "plan CPX22");
     // Germany costs more: the plans have to name the prices of Helsinki.
-    fails(|l| l.plan_region = "germany".into(), "not in the server list at its price");
+    fails(|l| l.plan_region = Some("germany".into()), "not in the server list at its price");
     // CPX02, the first plan of the calculators.
     fails(|l| l.servers.iter_mut().find(|s| s.name == "CPX02").unwrap().prices[0].usd = 6.0, "not in the server list at its price");
     fails(|l| l.servers.iter_mut().find(|s| s.name == "CPX02").unwrap().available = false, "is sold out");
@@ -2132,23 +2136,84 @@ fn server_lists_are_checked() {
 #[test]
 fn hetzner_hosts_and_server_list_agree() {
     let d = ds();
-    let list = d.server_lists.iter().find(|l| l.service_id == "hetzner").unwrap();
+    let list = d.server_lists.iter().find(|l| l.service_id.as_deref() == Some("hetzner")).unwrap();
     for size in &d.app_hosts.iter().find(|h| h.id == "hetzner-cloud").unwrap().sizes {
         let server = list.servers.iter().find(|s| s.name == size.name).unwrap();
         let price = server.prices.iter().find(|p| p.region == "finland").unwrap();
-        assert_eq!((server.memory_gb, price.usd, price.included_traffic * 1_000.0), (size.memory_gb, size.usd, size.included_gb), "{}", size.name);
+        assert_eq!((server.memory_gb, price.usd, price.included_traffic.unwrap() * 1_000.0), (size.memory_gb, size.usd, size.included_gb), "{}", size.name);
     }
 }
 
 #[test]
 fn droplet_sizes_are_the_cheapest_with_their_memory() {
     let d = ds();
-    let list = d.server_lists.iter().find(|l| l.service_id == "digitalocean").unwrap();
+    let list = d.server_lists.iter().find(|l| l.service_id.as_deref() == Some("digitalocean")).unwrap();
     for size in &d.app_hosts.iter().find(|h| h.id == "digitalocean-droplets").unwrap().sizes {
         let cheapest = list.servers.iter().filter(|s| s.memory_gb == size.memory_gb).map(|s| &s.prices[0]).min_by(|a, b| a.usd.total_cmp(&b.usd)).unwrap();
-        assert_eq!((cheapest.usd, cheapest.included_traffic), (size.usd, size.included_gb), "{}", size.name);
+        assert_eq!((cheapest.usd, cheapest.included_traffic.unwrap()), (size.usd, size.included_gb), "{}", size.name);
     }
     // DigitalOcean's own example: 8 shared vCPUs, 16 GiB and a 30 GiB disk cost about $0.1953 an hour.
     let h = list.hourly.as_ref().unwrap();
     assert!((8.0 * h.shared_vcpu_usd + 16.0 * h.memory_gb_usd + 30.0 * h.disk_gb_usd - 0.1953).abs() < 0.0001);
+}
+
+#[test]
+fn servers_by_need() {
+    use tierledge_engine::schema::{ServerEstimate, ServerNeed};
+    let d = ds();
+    let need = |area: &str, memory_gb: f64| ServerNeed { area: area.into(), memory_gb, vcpus: 1, disk_gb: 0.0, dedicated: false, out_gb: 0.0, in_gb: 0.0 };
+    let at = |vendor: &str, n: ServerNeed| -> Option<ServerEstimate> { estimate_server(d.server_lists.iter().find(|l| l.vendor == vendor).unwrap(), &n) };
+    let usd = |vendor: &str, n: ServerNeed| at(vendor, n).map(|e| e.monthly_usd);
+
+    assert_eq!(usd("Vultr", need("usa", 8.0)), Some(40.0));
+    assert_eq!(usd("Linode (Akamai)", need("europe", 8.0)), Some(48.0));
+    assert_eq!(usd("Amazon Lightsail", need("asia", 8.0)), Some(44.0));
+    // Memory between two sizes: the 24 GB of High Memory cost less than a shared server with 32 GB.
+    assert_eq!(at("Linode (Akamai)", need("usa", 20.0)).map(|e| (e.server, e.monthly_usd)), Some(("Linode 24GB".into(), 60.0)));
+
+    // 512 MB at Vultr: only in New Jersey for $3.50, elsewhere the next size.
+    assert_eq!(usd("Vultr", need("usa", 0.5)), Some(3.5));
+    assert_eq!(usd("Vultr", need("europe", 0.5)), Some(5.0));
+
+    // OVHcloud's stock changes from hour to hour, so the test sets it: first only VPS-1 in Canada, then nothing.
+    // A sold out size shows its price and says so.
+    let mut ovh = d.server_lists.iter().find(|l| l.vendor == "OVHcloud").unwrap().clone();
+    for s in &mut ovh.servers {
+        for p in &mut s.prices {
+            p.sold_out = s.name != "VPS-1" || p.region != "canada";
+        }
+        s.available = s.name == "VPS-1";
+    }
+    let sold = estimate_server(&ovh, &need("usa", 8.0)).unwrap();
+    assert_eq!((sold.server.as_str(), sold.monthly_usd, sold.sold_out), ("VPS-2", 10.0, true));
+    let canada = estimate_server(&ovh, &need("", 4.0)).unwrap();
+    assert_eq!((canada.region.as_str(), canada.monthly_usd, canada.sold_out), ("canada", 5.35, false));
+    ovh.servers[0].available = false;
+    assert!(estimate_server(&ovh, &need("", 4.0)).unwrap().sold_out);
+    // No limit on traffic in Europe. In Asia it gets slow after 1 or 3 TB, and more is not for sale.
+    assert_eq!(usd("OVHcloud", ServerNeed { out_gb: 50_000.0, ..need("europe", 4.0) }), Some(5.35));
+    assert_eq!(usd("OVHcloud", ServerNeed { out_gb: 2_000.0, ..need("asia", 4.0) }), Some(14.5));
+    assert_eq!(usd("OVHcloud", ServerNeed { out_gb: 4_000.0, ..need("asia", 4.0) }), None);
+
+    // Vultr: 1,024 GB with the server and 2,048 GB with the account, then a cent for each GB.
+    let traffic = at("Vultr", ServerNeed { out_gb: 4_072.0, ..need("usa", 1.0) }).unwrap();
+    assert_eq!((traffic.server.as_str(), traffic.monthly_usd, traffic.traffic_usd), ("vhp-1c-1gb-amd", 6.0, 0.0), "it includes 2,048 GB for a dollar more");
+    let traffic = at("Vultr", ServerNeed { out_gb: 3_172.0, ..need("usa", 1.0) }).unwrap();
+    assert_eq!((traffic.monthly_usd, traffic.traffic_usd), (6.0, 1.0));
+    // Linode counts in binary GB: 1,000 of them are 1,073.7 GB.
+    assert_eq!(usd("Linode (Akamai)", ServerNeed { out_gb: 1_073.0, ..need("usa", 1.0) }), Some(5.0));
+    assert_eq!(usd("Linode (Akamai)", ServerNeed { out_gb: 2_147.483648, ..need("usa", 1.0) }), Some(10.0));
+
+    // Lightsail: incoming traffic uses up the 1 TB too, but only what goes out is billed. AWS's own example.
+    let light = |out_gb: f64, in_gb: f64| at("Amazon Lightsail", ServerNeed { out_gb, in_gb, ..need("usa", 0.5) }).map(|e| (e.server, e.monthly_usd));
+    assert_eq!(light(500.0, 400.0), Some(("0.5 GB".into(), 5.0)));
+    assert_eq!(light(700.0, 310.0), Some(("0.5 GB".into(), 5.9)));
+    assert_eq!(light(10.0, 5_000.0), Some(("0.5 GB".into(), 5.9)));
+    assert_eq!(usd("Vultr", ServerNeed { in_gb: 50_000.0, ..need("usa", 1.0) }), Some(5.0));
+
+    // Own processors, more disk, more processors.
+    assert_eq!(usd("Vultr", ServerNeed { dedicated: true, ..need("usa", 8.0) }), Some(40.0));
+    assert_eq!(usd("Amazon Lightsail", ServerNeed { dedicated: true, ..need("usa", 8.0) }), None);
+    assert_eq!(usd("Linode (Akamai)", ServerNeed { disk_gb: 100.0, ..need("usa", 1.0) }), Some(48.0));
+    assert_eq!(usd("Linode (Akamai)", ServerNeed { vcpus: 4, ..need("usa", 1.0) }), Some(48.0));
 }

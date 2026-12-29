@@ -820,19 +820,28 @@ export interface AppSize {
 /** Every server that a vendor lists, with its price in each region (data/server_lists.json). */
 export interface ServerList {
   id: string;
-  service_id: string;
+  /** The vendor's short name. */
+  vendor: string;
+  /** The hosting service with a page of its own, if there is one. */
+  service_id: string | null;
   name: string;
-  regions: { id: string; name: string; cities: string; /** Price of one TB or GiB above the traffic that the server includes. */ extra_traffic_usd: number }[];
-  /** The region whose prices the plans of the service use. */
-  plan_region: string;
+  regions: ListRegion[];
+  /** The region whose prices the plans of the service use. Null without a service. */
+  plan_region: string | null;
   /** How the vendor counts traffic. */
-  traffic_unit: 'TB' | 'GiB';
+  traffic_unit: 'TB' | 'GB' | 'GiB';
+  /** Traffic that every account gets on top of what its servers include. */
+  free_traffic: number;
+  /** Whether incoming traffic uses up the included traffic too. Only outgoing traffic is ever billed. */
+  inbound_counts: boolean;
   /** Monthly price of an IPv4 address, 0 if every server comes with one. The prices of the servers include one. */
   ipv4_usd: number;
   /** Whether the list has every size that the vendor sells. */
   complete: boolean;
-  /** What automatic backups add, in percent of the server's price. */
+  /** What automatic backups add, in percent of the server's price. Empty when they are billed in another way. */
   backups: { name: string; pct: number }[];
+  /** Rules of the bill, each short enough for a cell of a table. */
+  rules: { /** What a server costs while it is switched off. */ stopped: string; billed: string; backup: string };
   servers: ListedServer[];
   /** Hourly price of each part of a server that the customer puts together. */
   hourly: { name: string; shared_vcpu_usd: number; dedicated_vcpu_usd: number; memory_gb_usd: number; disk_gb_usd: number } | null;
@@ -841,20 +850,55 @@ export interface ServerList {
   last_verified: string;
 }
 
+export type ServerArea = 'usa' | 'europe' | 'asia' | 'other';
+
+export interface ListRegion {
+  id: string;
+  name: string;
+  cities: string;
+  /** The parts of the world it lies in. Asia includes Australia. */
+  areas: ServerArea[];
+  /** Price of one TB, GB or GiB above the traffic that the server includes. Null when it cannot be bought. */
+  extra_traffic_usd: number | null;
+}
+
+/** What a server has to have, and the traffic of a month. An empty area means anywhere. */
+export interface ServerNeed {
+  area: ServerArea | '';
+  memory_gb: number;
+  vcpus: number;
+  disk_gb: number;
+  /** Processors that no other customer uses. */
+  dedicated: boolean;
+  out_gb: number;
+  in_gb: number;
+}
+
+export interface ServerEstimate {
+  server: string;
+  region: string;
+  monthly_usd: number;
+  /** The part of the price that is traffic above what is included. */
+  traffic_usd: number;
+  /** True when the vendor has a fitting size, but none of them is on sale there. */
+  sold_out: boolean;
+}
+
 export interface ListedServer {
   name: string;
   /** The vendor's name for this group of servers. */
   line: string;
   vcpus: number;
-  cpu: string;
+  /** Null when the vendor's list does not name it. */
+  cpu: string | null;
   /** Whether the processors are for this server alone. */
   dedicated: boolean;
   memory_gb: number;
   disk_gb: number;
-  /** False when the vendor marked it as sold out on the day of the check. */
+  /** False when the vendor marked it as sold out everywhere on the day of the check. */
   available: boolean;
-  /** `eur` is null when the vendor names no price in euros. */
-  prices: { region: string; usd: number; eur: number | null; included_traffic: number }[];
+  /** `eur` is null when the vendor names no price in euros, `included_traffic` when traffic has no limit. */
+  prices: { region: string; usd: number; eur: number | null; included_traffic: number | null; /** Sold out in this region only. */ sold_out?: boolean }[];
 }
 
 /** Where a program can run all month, by the memory it gets (data/app_hosts.json). */
