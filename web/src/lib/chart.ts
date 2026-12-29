@@ -45,7 +45,7 @@ export function renderScalingSvg(points: ScalingPoint[]): string {
   </svg>`;
 }
 
-export function renderExpirySvg(points: ExpiryPoint[], expiryMonths = 12): string {
+export function renderExpirySvg(points: ExpiryPoint[], creditUsd: number, expiryMonths: number): string {
   const w = 440;
   const h = 212;
   const padL = 48;
@@ -58,7 +58,6 @@ export function renderExpirySvg(points: ExpiryPoint[], expiryMonths = 12): strin
   const slotW = innerW / points.length;
   const barW = slotW - 3;
   const hasCredit = points.some((p) => p.offset_usd > 0);
-  const exhausted = hasCredit ? points.find((p) => p.offset_usd === 0 && p.billed_usd > 0) : undefined;
 
   const yTicks = [0, 0.5, 1].map((t) => {
     const val = maxY * t;
@@ -82,8 +81,10 @@ export function renderExpirySvg(points: ExpiryPoint[], expiryMonths = 12): strin
   }).join('');
 
   let marker: [month: number, text: string] | undefined;
-  if (exhausted && exhausted.month <= expiryMonths) marker = [exhausted.month - 1, `Credit used up in month ${exhausted.month - 1}`];
-  else if (hasCredit && expiryMonths < points.length) marker = [expiryMonths, `Credit expires after month ${expiryMonths}`];
+  const spent = points.reduce((sum, p) => sum + p.offset_usd, 0);
+  const last = points.findLast((p) => p.offset_usd > 0);
+  if (last && spent > creditUsd - 0.005) marker = [last.month, `Credit used up in month ${last.month}`];
+  else if (last && expiryMonths <= points.length) marker = [expiryMonths, `Credit expires after month ${expiryMonths}`];
   const mark = ([month, text]: [number, string]) => {
     const x = padL + month * slotW;
     const right = x > padL + innerW / 2;
@@ -95,6 +96,6 @@ export function renderExpirySvg(points: ExpiryPoint[], expiryMonths = 12): strin
     ${yTicks}
     ${bars}
     ${marker ? mark(marker) : ''}
-    <text x="${padL + innerW / 2}" y="${h - 6}" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="10.5" fill="#78716c">${hasCredit ? 'Green: the credit pays. Blue: you pay.' : 'You pay all of it.'}</text>
+    <text x="${padL + innerW / 2}" y="${h - 6}" text-anchor="middle" font-family="IBM Plex Sans, sans-serif" font-size="10.5" fill="#78716c">${hasCredit ? 'Green: the credit pays. Blue: you pay.' : points.some((p) => p.billed_usd > 0) ? 'You pay all of it.' : 'There is nothing to pay.'}</text>
   </svg>`;
 }

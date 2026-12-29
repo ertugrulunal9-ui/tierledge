@@ -91,7 +91,7 @@ const faqs = [
     a: `${costSentence(leftName, solo.l)} and ${costSentence(rightName, solo.r)} under our Commercial Solo Launch scenario (5K MAU, 1 seat, 30 GB egress, 1.5 GB DB, 2K emails/mo).`,
   },
   {
-    q: `What happens at 100K MAU with SOC2 compliance required?`,
+    q: `What do they cost with 100,000 users and a SOC2 report?`,
     a: `${costSentence(leftName, scale.l)} while ${costSentence(rightName, scale.r)}. The price warnings on this page say why a bill jumps.`,
   },
   ...(at8 ? [{
@@ -248,7 +248,7 @@ const jsonLd = [
       <h2>{leftName}: price warnings ({left.cliffs.length})</h2>
       <p class="field-note" style="margin:0 0 8px;">{left.field_note}</p>
       {left.cliffs.length === 0 ? (
-        <div class="field-note">We know of no limit or rule that makes the price jump.</div>
+        <div class="field-note">We list no warning for this service.</div>
       ) : (
         <div class="cliff-list">
           {left.cliffs.map((c) => (
@@ -261,7 +261,7 @@ const jsonLd = [
       <h2>{rightName}: price warnings ({right.cliffs.length})</h2>
       <p class="field-note" style="margin:0 0 8px;">{right.field_note}</p>
       {right.cliffs.length === 0 ? (
-        <div class="field-note">We know of no limit or rule that makes the price jump.</div>
+        <div class="field-note">We list no warning for this service.</div>
       ) : (
         <div class="cliff-list">
           {right.cliffs.map((c) => (

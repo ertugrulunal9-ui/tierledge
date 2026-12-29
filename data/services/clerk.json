@@ -138,7 +138,7 @@
       "severity": "critical",
       "trigger": "extra_seats",
       "headline": "A fourth dashboard seat needs Clerk Business ($300/mo)",
-      "detail": "Hobby and Pro stop at 3 dashboard seats. If only three people need the Clerk dashboard, enter 3 seats to see the Pro price."
+      "detail": "Hobby and Pro stop at 3 dashboard seats. Count only the people who need the Clerk dashboard: for three, Pro is enough."
     }
   ],
   "sso": {

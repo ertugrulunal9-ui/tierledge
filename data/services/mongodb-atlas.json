@@ -189,8 +189,8 @@
       "id": "mongo-m10-jump",
       "severity": "warning",
       "trigger": "paid_tier_jump",
-      "headline": "A dedicated server starts at $56.94/mo",
-      "detail": "More than 5 GB of data, or a private network, moves you from Flex to the dedicated M10."
+      "headline": "A dedicated cluster (M10) starts at $56.94/mo",
+      "detail": "More than 5 GB of data, or a private network, moves you from Flex to a dedicated cluster."
     }
   ]
 }

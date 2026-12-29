@@ -1179,7 +1179,7 @@
           "severity": "critical",
           "trigger": "extra_seats",
           "headline": "A fourth dashboard seat needs Clerk Business ($300/mo)",
-          "detail": "Hobby and Pro stop at 3 dashboard seats. If only three people need the Clerk dashboard, enter 3 seats to see the Pro price."
+          "detail": "Hobby and Pro stop at 3 dashboard seats. Count only the people who need the Clerk dashboard: for three, Pro is enough."
         }
       ]
     },
@@ -1276,8 +1276,8 @@
           "id": "cf-workers-daily",
           "severity": "info",
           "trigger": "paid_tier_jump",
-          "headline": "The free plan stops at 100,000 requests a day",
-          "detail": "That is about 3M Worker requests a month. Workers Paid removes the cap for $5/mo."
+          "headline": "The free plan stops at 100,000 Worker requests a day",
+          "detail": "That is about 3M a month. Requests for static files are free and do not count. Workers Paid removes the cap for $5/mo."
         }
       ]
     },
@@ -2452,8 +2452,8 @@
           "id": "ghpages-noncommercial",
           "severity": "critical",
           "trigger": "commercial_disallowed",
-          "headline": "Not for commercial websites",
-          "detail": "GitHub's limits say that Pages is not meant as free hosting for an online business. The free plan of Cloudflare allows commercial sites."
+          "headline": "Not allowed for online businesses, shops or SaaS",
+          "detail": "GitHub does not allow Pages as free hosting for an online business, a shop, or another site that is mainly there to sell or to offer paid software. The free plan of Cloudflare allows commercial sites."
         }
       ]
     },
@@ -3998,8 +3998,8 @@
           "id": "mongo-m10-jump",
           "severity": "warning",
           "trigger": "paid_tier_jump",
-          "headline": "A dedicated server starts at $56.94/mo",
-          "detail": "More than 5 GB of data, or a private network, moves you from Flex to the dedicated M10."
+          "headline": "A dedicated cluster (M10) starts at $56.94/mo",
+          "detail": "More than 5 GB of data, or a private network, moves you from Flex to a dedicated cluster."
         }
       ]
     },
@@ -4243,8 +4243,8 @@
           "id": "neon-scale-rate",
           "severity": "warning",
           "trigger": "soc2_required",
-          "headline": "The SOC2 report needs Scale: an hour of compute costs $0.222, not $0.106",
-          "detail": "The SOC2 report, HIPAA and an uptime SLA are only on Scale. The hour is one of a compute unit (CU-hour), and it costs about twice the Launch rate."
+          "headline": "The SOC2 report needs Scale, where compute costs $0.222 an hour, not $0.106",
+          "detail": "The SOC2 report, HIPAA and an uptime SLA are only on Scale. Compute there costs about twice as much as on Launch. Neon counts CU-hours: an hour at the smallest size is a quarter of one."
         }
       ]
     },
@@ -6013,7 +6013,7 @@
       "database_engine": null,
       "sso": null,
       "free_trial": null,
-      "field_note": "The hidden trap is the 100 emails/day hard cap on Free. One Product Hunt spike or signup wave hits the daily cap well below 3,000/mo and forces $20 Pro.",
+      "field_note": "The free plan stops at 100 emails a day. A launch or a wave of sign-ups can reach that long before the 3,000 a month, and then you need Pro at $20/mo.",
       "tiers": [
         {
           "id": "free",
@@ -6337,7 +6337,7 @@
           "severity": "critical",
           "trigger": "daily_email_cap",
           "headline": "The free plan stops at 100 emails a day",
-          "detail": "You would pass that on a busy day: we count 2.5 times your daily average. Pro has no daily limit and costs $20/mo."
+          "detail": "We count a busy day as 2.5 times the daily average, so about 1,200 emails a month already reach it. Pro has no daily limit and costs $20/mo."
         },
         {
           "id": "resend-scale-jump",
@@ -6919,7 +6919,7 @@
           "severity": "info",
           "trigger": "mau_overage",
           "headline": "Past 100,000 users, each extra one costs $0.00325",
-          "detail": "Paid Supabase plans include 100,000 monthly active users for Auth. Each extra one is billed."
+          "detail": "Paid Supabase plans include 100,000 monthly active users for Auth. The free plan stops at 50,000: from there you need Pro ($25/mo)."
         }
       ]
     },
@@ -7120,7 +7120,7 @@
       "database_engine": null,
       "sso": null,
       "free_trial": null,
-      "field_note": "Hobby is free only for non-commercial personal work. The moment you charge users or add a second deploying dev, you jump to $20/seat/mo Pro.",
+      "field_note": "Hobby is free, but only for personal or non-commercial use. For a business, or when a second person deploys, you need Pro at $20/mo for each person who deploys.",
       "tiers": [
         {
           "id": "hobby",
@@ -7339,7 +7339,7 @@
           "severity": "critical",
           "trigger": "commercial_disallowed",
           "headline": "The free Hobby plan forbids commercial use",
-          "detail": "An app that earns money needs Pro, $20/mo for each person who deploys, even with 100 users."
+          "detail": "Vercel's terms allow Hobby only for personal or non-commercial use. An app for a business needs Pro, $20/mo for each person who deploys, even with 100 users."
         },
         {
           "id": "vercel-extra-seat",
@@ -9016,7 +9016,7 @@
       "official_url": "https://www.anthropic.com/pricing",
       "last_verified": "2026-12-25",
       "cheaper_alternative_id": "openai/gpt-6-luna",
-      "field_note": "Hidden 5x cliff: prompts over 100K input tokens (cached tokens count) jump from $0.10/$0.50 to $0.50/$2.50 per 1M, and cache reads from $0.01 to $0.05."
+      "field_note": "Prompts over 100K input tokens (cached tokens count) cost five times as much: $0.50/$2.50 per 1M, not $0.10/$0.50, and $0.05 for cache reads, not $0.01."
     },
     {
       "id": "google/gemini-4-carbon",

@@ -101,7 +101,7 @@ export function stackView(ds: StackData & Pick<Dataset, 'credits'>, stack: Stack
 
   const nameOf = (id: string) => shortName(ds.services.find((x) => x.id === id)?.name ?? ds.models.find((x) => x.id === id)?.name ?? id);
   const cliffs = res.cliffs.length === 0
-    ? '<div class="field-note">No price warnings at this usage. Add users or tick Need SOC2 to see where prices jump.</div>'
+    ? '<div class="field-note">No price warnings at this usage. Add users, or tick the SOC2 report, to see where prices jump.</div>'
     : `<div class="cliff-list">${[...res.cliffs].sort((a, b) => SEVERITY.indexOf(a.severity) - SEVERITY.indexOf(b.severity)).map((c) => `<div class="cliff-card ${esc(c.severity)}">
         <strong>${esc(c.headline.includes(nameOf(c.service_id)) ? c.headline : `${nameOf(c.service_id)}: ${c.headline}`)}</strong>
         <div class="field-note">${esc(c.detail)} <a href="${esc(c.official_url)}" target="_blank" rel="noopener noreferrer">Source</a></div>
@@ -162,14 +162,14 @@ export function stackView(ds: StackData & Pick<Dataset, 'credits'>, stack: Stack
     warningsLabel: `${res.cliffs.length} price warning${res.cliffs.length === 1 ? '' : 's'}`,
     savings: fmt(res.cheaper_alternative.monthly_savings_usd),
     saves: res.cheaper_alternative.monthly_savings_usd > 0,
-    savingsNote: res.cheaper_alternative.monthly_savings_usd > 0 ? `${fmt(res.cheaper_alternative.alt_monthly_usd)}/mo with cheaper services` : 'No cheaper service found',
+    savingsNote: res.cheaper_alternative.monthly_savings_usd > 0 ? `${fmt(res.cheaper_alternative.alt_monthly_usd)}/mo with cheaper services` : unfit.length > 0 ? 'First choose services with a plan that fits' : 'No change saves enough',
     swaps: res.cheaper_alternative.swaps,
     ledger,
     cliffs,
     alternatives,
     ranking: ranking(ds, stack),
     scaling: renderScalingSvg(res.scaling_curve),
-    expiry: renderExpirySvg(res.expiry_cliff_24m, creditMonths),
+    expiry: renderExpirySvg(res.expiry_cliff_24m, creditUsd, creditMonths),
     credits,
   };
 }

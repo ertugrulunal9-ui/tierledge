@@ -47,7 +47,7 @@ export async function GET(): Promise<Response> {
     if (s.cliffs.length > 0) {
       lines.push('- Price warnings:');
       for (const cl of s.cliffs) {
-        lines.push(`  - [${cl.severity.toUpperCase()}] ${cl.headline}: ${cl.detail}`);
+        lines.push(`  - [${cl.severity.toUpperCase()}] ${cl.headline}. ${cl.detail}`);
       }
     }
     lines.push('');

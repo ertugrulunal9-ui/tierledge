@@ -224,7 +224,7 @@
     "official_url": "https://www.anthropic.com/pricing",
     "last_verified": "2026-12-25",
     "cheaper_alternative_id": "openai/gpt-6-luna",
-    "field_note": "Hidden 5x cliff: prompts over 100K input tokens (cached tokens count) jump from $0.10/$0.50 to $0.50/$2.50 per 1M, and cache reads from $0.01 to $0.05."
+    "field_note": "Prompts over 100K input tokens (cached tokens count) cost five times as much: $0.50/$2.50 per 1M, not $0.10/$0.50, and $0.05 for cache reads, not $0.01."
   },
   {
     "id": "google/gemini-4-carbon",

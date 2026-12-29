@@ -174,7 +174,7 @@ const jsonLd = [buildWebAppSchema(), buildFaqSchema(faqs)];
         <input id="rng-cache" type="range" min="0" max="90" step="5" value={preset.cache_hit_pct} />
       </div>
       <div class="check-row">
-        <label><input id="chk-commercial" type="checkbox" checked={preset.commercial} /> It earns money (commercial)</label>
+        <label><input id="chk-commercial" type="checkbox" checked={preset.commercial} /> For a business, or it earns money</label>
         <label><input id="chk-soc2" type="checkbox" checked={preset.need_soc2} /> I need a SOC2 report</label>
       </div>
     </aside>
@@ -189,10 +189,10 @@ const jsonLd = [buildWebAppSchema(), buildFaqSchema(faqs)];
         <div class="kpi">
           <div class="kpi-label">Price warnings</div>
           <div id="kpi-cliffs" class:list={['kpi-value', { cliff: view.critical }]}>{view.warnings}</div>
-          <div class="kpi-sub">Limits and rules that you run into</div>
+          <div class="kpi-sub">Limits, rules and costs to know</div>
         </div>
         <div class="kpi">
-          <div class="kpi-label">You could save a month</div>
+          <div class="kpi-label">Possible savings a month</div>
           <div id="kpi-savings" class:list={['kpi-value', { ok: view.saves }]}>{view.savings}</div>
           <div id="kpi-alt-sub" class="kpi-sub">{view.savingsNote}</div>
         </div>

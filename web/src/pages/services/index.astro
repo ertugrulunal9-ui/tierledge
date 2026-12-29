@@ -64,7 +64,7 @@ const jsonLd = [
               {items.map((s) => {
                 const first = s.tiers[0];
                 const nextPaid = s.tiers.find((t) => t.base_usd > 0);
-                const topCliff = s.cliffs[0]?.headline ?? 'None that we know of';
+                const topCliff = s.cliffs[0]?.headline ?? 'None listed';
                 return (
                   <tr>
                     <td>
@@ -124,7 +124,7 @@ const jsonLd = [
               <td style="font-size:12px;" data-label="Long prompts, cheaper model">
                 {m.long_context_threshold_tokens
                   ? <span class="badge badge-cliff">More above {m.long_context_threshold_tokens / 1000}K</span>
-                  : <span class="badge badge-ok">One rate</span>}
+                  : <span class="badge badge-ok">Same rate for long prompts</span>}
                 {m.cheaper_alternative_id && <div class="field-note mono">cheaper: {m.cheaper_alternative_id.split('/')[1]}</div>}
               </td>
               <td class="num mono" data-label="Verified">{m.last_verified}</td>

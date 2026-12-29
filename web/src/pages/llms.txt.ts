@@ -77,7 +77,7 @@ export async function GET(): Promise<Response> {
     `- [Spending Limits](${SITE_URL}/spending-limits/): Which of ${bundle.spend_limits.length} hosting, database, LLM, auth and email services can stop at a budget.`,
     `- [Free Tiers Compared](${SITE_URL}/free-tiers/): Limits, commercial-use rules and next plan for ${bundle.services.length} services.`,
     `- [Services & LLM Rate Directory](${SITE_URL}/services/): All ${bundle.services.length} services and ${bundle.models.length} LLM models.`,
-    `- [Startup Credit Eligibility Engine](${SITE_URL}/credits/): Filter ${bundle.credits.length} programs by company and funding status.`,
+    `- [Startup credits: which ones can you get](${SITE_URL}/credits/): Filter ${bundle.credits.length} programs by company and funding status.`,
     `- [Head-to-Head Comparisons](${SITE_URL}/compare/): ${COMPARISONS.length} scenario-computed provider comparisons.`,
     `- [Methodology & Freshness Log](${SITE_URL}/methodology/): Open formulas, watcher architecture, and the date of each check.`,
     `- [Corrections](${SITE_URL}/corrections/): What we published wrong, what it says now and when it was fixed (${bundle.updates.length} entries).`,

@@ -155,7 +155,7 @@ export const COMPARISONS: ComparisonDef[] = [
     leftId: 'supabase',
     rightId: 'neon',
     category: 'database',
-    angle: 'Supabase has flat plans at $25 and, with a SOC2 report, $599. Neon bills each hour that the database works.',
+    angle: 'Supabase has flat plans at $25 and, with a SOC2 report, $599. Neon bills the hours in which the database works, plus the storage.',
   },
   {
     slug: 'supabase-vs-turso',

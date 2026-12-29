@@ -166,8 +166,8 @@
       "id": "neon-scale-rate",
       "severity": "warning",
       "trigger": "soc2_required",
-      "headline": "The SOC2 report needs Scale: an hour of compute costs $0.222, not $0.106",
-      "detail": "The SOC2 report, HIPAA and an uptime SLA are only on Scale. The hour is one of a compute unit (CU-hour), and it costs about twice the Launch rate."
+      "headline": "The SOC2 report needs Scale, where compute costs $0.222 an hour, not $0.106",
+      "detail": "The SOC2 report, HIPAA and an uptime SLA are only on Scale. Compute there costs about twice as much as on Launch. Neon counts CU-hours: an hour at the smallest size is a quarter of one."
     }
   ]
 }

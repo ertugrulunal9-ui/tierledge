@@ -60,7 +60,7 @@
       "severity": "info",
       "trigger": "mau_overage",
       "headline": "Past 100,000 users, each extra one costs $0.00325",
-      "detail": "Paid Supabase plans include 100,000 monthly active users for Auth. Each extra one is billed."
+      "detail": "Paid Supabase plans include 100,000 monthly active users for Auth. The free plan stops at 50,000: from there you need Pro ($25/mo)."
     }
   ],
   "sso": {

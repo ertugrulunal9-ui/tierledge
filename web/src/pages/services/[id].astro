@@ -60,7 +60,7 @@ const faqs = [
   ...(texts?.faqs ?? []),
   growthFaq(svc, grown),
   {
-    q: `Does ${name} allow commercial apps on its entry tier (${first.name})?`,
+    q: `Does ${name} allow commercial apps on its first plan (${first.name})?`,
     a: first.testing_only
       ? `${name} does not forbid it, but says not to use this plan for production applications. A commercial app should start on ${nextPaid ? `${nextPaid.name} (${nextPaid.price})` : 'a paid tier'}.`
       : first.commercial_allowed
@@ -68,10 +68,10 @@ const faqs = [
       : `No. ${first.name} restricts usage to non-commercial projects. Commercial apps must upgrade to ${nextPaid ? `${nextPaid.name} (${nextPaid.price})` : 'a commercial tier'}.`,
   },
   {
-    q: `When does the price of ${name} jump?`,
+    q: `What should I know about the price of ${name}?`,
     a: svc.cliffs.length > 0
-      ? `${svc.cliffs[0].headline}. ${svc.cliffs[0].detail}`
-      : `We know of no limit or rule that makes it jump. ${first.name}: ${first.caveat}`,
+      ? svc.cliffs.map((c) => `${c.headline}. ${c.detail}`).join(' ')
+      : `${svc.field_note} ${first.name}: ${first.caveat}`,
   },
   {
     q: `Is there a cheaper alternative to ${name} tracked on TierLedge?`,
@@ -130,23 +130,23 @@ const issueUrl = reportIssueUrl(`Outdated price: ${svc.id}`, `Source: ${svc.offi
       <table class="ledger stack">
         <thead>
           <tr>
-            <th>Tier</th>
-            <th class="num">Base / mo</th>
-            <th class="num">Seat Policy</th>
+            <th>Plan</th>
+            <th class="num">A month</th>
+            <th class="num">Team members</th>
             <th>Commercial</th>
             <th>SOC2</th>
-            <th>Limits &amp; Caveat</th>
+            <th>What to know</th>
           </tr>
         </thead>
         <tbody>
           {svc.tiers.map((t) => (
             <tr>
               <td><strong>{t.name}</strong></td>
-              <td class="num mono" data-label="Base / mo">{usd(t.base_usd)}</td>
-              <td class="num mono" data-label="Seat Policy">{seatPolicy(t)}</td>
+              <td class="num mono" data-label="A month">{usd(t.base_usd)}</td>
+              <td class="num mono" data-label="Team members">{seatPolicy(t)}</td>
               <td data-label="Commercial"><span class={t.commercial_allowed ? 'badge badge-ok' : 'badge badge-cliff'}>{t.commercial_allowed ? 'Yes' : 'No'}</span>{t.testing_only && <div class="field-note">Testing only</div>}</td>
               <td data-label="SOC2"><span class={t.soc2_included ? 'badge badge-ok' : 'badge badge-neutral'}>{t.soc2_included ? 'Yes' : 'No'}</span></td>
-              <td class="full wide-text" data-label="Limits &amp; Caveat">{t.caveat}</td>
+              <td class="full wide-text" data-label="What to know">{t.caveat}</td>
             </tr>
           ))}
         </tbody>
@@ -161,7 +161,7 @@ const issueUrl = reportIssueUrl(`Outdated price: ${svc.id}`, `Source: ${svc.offi
   <div class="panel">
     <h2>Price warnings ({svc.cliffs.length})</h2>
     {svc.cliffs.length === 0 ? (
-      <p class="field-note" style="margin:0;">We know of no limit or rule that makes the price of {name} jump. The rates are on the official page above.</p>
+      <p class="field-note" style="margin:0;">We list no warning for {name}. {svc.field_note}</p>
     ) : (
       <div class="cliff-list">
         {svc.cliffs.map((c) => (
@@ -179,14 +179,14 @@ const issueUrl = reportIssueUrl(`Outdated price: ${svc.id}`, `Source: ${svc.offi
     <div class="table-scroll">
       <table class="ledger stack">
         <thead>
-          <tr><th>Scenario</th><th>Selected Tier</th><th class="num">Monthly USD</th><th>Formula</th></tr>
+          <tr><th>Scenario</th><th>Plan</th><th class="num">A month</th><th>Formula</th></tr>
         </thead>
         <tbody>
           {scenarios.map((sc) => (
             <tr>
               <td><strong>{sc.label}</strong></td>
-              <td data-label="Selected Tier">{sc.est.fits ? sc.est.selected_tier : '—'}</td>
-              <td class="num mono" data-label="Monthly USD">{sc.est.fits ? usd(sc.est.monthly_usd) : priceLabel(sc.est)}</td>
+              <td data-label="Plan">{sc.est.fits ? sc.est.selected_tier : '—'}</td>
+              <td class="num mono" data-label="A month">{sc.est.fits ? usd(sc.est.monthly_usd) : priceLabel(sc.est)}</td>
               <td class="mono full" style="font-size:11.5px;" data-label="Formula">{sc.est.fits ? sc.est.formula : sc.est.cliffs[0].headline}</td>
             </tr>
           ))}

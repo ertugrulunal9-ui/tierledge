@@ -36,8 +36,8 @@
       "id": "ghpages-noncommercial",
       "severity": "critical",
       "trigger": "commercial_disallowed",
-      "headline": "Not for commercial websites",
-      "detail": "GitHub's limits say that Pages is not meant as free hosting for an online business. The free plan of Cloudflare allows commercial sites."
+      "headline": "Not allowed for online businesses, shops or SaaS",
+      "detail": "GitHub does not allow Pages as free hosting for an online business, a shop, or another site that is mainly there to sell or to offer paid software. The free plan of Cloudflare allows commercial sites."
     }
   ]
 }

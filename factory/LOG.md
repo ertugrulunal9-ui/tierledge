@@ -7,6 +7,9 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
 **Üretilen:**
 - Ana sayfa ve fiyat uyarıları sade İngilizceye çevrildi: "CLIFF / NOTICE / CLEAR" yerine uyarı sayısı ve uyarılara bağlantı, "Per-seat deploying tax" yerine "Each person who deploys costs $20/mo".
   Önce sert sınırlar listeleniyor. Kredi grafiği eskiden kredi 2. ayda bitse bile çizgiyi 12. aya koyuyordu; artık bittiği ayı söylüyor. Aynı metinler hizmet, karşılaştırma ve alternatif sayfalarında da değişti; rakamlar aynı.
+- Bu metinlerin incelemesinden: rakamlar doğruydu, sadeleştirirken bazı koşullar kaybolmuştu (Cloudflare'in sınırı yalnız Worker istekleri için, MongoDB'nin fiyatı bir küme için). Uyarısı olmayan hizmete
+  "fiyatı sıçratan bir kural bilmiyoruz" yazmak Firebase'de yanlıştı; artık "uyarı listelemiyoruz" ve satıcının notu. Kredi grafiği son ayda biten krediyi de doğru gösteriyor (189 durum denendi).
+  Vercel Hobby'nin sınırı "para kazanan uygulama" değil, "kişisel ya da ticari olmayan kullanım": kutunun ve uyarının metni buna göre değişti. `/credits/` ve plan tablolarının başlıkları da sadeleşti.
 - Recraft V2'nin kapanışı (31 Aralık) eklendi: `scan-dates.mjs` göstermişti.
 - 1 Ocak veri değişikliği bir kopyada, saat o güne alınarak prova edildi. Bir Rust testi canlı Gemini fiyatına bağlıydı; artık kendi verisini kullanıyor.
 - `/vps-pricing/`: aynı sunucu altı satıcıda, belleğe, işlemciye, diske, trafiğe ve konuma göre (`estimate_server`). Vultr (105 boy), Linode (31), Amazon Lightsail (25) ve OVHcloud (4)

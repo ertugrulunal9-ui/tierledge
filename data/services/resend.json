@@ -6,7 +6,7 @@
   "rss_url": "https://resend.com/changelog/rss.xml",
   "last_verified": "2026-12-27",
   "cheaper_alternative_id": "aws-ses",
-  "field_note": "The hidden trap is the 100 emails/day hard cap on Free. One Product Hunt spike or signup wave hits the daily cap well below 3,000/mo and forces $20 Pro.",
+  "field_note": "The free plan stops at 100 emails a day. A launch or a wave of sign-ups can reach that long before the 3,000 a month, and then you need Pro at $20/mo.",
   "tiers": [
     {
       "id": "free",
@@ -212,7 +212,7 @@
       "severity": "critical",
       "trigger": "daily_email_cap",
       "headline": "The free plan stops at 100 emails a day",
-      "detail": "You would pass that on a busy day: we count 2.5 times your daily average. Pro has no daily limit and costs $20/mo."
+      "detail": "We count a busy day as 2.5 times the daily average, so about 1,200 emails a month already reach it. Pro has no daily limit and costs $20/mo."
     },
     {
       "id": "resend-scale-jump",
