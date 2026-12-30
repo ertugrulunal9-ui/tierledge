@@ -37,7 +37,7 @@ export interface HostedRow {
   name: string;
   /** The host made this model. */
   own: boolean;
-  /** The host does not say what repeated input costs, so the bill can be lower than `usd`. */
+  /** The host is not clear about the price of repeated input, so the bill can be lower than `usd`. */
   atMost: boolean;
   /** Set when the prompt or its answer does not fit, or may not fit. */
   tooLong: '' | 'Too long' | 'May be too long';
@@ -61,7 +61,7 @@ export function rankHosted(ds: Data, model: string, u: LlmUsage): HostedRow[] {
       usd: estimateHosted(price, use),
       name: `${host.name}${price.when ? ` (${price.when.toLowerCase()})` : ''}`,
       own: host.makes === maker,
-      atMost: price.cached_unstated && u.cachePct > 0,
+      atMost: price.cached_at_most && u.cachePct > 0,
       tooLong: tokens > (price.max_tokens ?? Infinity) || u.outputTokens > (price.max_output_tokens ?? Infinity) ? 'Too long' : price.max_tokens === null && tokens > shortest ? 'May be too long' : '',
     }))
     .sort((a, b) => Number(!!a.tooLong) - Number(!!b.tooLong) || a.usd - b.usd || Number(!a.own) - Number(!b.own) || a.name.localeCompare(b.name));
@@ -99,7 +99,7 @@ export function hostedDetail(p: HostedPrice): string {
   ].filter(Boolean).join(' ');
 }
 
-export const cachedRate = (p: HostedPrice, r: Pick<HostedPrice, 'cached_input_per_1m_usd'> = p): string => (p.cached_unstated ? 'Not stated' : r.cached_input_per_1m_usd === null ? 'None listed' : rate(r.cached_input_per_1m_usd));
+export const cachedRate = (p: HostedPrice, r: Pick<HostedPrice, 'cached_input_per_1m_usd'> = p): string => (r.cached_input_per_1m_usd === null ? (p.cached_at_most ? 'Not stated' : 'None listed') : `${p.cached_at_most ? 'Up to ' : ''}${rate(r.cached_input_per_1m_usd)}`);
 
 /** "both hosts", "all 7 hosts" */
 export const allHosts = (n: number): string => (n === 2 ? 'both hosts' : `all ${n} hosts`);
@@ -112,10 +112,12 @@ export function hostedHeadline(m: OpenModel, rows: HostedRow[]): string {
   const cheapest = listNames(s.cheapest.map((r) => r.name));
   const low = `${s.low.atMost ? 'at most ' : ''}${usd(s.low.usd)}`;
   if (fits.length === 1) return `${m.name} costs ${low} a month on ${cheapest}${rows.length > 1 ? '. The other hosts do not take prompts and answers this long, or may not' : ', the only host here that sells it'}.`;
-  if (s.same) return `${m.name} costs ${low} a month on ${allHosts(s.hosts)}.`;
+  const out = new Set(rows.map((r) => r.host.id)).size - s.hosts;
+  const left = out > 0 ? ` Left out: ${out} host${out > 1 ? 's' : ''} whose limit is too low for this, or may be.` : '';
+  if (s.same) return `${m.name} costs ${low} a month on ${out > 0 ? `${s.hosts} hosts` : allHosts(s.hosts)}.${left}`;
   const times = s.high.usd / s.low.usd;
   const unsure = fits.filter((r) => r.atMost && r !== s.low).map((r) => r.name);
-  return `${m.name} costs least on ${cheapest}: ${low} a month. ${s.hosts === 1 ? `${s.high.name} takes` : `The dearest of ${s.hosts} hosts takes`} ${usd(s.high.usd)}${s.low.usd >= 0.01 && times >= 1.95 ? `, ${times >= 9.95 ? Math.round(times) : Number(times.toFixed(1))} times as much` : ''}.${unsure.length > 0 ? ` ${listNames(unsure)} does not say what repeated input costs, so that bill can be lower than shown.` : ''}`;
+  return `${m.name} costs least on ${cheapest}: ${low} a month. ${s.hosts === 1 ? `${s.high.name} takes` : `The dearest of ${s.hosts} hosts takes`} ${usd(s.high.usd)}${s.low.usd >= 0.01 && times >= 1.95 ? `, ${times >= 9.95 ? Math.round(times) : Number(times.toFixed(1))} times as much` : ''}.${unsure.length > 0 ? ` ${listNames(unsure)} is not clear about the price of repeated input, so its bill can be lower than shown.` : ''}${left}`;
 }
 
 /** The rows of the calculator, the same on the server and in the browser. */
@@ -130,12 +132,6 @@ export const hostedRowsHtml = (rows: HostedRow[], inputTokens: number): string =
     <td class="num" data-label="Your month"><strong>${usd(r.usd)}</strong>${r.atMost ? '<div class="field-note">At most</div>' : ''}</td>
   </tr>`;
 }).join('');
-
-/** The lowest price of each kind, which can be on two hosts, and how many hosts sell the model. */
-export function lowest(ds: Data, model: string): { input: number; output: number; hosts: number } {
-  const all = offers(ds, model);
-  return { input: Math.min(...all.map((o) => o.price.input_per_1m_usd)), output: Math.min(...all.map((o) => o.price.output_per_1m_usd)), hosts: new Set(all.map((o) => o.host.id)).size };
-}
 
 /** What a host's rules say, for a list. Leaves out what the vendor does not state. */
 export function hostRules(h: ModelHost): [string, string][] {

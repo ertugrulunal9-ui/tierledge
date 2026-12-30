@@ -353,8 +353,8 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
             if p.input_per_1m_usd <= 0.0 || p.output_per_1m_usd <= 0.0 || p.max_tokens == Some(0) || p.cached_input_per_1m_usd.is_some_and(|usd| !(usd > 0.0 && usd < p.input_per_1m_usd)) {
                 return Err(format!("{} on {} needs prices above zero, and repeated input below new input", p.model, h.id));
             }
-            if p.cached_unstated && p.cached_input_per_1m_usd.is_some() || p.max_output_tokens == Some(0) {
-                return Err(format!("{} on {} has a price for repeated input and says that it has none, or an answer of no length", p.model, h.id));
+            if p.cached_at_most && p.note.is_none() || p.max_output_tokens == Some(0) {
+                return Err(format!("{} on {} does not explain its price for repeated input, or allows no answer", p.model, h.id));
             }
             if p.long.as_ref().is_some_and(|l| l.above_tokens == 0 || l.input_per_1m_usd <= p.input_per_1m_usd || l.output_per_1m_usd < p.output_per_1m_usd || l.cached_input_per_1m_usd.is_some_and(|usd| !(usd > 0.0 && usd < l.input_per_1m_usd))) {
                 return Err(format!("{} on {} needs a higher price for long prompts", p.model, h.id));

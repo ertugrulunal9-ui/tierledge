@@ -114,7 +114,7 @@ export async function GET(): Promise<Response> {
 
   const open = bundle as unknown as Dataset;
   lines.push(`## Open Models by Host (${open.open_models.length} models, ${open.model_hosts.length} hosts)`, '', 'Price for a million tokens. Where no price for repeated input is listed, it costs the full input price or the vendor does not say. Alibaba Cloud and MiniMax sell models of other makers too.', '');
-  for (const m of open.open_models) lines.push(`- **${m.name} (${m.maker})**: ${offers(open, m.id).map(({ host, price: p }) => `${host.name}${p.when ? ` (${p.when.toLowerCase()})` : ''} ${inOut(p)}${p.cached_input_per_1m_usd === null ? '' : `, ${rate(p.cached_input_per_1m_usd)} repeated input`}${p.long ? ` (above ${p.long.above_tokens.toLocaleString('en-US')} input tokens ${inOut(p.long)})` : ''}${p.weights ? `, ${p.weights} weights` : ''}`).join('; ')}`);
+  for (const m of open.open_models) lines.push(`- **${m.name} (${m.maker})**: ${offers(open, m.id).map(({ host, price: p }) => `${host.name}${p.when ? ` (${p.when.toLowerCase()})` : ''} ${inOut(p)}${p.cached_input_per_1m_usd === null ? '' : `, ${rate(p.cached_input_per_1m_usd)} repeated input`}${p.long ? ` (above ${p.long.above_tokens.toLocaleString('en-US')} input tokens ${inOut(p.long)})` : ''}${p.weights ? `, ${p.weights} weights` : ''}${p.note ? ` (${p.note.replace(/\.$/, '')})` : ''}`).join('; ')}`);
   lines.push('');
   for (const h of open.model_hosts) lines.push(`- **${h.name}**: ${hostRules(h).map(([name, text]) => `${name}: ${text}`).join(' ')}${hostRules(h).length > 0 ? ' ' : ''}Checked ${h.last_verified} at ${h.sources.join(', ')}`);
   lines.push('');

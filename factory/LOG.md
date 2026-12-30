@@ -6,12 +6,14 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
 
 **Üretilen:**
 - `/open-model-pricing/`: aynı açık model hangi şirkette kaça. 20 model, 13 satıcı, 94 fiyat, hesaplayıcı ve yedi ailenin kendi sayfası (gpt-oss, Kimi, GLM, DeepSeek, Qwen, Llama, MiniMax).
-  Arama bu adların hiçbirini bulmuyordu. gpt-oss-120b DeepInfra'da ayda $2.78, Cerebras'ta $22.50; yeni modellerde ise fark neredeyse yok (Kimi K3.1 Pro $131.97 ile $139.50 arası).
+  Arama bu adların hiçbirini bulmuyordu. gpt-oss-120b DeepInfra'da ayda $2.78, Cerebras'ta $22.50; yeni modellerde ise fark neredeyse yok (Kimi K3.1 Pro $132.53 ile $139.50 arası).
   Farkı en çok tekrar eden girdinin fiyatı açıyor: kodlama ajanı örneğinde Qwen3.8 27B $66 ile $561 arasında. Veri `open_models.json` ve `model_hosts.json`, hesap iki motorda (`estimate_hosted`).
-- Açık modellerin incelemesinden: listedeki fiyatlar doğruydu, ama eksik satırlar vardı. Alibaba ve MiniMax başka şirketlerin modellerini de satıyor; Kimi K3.1 Pro'nun en ucuzu bu yüzden DeepInfra değil Alibaba.
+- Açık modellerin incelemesinden: listedeki fiyatlar doğruydu, ama eksik satırlar vardı. Alibaba ve MiniMax başka şirketlerin modellerini de satıyor.
   Bir model yapımcısının fiyat sayfasında başkalarının modelleri de aranmalı. MiniMax M3'ün 512.000 token üstündeki iki kat fiyatı (`long`), cevabın uzunluk sınırı (`max_output_tokens`) ve "tekrar eden girdi
-  daha ucuz ama fiyatı yazmıyor" durumu (`cached_unstated`, toplam "at most" görünür) artık veride. "Ücretsiz GLM yok" yanlıştı: Z.ai'nin iki eski Flash modeli ücretsiz.
+  daha ucuz olabilir" durumu (`cached_at_most`, toplam "at most" görünür) artık veride. "Ücretsiz GLM yok" yanlıştı: Z.ai'nin iki eski Flash modeli ücretsiz.
   Grok'un önbellek anahtarı Chat Completions'ta `x-grok-conv-id` başlığıyla gönderiliyor.
+- Aynı sayfaların ikinci incelemesinden: Fireworks toplu işleri durdurmuş, fiyat sayfası bunu söylemiyor, rehberi söylüyor. Alibaba'nın iki sayfası Kimi K3.1 Pro'nun önbellek fiyatında çelişiyor
+  ($0.184 ve girdinin %20'si); yüksek olanı sayıp çelişkiyi yazıyoruz. Bir kural kaynağının başındaki uyarı kutusu da okunmalı.
 - Aynı modelin satıcıları ağırlıkları farklı sıkıştırıyor (4, 8, 16 bit) ve çoğu bunu yazmıyor. Sayfa yazanı gösteriyor, yazmayanı da söylüyor.
 - xAI'ın Grok modelleri: `/llm/grok/`, Grok 4.7, 4.6, 4.5 ve 4.3 sayfaları, üç karşılaştırma, harcama sınırı ve ses modelleri (yazıya dökme saatte $0.10, canlı $0.20; metinden sese milyon karakter $15).
   Arama "grok" için hiç dil modeli bulmuyordu. İki varsayım bozuldu ve sayfaların kendi denetimi ya da okuma gösterdi: toplu işlem indirimi herkeste %50 değil (xAI %20), uzun istem fiyatı

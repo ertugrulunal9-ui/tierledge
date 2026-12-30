@@ -1160,9 +1160,9 @@ pub struct HostedPrice {
     pub input_per_1m_usd: f64,
     /// Null when repeated input costs the same as new input, or when the host does not say what it costs.
     pub cached_input_per_1m_usd: Option<f64>,
-    /// Repeated input costs less, but the host does not say how much. The estimate counts the full price, so it is a maximum.
+    /// Repeated input can cost less than we count: the host does not state its price, or its pages disagree. `note` says which.
     #[serde(default)]
-    pub cached_unstated: bool,
+    pub cached_at_most: bool,
     pub output_per_1m_usd: f64,
     /// The longest prompt with its answer. Null when the price page does not say.
     pub max_tokens: Option<u32>,

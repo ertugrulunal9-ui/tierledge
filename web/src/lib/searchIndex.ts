@@ -5,7 +5,8 @@ import { COMPARISONS } from './comparisons';
 import { BUILD_DATE, longDate, longFrom, modelSlug, nextPlan, planPrice, rate, shortName, shutdownDay, usd } from './display';
 import { LLM_BRANDS } from './llmBrands';
 import { llmPairs } from './llmCompare';
-import { allHosts, FAMILIES, familyModels, familyPath, inOut, lowest, offers } from './openModels';
+import { WORKLOADS } from './llm';
+import { allHosts, FAMILIES, familyModels, familyPath, hostedSpread, inOut, offers, rankHosted } from './openModels';
 import { rateLabel } from './payments';
 import type { SearchEntry } from './search';
 import { perThousand } from './searchApis';
@@ -127,8 +128,7 @@ export function searchEntries(ds: Dataset): SearchEntry[] {
   for (const f of FAMILIES) add('Open models', familyPath(f.slug), f.slug === 'deepseek' ? 'DeepSeek on other hosts' : `${f.name} API pricing by host`, `${familyModels(ds, f.slug).length} models with a calculator.`, `${[...new Set(familyModels(ds, f.slug).map((m) => m.maker))].join(' ')} open source model`, f.slug === 'deepseek' ? 4 : 10);
   for (const m of ds.open_models) {
     const all = offers(ds, m.id);
-    const low = all.reduce((a, b) => (b.price.input_per_1m_usd < a.price.input_per_1m_usd ? b : a));
-    const { hosts } = lowest(ds, m.id);
+    const { low, hosts } = hostedSpread(rankHosted(ds, m.id, WORKLOADS[0]));
     const same = hosts > 1 && all.every((o) => inOut(o.price) === inOut(low.price));
     const where = same ? allHosts(hosts) : `${low.host.name}${low.price.when === 'Other hours' ? ' outside peak hours' : ''}${hosts > 1 ? `, and on ${hosts - 1} other host${hosts > 2 ? 's' : ''}` : ''}`;
     add('Open model', familyPath(m.family), m.name, `${inOut(low.price)} per 1M tokens on ${where}`, `${m.id} ${m.maker} open source model token`, m.family === 'deepseek' ? 3 : 7);

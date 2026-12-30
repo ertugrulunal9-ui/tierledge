@@ -27,7 +27,7 @@ export const LLM_BRANDS: LlmBrand[] = [
     batchNote: 'xAI says that most batches are done within 24 hours, and guarantees no time.',
     cacheNote: 'Send a prompt_cache_key with each request, or on Chat Completions the x-grok-conv-id header: xAI says that without it you often pay the full input price.',
     others: {
-      note: 'xAI also sells three Grok 4.20 models at the rates of Grok 4.3. The old grok-3, grok-4-0709, grok-4-fast, grok-4-1-fast and grok-code-fast-1 names still work, but Grok 4.3 answers them and you pay its rates. grok-build-0.1 closed on November 19, 2026.',
+      note: 'xAI also sells three Grok 4.20 models at the rates of Grok 4.3. The old grok-3, grok-4-0709, grok-4-fast and grok-4-1-fast names still work, but Grok 4.3 answers them and you pay its rates. xAI sent grok-code-fast-1 to grok-build-0.1, which closed on November 19, 2026.',
       names: 'grok-4.20 grok-3 grok-4-0709 grok-4-fast grok-4-1-fast grok-code-fast-1 grok-build',
     } },
   { provider: 'DeepSeek', slug: 'deepseek', name: 'DeepSeek', extra: '' },

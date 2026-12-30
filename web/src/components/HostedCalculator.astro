@@ -52,7 +52,7 @@ const makers = [...new Set(models.map((m) => m.maker))];
       <tbody id="om-rows" set:html={hostedRowsHtml(rows, state.inputTokens)} />
     </table>
   </div>
-  <p class="field-note" style="margin:10px 0;">Prices for a million tokens, before tax and at the normal speed. A month has 30 days. "Cached input" is the start of a prompt that the host has just seen. Where none is listed we count the full input price. The totals leave out free amounts, batch discounts and what some hosts charge for keeping it. Add thinking tokens to the output: hosts bill them as output.</p>
+  <p class="field-note" style="margin:10px 0;">Prices for a million tokens, before tax and at the normal speed. A month has 30 days. "Cached input" is the start of a prompt that the host has just seen. Where none is listed we count the full input price. Alibaba Cloud gives the lower price only when at least 1,024 tokens repeat, which we do not check. The totals leave out free amounts, batch discounts and what some hosts charge for keeping it. Add thinking tokens to the output: hosts bill them as output.</p>
   <button type="button" class="btn" id="om-copy">Copy link to this estimate</button>
   <script>
     import '../scripts/hostedCalculator';

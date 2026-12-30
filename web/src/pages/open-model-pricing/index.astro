@@ -99,7 +99,7 @@ const jsonLd = [
         <tbody>
           {ranked.map(({ m, rows, low, high, hosts, same, cheapest }) => (
             <tr>
-              <td><a href={familyPath(m.family)}><strong>{m.name}</strong></a> · {m.maker}<div class="field-note">{hosts === 1 ? `Only on ${low.name}` : same ? `The same price on ${allHosts(hosts)}` : `Cheapest on ${names(cheapest)}`}{rows.some((r) => r.atMost) && `. ${names(rows.filter((r) => r.atMost))} does not say what repeated input costs, so it is not counted as the dearest`}</div></td>
+              <td><a href={familyPath(m.family)}><strong>{m.name}</strong></a> · {m.maker}<div class="field-note">{hosts === 1 ? `Only on ${low.name}` : same ? `The same price on ${allHosts(hosts)}` : `Cheapest on ${names(cheapest)}`}{rows.some((r) => r.atMost) && `. ${names(rows.filter((r) => r.atMost))} is not clear about the price of repeated input and can cost less than we count`}</div></td>
               <td class="num" data-label="Hosts">{hosts}</td>
               <td class="num" data-label="Cheapest month"><strong>{usd(low.usd)}</strong></td>
               <td class="num" data-label="Dearest month">{usd(high.usd)}</td>
@@ -128,7 +128,7 @@ const jsonLd = [
     <ul style="margin:0; padding-left:20px;">
       <li><strong>Repeated input.</strong> Agents send the same start again with every call. On our coding agent example ({describeUsage(agent)}) Qwen3.8 27B costs {usd(qwenLow.usd)} a month on {qwenLow.name} and {usd(qwenHigh.usd)} on Cerebras, which bills repeated input like new input.</li>
       <li><strong>Speed.</strong> Cerebras lists about 3,000 tokens a second for gpt-oss-120b and Groq about 500. If nobody waits for the answer, a slower and cheaper host does the same work.</li>
-      <li><strong>Waiting.</strong> Fireworks AI, Novita AI, Groq and Moonshot AI take 40% or 50% off batch jobs on some or all of these models. DeepSeek models cost half outside peak hours at DeepSeek, Alibaba Cloud and MiniMax.</li>
+      <li><strong>Waiting.</strong> Novita AI, Groq and Moonshot AI take 40% or 50% off batch jobs on some or all of these models. DeepSeek models cost half outside peak hours at DeepSeek, Alibaba Cloud and MiniMax.</li>
       <li><strong>Fewer bits.</strong> DeepInfra runs many of these models with 4-bit or 8-bit weights, and Together AI most of them with 4-bit. That needs less memory, and answers can change a little.</li>
       <li><strong>Region.</strong> Servers in the USA alone cost 25% or 50% more on Together AI, Fireworks AI and, for one model, MiniMax. Alibaba Cloud also has higher prices for Singapore and the USA.</li>
     </ul>

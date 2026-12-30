@@ -1798,7 +1798,7 @@ fn open_models_cost_what_each_host_lists() {
     assert!(broken(&|h| h[0].makes = Some("Nobody".into())));
     assert!(broken(&|h| h[0].sources.clear()));
     assert!(broken(&|h| h[0].free_models = vec!["kimi-k3".into()]));
-    assert!(broken(&|h| h[0].prices[0].cached_unstated = true));
+    assert!(broken(&|h| h[0].prices[0].cached_at_most = true));
     // A model that nobody sells has no price to show.
     assert!(broken(&|h| h.iter_mut().for_each(|h| h.prices.retain(|p| p.model != "llama-3.1-8b"))));
 }

@@ -62,7 +62,7 @@
     "name": "Alibaba Cloud",
     "makes": "Alibaba",
     "prices": [
-      {"model": "kimi-k3.1-pro", "when": null, "input_per_1m_usd": 1.837, "cached_input_per_1m_usd": 0.184, "output_per_1m_usd": 9.611, "max_tokens": null, "weights": null, "note": null},
+      {"model": "kimi-k3.1-pro", "when": null, "input_per_1m_usd": 1.837, "cached_input_per_1m_usd": 0.3674, "output_per_1m_usd": 9.611, "max_tokens": null, "weights": null, "note": "The price list says $0.184 for repeated input, the cache page 20% of the input price. We count the higher one.", "cached_at_most": true},
       {"model": "kimi-k3", "when": null, "input_per_1m_usd": 2.827, "cached_input_per_1m_usd": 0.5654, "output_per_1m_usd": 14.133, "max_tokens": null, "weights": null, "note": "A cache that you set up yourself lowers repeated input to $0.2827."},
       {"model": "glm-5.4", "when": null, "input_per_1m_usd": 1.131, "cached_input_per_1m_usd": 0.28275, "output_per_1m_usd": 3.957, "max_tokens": null, "weights": null, "note": null},
       {"model": "glm-5.3", "when": null, "input_per_1m_usd": 1.131, "cached_input_per_1m_usd": 0.28275, "output_per_1m_usd": 3.957, "max_tokens": null, "weights": null, "note": null},
@@ -70,8 +70,8 @@
       {"model": "deepseek-v4.1-flash-1214", "when": "Other hours", "input_per_1m_usd": 0.141, "cached_input_per_1m_usd": 0.003, "output_per_1m_usd": 0.565, "max_tokens": null, "weights": null, "note": null},
       {"model": "deepseek-v4-pro-0813", "when": "Peak hours", "input_per_1m_usd": 1.272, "cached_input_per_1m_usd": 0.1272, "output_per_1m_usd": 3.816, "max_tokens": null, "weights": null, "note": null},
       {"model": "deepseek-v4-pro-0813", "when": "Other hours", "input_per_1m_usd": 0.636, "cached_input_per_1m_usd": 0.0636, "output_per_1m_usd": 1.908, "max_tokens": null, "weights": null, "note": null},
-      {"model": "qwen3.8-27b", "when": null, "input_per_1m_usd": 0.5, "cached_input_per_1m_usd": 0.1, "output_per_1m_usd": 3, "max_tokens": 1000000, "weights": null, "note": "The \"International\" price (Singapore). There is no \"Global\" one."},
-      {"model": "qwen4-35b-a3b", "when": null, "input_per_1m_usd": 0.057, "cached_input_per_1m_usd": null, "output_per_1m_usd": 0.339, "max_tokens": 1000000, "weights": null, "note": "Repeated input costs less, but the price list does not say how much.", "cached_unstated": true}
+      {"model": "qwen3.8-27b", "when": null, "input_per_1m_usd": 0.5, "cached_input_per_1m_usd": 0.1, "output_per_1m_usd": 3, "max_tokens": 1000000, "weights": null, "note": "The \"International\" price (Singapore). There is no \"Global\" one. In China (Beijing) it costs $0.424 in and $1.696 out."},
+      {"model": "qwen4-35b-a3b", "when": null, "input_per_1m_usd": 0.057, "cached_input_per_1m_usd": null, "output_per_1m_usd": 0.339, "max_tokens": 1000000, "weights": null, "note": "Repeated input costs less, but the price list does not say how much.", "cached_at_most": true}
     ],
     "waiting": "The DeepSeek models cost half outside peak hours, which are the same as at DeepSeek.",
     "caching": "Works by itself for prompts that start with the same 1,024 tokens or more, but not on every request.",
@@ -79,7 +79,7 @@
     "free": "1 million tokens each on the two Qwen models and DeepSeek V4 Pro (0813), once and in Singapore only. They end 90 days after you join or, for a newer model, after it comes out.",
     "free_models": ["qwen3.8-27b", "qwen4-35b-a3b", "deepseek-v4-pro-0813"],
     "weights": null,
-    "note": null,
+    "note": "Kimi K2.6 is sold in China (Beijing) only, for $0.8939 in and $3.7131 out.",
     "sources": ["https://www.alibabacloud.com/help/en/model-studio/model-pricing", "https://www.alibabacloud.com/help/en/model-studio/context-cache"],
     "last_verified": "2026-12-30"
   },
@@ -144,7 +144,7 @@
       {"model": "minimax-m3.1-flash", "when": null, "input_per_1m_usd": 0.15, "cached_input_per_1m_usd": 0.015, "output_per_1m_usd": 0.6, "max_tokens": null, "weights": null, "note": null},
       {"model": "minimax-m3", "when": null, "input_per_1m_usd": 0.3, "cached_input_per_1m_usd": 0.06, "output_per_1m_usd": 1.2, "max_tokens": null, "weights": null, "note": null}
     ],
-    "waiting": "Batch jobs cost 50% less on models that support them. \"Spot\" is half price on many models, but requests can be refused when it is busy. \"Flex\" is slower: it costs half on GLM-5.3 and GLM-5.3-Flash. On DeepSeek V4.1 Flash 1214 it halves the input price and makes repeated input free.",
+    "waiting": "New batch jobs are paused. \"Spot\" is half price on many models, but requests can be refused when it is busy. \"Flex\" is slower: it costs half on GLM-5.3 and GLM-5.3-Flash. On DeepSeek V4.1 Flash 1214 it halves the input price and makes repeated input free.",
     "caching": "Works by itself. No fee for writing.",
     "region": "Servers in the USA alone cost 25% or 50% more on Kimi, GLM-5.3, GLM-5.3-Flash and DeepSeek. Muse Spark Open runs there at the normal price. The other models are not offered that way.",
     "free": null,

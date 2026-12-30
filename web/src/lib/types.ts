@@ -654,8 +654,8 @@ export interface HostedPrice {
   input_per_1m_usd: number;
   /** Null when repeated input costs the same as new input, or when the host does not say what it costs. */
   cached_input_per_1m_usd: number | null;
-  /** Repeated input costs less, but the host does not say how much. The estimate counts the full price, so it is a maximum. */
-  cached_unstated: boolean;
+  /** Repeated input can cost less than we count: the host does not state its price, or its pages disagree. `note` says which. */
+  cached_at_most: boolean;
   output_per_1m_usd: number;
   /** The longest prompt with its answer. Null when the price page does not say. */
   max_tokens: number | null;
