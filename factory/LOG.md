@@ -5,6 +5,10 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
 ## Vardiya arası: 27, 28, 29 ve 30 Aralık 2026 (1 Ocak sürümüne girecek)
 
 **Üretilen:**
+- `/ai-coding-pricing/`: yapay zekâ kodlama araçları kaça. 11 araç, 57 plan ve bütçeye göre hesaplayıcı (kişi sayısı, kişi başı en çok kaç dolar, yıllık ödeme, SSO).
+  Arama "cursor" ve "windsurf" için hiçbir şey bulmuyordu. Cursor'ın adı Grok Build oldu, $20'lık planı yeni müşteriye kapalı ve yeni planlar Claude ile GPT'yi içermiyor; Windsurf artık Devin Desktop.
+  Büyük plan yalnız Grok Build, Copilot ve JetBrains'te kullanım başına ucuzluyor. Claude Max ve ChatGPT Pro, ücretleri kadar API kredisi veriyor. Veri `coding_plans.json`, hesap iki motorda (`estimate_coding`).
+  Arama sonuçları ve haber siteleri hâlâ eski Cursor ve Windsurf fiyatlarını yazıyor: yalnız satıcının sayfası geçerli. Copilot planları `copilot.json` ile aynı olmak zorunda, yükleyici denetliyor.
 - `/open-model-pricing/`: aynı açık model hangi şirkette kaça. 20 model, 13 satıcı, 94 fiyat, hesaplayıcı ve yedi ailenin kendi sayfası (gpt-oss, Kimi, GLM, DeepSeek, Qwen, Llama, MiniMax).
   Arama bu adların hiçbirini bulmuyordu. gpt-oss-120b DeepInfra'da ayda $2.78, Cerebras'ta $22.50; yeni modellerde ise fark neredeyse yok (Kimi K3.1 Pro $132.53 ile $139.50 arası).
   Farkı en çok tekrar eden girdinin fiyatı açıyor: kodlama ajanı örneğinde Qwen3.8 27B $66 ile $561 arasında. Veri `open_models.json` ve `model_hosts.json`, hesap iki motorda (`estimate_hosted`).

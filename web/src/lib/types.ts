@@ -1101,6 +1101,70 @@ export interface SearchPlan {
   max_searches: number | null;
 }
 
+export interface CodingPlan {
+  id: string;
+  name: string;
+  sold_to: 'person' | 'team' | 'both';
+  /** For each person, or for the whole team when `flat` is set. */
+  monthly_usd: number;
+  /** The price of a year paid at once. Null when the plan is only sold by the month or the vendor's pages show no yearly price. */
+  yearly_usd: number | null;
+  flat: boolean;
+  min_people: number;
+  max_people: number | null;
+  /** What the plan includes each month, in the vendor's own units. */
+  usage: string;
+  /** The same as a number: credits, dollars, or how many times the smallest paid plan. It compares the plans of one tool, never two tools. */
+  amount: number | null;
+  /** The model usage that is included, in dollars. Null when the vendor gives no amount of money. */
+  usage_usd: number | null;
+  /** Credit for the vendor's API that comes with the plan. It does not pay for the coding tool. */
+  api_credit_usd: number;
+  /** Single sign-on. Null when the vendor's pages we read do not say, or when one person has no use for it. */
+  sso: boolean | null;
+  /** Something else you have to pay for first. */
+  needs: string | null;
+}
+
+/** An AI coding tool with the plans it is sold in (data/coding_plans.json). */
+export interface CodingTool {
+  id: string;
+  name: string;
+  vendor: string;
+  /** The name it had before, with the plans that old customers can keep. `now` is the plan the vendor compares each one with. */
+  former: { name: string; plans: { name: string; monthly_usd: number; now: string }[] } | null;
+  /** Whose models it runs. */
+  models: string;
+  /** What happens when the included usage is used up. */
+  after: string;
+  note: string | null;
+  plans: CodingPlan[];
+  sources: string[];
+  last_verified: string;
+}
+
+export interface CodingUse {
+  people: number;
+  /** The most that each person may cost in a month. */
+  budget_usd: number;
+  /** Pay for a year at once where that is possible. */
+  yearly: boolean;
+  sso: boolean;
+}
+
+export interface CodingEstimate {
+  /** The id of the plan. */
+  plan: string;
+  seats: number;
+  /** For all of them, before tax. */
+  monthly_usd: number;
+  per_person_usd: number;
+  /** Paid for a year at once. */
+  yearly: boolean;
+  /** False when even the cheapest plan costs more than the budget. */
+  fits: boolean;
+}
+
 /** A web search that a program or a model can call (data/search_apis.json). */
 export interface SearchApi {
   id: string;
@@ -1324,6 +1388,7 @@ export interface Dataset {
   server_lists: ServerList[];
   open_models: OpenModel[];
   model_hosts: ModelHost[];
+  coding_plans: CodingTool[];
   credits: CreditProgram[];
   presets: Preset[];
   changelog: ChangelogEntry[];

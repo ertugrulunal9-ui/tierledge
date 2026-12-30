@@ -962,6 +962,7 @@ pub struct Dataset {
     pub server_lists: Vec<ServerList>,
     pub open_models: Vec<OpenModel>,
     pub model_hosts: Vec<ModelHost>,
+    pub coding_plans: Vec<CodingTool>,
     pub credits: Vec<CreditProgram>,
     pub presets: Vec<Preset>,
     pub changelog: Vec<ChangelogEntry>,
@@ -2007,4 +2008,100 @@ pub struct CreditsReport {
     pub eligible_count: usize,
     pub headline_total_usd: u64,
     pub realistic_total_usd: u64,
+}
+
+/// Who can buy a plan.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum CodingBuyer {
+    Person,
+    Team,
+    Both,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CodingPlan {
+    pub id: String,
+    pub name: String,
+    pub sold_to: CodingBuyer,
+    /// For each person, or for the whole team when `flat` is set.
+    pub monthly_usd: f64,
+    /// The price of a year paid at once. Null when the plan is only sold by the month or the vendor's pages show no yearly price.
+    pub yearly_usd: Option<f64>,
+    pub flat: bool,
+    pub min_people: u32,
+    pub max_people: Option<u32>,
+    /// What the plan includes each month, in the vendor's own units.
+    pub usage: String,
+    /// The same as a number: credits, dollars, or how many times the smallest paid plan. It compares the plans of one tool, never two tools.
+    pub amount: Option<f64>,
+    /// The model usage that is included, in dollars. Null when the vendor gives no amount of money.
+    pub usage_usd: Option<f64>,
+    /// Credit for the vendor's API that comes with the plan. It does not pay for the coding tool.
+    pub api_credit_usd: f64,
+    /// Single sign-on. Null when the vendor's pages we read do not say, or when one person has no use for it.
+    pub sso: Option<bool>,
+    /// Something else you have to pay for first.
+    pub needs: Option<String>,
+}
+
+/// A plan from before the tool got its new name. Its old customers can keep it.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct FormerPlan {
+    pub name: String,
+    pub monthly_usd: f64,
+    /// The plan of today that the vendor compares it with.
+    pub now: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct FormerName {
+    pub name: String,
+    pub plans: Vec<FormerPlan>,
+}
+
+/// An AI coding tool with the plans it is sold in (data/coding_plans.json).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CodingTool {
+    pub id: String,
+    pub name: String,
+    pub vendor: String,
+    pub former: Option<FormerName>,
+    /// Whose models it runs.
+    pub models: String,
+    /// What happens when the included usage is used up.
+    pub after: String,
+    pub note: Option<String>,
+    pub plans: Vec<CodingPlan>,
+    pub sources: Vec<String>,
+    pub last_verified: String,
+}
+
+#[derive(Debug, Clone, Copy, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CodingUse {
+    pub people: u32,
+    /// The most that each person may cost in a month.
+    pub budget_usd: f64,
+    /// Pay for a year at once where that is possible.
+    pub yearly: bool,
+    pub sso: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct CodingEstimate {
+    /// The id of the plan.
+    pub plan: String,
+    pub seats: u32,
+    /// For all of them, before tax.
+    pub monthly_usd: f64,
+    pub per_person_usd: f64,
+    /// Paid for a year at once.
+    pub yearly: bool,
+    /// False when even the cheapest plan costs more than the budget.
+    pub fits: bool,
 }

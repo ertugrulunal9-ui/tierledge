@@ -47,6 +47,7 @@ export function calculatorSets(ds: Dataset): CalculatorSet[] {
     set('app_hosts', 'Container and server prices', '/hosting-pricing/', ds.app_hosts, (r) => ({ id: r.id, name: `${r.name} sizes`, url: r.sources[0] })),
     set('server_lists', 'Server price lists', '/vps-pricing/', ds.server_lists, (r) => ({ id: r.id, name: `${r.name}, all sizes`, url: r.sources[0] })),
     set('model_hosts', 'Hosts of open models', '/open-model-pricing/', ds.model_hosts, (r) => ({ id: r.id, name: `${r.name}, open models`, url: r.sources[0] })),
+    set('coding_plans', 'AI coding tools', '/ai-coding-pricing/', ds.coding_plans, (r) => ({ id: r.id, name: `${r.name} plans`, url: r.sources[0] })),
     whole('copilot', 'GitHub Copilot price list', '/github-copilot-credits/', ds.copilot.last_verified, ds.copilot.sources.models),
     whole('github_actions', 'GitHub Actions price list', '/github-actions-pricing/', ds.github_actions.last_verified, ds.github_actions.sources.rates),
     set('log_costs', 'Log prices', '/log-pricing/', ds.log_costs, (r) => ({ id: r.id, name: `${r.name} logs`, url: r.sources[0] })),

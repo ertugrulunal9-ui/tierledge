@@ -38,6 +38,7 @@ export async function GET(): Promise<Response> {
       server_lists: bundle.server_lists.length,
       open_models: bundle.open_models.length,
       model_hosts: bundle.model_hosts.length,
+      coding_tools: bundle.coding_plans.length,
       credits: bundle.credits.length,
       presets: bundle.presets.length,
       changelog: bundle.changelog.length,

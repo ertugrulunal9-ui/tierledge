@@ -2,7 +2,7 @@ use std::collections::HashSet;
 use std::fs;
 use std::path::Path;
 
-use crate::schema::{ActionsRules, AppHost, AppHostKind, ChangelogEntry, ClosingModel, ComingChange, CopilotRules, CreditProgram, Dataset, EmbeddingModel, ImageModel, LlmModel, LogRule, ModelHost, OpenModel, PaymentService, Preset, PriceStep, ProjectBilling, ProjectRule, RecordUpdate, Sandbox, SandboxSize, SearchApi, ServerList, Service, SpeechModel, SpendControl, SpendLimit, StorageService, TranscriptionModel, VectorStore};
+use crate::schema::{ActionsRules, AppHost, AppHostKind, ChangelogEntry, ClosingModel, CodingBuyer, CodingTool, ComingChange, CopilotRules, CreditProgram, Dataset, EmbeddingModel, ImageModel, LlmModel, LogRule, ModelHost, OpenModel, PaymentService, Preset, PriceStep, ProjectBilling, ProjectRule, RecordUpdate, Sandbox, SandboxSize, SearchApi, ServerList, Service, SpeechModel, SpendControl, SpendLimit, StorageService, TranscriptionModel, VectorStore};
 
 pub fn load_dataset(data_dir: &Path) -> Result<Dataset, String> {
     let mut services: Vec<Service> = load_dir(&data_dir.join("services"))?;
@@ -35,9 +35,10 @@ pub fn load_dataset(data_dir: &Path) -> Result<Dataset, String> {
     let server_lists: Vec<ServerList> = load_file(&data_dir.join("server_lists.json"))?;
     let open_models: Vec<OpenModel> = load_file(&data_dir.join("open_models.json"))?;
     let model_hosts: Vec<ModelHost> = load_file(&data_dir.join("model_hosts.json"))?;
+    let coding_plans: Vec<CodingTool> = load_file(&data_dir.join("coding_plans.json"))?;
     let mut updates: Vec<RecordUpdate> = load_file(&data_dir.join("updates.json"))?;
     updates.sort_by(|a, b| b.date.cmp(&a.date));
-    let ds = Dataset { services, storage, payments, models, older_models, closing_models, coming_changes, spend_limits, project_rules, copilot, github_actions, log_costs, transcription, text_to_speech, image_generation, embeddings, vector_stores, sandboxes, search_apis, app_hosts, server_lists, open_models, model_hosts, credits, presets, changelog, updates };
+    let ds = Dataset { services, storage, payments, models, older_models, closing_models, coming_changes, spend_limits, project_rules, copilot, github_actions, log_costs, transcription, text_to_speech, image_generation, embeddings, vector_stores, sandboxes, search_apis, app_hosts, server_lists, open_models, model_hosts, coding_plans, credits, presets, changelog, updates };
     validate_dataset(&ds)?;
     Ok(ds)
 }
@@ -334,6 +335,41 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
         }
     }
     let mut host_ids = HashSet::new();
+    let mut tool_ids = HashSet::new();
+    let mut plan_ids = HashSet::new();
+    for t in &ds.coding_plans {
+        validate_date(&t.last_verified, &t.id)?;
+        if !tool_ids.insert(t.id.as_str()) || t.plans.is_empty() || t.models.is_empty() || t.after.is_empty() {
+            return Err(format!("coding tool {} is a duplicate, has no plans, or does not say which models it runs or what happens after the included usage", t.id));
+        }
+        if t.sources.is_empty() || t.sources.iter().any(|url| !url.starts_with("https://")) {
+            return Err(format!("coding tool {} has no https:// source", t.id));
+        }
+        for p in &t.plans {
+            if !plan_ids.insert(p.id.as_str()) || p.name.is_empty() || p.usage.is_empty() || p.monthly_usd < 0.0 || p.api_credit_usd < 0.0 || p.usage_usd.is_some_and(|n| n < 0.0) || p.amount.is_some_and(|n| n <= 0.0) {
+                return Err(format!("plan {} of {} is a duplicate, has no name or usage, or has a negative number", p.id, t.id));
+            }
+            // A year that costs as much as twelve months is no yearly price, and one below half of it is a typing error.
+            if p.yearly_usd.is_some_and(|y| y >= p.monthly_usd * 12.0 || y < p.monthly_usd * 6.0) {
+                return Err(format!("plan {} of {} has a yearly price that does not go with its monthly one", p.id, t.id));
+            }
+            if p.min_people == 0 || p.max_people.is_some_and(|most| most < p.min_people) || (p.sold_to == CodingBuyer::Person && (p.flat || p.min_people > 1 || p.max_people.is_some())) {
+                return Err(format!("plan {} of {} has a number of people that cannot be", p.id, t.id));
+            }
+            // The Copilot page has the same plans in data/copilot.json.
+            if let Some(c) = p.id.strip_prefix("copilot-").and_then(|id| ds.copilot.plans.iter().find(|c| c.id == id)) {
+                if c.price_usd != p.monthly_usd || Some(c.credits / 100.0) != p.usage_usd {
+                    return Err(format!("plan {} differs from data/copilot.json", p.id));
+                }
+            }
+        }
+        for f in t.former.iter().flat_map(|f| &f.plans) {
+            if f.monthly_usd < 0.0 || !t.plans.iter().any(|p| p.id == f.now) {
+                return Err(format!("the former plan {} of {} has a negative price or points to no plan", f.name, t.id));
+            }
+        }
+    }
+
     for h in &ds.model_hosts {
         validate_date(&h.last_verified, &h.id)?;
         if !host_ids.insert(h.id.as_str()) || h.prices.is_empty() || h.sources.is_empty() || h.sources.iter().any(|url| !url.starts_with("https://")) {
@@ -758,6 +794,7 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
         .chain(ds.app_hosts.iter().map(|x| &x.id).map(within("app_hosts")))
         .chain(ds.server_lists.iter().map(|x| &x.id).map(within("server_lists")))
         .chain(ds.model_hosts.iter().map(|x| &x.id).map(within("model_hosts")))
+        .chain(ds.coding_plans.iter().map(|x| &x.id).map(within("coding_plans")))
         .chain(ds.log_costs.iter().map(|x| &x.id).map(within("log_costs")))
         .chain(ds.spend_limits.iter().map(|x| &x.id).map(within("spend_limits")))
         .chain(ds.project_rules.iter().map(|x| &x.service_id).map(within("project_rules")))

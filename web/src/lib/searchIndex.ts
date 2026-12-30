@@ -38,6 +38,7 @@ const ALSO: Record<string, string> = {
   '/sandbox-pricing/': 'code interpreter execution microvm agent',
   '/search-api-pricing/': 'serp google bing results web',
   '/ai-agent-cost/': 'coding support bot claude code',
+  '/ai-coding-pricing/': 'cursor claude code codex windsurf copilot subscription ide editor assistant vibe',
   '/github-copilot-credits/': 'premium requests code review',
   '/hosting-pricing/': 'paas container deploy server app',
   '/vps-pricing/': 'virtual machine droplet cloud server memory ram 1 2 4 8 16 32 64 gb',
@@ -169,6 +170,14 @@ export function searchEntries(ds: Dataset): SearchEntry[] {
   for (const s of ds.payments) add('Payments', `/payment-fees/#${s.id}`, s.name, `${rateLabel(s)}${s.closes_on ? `. Stops on ${longDate(s.closes_on)}` : ''}`, 'fee checkout merchant of record');
   for (const l of ds.log_costs.filter((x) => !x.service_id)) add('Logs and errors', `/log-pricing/#${l.id}`, l.name, 'What its logs and errors cost.', 'monitoring observability');
   for (const r of ds.github_actions.runners) add('GitHub Actions', '/github-actions-pricing/', `GitHub Actions ${r.name}`, `${rate(r.usd_per_minute)} a minute`, `runner ci ${r.label ?? ''}`, 1);
+  for (const t of ds.coding_plans.filter((x) => x.id !== 'github-copilot')) {
+    const paid = t.plans.filter((p) => p.monthly_usd > 0);
+    const low = paid.reduce((a, b) => (b.monthly_usd < a.monthly_usd ? b : a));
+    const text = `${low.name} from ${planPrice(low.monthly_usd)} a month${t.plans.some((p) => p.monthly_usd === 0) ? ', and a free plan' : ''}`;
+    const words = `${t.vendor} ai coding tool editor ide agent plan subscription ${t.plans.map((p) => p.name).join(' ')}`;
+    add('AI coding tool', `/ai-coding-pricing/#${t.id}`, `${t.name} plans`, text, words, 6);
+    if (t.former) add('AI coding tool', `/ai-coding-pricing/#${t.former.name.toLowerCase()}`, t.former.name, `Now ${t.name}. ${text}`, words, 9);
+  }
   for (const p of ds.copilot.plans) add('GitHub Copilot', '/github-copilot-credits/', p.name, `${planPrice(p.price_usd)} a month${p.sold_to === 'person' ? '' : ' for each person'}`, 'github coding assistant', 1);
   for (const l of ds.spend_limits) add('Spending limit', `/spending-limits/#${l.id}`, `${l.name} spending limit`, l.summary, 'budget cap', 1);
   for (const c of ds.credits) add('Startup credits', `/credits/${c.id}/`, c.name, c.headline_value_usd > 0 ? `Up to ${planPrice(c.headline_value_usd)} advertised` : 'The vendor names no amount', `${c.provider} startup credit program`);

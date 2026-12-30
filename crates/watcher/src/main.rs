@@ -75,7 +75,7 @@ fn load_targets(data_dir: &PathBuf) -> Result<Vec<TargetEntry>, String> {
     for (name, url) in actions.sources {
         out.push(TargetEntry { id: format!("actions-{}", name), official_url: url, rss_url: None });
     }
-    for (file, kind) in [("log_costs.json", "logs"), ("vector_stores.json", "vectors"), ("sandboxes.json", "sandbox"), ("search_apis.json", "search"), ("app_hosts.json", "app"), ("server_lists.json", "servers"), ("model_hosts.json", "models")] {
+    for (file, kind) in [("log_costs.json", "logs"), ("vector_stores.json", "vectors"), ("sandboxes.json", "sandbox"), ("search_apis.json", "search"), ("app_hosts.json", "app"), ("server_lists.json", "servers"), ("model_hosts.json", "models"), ("coding_plans.json", "coding")] {
         let raw = fs::read_to_string(data_dir.join(file)).map_err(|e| e.to_string())?;
         for rule in serde_json::from_str::<Vec<LogEntry>>(&raw).map_err(|e| format!("{file}: {e}"))? {
             // The first source carries the price. A host's pricing page may be watched already.

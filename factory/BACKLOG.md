@@ -9,7 +9,7 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
    Gemini değişikliğini `vendor_change` olarak ekle ve paketi yeniden çıkar.
 1. **Tarihi belli fiyat değişiklikleri.** Her birini satıcının sayfasında doğrula, sonra kaydı güncelle ve
    `data/updates.json` içine `vendor_change` olarak yaz:
-   - 1 Ocak sürümünden önce: `release-reviewer` ajanı son incelemeden sonraki commit'leri incelesin. `31866a4` ve öncesi incelendi.
+   - 1 Ocak sürümünden önce: `release-reviewer` ajanı son incelemeden sonraki commit'leri incelesin. `107647e` ve öncesi incelendi.
      Gemini, Clerk ve düzeltme tarihlerindeki değişiklik 29 Aralık'ta bir kopyada, saat 1 Ocak'a alınarak denendi: bütün denetimler geçti. O gün Google ve Clerk sayfalarını okumadan uygulama.
    - 1 Ocak 2027: Gemini 3.8 Flash iki katına çıkıyor. Yeni fiyatı ana fiyat yap, `scheduled_price` alanını kaldır,
      `data/older_models.json` içindeki Gemini 3.6 Flash için de aynısını yap. Gemini 3.8 Flash ve Gemini Helium notlarındaki "From Jan 1" cümlesini geçmişe çevir, yayınla.
@@ -75,7 +75,9 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
   duraklatılan projede S3 dosyalarının faturalanıp faturalanmadığı ve OpenAI otomatik yüklemesinin varsayılanı belgelerinde bulunamadı (`docs.aws.amazon.com` ve `help.openai.com` bu ortamdan açılmıyor).
 - SSO müşteri sayısı ana hesaplayıcıda da seçilebilsin; şimdilik yalnızca `/sso-pricing/` sayfasında. O sayfaya AWS Cognito gibi yeni kimlik servisleri eklenebilir.
 - DeepSeek için yoğun olmayan saat payı: şu an bütün gün yoğun saat fiyatı kullanılıyor.
-- Kodlama aboneliği mi API mi: Copilot artık kredisini token fiyatıyla yayınlıyor ve sayfası var (`/github-copilot-credits/`). Claude Code ve Codex kotalarını token olarak yazmıyor, onlar için başa baş noktası verilemez.
+- Kodlama aboneliği mi API mi: Copilot artık kredisini token fiyatıyla yayınlıyor ve sayfası var (`/github-copilot-credits/`). Claude Code ve Codex kotalarını token olarak yazmıyor, onlar için başa baş noktası verilemez. Bütün araçların planları `/ai-coding-pricing/` sayfasında.
+  Orada eksik kalanlar: Google AI Ultra'nın ikinci kademesinin fiyatı, Gemini Team ve JetBrains planlarında SSO, JetBrains'in kurumlara yıllık fiyatı. Satıcının sayfası açıkça söylerse ekle.
+  Bu planlar sık değişiyor: Grok Build, Devin ve Antigravity kayıtlarını ayda bir yeniden oku.
 - Vektör sayfalarında olmayanlar: Cohere (fiyat sayfası çağrı başına fiyat göstermiyor), Jina (sitesi otomatik okumayı reddediyor), Qdrant Cloud (fiyat yalnızca hesaplayıcısında),
   Amazon'un gömme modelleri (fiyatlar sayfaya ayrıca yükleniyor). Eklenebilecekler: Neon ve başka Postgres sunucuları (kendi ölçümleri gerekir), MongoDB Atlas Vector Search.
 - 14 Mayıs 2028: gemini-embedding-001 kapanıyor. `/embedding-pricing/` hesaplayıcısı onu o gün bırakıyor.

@@ -41,6 +41,9 @@ import type {
   SandboxPlan,
   SandboxSize,
   SandboxUse,
+  CodingEstimate,
+  CodingTool,
+  CodingUse,
   SearchApi,
   SearchEstimate,
   ServerEstimate,
@@ -997,6 +1000,27 @@ export function estimateSearch(a: SearchApi, u: { searches: number }): SearchEst
     }
     // For the same money, the bigger plan leaves more searches.
     if (!best || monthly_usd < best.monthly_usd || (monthly_usd === best.monthly_usd && monthly_usd > 0)) best = { plan: p.name, monthly_usd, formula };
+  }
+  return best;
+}
+
+/**
+ * The best plan of a coding tool for a budget: the dearest one that each person can have for it, because it includes the most.
+ * When none fits, the cheapest one. Undefined when the tool has no plan for so many people, or none with single sign-on.
+ */
+export function estimateCoding(t: CodingTool, u: CodingUse): CodingEstimate | undefined {
+  const people = Math.max(u.people, 1);
+  let best: CodingEstimate | undefined;
+  for (const p of t.plans) {
+    // One person buys a personal plan, unless single sign-on is a must.
+    const sold = p.sold_to === 'both' || (p.sold_to === 'team') === (people > 1 || u.sso);
+    if (!sold || p.needs || people > (p.max_people ?? Infinity) || (u.sso && !p.sso)) continue;
+    const seats = p.flat ? 1 : Math.max(people, p.min_people);
+    const yearly = u.yearly && p.yearly_usd !== null;
+    const monthly_usd = round2((yearly ? p.yearly_usd! / 12 : p.monthly_usd) * seats);
+    const per_person_usd = round2(monthly_usd / people);
+    const e = { plan: p.id, seats, monthly_usd, per_person_usd, yearly, fits: per_person_usd <= u.budget_usd };
+    if (!best || (e.fits && best.fits ? e.monthly_usd > best.monthly_usd : (e.fits && !best.fits) || (!e.fits && !best.fits && e.monthly_usd < best.monthly_usd))) best = e;
   }
   return best;
 }

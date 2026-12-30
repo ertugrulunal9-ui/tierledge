@@ -1354,7 +1354,7 @@ fn public_updates_name_a_record_once_a_day() {
     assert!(check(&|u| u.date = first.date.clone()).is_err(), "same record on the same day");
     assert!(check(&|u| u.record_id = "no-such-record".into()).is_err());
     assert!(check(&|u| u.record_id = "openai-gpt-transcribe".into()).is_err(), "a calculator record needs its set");
-    for id in ["transcription:openai-gpt-transcribe", "closing_models:openai-realtime-mini", "coming_changes:clerk-directory-sync", "project_rules:vercel", "log_costs:vercel", "sandboxes:e2b", "search_apis:serper", "copilot"] {
+    for id in ["transcription:openai-gpt-transcribe", "closing_models:openai-realtime-mini", "coming_changes:clerk-directory-sync", "project_rules:vercel", "log_costs:vercel", "sandboxes:e2b", "search_apis:serper", "coding_plans:grok-build", "copilot"] {
         assert!(check(&|u| u.record_id = id.into()).is_ok(), "{id}");
     }
     assert!(check(&|u| u.before = " ".into()).is_err());
@@ -2305,4 +2305,75 @@ fn servers_by_need() {
     assert_eq!((own("usa", 384.0).as_deref(), own("europe", 384.0)), (Some("big"), None));
     assert_eq!(usd("Linode (Akamai)", ServerNeed { disk_gb: 100.0, ..need("usa", 1.0) }), Some(48.0));
     assert_eq!(usd("Linode (Akamai)", ServerNeed { vcpus: 4, ..need("usa", 1.0) }), Some(48.0));
+}
+
+#[test]
+fn coding_plans_match_the_vendors_own_numbers() {
+    use tierledge_engine::pricing::estimate_coding;
+    use tierledge_engine::schema::CodingUse;
+    let data = ds();
+    let one = CodingUse { people: 1, budget_usd: 20.0, yearly: false, sso: false };
+    let team = CodingUse { people: 10, budget_usd: 30.0, ..one };
+    let best = |id: &str, u: CodingUse| estimate_coding(data.coding_plans.iter().find(|t| t.id == id).unwrap_or_else(|| panic!("no coding tool {id}")), u);
+    let plan = |id: &str, u: CodingUse| best(id, u).map(|e| (e.plan, e.monthly_usd, e.fits));
+    let is = |id: &str, usd: f64, fits: bool| Some((id.to_string(), usd, fits));
+
+    // $20 a month for one person.
+    assert_eq!(plan("claude-code", one), is("claude-pro", 20.0, true));
+    assert_eq!(plan("codex", one), is("chatgpt-plus", 20.0, true));
+    assert_eq!(plan("grok-build", one), is("x-plus", 8.0, true));
+    assert_eq!(plan("antigravity", one), is("google-ai-pro", 19.99, true));
+    assert_eq!(plan("github-copilot", one), is("copilot-pro", 10.0, true));
+    // Claude: "$17 per month with annual subscription discount ($200 billed up front)". The plan is within a budget of $17 then.
+    let year = best("claude-code", CodingUse { budget_usd: 17.0, yearly: true, ..one }).unwrap();
+    assert_eq!((year.monthly_usd, year.yearly, year.fits), (16.67, true, true));
+    assert_eq!(plan("claude-code", CodingUse { budget_usd: 17.0, ..one }), is("claude-pro", 20.0, false));
+    // xAI: "$300/yr ($25/mo)". Max has no yearly price, so the monthly one stays.
+    assert_eq!(best("grok-build", CodingUse { budget_usd: 25.0, yearly: true, ..one }).unwrap().monthly_usd, 25.0);
+    let max = best("claude-code", CodingUse { budget_usd: 100.0, yearly: true, ..one }).unwrap();
+    assert_eq!((max.plan.as_str(), max.monthly_usd, max.yearly), ("claude-max", 100.0, false));
+    // Without money there are the free plans. Claude has none with Claude Code in it.
+    assert_eq!(plan("codex", CodingUse { budget_usd: 0.0, ..one }), is("chatgpt-free", 0.0, true));
+    assert_eq!(plan("claude-code", CodingUse { budget_usd: 0.0, ..one }), is("claude-pro", 20.0, false));
+
+    // Ten people, $30 each.
+    assert_eq!(plan("claude-code", team), is("claude-team-standard", 250.0, true));
+    assert_eq!(plan("grok-build", team), is("x-team-premium", 300.0, true));
+    assert_eq!(plan("github-copilot", team), is("copilot-business", 190.0, true));
+    // "$80/month for up to 100 members, with no per-seat price", and "$100 flat, up to 50 seats".
+    assert_eq!(best("devin", team).map(|e| (e.seats, e.monthly_usd, e.per_person_usd)), Some((1, 80.0, 8.0)));
+    assert_eq!(plan("devin", CodingUse { people: 2, ..team }), is("devin-teams", 80.0, false));
+    assert_eq!(best("devin", CodingUse { people: 101, ..team }), None);
+    assert_eq!(plan("augment", team), is("augment-business", 100.0, true));
+    assert_eq!(plan("augment", CodingUse { people: 3, ..team }), is("augment-standard", 20.0, true));
+    assert_eq!(best("augment", CodingUse { people: 51, ..team }), None);
+    // Single sign-on: not on Zed Business, and not known for Google's team plans. Copilot Enterprise needs another product.
+    let sso = CodingUse { sso: true, budget_usd: 1_000.0, ..team };
+    assert_eq!((best("zed", sso), best("antigravity", sso), best("github-copilot", sso)), (None, None, None));
+    // One person who needs it has to buy the smallest team: two seats at Claude.
+    let alone = best("claude-code", CodingUse { people: 1, budget_usd: 50.0, sso: true, yearly: false }).unwrap();
+    assert_eq!((alone.plan.as_str(), alone.seats, alone.monthly_usd, alone.per_person_usd), ("claude-team-standard", 2, 50.0, 50.0));
+}
+
+#[test]
+fn coding_plan_records_are_checked() {
+    use tierledge_engine::loader::validate_dataset;
+    use tierledge_engine::schema::CodingTool;
+    let broken = |change: &dyn Fn(&mut Vec<CodingTool>)| {
+        let mut data = ds();
+        change(&mut data.coding_plans);
+        validate_dataset(&data).is_err()
+    };
+    let at = |t: &[CodingTool], id: &str| t.iter().position(|t| t.id == id).unwrap();
+    assert!(!broken(&|_| {}));
+    assert!(broken(&|t| t[1].id = t[0].id.clone()));
+    assert!(broken(&|t| t[0].models.clear()));
+    assert!(broken(&|t| t[0].sources[0] = "http://claude.com/pricing".into()));
+    assert!(broken(&|t| t[0].plans[0].usage.clear()));
+    assert!(broken(&|t| t[0].plans[0].yearly_usd = Some(20.0)));
+    assert!(broken(&|t| t[0].plans[0].yearly_usd = Some(240.0)));
+    assert!(broken(&|t| t[0].plans[0].max_people = Some(5)));
+    assert!(broken(&|t| t[1].plans[0].id = t[0].plans[0].id.clone()));
+    assert!(broken(&|t| { let i = at(t, "github-copilot"); t[i].plans[1].monthly_usd = 11.0 }));
+    assert!(broken(&|t| { let i = at(t, "grok-build"); t[i].former.as_mut().unwrap().plans[0].now = "x-gone".into() }));
 }

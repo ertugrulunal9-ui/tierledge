@@ -1,9 +1,10 @@
+import { CODING_EXAMPLES, rankCoding, toolName } from './codingPlans';
 import bundle from '../data/bundle.json';
 import { count as actionCount, minutesFor } from './actions';
 import { ALTERNATIVE_PAGE_IDS } from './alternatives';
 import { buildScenarioInputs, COMPARISONS } from './comparisons';
 import { evaluateCredits } from './credits';
-import { BUILD_DATE, freeTierKind, isPeakPriced, latestOf, longDate, modelSlug, monthYear, rate, shortName, usd } from './display';
+import { BUILD_DATE, freeTierKind, isPeakPriced, latestOf, longDate, modelSlug, monthYear, planPrice, rate, shortName, usd } from './display';
 import { EMAIL_EXAMPLES, rankEmail } from './emailPrices';
 import { HOSTING_EXAMPLES, rankHosts } from './hostingPrices';
 import { describeApp, HEROKU_START, priceMove } from './heroku';
@@ -382,6 +383,15 @@ for (const f of FAMILIES) {
     rows: spread(rows).map((r) => ({ label: r.name, values: [`${usd(r.usd)}/mo`] })),
   });
 }
+
+const codingRows = rankCoding(ds, CODING_EXAMPLES[0].state);
+cards.set('/ai-coding-pricing/', {
+  section: 'AI coding tools',
+  title: 'What do AI coding tools cost?',
+  note: 'The biggest plan for $20 a month or less, one person.',
+  checked: month(...ds.coding_plans.map((t) => t.last_verified)),
+  rows: ['claude-code', 'codex', 'github-copilot', 'grok-build'].map((id) => codingRows.find((r) => r.tool.id === id)!).map((r) => ({ label: toolName(r.tool), values: [`${r.plan!.name}, ${planPrice(r.est!.monthly_usd)}/mo`] })),
+});
 
 const searchBills = rankSearches(ds, SEARCH_EXAMPLES[0].state).filter((r) => r.est);
 cards.set('/search-api-pricing/', {

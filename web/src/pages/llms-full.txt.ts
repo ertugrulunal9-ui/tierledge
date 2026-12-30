@@ -1,3 +1,4 @@
+import { planCost, yearCost } from '../lib/codingPlans';
 import { specs } from '../lib/serverLists';
 import { embeddingBadge, embeddingPrice } from '../lib/embeddings';
 import { HOSTING_EXAMPLES, MEMORY_SIZES, memoryText, rankHosts } from '../lib/hostingPrices';
@@ -8,7 +9,7 @@ import { requestLimit } from '../lib/llm';
 import { rankSearches, SEARCH_EXAMPLES } from '../lib/searchApis';
 import { rankVectors, VECTOR_EXAMPLES } from '../lib/vectors';
 import bundle from '../data/bundle.json';
-import { BUILD_DATE, rate, shutdownDay, verifiedRange } from '../lib/display';
+import { BUILD_DATE, planPrice, rate, shutdownDay, verifiedRange } from '../lib/display';
 import { applyScheduledPrices, estimateSandbox, estimateSearch, lastDayBefore } from '../lib/pricing';
 import { publicUpdates, UPDATE_LABEL, uncheckedSinceLaunch } from '../lib/records';
 import { DATA_LICENSE, SITE_NAME, SITE_URL } from '../lib/siteConfig';
@@ -154,6 +155,14 @@ export async function GET(): Promise<Response> {
     lines.push(`- **${b.name}** (only inside ${b.only_with}): ${est ? `$${est.monthly_usd.toFixed(2)} for the same month` : 'no price for this size'}. ${b.note} Checked ${b.last_verified} at ${b.sources[0]}`);
   }
   lines.push('');
+
+  lines.push(`## AI Coding Tools (${all.coding_plans.length} tools)`, '', 'US prices a month without tax. The amounts of usage of two tools cannot be compared unless they are in dollars.', '');
+  for (const t of all.coding_plans) {
+    lines.push(`### ${t.name}${t.former ? ` (formerly ${t.former.name})` : ''}`, '');
+    for (const p of t.plans) lines.push(`- **${p.name}**: ${planCost(p)}${p.yearly_usd ? `, or ${yearCost(p)} a month if paid by the year` : ''}. ${p.usage}.${p.sso ? ' With SSO.' : ''}${p.api_credit_usd > 0 ? ` $${p.api_credit_usd} of API credit a month.` : ''}${p.needs ? ` Needs ${p.needs}.` : ''}`);
+    if (t.former) lines.push(`- Old ${t.former.name} plans, only for customers who have them: ${t.former.plans.map((p) => `${p.name} ${planPrice(p.monthly_usd)}`).join(', ')}.`);
+    lines.push(`- Models: ${t.models}. When the usage is used up: ${t.after}${t.note ? ` ${t.note}` : ''} Checked ${t.last_verified} at ${t.sources[0]}`, '');
+  }
 
   const searches = rankSearches(bundle as unknown as Dataset, { ...SEARCH_EXAMPLES[0].state, who: 0 });
   lines.push(`## Web Search APIs (${all.search_apis.length} products)`, '', 'A month with 10,000 searches of up to 10 results. The tokens of the model that reads them are not in it.', '');

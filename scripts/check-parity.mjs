@@ -15,7 +15,7 @@ fs.mkdirSync(tmpDir, { recursive: true });
 fs.writeFileSync(path.join(tmpDir, 'pricing.ts'), tsPricing);
 fs.writeFileSync(path.join(tmpDir, 'credits.ts'), tsCredits);
 
-const { applyScheduledPrices, estimateActions, estimateAgent, estimateApp, estimateCopilot, estimateEmbeddings, estimateHosted, estimateImages, estimateLogs, estimateSpeech, estimateSso, estimatePayments, estimateProjects, estimateSandbox, estimateSearch, estimateServer, estimateStorage, estimateTranscription, estimateVectors, simulateStack } = await import(path.join(tmpDir, 'pricing.ts'));
+const { applyScheduledPrices, estimateActions, estimateCoding, estimateAgent, estimateApp, estimateCopilot, estimateEmbeddings, estimateHosted, estimateImages, estimateLogs, estimateSpeech, estimateSso, estimatePayments, estimateProjects, estimateSandbox, estimateSearch, estimateServer, estimateStorage, estimateTranscription, estimateVectors, simulateStack } = await import(path.join(tmpDir, 'pricing.ts'));
 const { evaluateCredits } = await import(path.join(tmpDir, 'credits.ts'));
 
 // Built once and called directly: `cargo run` checks the whole workspace again on each of the hundreds of calls.
@@ -567,6 +567,24 @@ for (const memory_gb of [0.25, 0.5, 1, 2, 4, 8, 16, 30, 64]) {
     }
   });
   if (failed === failedBefore) console.log(`PARITY OK: ${needs.length} needs on ${bundle.server_lists.length} server lists`);
+}
+
+{
+  const failedBefore = failed;
+  for (const people of [1, 2, 7, 50, 51, 101, 151, 201]) {
+    for (const [budget_usd, yearly, sso] of [[0, false, false], [16.67, true, false], [20, false, false], [25, true, true], [30, false, true], [124.99, false, false], [100, true, false], [1000, true, true]]) {
+      const use = { people, budget_usd, yearly, sso };
+      const rust = runRust(['coding', '--data', 'data', '--use', JSON.stringify(use)]);
+      for (const t of bundle.coding_plans) {
+        const [a, b] = [JSON.stringify(rust[t.id]), JSON.stringify(estimateCoding(t, use) ?? null)];
+        if (a !== b) {
+          console.error(`MISMATCH coding ${t.id} ${JSON.stringify(use)}: rust=${a} ts=${b}`);
+          failed++;
+        }
+      }
+    }
+  }
+  if (failed === failedBefore) console.log('PARITY OK: plans of coding tools');
 }
 
 for (const searches of [0, 1, 250, 999, 1000, 1428, 1429, 2501, 5000, 7777, 10_000, 45_678, 50_000, 100_000, 300_001, 777_777, 1_000_000, 9_999_999]) {

@@ -1,5 +1,5 @@
 use crate::schema::{
-    AgentEstimate, AgentUse, AppEstimate, AppHost, AppSize, AppUse,
+    AgentEstimate, AgentUse, AppEstimate, AppHost, AppSize, AppUse, CodingBuyer, CodingEstimate, CodingTool, CodingUse,
     ActionsEstimate, ActionsPlan, ActionsRules, ActionsUse, AlternativeSummary, CopilotEstimate, CopilotModel, CopilotPlan, CopilotRules, CopilotUse,
     Dataset, EmbeddingEstimate, EmbeddingModel, EmbeddingUse, ExpiryPoint, HostedPrice, HostedUse, ImageModel, ImageUse, LayerEstimate, LlmModel, LogEstimate, LogRule, LogUse, PaymentEstimate, PaymentService, PaymentUse,
     PriceStep, ProjectBilling, ProjectEstimate, ProjectPlan, ProjectRule, ProjectUse, REQUESTS_PER_USER, Sandbox, SandboxEstimate, SandboxSize, SandboxUse, ScalingPoint, SearchApi, SearchEstimate, SearchUse, Service, SimulationOutput,
@@ -1424,6 +1424,31 @@ pub fn estimate_storage(svc: &StorageService, usage: StorageUse) -> Option<Stora
     let mut best: Option<StorageEstimate> = None;
     for e in svc.plans.iter().filter_map(|p| price_storage_plan(p, usage)) {
         if best.as_ref().is_none_or(|b| e.monthly_usd < b.monthly_usd) {
+            best = Some(e);
+        }
+    }
+    best
+}
+
+/// The best plan of a coding tool for a budget: the dearest one that each person can have for it, because it includes the most.
+/// When none fits, the cheapest one. `None` when the tool has no plan for so many people, or none with single sign-on.
+pub fn estimate_coding(t: &CodingTool, u: CodingUse) -> Option<CodingEstimate> {
+    let people = u.people.max(1);
+    let mut best: Option<CodingEstimate> = None;
+    for p in &t.plans {
+        // One person buys a personal plan, unless single sign-on is a must.
+        let sold = p.sold_to == CodingBuyer::Both || (p.sold_to == CodingBuyer::Team) == (people > 1 || u.sso);
+        if !sold || p.needs.is_some() || p.max_people.is_some_and(|most| people > most) || (u.sso && p.sso != Some(true)) {
+            continue;
+        }
+        let seats = if p.flat { 1 } else { people.max(p.min_people) };
+        let yearly = u.yearly && p.yearly_usd.is_some();
+        let each = if yearly { p.yearly_usd.unwrap_or(0.0) / 12.0 } else { p.monthly_usd };
+        let monthly_usd = round2(each * f64::from(seats));
+        let per_person_usd = round2(monthly_usd / f64::from(people));
+        let e = CodingEstimate { plan: p.id.clone(), seats, monthly_usd, per_person_usd, yearly, fits: per_person_usd <= u.budget_usd };
+        let better = best.as_ref().is_none_or(|b| if e.fits && b.fits { e.monthly_usd > b.monthly_usd } else { (e.fits && !b.fits) || (!e.fits && !b.fits && e.monthly_usd < b.monthly_usd) });
+        if better {
             best = Some(e);
         }
     }

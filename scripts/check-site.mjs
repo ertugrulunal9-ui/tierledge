@@ -215,7 +215,7 @@ const QUESTIONS = {
   'vercel pro': '/services/vercel/', 'supabase pro': '/services/supabase/', 'clerk pro': '/services/clerk/', 'resend pro': '/services/resend/', postgresql: '/postgres-pricing/',
   'text to speech': '/text-to-speech-pricing/', 'speech to text': '/speech-to-text-pricing/', 'hetzner 4gb': '/services/hetzner/', 'hetzner kubernetes': '/services/hetzner/', dalle: '/image-generation-pricing/', cx23: '/services/hetzner/#servers',
   kimi: '/open-model-pricing/kimi/', 'kimi k3.1 pro': '/open-model-pricing/kimi/', llama: '/open-model-pricing/llama/', 'llama 3.3 70b': '/open-model-pricing/llama/', qwen: '/open-model-pricing/qwen/', glm: '/open-model-pricing/glm/',
-  'gpt-oss': '/open-model-pricing/gpt-oss/', 'gpt-oss-120b': '/open-model-pricing/gpt-oss/', minimax: '/open-model-pricing/minimax/', groq: '/open-model-pricing/#host-groq', 'together ai': '/open-model-pricing/#host-together', cerebras: '/open-model-pricing/#host-cerebras', deepseek: '/llm/deepseek/',
+  'gpt-oss': '/open-model-pricing/gpt-oss/', 'gpt-oss-120b': '/open-model-pricing/gpt-oss/', minimax: '/open-model-pricing/minimax/', groq: '/open-model-pricing/#host-groq', 'together ai': '/open-model-pricing/#host-together', cerebras: '/open-model-pricing/#host-cerebras', cursor: '/ai-coding-pricing/#cursor', windsurf: '/ai-coding-pricing/#windsurf', 'claude code': '/ai-coding-pricing/#claude-code', codex: '/ai-coding-pricing/#codex', kiro: '/ai-coding-pricing/#kiro', deepseek: '/llm/deepseek/',
 };
 for (const [question, path] of Object.entries(QUESTIONS)) {
   const [first] = find(index, question).entries;
