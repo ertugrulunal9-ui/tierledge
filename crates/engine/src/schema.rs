@@ -2120,6 +2120,8 @@ pub struct JobService {
     pub job_unit: Option<String>,
     /// The price of an hour of work on the vendor's machine with half a vCPU and 0.5 GB. Null when your code runs elsewhere.
     pub hour_usd: Option<f64>,
+    /// The least time of a job that is billed on that machine. 0 when there is no minimum.
+    pub min_seconds: f64,
     /// The vendor says that the price falls with volume, but not from where.
     pub at_most: bool,
     pub plans: Vec<JobPlan>,

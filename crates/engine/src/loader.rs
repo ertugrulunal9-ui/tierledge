@@ -348,7 +348,7 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
         if j.units_run.is_some() != j.units_step.is_some() || (j.units_one.is_none() && j.units_run.is_none()) || [j.units_one, j.units_run, j.units_step].iter().flatten().any(|n| *n < 0.0) {
             return Err(format!("job service {} does not say what a job counts", j.id));
         }
-        if j.hour_usd.is_some_and(|usd| usd <= 0.0) || (j.job_unit.is_none() && j.plans.iter().any(|p| p.job_usd_per_million.is_some())) {
+        if j.hour_usd.is_some_and(|usd| usd <= 0.0) || j.min_seconds < 0.0 || (j.hour_usd.is_none() && j.min_seconds > 0.0) || (j.job_unit.is_none() && j.plans.iter().any(|p| p.job_usd_per_million.is_some())) {
             return Err(format!("job service {} has a machine for nothing, or a price for something it does not name", j.id));
         }
         for p in &j.plans {

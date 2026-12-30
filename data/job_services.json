@@ -9,6 +9,7 @@
     "units_step": null,
     "job_unit": null,
     "hour_usd": null,
+    "min_seconds": 0,
     "at_most": false,
     "plans": [
       {
@@ -89,6 +90,7 @@
     "units_step": null,
     "job_unit": null,
     "hour_usd": null,
+    "min_seconds": 0,
     "at_most": false,
     "plans": [
       {
@@ -127,7 +129,7 @@
     "retry": "Counts as one more read",
     "runs_on": "Your Worker: the $5 plan has 10 million requests and 30 million CPU milliseconds in it",
     "at_once": null,
-    "note": "The free plan takes 10,000 operations a day.",
+    "note": "The free plan takes 10,000 operations a day and gives each call of your Worker 10 milliseconds of processor time. On the $5 plan, more than the 30 million costs $0.02 per million.",
     "sources": [
       "https://developers.cloudflare.com/queues/platform/pricing/",
       "https://developers.cloudflare.com/workers/platform/pricing/"
@@ -144,6 +146,7 @@
     "units_step": null,
     "job_unit": null,
     "hour_usd": null,
+    "min_seconds": 0,
     "at_most": false,
     "plans": [
       {
@@ -200,6 +203,7 @@
     "units_step": null,
     "job_unit": null,
     "hour_usd": null,
+    "min_seconds": 0,
     "at_most": false,
     "plans": [
       {
@@ -221,7 +225,7 @@
         "only_for": null
       }
     ],
-    "counts": "Send, receive and delete are one request each. One request can carry 10 messages, up to 64 KB together",
+    "counts": "Send, receive and delete are one request each. One request can carry 10 messages, and every 64 KB of it is billed as one",
     "retry": "Counts as one more receive",
     "runs_on": "Your own server or AWS Lambda",
     "at_once": null,
@@ -242,6 +246,7 @@
     "units_step": null,
     "job_unit": null,
     "hour_usd": null,
+    "min_seconds": 0,
     "at_most": false,
     "plans": [
       {
@@ -283,6 +288,7 @@
     "units_step": 1,
     "job_unit": null,
     "hour_usd": null,
+    "min_seconds": 0,
     "at_most": false,
     "plans": [
       {
@@ -364,6 +370,7 @@
     "units_step": 1,
     "job_unit": "request",
     "hour_usd": null,
+    "min_seconds": 0,
     "at_most": false,
     "plans": [
       {
@@ -402,7 +409,7 @@
     "retry": "Is free, apart from its CPU time",
     "runs_on": "Your Worker: the $5 plan has 30 million CPU milliseconds a month in it",
     "at_once": null,
-    "note": "The free plan takes 3,000 steps a day. Steps have a price since August 10, 2026. Saved data above 1 GB costs $0.20 a GB each month.",
+    "note": "The free plan takes 3,000 steps a day and gives each step 10 milliseconds of processor time. On the $5 plan, more than the 30 million costs $0.02 per million. Steps have a price since August 10, 2026. Saved data above 1 GB costs $0.20 a GB each month.",
     "sources": [
       "https://developers.cloudflare.com/workflows/reference/pricing/",
       "https://developers.cloudflare.com/workers/platform/pricing/"
@@ -419,6 +426,7 @@
     "units_step": 3,
     "job_unit": null,
     "hour_usd": null,
+    "min_seconds": 0,
     "at_most": false,
     "plans": [
       {
@@ -474,6 +482,7 @@
     "units_step": 1,
     "job_unit": null,
     "hour_usd": null,
+    "min_seconds": 0,
     "at_most": false,
     "plans": [
       {
@@ -516,6 +525,7 @@
     "units_step": 1,
     "job_unit": "event",
     "hour_usd": null,
+    "min_seconds": 0,
     "at_most": true,
     "plans": [
       {
@@ -572,7 +582,7 @@
     "retry": "Counts as another execution",
     "runs_on": "Your own server or functions",
     "at_once": "5 steps on Free, 100 on Pro, then $25 for each 25 more",
-    "note": "It has no price between $0 and $99. The price for more executions falls with volume, but Inngest does not show the steps, so a big bill can be lower than ours. It also rents machines: 1 vCPU with 1 GB is $0.0504 an hour.",
+    "note": "It has no price between $0 and $99. The price for more executions falls with volume, on Pro down to $15 per million, but Inngest does not show the steps, so a big bill can be lower than ours. It also rents machines: 1 vCPU with 1 GB is $0.0504 an hour.",
     "sources": [
       "https://www.inngest.com/pricing",
       "https://www.inngest.com/docs/durable-execution/limits"
@@ -589,6 +599,7 @@
     "units_step": 1,
     "job_unit": null,
     "hour_usd": 0.12168,
+    "min_seconds": 0,
     "at_most": false,
     "plans": [
       {
@@ -650,7 +661,7 @@
     "retry": "Costs its time again",
     "runs_on": "Their machines, in the price",
     "at_once": "20 runs on Free, 50 on Hobby, 200 on Pro, then $10 for each 50 more",
-    "note": "Counted on the default machine with half a vCPU and 0.5 GB. Waiting longer than five seconds is free. Pro has the same prices as Hobby and buys more at once.",
+    "note": "Counted on the default machine with half a vCPU and 0.5 GB. Waiting for a subtask, or with their wait function for more than five seconds, is free. Waiting for an API or a model is not. Pro has the same prices as Hobby and buys more at once.",
     "sources": [
       "https://trigger.dev/pricing",
       "https://trigger.dev/docs/how-it-works",
@@ -668,6 +679,7 @@
     "units_step": 1,
     "job_unit": null,
     "hour_usd": null,
+    "min_seconds": 0,
     "at_most": false,
     "plans": [
       {
@@ -749,6 +761,7 @@
     "units_step": 1,
     "job_unit": null,
     "hour_usd": null,
+    "min_seconds": 0,
     "at_most": false,
     "plans": [
       {
@@ -773,7 +786,7 @@
     "counts": "Each task that runs. A step is a task",
     "retry": "Counts as another run",
     "runs_on": "Your own server",
-    "at_once": "10 workers without a card, 100 with one",
+    "at_once": "2,000 tasks without a card, 10,000 with one",
     "note": "Without a card it stops at 2,000 runs a day. A job that an event starts also costs $5 per million events after the first million. With a contract for 12 months the price falls, from $425 a month.",
     "sources": [
       "https://hatchet.run/pricing"
@@ -785,17 +798,31 @@
     "provider": "Render",
     "name": "Render Workflows",
     "unit": "run",
-    "units_one": 0,
-    "units_run": 0,
+    "units_one": 1,
+    "units_run": 1,
     "units_step": 0,
     "job_unit": null,
     "hour_usd": 0.125,
+    "min_seconds": 0.2,
     "at_most": false,
     "plans": [
       {
-        "name": "Flex machine",
+        "name": "Hobby workspace",
         "base_usd": 0,
-        "units": 0,
+        "units": 2160000,
+        "prices": [],
+        "stops": false,
+        "credit_usd": 0,
+        "fee_pct": 0,
+        "fee_credit_usd": 0,
+        "jobs": 0,
+        "job_usd_per_million": null,
+        "only_for": null
+      },
+      {
+        "name": "Pro workspace",
+        "base_usd": 25,
+        "units": 388800000,
         "prices": [],
         "stops": false,
         "credit_usd": 0,
@@ -806,14 +833,15 @@
         "only_for": null
       }
     ],
-    "counts": "The CPU and memory that a run uses, by the second",
+    "counts": "The CPU and memory that a run uses, by the second. A run has a small minimum price",
     "retry": "Costs its time again",
     "runs_on": "Their machines, in the price",
     "at_once": null,
-    "note": "Counted as half a CPU and 0.5 GB in use all the time, like the machine of Trigger.dev. Waiting costs nothing. Saved inputs and results cost $0.25 a GB.",
+    "note": "Counted as half a CPU and 0.5 GB in use all the time, like the machine of Trigger.dev. A job that mostly waits for an API uses less. A flow that waits for another run, a sleep or a signal costs nothing. Hobby starts 50 runs a minute and Pro 150 a second, and more are refused: we count that for 30 days. Saved inputs and results cost $0.25 a GB.",
     "sources": [
       "https://render.com/docs/workflows-limits",
-      "https://render.com/docs/workflows"
+      "https://render.com/docs/workflows",
+      "https://render.com/pricing"
     ],
     "last_verified": "2026-12-30"
   }

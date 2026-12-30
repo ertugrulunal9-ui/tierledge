@@ -43,7 +43,7 @@ export const runsOn = (text: string): string => (/^(A|Any|Your|Their) /.test(tex
 export function jobMonth(r: JobRow, s: JobState): string {
   const plan = planOf(r);
   if (!r.est || !plan) return 'No public price for so many';
-  const billed = r.est.units > plan.units || (r.service.hour_usd !== null && s.jobs * s.seconds > 0);
+  const billed = r.est.units > plan.units || (r.service.hour_usd !== null && s.jobs * Math.max(s.seconds, r.service.min_seconds) > 0);
   if (r.est.monthly_usd === 0) return billed && plan.credit_usd === 0 ? 'under $0.01' : '$0';
   return `${r.service.at_most && r.est.units > plan.units ? 'at most ' : ''}${usd(r.est.monthly_usd)}`;
 }
@@ -54,7 +54,7 @@ export function jobCells(r: JobRow, s: JobState): { plan: string; counted: strin
   const { service, est } = r;
   return {
     plan: plan.name,
-    counted: est.units > 0 ? units(est.units, service.unit) : plan.prices.length === 0 && service.hour_usd ? 'only the time' : '',
+    counted: est.units > 0 ? units(est.units, service.unit) : '',
     month: jobMonth(r, s),
     detail: [est.formula && `${est.formula[0].toUpperCase()}${est.formula.slice(1)}.`, plan.only_for && `Only for ${plan.only_for}.`, `Runs on: ${runsOn(service.runs_on)}.`].filter(Boolean).join(' '),
   };
@@ -74,7 +74,7 @@ export function jobHeadline(rows: JobRow[], s: JobState): string {
   return `${what} cost${s.jobs === 1 ? 's' : ''} ${say(first)}${jobMonth(first, s) === jobMonth(last, s) ? '' : ` and ${say(last)}`}.`;
 }
 
-const million = (n: number): string => (n >= 1_000_000 && n % 100_000 === 0 ? `${n / 1_000_000} million` : count(n));
+const million = (n: number): string => (n >= 1_000_000 && n % 10_000 === 0 ? `${n / 1_000_000} million` : count(n));
 /** The price of a second on the vendor's machine. */
 export const perSecond = (j: JobService): string => `$${(j.hour_usd! / 3600).toFixed(7)}`;
 
@@ -87,6 +87,7 @@ export function jobPlanLine(j: JobService, p: JobPlan): string {
   const rates = [price, time].filter(Boolean).join(' and ');
   const credit = p.credit_usd > 0 ? `${planPrice(p.credit_usd)} of usage a month` : '';
   const included = p.units > 0 ? `${million(p.units)} ${j.unit}s a month` : credit;
+  if (p.units > 0 && from === undefined && time) return `${p.name}, ${planPrice(p.base_usd)}: ${time}, for up to ${million(p.units)} ${j.unit}s a month`;
   const text = p.stops ? `${included}, counted at ${rates}, then it stops` : included && rates ? `${included}, then ${rates}` : included || rates;
   const fee = p.fee_pct > 0 ? `, or ${p.fee_pct}% of the usage if that is more` : '';
   return `${p.name}, ${planPrice(p.base_usd)}${fee}: ${text}${p.only_for ? `, only for ${p.only_for}` : ''}`;
@@ -94,10 +95,11 @@ export function jobPlanLine(j: JobService, p: JobPlan): string {
 
 /** The price in a few words, for a search result. */
 export function jobPrice(j: JobService): string {
+  if (j.hour_usd && j.plans[0].prices.length === 0) return 'Billed by the time a job works';
   const open = j.plans.find((p) => p.base_usd === 0 && p.prices.length > 0 && !p.stops);
   const paid = j.plans.find((p) => p.base_usd > 0);
   const free = j.plans.some((p) => p.base_usd === 0 && (p.stops || p.units > 0 || p.credit_usd > 0)) ? 'Free to start, then ' : '';
-  const text = open ? `${planPrice(open.prices[0].usd_per_million)} per million ${j.unit}s` : paid ? `${paid.name} from ${planPrice(paid.base_usd)} a month` : 'billed by the time a job works';
+  const text = open ? `${planPrice(open.prices[0].usd_per_million)} per million ${j.unit}s` : `${paid!.name} from ${planPrice(paid!.base_usd)} a month`;
   return `${(free + text)[0].toUpperCase()}${(free + text).slice(1)}`;
 }
 
@@ -106,6 +108,6 @@ export function nextMillion(j: JobService, steps: number, seconds: number): { ea
   const n = steps <= 1 ? j.units_one! : j.units_run! + j.units_step! * steps;
   const plan = j.plans.find((p) => p.prices.length > 0 && !p.stops);
   const price = plan?.prices[0].usd_per_million ?? 0;
-  const work = ((j.hour_usd ?? 0) / 3600) * seconds * 1e6;
-  return { each: n > 0 ? units(n, j.unit) : 'its time', unit: price > 0 ? rate(price) : '–', usd: n * price + work + (plan?.job_usd_per_million ?? 0) };
+  const work = ((j.hour_usd ?? 0) / 3600) * Math.max(seconds, j.min_seconds) * 1e6;
+  return { each: units(n, j.unit), unit: price > 0 ? rate(price) : '–', usd: n * price + work + (plan?.job_usd_per_million ?? 0) };
 }

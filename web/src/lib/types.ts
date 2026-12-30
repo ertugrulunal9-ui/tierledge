@@ -1169,6 +1169,8 @@ export interface JobService {
   job_unit: string | null;
   /** The price of an hour of work on the vendor's machine with half a vCPU and 0.5 GB. Null when your code runs elsewhere. */
   hour_usd: number | null;
+  /** The least time of a job that is billed on that machine. */
+  min_seconds: number;
   /** The vendor says that the price falls with volume, but not from where. */
   at_most: boolean;
   plans: JobPlan[];

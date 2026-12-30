@@ -2434,6 +2434,11 @@ fn job_bills_match_the_vendors_own_numbers() {
     assert_eq!((usd("temporal-cloud", 100_000.0, 1.0), usd("temporal-cloud", 2e6, 1.0)), (0.0, 100.0));
     // Half a CPU and 0.5 GB on Render: $0.20 and $0.05 an hour for a whole one.
     assert_eq!(estimate_jobs(find("render-workflows"), JobUse { jobs: 1_000.0, steps: 1.0, seconds: 3600.0 }).unwrap().monthly_usd, 125.0);
+    // Its smallest charge is one second of 0.1 CPU and 0.1 GB. A Hobby workspace starts 50 runs a minute, Pro is $25.
+    let render = |jobs: f64, seconds: f64| estimate_jobs(find("render-workflows"), JobUse { jobs, steps: 1.0, seconds }).unwrap();
+    assert_eq!((render(1e6, 0.0).monthly_usd, render(2.16e6, 1.0).plan.as_str(), render(3e6, 1.0).monthly_usd), (6.94, "Hobby workspace", 129.17));
+    // Business names no price for more than 50 million events, so Pro is the most that anyone pays.
+    assert_eq!((plan("inngest", 50e6, 1.0).as_str(), plan("inngest", 60e6, 1.0).as_str()), ("Business", "Pro"));
     // A queue does not save steps, and an engine is not needed where the vendor has a queue.
     assert!(estimate_jobs(find("qstash"), JobUse { jobs: 1.0, steps: 2.0, seconds: 0.0 }).is_none());
     assert!(estimate_jobs(find("upstash-workflow"), JobUse { jobs: 1.0, steps: 1.0, seconds: 0.0 }).is_none());
@@ -2456,6 +2461,7 @@ fn job_records_are_checked() {
     assert!(broken(&|d| { let i = at(d, "inngest"); d.job_services[i].job_unit = None }));
     assert!(broken(&|d| { let i = at(d, "trigger-dev"); d.job_services[i].plans[0].credit_usd = 0.0 }));
     assert!(broken(&|d| { let i = at(d, "temporal-cloud"); d.job_services[i].plans[1].prices.swap(0, 1) }));
+    assert!(broken(&|d| { let i = at(d, "inngest"); d.job_services[i].min_seconds = 1.0 }));
     assert!(broken(&|d| d.cron_services[0].free.clear()));
     assert!(broken(&|d| d.cron_services[0].sources.clear()));
 }

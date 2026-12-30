@@ -9,6 +9,8 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
   Her satıcı başka şey sayıyor: 3 adımlı bir iş Cloudflare'de 3 adım, AWS'de 5 geçiş, Vercel'de 12 olay. 100.000 iş Hatchet'te $0, Upstash'te $3, Inngest'te $99: Inngest'in $0 ile $99 arasında planı yok.
   Veri `job_services.json` ve `cron_services.json`, hesap iki motorda (`estimate_jobs`); testler satıcıların kendi örnek hesaplarıyla karşılaştırıyor. AWS'nin fiyat sayfaları sayıları sonradan yüklüyor,
   bu yüzden fiyatlar Amazon'un herkese açık fiyat dosyasından okundu. Aynı dosyalar RDS için de kullanılabilir.
+- Aynı sayfanın incelemesinden: fiyatlar ve hesap doğruydu, koşullar eksikti. "Beklemek ücretsiz" yalnız hizmetin kendi bekleme işlevi için geçerli, bir API'yi beklemek ücretli. Cloudflare işlemci süresini de sayıyor.
+  Render'ın küçük bir en az ücreti (`min_seconds`) ve dakikada 50 işlik Hobby sınırı, Railway cron'un 5 dolarlık plan şartı ve Temporal zamanlamasının iki ek işlemi eklendi. Fiyat sayfasının yanında sınırlar sayfası da okunmalı.
 - `/ai-coding-pricing/`: yapay zekâ kodlama araçları kaça. 11 araç, 63 plan ve bütçeye göre hesaplayıcı (kişi sayısı, kişi başı en çok kaç dolar, yıllık ödeme, SSO).
   Arama "cursor" ve "windsurf" için hiçbir şey bulmuyordu. Cursor'ın adı Grok Build oldu, $20'lık planı yeni müşteriye kapalı ve yeni planlar Claude ile GPT'yi içermiyor; Windsurf artık Devin Desktop.
   Büyük plan yalnız Grok Build, Copilot ve JetBrains'te kullanım başına ucuzluyor. Claude Max ve ChatGPT Pro, ücretleri kadar API kredisi veriyor. Veri `coding_plans.json`, hesap iki motorda (`estimate_coding`).

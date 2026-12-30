@@ -61,7 +61,7 @@ const faqs = [
   },
   {
     q: 'What is the cheapest message queue?',
-    a: `For a million jobs in one piece: Google Cloud Tasks at ${month(tasks, million, 1)}, Amazon SQS at ${month(sqs, million, 1)}, Cloudflare Queues at ${month(cfQueues, million, 1)} with its $5 plan, and Upstash QStash at ${month(qstash, million, 1)}. Hatchet Cloud charges nothing for the first million runs a month, with a card on file. SQS waits until your server asks for the next job, or hands it to AWS Lambda. Cloudflare hands it to your Worker, and Google and Upstash call your address.`,
+    a: `For a million jobs in one piece: Google Cloud Tasks at ${month(tasks, million, 1)}, Amazon SQS at ${month(sqs, million, 1)}, Cloudflare Queues at ${month(cfQueues, million, 1)} with its $5 plan, Upstash QStash at ${month(qstash, million, 1)}, and Vercel Queues at ${month(vcQueues, million, 1)} with its Pro plan. Hatchet Cloud charges nothing for the first million runs a month, with a card on file. SQS waits until your server asks for the next job, or hands it to AWS Lambda. Cloudflare and Vercel hand it to your function, and Google and Upstash call your address.`,
   },
   {
     q: 'How much does Temporal Cloud cost?',
@@ -73,7 +73,7 @@ const faqs = [
   },
   {
     q: 'Where can I run a cron job for free?',
-    a: 'GitHub Actions runs scheduled jobs for free in public repositories, though they can start late. Cloudflare gives 5 cron triggers, Supabase has cron in every project, Amazon EventBridge Scheduler starts 14 million runs a month for nothing, and Google Cloud Scheduler has 3 free jobs. Vercel Hobby runs a cron job once a day at most. Render charges at least $1 a month for each cron job.',
+    a: 'GitHub Actions runs scheduled jobs for free in public repositories, though they can start late. Cloudflare gives 5 cron triggers, Supabase has cron in every project, Amazon EventBridge Scheduler starts 14 million runs a month for nothing, and Google Cloud Scheduler has 3 free jobs. On Vercel Hobby, the old Cron Jobs run once a day at most, and the new Schedules, still a beta, every 15 minutes. Render charges at least $1 a month for each cron job.',
   },
 ];
 
@@ -96,7 +96,7 @@ const link = (url: string) => SOURCES.find(([re]) => re.test(url))?.[1] ?? 'guid
   <p class="subtitle">Sending an email after a signup, resizing an image, running an AI agent: work that should not make a visitor wait. {vendors} vendors, {ds.job_services.length} queues and workflow engines and {ds.cron_services.length} cron services. Last checked {checkedSpan(checked)}.</p>
 
   <div class="answer-box">
-    <strong>Direct answer:</strong> 100,000 jobs a month with 3 saved steps cost nothing on Hatchet Cloud if you leave a card, {month(upstash)} on Upstash Workflow, {month(cloudflare)} on Cloudflare, {month(aws)} on AWS Step Functions, {month(temporal)} on Temporal Cloud, {month(vercel)} on Vercel and {month(inngest)} on Inngest. Trigger.dev comes to {month(trigger)} for 5 seconds of work in each, with the machine in the price. A job in one piece needs only a queue: a million of them cost {month(sqs, million, 1)} on Amazon SQS and {month(qstash, million, 1)} on Upstash QStash. <a href="#cron">Cron jobs are free in most places.</a>
+    <strong>Direct answer:</strong> 100,000 jobs a month with 3 saved steps cost nothing on Hatchet Cloud if you leave a card, {month(upstash)} on Upstash Workflow, {month(cloudflare)} on Cloudflare, {month(aws)} on AWS Step Functions, {month(temporal)} on Temporal Cloud, {month(vercel)} on Vercel and {month(inngest)} on Inngest. On all of them, running your code comes on top. With the machine in the price, 5 seconds of work in each job make {month(render)} on Render and {month(trigger)} on Trigger.dev. A job in one piece needs only a queue: a million of them cost {month(sqs, million, 1)} on Amazon SQS and {month(qstash, million, 1)} on Upstash QStash. <a href="#cron">Cron jobs are free in most places.</a>
   </div>
 
   <div class="panel stack-gap" id="calculator">
@@ -138,7 +138,7 @@ const link = (url: string) => SOURCES.find(([re]) => re.test(url))?.[1] ?? 'guid
         </tbody>
       </table>
     </div>
-    <p class="field-note" style="margin:10px 0;">A saved step is a part of the job whose result is kept, so an error later on does not repeat it. With 1 step you see queues instead of workflow engines. The seconds matter only on Trigger.dev and Render, which run your code: we count their machine with half a CPU and 0.5 GB. Everywhere else your own server or function comes on top. Hatchet asks for a card before it gives more than 2,000 free runs a day. Not counted: retries, big messages and tax. A daily limit counts for 30 days.</p>
+    <p class="field-note" style="margin:10px 0;">A saved step is a part of the job whose result is kept, so an error later on does not repeat it. With 1 step you see the queues too, in place of the workflow engines of the same vendors. Trigger.dev and Render run your code and bill its seconds, also those in which it waits for an API or a model: we count half a CPU and 0.5 GB. Everywhere else, your own server or function comes on top. We do not check how many jobs can run at the same time: <a href="#plans">see the plans</a>. Hatchet asks for a card before it gives more than 2,000 free runs a day. Not counted: retries, big messages and tax. A daily limit counts for 30 days.</p>
     <button type="button" class="btn" id="bj-copy">Copy link to this estimate</button>
   </div>
 
@@ -173,7 +173,7 @@ const link = (url: string) => SOURCES.find(([re]) => re.test(url))?.[1] ?? 'guid
         </tbody>
       </table>
     </div>
-    <p style="margin:10px 0 0;">Three things decide what you pay. <strong>Steps:</strong> on Vercel every step is three events, or {usd(perStep(vercel))} for a million steps, so splitting a job finely costs the most there. On an engine, put things that can safely run twice into one step. <strong>Time:</strong> Trigger.dev and Render bill the seconds, everyone else bills the count. <strong>The jump to the first paid plan:</strong> Inngest goes from $0 to {planPrice(inngestPro.base_usd)} at execution {count(inngestFree.units + 1)}, while the bill grows from zero, cent by cent, on Upstash, AWS and Temporal.</p>
+    <p style="margin:10px 0 0;">Three things decide what you pay. <strong>Steps:</strong> on Vercel every step is three events, or {usd(perStep(vercel))} for a million steps, so splitting a job finely costs the most there. On an engine, put things that can safely run twice into one step. <strong>Time:</strong> Trigger.dev and Render bill the seconds, Cloudflare those in which the processor works, and the others only count. <strong>The jump to the first paid plan:</strong> Inngest goes from $0 to {planPrice(inngestPro.base_usd)} at execution {count(inngestFree.units + 1)}, while the bill grows from zero, cent by cent, on Upstash, AWS and Temporal.</p>
   </div>
 
   <div class="panel" id="plans">
@@ -213,7 +213,7 @@ const link = (url: string) => SOURCES.find(([re]) => re.test(url))?.[1] ?? 'guid
         </tbody>
       </table>
     </div>
-    <p style="margin:10px 0 0;">Inngest, Hatchet, Temporal and Upstash Workflow can start a job on a schedule too, and each run is billed like any other job. A job that runs every minute is 43,200 runs in 30 days. If your minutes on GitHub are counted, <a href="/github-actions-pricing/">see what a short job uses there</a>: every run is rounded up to a full minute.</p>
+    <p style="margin:10px 0 0;">Inngest, Hatchet, Temporal and Upstash Workflow can start a job on a schedule too, and each run is billed like any other job. Temporal adds two actions for each start. A job that runs every minute is 43,200 runs in 30 days. If your minutes on GitHub are counted, <a href="/github-actions-pricing/">see what a short job uses there</a>: every run is rounded up to a full minute.</p>
   </div>
 
   <div class="panel" id="own-server">
@@ -221,7 +221,7 @@ const link = (url: string) => SOURCES.find(([re]) => re.test(url))?.[1] ?? 'guid
     <ul style="margin-bottom:0;">
       <li><strong>You already have Postgres.</strong> A table can be a queue. Supabase has <a href="https://supabase.com/docs/guides/queues" target="_blank" rel="noopener noreferrer">queues</a> and cron inside the database of every project, without a price of their own. <a href="/postgres-pricing/">What Postgres costs</a>.</li>
       <li><strong>You have a server that is always on.</strong> A worker process on it costs nothing more. A million jobs of 5 seconds are {count(Math.round((million * 5) / hour))} hours of work, which {perSecond(trigger)} a second turns into {usd((million * 5 * trigger.hour_usd!) / hour)} on Trigger.dev. <a href="/vps-pricing/">What a small server costs</a>.</li>
-      <li><strong>You want the engine without the bill.</strong> Hatchet, Inngest and Trigger.dev can be run on your own machine. Then the database, the updates and the night calls are yours.</li>
+      <li><strong>You want the engine without the bill.</strong> Hatchet, Inngest, Temporal and Trigger.dev can be run on your own machine. Then the database, the updates and the night calls are yours.</li>
     </ul>
   </div>
 

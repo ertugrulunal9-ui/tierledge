@@ -1434,11 +1434,12 @@ pub fn estimate_storage(svc: &StorageService, usage: StorageUse) -> Option<Stora
 pub fn estimate_jobs(s: &JobService, u: JobUse) -> Option<JobEstimate> {
     let each = if u.steps <= 1.0 { s.units_one? } else { s.units_run? + s.units_step? * u.steps };
     let units = u.jobs * each;
-    let work = round2(u.jobs * u.seconds * s.hour_usd.unwrap_or(0.0) / 3600.0);
+    let work = round2(u.jobs * u.seconds.max(s.min_seconds) * s.hour_usd.unwrap_or(0.0) / 3600.0);
     let mut best: Option<JobEstimate> = None;
     for p in &s.plans {
         let over = (units - p.units).max(0.0);
-        if over > 0.0 && p.prices.is_empty() {
+        // Neither more units nor more jobs than the plan includes, when it names no price for them.
+        if (over > 0.0 && p.prices.is_empty()) || (p.jobs > 0.0 && u.jobs > p.jobs && p.job_usd_per_million.is_none()) {
             continue;
         }
         let mut from = 0.0;

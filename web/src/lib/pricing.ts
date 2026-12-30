@@ -1012,11 +1012,12 @@ export function estimateJobs(s: JobService, u: JobUse): JobEstimate | undefined 
   const each = u.steps <= 1 ? s.units_one : s.units_run === null ? null : s.units_run + s.units_step! * u.steps;
   if (each === null) return undefined;
   const units = u.jobs * each;
-  const work = round2((u.jobs * u.seconds * (s.hour_usd ?? 0)) / 3600);
+  const work = round2((u.jobs * Math.max(u.seconds, s.min_seconds) * (s.hour_usd ?? 0)) / 3600);
   let best: JobEstimate | undefined;
   for (const p of s.plans) {
     const over = Math.max(units - p.units, 0);
-    if (over > 0 && p.prices.length === 0) continue;
+    // Neither more units nor more jobs than the plan includes, when it names no price for them.
+    if ((over > 0 && p.prices.length === 0) || (p.jobs > 0 && u.jobs > p.jobs && p.job_usd_per_million === null)) continue;
     let from = 0;
     let usd = 0;
     for (const step of p.prices) {

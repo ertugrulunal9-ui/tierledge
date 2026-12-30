@@ -66,7 +66,7 @@
     "paid": "No price of its own",
     "often": "Every second",
     "runs_on": "SQL in your database, or a call to a function",
-    "note": "It uses the power of your database. Supabase advises at most 8 jobs at the same time, 10 minutes each.",
+    "note": "It uses the power of your database, and a free project is paused after a week without activity. Supabase advises at most 8 jobs at the same time, 10 minutes each.",
     "sources": [
       "https://supabase.com/docs/guides/cron"
     ],
@@ -106,7 +106,7 @@
     "provider": "Upstash",
     "name": "QStash schedules",
     "free": "10 schedules, 1,000 messages a day",
-    "paid": "$1 for 100,000 runs, up to 1,000 schedules",
+    "paid": "$1 for 100,000 runs, and $0.01 for each schedule above 1,000",
     "often": "Every minute, in any time zone",
     "runs_on": "Any address that answers HTTP",
     "note": null,
@@ -149,12 +149,13 @@
     "provider": "Railway",
     "name": "Railway cron jobs",
     "free": "None",
-    "paid": "The CPU and memory while the job runs",
+    "paid": "The CPU and memory while the job runs, on a plan from $5 a month with $5 of usage in it",
     "often": "Every 5 minutes, in UTC, a few minutes late at times",
     "runs_on": "Their machines, in the price",
     "note": null,
     "sources": [
-      "https://docs.railway.com/cron-jobs"
+      "https://docs.railway.com/cron-jobs",
+      "https://docs.railway.com/pricing/free-plan"
     ],
     "last_verified": "2026-12-30"
   }
