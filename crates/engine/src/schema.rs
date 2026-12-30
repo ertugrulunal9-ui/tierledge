@@ -2029,6 +2029,8 @@ pub struct CodingPlan {
     pub monthly_usd: f64,
     /// The price of a year paid at once. Null when the plan is only sold by the month or the vendor's pages show no yearly price.
     pub yearly_usd: Option<f64>,
+    /// Sold by the year only: `monthly_usd` is a twelfth of it.
+    pub yearly_only: bool,
     pub flat: bool,
     pub min_people: u32,
     pub max_people: Option<u32>,
@@ -2040,6 +2042,10 @@ pub struct CodingPlan {
     pub usage_usd: Option<f64>,
     /// Credit for the vendor's API that comes with the plan. It does not pay for the coding tool.
     pub api_credit_usd: f64,
+    /// The most that all seats of a team get of that credit together.
+    pub api_credit_team_cap_usd: Option<f64>,
+    /// Only the seat: the plan includes no model usage, and all of it is billed on top.
+    pub usage_extra: bool,
     /// Single sign-on. Null when the vendor's pages we read do not say, or when one person has no use for it.
     pub sso: Option<bool>,
     /// Something else you have to pay for first.
@@ -2073,6 +2079,8 @@ pub struct CodingTool {
     pub former: Option<FormerName>,
     /// Whose models it runs.
     pub models: String,
+    /// What the vendor adds to the price of the model's maker, in percent.
+    pub model_fee_pct: f64,
     /// What happens when the included usage is used up.
     pub after: String,
     pub note: Option<String>,

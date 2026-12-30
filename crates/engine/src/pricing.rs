@@ -1433,16 +1433,21 @@ pub fn estimate_storage(svc: &StorageService, usage: StorageUse) -> Option<Stora
 /// The best plan of a coding tool for a budget: the dearest one that each person can have for it, because it includes the most.
 /// When none fits, the cheapest one. `None` when the tool has no plan for so many people, or none with single sign-on.
 pub fn estimate_coding(t: &CodingTool, u: CodingUse) -> Option<CodingEstimate> {
+    // A plan without any usage in it is only an answer when the tool has no other one.
+    best_coding(t, u, false).or_else(|| best_coding(t, u, true))
+}
+
+fn best_coding(t: &CodingTool, u: CodingUse, usage_extra: bool) -> Option<CodingEstimate> {
     let people = u.people.max(1);
     let mut best: Option<CodingEstimate> = None;
-    for p in &t.plans {
+    for p in t.plans.iter().filter(|p| p.usage_extra == usage_extra) {
         // One person buys a personal plan, unless single sign-on is a must.
         let sold = p.sold_to == CodingBuyer::Both || (p.sold_to == CodingBuyer::Team) == (people > 1 || u.sso);
         if !sold || p.needs.is_some() || p.max_people.is_some_and(|most| people > most) || (u.sso && p.sso != Some(true)) {
             continue;
         }
         let seats = if p.flat { 1 } else { people.max(p.min_people) };
-        let yearly = u.yearly && p.yearly_usd.is_some();
+        let yearly = p.yearly_only || (u.yearly && p.yearly_usd.is_some());
         let each = if yearly { p.yearly_usd.unwrap_or(0.0) / 12.0 } else { p.monthly_usd };
         let monthly_usd = round2(each * f64::from(seats));
         let per_person_usd = round2(monthly_usd / f64::from(people));

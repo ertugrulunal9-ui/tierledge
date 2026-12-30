@@ -2,7 +2,7 @@
 import NeedsScript from '../components/NeedsScript.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import rawBundle from '../data/bundle.json';
-import { CODING_EXAMPLES, codingCells, codingHeadline, MAX_BUDGET, MAX_PEOPLE, planCost, planIncludes, rankCoding, toolName, yearCost } from '../lib/codingPlans';
+import { CODING_EXAMPLES, codingCells, codingHeadline, MAX_BUDGET, MAX_PEOPLE, monthCost, planCost, planIncludes, rankCoding, toolName, yearCost } from '../lib/codingPlans';
 import { BUILD_DATE, checkedSpan, datedTitle, latestOf, listNames, planPrice } from '../lib/display';
 import { applyScheduledPrices } from '../lib/pricing';
 import { buildBreadcrumbSchema, buildFaqSchema } from '../lib/seo';
@@ -23,12 +23,14 @@ const [cursor, windsurf] = [tool('grok-build'), tool('devin')];
 const old = (t: CodingTool, name: string) => planPrice(t.former!.plans.find((p) => p.name === name)!.monthly_usd);
 
 /** What the bigger plan costs and includes, as a multiple of the smaller one. */
-const steps = [['claude-pro', 'claude-ultra'], ['x-plus', 'x-ultra'], ['copilot-pro', 'copilot-max'], ['kiro-pro', 'kiro-power'], ['jetbrains-pro', 'jetbrains-ultimate'], ['amp-megawatt', 'amp-gigawatt'], ['gemini-team-standard', 'gemini-team-premium']]
+const steps = [['claude-pro', 'claude-ultra'], ['x-plus', 'x-ultra'], ['copilot-pro', 'copilot-max'], ['kiro-pro', 'kiro-power'], ['jetbrains-pro', 'jetbrains-ultimate'], ['amp-megawatt', 'amp-gigawatt'], ['augment-standard', 'augment-business'], ['gemini-team-standard', 'gemini-team-premium']]
   .map(([a, b]) => ({ t: plans.find((x) => x.p.id === a)!.t, a: plan(a), b: plan(b), price: plan(b).monthly_usd / plan(a).monthly_usd, amount: plan(b).amount! / plan(a).amount! }));
 /** "JetBrains AI Pro", not "JetBrains AI AI Pro". */
 const brand = (t: CodingTool, p: CodingPlan) => (p.name.startsWith('AI ') ? t.name.replace(/ AI$/, '') : t.name);
 const times = (n: number) => `${n.toLocaleString('en-US', { maximumFractionDigits: 1 })}×`;
-const inDollars = plans.filter(({ p }) => p.usage_usd && p.monthly_usd > 0 && !p.needs).sort((a, b) => b.p.usage_usd! / b.p.monthly_usd - a.p.usage_usd! / a.p.monthly_usd);
+/** What is left for tokens at the list price of the model's maker, after the vendor's fee. */
+const tokens = (t: CodingTool, p: CodingPlan) => p.usage_usd! / (1 + t.model_fee_pct / 100);
+const inDollars = plans.filter(({ p }) => p.usage_usd && p.monthly_usd > 0 && !p.needs).sort((a, b) => tokens(b.t, b.p) / b.p.monthly_usd - tokens(a.t, a.p) / a.p.monthly_usd);
 const noFree = tools.filter((t) => !t.plans.some((p) => p.monthly_usd === 0));
 
 // The text below names these relations, so the data has to agree with them.
@@ -43,7 +45,8 @@ agree(rows[0].plan?.id === 'x-plus' && plan('chatgpt-go').monthly_usd === plan('
 agree(steps.filter((s) => s.amount / s.price > 1.05).map((s) => s.t.id).join() === 'grok-build,github-copilot,jetbrains-ai' && steps.every((s) => s.amount / s.price > 0.99), 'three tools give more for each dollar in the bigger plan');
 agree(steps[1].amount / steps[1].price === 2, 'Grok Build Ultra has twice the usage for each dollar');
 agree(['claude-max', 'claude-ultra', 'chatgpt-pro-100', 'chatgpt-pro-200', 'chatgpt-pro-500'].every((id) => plan(id).api_credit_usd === plan(id).monthly_usd), 'the API credit is as high as the price');
-agree(plan('claude-team-standard').api_credit_usd === plan('chatgpt-business-standard').api_credit_usd && plan('claude-team-premium').api_credit_usd === plan('chatgpt-business-premium').api_credit_usd, 'the seats of Claude and ChatGPT bring the same credit');
+agree(plan('claude-team-standard').api_credit_usd === plan('chatgpt-business-standard').api_credit_usd && plan('claude-team-premium').api_credit_usd === plan('chatgpt-business-premium').api_credit_usd && new Set(plans.map(({ p }) => p.api_credit_team_cap_usd).filter(Boolean)).size === 1, 'the seats of Claude and ChatGPT bring the same credit');
+agree([tool('zed'), tool('augment')].every((t) => t.model_fee_pct > 0) && tools.filter((t) => t.model_fee_pct > 0).length === 2, 'only Zed and Augment add a fee to the models');
 agree(noFree.map((t) => t.id).join() === 'claude-code,augment', 'only Claude Code and Augment have no free plan');
 agree(plan('claude-team-standard').yearly_usd === plan('chatgpt-business-standard').yearly_usd && plan('claude-team-standard').monthly_usd === plan('gemini-team-standard').monthly_usd && plan('chatgpt-business-standard').monthly_usd === 25, 'three team plans cost the same');
 
@@ -54,7 +57,7 @@ const faqs = [
   },
   {
     q: 'How much does Claude Code cost?',
-    a: `It is part of the paid Claude plans: Pro for ${price('claude-pro')} a month (${byYear('claude-pro')} if you pay for a year), Max for ${price('claude-max')} and Ultra for ${price('claude-ultra')}. A team pays ${price('claude-team-standard')} for a Standard seat and ${price('claude-team-premium')} for a Premium seat, with at least two members. The free Claude plan has no Claude Code. With an API key you pay by tokens instead.`,
+    a: `It is part of the paid Claude plans: Pro for ${price('claude-pro')} a month (${byYear('claude-pro')} if you pay for a year), Max for ${price('claude-max')} and Ultra for ${price('claude-ultra')}. A team pays ${price('claude-team-standard')} for a Standard seat and ${price('claude-team-premium')} for a Premium seat, with at least two members. From ${plan('claude-enterprise').min_people} people there is also Enterprise: ${price('claude-enterprise')} a month for each seat, billed by the year, and everything you use at the API price. The free Claude plan has no Claude Code. With an API key you pay by tokens instead.`,
   },
   {
     q: 'How much does Codex cost?',
@@ -87,7 +90,7 @@ const jsonLd = [
   <p class="subtitle">{tools.length} tools with {plans.length} plans, for one person or a team. See what your budget buys, how much usage is in it, and what happens when it runs out. Last checked {checkedSpan(checked)}.</p>
 
   <div class="answer-box">
-    <strong>Direct answer:</strong> Most tools have a plan for {price('claude-pro')} a month: Claude Code (Claude Pro), Codex (ChatGPT Plus), Devin, Kiro, Amp and Augment Code. GitHub Copilot, JetBrains AI and Zed start at {price('copilot-pro')}. The big plans cost {price('claude-max')} to {price('claude-ultra')}. <a href="#cursor">Cursor is now Grok Build</a>: its {old(cursor, 'Pro')} plan is closed to new customers, the new ones cost {price('x-plus')} or {price('x-premium')} and more, and they no longer include Claude or GPT.
+    <strong>Direct answer:</strong> Most tools have a plan for {price('claude-pro')} a month: Claude Code (Claude Pro), Codex (ChatGPT Plus), Devin, Kiro, Amp and Augment Code. GitHub Copilot, JetBrains AI and Zed start at {price('copilot-pro')}. Bigger plans cost {price('claude-max')} to {price('claude-ultra')}, and the biggest of ChatGPT {price('chatgpt-pro-500')}. <a href="#cursor">Cursor is now Grok Build</a>: its {old(cursor, 'Pro')} plan is closed to new customers, the new ones cost {price('x-plus')} or {price('x-premium')} and more, and they no longer include Claude or GPT.
   </div>
 
   <div class="panel stack-gap" id="calculator">
@@ -130,7 +133,7 @@ const jsonLd = [
         </tbody>
       </table>
     </div>
-    <p class="field-note" style="margin:10px 0;">For each tool you see the biggest plan within your budget, or its cheapest one if none is. US prices without tax. The amounts are for each person, unless they say otherwise. One tool's credits or limits say nothing about another's: the same work can use up more on one of them.</p>
+    <p class="field-note" style="margin:10px 0;">For each tool you see the biggest plan within your budget, or its cheapest one if none is. US prices without tax. The amounts are for each person, unless they say otherwise. "Plus all use" means that the price is only for the seat. One tool's credits or limits say nothing about another's: the same work can use up more on one of them.</p>
     <button type="button" class="btn" id="cg-copy">Copy link to this estimate</button>
   </div>
 
@@ -151,9 +154,10 @@ const jsonLd = [
         </tbody>
       </table>
     </div>
+    <p class="field-note" style="margin:8px 0 0;">Start, which Cursor sold only in India, is not in the table. The closest plan today is Plus.</p>
     <p style="margin:10px 0 0;">Before you switch from an old plan:</p>
     <ul>
-      <li><strong>Claude, GPT and Gemini are no longer included.</strong> On Premium and above you pay their API list price from the first request, out of credit that you buy in advance. Plus does not have them at all. The old paid plans have a monthly amount for these models.</li>
+      <li><strong>Claude, GPT and Gemini are no longer included.</strong> On Premium and above you pay their API list price from the first request, out of credit that you buy in advance. Plus does not have them at all. The old plans from Pro up have a monthly amount for these models.</li>
       <li><strong>There is more of xAI's own models.</strong> xAI says that each new plan has at least twice as much coding usage with Grok and Composer as the old one. It is counted by the week, not by the month, and Grok in the browser uses it up too.</li>
       <li><strong>You cannot go back.</strong> Switching is optional and permanent.</li>
     </ul>
@@ -182,7 +186,7 @@ const jsonLd = [
         </tbody>
       </table>
     </div>
-    <p style="margin:10px 0 0;">Of these, only Grok Build, GitHub Copilot and JetBrains AI sell the usage cheaper in a bigger plan. With Claude, Kiro and Amp you pay ten times as much for ten times as much, so start small and move up when you hit the limit. OpenAI and Cognition do not say how much more ChatGPT Pro and Devin Max include than the plans for {price('chatgpt-plus')}.</p>
+    <p style="margin:10px 0 0;">Of these, only Grok Build, GitHub Copilot and JetBrains AI sell the usage cheaper in a bigger plan. With the others you pay as many times more as you get, so start small and move up when you hit the limit. OpenAI and Cognition do not say how much more ChatGPT Pro and Devin Max include than the plans for {price('chatgpt-plus')}.</p>
   </div>
 
   <div class="panel" id="dollars">
@@ -193,7 +197,7 @@ const jsonLd = [
         <tbody>
           {inDollars.map(({ t, p }) => (
             <tr>
-              <td><strong>{brand(t, p)}</strong>{' '}{p.name}</td>
+              <td><strong>{brand(t, p)}</strong>{' '}{p.name}{t.model_fee_pct > 0 && <div class="field-note">{t.model_fee_pct}% fee: at most {planPrice(Math.round(tokens(t, p) * 100) / 100)} of tokens</div>}</td>
               <td class="num">{planCost(p)}</td>
               <td class="num">{planPrice(p.usage_usd!)}</td>
             </tr>
@@ -201,18 +205,18 @@ const jsonLd = [
         </tbody>
       </table>
     </div>
-    <p style="margin:10px 0 0;">Amp, Augment and Devin Teams count at the list price of the model's API, and Zed at that price plus 10%. GitHub has <a href="/github-copilot-credits/">its own price list for models</a>. In Copilot's personal plans, part of the amount is a bonus that GitHub can change. Anthropic, OpenAI, xAI and Google name no amount of money, only limits that fill up faster with long chats and large models.</p>
+    <p style="margin:10px 0 0;">Amp and Devin Teams count at the list price of the model's API. Zed adds {tool('zed').model_fee_pct}% to it and Augment {tool('augment').model_fee_pct}%. GitHub has <a href="/github-copilot-credits/">its own price list for models</a>. In Copilot's personal plans, part of the amount is a bonus that GitHub can change. Anthropic, OpenAI, xAI and Google name no amount of money, only limits that fill up faster with long chats and large models.</p>
   </div>
 
   <div class="panel" id="api-credits">
     <h2>Claude and ChatGPT plans that come with API credit</h2>
-    <p style="margin:0 0 10px;">Claude Max ({price('claude-max')}) and Ultra ({price('claude-ultra')}) and the three ChatGPT Pro plans ({price('chatgpt-pro-100')}, {price('chatgpt-pro-200')} and {price('chatgpt-pro-500')}) come with API credit as high as their price, every month. If your own app already spends that much on the same vendor's API, the coding plan costs you nothing extra. In Claude Team and ChatGPT Business, a Standard seat brings {planPrice(plan('claude-team-standard').api_credit_usd)} and a Premium seat {planPrice(plan('claude-team-premium').api_credit_usd)}, up to $500 a month for the whole team.</p>
+    <p style="margin:0 0 10px;">Claude Max ({price('claude-max')}) and Ultra ({price('claude-ultra')}) and the three ChatGPT Pro plans ({price('chatgpt-pro-100')}, {price('chatgpt-pro-200')} and {price('chatgpt-pro-500')}) come with API credit as high as their price, every month. If your own app already spends that much on the same vendor's API, the coding plan costs you nothing extra. In Claude Team and ChatGPT Business, a Standard seat brings {planPrice(plan('claude-team-standard').api_credit_usd)} and a Premium seat {planPrice(plan('claude-team-premium').api_credit_usd)}, up to {planPrice(plan('claude-team-standard').api_credit_team_cap_usd!)} a month for the whole team.</p>
     <p style="margin:0;">The credit is for calls with an API key, such as those of your app. It does not raise the limits of Claude Code or Codex, and what is left ends with the billing period. Claude's has to be claimed on the web, for the first time after seven days on the plan. OpenAI has conditions too, and says that it can change or end the credit.</p>
   </div>
 
   <div class="panel" id="plans">
     <h2>Every plan, tool by tool</h2>
-    <p class="field-note panel-note">"By the year" is the price of a month when you pay for the whole year. A dash means that the vendor's pages we read show no yearly price.</p>
+    <p class="field-note panel-note">"By the year" is the price of a month when you pay for the whole year. A dash means that the vendor's pages we read show no such price.</p>
     {tools.map((t) => (
       <section id={t.id} class="stack-gap">
         <h3 style="margin:16px 0 8px;font-size:15px;">{toolName(t)}</h3>
@@ -223,7 +227,7 @@ const jsonLd = [
               {t.plans.map((p) => (
                 <tr>
                   <td><strong>{p.name}</strong><div class="field-note">{planIncludes(p)}</div></td>
-                  <td class="num">{planCost(p)}</td>
+                  <td class="num">{monthCost(p)}</td>
                   <td class="num">{yearCost(p)}</td>
                 </tr>
               ))}
@@ -244,7 +248,7 @@ const jsonLd = [
 
   <div class="panel">
     <h2>Sources and the next step</h2>
-    <p style="margin:0;">Prices and rules: {tools.map((t, i) => <>{i > 0 && '; '}{t.name}{' '}{t.sources.map((url, j) => <>{j > 0 && ', '}<a href={url} target="_blank" rel="noopener noreferrer">{j + 1}</a></>)}</>)}. No vendor pays for a place on this page. Plans on request, such as Enterprise, are not listed. Next: <a href="/ai-agent-cost/">what a coding task costs by the token</a>, <a href="/github-copilot-credits/">what Copilot's credits buy</a>, <a href="/open-model-pricing/">open models you can use with your own key</a>, and <a href="/sandbox-pricing/">what a machine for the agent's code costs</a>.</p>
+    <p style="margin:0;">Prices and rules: {tools.map((t, i) => <>{i > 0 && '; '}{t.name}{' '}{t.sources.map((url, j) => <>{j > 0 && ', '}<a href={url} target="_blank" rel="noopener noreferrer">{j + 1}</a></>)}</>)}. What Claude Code costs companies on average by the token: <a href="https://code.claude.com/docs/en/costs" target="_blank" rel="noopener noreferrer">Anthropic's documentation</a>. No vendor pays for a place on this page. Plans without a public price are not listed. Next: <a href="/ai-agent-cost/">what a coding task costs by the token</a>, <a href="/github-copilot-credits/">what Copilot's credits buy</a>, <a href="/open-model-pricing/">open models you can use with your own key</a>, and <a href="/sandbox-pricing/">what a machine for the agent's code costs</a>.</p>
   </div>
 
   <script>

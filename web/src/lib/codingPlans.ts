@@ -29,11 +29,13 @@ export interface CodingRow {
 /** "Grok Build (was Cursor)": many people still look for the old name. */
 export const toolName = (t: CodingTool): string => (t.former ? `${t.name} (was ${t.former.name})` : t.name);
 
+const codingUse = (s: CodingState) => ({ people: s.people, budget_usd: s.budget, yearly: s.yearly === 1, sso: s.sso === 1 });
+
 /** The plans within the budget first, cheapest first. Then what costs more, and last the tools without a plan. */
 export const rankCoding = (ds: Data, s: CodingState): CodingRow[] =>
   ds.coding_plans
     .map((tool): CodingRow => {
-      const est = estimateCoding(tool, { people: s.people, budget_usd: s.budget, yearly: s.yearly === 1, sso: s.sso === 1 });
+      const est = estimateCoding(tool, codingUse(s));
       return { tool, est, plan: tool.plans.find((p) => p.id === est?.plan) };
     })
     .sort((a, b) => Number(!a.est) - Number(!b.est) || Number(!a.est?.fits) - Number(!b.est?.fits) || (a.est?.monthly_usd ?? 0) - (b.est?.monthly_usd ?? 0) || a.tool.name.localeCompare(b.tool.name));
@@ -47,14 +49,17 @@ function whyNot(t: CodingTool, s: CodingState): string {
     return plans.some((p) => p.sso === null) ? "The vendor's pages we read do not say whether a team plan has SSO." : 'No plan with a public price has SSO.';
   }
   const most = Math.max(0, ...plans.map((p) => p.max_people ?? 0));
-  return `Its plans with a public price end at ${most} people.`;
+  const larger = plans.filter((p) => p.needs && !p.max_people).map((p) => p.name);
+  return `Its team plans with a public price end at ${most} people.${larger.length > 0 ? ` For more there is ${larger.join(' or ')}: see below what it needs.` : ''}`;
 }
 
 /** The price as the page shows it, with what it is for. */
 export const planCost = (p: CodingPlan): string => (p.monthly_usd === 0 ? '$0' : `${planPrice(p.monthly_usd)}${p.flat ? ' for all' : p.sold_to === 'person' ? '' : ' each'}`);
 /** What a plan comes with, in full sentences. */
 export const planIncludes = (p: CodingPlan): string =>
-  [`${p.usage}.`, p.api_credit_usd > 0 ? `${planPrice(p.api_credit_usd)} of API credit a month${p.sold_to === 'team' ? ' for each seat' : ''}.` : '', p.sso ? 'With SSO.' : '', p.max_people ? `Up to ${p.max_people} people.` : '', p.needs ? `Needs ${p.needs}.` : ''].filter(Boolean).join(' ');
+  [`${p.usage}.`, p.api_credit_usd > 0 ? `${planPrice(p.api_credit_usd)} of API credit a month${p.sold_to === 'team' ? ' for each seat' : ''}${p.api_credit_team_cap_usd ? `, up to ${planPrice(p.api_credit_team_cap_usd)} for the whole team` : ''}.` : '', p.yearly_only ? 'Billed by the year.' : '', p.sso ? 'With SSO.' : '', p.min_people > 1 ? `At least ${p.min_people} seats.` : '', p.max_people ? `Up to ${p.max_people} people.` : '', p.needs ? `Needs ${p.needs}.` : ''].filter(Boolean).join(' ');
+/** The same for the price list, where a plan that is sold by the year only has no price by the month. */
+export const monthCost = (p: CodingPlan): string => (p.yearly_only ? '–' : planCost(p));
 /** A year paid at once, for each month. */
 export const yearCost = (p: CodingPlan): string => (p.yearly_usd === null ? '–' : planPrice(Math.round((p.yearly_usd / 12) * 100) / 100));
 
@@ -62,6 +67,7 @@ export function codingCells({ tool, plan, est }: CodingRow, s: CodingState): { p
   if (!plan || !est) return { plan: '', month: 'No plan', each: '', usage: whyNot(tool, s) };
   const each = [
     est.fits ? '' : 'above your budget',
+    plan.usage_extra ? 'plus all use' : '',
     s.people > 1 && est.monthly_usd > 0 ? `${planPrice(est.per_person_usd)} each` : '',
     est.seats > s.people ? `at least ${est.seats} seats` : '',
     est.yearly ? `${planPrice(plan.yearly_usd! * est.seats)} once a year` : s.yearly === 1 && est.monthly_usd > 0 ? 'monthly price' : '',
@@ -79,7 +85,10 @@ export function codingHeadline(rows: CodingRow[], s: CodingState): string {
   const all = paid.length === rows.length ? `all ${rows.length} tools` : `${paid.length} of the ${rows.length} tools`;
   const what = `for ${people}${s.sso === 1 ? ' with SSO' : ''}`;
   if (paid.length === 0) return `No tool in this list has a paid plan ${what} for up to ${money}.`;
-  const low = paid[0].est!.monthly_usd;
-  const names = paid.filter((r) => r.est!.monthly_usd === low).map((r) => r.tool.name);
-  return `For up to ${money}, ${all} ${paid.length === 1 ? 'has' : 'have'} a paid plan ${what}. The least you pay is ${planPrice(low)}${s.people === 1 ? '' : ' in total'}, at ${listNames(names)}.`;
+  // The rows hold the biggest plan of each tool, so the cheapest one has to be looked for.
+  const offers = rows.flatMap(({ tool }) => tool.plans.filter((p) => p.monthly_usd > 0 && !p.usage_extra).map((p) => ({ name: `${tool.name} (${p.name})`, est: estimateCoding({ ...tool, plans: [p] }, codingUse(s)) }))).filter((o) => o.est?.fits);
+  const low = Math.min(...offers.map((o) => o.est!.monthly_usd));
+  const names = offers.filter((o) => o.est!.monthly_usd === low).map((o) => o.name);
+  const cheapest = offers.length === 0 ? '' : ` The cheapest with usage in it is ${names.join(' or ')}, ${planPrice(low)} a month${s.people === 1 ? '' : ' in total'}.`;
+  return `For up to ${money}, ${all} ${paid.length === 1 ? 'has' : 'have'} a paid plan ${what}.${cheapest}`;
 }

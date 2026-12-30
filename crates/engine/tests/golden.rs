@@ -2350,6 +2350,13 @@ fn coding_plans_match_the_vendors_own_numbers() {
     // Single sign-on: not on Zed Business, and not known for Google's team plans. Copilot Enterprise needs another product.
     let sso = CodingUse { sso: true, budget_usd: 1_000.0, ..team };
     assert_eq!((best("zed", sso), best("antigravity", sso), best("github-copilot", sso)), (None, None, None));
+    // Claude Enterprise: "US$20/seat/month + tax, billed annually, 20 seat minimum", with all usage on top. It is the answer only above Team's 150 seats.
+    assert_eq!(plan("claude-code", CodingUse { people: 20, budget_usd: 20.0, ..team }), is("claude-team-standard", 500.0, false));
+    let large = best("claude-code", CodingUse { people: 151, ..team }).unwrap();
+    assert_eq!((large.plan.as_str(), large.monthly_usd, large.yearly, large.fits), ("claude-enterprise", 3020.0, true, true));
+    // Zed's only team plan bills all tokens on top. Google's plans above 200 people need more than a card.
+    assert_eq!(plan("zed", team), is("zed-business", 300.0, true));
+    assert_eq!(best("antigravity", CodingUse { people: 201, ..team }), None);
     // One person who needs it has to buy the smallest team: two seats at Claude.
     let alone = best("claude-code", CodingUse { people: 1, budget_usd: 50.0, sso: true, yearly: false }).unwrap();
     assert_eq!((alone.plan.as_str(), alone.seats, alone.monthly_usd, alone.per_person_usd), ("claude-team-standard", 2, 50.0, 50.0));
@@ -2369,6 +2376,10 @@ fn coding_plan_records_are_checked() {
     assert!(broken(&|t| t[1].id = t[0].id.clone()));
     assert!(broken(&|t| t[0].models.clear()));
     assert!(broken(&|t| t[0].sources[0] = "http://claude.com/pricing".into()));
+    assert!(broken(&|t| t[0].model_fee_pct = -1.0));
+    assert!(broken(&|t| t[0].plans[0].yearly_only = true), "a yearly price below twelve months, sold by the year only");
+    assert!(broken(&|t| t[0].plans[0].usage_extra = true), "five times nothing");
+    assert!(broken(&|t| t[0].plans[1].api_credit_team_cap_usd = Some(500.0)), "a team limit for one person");
     assert!(broken(&|t| t[0].plans[0].usage.clear()));
     assert!(broken(&|t| t[0].plans[0].yearly_usd = Some(20.0)));
     assert!(broken(&|t| t[0].plans[0].yearly_usd = Some(240.0)));

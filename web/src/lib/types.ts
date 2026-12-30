@@ -1109,6 +1109,8 @@ export interface CodingPlan {
   monthly_usd: number;
   /** The price of a year paid at once. Null when the plan is only sold by the month or the vendor's pages show no yearly price. */
   yearly_usd: number | null;
+  /** Sold by the year only: `monthly_usd` is a twelfth of it. */
+  yearly_only: boolean;
   flat: boolean;
   min_people: number;
   max_people: number | null;
@@ -1120,6 +1122,10 @@ export interface CodingPlan {
   usage_usd: number | null;
   /** Credit for the vendor's API that comes with the plan. It does not pay for the coding tool. */
   api_credit_usd: number;
+  /** The most that all seats of a team get of that credit together. */
+  api_credit_team_cap_usd: number | null;
+  /** Only the seat: the plan includes no model usage, and all of it is billed on top. */
+  usage_extra: boolean;
   /** Single sign-on. Null when the vendor's pages we read do not say, or when one person has no use for it. */
   sso: boolean | null;
   /** Something else you have to pay for first. */
@@ -1135,6 +1141,8 @@ export interface CodingTool {
   former: { name: string; plans: { name: string; monthly_usd: number; now: string }[] } | null;
   /** Whose models it runs. */
   models: string;
+  /** What the vendor adds to the price of the model's maker, in percent. */
+  model_fee_pct: number;
   /** What happens when the included usage is used up. */
   after: string;
   note: string | null;

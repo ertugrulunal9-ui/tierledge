@@ -159,7 +159,7 @@ export async function GET(): Promise<Response> {
   lines.push(`## AI Coding Tools (${all.coding_plans.length} tools)`, '', 'US prices a month without tax. The amounts of usage of two tools cannot be compared unless they are in dollars.', '');
   for (const t of all.coding_plans) {
     lines.push(`### ${t.name}${t.former ? ` (formerly ${t.former.name})` : ''}`, '');
-    for (const p of t.plans) lines.push(`- **${p.name}**: ${planCost(p)}${p.yearly_usd ? `, or ${yearCost(p)} a month if paid by the year` : ''}. ${p.usage}.${p.sso ? ' With SSO.' : ''}${p.api_credit_usd > 0 ? ` $${p.api_credit_usd} of API credit a month.` : ''}${p.needs ? ` Needs ${p.needs}.` : ''}`);
+    for (const p of t.plans) lines.push(`- **${p.name}**: ${planCost(p)}${p.yearly_only ? ' a month, billed by the year' : p.yearly_usd ? `, or ${yearCost(p)} a month if paid by the year` : ''}. ${p.usage}.${p.sso ? ' With SSO.' : ''}${p.api_credit_usd > 0 ? ` $${p.api_credit_usd} of API credit a month${p.api_credit_team_cap_usd ? `, up to $${p.api_credit_team_cap_usd} for the whole team` : ''}.` : ''}${p.needs ? ` Needs ${p.needs}.` : ''}`);
     if (t.former) lines.push(`- Old ${t.former.name} plans, only for customers who have them: ${t.former.plans.map((p) => `${p.name} ${planPrice(p.monthly_usd)}`).join(', ')}.`);
     lines.push(`- Models: ${t.models}. When the usage is used up: ${t.after}${t.note ? ` ${t.note}` : ''} Checked ${t.last_verified} at ${t.sources[0]}`, '');
   }

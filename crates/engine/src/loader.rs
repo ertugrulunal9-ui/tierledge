@@ -345,16 +345,23 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
         if t.sources.is_empty() || t.sources.iter().any(|url| !url.starts_with("https://")) {
             return Err(format!("coding tool {} has no https:// source", t.id));
         }
+        if !(0.0..=100.0).contains(&t.model_fee_pct) {
+            return Err(format!("coding tool {} adds an impossible fee to the models", t.id));
+        }
         for p in &t.plans {
             if !plan_ids.insert(p.id.as_str()) || p.name.is_empty() || p.usage.is_empty() || p.monthly_usd < 0.0 || p.api_credit_usd < 0.0 || p.usage_usd.is_some_and(|n| n < 0.0) || p.amount.is_some_and(|n| n <= 0.0) {
                 return Err(format!("plan {} of {} is a duplicate, has no name or usage, or has a negative number", p.id, t.id));
             }
-            // A year that costs as much as twelve months is no yearly price, and one below half of it is a typing error.
-            if p.yearly_usd.is_some_and(|y| y >= p.monthly_usd * 12.0 || y < p.monthly_usd * 6.0) {
+            // A year that costs as much as twelve months is no yearly price, unless it is the only one, and one below half of it is a typing error.
+            let year = p.monthly_usd * 12.0;
+            if if p.yearly_only { p.yearly_usd != Some(year) } else { p.yearly_usd.is_some_and(|y| y >= year || y < year / 2.0) } {
                 return Err(format!("plan {} of {} has a yearly price that does not go with its monthly one", p.id, t.id));
             }
             if p.min_people == 0 || p.max_people.is_some_and(|most| most < p.min_people) || (p.sold_to == CodingBuyer::Person && (p.flat || p.min_people > 1 || p.max_people.is_some())) {
                 return Err(format!("plan {} of {} has a number of people that cannot be", p.id, t.id));
+            }
+            if p.usage_extra && (p.amount.is_some() || p.usage_usd.is_some_and(|n| n > 0.0)) || p.api_credit_team_cap_usd.is_some_and(|cap| p.sold_to == CodingBuyer::Person || p.api_credit_usd <= 0.0 || cap < p.api_credit_usd) {
+                return Err(format!("plan {} of {} includes usage that it bills on top, or caps a credit that it does not give", p.id, t.id));
             }
             // The Copilot page has the same plans in data/copilot.json.
             if let Some(c) = p.id.strip_prefix("copilot-").and_then(|id| ds.copilot.plans.iter().find(|c| c.id == id)) {

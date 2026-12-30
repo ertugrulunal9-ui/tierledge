@@ -1007,16 +1007,19 @@ export function estimateSearch(a: SearchApi, u: { searches: number }): SearchEst
 /**
  * The best plan of a coding tool for a budget: the dearest one that each person can have for it, because it includes the most.
  * When none fits, the cheapest one. Undefined when the tool has no plan for so many people, or none with single sign-on.
+ * A plan without any usage in it is only an answer when the tool has no other one.
  */
-export function estimateCoding(t: CodingTool, u: CodingUse): CodingEstimate | undefined {
+export const estimateCoding = (t: CodingTool, u: CodingUse): CodingEstimate | undefined => bestCoding(t, u, false) ?? bestCoding(t, u, true);
+
+function bestCoding(t: CodingTool, u: CodingUse, usage_extra: boolean): CodingEstimate | undefined {
   const people = Math.max(u.people, 1);
   let best: CodingEstimate | undefined;
   for (const p of t.plans) {
     // One person buys a personal plan, unless single sign-on is a must.
     const sold = p.sold_to === 'both' || (p.sold_to === 'team') === (people > 1 || u.sso);
-    if (!sold || p.needs || people > (p.max_people ?? Infinity) || (u.sso && !p.sso)) continue;
+    if (p.usage_extra !== usage_extra || !sold || p.needs || people > (p.max_people ?? Infinity) || (u.sso && !p.sso)) continue;
     const seats = p.flat ? 1 : Math.max(people, p.min_people);
-    const yearly = u.yearly && p.yearly_usd !== null;
+    const yearly = p.yearly_only || (u.yearly && p.yearly_usd !== null);
     const monthly_usd = round2((yearly ? p.yearly_usd! / 12 : p.monthly_usd) * seats);
     const per_person_usd = round2(monthly_usd / people);
     const e = { plan: p.id, seats, monthly_usd, per_person_usd, yearly, fits: per_person_usd <= u.budget_usd };

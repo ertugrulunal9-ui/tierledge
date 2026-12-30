@@ -170,13 +170,15 @@ export function searchEntries(ds: Dataset): SearchEntry[] {
   for (const s of ds.payments) add('Payments', `/payment-fees/#${s.id}`, s.name, `${rateLabel(s)}${s.closes_on ? `. Stops on ${longDate(s.closes_on)}` : ''}`, 'fee checkout merchant of record');
   for (const l of ds.log_costs.filter((x) => !x.service_id)) add('Logs and errors', `/log-pricing/#${l.id}`, l.name, 'What its logs and errors cost.', 'monitoring observability');
   for (const r of ds.github_actions.runners) add('GitHub Actions', '/github-actions-pricing/', `GitHub Actions ${r.name}`, `${rate(r.usd_per_minute)} a minute`, `runner ci ${r.label ?? ''}`, 1);
+  // Other names that people type for these tools.
+  const alsoCalled: Record<string, string> = { 'Grok Build': 'supergrok', Cursor: 'anysphere', 'JetBrains AI': 'junie air assistant', Amp: 'ampcode sourcegraph' };
   for (const t of ds.coding_plans.filter((x) => x.id !== 'github-copilot')) {
     const paid = t.plans.filter((p) => p.monthly_usd > 0);
     const low = paid.reduce((a, b) => (b.monthly_usd < a.monthly_usd ? b : a));
     const text = `${low.name} from ${planPrice(low.monthly_usd)} a month${t.plans.some((p) => p.monthly_usd === 0) ? ', and a free plan' : ''}`;
     const words = `${t.vendor} ai coding tool editor ide agent plan subscription ${t.plans.map((p) => p.name).join(' ')}`;
-    add('AI coding tool', `/ai-coding-pricing/#${t.id}`, `${t.name} plans`, text, words, 6);
-    if (t.former) add('AI coding tool', `/ai-coding-pricing/#${t.former.name.toLowerCase()}`, t.former.name, `Now ${t.name}. ${text}`, words, 9);
+    add('AI coding tool', `/ai-coding-pricing/#${t.id}`, `${t.name} plans`, text, `${words} ${alsoCalled[t.name] ?? ''}`, 6);
+    if (t.former) add('AI coding tool', `/ai-coding-pricing/#${t.former.name.toLowerCase()}`, t.former.name, `Now ${t.name}. ${text}`, `${words} ${alsoCalled[t.former.name] ?? ''}`, 9);
   }
   for (const p of ds.copilot.plans) add('GitHub Copilot', '/github-copilot-credits/', p.name, `${planPrice(p.price_usd)} a month${p.sold_to === 'person' ? '' : ' for each person'}`, 'github coding assistant', 1);
   for (const l of ds.spend_limits) add('Spending limit', `/spending-limits/#${l.id}`, `${l.name} spending limit`, l.summary, 'budget cap', 1);

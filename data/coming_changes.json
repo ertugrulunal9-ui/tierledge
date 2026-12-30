@@ -272,6 +272,22 @@
     "last_verified": "2026-12-27"
   },
   {
+    "id": "jetbrains-ai-assistant-closes",
+    "vendor": "JetBrains",
+    "title": "AI Assistant plugin",
+    "date": "2027-01-08",
+    "kind": "closes",
+    "prices": [],
+    "change": "JetBrains ends the support and the updates of the plugin. It stays available for IDE versions up to 2026.3.2, but some features can stop working.",
+    "who": "Everyone who uses AI Assistant in a JetBrains IDE.",
+    "action": "Switch to JetBrains Air in IDEs. It works with the same JetBrains AI license and credits.",
+    "path": "/ai-coding-pricing/#jetbrains-ai",
+    "sources": [
+      "https://www.jetbrains.com/help/ai-assistant/switch-to-air.html"
+    ],
+    "last_verified": "2026-12-30"
+  },
+  {
     "id": "openai-eu-fast-tier",
     "vendor": "OpenAI",
     "title": "Fast and priority processing in the EU on GPT-5.2 and GPT-5.4",
