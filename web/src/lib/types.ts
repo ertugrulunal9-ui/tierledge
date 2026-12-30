@@ -1132,6 +1132,87 @@ export interface CodingPlan {
   needs: string | null;
 }
 
+export interface JobPlan {
+  name: string;
+  base_usd: number;
+  /** Units a month that are in the price. A daily limit counts for 30 days. */
+  units: number;
+  /** The price of a million units beyond these. Empty when the plan stops there, or when the vendor does not count units. */
+  prices: { up_to: number | null; usd_per_million: number }[];
+  /** The work stops when the credit is used up. */
+  stops: boolean;
+  credit_usd: number;
+  /** The plan costs this share of the usage when that is more than `base_usd`. */
+  fee_pct: number;
+  /** Credit that pays only for the plan. */
+  fee_credit_usd: number;
+  /** Jobs a month that are in the price, where a vendor counts them a second time as events or requests. */
+  jobs: number;
+  job_usd_per_million: number | null;
+  /** Who may use it, when not everybody can. */
+  only_for: string | null;
+}
+
+/** A queue or a workflow engine for work in the background (data/job_services.json). */
+export interface JobService {
+  id: string;
+  provider: string;
+  name: string;
+  /** What the vendor counts, in the singular. */
+  unit: string;
+  /** Units of a job in one piece. Null for an engine whose vendor has a queue for that. */
+  units_one: number | null;
+  /** Units of a job with saved steps: once for the job, and for each step. Null for a queue. */
+  units_run: number | null;
+  units_step: number | null;
+  /** The second thing the vendor counts, once for each job. */
+  job_unit: string | null;
+  /** The price of an hour of work on the vendor's machine with half a vCPU and 0.5 GB. Null when your code runs elsewhere. */
+  hour_usd: number | null;
+  /** The vendor says that the price falls with volume, but not from where. */
+  at_most: boolean;
+  plans: JobPlan[];
+  /** How it counts, and what another attempt costs. */
+  counts: string;
+  retry: string;
+  runs_on: string;
+  /** How much can run at the same time, where the plan sets it. */
+  at_once: string | null;
+  note: string;
+  sources: string[];
+  last_verified: string;
+}
+
+/** A service that starts a job on a schedule (data/cron_services.json). */
+export interface CronService {
+  id: string;
+  provider: string;
+  name: string;
+  free: string;
+  paid: string;
+  often: string;
+  runs_on: string;
+  note: string | null;
+  sources: string[];
+  last_verified: string;
+}
+
+export interface JobUse {
+  jobs: number;
+  /** Parts of a job that are saved one by one. 1 is a job in one piece. */
+  steps: number;
+  /** How long the code of one job works, all steps together. */
+  seconds: number;
+}
+
+export interface JobEstimate {
+  plan: string;
+  /** What the vendor counts for the month. */
+  units: number;
+  monthly_usd: number;
+  formula: string;
+}
+
 /** An AI coding tool with the plans it is sold in (data/coding_plans.json). */
 export interface CodingTool {
   id: string;
@@ -1397,6 +1478,8 @@ export interface Dataset {
   open_models: OpenModel[];
   model_hosts: ModelHost[];
   coding_plans: CodingTool[];
+  job_services: JobService[];
+  cron_services: CronService[];
   credits: CreditProgram[];
   presets: Preset[];
   changelog: ChangelogEntry[];

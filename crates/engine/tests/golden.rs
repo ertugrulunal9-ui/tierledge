@@ -1354,7 +1354,7 @@ fn public_updates_name_a_record_once_a_day() {
     assert!(check(&|u| u.date = first.date.clone()).is_err(), "same record on the same day");
     assert!(check(&|u| u.record_id = "no-such-record".into()).is_err());
     assert!(check(&|u| u.record_id = "openai-gpt-transcribe".into()).is_err(), "a calculator record needs its set");
-    for id in ["transcription:openai-gpt-transcribe", "closing_models:openai-realtime-mini", "coming_changes:clerk-directory-sync", "project_rules:vercel", "log_costs:vercel", "sandboxes:e2b", "search_apis:serper", "coding_plans:grok-build", "copilot"] {
+    for id in ["transcription:openai-gpt-transcribe", "closing_models:openai-realtime-mini", "coming_changes:clerk-directory-sync", "project_rules:vercel", "log_costs:vercel", "sandboxes:e2b", "search_apis:serper", "job_services:inngest", "cron_services:supabase-cron", "coding_plans:grok-build", "copilot"] {
         assert!(check(&|u| u.record_id = id.into()).is_ok(), "{id}");
     }
     assert!(check(&|u| u.before = " ".into()).is_err());
@@ -2387,4 +2387,75 @@ fn coding_plan_records_are_checked() {
     assert!(broken(&|t| t[1].plans[0].id = t[0].plans[0].id.clone()));
     assert!(broken(&|t| { let i = at(t, "github-copilot"); t[i].plans[1].monthly_usd = 11.0 }));
     assert!(broken(&|t| { let i = at(t, "grok-build"); t[i].former.as_mut().unwrap().plans[0].now = "x-gone".into() }));
+}
+
+#[test]
+fn job_bills_match_the_vendors_own_numbers() {
+    use tierledge_engine::pricing::estimate_jobs;
+    use tierledge_engine::schema::JobUse;
+    let data = ds();
+    let find = |id: &str| data.job_services.iter().find(|j| j.id == id).unwrap_or_else(|| panic!("no job service {id}"));
+    let bill = |id: &str, jobs: f64, steps: f64, seconds: f64| estimate_jobs(find(id), JobUse { jobs, steps, seconds });
+    let usd = |id: &str, jobs: f64, steps: f64| bill(id, jobs, steps, 0.0).unwrap().monthly_usd;
+    let plan = |id: &str, jobs: f64, steps: f64| bill(id, jobs, steps, 0.0).unwrap().plan;
+
+    // Cloudflare's example: a million messages a day cost $35.60 on top of the $5 plan.
+    assert_eq!((usd("cloudflare-queues", 30e6, 1.0), usd("cloudflare-queues", 100_000.0, 1.0)), (40.6, 0.0));
+    // 500,000 steps are included, then $0.80 for each 100,000. The free plan takes 3,000 a day.
+    assert_eq!((usd("cloudflare-workflows", 200_000.0, 3.0), plan("cloudflare-workflows", 30_000.0, 3.0).as_str()), (5.8, "Workers Free"));
+    // AWS's example: 100,000 runs with a start, two tasks and an end are $9.90.
+    assert_eq!(usd("aws-step-functions", 100_000.0, 2.0), 9.9);
+    assert_eq!((usd("amazon-sqs", 333_333.0, 1.0), usd("amazon-sqs", 1e6, 1.0)), (0.0, 0.8));
+    assert_eq!(usd("google-cloud-tasks", 1e6, 1.0), 0.4);
+    // Hatchet's own estimate for 100 million runs.
+    assert_eq!((usd("hatchet", 1e6, 1.0), usd("hatchet", 100e6, 1.0)), (0.0, 2_970.0));
+    // Trigger.dev's example: 100 runs a day of 10 seconds are $1.09 in 30 days, which the free credit pays.
+    let small = bill("trigger-dev", 3_000.0, 1.0, 10.0).unwrap();
+    assert_eq!((small.plan.as_str(), small.monthly_usd, small.formula.as_str()), ("Free", 0.0, "runs $0.08 + running time $1.01, less $1.09 of credit"));
+    // The free plan stops at $5. Hobby's $10 are credit.
+    assert_eq!((plan("trigger-dev", 200_000.0, 1.0).as_str(), plan("trigger-dev", 200_001.0, 1.0).as_str()), ("Free", "Free"));
+    assert_eq!(bill("trigger-dev", 300_000.0, 1.0, 0.0).map(|e| (e.plan, e.monthly_usd)), Some(("Hobby".into(), 10.0)));
+    // Inngest: a function with 5 steps uses 6 executions. Nothing between $0 and $99.
+    assert_eq!(bill("inngest", 1_000.0, 5.0, 0.0).unwrap().units, 6_000.0);
+    assert_eq!((usd("inngest", 50_000.0, 1.0), usd("inngest", 50_001.0, 1.0), usd("inngest", 2e6, 1.0)), (0.0, 99.0, 149.0));
+    // Past 5 million events, one for each job, they cost $0.50 a million. Business starts to be cheaper at 9 million executions.
+    assert_eq!((usd("inngest", 6e6, 1.0), plan("inngest", 9.1e6, 1.0).as_str()), (349.5, "Business"));
+    assert_eq!((usd("qstash", 30_000.0, 1.0), usd("qstash", 100_000.0, 1.0), plan("qstash", 20e6, 1.0).as_str()), (0.0, 1.0, "Fixed 1M"));
+    // Vercel: three events for the run and three for each step, $20 per million, and Pro's $20 of credit.
+    assert_eq!((usd("vercel-workflows", 100_000.0, 3.0), plan("vercel-workflows", 4_000.0, 3.0).as_str()), (24.0, "Hobby"));
+    // Temporal's example: 11.25 million actions beyond the 2.5 million of Business are $525. Its plan is $500 or 10% of the usage.
+    let mut business = find("temporal-cloud").clone();
+    business.plans.remove(0);
+    let bill = |actions: f64| estimate_jobs(&business, JobUse { jobs: actions, steps: 1.0, seconds: 0.0 });
+    assert_eq!(bill(13.75e6).unwrap().monthly_usd, 1_025.0);
+    assert_eq!(bill(202.5e6).unwrap().formula, "plan $592.50 + actions $5925.00");
+    assert_eq!(bill(203e6), None);
+    // The Developer plan is 10% of the usage, with $5 of credit for each of the two.
+    assert_eq!((usd("temporal-cloud", 100_000.0, 1.0), usd("temporal-cloud", 2e6, 1.0)), (0.0, 100.0));
+    // Half a CPU and 0.5 GB on Render: $0.20 and $0.05 an hour for a whole one.
+    assert_eq!(estimate_jobs(find("render-workflows"), JobUse { jobs: 1_000.0, steps: 1.0, seconds: 3600.0 }).unwrap().monthly_usd, 125.0);
+    // A queue does not save steps, and an engine is not needed where the vendor has a queue.
+    assert!(estimate_jobs(find("qstash"), JobUse { jobs: 1.0, steps: 2.0, seconds: 0.0 }).is_none());
+    assert!(estimate_jobs(find("upstash-workflow"), JobUse { jobs: 1.0, steps: 1.0, seconds: 0.0 }).is_none());
+}
+
+#[test]
+fn job_records_are_checked() {
+    use tierledge_engine::loader::validate_dataset;
+    use tierledge_engine::schema::Dataset;
+    let broken = |change: &dyn Fn(&mut Dataset)| {
+        let mut data = ds();
+        change(&mut data);
+        validate_dataset(&data).is_err()
+    };
+    let at = |d: &Dataset, id: &str| d.job_services.iter().position(|j| j.id == id).unwrap();
+    assert!(!broken(&|_| {}));
+    assert!(broken(&|d| d.job_services[1].id = d.job_services[0].id.clone()));
+    assert!(broken(&|d| d.job_services[0].units_one = None));
+    assert!(broken(&|d| { let i = at(d, "inngest"); d.job_services[i].units_step = None }));
+    assert!(broken(&|d| { let i = at(d, "inngest"); d.job_services[i].job_unit = None }));
+    assert!(broken(&|d| { let i = at(d, "trigger-dev"); d.job_services[i].plans[0].credit_usd = 0.0 }));
+    assert!(broken(&|d| { let i = at(d, "temporal-cloud"); d.job_services[i].plans[1].prices.swap(0, 1) }));
+    assert!(broken(&|d| d.cron_services[0].free.clear()));
+    assert!(broken(&|d| d.cron_services[0].sources.clear()));
 }

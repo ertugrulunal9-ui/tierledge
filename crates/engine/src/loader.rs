@@ -2,7 +2,7 @@ use std::collections::HashSet;
 use std::fs;
 use std::path::Path;
 
-use crate::schema::{ActionsRules, AppHost, AppHostKind, ChangelogEntry, ClosingModel, CodingBuyer, CodingTool, ComingChange, CopilotRules, CreditProgram, Dataset, EmbeddingModel, ImageModel, LlmModel, LogRule, ModelHost, OpenModel, PaymentService, Preset, PriceStep, ProjectBilling, ProjectRule, RecordUpdate, Sandbox, SandboxSize, SearchApi, ServerList, Service, SpeechModel, SpendControl, SpendLimit, StorageService, TranscriptionModel, VectorStore};
+use crate::schema::{ActionsRules, AppHost, AppHostKind, ChangelogEntry, ClosingModel, CodingBuyer, CodingTool, ComingChange, CopilotRules, CreditProgram, CronService, Dataset, EmbeddingModel, ImageModel, JobService, LlmModel, LogRule, ModelHost, OpenModel, PaymentService, Preset, PriceStep, ProjectBilling, ProjectRule, RecordUpdate, Sandbox, SandboxSize, SearchApi, ServerList, Service, SpeechModel, SpendControl, SpendLimit, StorageService, TranscriptionModel, VectorStore};
 
 pub fn load_dataset(data_dir: &Path) -> Result<Dataset, String> {
     let mut services: Vec<Service> = load_dir(&data_dir.join("services"))?;
@@ -36,9 +36,11 @@ pub fn load_dataset(data_dir: &Path) -> Result<Dataset, String> {
     let open_models: Vec<OpenModel> = load_file(&data_dir.join("open_models.json"))?;
     let model_hosts: Vec<ModelHost> = load_file(&data_dir.join("model_hosts.json"))?;
     let coding_plans: Vec<CodingTool> = load_file(&data_dir.join("coding_plans.json"))?;
+    let job_services: Vec<JobService> = load_file(&data_dir.join("job_services.json"))?;
+    let cron_services: Vec<CronService> = load_file(&data_dir.join("cron_services.json"))?;
     let mut updates: Vec<RecordUpdate> = load_file(&data_dir.join("updates.json"))?;
     updates.sort_by(|a, b| b.date.cmp(&a.date));
-    let ds = Dataset { services, storage, payments, models, older_models, closing_models, coming_changes, spend_limits, project_rules, copilot, github_actions, log_costs, transcription, text_to_speech, image_generation, embeddings, vector_stores, sandboxes, search_apis, app_hosts, server_lists, open_models, model_hosts, coding_plans, credits, presets, changelog, updates };
+    let ds = Dataset { services, storage, payments, models, older_models, closing_models, coming_changes, spend_limits, project_rules, copilot, github_actions, log_costs, transcription, text_to_speech, image_generation, embeddings, vector_stores, sandboxes, search_apis, app_hosts, server_lists, open_models, model_hosts, coding_plans, job_services, cron_services, credits, presets, changelog, updates };
     validate_dataset(&ds)?;
     Ok(ds)
 }
@@ -334,6 +336,41 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
             return Err(format!("no host sells open model {}", m.id));
         }
     }
+    let mut job_ids = HashSet::new();
+    for j in &ds.job_services {
+        validate_date(&j.last_verified, &j.id)?;
+        if !job_ids.insert(j.id.as_str()) || j.name.is_empty() || j.unit.is_empty() || j.counts.is_empty() || j.retry.is_empty() || j.runs_on.is_empty() || j.plans.is_empty() {
+            return Err(format!("job service {} is a duplicate, has no plans, or does not say what it counts or where the code runs", j.id));
+        }
+        if j.sources.is_empty() || j.sources.iter().any(|url| !url.starts_with("https://")) {
+            return Err(format!("job service {} has no https:// source", j.id));
+        }
+        if j.units_run.is_some() != j.units_step.is_some() || (j.units_one.is_none() && j.units_run.is_none()) || [j.units_one, j.units_run, j.units_step].iter().flatten().any(|n| *n < 0.0) {
+            return Err(format!("job service {} does not say what a job counts", j.id));
+        }
+        if j.hour_usd.is_some_and(|usd| usd <= 0.0) || (j.job_unit.is_none() && j.plans.iter().any(|p| p.job_usd_per_million.is_some())) {
+            return Err(format!("job service {} has a machine for nothing, or a price for something it does not name", j.id));
+        }
+        for p in &j.plans {
+            if p.name.is_empty() || [p.base_usd, p.units, p.credit_usd, p.fee_pct, p.fee_credit_usd, p.jobs, p.job_usd_per_million.unwrap_or(0.0)].iter().any(|n| *n < 0.0) {
+                return Err(format!("plan {} of {} has no name or a negative number", p.name, j.id));
+            }
+            if p.stops && p.credit_usd <= 0.0 || p.prices.windows(2).any(|w| w[0].up_to.is_none_or(|a| w[1].up_to.is_some_and(|b| b <= a))) || p.prices.iter().any(|x| x.usd_per_million <= 0.0) {
+                return Err(format!("plan {} of {} stops without a credit, or has price steps out of order", p.name, j.id));
+            }
+        }
+    }
+    let mut cron_ids = HashSet::new();
+    for c in &ds.cron_services {
+        validate_date(&c.last_verified, &c.id)?;
+        if !cron_ids.insert(c.id.as_str()) || [&c.name, &c.free, &c.paid, &c.often, &c.runs_on].iter().any(|text| text.is_empty()) {
+            return Err(format!("cron service {} is a duplicate or has an empty field", c.id));
+        }
+        if c.sources.is_empty() || c.sources.iter().any(|url| !url.starts_with("https://")) {
+            return Err(format!("cron service {} has no https:// source", c.id));
+        }
+    }
+
     let mut host_ids = HashSet::new();
     let mut tool_ids = HashSet::new();
     let mut plan_ids = HashSet::new();
@@ -802,6 +839,8 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
         .chain(ds.server_lists.iter().map(|x| &x.id).map(within("server_lists")))
         .chain(ds.model_hosts.iter().map(|x| &x.id).map(within("model_hosts")))
         .chain(ds.coding_plans.iter().map(|x| &x.id).map(within("coding_plans")))
+        .chain(ds.job_services.iter().map(|x| &x.id).map(within("job_services")))
+        .chain(ds.cron_services.iter().map(|x| &x.id).map(within("cron_services")))
         .chain(ds.log_costs.iter().map(|x| &x.id).map(within("log_costs")))
         .chain(ds.spend_limits.iter().map(|x| &x.id).map(within("spend_limits")))
         .chain(ds.project_rules.iter().map(|x| &x.service_id).map(within("project_rules")))

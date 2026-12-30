@@ -9,7 +9,7 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
    Gemini değişikliğini `vendor_change` olarak ekle ve paketi yeniden çıkar.
 1. **Tarihi belli fiyat değişiklikleri.** Her birini satıcının sayfasında doğrula, sonra kaydı güncelle ve
    `data/updates.json` içine `vendor_change` olarak yaz:
-   - 1 Ocak sürümünden önce: `release-reviewer` ajanı son incelemeden sonraki commit'leri incelesin. `d987583` ve öncesi incelendi.
+   - 1 Ocak sürümünden önce: `release-reviewer` ajanı son incelemeden sonraki commit'leri incelesin. `631cf8c` ve öncesi incelendi.
      Gemini, Clerk ve düzeltme tarihlerindeki değişiklik 29 Aralık'ta bir kopyada, saat 1 Ocak'a alınarak denendi: bütün denetimler geçti. O gün Google ve Clerk sayfalarını okumadan uygulama.
    - 1 Ocak 2027: Gemini 3.8 Flash iki katına çıkıyor. Yeni fiyatı ana fiyat yap, `scheduled_price` alanını kaldır,
      `data/older_models.json` içindeki Gemini 3.6 Flash için de aynısını yap. Gemini 3.8 Flash ve Gemini Helium notlarındaki "From Jan 1" cümlesini geçmişe çevir, yayınla.
@@ -91,7 +91,9 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
   Olmayanlar: Mistral'ın web araması (fiyatı sayfasından okunamadı), Exa ve Linkup'ın derin aramaları, Bright Data, DataForSEO, SearchApi (okunmadı). Cloudflare'in arama API'si beta'dan çıkınca fiyatını yeniden oku.
   Sonuç başına ek ücret (Exa, Parallel, Firecrawl) hesaplayıcıda yok, tabloda yazıyor.
 - Ocakta MongoDB Atlas'ın ayrılmış sunucularına ücretsiz Developer desteği geliyor (mongodb.com/pricing.md). Başlayınca kaydın notuna ekle.
-- Vercel Cron Jobs yerini Schedules'a bırakıyor (beta; 30 Haziran 2027'den sonra kendiliğinden geçiş): Hobby ayda 5.000 çalıştırma, Pro milyonda 5 dolardan başlıyor. Zamanlanmış iş fiyatları sayfası olabilir.
+- `/background-job-pricing/`: 30 Haziran 2027'den sonra Vercel Cron Jobs kendiliğinden Schedules'a geçiyor: `cron_services.json` içindeki eski kaydı kaldır, Schedules ve Vercel Queues beta'dan çıkınca notlarını düzelt.
+  1 Şubat 2027'de Temporal'ın tek başına çalışan activity'lerinin dışa aktarımı ücretli oluyor. Olmayanlar: Google Pub/Sub, Fly.io'nun zamanlanmış makineleri, Netlify'ın zamanlanmış işlevleri (belgeleri buradan açılmıyor),
+  Temporal'ın depolaması (metinde var, hesapta yok). Inngest milyon başına düşen fiyatın basamaklarını yayımlamıyor (`at_most`); Vercel bir kuyruk mesajının kaç işlem olduğunu yazmıyor (3 sayıyoruz).
 - Vercel Token Pass (18 Aralık'ta değişti): 5 dolara ayda 100, 20 dolara 200 dolarlık açık model kullanımı. Copilot sayfasına benzer bir hesap olabilir.
 - Cloudflare Email Service beta'dan çıkınca kaydın notunu, SOC 2 listesine girince `soc2_included` alanını güncelle.
 - `/log-pricing/`: Sentry'nin kayıt saklama süresi fiyat sayfasında yazmıyor (`docs.sentry.io` bu ortamdan açılmıyor). Better Stack, Axiom, Grafana Cloud ve Datadog eklenebilir; sayfaları buradan okunamadı.

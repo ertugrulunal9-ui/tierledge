@@ -1,0 +1,161 @@
+[
+  {
+    "id": "vercel-cron-jobs",
+    "provider": "Vercel",
+    "name": "Vercel Cron Jobs",
+    "free": "100 jobs per project on every plan",
+    "paid": "No price of its own, only for the function",
+    "often": "Once a day on Hobby, somewhere within the hour. Every minute on Pro",
+    "runs_on": "Vercel Functions",
+    "note": "The old product. After June 30, 2027 the jobs move to Schedules on their own.",
+    "sources": [
+      "https://vercel.com/docs/schedules/cron-jobs/usage-and-pricing",
+      "https://vercel.com/changelog/vercel-cron-jobs-will-migrate-to-schedules"
+    ],
+    "last_verified": "2026-12-30"
+  },
+  {
+    "id": "vercel-schedules",
+    "provider": "Vercel",
+    "name": "Vercel Schedules",
+    "free": "5,000 runs a month on Hobby",
+    "paid": "Pro pays from $5 per million runs and $10 per million new schedules",
+    "often": "Every 15 minutes on Hobby, every minute on Pro",
+    "runs_on": "Vercel Functions or a queue",
+    "note": "A beta. When Hobby is over its limit, runs are skipped until the next month.",
+    "sources": [
+      "https://vercel.com/changelog/vercel-cron-jobs-will-migrate-to-schedules",
+      "https://vercel.com/docs/schedules/limits"
+    ],
+    "last_verified": "2026-12-30"
+  },
+  {
+    "id": "cloudflare-cron-triggers",
+    "provider": "Cloudflare",
+    "name": "Cloudflare Cron Triggers",
+    "free": "5 triggers for the account",
+    "paid": "1,000 triggers in the $5 plan",
+    "often": "Every minute, in UTC",
+    "runs_on": "Your Worker",
+    "note": "The free plan gives each run 10 milliseconds of CPU time.",
+    "sources": [
+      "https://developers.cloudflare.com/workers/platform/limits/",
+      "https://developers.cloudflare.com/workers/configuration/cron-triggers/"
+    ],
+    "last_verified": "2026-12-30"
+  },
+  {
+    "id": "github-actions-schedule",
+    "provider": "GitHub",
+    "name": "GitHub Actions schedule",
+    "free": "Public repositories, and private ones within their free minutes",
+    "paid": "The minutes of the runner",
+    "often": "Every 5 minutes, and it can start late",
+    "runs_on": "A GitHub runner",
+    "note": "Runs can be dropped when GitHub is busy. In a public repository they stop after 60 days without activity.",
+    "sources": [
+      "https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule"
+    ],
+    "last_verified": "2026-12-30"
+  },
+  {
+    "id": "supabase-cron",
+    "provider": "Supabase",
+    "name": "Supabase Cron",
+    "free": "In every project, free ones too",
+    "paid": "No price of its own",
+    "often": "Every second",
+    "runs_on": "SQL in your database, or a call to a function",
+    "note": "It uses the power of your database. Supabase advises at most 8 jobs at the same time, 10 minutes each.",
+    "sources": [
+      "https://supabase.com/docs/guides/cron"
+    ],
+    "last_verified": "2026-12-30"
+  },
+  {
+    "id": "amazon-eventbridge-scheduler",
+    "provider": "AWS",
+    "name": "Amazon EventBridge Scheduler",
+    "free": "14 million runs a month",
+    "paid": "$1 per million runs",
+    "often": "By cron or at a fixed rate, in any time zone",
+    "runs_on": "AWS Lambda or another AWS service",
+    "note": "Price for US East.",
+    "sources": [
+      "https://aws.amazon.com/eventbridge/pricing/",
+      "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSEvents/current/us-east-1/index.json"
+    ],
+    "last_verified": "2026-12-30"
+  },
+  {
+    "id": "google-cloud-scheduler",
+    "provider": "Google",
+    "name": "Google Cloud Scheduler",
+    "free": "3 jobs for the billing account",
+    "paid": "$0.10 a month for each job, however often it runs",
+    "often": "By cron, in any time zone",
+    "runs_on": "Any address that answers HTTP",
+    "note": "A paused job is billed too.",
+    "sources": [
+      "https://cloud.google.com/scheduler/pricing"
+    ],
+    "last_verified": "2026-12-30"
+  },
+  {
+    "id": "qstash-schedules",
+    "provider": "Upstash",
+    "name": "QStash schedules",
+    "free": "10 schedules, 1,000 messages a day",
+    "paid": "$1 for 100,000 runs, up to 1,000 schedules",
+    "often": "Every minute, in any time zone",
+    "runs_on": "Any address that answers HTTP",
+    "note": null,
+    "sources": [
+      "https://upstash.com/pricing/qstash"
+    ],
+    "last_verified": "2026-12-30"
+  },
+  {
+    "id": "trigger-dev-schedules",
+    "provider": "Trigger.dev",
+    "name": "Trigger.dev schedules",
+    "free": "10 schedules per project",
+    "paid": "100 on Hobby for $10 a month, 1,000 on Pro for $50",
+    "often": "By cron, in any time zone",
+    "runs_on": "Their machines, in the price",
+    "note": "Each run costs its time, as in the calculator.",
+    "sources": [
+      "https://trigger.dev/docs/limits"
+    ],
+    "last_verified": "2026-12-30"
+  },
+  {
+    "id": "render-cron-jobs",
+    "provider": "Render",
+    "name": "Render cron jobs",
+    "free": "None",
+    "paid": "$0.00016 a minute with 512 MB, and at least $1 a month for each job",
+    "often": "By cron, in UTC",
+    "runs_on": "Their machines, in the price",
+    "note": "A run is stopped after 12 hours.",
+    "sources": [
+      "https://render.com/docs/cronjobs",
+      "https://render.com/pricing"
+    ],
+    "last_verified": "2026-12-30"
+  },
+  {
+    "id": "railway-cron-jobs",
+    "provider": "Railway",
+    "name": "Railway cron jobs",
+    "free": "None",
+    "paid": "The CPU and memory while the job runs",
+    "often": "Every 5 minutes, in UTC, a few minutes late at times",
+    "runs_on": "Their machines, in the price",
+    "note": null,
+    "sources": [
+      "https://docs.railway.com/cron-jobs"
+    ],
+    "last_verified": "2026-12-30"
+  }
+]

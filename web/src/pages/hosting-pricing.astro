@@ -250,7 +250,7 @@ const jsonLd = [
 
   <div class="panel">
     <h2>Sources and the next step</h2>
-    <p style="margin:0;">Prices: {[...ds.app_hosts.map((h) => ({ name: h.name, url: h.sources[0] })), ...byRequest.map((s) => ({ name: shortName(s.name), url: s.official_url }))].map((x, i) => <>{i > 0 && ', '}<a href={x.url} target="_blank" rel="noopener noreferrer">{x.name}</a></>)}. Next: compare two hosts, such as <a href="/compare/render-vs-railway/">Render and Railway</a> or <a href="/compare/vercel-vs-netlify/">Vercel and Netlify</a>, <a href="/heroku-migration/">move away from Heroku</a>, or <a href="/">price the whole stack</a>.</p>
+    <p style="margin:0;">Prices: {[...ds.app_hosts.map((h) => ({ name: h.name, url: h.sources[0] })), ...byRequest.map((s) => ({ name: shortName(s.name), url: s.official_url }))].map((x, i) => <>{i > 0 && ', '}<a href={x.url} target="_blank" rel="noopener noreferrer">{x.name}</a></>)}. Next: compare two hosts, such as <a href="/compare/render-vs-railway/">Render and Railway</a> or <a href="/compare/vercel-vs-netlify/">Vercel and Netlify</a>, <a href="/heroku-migration/">move away from Heroku</a>, see <a href="/background-job-pricing/">what background jobs and cron cost</a>, or <a href="/">price the whole stack</a>.</p>
   </div>
 
   <script>

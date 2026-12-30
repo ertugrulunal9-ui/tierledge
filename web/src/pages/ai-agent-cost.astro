@@ -272,7 +272,7 @@ const sources = [...new Map(ds.models.map((m) => [m.official_url, `${m.provider}
 
   <div class="panel">
     <h2>Sources and the next step</h2>
-    <p style="margin:0;">Prices: {sources.map(([url, name], i) => <>{i > 0 && ', '}<a href={url} target="_blank" rel="noopener noreferrer">{name}</a></>)}. How we count: <a href="/methodology/">method</a>. No vendor pays for a place on this page. Next: <a href="/ai-coding-pricing/">coding tools with a monthly price</a>, <a href="/llm/">the price of single requests</a>, <a href="/search-api-pricing/">web search</a> and <a href="/sandbox-pricing/">a sandbox for the agent's code</a>.</p>
+    <p style="margin:0;">Prices: {sources.map(([url, name], i) => <>{i > 0 && ', '}<a href={url} target="_blank" rel="noopener noreferrer">{name}</a></>)}. How we count: <a href="/methodology/">method</a>. No vendor pays for a place on this page. Next: <a href="/ai-coding-pricing/">coding tools with a monthly price</a>, <a href="/llm/">the price of single requests</a>, <a href="/search-api-pricing/">web search</a>, <a href="/background-job-pricing/">an engine for long runs</a> and <a href="/sandbox-pricing/">a sandbox for the agent's code</a>.</p>
   </div>
 
   <script>

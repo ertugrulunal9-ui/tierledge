@@ -1,3 +1,4 @@
+import { JOB_EXAMPLES, jobMonth, rankJobs } from './backgroundJobs';
 import { CODING_EXAMPLES, rankCoding, toolName } from './codingPlans';
 import bundle from '../data/bundle.json';
 import { count as actionCount, minutesFor } from './actions';
@@ -383,6 +384,15 @@ for (const f of FAMILIES) {
     rows: spread(rows).map((r) => ({ label: r.name, values: [`${usd(r.usd)}/mo`] })),
   });
 }
+
+const jobRows = rankJobs(ds, JOB_EXAMPLES[0].state).filter((r) => r.est);
+cards.set('/background-job-pricing/', {
+  section: 'Background jobs and cron',
+  title: 'What do background jobs cost?',
+  note: sentence('A month with 100,000 jobs of 3 steps.', ofMany(jobRows.map((r) => r.est!.monthly_usd), 'services')),
+  checked: month(...ds.job_services.map((j) => j.last_verified)),
+  rows: spread(jobRows).map((r) => ({ label: r.service.name, values: [`${jobMonth(r, JOB_EXAMPLES[0].state)}/mo`] })),
+});
 
 const codingRows = rankCoding(ds, CODING_EXAMPLES[0].state);
 cards.set('/ai-coding-pricing/', {

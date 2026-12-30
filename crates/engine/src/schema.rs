@@ -963,6 +963,8 @@ pub struct Dataset {
     pub open_models: Vec<OpenModel>,
     pub model_hosts: Vec<ModelHost>,
     pub coding_plans: Vec<CodingTool>,
+    pub job_services: Vec<JobService>,
+    pub cron_services: Vec<CronService>,
     pub credits: Vec<CreditProgram>,
     pub presets: Vec<Preset>,
     pub changelog: Vec<ChangelogEntry>,
@@ -2067,6 +2069,105 @@ pub struct FormerPlan {
 pub struct FormerName {
     pub name: String,
     pub plans: Vec<FormerPlan>,
+}
+
+/// The price of a million units, up to a number of them in a month.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct UnitStep {
+    pub up_to: Option<f64>,
+    pub usd_per_million: f64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct JobPlan {
+    pub name: String,
+    pub base_usd: f64,
+    /// Units a month that are in the price. A daily limit counts for 30 days.
+    pub units: f64,
+    /// The price of the units beyond these. Empty when the plan stops there, or when the vendor does not count units.
+    pub prices: Vec<UnitStep>,
+    /// The work stops when the credit is used up.
+    pub stops: bool,
+    pub credit_usd: f64,
+    /// The plan costs this share of the usage when that is more than `base_usd`.
+    pub fee_pct: f64,
+    /// Credit that pays only for the plan.
+    pub fee_credit_usd: f64,
+    /// Jobs a month that are in the price, where a vendor counts them a second time as events or requests.
+    pub jobs: f64,
+    pub job_usd_per_million: Option<f64>,
+    /// Who may use it, when not everybody can.
+    pub only_for: Option<String>,
+}
+
+/// A queue or a workflow engine for work in the background (data/job_services.json).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct JobService {
+    pub id: String,
+    pub provider: String,
+    pub name: String,
+    /// What the vendor counts, in the singular.
+    pub unit: String,
+    /// Units of a job in one piece. Null for an engine whose vendor has a queue for that.
+    pub units_one: Option<f64>,
+    /// Units of a job with saved steps: once for the job, and for each step. Null for a queue.
+    pub units_run: Option<f64>,
+    pub units_step: Option<f64>,
+    /// The second thing the vendor counts, once for each job.
+    pub job_unit: Option<String>,
+    /// The price of an hour of work on the vendor's machine with half a vCPU and 0.5 GB. Null when your code runs elsewhere.
+    pub hour_usd: Option<f64>,
+    /// The vendor says that the price falls with volume, but not from where.
+    pub at_most: bool,
+    pub plans: Vec<JobPlan>,
+    /// How it counts, and what another attempt costs.
+    pub counts: String,
+    pub retry: String,
+    pub runs_on: String,
+    /// How much can run at the same time, where the plan sets it.
+    pub at_once: Option<String>,
+    pub note: String,
+    pub sources: Vec<String>,
+    pub last_verified: String,
+}
+
+/// A service that starts a job on a schedule (data/cron_services.json).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct CronService {
+    pub id: String,
+    pub provider: String,
+    pub name: String,
+    pub free: String,
+    pub paid: String,
+    pub often: String,
+    pub runs_on: String,
+    pub note: Option<String>,
+    pub sources: Vec<String>,
+    pub last_verified: String,
+}
+
+/// One month of jobs that start in the background.
+#[derive(Debug, Clone, Copy, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct JobUse {
+    pub jobs: f64,
+    /// Parts of a job that are saved one by one. 1 is a job in one piece.
+    pub steps: f64,
+    /// How long the code of one job works, all steps together.
+    pub seconds: f64,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct JobEstimate {
+    pub plan: String,
+    /// What the vendor counts for the month.
+    pub units: f64,
+    pub monthly_usd: f64,
+    pub formula: String,
 }
 
 /// An AI coding tool with the plans it is sold in (data/coding_plans.json).

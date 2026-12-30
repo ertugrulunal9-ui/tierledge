@@ -1,10 +1,10 @@
 use crate::schema::{
-    AgentEstimate, AgentUse, AppEstimate, AppHost, AppSize, AppUse, CodingBuyer, CodingEstimate, CodingTool, CodingUse,
-    ActionsEstimate, ActionsPlan, ActionsRules, ActionsUse, AlternativeSummary, CopilotEstimate, CopilotModel, CopilotPlan, CopilotRules, CopilotUse,
-    Dataset, EmbeddingEstimate, EmbeddingModel, EmbeddingUse, ExpiryPoint, HostedPrice, HostedUse, ImageModel, ImageUse, LayerEstimate, LlmModel, LogEstimate, LogRule, LogUse, PaymentEstimate, PaymentService, PaymentUse,
-    PriceStep, ProjectBilling, ProjectEstimate, ProjectPlan, ProjectRule, ProjectUse, REQUESTS_PER_USER, Sandbox, SandboxEstimate, SandboxSize, SandboxUse, ScalingPoint, SearchApi, SearchEstimate, SearchUse, Service, SimulationOutput,
-    SsoEstimate, SsoPlan, StackInput, StorageEstimate, SpeechModel, SpeechUse, StoragePlan, StorageService, StorageStep, StorageUse, SwapPair, Tier,
-    Timestamps, TranscriptionModel, TranscriptionUse, TriggeredCliff, VectorEstimate, VectorServer, VectorStore, VectorUnit, VectorUse, ServerEstimate, ServerList, ServerNeed,
+    ActionsEstimate, ActionsPlan, ActionsRules, ActionsUse, AgentEstimate, AgentUse, AlternativeSummary, AppEstimate, AppHost, AppSize, AppUse, CodingBuyer, CodingEstimate, CodingTool,
+    CodingUse, CopilotEstimate, CopilotModel, CopilotPlan, CopilotRules, CopilotUse, Dataset, EmbeddingEstimate, EmbeddingModel, EmbeddingUse, ExpiryPoint, HostedPrice, HostedUse,
+    ImageModel, ImageUse, JobEstimate, JobService, JobUse, LayerEstimate, LlmModel, LogEstimate, LogRule, LogUse, PaymentEstimate, PaymentService, PaymentUse, PriceStep, ProjectBilling,
+    ProjectEstimate, ProjectPlan, ProjectRule, ProjectUse, REQUESTS_PER_USER, Sandbox, SandboxEstimate, SandboxSize, SandboxUse, ScalingPoint, SearchApi, SearchEstimate, SearchUse,
+    ServerEstimate, ServerList, ServerNeed, Service, SimulationOutput, SpeechModel, SpeechUse, SsoEstimate, SsoPlan, StackInput, StorageEstimate, StoragePlan, StorageService, StorageStep,
+    StorageUse, SwapPair, Tier, Timestamps, TranscriptionModel, TranscriptionUse, TriggeredCliff, VectorEstimate, VectorServer, VectorStore, VectorUnit, VectorUse,
 };
 
 /// Lifts a half that has no exact binary form (27.175) back to a half, so it rounds up as on an invoice.
@@ -1425,6 +1425,50 @@ pub fn estimate_storage(svc: &StorageService, usage: StorageUse) -> Option<Stora
     for e in svc.plans.iter().filter_map(|p| price_storage_plan(p, usage)) {
         if best.as_ref().is_none_or(|b| e.monthly_usd < b.monthly_usd) {
             best = Some(e);
+        }
+    }
+    best
+}
+
+/// The cheapest plan for a month of background jobs. `None` when the service cannot do such a job, or when no plan takes so many.
+pub fn estimate_jobs(s: &JobService, u: JobUse) -> Option<JobEstimate> {
+    let each = if u.steps <= 1.0 { s.units_one? } else { s.units_run? + s.units_step? * u.steps };
+    let units = u.jobs * each;
+    let work = round2(u.jobs * u.seconds * s.hour_usd.unwrap_or(0.0) / 3600.0);
+    let mut best: Option<JobEstimate> = None;
+    for p in &s.plans {
+        let over = (units - p.units).max(0.0);
+        if over > 0.0 && p.prices.is_empty() {
+            continue;
+        }
+        let mut from = 0.0;
+        let mut usd = 0.0;
+        for step in &p.prices {
+            let to = step.up_to.unwrap_or(f64::INFINITY).min(over);
+            usd += (to - from).max(0.0) * step.usd_per_million / 1e6;
+            from = to.max(from);
+        }
+        if over > from {
+            continue;
+        }
+        let counted = round2(usd);
+        let jobs = round2((u.jobs - p.jobs).max(0.0) * p.job_usd_per_million.unwrap_or(0.0) / 1e6);
+        let usage = counted + jobs + work;
+        if p.stops && usage > p.credit_usd {
+            continue;
+        }
+        let credit = usage.min(p.credit_usd);
+        let fee = round2((p.base_usd.max(usage * p.fee_pct / 100.0) - p.fee_credit_usd).max(0.0));
+        let monthly_usd = round2(usage - credit + fee);
+        let unit = format!("{}s", s.unit);
+        let job_unit = format!("{}s", s.job_unit.as_deref().unwrap_or("job"));
+        let parts = [("plan", fee), (unit.as_str(), counted), (job_unit.as_str(), jobs), ("running time", work)];
+        let mut formula = parts.iter().filter(|(_, usd)| *usd > 0.0).map(|(name, usd)| format!("{} ${}", name, fixed(*usd, 2))).collect::<Vec<_>>().join(" + ");
+        if credit > 0.0 {
+            formula.push_str(&format!(", less ${} of credit", fixed(credit, 2)));
+        }
+        if best.as_ref().is_none_or(|b| monthly_usd < b.monthly_usd) {
+            best = Some(JobEstimate { plan: p.name.clone(), units, monthly_usd, formula });
         }
     }
     best

@@ -71,6 +71,10 @@ declare module 'virtual:data/model_hosts' {
   const part: import('./lib/types').Dataset['model_hosts'];
   export default part;
 }
+declare module 'virtual:data/job_services' {
+  const part: import('./lib/types').Dataset['job_services'];
+  export default part;
+}
 declare module 'virtual:data/coding_plans' {
   const part: import('./lib/types').Dataset['coding_plans'];
   export default part;

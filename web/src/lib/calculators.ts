@@ -35,6 +35,7 @@ export const CALCULATOR_GROUPS: { name: string; items: Calculator[] }[] = [
       { path: '/bandwidth/', name: 'Bandwidth pricing', note: 'What 1 TB of traffic costs on each host.' },
       { path: '/postgres-pricing/', name: 'Postgres pricing', note: 'Neon, Supabase, PlanetScale and three more, by server size.' },
       { path: '/storage-pricing/', name: 'Object storage pricing', note: `S3, R2 and ${bundle.storage.length - 3} more on your own files and traffic.` },
+      { path: '/background-job-pricing/', name: 'Background jobs and cron', note: 'Inngest, Trigger.dev, Temporal, QStash and SQS on your own jobs.' },
       { path: '/log-pricing/', name: 'Log pricing', note: 'Which hosts charge for logs, and what errors cost on Sentry.' },
       { path: '/github-actions-pricing/', name: 'GitHub Actions minutes', note: 'How many you really get, and what your jobs cost.' },
       { path: '/heroku-migration/', name: 'Heroku migration', note: 'The same dynos and database on other hosts.' },

@@ -1,27 +1,22 @@
 import type {
+  ActionsEstimate,
+  ActionsPlan,
+  ActionsRules,
+  ActionsUse,
   AgentEstimate,
   AgentUse,
   AppEstimate,
   AppHost,
   AppSize,
   AppUse,
-  ActionsEstimate,
-  ActionsPlan,
-  ActionsRules,
-  ActionsUse,
+  CodingEstimate,
+  CodingTool,
+  CodingUse,
   CopilotEstimate,
   CopilotModel,
   CopilotPlan,
   CopilotRules,
   CopilotUse,
-  PaymentEstimate,
-  PaymentService,
-  PaymentUse,
-  PriceStep,
-  ProjectEstimate,
-  ProjectPlan,
-  ProjectRule,
-  ProjectUse,
   Dataset,
   EmbeddingEstimate,
   EmbeddingModel,
@@ -31,27 +26,37 @@ import type {
   HostedUse,
   ImageModel,
   ImageUse,
+  JobEstimate,
+  JobService,
+  JobUse,
   LayerEstimate,
   LlmModel,
   LogEstimate,
   LogRule,
   LogUse,
+  PaymentEstimate,
+  PaymentService,
+  PaymentUse,
+  PriceStep,
+  ProjectEstimate,
+  ProjectPlan,
+  ProjectRule,
+  ProjectUse,
   Sandbox,
   SandboxEstimate,
   SandboxPlan,
   SandboxSize,
   SandboxUse,
-  CodingEstimate,
-  CodingTool,
-  CodingUse,
+  ScalingPoint,
   SearchApi,
   SearchEstimate,
   ServerEstimate,
   ServerList,
   ServerNeed,
-  ScalingPoint,
   Service,
   SimulationOutput,
+  SpeechModel,
+  SpeechUse,
   SsoEstimate,
   SsoPlan,
   StackData,
@@ -63,13 +68,11 @@ import type {
   StorageUse,
   SwapPair,
   Tier,
-  SpeechModel,
-  SpeechUse,
   Timestamps,
+  TokenRates,
   TranscriptionModel,
   TranscriptionUse,
   TriggeredCliff,
-  TokenRates,
   VectorEstimate,
   VectorServer,
   VectorStore,
@@ -1000,6 +1003,39 @@ export function estimateSearch(a: SearchApi, u: { searches: number }): SearchEst
     }
     // For the same money, the bigger plan leaves more searches.
     if (!best || monthly_usd < best.monthly_usd || (monthly_usd === best.monthly_usd && monthly_usd > 0)) best = { plan: p.name, monthly_usd, formula };
+  }
+  return best;
+}
+
+/** The cheapest plan for a month of background jobs. Undefined when the service cannot do such a job, or when no plan takes so many. */
+export function estimateJobs(s: JobService, u: JobUse): JobEstimate | undefined {
+  const each = u.steps <= 1 ? s.units_one : s.units_run === null ? null : s.units_run + s.units_step! * u.steps;
+  if (each === null) return undefined;
+  const units = u.jobs * each;
+  const work = round2((u.jobs * u.seconds * (s.hour_usd ?? 0)) / 3600);
+  let best: JobEstimate | undefined;
+  for (const p of s.plans) {
+    const over = Math.max(units - p.units, 0);
+    if (over > 0 && p.prices.length === 0) continue;
+    let from = 0;
+    let usd = 0;
+    for (const step of p.prices) {
+      const to = Math.min(step.up_to ?? Infinity, over);
+      usd += (Math.max(to - from, 0) * step.usd_per_million) / 1e6;
+      from = Math.max(to, from);
+    }
+    if (over > from) continue;
+    const counted = round2(usd);
+    const jobs = round2((Math.max(u.jobs - p.jobs, 0) * (p.job_usd_per_million ?? 0)) / 1e6);
+    const usage = counted + jobs + work;
+    if (p.stops && usage > p.credit_usd) continue;
+    const credit = Math.min(usage, p.credit_usd);
+    const fee = round2(Math.max(Math.max(p.base_usd, (usage * p.fee_pct) / 100) - p.fee_credit_usd, 0));
+    const monthly_usd = round2(usage - credit + fee);
+    const parts: [string, number][] = [['plan', fee], [`${s.unit}s`, counted], [`${s.job_unit ?? 'job'}s`, jobs], ['running time', work]];
+    let formula = parts.filter(([, part]) => part > 0).map(([name, part]) => `${name} $${fixed(part, 2)}`).join(' + ');
+    if (credit > 0) formula += `, less $${fixed(credit, 2)} of credit`;
+    if (!best || monthly_usd < best.monthly_usd) best = { plan: p.name, units, monthly_usd, formula };
   }
   return best;
 }

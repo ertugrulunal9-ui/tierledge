@@ -1,3 +1,4 @@
+import { jobPlanLine } from '../lib/backgroundJobs';
 import { planCost, planIncludes, yearCost } from '../lib/codingPlans';
 import { specs } from '../lib/serverLists';
 import { embeddingBadge, embeddingPrice } from '../lib/embeddings';
@@ -154,6 +155,16 @@ export async function GET(): Promise<Response> {
     const est = estimateSandbox(b, sandboxUse(SANDBOX_EXAMPLES[0].state));
     lines.push(`- **${b.name}** (only inside ${b.only_with}): ${est ? `$${est.monthly_usd.toFixed(2)} for the same month` : 'no price for this size'}. ${b.note} Checked ${b.last_verified} at ${b.sources[0]}`);
   }
+  lines.push('');
+
+  lines.push(`## Background Jobs and Queues (${all.job_services.length} services)`, '', 'Prices a month in US dollars without tax. A step is a part of a job whose result is saved.', '');
+  for (const j of all.job_services) {
+    lines.push(`### ${j.name}`, '');
+    for (const p of j.plans) lines.push(`- ${jobPlanLine(j, p)}.`);
+    lines.push(`- Counts: ${j.counts}. A failed attempt ${j.retry[0].toLowerCase()}${j.retry.slice(1)}. Runs on: ${j.runs_on}.${j.at_once ? ` At the same time: ${j.at_once}.` : ''} ${j.note} Checked ${j.last_verified} at ${j.sources[0]}`, '');
+  }
+  lines.push(`## Cron Jobs (${all.cron_services.length} services)`, '');
+  for (const c of all.cron_services) lines.push(`- **${c.name}**: free: ${c.free}. After that: ${c.paid}. How often: ${c.often}. Runs on: ${c.runs_on}.${c.note ? ` ${c.note}` : ''} Checked ${c.last_verified} at ${c.sources[0]}`);
   lines.push('');
 
   lines.push(`## AI Coding Tools (${all.coding_plans.length} tools)`, '', 'US prices a month without tax. The amounts of usage of two tools cannot be compared unless they are in dollars.', '');

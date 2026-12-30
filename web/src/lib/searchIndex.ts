@@ -1,3 +1,4 @@
+import { jobPrice } from './backgroundJobs';
 import { ALTERNATIVE_PAGE_IDS } from './alternatives';
 import { CALCULATORS } from './calculators';
 import { closes, eventTitle, isDated, KIND, plannedChanges, stageOn } from './comingChanges';
@@ -45,6 +46,7 @@ const ALSO: Record<string, string> = {
   '/bandwidth/': 'egress traffic transfer cdn',
   '/postgres-pricing/': 'postgresql database sql soc2',
   '/storage-pricing/': 's3 bucket files blob egress',
+  '/background-job-pricing/': 'queue queues worker workers message cron crontab schedule scheduled scheduler workflow durable execution task async',
   '/log-pricing/': 'logs observability errors monitoring',
   '/github-actions-pricing/': 'ci runner build',
   '/heroku-migration/': 'dyno move alternative',
@@ -170,6 +172,8 @@ export function searchEntries(ds: Dataset): SearchEntry[] {
   for (const s of ds.payments) add('Payments', `/payment-fees/#${s.id}`, s.name, `${rateLabel(s)}${s.closes_on ? `. Stops on ${longDate(s.closes_on)}` : ''}`, 'fee checkout merchant of record');
   for (const l of ds.log_costs.filter((x) => !x.service_id)) add('Logs and errors', `/log-pricing/#${l.id}`, l.name, 'What its logs and errors cost.', 'monitoring observability');
   for (const r of ds.github_actions.runners) add('GitHub Actions', '/github-actions-pricing/', `GitHub Actions ${r.name}`, `${rate(r.usd_per_minute)} a minute`, `runner ci ${r.label ?? ''}`, 1);
+  for (const j of ds.job_services) add('Background jobs', `/background-job-pricing/#${j.id}`, j.name, jobPrice(j), `${j.provider} background jobs queue worker workflow durable execution`, 4);
+  for (const c of ds.cron_services) add('Cron jobs', `/background-job-pricing/#${c.id}`, c.name, `Free: ${c.free[0].toLowerCase()}${c.free.slice(1)}`, `${c.provider} cron schedule scheduler scheduled`, 2);
   // Other names that people type for these tools.
   const alsoCalled: Record<string, string> = { 'Grok Build': 'supergrok', Cursor: 'anysphere', 'JetBrains AI': 'junie air assistant', Amp: 'ampcode sourcegraph' };
   for (const t of ds.coding_plans.filter((x) => x.id !== 'github-copilot')) {
