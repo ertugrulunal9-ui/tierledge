@@ -291,6 +291,13 @@ const jsonLd = [
     </div>
   </div>
 
+  {brand.slug === 'deepseek' && (
+    <div class="panel">
+      <h2>The same models on other hosts</h2>
+      <p style="margin:0;">DeepSeek's models are open, so other companies sell them too, some for less and without peak hours: <a href="/open-model-pricing/deepseek/">DeepSeek prices on {ds.model_hosts.filter((h) => h.makes !== 'DeepSeek' && h.prices.some((p) => p.model.startsWith('deepseek-'))).length} other hosts</a>.</p>
+    </div>
+  )}
+
   <div class="panel">
     <h2>Other API price calculators</h2>
     <div class="link-grid" data-carry>

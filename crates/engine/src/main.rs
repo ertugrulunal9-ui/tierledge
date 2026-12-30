@@ -6,8 +6,8 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use tierledge_engine::credits::evaluate_credits;
 use tierledge_engine::loader::load_dataset;
-use tierledge_engine::pricing::{apply_scheduled_prices, estimate_actions, estimate_agent, estimate_app, estimate_copilot, estimate_embeddings, estimate_images, estimate_logs, estimate_payments, estimate_projects, estimate_sandbox, estimate_search, estimate_server, estimate_speech, estimate_sso, estimate_storage, estimate_transcription, estimate_vectors, simulate_stack};
-use tierledge_engine::schema::{ActionsUse, AgentUse, AppUse, CopilotUse, CreditProfile, EmbeddingUse, ImageUse, LogUse, PaymentUse, ProjectUse, SandboxUse, SearchUse, ServerNeed, SpeechUse, StackInput, StorageUse, TranscriptionUse, VectorUse};
+use tierledge_engine::pricing::{apply_scheduled_prices, estimate_actions, estimate_agent, estimate_app, estimate_copilot, estimate_embeddings, estimate_hosted, estimate_images, estimate_logs, estimate_payments, estimate_projects, estimate_sandbox, estimate_search, estimate_server, estimate_speech, estimate_sso, estimate_storage, estimate_transcription, estimate_vectors, simulate_stack};
+use tierledge_engine::schema::{ActionsUse, AgentUse, AppUse, CopilotUse, CreditProfile, EmbeddingUse, HostedUse, ImageUse, LogUse, PaymentUse, ProjectUse, SandboxUse, SearchUse, ServerNeed, SpeechUse, StackInput, StorageUse, TranscriptionUse, VectorUse};
 
 fn arg_val(args: &[String], flag: &str) -> Option<String> {
     args.windows(2).find(|w| w[0] == flag).map(|w| w[1].clone())
@@ -36,7 +36,7 @@ fn run() -> Result<(), String> {
         "validate" => {
             let ds = load_dataset(&data_dir)?;
             println!(
-                "OK: {} services, {} storage services, {} payment services, {} models, {} older models, {} other closing models, {} announced changes, {} spending limits, {} project rules, {} Copilot models, {} Actions runners, {} log rules, {} speech-to-text models, {} text-to-speech models, {} image prices, {} embedding models, {} vector databases, {} sandboxes, {} search APIs, {} app hosts, {} server lists, {} credits, {} presets, {} changelog entries, {} updates",
+                "OK: {} services, {} storage services, {} payment services, {} models, {} older models, {} other closing models, {} announced changes, {} spending limits, {} project rules, {} Copilot models, {} Actions runners, {} log rules, {} speech-to-text models, {} text-to-speech models, {} image prices, {} embedding models, {} vector databases, {} sandboxes, {} search APIs, {} app hosts, {} server lists, {} open models, {} hosts of open models, {} credits, {} presets, {} changelog entries, {} updates",
                 ds.services.len(),
                 ds.storage.len(),
                 ds.payments.len(),
@@ -58,6 +58,8 @@ fn run() -> Result<(), String> {
                 ds.search_apis.len(),
                 ds.app_hosts.len(),
                 ds.server_lists.len(),
+                ds.open_models.len(),
+                ds.model_hosts.len(),
                 ds.credits.len(),
                 ds.presets.len(),
                 ds.changelog.len(),
@@ -176,6 +178,13 @@ fn run() -> Result<(), String> {
             let rows: std::collections::BTreeMap<_, _> = ds.embeddings.iter().map(|m| (&m.id, estimate_embeddings(m, usage))).collect();
             println!("{}", serde_json::to_string_pretty(&rows).map_err(|e| e.to_string())?);
         }
+        "hosted" => {
+            let ds = load_dataset(&data_dir)?;
+            let raw = arg_val(&args, "--use").ok_or("--use <json> required")?;
+            let usage: HostedUse = serde_json::from_str(&raw).map_err(|e| e.to_string())?;
+            let rows: std::collections::BTreeMap<_, _> = ds.model_hosts.iter().map(|h| (&h.id, h.prices.iter().map(|p| estimate_hosted(p, usage)).collect::<Vec<_>>())).collect();
+            println!("{}", serde_json::to_string_pretty(&rows).map_err(|e| e.to_string())?);
+        }
         "vectors" => {
             let ds = load_dataset(&data_dir)?;
             let raw = arg_val(&args, "--use").ok_or("--use <json> required")?;
@@ -257,7 +266,7 @@ fn run() -> Result<(), String> {
             println!("{}", serde_json::to_string_pretty(&rows).map_err(|e| e.to_string())?);
         }
         _ => {
-            println!("Usage: tierledge-engine <validate|export|simulate|credits|sso|storage|payments|projects|copilot|actions|logs|transcription|speech|images|embeddings|vectors|apps|sandboxes|searches|agents> [--data data]");
+            println!("Usage: tierledge-engine <validate|export|simulate|credits|sso|storage|payments|projects|copilot|actions|logs|transcription|speech|images|embeddings|hosted|vectors|apps|sandboxes|searches|agents> [--data data]");
         }
     }
     Ok(())

@@ -2,7 +2,7 @@ use std::collections::HashSet;
 use std::fs;
 use std::path::Path;
 
-use crate::schema::{ActionsRules, AppHost, AppHostKind, ChangelogEntry, ClosingModel, ComingChange, CopilotRules, CreditProgram, Dataset, EmbeddingModel, ImageModel, LlmModel, LogRule, PaymentService, Preset, PriceStep, ProjectBilling, ProjectRule, RecordUpdate, Sandbox, SandboxSize, SearchApi, ServerList, Service, SpeechModel, SpendControl, SpendLimit, StorageService, TranscriptionModel, VectorStore};
+use crate::schema::{ActionsRules, AppHost, AppHostKind, ChangelogEntry, ClosingModel, ComingChange, CopilotRules, CreditProgram, Dataset, EmbeddingModel, ImageModel, LlmModel, LogRule, ModelHost, OpenModel, PaymentService, Preset, PriceStep, ProjectBilling, ProjectRule, RecordUpdate, Sandbox, SandboxSize, SearchApi, ServerList, Service, SpeechModel, SpendControl, SpendLimit, StorageService, TranscriptionModel, VectorStore};
 
 pub fn load_dataset(data_dir: &Path) -> Result<Dataset, String> {
     let mut services: Vec<Service> = load_dir(&data_dir.join("services"))?;
@@ -33,9 +33,11 @@ pub fn load_dataset(data_dir: &Path) -> Result<Dataset, String> {
     let changelog: Vec<ChangelogEntry> = load_file(&data_dir.join("changelog.json"))?;
     let app_hosts: Vec<AppHost> = load_file(&data_dir.join("app_hosts.json"))?;
     let server_lists: Vec<ServerList> = load_file(&data_dir.join("server_lists.json"))?;
+    let open_models: Vec<OpenModel> = load_file(&data_dir.join("open_models.json"))?;
+    let model_hosts: Vec<ModelHost> = load_file(&data_dir.join("model_hosts.json"))?;
     let mut updates: Vec<RecordUpdate> = load_file(&data_dir.join("updates.json"))?;
     updates.sort_by(|a, b| b.date.cmp(&a.date));
-    let ds = Dataset { services, storage, payments, models, older_models, closing_models, coming_changes, spend_limits, project_rules, copilot, github_actions, log_costs, transcription, text_to_speech, image_generation, embeddings, vector_stores, sandboxes, search_apis, app_hosts, server_lists, credits, presets, changelog, updates };
+    let ds = Dataset { services, storage, payments, models, older_models, closing_models, coming_changes, spend_limits, project_rules, copilot, github_actions, log_costs, transcription, text_to_speech, image_generation, embeddings, vector_stores, sandboxes, search_apis, app_hosts, server_lists, open_models, model_hosts, credits, presets, changelog, updates };
     validate_dataset(&ds)?;
     Ok(ds)
 }
@@ -318,6 +320,35 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
             }
             if p.servers.windows(2).any(|w| w[0].extra_usd >= w[1].extra_usd) {
                 return Err(format!("servers of {} are not in order of price", s.id));
+            }
+        }
+    }
+
+    let mut open_ids = HashSet::new();
+    for m in &ds.open_models {
+        if !open_ids.insert(m.id.as_str()) || m.name.is_empty() || m.family.is_empty() || !m.family.chars().all(|c| c.is_ascii_lowercase() || c == '-') {
+            return Err(format!("open model {} is a duplicate or has no name or family", m.id));
+        }
+        if !ds.model_hosts.iter().any(|h| h.prices.iter().any(|p| p.model == m.id)) {
+            return Err(format!("no host sells open model {}", m.id));
+        }
+    }
+    let mut host_ids = HashSet::new();
+    for h in &ds.model_hosts {
+        validate_date(&h.last_verified, &h.id)?;
+        if !host_ids.insert(h.id.as_str()) || h.prices.is_empty() || h.sources.is_empty() || h.sources.iter().any(|url| !url.starts_with("https://")) {
+            return Err(format!("model host {} is a duplicate or has no prices or https:// source", h.id));
+        }
+        if h.makes.as_ref().is_some_and(|maker| !ds.open_models.iter().any(|m| m.maker == *maker)) {
+            return Err(format!("model host {} makes none of the open models", h.id));
+        }
+        let mut offers = HashSet::new();
+        for p in &h.prices {
+            if !open_ids.contains(p.model.as_str()) || !offers.insert((p.model.as_str(), p.when.as_deref())) {
+                return Err(format!("{} lists {} twice, or it is not an open model", h.id, p.model));
+            }
+            if p.input_per_1m_usd <= 0.0 || p.output_per_1m_usd <= 0.0 || p.max_tokens == Some(0) || p.cached_input_per_1m_usd.is_some_and(|usd| !(usd > 0.0 && usd < p.input_per_1m_usd)) {
+                return Err(format!("{} on {} needs prices above zero, and repeated input below new input", p.model, h.id));
             }
         }
     }
@@ -717,6 +748,7 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
         .chain(ds.search_apis.iter().map(|x| &x.id).map(within("search_apis")))
         .chain(ds.app_hosts.iter().map(|x| &x.id).map(within("app_hosts")))
         .chain(ds.server_lists.iter().map(|x| &x.id).map(within("server_lists")))
+        .chain(ds.model_hosts.iter().map(|x| &x.id).map(within("model_hosts")))
         .chain(ds.log_costs.iter().map(|x| &x.id).map(within("log_costs")))
         .chain(ds.spend_limits.iter().map(|x| &x.id).map(within("spend_limits")))
         .chain(ds.project_rules.iter().map(|x| &x.service_id).map(within("project_rules")))

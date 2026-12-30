@@ -13,6 +13,7 @@ export const CALCULATOR_GROUPS: { name: string; items: Calculator[] }[] = [
     name: 'AI',
     items: [
       { path: '/llm/', name: 'LLM API prices', note: `${bundle.models.length} models on your own token volume.` },
+      { path: '/open-model-pricing/', name: 'Open model prices', note: `Kimi, GLM, Qwen, Llama and gpt-oss on ${bundle.model_hosts.length} hosts.` },
       { path: '/llm/shutdown-dates/', name: 'LLM shutdown dates', note: 'When GPT-4o closes, and what its replacement costs.' },
       { path: '/image-generation-pricing/', name: 'Image generation prices', note: 'What an image costs on GPT Image, Nano Banana and FLUX.' },
       { path: '/speech-to-text-pricing/', name: 'Speech-to-text prices', note: 'What an hour of audio costs, and what replaces whisper-1.' },

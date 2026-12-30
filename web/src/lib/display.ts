@@ -42,7 +42,7 @@ export function latestOf(...dates: string[]): string {
 export function verifiedRange(ds: Dataset): { oldest: string; newest: string } {
   const dates = [
     ds.services, ds.storage, ds.payments, ds.models, ds.older_models, ds.credits, ds.closing_models, ds.coming_changes.filter((c) => c.date === null || (c.until ?? c.date) >= BUILD_DATE), ds.spend_limits, ds.project_rules, ds.log_costs,
-    ds.transcription, ds.text_to_speech, ds.image_generation, ds.embeddings, ds.vector_stores, ds.sandboxes, ds.search_apis, ds.app_hosts, ds.server_lists, [ds.copilot, ds.github_actions],
+    ds.transcription, ds.text_to_speech, ds.image_generation, ds.embeddings, ds.vector_stores, ds.sandboxes, ds.search_apis, ds.app_hosts, ds.server_lists, ds.model_hosts, [ds.copilot, ds.github_actions],
   ].flatMap((rows: { last_verified: string }[]) => rows.map((r) => r.last_verified)).sort();
   return { oldest: dates[0], newest: dates[dates.length - 1] };
 }
@@ -74,11 +74,11 @@ export function listNames(names: string[]): string {
   return new Intl.ListFormat('en-US', { type: 'conjunction' }).format(names);
 }
 
-/** Token rates below a cent keep their significant digits: $0.006, not $0.01. */
 /** Where the price for long prompts starts. Most vendors charge it above a round number, xAI from one on (200,000 is stored as above 199,999). */
 export const longFrom = (above: number): string => (above % 1000 === 999 ? `from ${(above + 1).toLocaleString('en-US')}` : `above ${above.toLocaleString('en-US')}`);
 export const capitalized = (s: string): string => s[0].toUpperCase() + s.slice(1);
 
+/** Token rates below a cent keep their significant digits: $0.006, not $0.01. */
 export function rate(n: number): string {
   if (n > 0 && n < 0.00005) return 'under $0.0001';
   // Halves go up, also when the computed number falls a hair below them.

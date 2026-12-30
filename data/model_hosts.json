@@ -1,0 +1,268 @@
+[
+  {
+    "id": "moonshot",
+    "name": "Moonshot AI",
+    "makes": "Moonshot AI",
+    "prices": [
+      {"model": "kimi-k3.1-pro", "when": null, "input_per_1m_usd": 2, "cached_input_per_1m_usd": 0.2, "output_per_1m_usd": 10, "max_tokens": 1048576, "weights": null, "note": null},
+      {"model": "kimi-k3", "when": null, "input_per_1m_usd": 3, "cached_input_per_1m_usd": 0.3, "output_per_1m_usd": 15, "max_tokens": 1048576, "weights": null, "note": null},
+      {"model": "kimi-k3.2-flash", "when": null, "input_per_1m_usd": 0.3, "cached_input_per_1m_usd": 0.006, "output_per_1m_usd": 1.2, "max_tokens": 1048576, "weights": null, "note": null}
+    ],
+    "waiting": "Batch requests cost 40% less on Kimi K3.1 Pro and K3.",
+    "caching": "Works by itself. A repeated start of a prompt is kept for 5 minutes. Keeping it for an hour costs twice the input price once.",
+    "region": null,
+    "free": null,
+    "note": null,
+    "sources": ["https://platform.kimi.ai/docs/pricing/chat", "https://platform.kimi.ai/docs/pricing/batch", "https://platform.kimi.ai/docs/guide/context-caching"],
+    "last_verified": "2026-12-30"
+  },
+  {
+    "id": "zai",
+    "name": "Z.ai",
+    "makes": "Z.ai",
+    "prices": [
+      {"model": "glm-5.4", "when": null, "input_per_1m_usd": 1.4, "cached_input_per_1m_usd": 0.26, "output_per_1m_usd": 4.4, "max_tokens": null, "weights": null, "note": null},
+      {"model": "glm-5.3", "when": null, "input_per_1m_usd": 1.4, "cached_input_per_1m_usd": 0.26, "output_per_1m_usd": 4.4, "max_tokens": null, "weights": null, "note": null},
+      {"model": "glm-5.3-flash", "when": null, "input_per_1m_usd": 0.15, "cached_input_per_1m_usd": 0.03, "output_per_1m_usd": 0.5, "max_tokens": null, "weights": null, "note": null}
+    ],
+    "waiting": null,
+    "caching": "Storing repeated input is free for a limited time.",
+    "region": null,
+    "free": null,
+    "note": null,
+    "sources": ["https://docs.z.ai/guides/overview/pricing"],
+    "last_verified": "2026-12-30"
+  },
+  {
+    "id": "deepseek",
+    "name": "DeepSeek",
+    "makes": "DeepSeek",
+    "prices": [
+      {"model": "deepseek-v4.1-flash-1214", "when": "Peak hours", "input_per_1m_usd": 0.3, "cached_input_per_1m_usd": 0.006, "output_per_1m_usd": 1.2, "max_tokens": 1000000, "weights": null, "note": null},
+      {"model": "deepseek-v4.1-flash-1214", "when": "Other hours", "input_per_1m_usd": 0.15, "cached_input_per_1m_usd": 0.003, "output_per_1m_usd": 0.6, "max_tokens": 1000000, "weights": null, "note": null},
+      {"model": "deepseek-v4-pro-0813", "when": "Peak hours", "input_per_1m_usd": 1.32, "cached_input_per_1m_usd": 0.044, "output_per_1m_usd": 3.96, "max_tokens": 1000000, "weights": null, "note": null},
+      {"model": "deepseek-v4-pro-0813", "when": "Other hours", "input_per_1m_usd": 0.66, "cached_input_per_1m_usd": 0.022, "output_per_1m_usd": 1.98, "max_tokens": 1000000, "weights": null, "note": null}
+    ],
+    "waiting": "Half price outside peak hours. Peak is 01:00 to 04:00 and 06:00 to 10:00 UTC from Monday to Friday, except on Chinese public holidays.",
+    "caching": null,
+    "region": null,
+    "free": null,
+    "note": null,
+    "sources": ["https://api-docs.deepseek.com/quick_start/pricing"],
+    "last_verified": "2026-12-30"
+  },
+  {
+    "id": "alibaba",
+    "name": "Alibaba Cloud",
+    "makes": "Alibaba",
+    "prices": [
+      {"model": "qwen3.8-27b", "when": null, "input_per_1m_usd": 0.5, "cached_input_per_1m_usd": 0.1, "output_per_1m_usd": 3, "max_tokens": 1000000, "weights": null, "note": null},
+      {"model": "qwen4-35b-a3b", "when": null, "input_per_1m_usd": 0.06, "cached_input_per_1m_usd": null, "output_per_1m_usd": 0.36, "max_tokens": 1000000, "weights": null, "note": "Repeated input costs less, but the price list does not say how much."}
+    ],
+    "waiting": null,
+    "caching": "Works by itself for prompts that start with the same 1,024 tokens or more.",
+    "region": "These are the prices for Singapore, which Alibaba calls \"International\". Other regions cost less.",
+    "free": "1 million tokens on each of these models for the first 90 days of an account, in Singapore only.",
+    "note": null,
+    "sources": ["https://www.alibabacloud.com/help/en/model-studio/model-pricing", "https://www.alibabacloud.com/help/en/model-studio/context-cache"],
+    "last_verified": "2026-12-30"
+  },
+  {
+    "id": "minimax",
+    "name": "MiniMax",
+    "makes": "MiniMax",
+    "prices": [
+      {"model": "minimax-m4", "when": null, "input_per_1m_usd": 0.8, "cached_input_per_1m_usd": 0.05, "output_per_1m_usd": 3.1, "max_tokens": null, "weights": null, "note": null},
+      {"model": "minimax-m3.1-flash", "when": null, "input_per_1m_usd": 0.15, "cached_input_per_1m_usd": 0.015, "output_per_1m_usd": 0.6, "max_tokens": null, "weights": null, "note": null},
+      {"model": "minimax-m3", "when": null, "input_per_1m_usd": 0.3, "cached_input_per_1m_usd": 0.06, "output_per_1m_usd": 1.2, "max_tokens": 512000, "weights": null, "note": "Longer prompts cost twice as much."}
+    ],
+    "waiting": null,
+    "caching": null,
+    "region": "Servers in the USA cost 50% more on MiniMax M4.",
+    "free": null,
+    "note": null,
+    "sources": ["https://platform.minimax.io/docs/pricing/overview"],
+    "last_verified": "2026-12-30"
+  },
+  {
+    "id": "together",
+    "name": "Together AI",
+    "makes": null,
+    "prices": [
+      {"model": "kimi-k3.1-pro", "when": null, "input_per_1m_usd": 2, "cached_input_per_1m_usd": 0.2, "output_per_1m_usd": 10, "max_tokens": 1048576, "weights": "4-bit", "note": null},
+      {"model": "kimi-k3", "when": null, "input_per_1m_usd": 3, "cached_input_per_1m_usd": 0.3, "output_per_1m_usd": 15, "max_tokens": 1048576, "weights": null, "note": null},
+      {"model": "glm-5.3", "when": null, "input_per_1m_usd": 1.26, "cached_input_per_1m_usd": 0.234, "output_per_1m_usd": 3.96, "max_tokens": 1048575, "weights": "4-bit", "note": null},
+      {"model": "glm-5.3-flash", "when": null, "input_per_1m_usd": 0.15, "cached_input_per_1m_usd": 0.03, "output_per_1m_usd": 0.5, "max_tokens": 1048575, "weights": "4-bit", "note": null},
+      {"model": "deepseek-v4.1-flash-1214", "when": null, "input_per_1m_usd": 0.24, "cached_input_per_1m_usd": 0.0048, "output_per_1m_usd": 0.96, "max_tokens": 1000000, "weights": "4-bit", "note": null},
+      {"model": "muse-spark-open", "when": null, "input_per_1m_usd": 1.25, "cached_input_per_1m_usd": 0.15, "output_per_1m_usd": 4.25, "max_tokens": 1048576, "weights": "4-bit", "note": null},
+      {"model": "minimax-m3.1-flash", "when": null, "input_per_1m_usd": 0.15, "cached_input_per_1m_usd": 0.015, "output_per_1m_usd": 0.6, "max_tokens": 1048576, "weights": "4-bit", "note": null}
+    ],
+    "waiting": "No batch discount on these models. DeepSeek V4.1 Flash 1214 also comes as \"Spot\" for $0.06 in and $0.24 out.",
+    "caching": "Works by itself, but not on every request.",
+    "region": "Servers in the USA alone cost 25% more. Muse Spark Open is not offered that way.",
+    "free": null,
+    "note": null,
+    "sources": ["https://docs.together.ai/docs/serverless/models", "https://docs.together.ai/docs/serverless/overview", "https://docs.together.ai/docs/inference/batch/overview"],
+    "last_verified": "2026-12-30"
+  },
+  {
+    "id": "fireworks",
+    "name": "Fireworks AI",
+    "makes": null,
+    "prices": [
+      {"model": "gpt-oss-120b", "when": null, "input_per_1m_usd": 0.15, "cached_input_per_1m_usd": 0.015, "output_per_1m_usd": 0.6, "max_tokens": null, "weights": null, "note": null},
+      {"model": "kimi-k3.1-pro", "when": null, "input_per_1m_usd": 2, "cached_input_per_1m_usd": 0.2, "output_per_1m_usd": 10, "max_tokens": null, "weights": null, "note": null},
+      {"model": "kimi-k3", "when": null, "input_per_1m_usd": 3, "cached_input_per_1m_usd": 0.3, "output_per_1m_usd": 15, "max_tokens": null, "weights": null, "note": null},
+      {"model": "glm-5.4", "when": null, "input_per_1m_usd": 1.4, "cached_input_per_1m_usd": 0.26, "output_per_1m_usd": 4.4, "max_tokens": null, "weights": null, "note": null},
+      {"model": "glm-5.3", "when": null, "input_per_1m_usd": 1.4, "cached_input_per_1m_usd": 0.26, "output_per_1m_usd": 4.4, "max_tokens": null, "weights": null, "note": null},
+      {"model": "glm-5.3-flash", "when": null, "input_per_1m_usd": 0.15, "cached_input_per_1m_usd": 0.03, "output_per_1m_usd": 0.5, "max_tokens": null, "weights": null, "note": null},
+      {"model": "deepseek-v4.1-flash-1214", "when": null, "input_per_1m_usd": 0.15, "cached_input_per_1m_usd": 0.003, "output_per_1m_usd": 0.6, "max_tokens": null, "weights": null, "note": null},
+      {"model": "muse-spark-open", "when": null, "input_per_1m_usd": 1.25, "cached_input_per_1m_usd": 0.15, "output_per_1m_usd": 4.25, "max_tokens": null, "weights": null, "note": null},
+      {"model": "minimax-m4", "when": null, "input_per_1m_usd": 0.8, "cached_input_per_1m_usd": 0.05, "output_per_1m_usd": 3.1, "max_tokens": null, "weights": null, "note": null},
+      {"model": "minimax-m3.1-flash", "when": null, "input_per_1m_usd": 0.15, "cached_input_per_1m_usd": 0.015, "output_per_1m_usd": 0.6, "max_tokens": null, "weights": null, "note": null},
+      {"model": "minimax-m3", "when": null, "input_per_1m_usd": 0.3, "cached_input_per_1m_usd": 0.06, "output_per_1m_usd": 1.2, "max_tokens": null, "weights": null, "note": null}
+    ],
+    "waiting": "Batch jobs cost 50% less. \"Spot\" is half price on many models, but requests can be refused when it is busy. \"Flex\" is slower: it costs half on GLM-5.3 and GLM-5.3-Flash, and halves only the input price on DeepSeek V4.1 Flash 1214.",
+    "caching": "Works by itself. No fee for writing.",
+    "region": "Servers in the USA alone cost 25% or 50% more, by model. Muse Spark Open runs there at the normal price.",
+    "free": null,
+    "note": null,
+    "sources": ["https://docs.fireworks.ai/serverless/pricing", "https://fireworks.ai/pricing", "https://docs.fireworks.ai/guides/batch-inference"],
+    "last_verified": "2026-12-30"
+  },
+  {
+    "id": "deepinfra",
+    "name": "DeepInfra",
+    "makes": null,
+    "prices": [
+      {"model": "gpt-oss-120b", "when": null, "input_per_1m_usd": 0.037, "cached_input_per_1m_usd": 0.0185, "output_per_1m_usd": 0.17, "max_tokens": 131072, "weights": "16-bit", "note": null},
+      {"model": "gpt-oss-20b", "when": null, "input_per_1m_usd": 0.03, "cached_input_per_1m_usd": 0.015, "output_per_1m_usd": 0.14, "max_tokens": 131072, "weights": "16-bit", "note": null},
+      {"model": "kimi-k3.1-pro", "when": null, "input_per_1m_usd": 1.9, "cached_input_per_1m_usd": 0.19, "output_per_1m_usd": 9.5, "max_tokens": 1048576, "weights": null, "note": "5% off the list price of $2.00 and $10.00. No end date is given."},
+      {"model": "kimi-k3", "when": null, "input_per_1m_usd": 2.85, "cached_input_per_1m_usd": 0.285, "output_per_1m_usd": 14.25, "max_tokens": 1048576, "weights": "4-bit", "note": null},
+      {"model": "kimi-k2.6", "when": null, "input_per_1m_usd": 0.75, "cached_input_per_1m_usd": 0.15, "output_per_1m_usd": 3.5, "max_tokens": 262144, "weights": "4-bit", "note": null},
+      {"model": "glm-5.4", "when": null, "input_per_1m_usd": 1.19, "cached_input_per_1m_usd": 0.221, "output_per_1m_usd": 3.74, "max_tokens": 1000000, "weights": "4-bit", "note": null},
+      {"model": "glm-5.3", "when": null, "input_per_1m_usd": 0.5625, "cached_input_per_1m_usd": 0.125, "output_per_1m_usd": 2.5, "max_tokens": 1048576, "weights": "4-bit", "note": null},
+      {"model": "glm-5.3-flash", "when": null, "input_per_1m_usd": 0.15, "cached_input_per_1m_usd": 0.03, "output_per_1m_usd": 0.5, "max_tokens": 1048576, "weights": "4-bit", "note": null},
+      {"model": "deepseek-v4.1-flash-1214", "when": null, "input_per_1m_usd": 0.098, "cached_input_per_1m_usd": 0.0029, "output_per_1m_usd": 0.294, "max_tokens": 1048576, "weights": "8-bit", "note": null},
+      {"model": "deepseek-v4-pro-0813", "when": null, "input_per_1m_usd": 1.3, "cached_input_per_1m_usd": 0.1, "output_per_1m_usd": 2.6, "max_tokens": 1048576, "weights": "8-bit", "note": null},
+      {"model": "qwen3.8-27b", "when": null, "input_per_1m_usd": 0.15, "cached_input_per_1m_usd": 0.0375, "output_per_1m_usd": 1.875, "max_tokens": 262144, "weights": "8-bit", "note": null},
+      {"model": "qwen4-35b-a3b", "when": null, "input_per_1m_usd": 0.048, "cached_input_per_1m_usd": 0.0024, "output_per_1m_usd": 0.288, "max_tokens": 1048576, "weights": "4-bit", "note": "20% off the list price of $0.06 and $0.36. No end date is given."},
+      {"model": "llama-4-scout", "when": null, "input_per_1m_usd": 0.1, "cached_input_per_1m_usd": null, "output_per_1m_usd": 0.3, "max_tokens": 327680, "weights": "8-bit", "note": null},
+      {"model": "llama-3.3-70b", "when": null, "input_per_1m_usd": 0.1, "cached_input_per_1m_usd": null, "output_per_1m_usd": 0.32, "max_tokens": 131072, "weights": "8-bit", "note": "Sold as \"Turbo\"."},
+      {"model": "llama-3.1-8b", "when": null, "input_per_1m_usd": 0.02, "cached_input_per_1m_usd": null, "output_per_1m_usd": 0.04, "max_tokens": 131072, "weights": "8-bit", "note": "Sold as \"Turbo\"."},
+      {"model": "minimax-m3", "when": null, "input_per_1m_usd": 0.28, "cached_input_per_1m_usd": 0.056, "output_per_1m_usd": 1.1, "max_tokens": 524288, "weights": "8-bit", "note": null}
+    ],
+    "waiting": "\"Flex\" takes 20% off on some models, but requests can wait or fail when the model is busy.",
+    "caching": null,
+    "region": null,
+    "free": null,
+    "note": null,
+    "sources": ["https://deepinfra.com/pricing", "https://api.deepinfra.com/models/list"],
+    "last_verified": "2026-12-30"
+  },
+  {
+    "id": "baseten",
+    "name": "Baseten",
+    "makes": null,
+    "prices": [
+      {"model": "gpt-oss-120b", "when": null, "input_per_1m_usd": 0.1, "cached_input_per_1m_usd": null, "output_per_1m_usd": 0.5, "max_tokens": null, "weights": null, "note": null},
+      {"model": "kimi-k3.1-pro", "when": null, "input_per_1m_usd": 2, "cached_input_per_1m_usd": 0.2, "output_per_1m_usd": 10, "max_tokens": null, "weights": null, "note": null},
+      {"model": "kimi-k3", "when": null, "input_per_1m_usd": 3, "cached_input_per_1m_usd": 0.3, "output_per_1m_usd": 15, "max_tokens": null, "weights": null, "note": null},
+      {"model": "glm-5.4", "when": null, "input_per_1m_usd": 1.4, "cached_input_per_1m_usd": 0.18, "output_per_1m_usd": 4.4, "max_tokens": null, "weights": null, "note": null},
+      {"model": "glm-5.3", "when": null, "input_per_1m_usd": 1.4, "cached_input_per_1m_usd": 0.14, "output_per_1m_usd": 4.4, "max_tokens": null, "weights": null, "note": null},
+      {"model": "glm-5.3-flash", "when": null, "input_per_1m_usd": 0.15, "cached_input_per_1m_usd": 0.03, "output_per_1m_usd": 0.5, "max_tokens": null, "weights": null, "note": null},
+      {"model": "deepseek-v4.1-flash-1214", "when": null, "input_per_1m_usd": 0.25, "cached_input_per_1m_usd": 0.005, "output_per_1m_usd": 1, "max_tokens": null, "weights": null, "note": null},
+      {"model": "deepseek-v4-pro-0813", "when": null, "input_per_1m_usd": 1.32, "cached_input_per_1m_usd": 0.132, "output_per_1m_usd": 3.96, "max_tokens": null, "weights": null, "note": null},
+      {"model": "muse-spark-open", "when": null, "input_per_1m_usd": 1.25, "cached_input_per_1m_usd": 0.15, "output_per_1m_usd": 4.25, "max_tokens": null, "weights": null, "note": null}
+    ],
+    "waiting": null,
+    "caching": null,
+    "region": null,
+    "free": null,
+    "note": "GLM-5.3 and DeepSeek also come as \"Fast\" for a higher price.",
+    "sources": ["https://www.baseten.co/pricing/"],
+    "last_verified": "2026-12-30"
+  },
+  {
+    "id": "novita",
+    "name": "Novita AI",
+    "makes": null,
+    "prices": [
+      {"model": "kimi-k3.1-pro", "when": null, "input_per_1m_usd": 2, "cached_input_per_1m_usd": 0.2, "output_per_1m_usd": 10, "max_tokens": 1000000, "weights": null, "note": null},
+      {"model": "kimi-k3", "when": null, "input_per_1m_usd": 3, "cached_input_per_1m_usd": 0.3, "output_per_1m_usd": 15, "max_tokens": 1000000, "weights": null, "note": null},
+      {"model": "kimi-k2.6", "when": null, "input_per_1m_usd": 0.8, "cached_input_per_1m_usd": 0.16, "output_per_1m_usd": 3.4, "max_tokens": 262000, "weights": null, "note": null},
+      {"model": "glm-5.4", "when": null, "input_per_1m_usd": 1.4, "cached_input_per_1m_usd": 0.26, "output_per_1m_usd": 4.4, "max_tokens": 1000000, "weights": null, "note": null},
+      {"model": "glm-5.3", "when": null, "input_per_1m_usd": 1.4, "cached_input_per_1m_usd": 0.26, "output_per_1m_usd": 4.4, "max_tokens": 1000000, "weights": null, "note": null},
+      {"model": "glm-5.3-flash", "when": null, "input_per_1m_usd": 0.15, "cached_input_per_1m_usd": 0.03, "output_per_1m_usd": 0.5, "max_tokens": 1000000, "weights": null, "note": null},
+      {"model": "deepseek-v4.1-flash-1214", "when": null, "input_per_1m_usd": 0.3, "cached_input_per_1m_usd": 0.006, "output_per_1m_usd": 1.2, "max_tokens": 1000000, "weights": null, "note": null},
+      {"model": "deepseek-v4-pro-0813", "when": null, "input_per_1m_usd": 1.32, "cached_input_per_1m_usd": 0.044, "output_per_1m_usd": 3.96, "max_tokens": 1000000, "weights": null, "note": null},
+      {"model": "qwen3.8-27b", "when": null, "input_per_1m_usd": 0.42, "cached_input_per_1m_usd": 0.085, "output_per_1m_usd": 3, "max_tokens": 1000000, "weights": null, "note": null},
+      {"model": "qwen4-35b-a3b", "when": null, "input_per_1m_usd": 0.057, "cached_input_per_1m_usd": 0.02, "output_per_1m_usd": 0.339, "max_tokens": 1000000, "weights": null, "note": null}
+    ],
+    "waiting": "Batch requests cost 50% less on supported models. Novita calls this an introductory discount.",
+    "caching": "Kimi and some Qwen models have a price for writing. It equals the input price on Kimi for 5 minutes, and is twice as high for an hour.",
+    "region": null,
+    "free": null,
+    "note": null,
+    "sources": ["https://novita.ai/pricing"],
+    "last_verified": "2026-12-30"
+  },
+  {
+    "id": "cloudflare",
+    "name": "Cloudflare Workers AI",
+    "makes": null,
+    "prices": [
+      {"model": "gpt-oss-120b", "when": null, "input_per_1m_usd": 0.35, "cached_input_per_1m_usd": null, "output_per_1m_usd": 0.75, "max_tokens": null, "weights": null, "note": null},
+      {"model": "gpt-oss-20b", "when": null, "input_per_1m_usd": 0.2, "cached_input_per_1m_usd": null, "output_per_1m_usd": 0.3, "max_tokens": null, "weights": null, "note": null},
+      {"model": "kimi-k2.6", "when": null, "input_per_1m_usd": 0.95, "cached_input_per_1m_usd": 0.16, "output_per_1m_usd": 4, "max_tokens": null, "weights": null, "note": null},
+      {"model": "glm-5.3", "when": null, "input_per_1m_usd": 1.4, "cached_input_per_1m_usd": 0.26, "output_per_1m_usd": 4.4, "max_tokens": null, "weights": null, "note": null},
+      {"model": "glm-5.3-flash", "when": null, "input_per_1m_usd": 0.15, "cached_input_per_1m_usd": 0.03, "output_per_1m_usd": 0.5, "max_tokens": null, "weights": null, "note": null},
+      {"model": "deepseek-v4.1-flash-1214", "when": null, "input_per_1m_usd": 0.3, "cached_input_per_1m_usd": 0.006, "output_per_1m_usd": 1.2, "max_tokens": null, "weights": null, "note": null},
+      {"model": "deepseek-v4-pro-0813", "when": null, "input_per_1m_usd": 1.32, "cached_input_per_1m_usd": 0.044, "output_per_1m_usd": 3.96, "max_tokens": null, "weights": null, "note": null},
+      {"model": "qwen3.8-27b", "when": null, "input_per_1m_usd": 0.45, "cached_input_per_1m_usd": null, "output_per_1m_usd": 3.2, "max_tokens": null, "weights": null, "note": null},
+      {"model": "llama-4-scout", "when": null, "input_per_1m_usd": 0.27, "cached_input_per_1m_usd": null, "output_per_1m_usd": 0.85, "max_tokens": null, "weights": null, "note": null},
+      {"model": "llama-3.3-70b", "when": null, "input_per_1m_usd": 0.293, "cached_input_per_1m_usd": null, "output_per_1m_usd": 2.253, "max_tokens": null, "weights": "8-bit", "note": null},
+      {"model": "llama-3.1-8b", "when": null, "input_per_1m_usd": 0.045, "cached_input_per_1m_usd": null, "output_per_1m_usd": 0.384, "max_tokens": null, "weights": "8-bit", "note": "The version called \"fp8-fast\". The older ones cost more."}
+    ],
+    "waiting": null,
+    "caching": null,
+    "region": null,
+    "free": "10,000 Neurons a day, worth $0.11. Kimi, GLM and DeepSeek still need the $5 Workers Paid plan or prepaid credits.",
+    "note": "Our totals leave out the free Neurons and the price of the plan.",
+    "sources": ["https://developers.cloudflare.com/workers-ai/platform/pricing/"],
+    "last_verified": "2026-12-30"
+  },
+  {
+    "id": "groq",
+    "name": "Groq",
+    "makes": null,
+    "prices": [
+      {"model": "gpt-oss-120b", "when": null, "input_per_1m_usd": 0.33, "cached_input_per_1m_usd": 0.165, "output_per_1m_usd": 0.71, "max_tokens": 131072, "weights": null, "note": null},
+      {"model": "gpt-oss-20b", "when": null, "input_per_1m_usd": 0.17, "cached_input_per_1m_usd": 0.085, "output_per_1m_usd": 0.36, "max_tokens": 131072, "weights": null, "note": null},
+      {"model": "qwen3.8-27b", "when": null, "input_per_1m_usd": 0.8, "cached_input_per_1m_usd": null, "output_per_1m_usd": 4, "max_tokens": 131072, "weights": null, "note": "A preview that Groq does not recommend for production."}
+    ],
+    "waiting": "Batch requests cost 50% less on gpt-oss. The discount for repeated input does not come on top.",
+    "caching": "Works by itself on gpt-oss and halves the input price.",
+    "region": null,
+    "free": "A plan with up to 100 requests and 200,000 tokens a day on each of these models.",
+    "note": "Llama 3.3 70B and 3.1 8B are sold by contract only, without a public price. Groq lists about 500 tokens a second for gpt-oss-120b.",
+    "sources": ["https://console.groq.com/docs/models", "https://console.groq.com/docs/prompt-caching", "https://console.groq.com/docs/batch"],
+    "last_verified": "2026-12-30"
+  },
+  {
+    "id": "cerebras",
+    "name": "Cerebras",
+    "makes": null,
+    "prices": [
+      {"model": "gpt-oss-120b", "when": null, "input_per_1m_usd": 0.35, "cached_input_per_1m_usd": null, "output_per_1m_usd": 0.75, "max_tokens": 131000, "weights": null, "note": null},
+      {"model": "qwen3.8-27b", "when": null, "input_per_1m_usd": 0.99, "cached_input_per_1m_usd": null, "output_per_1m_usd": 1.49, "max_tokens": 131072, "weights": null, "note": null}
+    ],
+    "waiting": null,
+    "caching": "Makes answers faster, but repeated input costs the same as new input.",
+    "region": null,
+    "free": "$5 once after you add a payment method. It ends after 30 days.",
+    "note": "Built for speed: Cerebras lists about 3,000 tokens a second for gpt-oss-120b.",
+    "sources": ["https://www.cerebras.ai/pricing", "https://inference-docs.cerebras.ai/models/openai-oss", "https://inference-docs.cerebras.ai/capabilities/prompt-caching"],
+    "last_verified": "2026-12-30"
+  }
+]

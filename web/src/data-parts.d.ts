@@ -63,6 +63,14 @@ declare module 'virtual:data/transcription' {
   const part: import('./lib/types').Dataset['transcription'];
   export default part;
 }
+declare module 'virtual:data/open_models' {
+  const part: import('./lib/types').Dataset['open_models'];
+  export default part;
+}
+declare module 'virtual:data/model_hosts' {
+  const part: import('./lib/types').Dataset['model_hosts'];
+  export default part;
+}
 declare module 'virtual:data/search_apis' {
   const part: import('./lib/types').Dataset['search_apis'];
   export default part;

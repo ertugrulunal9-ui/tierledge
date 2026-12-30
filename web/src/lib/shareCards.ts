@@ -23,6 +23,7 @@ import { canonicalUrl } from './siteConfig';
 import { billOn, closingLlms, evenAt } from './shutdowns';
 import { AUTH_EXAMPLES, rankAuth } from './authPrices';
 import { DATABASE_EXAMPLES, rankDatabases } from './databasePrices';
+import { FAMILIES, familyPath, rankHosted } from './openModels';
 import { cores, ownLists, ram, stock } from './serverLists';
 import { listPath, rankServers, SERVER_EXAMPLES } from './serverPrices';
 import { describeSso, rankSso, SSO_START } from './sso';
@@ -361,6 +362,26 @@ cards.set('/ai-agent-cost/', {
   checked: month(...ds.models.map((m) => m.last_verified)),
   rows: spread(agentBills).map((r) => ({ label: r.model.name, values: [`${usd(r.est.monthly_usd)}/mo`] })),
 });
+
+const openBills = ds.open_models.map((m) => ({ m, rows: rankHosted(ds, m.id, chat) })).filter(({ m }) => FAMILIES.some((f) => f.lead === m.id)).sort((a, b) => a.rows[0].usd - b.rows[0].usd);
+cards.set('/open-model-pricing/', {
+  section: 'Open models',
+  title: 'What does an open model cost on each host?',
+  note: `${chat.label}: ${describeUsage(chat)}.`,
+  checked: month(...ds.model_hosts.map((h) => h.last_verified)),
+  columns: ['Cheapest host', 'Dearest'],
+  rows: ['gpt-oss-120b', 'glm-5.3', 'qwen3.8-27b', 'kimi-k3.1-pro'].map((id) => openBills.find((r) => r.m.id === id)!).map(({ m, rows }) => ({ label: m.name, values: [usd(rows[0].usd), usd(rows[rows.length - 1].usd)] })),
+});
+for (const f of FAMILIES) {
+  const { m, rows } = openBills.find((r) => r.m.id === f.lead)!;
+  cards.set(familyPath(f.slug), {
+    section: 'Open models',
+    title: `What does ${f.name} cost on each host?`,
+    note: `${m.name}, ${chat.label.toLowerCase()}: ${describeUsage(chat)}.`,
+    checked: month(...rows.map((r) => r.host.last_verified)),
+    rows: spread(rows).map((r) => ({ label: r.name, values: [`${usd(r.usd)}/mo`] })),
+  });
+}
 
 const searchBills = rankSearches(ds, SEARCH_EXAMPLES[0].state).filter((r) => r.est);
 cards.set('/search-api-pricing/', {

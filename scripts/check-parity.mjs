@@ -15,7 +15,7 @@ fs.mkdirSync(tmpDir, { recursive: true });
 fs.writeFileSync(path.join(tmpDir, 'pricing.ts'), tsPricing);
 fs.writeFileSync(path.join(tmpDir, 'credits.ts'), tsCredits);
 
-const { applyScheduledPrices, estimateActions, estimateAgent, estimateApp, estimateCopilot, estimateEmbeddings, estimateImages, estimateLogs, estimateSpeech, estimateSso, estimatePayments, estimateProjects, estimateSandbox, estimateSearch, estimateServer, estimateStorage, estimateTranscription, estimateVectors, simulateStack } = await import(path.join(tmpDir, 'pricing.ts'));
+const { applyScheduledPrices, estimateActions, estimateAgent, estimateApp, estimateCopilot, estimateEmbeddings, estimateHosted, estimateImages, estimateLogs, estimateSpeech, estimateSso, estimatePayments, estimateProjects, estimateSandbox, estimateSearch, estimateServer, estimateStorage, estimateTranscription, estimateVectors, simulateStack } = await import(path.join(tmpDir, 'pricing.ts'));
 const { evaluateCredits } = await import(path.join(tmpDir, 'credits.ts'));
 
 // Built once and called directly: `cargo run` checks the whole workspace again on each of the hundreds of calls.
@@ -465,6 +465,22 @@ for (const tokens_once of [0, 1, 9_302_325, 9_302_326, 50_000_000, 200_000_001, 
     }
   }
   if (failed === failedBefore) console.log(`PARITY OK: ${tokens_once} tokens into vectors`);
+}
+
+for (const [requests_per_day, input_tokens, output_tokens] of [[1, 1, 0], [1000, 1500, 300], [300, 60_000, 2000], [20_000, 400, 20], [7777, 123_457, 98_765]]) {
+  const failedBefore = failed;
+  for (const cache_pct of [0, 33, 50, 90]) {
+    const use = { requests_per_day, input_tokens, output_tokens, cache_pct };
+    const rust = runRust(['hosted', '--data', 'data', '--use', JSON.stringify(use)]);
+    for (const h of bundle.model_hosts) {
+      const ts = h.prices.map((p) => estimateHosted(p, use));
+      if (JSON.stringify(rust[h.id]) !== JSON.stringify(ts)) {
+        console.error(`MISMATCH open models on ${h.id}: rust=${JSON.stringify(rust[h.id])} ts=${JSON.stringify(ts)}`);
+        failed++;
+      }
+    }
+  }
+  if (failed === failedBefore) console.log(`PARITY OK: ${requests_per_day} requests a day on ${bundle.model_hosts.length} hosts of open models`);
 }
 
 for (const vectors of [0, 3255, 15_001, 130_209, 999_999, 1_000_000, 12_345_678, 1e9]) {

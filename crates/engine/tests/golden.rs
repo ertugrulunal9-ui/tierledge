@@ -1756,6 +1756,47 @@ fn embedding_bills_match_the_vendors_own_numbers() {
 }
 
 #[test]
+fn open_models_cost_what_each_host_lists() {
+    use tierledge_engine::pricing::estimate_hosted;
+    use tierledge_engine::schema::{HostedPrice, HostedUse, ModelHost};
+    let data = ds();
+    let price = |host: &str, model: &str| data.model_hosts.iter().find(|h| h.id == host).and_then(|h| h.prices.iter().find(|p| p.model == model)).unwrap_or_else(|| panic!("no {model} on {host}"));
+    let chatbot = HostedUse { requests_per_day: 1000.0, input_tokens: 1500.0, output_tokens: 300.0, cache_pct: 50.0 };
+    // 45 million tokens in, half of them repeated, and 9 million out.
+    assert_eq!(estimate_hosted(price("deepinfra", "gpt-oss-120b"), chatbot), 2.78);
+    assert_eq!(estimate_hosted(price("fireworks", "gpt-oss-120b"), chatbot), 9.11);
+    // Cerebras bills repeated input like new input.
+    assert_eq!(estimate_hosted(price("cerebras", "gpt-oss-120b"), chatbot), 22.5);
+    assert_eq!(estimate_hosted(price("moonshot", "kimi-k3.1-pro"), chatbot), 139.5);
+
+    // DeepSeek's own prices are in two files: at peak hours here and in models.json, and half at all other hours.
+    let deepseek = data.model_hosts.iter().find(|h| h.id == "deepseek").unwrap();
+    for (model, id) in [("deepseek-v4.1-flash-1214", "deepseek/deepseek-v4.1-flash"), ("deepseek-v4-pro-0813", "deepseek/deepseek-v4-pro")] {
+        let llm = data.models.iter().find(|m| m.id == id).unwrap();
+        let at = |when: &str| deepseek.prices.iter().find(|p| p.model == model && p.when.as_deref() == Some(when)).unwrap();
+        let rates = |p: &HostedPrice| [p.input_per_1m_usd, p.cached_input_per_1m_usd.unwrap(), p.output_per_1m_usd];
+        assert_eq!(rates(at("Peak hours")), [llm.input_per_1m_usd, llm.cached_input_per_1m_usd, llm.output_per_1m_usd], "{model}");
+        assert_eq!(rates(at("Other hours")).map(|usd| usd * 2.0), rates(at("Peak hours")), "{model}");
+    }
+
+    let broken = |edit: &dyn Fn(&mut Vec<ModelHost>)| {
+        let mut d = ds();
+        edit(&mut d.model_hosts);
+        validate_dataset(&d).is_err()
+    };
+    assert!(!broken(&|_| {}));
+    assert!(broken(&|h| h[1].id = h[0].id.clone()));
+    assert!(broken(&|h| h[0].prices[1].model = h[0].prices[0].model.clone()));
+    assert!(broken(&|h| h[0].prices[0].model = "kimi-k9".into()));
+    assert!(broken(&|h| h[0].prices[0].cached_input_per_1m_usd = Some(2.5)));
+    assert!(broken(&|h| h[0].prices[0].output_per_1m_usd = 0.0));
+    assert!(broken(&|h| h[0].makes = Some("Nobody".into())));
+    assert!(broken(&|h| h[0].sources.clear()));
+    // A model that nobody sells has no price to show.
+    assert!(broken(&|h| h.iter_mut().for_each(|h| h.prices.retain(|p| p.model != "llama-3.1-8b"))));
+}
+
+#[test]
 fn vector_bills_match_the_vendors_own_numbers() {
     use tierledge_engine::pricing::estimate_vectors;
     use tierledge_engine::schema::{VectorPlan, VectorStore, VectorUnit, VectorUse};

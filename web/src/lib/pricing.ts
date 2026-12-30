@@ -27,6 +27,8 @@ import type {
   EmbeddingModel,
   EmbeddingUse,
   ExpiryPoint,
+  HostedPrice,
+  HostedUse,
   ImageModel,
   ImageUse,
   LayerEstimate,
@@ -957,6 +959,14 @@ export function estimateSandbox(b: Sandbox, u: SandboxUse): SandboxEstimate | un
     }
   }
   return best;
+}
+
+/** Dollars for a month of 30 days on one host. Repeated input costs the full price where the host names no lower one. */
+export function estimateHosted(p: HostedPrice, u: HostedUse): number {
+  const input = (u.requests_per_day * 30 * u.input_tokens) / 1e6;
+  const output = (u.requests_per_day * 30 * u.output_tokens) / 1e6;
+  const repeated = (input * u.cache_pct) / 100;
+  return round2((input - repeated) * p.input_per_1m_usd + repeated * (p.cached_input_per_1m_usd ?? p.input_per_1m_usd) + output * p.output_per_1m_usd);
 }
 
 /** The cheapest plan for a month of web searches. Undefined when no plan takes so many. */

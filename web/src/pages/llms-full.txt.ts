@@ -14,6 +14,7 @@ import { publicUpdates, UPDATE_LABEL, uncheckedSinceLaunch } from '../lib/record
 import { DATA_LICENSE, SITE_NAME, SITE_URL } from '../lib/siteConfig';
 import { growth, growthFaq } from '../lib/serviceCalculator';
 import { CONTROL, switchedOn } from '../lib/spendLimits';
+import { hostRules, inOut, offers } from '../lib/openModels';
 import { rateLabel } from '../lib/payments';
 import { planLine } from '../lib/storage';
 import { IMAGE_SIZES, imageBadge, imageLabel } from '../lib/images';
@@ -109,6 +110,13 @@ export async function GET(): Promise<Response> {
   const pictures = (bundle as unknown as Dataset).image_generation;
   lines.push(`## Image Generation (${pictures.length} prices)`, '', 'Price of one image, without the prompt, thinking and images sent along.', '');
   for (const m of pictures) lines.push(`- **${imageLabel(m)} (${m.provider})**: ${IMAGE_SIZES.filter((s) => pictureUsd(m, s.value) !== undefined).map((s) => `${s.short} ${rate(pictureUsd(m, s.value)!)}`).join(', ')}. ${m.note}${m.free ? ` Free: ${m.free}` : ''}${m.batch_discount_pct ? ` ${m.batch_discount_pct}% less as a batch.` : ''}${m.closes ? ` ${imageBadge(m)}.` : ''} Checked ${m.last_verified} at ${m.source_url}`);
+  lines.push('');
+
+  const open = bundle as unknown as Dataset;
+  lines.push(`## Open Models by Host (${open.open_models.length} models, ${open.model_hosts.length} hosts)`, '', 'Price for a million tokens. Where no price for repeated input is listed, it costs the full input price or the vendor does not say.', '');
+  for (const m of open.open_models) lines.push(`- **${m.name} (${m.maker})**: ${offers(open, m.id).map(({ host, price: p }) => `${host.name}${p.when ? ` (${p.when.toLowerCase()})` : ''} ${inOut(p)}${p.cached_input_per_1m_usd === null ? '' : `, ${rate(p.cached_input_per_1m_usd)} repeated input`}${p.weights ? `, ${p.weights} weights` : ''}`).join('; ')}`);
+  lines.push('');
+  for (const h of open.model_hosts) lines.push(`- **${h.name}**: ${hostRules(h).map(([name, text]) => `${name}: ${text}`).join(' ')}${hostRules(h).length > 0 ? ' ' : ''}Checked ${h.last_verified} at ${h.sources.join(', ')}`);
   lines.push('');
 
   const embeddings = (bundle as unknown as Dataset).embeddings;

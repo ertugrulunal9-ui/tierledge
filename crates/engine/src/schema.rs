@@ -960,6 +960,8 @@ pub struct Dataset {
     pub search_apis: Vec<SearchApi>,
     pub app_hosts: Vec<AppHost>,
     pub server_lists: Vec<ServerList>,
+    pub open_models: Vec<OpenModel>,
+    pub model_hosts: Vec<ModelHost>,
     pub credits: Vec<CreditProgram>,
     pub presets: Vec<Preset>,
     pub changelog: Vec<ChangelogEntry>,
@@ -1126,6 +1128,66 @@ pub struct EmbeddingUse {
 pub struct EmbeddingEstimate {
     pub once_usd: f64,
     pub monthly_usd: f64,
+}
+
+/// A model that several companies run on their own servers (data/open_models.json).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct OpenModel {
+    pub id: String,
+    /// The page that lists it: "kimi" is /open-model-pricing/kimi/.
+    pub family: String,
+    pub maker: String,
+    pub name: String,
+}
+
+/// What one company charges for one of these models.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct HostedPrice {
+    pub model: String,
+    /// "Peak hours" where the price depends on the time of day.
+    pub when: Option<String>,
+    pub input_per_1m_usd: f64,
+    /// Null when repeated input costs the same as new input, or when the host does not say what it costs.
+    pub cached_input_per_1m_usd: Option<f64>,
+    pub output_per_1m_usd: f64,
+    /// The longest prompt with its answer at this price. Null when the price page does not say.
+    pub max_tokens: Option<u32>,
+    /// How far the weights are compressed, "4-bit" for example. Null when the host does not say.
+    pub weights: Option<String>,
+    pub note: Option<String>,
+}
+
+/// A company that runs open models, with its whole price list (data/model_hosts.json).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ModelHost {
+    pub id: String,
+    pub name: String,
+    /// The maker of the models, when this is the maker's own API.
+    pub makes: Option<String>,
+    pub prices: Vec<HostedPrice>,
+    /// What is cheaper for requests that can wait.
+    pub waiting: Option<String>,
+    pub caching: Option<String>,
+    pub region: Option<String>,
+    /// What a new or small account gets for nothing.
+    pub free: Option<String>,
+    pub note: Option<String>,
+    /// The first one has the prices.
+    pub sources: Vec<String>,
+    pub last_verified: String,
+}
+
+#[derive(Debug, Clone, Copy, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct HostedUse {
+    pub requests_per_day: f64,
+    pub input_tokens: f64,
+    pub output_tokens: f64,
+    /// Share of the input that repeats an earlier prompt.
+    pub cache_pct: f64,
 }
 
 /// What a vector database bills. A search looks through the whole index, so its price grows with the index.

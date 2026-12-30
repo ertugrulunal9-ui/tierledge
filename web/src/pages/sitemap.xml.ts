@@ -4,6 +4,7 @@ import { CALCULATORS } from '../lib/calculators';
 import { COMPARISONS } from '../lib/comparisons';
 import { LLM_BRANDS } from '../lib/llmBrands';
 import { llmPairs } from '../lib/llmCompare';
+import { FAMILIES, familyModels, familyPath } from '../lib/openModels';
 import { ownLists } from '../lib/serverLists';
 import { listPath } from '../lib/serverPrices';
 import { storagePairs } from '../lib/storageCompare';
@@ -29,6 +30,7 @@ export async function GET(): Promise<Response> {
     ...['/', '/calculators/', ...CALCULATORS.map((c) => c.path), '/services/', '/methodology/', '/about/'].map((path) => ({ path, lastmod: newest })),
     { path: '/corrections/', lastmod: latestOf(newest, ...ds.updates.map((u) => u.date)) },
     ...LLM_BRANDS.map((b) => ({ path: b.path, lastmod: latestOf(...ds.models.filter((m) => m.provider === b.provider).map((m) => m.last_verified)) })),
+    ...FAMILIES.map((f) => ({ path: familyPath(f.slug), lastmod: latestOf(...ds.model_hosts.filter((h) => h.prices.some((p) => familyModels(ds, f.slug).some((m) => m.id === p.model))).map((h) => h.last_verified)) })),
     ...[...ds.models, ...ds.older_models].map((m) => ({ path: `/llm/${modelSlug(m)}/`, lastmod: m.last_verified })),
     ...llmPairs(ds.models).map((p) => ({ path: p.path, lastmod: latestOf(p.left.last_verified, p.right.last_verified) })),
     ...storagePairs(ds).map((p) => ({ path: p.path, lastmod: p.last_verified })),

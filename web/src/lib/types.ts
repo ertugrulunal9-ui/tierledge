@@ -637,6 +637,58 @@ export interface ImageModel {
   last_verified: string;
 }
 
+/** A model that several companies run on their own servers (data/open_models.json). */
+export interface OpenModel {
+  id: string;
+  /** The page that lists it: "kimi" is /open-model-pricing/kimi/. */
+  family: string;
+  maker: string;
+  name: string;
+}
+
+/** What one company charges for one of these models. */
+export interface HostedPrice {
+  model: string;
+  /** "Peak hours" where the price depends on the time of day. */
+  when: string | null;
+  input_per_1m_usd: number;
+  /** Null when repeated input costs the same as new input, or when the host does not say what it costs. */
+  cached_input_per_1m_usd: number | null;
+  output_per_1m_usd: number;
+  /** The longest prompt with its answer at this price. Null when the price page does not say. */
+  max_tokens: number | null;
+  /** How far the weights are compressed, "4-bit" for example. Null when the host does not say. */
+  weights: string | null;
+  note: string | null;
+}
+
+/** A company that runs open models, with its whole price list (data/model_hosts.json). */
+export interface ModelHost {
+  id: string;
+  name: string;
+  /** The maker of the models, when this is the maker's own API. */
+  makes: string | null;
+  prices: HostedPrice[];
+  /** What is cheaper for requests that can wait. */
+  waiting: string | null;
+  caching: string | null;
+  region: string | null;
+  /** What a new or small account gets for nothing. */
+  free: string | null;
+  note: string | null;
+  /** The first one has the prices. */
+  sources: string[];
+  last_verified: string;
+}
+
+export interface HostedUse {
+  requests_per_day: number;
+  input_tokens: number;
+  output_tokens: number;
+  /** Share of the input that repeats an earlier prompt. */
+  cache_pct: number;
+}
+
 /** What a model charges for turning text into a vector that can be searched (data/embeddings.json). */
 export interface EmbeddingModel {
   id: string;
@@ -1260,6 +1312,8 @@ export interface Dataset {
   search_apis: SearchApi[];
   app_hosts: AppHost[];
   server_lists: ServerList[];
+  open_models: OpenModel[];
+  model_hosts: ModelHost[];
   credits: CreditProgram[];
   presets: Preset[];
   changelog: ChangelogEntry[];

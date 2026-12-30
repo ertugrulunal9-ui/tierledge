@@ -1,7 +1,7 @@
 use crate::schema::{
     AgentEstimate, AgentUse, AppEstimate, AppHost, AppSize, AppUse,
     ActionsEstimate, ActionsPlan, ActionsRules, ActionsUse, AlternativeSummary, CopilotEstimate, CopilotModel, CopilotPlan, CopilotRules, CopilotUse,
-    Dataset, EmbeddingEstimate, EmbeddingModel, EmbeddingUse, ExpiryPoint, ImageModel, ImageUse, LayerEstimate, LlmModel, LogEstimate, LogRule, LogUse, PaymentEstimate, PaymentService, PaymentUse,
+    Dataset, EmbeddingEstimate, EmbeddingModel, EmbeddingUse, ExpiryPoint, HostedPrice, HostedUse, ImageModel, ImageUse, LayerEstimate, LlmModel, LogEstimate, LogRule, LogUse, PaymentEstimate, PaymentService, PaymentUse,
     PriceStep, ProjectBilling, ProjectEstimate, ProjectPlan, ProjectRule, ProjectUse, REQUESTS_PER_USER, Sandbox, SandboxEstimate, SandboxSize, SandboxUse, ScalingPoint, SearchApi, SearchEstimate, SearchUse, Service, SimulationOutput,
     SsoEstimate, SsoPlan, StackInput, StorageEstimate, SpeechModel, SpeechUse, StoragePlan, StorageService, StorageStep, StorageUse, SwapPair, Tier,
     Timestamps, TranscriptionModel, TranscriptionUse, TriggeredCliff, VectorEstimate, VectorServer, VectorStore, VectorUnit, VectorUse, ServerEstimate, ServerList, ServerNeed,
@@ -1063,6 +1063,14 @@ pub fn estimate_embeddings(m: &EmbeddingModel, u: EmbeddingUse) -> EmbeddingEsti
         _ => now,
     };
     EmbeddingEstimate { once_usd, monthly_usd: bill(u.tokens_per_month, 30.0, 0.0) }
+}
+
+/// Dollars for a month of 30 days on one host. Repeated input costs the full price where the host names no lower one.
+pub fn estimate_hosted(p: &HostedPrice, u: HostedUse) -> f64 {
+    let input = u.requests_per_day * 30.0 * u.input_tokens / 1e6;
+    let output = u.requests_per_day * 30.0 * u.output_tokens / 1e6;
+    let repeated = input * u.cache_pct / 100.0;
+    round2((input - repeated) * p.input_per_1m_usd + repeated * p.cached_input_per_1m_usd.unwrap_or(p.input_per_1m_usd) + output * p.output_per_1m_usd)
 }
 
 /// Results that each search returns.

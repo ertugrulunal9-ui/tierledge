@@ -4,6 +4,7 @@ import { COMPARISONS } from '../lib/comparisons';
 import { ALTERNATIVE_PAGE_IDS } from '../lib/alternatives';
 import { BUILD_DATE, checkedSpan, listNames, modelSlug, monthYear, pricedExtras, rate, shortName, shutdownDay, verifiedRange } from '../lib/display';
 import { LLM_BRANDS } from '../lib/llmBrands';
+import { FAMILIES, familyPath } from '../lib/openModels';
 import { llmPairs } from '../lib/llmCompare';
 import { storagePairs } from '../lib/storageCompare';
 import { applyScheduledPrices } from '../lib/pricing';
@@ -50,6 +51,7 @@ export async function GET(): Promise<Response> {
     `- [All Calculators](${SITE_URL}/calculators/): Short answers to one cost at a time, with links to every calculator below.`,
     `- [LLM API Price Calculator](${SITE_URL}/llm/): Monthly cost of ${models.length} models at any token volume.`,
     ...LLM_BRANDS.map((b) => `- [${b.name} API Pricing Calculator](${SITE_URL}${b.path}): Monthly cost of ${models.filter((m) => m.provider === b.provider).length} ${b.name} models, with ${pricedExtras(models.filter((m) => m.provider === b.provider))}.`),
+    `- [Open Model Pricing by Host](${SITE_URL}/open-model-pricing/): Monthly cost of ${bundle.open_models.length} open models on ${listNames(bundle.model_hosts.map((h) => h.name))}, with the rules of each host. By family: ${FAMILIES.map((f) => `${SITE_URL}${familyPath(f.slug)}`).join(', ')}`,
     `- [LLM Shutdown Dates](${SITE_URL}/llm/shutdown-dates/): When ${older_models.filter((m) => m.shutdown).map((m) => m.name).join(', ')} and speech and image models close, and what the replacement costs with thinking tokens.`,
     `- [Hosting Pricing](${SITE_URL}/hosting-pricing/): Monthly cost of the same app on ${listNames([...bundle.app_hosts.map((h) => h.name), 'Cloudflare Workers', 'Netlify', 'Vercel'])}: containers and servers by memory, the others by requests, with traffic, team size and SOC2.`,
     `- [VPS Pricing](${SITE_URL}/vps-pricing/): The cheapest server at ${listNames(bundle.server_lists.map((l) => l.vendor))} by memory, processors, disk, traffic and place (USA, Europe, Asia-Pacific), with what is sold out. Full lists: ${bundle.server_lists.map((l) => `${SITE_URL}${listPath(l)}`).join(', ')}`,
