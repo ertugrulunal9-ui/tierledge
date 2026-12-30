@@ -50,6 +50,7 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
    hesap "uyan plan yok" diyor. Sayfa değişirse ekle. Cognito Lite'ın 1 milyon üstü fiyatı AWS sayfasında düz yazı değil; hesap 1 milyonda duruyor.
 4. **Mistral 5 Flash ve Nano.** Fiyatları yayınlandı ama ikisi de önizlemede. Önizleme bitince ekle.
    - **Açık modeller: yayına hazır.** Eksik satıcılar: SambaNova (fiyat sayfası bulunamadı), Nebius (ağ kapalı), Amazon Bedrock. Eksik modeller: Mistral'in açık modelleri, Hy4, Step 5, Nemotron.
+     Alibaba'nın fiyatı "Global" kapsamı, Qwen3.8 27B'de "International"; Qwen4 35B'nin önbellek fiyatı yalnız konsolunda yazıyor.
      DeepInfra'nın iki indirimi (Kimi K3.1 Pro %5, Qwen4 35B A3B %20) tarih vermiyor: her ay bak. Llama'nın Groq'ta fiyatı yok, yalnız sözleşmeyle.
    - Grok: `docs.grok.com` sayfalarının sonuna `.md` yazınca düz metin geliyor. Fiyatlar `developers/pricing`, kapanan adlar `developers/migration` altında.
 5. **Scaleway kredi programı.** Sayfası otomatik okumayı reddediyor (403), kayıt 20 Aralık'tan kalma. Arama sonuçları

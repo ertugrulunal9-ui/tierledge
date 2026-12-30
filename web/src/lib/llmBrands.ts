@@ -25,9 +25,9 @@ export const LLM_BRANDS: LlmBrand[] = [
   { provider: 'Google', slug: 'gemini', name: 'Gemini', extra: 'Google bills storage by the hour for caches you create yourself. Its automatic caching has no storage fee.' },
   { provider: 'xAI', slug: 'grok', name: 'Grok', extra: 'xAI adds 10% when a request uses its US regional endpoint, which serves only Grok 4.7 and 4.6, and doubles every rate with priority processing. A request that breaks its usage rules is still billed, and one that its Responses API blocks before answering costs $0.05. The xAI docs now carry the company name SpaceXSI.',
     batchNote: 'xAI says that most batches are done within 24 hours, and guarantees no time.',
-    cacheNote: 'Send a prompt_cache_key with each request: xAI says that without it you often pay the full input price.',
+    cacheNote: 'Send a prompt_cache_key with each request, or on Chat Completions the x-grok-conv-id header: xAI says that without it you often pay the full input price.',
     others: {
-      note: 'xAI also sells three Grok 4.20 models at the rates of Grok 4.3. The old grok-3, grok-4-0709, grok-4-fast and grok-4-1-fast names still work, but Grok 4.3 answers them and you pay its rates.',
+      note: 'xAI also sells three Grok 4.20 models at the rates of Grok 4.3. The old grok-3, grok-4-0709, grok-4-fast, grok-4-1-fast and grok-code-fast-1 names still work, but Grok 4.3 answers them and you pay its rates. grok-build-0.1 closed on November 19, 2026.',
       names: 'grok-4.20 grok-3 grok-4-0709 grok-4-fast grok-4-1-fast grok-code-fast-1 grok-build',
     } },
   { provider: 'DeepSeek', slug: 'deepseek', name: 'DeepSeek', extra: '' },

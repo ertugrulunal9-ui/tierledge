@@ -1070,7 +1070,11 @@ pub fn estimate_hosted(p: &HostedPrice, u: HostedUse) -> f64 {
     let input = u.requests_per_day * 30.0 * u.input_tokens / 1e6;
     let output = u.requests_per_day * 30.0 * u.output_tokens / 1e6;
     let repeated = input * u.cache_pct / 100.0;
-    round2((input - repeated) * p.input_per_1m_usd + repeated * p.cached_input_per_1m_usd.unwrap_or(p.input_per_1m_usd) + output * p.output_per_1m_usd)
+    let (new_usd, repeated_usd, output_usd) = match &p.long {
+        Some(l) if u.input_tokens > l.above_tokens as f64 => (l.input_per_1m_usd, l.cached_input_per_1m_usd, l.output_per_1m_usd),
+        _ => (p.input_per_1m_usd, p.cached_input_per_1m_usd, p.output_per_1m_usd),
+    };
+    round2((input - repeated) * new_usd + repeated * repeated_usd.unwrap_or(new_usd) + output * output_usd)
 }
 
 /// Results that each search returns.

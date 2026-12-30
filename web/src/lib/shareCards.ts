@@ -23,7 +23,7 @@ import { canonicalUrl } from './siteConfig';
 import { billOn, closingLlms, evenAt } from './shutdowns';
 import { AUTH_EXAMPLES, rankAuth } from './authPrices';
 import { DATABASE_EXAMPLES, rankDatabases } from './databasePrices';
-import { FAMILIES, familyPath, rankHosted } from './openModels';
+import { FAMILIES, familyPath, hostedSpread, rankHosted } from './openModels';
 import { cores, ownLists, ram, stock } from './serverLists';
 import { listPath, rankServers, SERVER_EXAMPLES } from './serverPrices';
 import { describeSso, rankSso, SSO_START } from './sso';
@@ -370,7 +370,7 @@ cards.set('/open-model-pricing/', {
   note: `${chat.label}: ${describeUsage(chat)}.`,
   checked: month(...ds.model_hosts.map((h) => h.last_verified)),
   columns: ['Cheapest host', 'Dearest'],
-  rows: ['gpt-oss-120b', 'glm-5.3', 'qwen3.8-27b', 'kimi-k3.1-pro'].map((id) => openBills.find((r) => r.m.id === id)!).map(({ m, rows }) => ({ label: m.name, values: [usd(rows[0].usd), usd(rows[rows.length - 1].usd)] })),
+  rows: ['gpt-oss-120b', 'glm-5.3', 'qwen3.8-27b', 'kimi-k3.1-pro'].map((id) => openBills.find((r) => r.m.id === id)!).map(({ m, rows }) => ({ label: m.name, values: [usd(rows[0].usd), usd(hostedSpread(rows).high.usd)] })),
 });
 for (const f of FAMILIES) {
   const { m, rows } = openBills.find((r) => r.m.id === f.lead)!;

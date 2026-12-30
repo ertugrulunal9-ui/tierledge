@@ -49,7 +49,7 @@ const makers = [...new Set(models.map((m) => m.maker))];
   <div class="table-scroll">
     <table class="ledger stack">
       <thead><tr><th>Host</th><th class="num">Input</th><th class="num">Cached input</th><th class="num">Output</th><th class="num">Your month</th></tr></thead>
-      <tbody id="om-rows" set:html={hostedRowsHtml(rows)} />
+      <tbody id="om-rows" set:html={hostedRowsHtml(rows, state.inputTokens)} />
     </table>
   </div>
   <p class="field-note" style="margin:10px 0;">Prices for a million tokens, before tax and at the normal speed. A month has 30 days. "Cached input" is the start of a prompt that the host has just seen. Where none is listed we count the full input price. The totals leave out free amounts, batch discounts and what some hosts charge for keeping it. Add thinking tokens to the output: hosts bill them as output.</p>

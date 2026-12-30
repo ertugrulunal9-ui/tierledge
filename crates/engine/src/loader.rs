@@ -342,6 +342,9 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
         if h.makes.as_ref().is_some_and(|maker| !ds.open_models.iter().any(|m| m.maker == *maker)) {
             return Err(format!("model host {} makes none of the open models", h.id));
         }
+        if h.free_models.iter().any(|id| h.free.is_none() || !h.prices.iter().any(|p| p.model == *id)) {
+            return Err(format!("{} gives away a model that it does not sell, or does not say how much", h.id));
+        }
         let mut offers = HashSet::new();
         for p in &h.prices {
             if !open_ids.contains(p.model.as_str()) || !offers.insert((p.model.as_str(), p.when.as_deref())) {
@@ -349,6 +352,12 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
             }
             if p.input_per_1m_usd <= 0.0 || p.output_per_1m_usd <= 0.0 || p.max_tokens == Some(0) || p.cached_input_per_1m_usd.is_some_and(|usd| !(usd > 0.0 && usd < p.input_per_1m_usd)) {
                 return Err(format!("{} on {} needs prices above zero, and repeated input below new input", p.model, h.id));
+            }
+            if p.cached_unstated && p.cached_input_per_1m_usd.is_some() || p.max_output_tokens == Some(0) {
+                return Err(format!("{} on {} has a price for repeated input and says that it has none, or an answer of no length", p.model, h.id));
+            }
+            if p.long.as_ref().is_some_and(|l| l.above_tokens == 0 || l.input_per_1m_usd <= p.input_per_1m_usd || l.output_per_1m_usd < p.output_per_1m_usd || l.cached_input_per_1m_usd.is_some_and(|usd| !(usd > 0.0 && usd < l.input_per_1m_usd))) {
+                return Err(format!("{} on {} needs a higher price for long prompts", p.model, h.id));
             }
         }
     }

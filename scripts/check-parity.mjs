@@ -467,7 +467,7 @@ for (const tokens_once of [0, 1, 9_302_325, 9_302_326, 50_000_000, 200_000_001, 
   if (failed === failedBefore) console.log(`PARITY OK: ${tokens_once} tokens into vectors`);
 }
 
-for (const [requests_per_day, input_tokens, output_tokens] of [[1, 1, 0], [1000, 1500, 300], [300, 60_000, 2000], [20_000, 400, 20], [7777, 123_457, 98_765]]) {
+for (const [requests_per_day, input_tokens, output_tokens] of [[1, 1, 0], [1000, 1500, 300], [300, 60_000, 2000], [20_000, 400, 20], [7777, 123_457, 98_765], [10, 512_000, 300], [10, 512_001, 300]]) {
   const failedBefore = failed;
   for (const cache_pct of [0, 33, 50, 90]) {
     const use = { requests_per_day, input_tokens, output_tokens, cache_pct };

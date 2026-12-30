@@ -654,9 +654,15 @@ export interface HostedPrice {
   input_per_1m_usd: number;
   /** Null when repeated input costs the same as new input, or when the host does not say what it costs. */
   cached_input_per_1m_usd: number | null;
+  /** Repeated input costs less, but the host does not say how much. The estimate counts the full price, so it is a maximum. */
+  cached_unstated: boolean;
   output_per_1m_usd: number;
-  /** The longest prompt with its answer at this price. Null when the price page does not say. */
+  /** The longest prompt with its answer. Null when the price page does not say. */
   max_tokens: number | null;
+  /** The longest answer. Null when we have not read one. */
+  max_output_tokens: number | null;
+  /** Other rates for the whole request once its input is longer than this. */
+  long: { above_tokens: number; input_per_1m_usd: number; cached_input_per_1m_usd: number | null; output_per_1m_usd: number } | null;
   /** How far the weights are compressed, "4-bit" for example. Null when the host does not say. */
   weights: string | null;
   note: string | null;
@@ -675,6 +681,10 @@ export interface ModelHost {
   region: string | null;
   /** What a new or small account gets for nothing. */
   free: string | null;
+  /** The models in `prices` that the free amount covers without a paid plan. */
+  free_models: string[];
+  /** What the host says about its weights where it does not say it for each model. */
+  weights: string | null;
   note: string | null;
   /** The first one has the prices. */
   sources: string[];

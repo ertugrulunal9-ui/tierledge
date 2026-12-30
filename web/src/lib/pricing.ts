@@ -961,12 +961,16 @@ export function estimateSandbox(b: Sandbox, u: SandboxUse): SandboxEstimate | un
   return best;
 }
 
+/** The rates for a request of this length. */
+export const hostedRates = (p: HostedPrice, inputTokens: number): Pick<HostedPrice, 'input_per_1m_usd' | 'cached_input_per_1m_usd' | 'output_per_1m_usd'> => (p.long && inputTokens > p.long.above_tokens ? p.long : p);
+
 /** Dollars for a month of 30 days on one host. Repeated input costs the full price where the host names no lower one. */
 export function estimateHosted(p: HostedPrice, u: HostedUse): number {
   const input = (u.requests_per_day * 30 * u.input_tokens) / 1e6;
   const output = (u.requests_per_day * 30 * u.output_tokens) / 1e6;
   const repeated = (input * u.cache_pct) / 100;
-  return round2((input - repeated) * p.input_per_1m_usd + repeated * (p.cached_input_per_1m_usd ?? p.input_per_1m_usd) + output * p.output_per_1m_usd);
+  const r = hostedRates(p, u.input_tokens);
+  return round2((input - repeated) * r.input_per_1m_usd + repeated * (r.cached_input_per_1m_usd ?? r.input_per_1m_usd) + output * r.output_per_1m_usd);
 }
 
 /** The cheapest plan for a month of web searches. Undefined when no plan takes so many. */

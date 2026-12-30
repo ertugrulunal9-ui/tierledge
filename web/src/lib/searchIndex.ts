@@ -5,7 +5,7 @@ import { COMPARISONS } from './comparisons';
 import { BUILD_DATE, longDate, longFrom, modelSlug, nextPlan, planPrice, rate, shortName, shutdownDay, usd } from './display';
 import { LLM_BRANDS } from './llmBrands';
 import { llmPairs } from './llmCompare';
-import { FAMILIES, familyModels, familyPath, inOut, lowest, offers } from './openModels';
+import { allHosts, FAMILIES, familyModels, familyPath, inOut, lowest, offers } from './openModels';
 import { rateLabel } from './payments';
 import type { SearchEntry } from './search';
 import { perThousand } from './searchApis';
@@ -129,9 +129,12 @@ export function searchEntries(ds: Dataset): SearchEntry[] {
     const all = offers(ds, m.id);
     const low = all.reduce((a, b) => (b.price.input_per_1m_usd < a.price.input_per_1m_usd ? b : a));
     const { hosts } = lowest(ds, m.id);
-    add('Open model', familyPath(m.family), m.name, `${inOut(low.price)} per 1M tokens on ${low.host.name}${hosts > 1 ? `, more on ${hosts - 1} other host${hosts > 2 ? 's' : ''}` : ''}`, `${m.id} ${m.maker} open source model token`, m.family === 'deepseek' ? 3 : 7);
+    const same = hosts > 1 && all.every((o) => inOut(o.price) === inOut(low.price));
+    const where = same ? allHosts(hosts) : `${low.host.name}${low.price.when === 'Other hours' ? ' outside peak hours' : ''}${hosts > 1 ? `, and on ${hosts - 1} other host${hosts > 2 ? 's' : ''}` : ''}`;
+    add('Open model', familyPath(m.family), m.name, `${inOut(low.price)} per 1M tokens on ${where}`, `${m.id} ${m.maker} open source model token`, m.family === 'deepseek' ? 3 : 7);
   }
-  for (const h of ds.model_hosts) if (!h.makes) add('Model host', `/open-model-pricing/#host-${h.id}`, h.name, `Its rules, and ${new Set(h.prices.map((p) => p.model)).size} open models with prices.`, 'inference provider open source models api', 4);
+  const madeBy = new Map(ds.open_models.map((m) => [m.id, m.maker]));
+  for (const h of ds.model_hosts) if (h.prices.some((p) => madeBy.get(p.model) !== h.makes) && !FAMILIES.some((f) => f.name === h.name)) add('Model host', `/open-model-pricing/#host-${h.id}`, h.name, `Its rules, and ${new Set(h.prices.map((p) => p.model)).size} open models with prices.`, 'inference provider open source models api', 4);
 
   for (const g of byName(ds.image_generation)) {
     const low = Math.min(...g.rows.map((r) => r.usd_1k ?? r.usd_2k ?? Infinity));

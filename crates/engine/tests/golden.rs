@@ -1769,6 +1769,11 @@ fn open_models_cost_what_each_host_lists() {
     assert_eq!(estimate_hosted(price("cerebras", "gpt-oss-120b"), chatbot), 22.5);
     assert_eq!(estimate_hosted(price("moonshot", "kimi-k3.1-pro"), chatbot), 139.5);
 
+    // MiniMax bills the whole request at higher rates above 512,000 input tokens.
+    let long = |input_tokens: f64| estimate_hosted(price("minimax", "minimax-m3"), HostedUse { requests_per_day: 1000.0, input_tokens, output_tokens: 1000.0, cache_pct: 0.0 });
+    assert_eq!(long(512_000.0), 4644.0);
+    assert_eq!(long(600_000.0), 10_872.0);
+
     // DeepSeek's own prices are in two files: at peak hours here and in models.json, and half at all other hours.
     let deepseek = data.model_hosts.iter().find(|h| h.id == "deepseek").unwrap();
     for (model, id) in [("deepseek-v4.1-flash-1214", "deepseek/deepseek-v4.1-flash"), ("deepseek-v4-pro-0813", "deepseek/deepseek-v4-pro")] {
@@ -1792,6 +1797,8 @@ fn open_models_cost_what_each_host_lists() {
     assert!(broken(&|h| h[0].prices[0].output_per_1m_usd = 0.0));
     assert!(broken(&|h| h[0].makes = Some("Nobody".into())));
     assert!(broken(&|h| h[0].sources.clear()));
+    assert!(broken(&|h| h[0].free_models = vec!["kimi-k3".into()]));
+    assert!(broken(&|h| h[0].prices[0].cached_unstated = true));
     // A model that nobody sells has no price to show.
     assert!(broken(&|h| h.iter_mut().for_each(|h| h.prices.retain(|p| p.model != "llama-3.1-8b"))));
 }

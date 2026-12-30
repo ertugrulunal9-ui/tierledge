@@ -22,7 +22,7 @@ function render(): void {
   const rows = rankHosted(ds, model.id, state);
   const headline = hostedHeadline(model, rows);
   el('om-headline').textContent = headline;
-  el('om-rows').innerHTML = hostedRowsHtml(rows);
+  el('om-rows').innerHTML = hostedRowsHtml(rows, state.inputTokens);
   announce('om-status', headline);
 }
 

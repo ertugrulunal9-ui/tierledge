@@ -1141,6 +1141,15 @@ pub struct OpenModel {
     pub name: String,
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct HostedLong {
+    pub above_tokens: u32,
+    pub input_per_1m_usd: f64,
+    pub cached_input_per_1m_usd: Option<f64>,
+    pub output_per_1m_usd: f64,
+}
+
 /// What one company charges for one of these models.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -1151,9 +1160,18 @@ pub struct HostedPrice {
     pub input_per_1m_usd: f64,
     /// Null when repeated input costs the same as new input, or when the host does not say what it costs.
     pub cached_input_per_1m_usd: Option<f64>,
+    /// Repeated input costs less, but the host does not say how much. The estimate counts the full price, so it is a maximum.
+    #[serde(default)]
+    pub cached_unstated: bool,
     pub output_per_1m_usd: f64,
-    /// The longest prompt with its answer at this price. Null when the price page does not say.
+    /// The longest prompt with its answer. Null when the price page does not say.
     pub max_tokens: Option<u32>,
+    /// The longest answer. Null when we have not read one.
+    #[serde(default)]
+    pub max_output_tokens: Option<u32>,
+    /// Other rates for the whole request once its input is longer than this.
+    #[serde(default)]
+    pub long: Option<HostedLong>,
     /// How far the weights are compressed, "4-bit" for example. Null when the host does not say.
     pub weights: Option<String>,
     pub note: Option<String>,
@@ -1174,6 +1192,12 @@ pub struct ModelHost {
     pub region: Option<String>,
     /// What a new or small account gets for nothing.
     pub free: Option<String>,
+    /// The models in `prices` that the free amount covers without a paid plan.
+    #[serde(default)]
+    pub free_models: Vec<String>,
+    /// What the host says about its weights where it does not say it for each model.
+    #[serde(default)]
+    pub weights: Option<String>,
     pub note: Option<String>,
     /// The first one has the prices.
     pub sources: Vec<String>,
