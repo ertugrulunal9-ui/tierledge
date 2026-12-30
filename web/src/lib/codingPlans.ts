@@ -43,14 +43,13 @@ export const rankCoding = (ds: Data, s: CodingState): CodingRow[] =>
 /** Why a tool has no plan for this choice. */
 function whyNot(t: CodingTool, s: CodingState): string {
   const plans = t.plans.filter((p) => p.sold_to !== 'person');
-  if (s.sso === 1 && !plans.some((p) => p.sso && !p.needs)) {
-    const needs = plans.find((p) => p.sso && p.needs)?.needs;
-    if (needs) return `Its plan with SSO needs ${needs}.`;
-    return plans.some((p) => p.sso === null) ? "The vendor's pages we read do not say whether a team plan has SSO." : 'No plan with a public price has SSO.';
-  }
+  // Plans that would do, but for a condition that not everyone meets.
+  const others = plans.filter((p) => p.needs && (s.sso === 0 || p.sso) && s.people <= (p.max_people ?? Infinity)).map((p) => `${p.name} (${planCost(p)}${p.yearly_only ? ', by the year' : ''}) needs ${p.needs}.`);
   const most = Math.max(0, ...plans.map((p) => p.max_people ?? 0));
-  const larger = plans.filter((p) => p.needs && !p.max_people).map((p) => p.name);
-  return `Its team plans with a public price end at ${most} people.${larger.length > 0 ? ` For more there is ${larger.join(' or ')}: see below what it needs.` : ''}`;
+  const why = s.sso === 0 || plans.some((p) => p.sso && !p.needs) ? `Its team plans with a public price end at ${most} people.`
+    : plans.some((p) => p.sso === null && !p.needs) ? "The vendor's pages we read do not say whether a team plan has SSO."
+      : others.length === 0 ? 'No plan with a public price has SSO.' : '';
+  return [why, ...others].filter(Boolean).join(' ');
 }
 
 /** The price as the page shows it, with what it is for. */
@@ -80,15 +79,15 @@ export function codingHeadline(rows: CodingRow[], s: CodingState): string {
   const people = s.people === 1 ? 'one person' : `${s.people.toLocaleString('en-US')} people`;
   const within = rows.filter((r) => r.est?.fits);
   if (s.budget === 0) return within.length === 0 ? `No tool in this list is free for ${people}${s.sso === 1 ? ' with SSO' : ''}.` : `${within.length} of the ${rows.length} tools ${within.length === 1 ? 'has' : 'have'} a free plan for ${people}.`;
-  const paid = within.filter((r) => r.est!.monthly_usd > 0);
+  // A plan that is only a seat does not count: with any use it costs more than it says.
+  const paid = within.filter((r) => r.est!.monthly_usd > 0 && !r.plan!.usage_extra);
   const money = `${planPrice(s.budget)} a month${s.people === 1 ? '' : ' each'}`;
   const all = paid.length === rows.length ? `all ${rows.length} tools` : `${paid.length} of the ${rows.length} tools`;
-  const what = `for ${people}${s.sso === 1 ? ' with SSO' : ''}`;
+  const what = `with usage in it for ${people}${s.sso === 1 ? ', with SSO' : ''}`;
   if (paid.length === 0) return `No tool in this list has a paid plan ${what} for up to ${money}.`;
   // The rows hold the biggest plan of each tool, so the cheapest one has to be looked for.
   const offers = rows.flatMap(({ tool }) => tool.plans.filter((p) => p.monthly_usd > 0 && !p.usage_extra).map((p) => ({ name: `${tool.name} (${p.name})`, est: estimateCoding({ ...tool, plans: [p] }, codingUse(s)) }))).filter((o) => o.est?.fits);
   const low = Math.min(...offers.map((o) => o.est!.monthly_usd));
   const names = offers.filter((o) => o.est!.monthly_usd === low).map((o) => o.name);
-  const cheapest = offers.length === 0 ? '' : ` The cheapest with usage in it is ${names.join(' or ')}, ${planPrice(low)} a month${s.people === 1 ? '' : ' in total'}.`;
-  return `For up to ${money}, ${all} ${paid.length === 1 ? 'has' : 'have'} a paid plan ${what}.${cheapest}`;
+  return `For up to ${money}, ${all} ${paid.length === 1 ? 'has' : 'have'} a paid plan ${what}. The cheapest is ${listNames(names, 'disjunction')}, ${planPrice(low)} a month${s.people === 1 ? '' : ' in total'}.`;
 }

@@ -632,8 +632,27 @@
         "needs": "GitHub Enterprise Cloud, which is billed on top"
       },
       {
+        "id": "copilot-cloud-access",
+        "name": "Copilot access",
+        "sold_to": "team",
+        "monthly_usd": 0,
+        "yearly_usd": null,
+        "yearly_only": false,
+        "flat": false,
+        "min_people": 1,
+        "max_people": null,
+        "usage": "No seat price. Everything you use is billed in AI credits",
+        "amount": null,
+        "usage_usd": 0,
+        "api_credit_usd": 0,
+        "api_credit_team_cap_usd": null,
+        "usage_extra": true,
+        "sso": null,
+        "needs": "an eligible enterprise account with GitHub Enterprise Cloud, which is billed on top"
+      },
+      {
         "id": "copilot-standalone",
-        "name": "Standalone",
+        "name": "Copilot access (Standalone)",
         "sold_to": "team",
         "monthly_usd": 10,
         "yearly_usd": null,
@@ -648,7 +667,7 @@
         "api_credit_team_cap_usd": null,
         "usage_extra": true,
         "sso": null,
-        "needs": "GitHub to accept you as an eligible enterprise"
+        "needs": "an eligible enterprise account"
       }
     ],
     "sources": [
@@ -666,7 +685,7 @@
     "models": "Gemini, and on paid personal plans Claude Sonnet 5.5 and Opus 5.5. Teams pay for Claude by use",
     "model_fee_pct": 0,
     "after": "You wait for the reset, or switch on prepaid AI credits.",
-    "note": "Google AI Ultra starts at this price, and the pages we read do not say what its higher level costs. A free trial of Google AI Pro has lower limits and fewer models than the paid plan.",
+    "note": "Google is still rolling out the Team plans and pay as you go. Google AI Ultra starts at this price, and the pages we read do not say what its higher level costs. A free trial of Google AI Pro has lower limits and fewer models than the paid plan.",
     "plans": [
       {
         "id": "antigravity-free",
@@ -780,11 +799,11 @@
         "api_credit_team_cap_usd": null,
         "usage_extra": true,
         "sso": null,
-        "needs": "a Google Workspace account, and Google is still rolling it out"
+        "needs": "a Google Workspace account"
       },
       {
         "id": "gemini-enterprise",
-        "name": "Gemini Enterprise, starting price",
+        "name": "Gemini Enterprise",
         "sold_to": "team",
         "monthly_usd": 30,
         "yearly_usd": 360,
@@ -792,20 +811,22 @@
         "flat": false,
         "min_people": 1,
         "max_people": null,
-        "usage": "One amount that everyone shares",
+        "usage": "The lowest price of this plan. One amount that everyone shares",
         "amount": null,
         "usage_usd": null,
         "api_credit_usd": 0,
         "api_credit_team_cap_usd": null,
         "usage_extra": false,
-        "sso": null,
-        "needs": "a contract with Google's sales team"
+        "sso": true,
+        "needs": "to be bought in Google's business console, or from its sales team for many seats"
       }
     ],
     "sources": [
       "https://antigravity.google/pricing",
       "https://antigravity.google/docs/plans",
-      "https://antigravity.google/docs/teams"
+      "https://antigravity.google/docs/teams",
+      "https://antigravity.google/docs/enterprise",
+      "https://docs.cloud.google.com/gemini/enterprise/docs/licenses"
     ],
     "last_verified": "2026-12-30"
   },
@@ -1057,7 +1078,7 @@
     "models": "Claude, GPT and Gemini",
     "model_fee_pct": 0,
     "after": "You wait for the next 30 days, or buy more credits. They last 12 months.",
-    "note": "One credit is one dollar. The AI Assistant plugin gets no updates after January 8, 2027: JetBrains Air takes its place, with the same license and credits. JetBrains is moving organizations to JetBrains Central, where all their credits are in one shared pool.",
+    "note": "One credit is one dollar. The AI Assistant plugin gets no updates after January 8, 2027: JetBrains Air in IDEs takes its place, with the same license and credits. JetBrains is moving organizations to JetBrains Central, where all their credits are in one shared pool.",
     "plans": [
       {
         "id": "jetbrains-free",
@@ -1373,7 +1394,7 @@
     "name": "Augment Code",
     "vendor": "Augment",
     "former": null,
-    "models": "Models at their makers' list price plus 40%",
+    "models": "Models of several makers, at their list price plus 40%",
     "model_fee_pct": 40,
     "after": "You wait for the next month, or buy more usage. It lasts 12 months.",
     "note": "The usage also pays for its search in your code and for cloud machines. SSO is only in the Enterprise plan, which has no public price.",

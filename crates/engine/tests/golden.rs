@@ -2354,7 +2354,7 @@ fn coding_plans_match_the_vendors_own_numbers() {
     assert_eq!(plan("claude-code", CodingUse { people: 20, budget_usd: 20.0, ..team }), is("claude-team-standard", 500.0, false));
     let large = best("claude-code", CodingUse { people: 151, ..team }).unwrap();
     assert_eq!((large.plan.as_str(), large.monthly_usd, large.yearly, large.fits), ("claude-enterprise", 3020.0, true, true));
-    // Zed's only team plan bills all tokens on top. Google's plans above 200 people need more than a card.
+    // Zed's only team plan bills all tokens on top. Google's Team plans end at 200 people, and the calculator does not choose a plan with a condition.
     assert_eq!(plan("zed", team), is("zed-business", 300.0, true));
     assert_eq!(best("antigravity", CodingUse { people: 201, ..team }), None);
     // One person who needs it has to buy the smallest team: two seats at Claude.

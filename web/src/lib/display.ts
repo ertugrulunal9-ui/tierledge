@@ -70,8 +70,8 @@ export function planPrice(n: number): string {
 }
 
 /** "A", "A and B", "A, B, and C". */
-export function listNames(names: string[]): string {
-  return new Intl.ListFormat('en-US', { type: 'conjunction' }).format(names);
+export function listNames(names: string[], type: 'conjunction' | 'disjunction' = 'conjunction'): string {
+  return new Intl.ListFormat('en-US', { type }).format(names);
 }
 
 /** Where the price for long prompts starts. Most vendors charge it above a round number, xAI from one on (200,000 is stored as above 199,999). */

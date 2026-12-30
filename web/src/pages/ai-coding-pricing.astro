@@ -90,7 +90,7 @@ const jsonLd = [
   <p class="subtitle">{tools.length} tools with {plans.length} plans, for one person or a team. See what your budget buys, how much usage is in it, and what happens when it runs out. Last checked {checkedSpan(checked)}.</p>
 
   <div class="answer-box">
-    <strong>Direct answer:</strong> Most tools have a plan for {price('claude-pro')} a month: Claude Code (Claude Pro), Codex (ChatGPT Plus), Devin, Kiro, Amp and Augment Code. GitHub Copilot, JetBrains AI and Zed start at {price('copilot-pro')}. Bigger plans cost {price('claude-max')} to {price('claude-ultra')}, and the biggest of ChatGPT {price('chatgpt-pro-500')}. <a href="#cursor">Cursor is now Grok Build</a>: its {old(cursor, 'Pro')} plan is closed to new customers, the new ones cost {price('x-plus')} or {price('x-premium')} and more, and they no longer include Claude or GPT.
+    <strong>Direct answer:</strong> Most tools have a plan for {price('claude-pro')} a month: Claude Code (Claude Pro), Codex (ChatGPT Plus), Devin, Kiro, Amp and Augment Code. GitHub Copilot, JetBrains AI and Zed start at {price('copilot-pro')}. The big plans cost {price('claude-max')} to {price('claude-ultra')}, and the biggest of ChatGPT {price('chatgpt-pro-500')}. <a href="#cursor">Cursor is now Grok Build</a>: its {old(cursor, 'Pro')} plan is closed to new customers, the new ones cost {price('x-plus')} or {price('x-premium')} and more, and they no longer include Claude or GPT.
   </div>
 
   <div class="panel stack-gap" id="calculator">
@@ -133,7 +133,7 @@ const jsonLd = [
         </tbody>
       </table>
     </div>
-    <p class="field-note" style="margin:10px 0;">For each tool you see the biggest plan within your budget, or its cheapest one if none is. US prices without tax. The amounts are for each person, unless they say otherwise. "Plus all use" means that the price is only for the seat. One tool's credits or limits say nothing about another's: the same work can use up more on one of them.</p>
+    <p class="field-note" style="margin:10px 0;">For each tool you see the biggest plan with usage in it that your budget allows, or the cheapest one if none fits. A plan that is only a seat, "plus all use", appears when the tool has nothing else. US prices without tax. The amounts are for each person, unless they say otherwise. One tool's credits or limits say nothing about another's: the same work can use up more on one of them.</p>
     <button type="button" class="btn" id="cg-copy">Copy link to this estimate</button>
   </div>
 

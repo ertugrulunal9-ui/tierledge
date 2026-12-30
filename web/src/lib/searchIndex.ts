@@ -103,7 +103,7 @@ function byName<T extends { provider: string; name: string }>(rows: T[]): { name
 const withVendor = (name: string, vendor: string): string => (vendor.split(' ').some((w) => w.length > 4 && name.toLowerCase().includes(w.toLowerCase())) ? name : `${vendor} ${name}`);
 
 /** Names of the same company. */
-const COMPANY: [RegExp, string][] = [[/\bamazon\b/i, 'aws'], [/\baws\b/i, 'amazon'], [/\bgoogle\b/i, 'gcp'], [/\bgemini\b/i, 'google'], [/\bmicrosoft\b/i, 'azure'], [/\blinode\b/i, 'akamai'], [/\bblack forest\b/i, 'bfl'], [/\bgpt\b/i, 'openai chatgpt'], [/\bclaude\b/i, 'anthropic'], [/\bgrok\b/i, 'spacexsi'], [/\bz\.ai\b/i, 'zhipu zai'], [/\bgpt-oss\b/i, 'gptoss']];
+const COMPANY: [RegExp, string][] = [[/\bamazon\b/i, 'aws'], [/\baws\b/i, 'amazon'], [/\bgoogle\b/i, 'gcp'], [/\bgemini\b/i, 'google'], [/\bmicrosoft\b/i, 'azure'], [/\blinode\b/i, 'akamai'], [/\bblack forest\b/i, 'bfl'], [/\bgpt\b/i, 'openai chatgpt'], [/\bclaude\b/i, 'anthropic'], [/\bgrok\b/i, 'spacexsi spacex'], [/\bz\.ai\b/i, 'zhipu zai'], [/\bgpt-oss\b/i, 'gptoss']];
 const closing = (date: string | null | undefined): string => (date ? `. Shutdown: ${longDate(date)}` : '');
 
 /** Everything on the site that has a name and a price. */
