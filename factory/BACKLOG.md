@@ -7,9 +7,11 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
 0. **1 Ocak sürümü tek sürümdür** (sahibinin kararı, 27 Aralık). `claude/adoring-ritchie-9e3f67` dalı `claude/admiring-ritchie-ujpe5r` dalına alındı ve
    birleşmiş hâli incelendi: yayın bu daldan çıkar. Yayınlarken `data/updates.json` içindeki 27 ve 28 Aralık tarihli kayıtlara (Anthropic, Better Auth, Amazon SES, Resend, Cloudflare, Fly.io, MongoDB Atlas, Dodo Payments) yayın gününü yaz,
    Gemini değişikliğini `vendor_change` olarak ekle ve paketi yeniden çıkar.
+   Sürümden sonraki ilk iş: Astro 5'ten 7'ye geçiş (`npm audit` 5 için uyarı veriyor; site durağan olduğu için acil değil). 31 Aralık'ta bir kopyada denendi: `astro.config.mjs` içine `compressHTML: true` yazılınca
+   metinler aynı kalıyor ve `check-site.mjs` geçiyor. O ayar olmadan satır sonundaki boşluklar atılıyor ve sözcükler birleşiyor.
 1. **Tarihi belli fiyat değişiklikleri.** Her birini satıcının sayfasında doğrula, sonra kaydı güncelle ve
    `data/updates.json` içine `vendor_change` olarak yaz:
-   - 1 Ocak sürümünden önce: `release-reviewer` ajanı son incelemeden sonraki commit'leri incelesin. `ba4f5ea` ve öncesi incelendi.
+   - 1 Ocak sürümünden önce: `release-reviewer` ajanı son incelemeden sonraki commit'leri incelesin. `4de8360` ve öncesi incelendi.
      Gemini, Clerk ve düzeltme tarihlerindeki değişiklik 29 Aralık'ta bir kopyada, saat 1 Ocak'a alınarak denendi: bütün denetimler geçti. O gün Google ve Clerk sayfalarını okumadan uygulama.
    - 1 Ocak 2027: Gemini 3.8 Flash iki katına çıkıyor. Yeni fiyatı ana fiyat yap, `scheduled_price` alanını kaldır,
      `data/older_models.json` içindeki Gemini 3.6 Flash için de aynısını yap. Gemini 3.8 Flash ve Gemini Helium notlarındaki "From Jan 1" cümlesini geçmişe çevir, yayınla.

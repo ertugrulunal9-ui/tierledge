@@ -15,6 +15,8 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
   Supabase'in ücretsiz projesi yalnız kullanılmayınca değil, az sorgu alınca da duruyor: yayındaki kural düzeltildi.
 - Yazı tipi artık kendi sitemizden geliyor, Google Fonts'tan değil: sayfalar başka hiçbir siteden dosya yüklemiyor ve `check-site.mjs` bunu denetliyor. Sayfa açılırken yazıların kayması da bitti
   (yavaş bağlantı denemesinde 0,54'e varan kayma sıfıra indi; ölçüleri ayarlanmış yedek yazı tipi `fonts.css` içinde). Küçük dokunma hedefleri ve soluk yazılar da düzeltildi (axe-core ile 69 sayfada).
+- Netlify ücretsiz planda her sayfanın sağ altına kendi rozetini koyuyor; `web/dist` içinde görünmez, yalnızca canlıda görünür. Telefonda fatura çubuğunu örtüyordu: çubuk artık üst kenarda, alt bilgide de rozete yer var.
+  Alt kenara sabitlenen yeni bir şey koyma.
 - Tarayıcıya giden veri: hesaplayıcılar `sso`, `free_trial` ve `rss_url` alanlarını artık almıyor, SSO sayfasının kendi parçası var (`virtual:data/sso_services`).
 - Google'ın harcama sınırı yalnız Gemini API, Agent Platform, Cloud Run ve Cloud Run functions için var; belge artık bunu açıkça yazıyor.
 - `/background-job-pricing/` ikinci incelemesinden: Render'da bir hizmet dakikada 16 (Hobby) ya da 32 (Pro) işlemcilik yeni iş başlatıyor. Bu, API sınırından çok daha dar ve yalnız fiyat sayfasında yazıyor.

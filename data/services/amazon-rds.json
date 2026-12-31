@@ -114,9 +114,9 @@
       "caveat": "One server without a standby and with 2 whole CPUs: 16 GB of memory (db.r6g.large), or 32 GB for $243.93 (db.x2g.large). They are the cheapest at these sizes. The newer db.r8g costs $180.42 with 2 CPUs and 16 GB, and $354.89 with 4 CPUs and 32 GB. 20 GB of storage ($0.115/GB extra) and a public address are included."
     },
     {
-      "id": "single-m8g",
-      "name": "Single-AZ, db.m8g",
-      "base_usd": 128.59,
+      "id": "single-m6g",
+      "name": "Single-AZ, db.m6g",
+      "base_usd": 122.02,
       "per_seat_usd": 0,
       "included_seats": 100,
       "commercial_allowed": true,
@@ -136,15 +136,15 @@
       "db_sizes": [
         {
           "memory_gb": 16,
-          "extra_usd": 122.64
+          "extra_usd": 116.07
         },
         {
           "memory_gb": 32,
-          "extra_usd": 367.92
+          "extra_usd": 348.21
         }
       ],
       "db_cap_gb": 65536,
-      "caveat": "One server without a standby and with 2 whole CPUs: 8 GB of memory (db.m8g.large), 20 GB of storage ($0.115/GB extra) and a public address. Bigger servers: 16 GB $251.23, 32 GB $496.51."
+      "caveat": "One server without a standby and with 2 whole CPUs: 8 GB of memory (db.m6g.large), 20 GB of storage ($0.115/GB extra) and a public address. Bigger servers: 16 GB $238.09, 32 GB $470.23."
     },
     {
       "id": "multi-memory",

@@ -97,6 +97,11 @@ const jsonLd = [buildWebAppSchema(), buildFaqSchema(faqs)];
     <button type="button" id="btn-copy-url" class="btn">Copy shareable link</button>
   </div>
 
+  <div class="bill-bar">
+    <span><strong id="bill-bar-total">{view.monthly}/mo</strong> · <span id="bill-bar-cliffs">{view.warningsLabel}</span></span>
+    <a href="#results">See breakdown</a>
+  </div>
+
   <div class="sim-layout">
     <aside class="panel" aria-label="Stack configuration">
       <h2>Your services</h2>
@@ -302,10 +307,6 @@ const jsonLd = [buildWebAppSchema(), buildFaqSchema(faqs)];
   </div>
 
   <p class="visually-hidden" role="status" id="sim-status"></p>
-  <div class="bill-bar">
-    <span><strong id="bill-bar-total">{view.monthly}/mo</strong> · <span id="bill-bar-cliffs">{view.warningsLabel}</span></span>
-    <a href="#results">See breakdown</a>
-  </div>
 
   <script>
     import '../scripts/simulator';

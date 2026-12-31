@@ -220,6 +220,11 @@ summary:focus-visible {
   .nav-link { white-space: nowrap; }
 }
 
+/* Room for Netlify's badge, which lies over the last 60 px of the window. */
+@media (max-width: 920px) {
+  .site-footer { padding-bottom: 76px; }
+}
+
 @media (max-width: 780px) {
   .container { padding: 0 14px; }
   html { scroll-padding-top: 0; }

@@ -133,10 +133,14 @@ for (const p of pages) {
 // Pages load nothing from other sites, as the methodology page says: no fonts, scripts or images.
 for (const p of pages) {
   for (const [tag] of p.html.matchAll(/<(?:script|img|iframe|source|video|audio|link)\b[^>]*>/g)) {
-    if (/^<link/.test(tag) && !/\brel="(?:stylesheet|preload|modulepreload|preconnect|dns-prefetch|prefetch|icon|manifest)"/.test(tag)) continue;
-    const url = attr(tag, /\s(?:src|href)="([^"]*)"/);
-    if (/^(?:https?:)?\/\//.test(url ?? '') && !url.startsWith(`${origin}/`)) fail(p.url, `loads ${url} from another site`);
+    if (/^<link/.test(tag) && !/\brel="(?:stylesheet|preload|modulepreload|preconnect|dns-prefetch|prefetch|icon|apple-touch-icon|manifest)"/.test(tag)) continue;
+    for (const [, value] of tag.matchAll(/\s(?:src|href|srcset|poster)="([^"]*)"/g)) {
+      for (const url of value.split(/[\s,]+/)) {
+        if (/^(?:https?:)?\/\//.test(url) && !url.startsWith(`${origin}/`)) fail(p.url, `loads ${url} from another site`);
+      }
+    }
   }
+  if (/(?:url\(|@import\s)\s*(?:["']|&quot;)?(?:https?:)?\/\//.test(p.html)) fail(p.url, 'has a style that loads a file from another site');
 }
 for (const name of readdirSync(join(dist, '_astro'))) {
   if (name.endsWith('.css') && /(?:url\(|@import)\s*["']?(?:https?:)?\/\//.test(readFileSync(join(dist, '_astro', name), 'utf8'))) fail(`/_astro/${name}`, 'loads something from another site');

@@ -159,7 +159,7 @@
         }
       ],
       "db_cap_gb": 65536,
-      "caveat": "One server of the newer N4 type without a standby: 2 CPUs, 4 GB of memory and 20 GB of storage ($0.115/GB extra). 8 GB costs $103.48 and 16 GB $144.36, also with 2 CPUs, and 32 GB with 4 CPUs $286.42. We count the lowest disk speed. Google presets a higher one, which adds $22.40/mo up to 256 GB and $88 up to 512 GB."
+      "caveat": "One server of the newer N4 type without a standby: 2 CPUs, 4 GB of memory and 20 GB of storage ($0.115/GB extra). 8 GB costs $103.48 and 16 GB $144.36, also with 2 CPUs, and 32 GB with 4 CPUs $286.42. We count the lowest disk speed. Google presets a higher one, which adds $22.40/mo up to 256 GB, $88 up to 512 GB and $148 up to 1 TB."
     },
     {
       "id": "n4-ha",
