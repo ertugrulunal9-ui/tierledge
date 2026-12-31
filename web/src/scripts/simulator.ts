@@ -201,4 +201,7 @@ function bind(): void {
 parseCreditOption(el<HTMLSelectElement>('sel-credit-offset').value);
 syncControls();
 bind();
+// The address loses its part after # below, before the browser has scrolled there.
+const target = document.getElementById(window.location.hash.slice(1));
 render();
+target?.scrollIntoView();

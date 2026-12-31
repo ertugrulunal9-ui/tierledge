@@ -450,7 +450,7 @@ a.btn { text-decoration: none; }
 @media (max-width: 920px) {
   .calc-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .job-row .job-name, .job-row .job-runner { grid-column: 1 / -1; }
-  /* The bar is at the top edge: Netlify puts its badge over the bottom one. Links and focused controls stay clear of it. */
+  /* The bar is at the top edge: Netlify puts its badge over the bottom one. It is always one line, 44 px high. */
   html:has(.bill-bar) { scroll-padding-top: 56px; }
   html:has(.bill-bar) .site-header { position: static; }
   .bill-bar {
@@ -468,6 +468,7 @@ a.btn { text-decoration: none; }
     font-size: 13px;
   }
   .bill-bar strong { font-family: var(--font-mono); font-size: 16px; }
+  .bill-bar > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .bill-bar a { color: #fff; white-space: nowrap; }
   .sim-layout > * { min-width: 0; }
   .control-group select,

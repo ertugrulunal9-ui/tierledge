@@ -145,6 +145,7 @@ function pageLabel(c: Row): string {
   <div class="panel" id="calendar">
     <h2>Put the dates in your calendar</h2>
     <p style="margin:0 0 10px;">The calendar has one all-day entry for each <strong data-calendar-name>announced change</strong>. Choose a vendor or the closing AI models above to get only those. A subscription follows this page, so new dates arrive by themselves. A downloaded file stays as it is.</p>
+    <p style="margin:0 0 10px;" id="pc-no-calendar" hidden><strong>This vendor</strong> has not named a day, so it has no calendar of its own. The buttons below give the calendar of all vendors.</p>
     <div class="action-row" style="margin-bottom:10px;">
       <a class="btn" id="pc-google" href={`https://calendar.google.com/calendar/r?cid=${encodeURIComponent(webcal)}`} target="_blank" rel="noopener noreferrer">Subscribe in Google Calendar</a>
       <a class="btn" id="pc-webcal" href={webcal}>Subscribe in Apple Calendar</a>

@@ -35,8 +35,8 @@ a:hover {
   padding: 0 20px;
 }
 
-/* Keeps the target of a link clear of the header fixed to the top edge. */
-html { scroll-padding-top: 72px; }
+/* Keeps link targets and focused controls clear of the header at the top edge and of Netlify's badge at the bottom one. */
+html { scroll-padding: 72px 0 64px; }
 
 .site-header {
   background: var(--bg-surface);
@@ -211,6 +211,8 @@ summary:focus-visible {
 }
 
 @media (max-width: 1080px) {
+  /* The menu takes a second line. */
+  html { scroll-padding-top: 112px; }
   .site-nav {
     width: 100%;
     overflow-x: auto;

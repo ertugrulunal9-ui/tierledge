@@ -36,8 +36,11 @@ function render(): void {
   for (const g of groups) g.hidden = !g.querySelector('[data-vendor]:not([hidden])');
   status.textContent = !vendor.value && !show.value ? '' : shown === 0 ? 'Nothing is announced for this choice right now.' : `${shown} of ${rows.length} changes shown.`;
 
-  // A vendor without a day has no calendar of its own.
+  // A vendor without a day has no calendar of its own: the buttons give the one of all vendors, and the page says so.
   const slug = vendor.value ? (vendor.selectedOptions[0].dataset.calendar ?? '') : show.value === 'models' ? 'models' : '';
+  const without = document.getElementById('pc-no-calendar')!;
+  without.hidden = !vendor.value || slug !== '';
+  if (!without.hidden) without.querySelector('strong')!.textContent = vendor.selectedOptions[0].textContent;
   const file = `${SITE_URL.replace(/^https:\/\//, '')}${calendarPath(slug)}`;
   const name = slug === 'models' ? 'AI model that closes' : slug ? `change at ${vendor.selectedOptions[0].textContent}` : 'announced change';
   for (const el of document.querySelectorAll('[data-calendar-name]')) el.textContent = name;

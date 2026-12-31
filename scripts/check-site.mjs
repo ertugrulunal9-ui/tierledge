@@ -140,7 +140,7 @@ for (const p of pages) {
       }
     }
   }
-  if (/(?:url\(|@import\s)\s*(?:["']|&quot;)?(?:https?:)?\/\//.test(p.html)) fail(p.url, 'has a style that loads a file from another site');
+  if (/(?:url\(|@import)\s*(?:["']|&quot;|&#39;)?(?:https?:)?\/\//.test(p.html)) fail(p.url, 'has a style that loads a file from another site');
 }
 for (const name of readdirSync(join(dist, '_astro'))) {
   if (name.endsWith('.css') && /(?:url\(|@import)\s*["']?(?:https?:)?\/\//.test(readFileSync(join(dist, '_astro', name), 'utf8'))) fail(`/_astro/${name}`, 'loads something from another site');
