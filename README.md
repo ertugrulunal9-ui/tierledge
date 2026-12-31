@@ -6,7 +6,7 @@ Built with a hybrid **Rust (`engine` + `watcher`) + Astro (strict TypeScript + V
 
 ## Structure
 
-- `data/services/*.json` — 31 individual infrastructure pricing rule files (1 service = 1 file, incl. Netlify & GitHub Pages).
+- `data/services/*.json` — 33 individual infrastructure pricing rule files (1 service = 1 file, incl. Netlify & GitHub Pages).
 - `data/storage/*.json` — object storage price lists behind `/storage-pricing/` (1 service = 1 file).
 - `data/payments/*.json` — fees of payment services for digital products behind `/payment-fees/` (1 service = 1 file).
 - `data/credits/*.json` — 22 verified startup credit programs with headline vs. realistic solo/funded figures.

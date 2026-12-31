@@ -214,6 +214,27 @@ export const COMPARISONS: ComparisonDef[] = [
     angle: 'Compares Neon, which bills Postgres by the hour and can sleep when idle, against DigitalOcean Managed Postgres, an always-on server with storage you reserve.',
   },
   {
+    slug: 'supabase-vs-amazon-rds',
+    leftId: 'supabase',
+    rightId: 'amazon-rds',
+    category: 'database',
+    angle: 'Compares Supabase, where a $25 plan includes a 1 GB server, auth and storage, against Amazon RDS for PostgreSQL, a database only, from $17.63/mo with a public address.',
+  },
+  {
+    slug: 'neon-vs-amazon-rds',
+    leftId: 'neon',
+    rightId: 'amazon-rds',
+    category: 'database',
+    angle: 'Compares Neon, which bills Postgres by the hour and can sleep when idle, against Amazon RDS for PostgreSQL, a server that you pay for around the clock.',
+  },
+  {
+    slug: 'amazon-rds-vs-google-cloud-sql',
+    leftId: 'amazon-rds',
+    rightId: 'google-cloud-sql',
+    category: 'database',
+    angle: 'Compares managed Postgres on AWS and Google Cloud: Amazon RDS sells small servers with a part of a CPU, Cloud SQL whole CPUs from $51/mo for production.',
+  },
+  {
     slug: 'heroku-postgres-vs-neon',
     leftId: 'heroku-postgres',
     rightId: 'neon',

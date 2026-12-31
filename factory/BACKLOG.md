@@ -42,7 +42,8 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
    Tokyo aşım ücretlerinde AWS'nin iki sayfası çelişiyor; anlaştıkları gün o bölgeleri ekle.
    - DigitalOcean Postgres: plan değişikliği bütün hesaplara ulaşınca (`https://docs.digitalocean.com/release-notes/upcoming/dbaas-plan-changes/`) `digitalocean-postgres` notundaki
      "account by account" cümlesini kaldır. Yayılma geri çekilirse 8 GB ve üstü Standard fiyatlarını ekle.
-   - Veritabanı sayfasında eksik olanlar: Amazon RDS ve Aurora (AWS fiyatı sayfaya betikle yüklüyor, düz yazı değil), Google Cloud SQL, Railway ve Fly.io Postgres.
+   - Veritabanı sayfasında eksik olanlar: Amazon Aurora (tablolarda yok, yalnız bir soruda anlatılıyor), Azure, Railway ve Fly.io Postgres. AWS fiyatları `pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/` dosyasından okunuyor.
+     RDS'te PostgreSQL 13 ve 14'ün ek ücret tarihleri AWS'nin belgelerinde (docs.aws.amazon.com buradan açılmıyor), kayıtta yalnız 12 var.
    - Barındırma sayfasında eksik olabilecekler: Google Cloud Run, AWS (App Runner, Lightsail, Fargate), Azure, Coolify. `data/app_hosts.json` içindeki boylar satıcının listesinden elle seçildi;
      satıcı yeni bir boy eklerse kayıt kendiliğinden öğrenmez. Netlify Server ve Cloudflare Containers da belleğe göre satılıyor, tabloda yoklar. Hetzner CX geri gelirse orada da CPX yerine CX yazılır.
    - E-posta sayfasında eksik olabilecekler: Brevo, MailerSend, Mailtrap, Loops. SendGrid aşım fiyatları Twilio'nun PDF'inden geliyor (fiyat sayfasındaki "Download PDF"); her kontrolde oraya da bak.
@@ -99,7 +100,7 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
 - `/log-pricing/`: Sentry'nin kayıt saklama süresi fiyat sayfasında yazmıyor (`docs.sentry.io` bu ortamdan açılmıyor). Better Stack, Axiom, Grafana Cloud ve Datadog eklenebilir; sayfaları buradan okunamadı.
 - Deno Deploy (nisanda kapanıyor) ve Val Town (10 Ocak) taşınma sayfası: talep zayıf, tarihler yalnızca arama sonucundan.
 - Avroyla satan sunucular için ayrı tablo: netcup, Scaleway, Hetzner ve OVHcloud (son ikisinin avro fiyatı `data/server_lists.json` içinde var). netcup'ın fiyatı KDV'li gösteriliyor, IPv4 ayrı.
-  Contabo sitesini otomatik okumaya kapatmış, bu yüzden eklenemiyor. AWS RDS'in eski Postgres sürümleri için 1 Mart'ta başlayan ücreti (siteye uyumu zayıf).
+  Contabo sitesini otomatik okumaya kapatmış, bu yüzden eklenemiyor.
 - Heroku Postgres Advanced'ın ek depolaması faturalama belgesinde GB başına 0,30 dolar, eklenti sayfasında 0,20 dolar. Kayıt 0,30 kullanıyor; satıcı düzeltince güncelle.
   Heroku Performance dyno'ları taşınma hesaplayıcısında yok: kendi işlemcileri var, bellekle karşılaştırılamaz.
 - `/payment-fees/`: Creem kayıtlı kart taşımayı geliştiriyor, Dodo'nun fiyat sayfası ile soru sayfası PayPal konusunda çelişiyor. Kayıtlar kontrol edilirken ikisine de bak.

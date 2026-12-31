@@ -2,9 +2,17 @@
 
 En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı rakamları sohbetteki raporda kalır.
 
-## Vardiya arası: 27, 28, 29 ve 30 Aralık 2026 (1 Ocak sürümüne girecek)
+## Vardiya arası: 27, 28, 29, 30 ve 31 Aralık 2026 (1 Ocak sürümüne girecek)
 
 **Üretilen:**
+- `/postgres-pricing/` artık Amazon RDS ve Google Cloud SQL'i de fiyatlıyor (sekiz Postgres hizmeti). Üç yeni karşılaştırma ve iki alternatif sayfası var. En küçük RDS sunucusu $11.68,
+  ama 20 GB en az depolama ve AWS dışındaki uygulamanın genel adresiyle $17.63. 8 GB bellekte RDS $100.12, Cloud SQL $106.68, PlanetScale $50.
+  RDS'in db.t4g sunucuları işlemcinin yalnız bir bölümünü sürekli verir; Google paylaşımlı işlemcili iki sunucusunu canlı kullanım için önermiyor, bu yüzden `testing_only`.
+  Fiyatlar AWS'nin herkese açık fiyat dosyasından ve Google'ın fiyat sayfasından. RDS'te eski Postgres sürümünün ek ücreti iki işlemcide ayda $146; 12 sürümü için 1 Mart 2027'de iki katına çıkıyor.
+- Tarayıcıya giden veri: hesaplayıcılar `sso`, `free_trial` ve `rss_url` alanlarını artık almıyor, SSO sayfasının kendi parçası var (`virtual:data/sso_services`).
+- Google'ın harcama sınırı yalnız Gemini API, Agent Platform, Cloud Run ve Cloud Run functions için var; belge artık bunu açıkça yazıyor.
+- `/background-job-pricing/` ikinci incelemesinden: Render'da bir hizmet dakikada 16 (Hobby) ya da 32 (Pro) işlemcilik yeni iş başlatıyor. Bu, API sınırından çok daha dar ve yalnız fiyat sayfasında yazıyor.
+  Cloudflare'in $5'ı işlemci süresini içeriyor.
 - `/background-job-pricing/`: arka plan işleri, kuyruklar ve cron kaça. 14 hizmet, 11 cron hizmeti ve hesaplayıcı (iş sayısı, kaydedilen adım, işin süresi). Arama "inngest", "qstash" ve "cron" için hiçbir şey bulmuyordu.
   Her satıcı başka şey sayıyor: 3 adımlı bir iş Cloudflare'de 3 adım, AWS'de 5 geçiş, Vercel'de 12 olay. 100.000 iş Hatchet'te $0, Upstash'te $3, Inngest'te $99: Inngest'in $0 ile $99 arasında planı yok.
   Veri `job_services.json` ve `cron_services.json`, hesap iki motorda (`estimate_jobs`); testler satıcıların kendi örnek hesaplarıyla karşılaştırıyor. AWS'nin fiyat sayfaları sayıları sonradan yüklüyor,

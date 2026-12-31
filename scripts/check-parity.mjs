@@ -167,7 +167,7 @@ for (const [email_id, emails_per_month, seats] of [['resend', 50_500, 2], ['send
 }
 
 // Database servers by memory: sold as an add-on, by the hour, as separate plans, and not at all.
-for (const [database_id, db_memory_gb, need_soc2] of [['supabase', 8, true], ['neon', 16, false], ['neon', 2, true], ['mongodb-atlas', 3, false], ['mongodb-atlas', 64, false], ['turso', 32, false], ['planetscale', 0.5, false], ['planetscale', 16, true], ['render-postgres', 0, false], ['render-postgres', 8, true], ['digitalocean-postgres', 0, false], ['digitalocean-postgres', 8, true]]) {
+for (const [database_id, db_memory_gb, need_soc2] of [['supabase', 8, true], ['neon', 16, false], ['neon', 2, true], ['mongodb-atlas', 3, false], ['mongodb-atlas', 64, false], ['turso', 32, false], ['planetscale', 0.5, false], ['planetscale', 16, true], ['render-postgres', 0, false], ['render-postgres', 8, true], ['digitalocean-postgres', 0, false], ['digitalocean-postgres', 8, true], ['amazon-rds', 0, false], ['amazon-rds', 8, true], ['google-cloud-sql', 0, false], ['google-cloud-sql', 16, true]]) {
   cases.push({
     label: `server:${database_id}-${db_memory_gb}gb`,
     inp: {

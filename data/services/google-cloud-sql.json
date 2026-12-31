@@ -1,0 +1,167 @@
+{
+  "id": "google-cloud-sql",
+  "name": "Google Cloud SQL (PostgreSQL)",
+  "category": "database",
+  "official_url": "https://cloud.google.com/sql/pricing",
+  "rss_url": null,
+  "last_verified": "2026-12-31",
+  "cheaper_alternative_id": "planetscale",
+  "database_engine": "Postgres",
+  "free_trial": "One free database for 30 days in a new project. New Google Cloud customers also get $300 in credits for 90 days.",
+  "field_note": "You choose CPUs and memory separately and pay for both by the second. Google says that its two small servers with a shared CPU are for tests and development, not for production, so we price a commercial app on a server with its own CPU. Prices are for the Enterprise edition in Iowa without a commitment.",
+  "tiers": [
+    {
+      "id": "shared-f1",
+      "name": "Shared CPU, 0.6 GB",
+      "base_usd": 9.365,
+      "per_seat_usd": 0,
+      "included_seats": 100,
+      "commercial_allowed": true,
+      "soc2_included": true,
+      "max_mau": 5000,
+      "included_egress_gb": 0,
+      "overage_egress_per_gb_usd": 0.19,
+      "max_emails_per_month": 0,
+      "max_emails_per_day": 0,
+      "included_emails_per_month": 0,
+      "overage_email_per_1k_usd": 0,
+      "mau_overage_after": 0,
+      "mau_overage_usd": 0,
+      "testing_only": true,
+      "max_db_gb": 10,
+      "db_overage_per_gb_usd": 0.17,
+      "db_memory_gb": 0.6,
+      "db_cap_gb": 3054,
+      "caveat": "One db-f1-micro server with 0.6 GB of memory and 10 GB of storage ($0.17/GB extra). Google leaves it out of its uptime promise and says not to use it for production."
+    },
+    {
+      "id": "shared-g1",
+      "name": "Shared CPU, 1.7 GB",
+      "base_usd": 27.25,
+      "per_seat_usd": 0,
+      "included_seats": 100,
+      "commercial_allowed": true,
+      "soc2_included": true,
+      "max_mau": 10000,
+      "included_egress_gb": 0,
+      "overage_egress_per_gb_usd": 0.19,
+      "max_emails_per_month": 0,
+      "max_emails_per_day": 0,
+      "included_emails_per_month": 0,
+      "overage_email_per_1k_usd": 0,
+      "mau_overage_after": 0,
+      "mau_overage_usd": 0,
+      "testing_only": true,
+      "max_db_gb": 10,
+      "db_overage_per_gb_usd": 0.17,
+      "db_memory_gb": 1.7,
+      "db_cap_gb": 3054,
+      "caveat": "One db-g1-small server with 1.7 GB of memory and 10 GB of storage ($0.17/GB extra). Google leaves it out of its uptime promise and says not to use it for production."
+    },
+    {
+      "id": "dedicated",
+      "name": "Enterprise, one zone",
+      "base_usd": 51.01,
+      "per_seat_usd": 0,
+      "included_seats": 100,
+      "commercial_allowed": true,
+      "soc2_included": true,
+      "max_mau": 10000000,
+      "included_egress_gb": 0,
+      "overage_egress_per_gb_usd": 0.19,
+      "max_emails_per_month": 0,
+      "max_emails_per_day": 0,
+      "included_emails_per_month": 0,
+      "overage_email_per_1k_usd": 0,
+      "mau_overage_after": 0,
+      "mau_overage_usd": 0,
+      "max_db_gb": 10,
+      "db_overage_per_gb_usd": 0.17,
+      "db_memory_gb": 3.75,
+      "db_sizes": [
+        {
+          "memory_gb": 4,
+          "extra_usd": 1.28
+        },
+        {
+          "memory_gb": 8,
+          "extra_usd": 51.87
+        },
+        {
+          "memory_gb": 16,
+          "extra_usd": 153.05
+        },
+        {
+          "memory_gb": 32,
+          "extra_usd": 295.1
+        }
+      ],
+      "db_cap_gb": 65536,
+      "caveat": "One server without a standby: 1 CPU, 3.75 GB of memory and 10 GB of storage ($0.17/GB extra). Bigger servers: 4 GB $52.29, 8 GB and 2 CPUs $102.88, 16 GB and 4 CPUs $204.06, 32 GB and 6 CPUs $346.11. Backups cost $0.08/GB on top."
+    },
+    {
+      "id": "ha",
+      "name": "Enterprise, high availability",
+      "base_usd": 102.02,
+      "per_seat_usd": 0,
+      "included_seats": 100,
+      "commercial_allowed": true,
+      "soc2_included": true,
+      "max_mau": 10000000,
+      "included_egress_gb": 0,
+      "overage_egress_per_gb_usd": 0.19,
+      "max_emails_per_month": 0,
+      "max_emails_per_day": 0,
+      "included_emails_per_month": 0,
+      "overage_email_per_1k_usd": 0,
+      "mau_overage_after": 0,
+      "mau_overage_usd": 0,
+      "max_db_gb": 10,
+      "db_overage_per_gb_usd": 0.34,
+      "db_memory_gb": 3.75,
+      "db_sizes": [
+        {
+          "memory_gb": 4,
+          "extra_usd": 2.56
+        },
+        {
+          "memory_gb": 8,
+          "extra_usd": 103.74
+        },
+        {
+          "memory_gb": 16,
+          "extra_usd": 306.09
+        },
+        {
+          "memory_gb": 32,
+          "extra_usd": 590.21
+        }
+      ],
+      "db_cap_gb": 65536,
+      "caveat": "A server and a standby in a second zone that takes over: 1 CPU and 3.75 GB of memory each, and 10 GB of storage ($0.34/GB extra for both). Bigger servers: 4 GB $104.58, 8 GB and 2 CPUs $205.76, 16 GB and 4 CPUs $408.11, 32 GB and 6 CPUs $692.23."
+    }
+  ],
+  "cliffs": [
+    {
+      "id": "google-cloud-sql-dedicated",
+      "severity": "warning",
+      "trigger": "always_on_floor",
+      "headline": "A server for production starts at $51/mo",
+      "detail": "The two servers with a shared CPU cost $9.37 and $27.25 a month, but Google says not to use them for production and gives no uptime promise for them. The smallest server with its own CPU has 3.75 GB of memory. It runs, and is billed, around the clock."
+    },
+    {
+      "id": "google-cloud-sql-egress",
+      "severity": "warning",
+      "trigger": "egress_overage",
+      "headline": "Traffic to an app outside Google costs $0.19/GB",
+      "detail": "It counts from the first GB. An app on Google Cloud in the same region pays nothing for it."
+    },
+    {
+      "id": "google-cloud-sql-old-version",
+      "severity": "warning",
+      "trigger": "always_on_floor",
+      "headline": "An outdated Postgres version costs $51/mo extra for each CPU",
+      "detail": "When a major version reaches its end of life, Google charges $0.07 an hour for each CPU, and $0.14 in the third year."
+    }
+  ]
+}

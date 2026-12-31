@@ -507,6 +507,7 @@
     "covers": [
       "aws-cognito",
       "aws-ses",
+      "amazon-rds",
       "amazon-s3",
       "amazon-s3-cloudfront"
     ],
@@ -533,11 +534,12 @@
     "name": "Google Cloud",
     "group": "cloud",
     "covers": [
+      "google-cloud-sql",
       "google-cloud-storage"
     ],
     "control": "partly",
     "on_by_default": false,
-    "summary": "A spend cap pauses one service in one project, such as Cloud Run or the Gemini API. Google's announcements do not name Cloud Storage among the services that can have one. Ordinary budgets only send alerts.",
+    "summary": "A spend cap pauses one service in one project, but only the Gemini API, Agent Platform, Cloud Run and Cloud Run functions can have one. Cloud SQL and Cloud Storage cannot yet. Ordinary budgets only send alerts.",
     "free_plan": "During the trial you are not charged until you upgrade to a paid account.",
     "still_billed": "Every service without a cap, and fixed commitments.",
     "delay": "Not instant, and based on estimated costs. Usage past the cap is billed.",
@@ -545,6 +547,7 @@
     "setup": "Cloud Billing > Budgets & alerts > Spend cap enforcement",
     "promise": "Google says the customer is liable for charges made with their own valid credentials.",
     "sources": [
+      "https://docs.cloud.google.com/billing/docs/how-to/budgets-spend-caps",
       "https://cloud.google.com/blog/topics/cost-management/google-cloud-spend-caps-now-generally-available",
       "https://cloud.google.com/blog/topics/developers-practitioners/10-questions-for-your-startup-developers",
       "https://cloud.google.com/free"

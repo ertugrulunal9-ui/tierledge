@@ -102,7 +102,8 @@ export const isEstimatedPlan = (t: Pick<Tier, 'name'>): boolean => /Usage Est\.|
 export function nextPlan(ds: Pick<Dataset, 'services'>, svc: Service): { name: string; price: string; intro: string; tier: Tier } | undefined {
   const host = ds.services.find((s) => s.id === svc.bundled_with_id);
   const [first, ...rest] = (host ?? svc).tiers;
-  const dearer = rest.filter((t) => t.base_usd > first.base_usd);
+  // After a plan for testing comes the first one for production.
+  const dearer = rest.filter((t) => t.base_usd > first.base_usd && !(first.testing_only && t.testing_only));
   const addOn = rest.find((t) => t.base_usd === first.base_usd && t.mau_overage_usd > 0 && first.mau_overage_usd === 0);
   const thriftier = rest.find((t) => t.base_usd === first.base_usd && t.mau_overage_usd > 0 && t.mau_overage_usd < first.mau_overage_usd);
   const perUser = addOn ?? thriftier;
@@ -132,18 +133,19 @@ export function workspaceNote(ds: Pick<Dataset, 'services'>, svc: Service): stri
 }
 
 /** Memory of the smallest always-on server, the size database prices are based on. */
-const DATABASE_MEMORY: Record<string, string> = { supabase: '1 GB', neon: '1 GB', planetscale: '1 GB', 'render-postgres': '1 GB', 'digitalocean-postgres': '1 GB', 'mongodb-atlas': '2 GB', 'heroku-postgres': '4 GB' };
+const DATABASE_MEMORY: Record<string, string> = { supabase: '1 GB', neon: '1 GB', planetscale: '1 GB', 'render-postgres': '1 GB', 'digitalocean-postgres': '1 GB', 'amazon-rds': '1 GB', 'google-cloud-sql': '3.75 GB', 'mongodb-atlas': '2 GB', 'heroku-postgres': '4 GB' };
 
 /** Says which server size database prices assume, for the databases shown on the page. */
 export function databaseSizeNote(svcs: Service[]): string {
   const sized = svcs.filter((s) => DATABASE_MEMORY[s.id]);
   if (sized.length === 0) return '';
-  const sizes = listNames(sized.map((s) => `${DATABASE_MEMORY[s.id]} of memory on ${shortName(s.name)}`));
+  const sizes = listNames([...new Set(sized.map((s) => DATABASE_MEMORY[s.id]))].map((gb) => `${gb} of memory on ${listNames(sized.filter((s) => DATABASE_MEMORY[s.id] === gb).map((s) => shortName(s.name)))}`));
   const byRows = svcs.some((s) => s.id === 'turso') ? ' Turso bills rows read and written instead of server size.' : '';
   const sleeping = svcs.some((s) => s.id === 'neon') ? ' Neon below 10,000 users is priced as a database that sleeps when idle, with about 9 hours of use a day, as in its own example app.' : '';
   const small = [
     svcs.some((s) => s.id === 'planetscale') && ' PlanetScale up to 10,000 users is priced on its 512 MB server.',
     svcs.some((s) => s.id === 'render-postgres') && ' Render Postgres up to 5,000 users is priced on its 256 MB server.',
+    svcs.some((s) => s.id === 'google-cloud-sql') && ' Google sells its servers with a shared CPU for tests and development only, so a commercial app is priced on one with its own CPU.',
     svcs.some((s) => s.id === 'heroku-postgres') && ' Heroku Postgres up to 10,000 users is priced on an Essential plan, which shares its memory with other databases.',
   ].filter(Boolean).join('');
   return `Paid prices assume the smallest database server running around the clock: ${sizes}.${sleeping}${small} A busy app needs a bigger one, which costs more: the calculators price servers up to 32 GB.${byRows}`;

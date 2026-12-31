@@ -1,4 +1,4 @@
-import services from 'virtual:data/services';
+import services from 'virtual:data/sso_services';
 import { esc, shortName, usd } from '../lib/display';
 import { describeSso, rankSso, SSO_START } from '../lib/sso';
 import { announce, bindNumberInputs } from './numberInputs';

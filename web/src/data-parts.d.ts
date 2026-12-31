@@ -47,6 +47,12 @@ declare module 'virtual:data/server_lists' {
   const part: import('./lib/types').Dataset['server_lists'];
   export default part;
 }
+/** Only the services with a price for single sign-on, complete. */
+declare module 'virtual:data/sso_services' {
+  const part: import('./lib/types').Dataset['services'];
+  export default part;
+}
+/** All services, with `sso`, `free_trial` and `rss_url` set to null to send less to the browser. */
 declare module 'virtual:data/services' {
   const part: import('./lib/types').Dataset['services'];
   export default part;

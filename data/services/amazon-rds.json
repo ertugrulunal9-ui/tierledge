@@ -1,0 +1,160 @@
+{
+  "id": "amazon-rds",
+  "name": "Amazon RDS (PostgreSQL)",
+  "category": "database",
+  "official_url": "https://aws.amazon.com/rds/postgresql/pricing/",
+  "rss_url": null,
+  "last_verified": "2026-12-31",
+  "cheaper_alternative_id": "planetscale",
+  "database_engine": "Postgres",
+  "free_trial": "New AWS accounts get $100 in credits and can earn $100 more. On the Free plan the smallest server (db.t4g.micro) runs on them for up to 6 months.",
+  "field_note": "You rent a server by the hour and reserve storage for it, at least 20 GB. Prices are for Northern Virginia without a commitment. They include $3.65/mo for the public address that an app outside AWS needs. An app inside AWS does not need it, so the smallest server costs $13.98 there.",
+  "tiers": [
+    {
+      "id": "single",
+      "name": "Single-AZ, db.t4g",
+      "base_usd": 17.63,
+      "per_seat_usd": 0,
+      "included_seats": 100,
+      "commercial_allowed": true,
+      "soc2_included": true,
+      "max_mau": 10000000,
+      "included_egress_gb": 100,
+      "overage_egress_per_gb_usd": 0.09,
+      "max_emails_per_month": 0,
+      "max_emails_per_day": 0,
+      "included_emails_per_month": 0,
+      "overage_email_per_1k_usd": 0,
+      "mau_overage_after": 0,
+      "mau_overage_usd": 0,
+      "max_db_gb": 20,
+      "db_overage_per_gb_usd": 0.115,
+      "db_memory_gb": 1,
+      "db_sizes": [
+        {
+          "memory_gb": 2,
+          "extra_usd": 11.68
+        },
+        {
+          "memory_gb": 4,
+          "extra_usd": 35.77
+        },
+        {
+          "memory_gb": 8,
+          "extra_usd": 82.49
+        },
+        {
+          "memory_gb": 16,
+          "extra_usd": 176.66
+        },
+        {
+          "memory_gb": 32,
+          "extra_usd": 365.73
+        }
+      ],
+      "db_cap_gb": 65536,
+      "caveat": "One server without a standby, with 1 GB of memory (db.t4g.micro), 20 GB of storage ($0.115/GB extra) and a public address. Bigger servers: 2 GB $29.31, 4 GB $53.40, 8 GB $100.12, 16 GB $194.29, 32 GB $383.36. They get a part of their two CPUs all the time, 10% at 1 GB and 30% at 8 GB. If the average of a day is above that, each CPU-hour more costs $0.075."
+    },
+    {
+      "id": "single-m8g",
+      "name": "Single-AZ, db.m8g",
+      "base_usd": 128.59,
+      "per_seat_usd": 0,
+      "included_seats": 100,
+      "commercial_allowed": true,
+      "soc2_included": true,
+      "max_mau": 10000000,
+      "included_egress_gb": 100,
+      "overage_egress_per_gb_usd": 0.09,
+      "max_emails_per_month": 0,
+      "max_emails_per_day": 0,
+      "included_emails_per_month": 0,
+      "overage_email_per_1k_usd": 0,
+      "mau_overage_after": 0,
+      "mau_overage_usd": 0,
+      "max_db_gb": 20,
+      "db_overage_per_gb_usd": 0.115,
+      "db_memory_gb": 8,
+      "db_sizes": [
+        {
+          "memory_gb": 16,
+          "extra_usd": 122.64
+        },
+        {
+          "memory_gb": 32,
+          "extra_usd": 367.92
+        }
+      ],
+      "db_cap_gb": 65536,
+      "caveat": "One server without a standby and with 2 whole CPUs: 8 GB of memory (db.m8g.large), 20 GB of storage ($0.115/GB extra) and a public address. Bigger servers: 16 GB $251.23, 32 GB $496.51."
+    },
+    {
+      "id": "multi",
+      "name": "Multi-AZ, db.t4g",
+      "base_usd": 31.61,
+      "per_seat_usd": 0,
+      "included_seats": 100,
+      "commercial_allowed": true,
+      "soc2_included": true,
+      "max_mau": 10000000,
+      "included_egress_gb": 100,
+      "overage_egress_per_gb_usd": 0.09,
+      "max_emails_per_month": 0,
+      "max_emails_per_day": 0,
+      "included_emails_per_month": 0,
+      "overage_email_per_1k_usd": 0,
+      "mau_overage_after": 0,
+      "mau_overage_usd": 0,
+      "max_db_gb": 20,
+      "db_overage_per_gb_usd": 0.23,
+      "db_memory_gb": 1,
+      "db_sizes": [
+        {
+          "memory_gb": 2,
+          "extra_usd": 24.09
+        },
+        {
+          "memory_gb": 4,
+          "extra_usd": 70.81
+        },
+        {
+          "memory_gb": 8,
+          "extra_usd": 164.98
+        },
+        {
+          "memory_gb": 16,
+          "extra_usd": 354.05
+        },
+        {
+          "memory_gb": 32,
+          "extra_usd": 731.46
+        }
+      ],
+      "db_cap_gb": 65536,
+      "caveat": "A server and a standby in a second zone that takes over. 1 GB of memory each, 20 GB of storage ($0.23/GB extra for both) and a public address. Bigger servers: 2 GB $55.70, 4 GB $102.42, 8 GB $196.59, 16 GB $385.66, 32 GB $763.07."
+    }
+  ],
+  "cliffs": [
+    {
+      "id": "amazon-rds-floor",
+      "severity": "warning",
+      "trigger": "always_on_floor",
+      "headline": "You pay while the server runs, busy or not",
+      "detail": "The smallest server costs $11.68/mo and its 20 GB of storage $2.30. RDS does not sleep when nobody uses it. If you stop it, you still pay for the storage and the backups."
+    },
+    {
+      "id": "amazon-rds-old-version",
+      "severity": "warning",
+      "trigger": "always_on_floor",
+      "headline": "An outdated Postgres version costs $146/mo extra",
+      "detail": "When a major version loses standard support, AWS charges $0.10 an hour for each CPU, and $0.20 in the third year. Every small server has two CPUs. PostgreSQL 12 has cost this since March 1, 2025."
+    },
+    {
+      "id": "amazon-rds-egress",
+      "severity": "warning",
+      "trigger": "egress_overage",
+      "headline": "Traffic past 100 GB is $0.09/GB",
+      "detail": "The free 100 GB a month are for your whole AWS account, not for each database. Traffic to an app in the same zone is free, and to another zone it costs $0.01/GB in each direction."
+    }
+  ]
+}

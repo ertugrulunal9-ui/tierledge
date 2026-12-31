@@ -393,7 +393,7 @@
     "change": "Extended support starts, and Google bills it on top of the normal price. In Iowa 2 vCPU cost about $102 more a month, twice that with high availability. Small shared-core instances pay an extra $0.018 or $0.035 an hour for the whole instance instead. In the third year the rates double.",
     "who": "Every Cloud SQL instance that still runs PostgreSQL 14.",
     "action": "Upgrade the instance. PostgreSQL 15 has time until February 1, 2028.",
-    "path": "",
+    "path": "/services/google-cloud-sql/",
     "sources": [
       "https://docs.cloud.google.com/sql/docs/postgres/db-versions",
       "https://cloud.google.com/sql/pricing"
@@ -486,6 +486,28 @@
       "https://developers.openai.com/api/docs/pricing"
     ],
     "last_verified": "2026-12-27"
+  },
+  {
+    "id": "rds-postgres-12",
+    "vendor": "AWS",
+    "title": "Amazon RDS for PostgreSQL 12",
+    "date": "2027-03-01",
+    "kind": "price",
+    "prices": [
+      {
+        "unit": "per vCPU and hour",
+        "before_usd": 0.1,
+        "after_usd": 0.2
+      }
+    ],
+    "change": "The third year of extended support starts, and its price doubles. In US East a server with 2 vCPU then pays $292 a month on top of its normal price, instead of $146.",
+    "who": "Every RDS server that still runs PostgreSQL 12.",
+    "action": "Upgrade to a version in standard support. The extra charge then stops.",
+    "path": "/services/amazon-rds/",
+    "sources": [
+      "https://aws.amazon.com/rds/postgresql/pricing/"
+    ],
+    "last_verified": "2026-12-31"
   },
   {
     "id": "cloudflare-r2-existing",

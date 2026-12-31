@@ -66,6 +66,8 @@ const sizeNotes = [
   sized.some((s) => s.id === 'planetscale') && 'PlanetScale is priced as a single server without a standby. High availability costs about three times as much.',
   sized.some((s) => s.id === 'render-postgres') && 'Render Postgres is priced as a single server without a standby. A standby costs as much again.',
   sized.some((s) => s.id === 'digitalocean-postgres') && 'DigitalOcean is priced as a single server without a standby. From 8 GB it is priced on Advanced, because it is closing the bigger Standard servers to new databases account by account. A standby costs as much again.',
+  sized.some((s) => s.id === 'amazon-rds') && 'Amazon RDS is priced on a single db.t4g server, which gets only a part of its two CPUs all the time, with 20 GB of storage and a public address. A standby doubles the server and the storage.',
+  sized.some((s) => s.id === 'google-cloud-sql') && 'Google Cloud SQL is priced as a single server with its own CPU: one CPU up to 4 GB of memory, two with 8 GB. The smallest has 3.75 GB. A standby costs as much again.',
   sized.some((s) => s.id === 'mongodb-atlas') && 'Dedicated Atlas clusters run on several servers with automatic failover.',
   ...[left, right].filter((s) => !soldByMemory(s)).map((s) => `${shortName(s.name)} bills rows and storage, not server memory, so its price stays the same.`),
 ].filter(Boolean);
