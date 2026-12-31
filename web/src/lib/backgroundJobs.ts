@@ -21,7 +21,7 @@ export const JOB_EXAMPLES: { id: string; label: string; state: JobState }[] = [
 
 export interface JobRow {
   service: JobService;
-  /** Undefined when no plan with a public price takes so many jobs. */
+  /** Undefined when no plan with a public price takes so many jobs, or one service does not start them all. */
   est?: JobEstimate;
 }
 
@@ -39,10 +39,13 @@ const planOf = ({ service, est }: JobRow): JobPlan | undefined => service.plans.
 /** Where the code runs, after a colon. Names keep their capital letter. */
 export const runsOn = (text: string): string => (/^(A|Any|Your|Their) /.test(text) ? `${text[0].toLowerCase()}${text.slice(1)}` : text);
 
+/** Some services name a price but limit how many jobs one of them starts. The others stop their price list. */
+const startLimit = (j: JobService): boolean => j.hour_usd !== null && j.plans.every((p) => p.prices.length === 0);
+
 /** The month as the table shows it. */
 export function jobMonth(r: JobRow, s: JobState): string {
   const plan = planOf(r);
-  if (!r.est || !plan) return 'No public price for so many';
+  if (!r.est || !plan) return startLimit(r.service) ? 'Too many for one service' : 'No public price for so many';
   const billed = r.est.units > plan.units || (r.service.hour_usd !== null && s.jobs * Math.max(s.seconds, r.service.min_seconds) > 0);
   if (r.est.monthly_usd === 0) return billed && plan.credit_usd === 0 ? 'under $0.01' : '$0';
   return `${r.service.at_most && r.est.units > plan.units ? 'at most ' : ''}${usd(r.est.monthly_usd)}`;
@@ -50,7 +53,7 @@ export function jobMonth(r: JobRow, s: JobState): string {
 
 export function jobCells(r: JobRow, s: JobState): { plan: string; counted: string; month: string; detail: string } {
   const plan = planOf(r);
-  if (!r.est || !plan) return { plan: '', counted: '', month: jobMonth(r, s), detail: 'Its price list ends below this number.' };
+  if (!r.est || !plan) return { plan: '', counted: '', month: jobMonth(r, s), detail: startLimit(r.service) ? 'One service does not start so many in a month.' : 'Its price list ends below this number.' };
   const { service, est } = r;
   return {
     plan: plan.name,
@@ -87,7 +90,7 @@ export function jobPlanLine(j: JobService, p: JobPlan): string {
   const rates = [price, time].filter(Boolean).join(' and ');
   const credit = p.credit_usd > 0 ? `${planPrice(p.credit_usd)} of usage a month` : '';
   const included = p.units > 0 ? `${million(p.units)} ${j.unit}s a month` : credit;
-  if (p.units > 0 && from === undefined && time) return `${p.name}, ${planPrice(p.base_usd)}: ${time}, for up to ${million(p.units)} ${j.unit}s a month`;
+  if (p.units > 0 && from === undefined && time) return `${p.name}, ${planPrice(p.base_usd)}: ${time}, for up to ${million(p.units)} ${j.unit}s a month in one service`;
   const text = p.stops ? `${included}, counted at ${rates}, then it stops` : included && rates ? `${included}, then ${rates}` : included || rates;
   const fee = p.fee_pct > 0 ? `, or ${p.fee_pct}% of the usage if that is more` : '';
   return `${p.name}, ${planPrice(p.base_usd)}${fee}: ${text}${p.only_for ? `, only for ${p.only_for}` : ''}`;

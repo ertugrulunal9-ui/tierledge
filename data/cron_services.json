@@ -66,9 +66,10 @@
     "paid": "No price of its own",
     "often": "Every second",
     "runs_on": "SQL in your database, or a call to a function",
-    "note": "It uses the power of your database, and a free project is paused after a week without activity. Supabase advises at most 8 jobs at the same time, 10 minutes each.",
+    "note": "It uses the power of your database, and a free project with little activity for a week is paused. Supabase advises at most 8 jobs at the same time, 10 minutes each.",
     "sources": [
-      "https://supabase.com/docs/guides/cron"
+      "https://supabase.com/docs/guides/cron",
+      "https://supabase.com/docs/guides/platform/free-project-pausing"
     ],
     "last_verified": "2026-12-30"
   },

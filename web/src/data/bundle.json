@@ -31353,9 +31353,9 @@
       ],
       "counts": "One write, one read and one delete for each message up to 64 KB, also inside a batch",
       "retry": "Counts as one more read",
-      "runs_on": "Your Worker: the $5 plan has 10 million requests and 30 million CPU milliseconds in it",
+      "runs_on": "Your Worker: 10 milliseconds of processor time a call on the free plan. The $5 plan has 10 million requests and 30 million milliseconds in it",
       "at_once": null,
-      "note": "The free plan takes 10,000 operations a day and gives each call of your Worker 10 milliseconds of processor time. On the $5 plan, more than the 30 million costs $0.02 per million.",
+      "note": "The free plan takes 10,000 operations a day. On the $5 plan, processor time above 30 million milliseconds costs $0.02 per million.",
       "sources": [
         "https://developers.cloudflare.com/queues/platform/pricing/",
         "https://developers.cloudflare.com/workers/platform/pricing/"
@@ -31633,12 +31633,13 @@
       ],
       "counts": "Each step, and each start as one Worker request",
       "retry": "Is free, apart from its CPU time",
-      "runs_on": "Your Worker: the $5 plan has 30 million CPU milliseconds a month in it",
-      "at_once": null,
-      "note": "The free plan takes 3,000 steps a day and gives each step 10 milliseconds of processor time. On the $5 plan, more than the 30 million costs $0.02 per million. Steps have a price since August 10, 2026. Saved data above 1 GB costs $0.20 a GB each month.",
+      "runs_on": "Your Worker: 10 milliseconds of processor time a step on the free plan. The $5 plan has 30 million a month in it",
+      "at_once": "100 workflows on Free, 50,000 on Paid",
+      "note": "The free plan takes 3,000 steps a day. On the $5 plan, processor time above 30 million milliseconds costs $0.02 per million. Steps have a price since August 10, 2026. Saved data above 1 GB costs $0.20 a GB each month.",
       "sources": [
         "https://developers.cloudflare.com/workflows/reference/pricing/",
-        "https://developers.cloudflare.com/workers/platform/pricing/"
+        "https://developers.cloudflare.com/workers/platform/pricing/",
+        "https://developers.cloudflare.com/workflows/reference/limits/"
       ],
       "last_verified": "2026-12-30"
     },
@@ -31808,7 +31809,7 @@
       "retry": "Counts as another execution",
       "runs_on": "Your own server or functions",
       "at_once": "5 steps on Free, 100 on Pro, then $25 for each 25 more",
-      "note": "It has no price between $0 and $99. The price for more executions falls with volume, on Pro down to $15 per million, but Inngest does not show the steps, so a big bill can be lower than ours. It also rents machines: 1 vCPU with 1 GB is $0.0504 an hour.",
+      "note": "It has no price between $0 and $99. The price for more executions falls with volume, on Pro down to $15 per million, but Inngest does not show the steps, so a big bill can be lower than ours. Business has no price for more than 50 million events, so above that we count Pro. It also rents machines: 1 vCPU with 1 GB is $0.0504 an hour.",
       "sources": [
         "https://www.inngest.com/pricing",
         "https://www.inngest.com/docs/durable-execution/limits"
@@ -32035,7 +32036,7 @@
         {
           "name": "Hobby workspace",
           "base_usd": 0.0,
-          "units": 2160000.0,
+          "units": 691200.0,
           "prices": [],
           "stops": false,
           "credit_usd": 0.0,
@@ -32048,7 +32049,7 @@
         {
           "name": "Pro workspace",
           "base_usd": 25.0,
-          "units": 388800000.0,
+          "units": 1382400.0,
           "prices": [],
           "stops": false,
           "credit_usd": 0.0,
@@ -32063,7 +32064,7 @@
       "retry": "Costs its time again",
       "runs_on": "Their machines, in the price",
       "at_once": null,
-      "note": "Counted as half a CPU and 0.5 GB in use all the time, like the machine of Trigger.dev. A job that mostly waits for an API uses less. A flow that waits for another run, a sleep or a signal costs nothing. Hobby starts 50 runs a minute and Pro 150 a second, and more are refused: we count that for 30 days. Saved inputs and results cost $0.25 a GB.",
+      "note": "Counted as half a CPU and 0.5 GB in use all the time, like the machine of Trigger.dev. A job that mostly waits for an API uses less. A flow that waits for another run, a sleep or a signal costs nothing. One service can start 16 CPUs of new runs a minute on Hobby and 32 on Pro, and the rest waits. A run can use a whole CPU, so we count 16 and 32 runs a minute for 30 days. More needs a second service or a call to Render. Saved inputs and results cost $0.25 a GB.",
       "sources": [
         "https://render.com/docs/workflows-limits",
         "https://render.com/docs/workflows",
@@ -32140,9 +32141,10 @@
       "paid": "No price of its own",
       "often": "Every second",
       "runs_on": "SQL in your database, or a call to a function",
-      "note": "It uses the power of your database, and a free project is paused after a week without activity. Supabase advises at most 8 jobs at the same time, 10 minutes each.",
+      "note": "It uses the power of your database, and a free project with little activity for a week is paused. Supabase advises at most 8 jobs at the same time, 10 minutes each.",
       "sources": [
-        "https://supabase.com/docs/guides/cron"
+        "https://supabase.com/docs/guides/cron",
+        "https://supabase.com/docs/guides/platform/free-project-pausing"
       ],
       "last_verified": "2026-12-30"
     },
