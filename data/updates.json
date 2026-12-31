@@ -1,5 +1,12 @@
 [
   {
+    "date": "2026-12-31",
+    "record_id": "supabase",
+    "kind": "correction",
+    "before": "A free project was said to pause after 7 days without use.",
+    "after": "Supabase pauses it when its database gets few queries over 7 days, so a project with a little use can pause too. A few queries each day are normally enough to keep it running."
+  },
+  {
     "date": "2026-12-29",
     "record_id": "hetzner",
     "kind": "correction",

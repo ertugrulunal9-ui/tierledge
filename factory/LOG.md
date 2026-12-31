@@ -9,6 +9,9 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
   ama 20 GB en az depolama ve AWS dışındaki uygulamanın genel adresiyle $17.63. 8 GB bellekte RDS $100.12, Cloud SQL $106.68, PlanetScale $50.
   RDS'in db.t4g sunucuları işlemcinin yalnız bir bölümünü sürekli verir; Google paylaşımlı işlemcili iki sunucusunu canlı kullanım için önermiyor, bu yüzden `testing_only`.
   Fiyatlar AWS'nin herkese açık fiyat dosyasından ve Google'ın fiyat sayfasından. RDS'te eski Postgres sürümünün ek ücreti iki işlemcide ayda $146; 12 sürümü için 1 Mart 2027'de iki katına çıkıyor.
+- Aynı eklemenin incelemesinden: hesap doğruydu, sunucu seçimi değildi. 16 ve 32 GB'de iki satıcının daha ucuz ve tam işlemcili türü var (RDS `db.r8g`, Cloud SQL N4: 16 GB $204 değil $144).
+  Google yeni veritabanında pahalı Enterprise Plus sürümünü hazır seçiyor; sayfalar artık uyarıyor. Bir sunucu ailesinin fiyatı yazılırken her bellek boyunda satıcının bütün türleri taranmalı.
+  Supabase'in ücretsiz projesi yalnız kullanılmayınca değil, az sorgu alınca da duruyor: yayındaki kural düzeltildi.
 - Tarayıcıya giden veri: hesaplayıcılar `sso`, `free_trial` ve `rss_url` alanlarını artık almıyor, SSO sayfasının kendi parçası var (`virtual:data/sso_services`).
 - Google'ın harcama sınırı yalnız Gemini API, Agent Platform, Cloud Run ve Cloud Run functions için var; belge artık bunu açıkça yazıyor.
 - `/background-job-pricing/` ikinci incelemesinden: Render'da bir hizmet dakikada 16 (Hobby) ya da 32 (Pro) işlemcilik yeni iş başlatıyor. Bu, API sınırından çok daha dar ve yalnız fiyat sayfasında yazıyor.

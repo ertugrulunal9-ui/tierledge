@@ -7,8 +7,8 @@
   "last_verified": "2026-12-31",
   "cheaper_alternative_id": "planetscale",
   "database_engine": "Postgres",
-  "free_trial": "One free database for 30 days in a new project. New Google Cloud customers also get $300 in credits for 90 days.",
-  "field_note": "You choose CPUs and memory separately and pay for both by the second. Google says that its two small servers with a shared CPU are for tests and development, not for production, so we price a commercial app on a server with its own CPU. Prices are for the Enterprise edition in Iowa without a commitment.",
+  "free_trial": "One free database for 30 days in a new project. It is a big Enterprise Plus server (8 CPUs, 64 GB): after an upgrade the server alone costs about $739/mo, until you make it smaller. New Google Cloud customers also get $300 in credits for 90 days.",
+  "field_note": "You choose CPUs and memory separately and pay for both by the second. Google says that its two small servers with a shared CPU are for tests and development, not for production, so we price a commercial app on a server with its own CPU. Prices are for the Enterprise edition in Iowa without a commitment. Google presets the dearer Enterprise Plus.",
   "tiers": [
     {
       "id": "shared-f1",
@@ -86,18 +86,10 @@
         {
           "memory_gb": 8,
           "extra_usd": 51.87
-        },
-        {
-          "memory_gb": 16,
-          "extra_usd": 153.05
-        },
-        {
-          "memory_gb": 32,
-          "extra_usd": 295.1
         }
       ],
       "db_cap_gb": 65536,
-      "caveat": "One server without a standby: 1 CPU, 3.75 GB of memory and 10 GB of storage ($0.17/GB extra). Bigger servers: 4 GB $52.29, 8 GB and 2 CPUs $102.88, 16 GB and 4 CPUs $204.06, 32 GB and 6 CPUs $346.11. Backups cost $0.08/GB on top."
+      "caveat": "One server without a standby: 1 CPU, 3.75 GB of memory and 10 GB of storage ($0.17/GB extra). Bigger servers: 4 GB $52.29, 8 GB and 2 CPUs $102.88. Backups cost $0.08/GB on top."
     },
     {
       "id": "ha",
@@ -127,21 +119,86 @@
         {
           "memory_gb": 8,
           "extra_usd": 103.74
-        },
-        {
-          "memory_gb": 16,
-          "extra_usd": 306.09
-        },
-        {
-          "memory_gb": 32,
-          "extra_usd": 590.21
         }
       ],
       "db_cap_gb": 65536,
-      "caveat": "A server and a standby in a second zone that takes over: 1 CPU and 3.75 GB of memory each, and 10 GB of storage ($0.34/GB extra for both). Bigger servers: 4 GB $104.58, 8 GB and 2 CPUs $205.76, 16 GB and 4 CPUs $408.11, 32 GB and 6 CPUs $692.23."
+      "caveat": "A server and a standby in a second zone that takes over: 1 CPU and 3.75 GB of memory each, and 10 GB of storage ($0.34/GB extra for both). Bigger servers: 4 GB $104.58, 8 GB and 2 CPUs $205.76."
+    },
+    {
+      "id": "n4",
+      "name": "Enterprise N4, one zone",
+      "base_usd": 103.48,
+      "per_seat_usd": 0,
+      "included_seats": 100,
+      "commercial_allowed": true,
+      "soc2_included": true,
+      "max_mau": 10000000,
+      "included_egress_gb": 0,
+      "overage_egress_per_gb_usd": 0.19,
+      "max_emails_per_month": 0,
+      "max_emails_per_day": 0,
+      "included_emails_per_month": 0,
+      "overage_email_per_1k_usd": 0,
+      "mau_overage_after": 0,
+      "mau_overage_usd": 0,
+      "max_db_gb": 20,
+      "db_overage_per_gb_usd": 0.115,
+      "db_memory_gb": 8,
+      "db_sizes": [
+        {
+          "memory_gb": 16,
+          "extra_usd": 40.88
+        },
+        {
+          "memory_gb": 32,
+          "extra_usd": 182.94
+        }
+      ],
+      "db_cap_gb": 65536,
+      "caveat": "One server of the newer N4 type without a standby: 2 CPUs, 8 GB of memory and 20 GB of storage ($0.115/GB extra). 16 GB with 2 CPUs $144.36, 32 GB with 4 CPUs $286.42. We count the lowest disk speed. Google presets a higher one, which adds $22.40/mo up to 256 GB."
+    },
+    {
+      "id": "n4-ha",
+      "name": "Enterprise N4, high availability",
+      "base_usd": 206.96,
+      "per_seat_usd": 0,
+      "included_seats": 100,
+      "commercial_allowed": true,
+      "soc2_included": true,
+      "max_mau": 10000000,
+      "included_egress_gb": 0,
+      "overage_egress_per_gb_usd": 0.19,
+      "max_emails_per_month": 0,
+      "max_emails_per_day": 0,
+      "included_emails_per_month": 0,
+      "overage_email_per_1k_usd": 0,
+      "mau_overage_after": 0,
+      "mau_overage_usd": 0,
+      "max_db_gb": 20,
+      "db_overage_per_gb_usd": 0.23,
+      "db_memory_gb": 8,
+      "db_sizes": [
+        {
+          "memory_gb": 16,
+          "extra_usd": 81.76
+        },
+        {
+          "memory_gb": 32,
+          "extra_usd": 365.87
+        }
+      ],
+      "db_cap_gb": 65536,
+      "caveat": "A server and a standby in a second zone that takes over: 2 CPUs and 8 GB of memory each, and 20 GB of storage ($0.23/GB extra for both). 16 GB with 2 CPUs $288.72, 32 GB with 4 CPUs $572.83. The disk speed that Google presets adds $44.80/mo."
     }
   ],
   "cliffs": [
+    {
+      "id": "google-cloud-sql-edition",
+      "severity": "warning",
+      "trigger": "always_on_floor",
+      "headline": "Google presets an edition that starts at about $177/mo",
+      "detail": "The console selects Enterprise Plus for a new database, and so do the command line and the API for PostgreSQL 16 and later. Its smallest servers have 2 CPUs and 15 or 16 GB of memory, and storage comes on top. Choose Enterprise to pay the prices on this page."
+    },
     {
       "id": "google-cloud-sql-dedicated",
       "severity": "warning",
