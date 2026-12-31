@@ -105,7 +105,7 @@ const jsonLd = [
                 <td class="full" data-label="Where to set it">{l.setup ?? <span class="field-note">No setting</span>}</td>
                 <td class="num" data-label="Checked">
                   {l.last_verified}
-                  <div class="field-note">{l.sources.map((url, i) => (<>{i > 0 && ' '}<a href={url} target="_blank" rel="noopener noreferrer" aria-label={`${l.name} source ${i + 1}`}>[{i + 1}]</a></>))}</div>
+                  <div class="field-note source-links">{l.sources.map((url, i) => (<>{i > 0 && ' '}<a href={url} target="_blank" rel="noopener noreferrer" aria-label={`${l.name} source ${i + 1}`}>[{i + 1}]</a></>))}</div>
                 </td>
               </tr>
             ))}

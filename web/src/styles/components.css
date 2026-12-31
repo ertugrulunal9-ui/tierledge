@@ -255,7 +255,7 @@ a.btn { text-decoration: none; }
   padding: 14px;
 }
 
-.credit-card.ineligible { opacity: 0.72; }
+.credit-card.ineligible { background: none; border-style: dashed; }
 
 .credit-head {
   display: flex;
@@ -307,8 +307,7 @@ a.btn { text-decoration: none; }
   margin-bottom: 10px;
 }
 
-.breadcrumbs a { color: var(--accent); text-decoration: none; }
-.breadcrumbs a:hover { text-decoration: underline; }
+.breadcrumbs a { color: var(--accent); text-underline-offset: 2px; }
 
 .answer-box {
   background: var(--accent-soft);
@@ -365,7 +364,7 @@ a.btn { text-decoration: none; }
 .footer-links ul { list-style: none; margin: 0; padding: 0; }
 .footer-links a { display: inline-block; padding: 3px 0; }
 
-.quick-links { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: -8px 0 16px; font-size: 13px; color: var(--ink-secondary); }
+.quick-links { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 14px; margin: -8px 0 16px; font-size: 13px; color: var(--ink-secondary); }
 
 .tool-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 24px; }
 .tool-groups h3 { margin: 0 0 4px; font-size: 13px; color: var(--ink-secondary); }
@@ -522,7 +521,11 @@ a.btn { text-decoration: none; }
 }
 
 .toggle-row { display: flex; flex-wrap: wrap; gap: 6px 18px; }
-.toggle { display: inline-flex; align-items: baseline; gap: 6px; }
+.toggle { display: inline-flex; align-items: center; gap: 6px; min-height: 24px; }
+.toggle input, .check-row input { width: 18px; height: 18px; margin: 3px; accent-color: var(--accent); }
+/* Links that stand alone in a cell or a row are 24 px high, to hit them with a thumb. */
+.ledger td > div:not(.field-note) > a:only-child, .quick-links a { display: inline-block; padding: 3px 0; }
+.source-links a { display: inline-block; min-width: 24px; padding: 4px 0; }
 
 /* The list on /price-changes/: the day on the left, what happens on the right. */
 .next-days { list-style: none; margin: 0; padding: 0; font-size: 13px; }

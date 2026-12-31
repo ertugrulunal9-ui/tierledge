@@ -955,7 +955,7 @@ fn a_bigger_database_server_costs_its_published_price() {
     assert_eq!(digitalocean(1_000.0, 8.0).monthly_usd, 295.0); // the 8 GB server stops at 800 GB: $180 + 1,000 GB x $0.115
     assert!(!digitalocean(3_201.0, 0.0).fits);
     // Amazon: hours x 730 + 20 GB x $0.115 + $3.65 for the public address. 100 GB of traffic are free, then $0.09.
-    for (memory, listed) in [(1.0, 17.63), (2.0, 29.31), (4.0, 53.4), (8.0, 100.12), (16.0, 180.42), (32.0, 354.89)] {
+    for (memory, listed) in [(1.0, 17.63), (2.0, 29.31), (4.0, 53.4), (8.0, 100.12), (16.0, 170.2), (32.0, 243.93)] {
         assert_eq!(price("amazon-rds", memory, false).monthly_usd, listed);
     }
     let sized_db = |id: &str, db_gb: f64, memory: f64, egress_gb: f64, mau: u64| {
@@ -970,6 +970,7 @@ fn a_bigger_database_server_costs_its_published_price() {
     }
     assert_eq!(sized_db("google-cloud-sql", 60.0, 4.0, 100.0, 20_000).monthly_usd, 79.79); // + 50 GB x $0.17 + 100 GB x $0.19
     assert_eq!(sized_db("google-cloud-sql", 60.0, 8.0, 100.0, 20_000).monthly_usd, 127.08); // N4: $103.48 with 20 GB + 40 GB x $0.115 + traffic
+    assert_eq!(sized_db("google-cloud-sql", 1_000.0, 4.0, 0.0, 20_000).monthly_usd, 195.74); // N4 with 4 GB: $83.04 + 980 GB x $0.115
     // Its two servers with a shared CPU are not for production.
     let shared = |mau: u64, commercial: bool| estimate_service(service(&d, "google-cloud-sql"), &StackInput { mau, commercial, db_gb: 1.0, egress_gb: 0.0, need_soc2: false, ..base_input() }).monthly_usd;
     assert_eq!((shared(5_000, false), shared(10_000, false), shared(5_000, true)), (9.37, 27.25, 51.01));

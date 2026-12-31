@@ -9,9 +9,12 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
   ama 20 GB en az depolama ve AWS dışındaki uygulamanın genel adresiyle $17.63. 8 GB bellekte RDS $100.12, Cloud SQL $106.68, PlanetScale $50.
   RDS'in db.t4g sunucuları işlemcinin yalnız bir bölümünü sürekli verir; Google paylaşımlı işlemcili iki sunucusunu canlı kullanım için önermiyor, bu yüzden `testing_only`.
   Fiyatlar AWS'nin herkese açık fiyat dosyasından ve Google'ın fiyat sayfasından. RDS'te eski Postgres sürümünün ek ücreti iki işlemcide ayda $146; 12 sürümü için 1 Mart 2027'de iki katına çıkıyor.
-- Aynı eklemenin incelemesinden: hesap doğruydu, sunucu seçimi değildi. 16 ve 32 GB'de iki satıcının daha ucuz ve tam işlemcili türü var (RDS `db.r8g`, Cloud SQL N4: 16 GB $204 değil $144).
+- Aynı eklemenin incelemesinden: hesap doğruydu, sunucu seçimi değildi. 16 ve 32 GB'de iki satıcının daha ucuz ve tam işlemcili türü var (RDS `db.r6g` ve `db.x2g`, Cloud SQL N4: 16 GB $204 değil $144).
+  İki satıcı aynı ölçütle fiyatlanmalı: her boyda satılan en ucuz tür. Bir satıcının yenisi ötekinin ucuzuyla karşılaştırılınca kazanan değişiyordu. N4'ün diskinde hazır gelen hız ayrıca ücretli ($22.40 ile $148 arası).
   Google yeni veritabanında pahalı Enterprise Plus sürümünü hazır seçiyor; sayfalar artık uyarıyor. Bir sunucu ailesinin fiyatı yazılırken her bellek boyunda satıcının bütün türleri taranmalı.
   Supabase'in ücretsiz projesi yalnız kullanılmayınca değil, az sorgu alınca da duruyor: yayındaki kural düzeltildi.
+- Yazı tipi artık kendi sitemizden geliyor, Google Fonts'tan değil: sayfalar başka hiçbir siteden dosya yüklemiyor ve `check-site.mjs` bunu denetliyor. Sayfa açılırken yazıların kayması da bitti
+  (yavaş bağlantı denemesinde 0,54'e varan kayma sıfıra indi; ölçüleri ayarlanmış yedek yazı tipi `fonts.css` içinde). Küçük dokunma hedefleri ve soluk yazılar da düzeltildi (axe-core ile 69 sayfada).
 - Tarayıcıya giden veri: hesaplayıcılar `sso`, `free_trial` ve `rss_url` alanlarını artık almıyor, SSO sayfasının kendi parçası var (`virtual:data/sso_services`).
 - Google'ın harcama sınırı yalnız Gemini API, Agent Platform, Cloud Run ve Cloud Run functions için var; belge artık bunu açıkça yazıyor.
 - `/background-job-pricing/` ikinci incelemesinden: Render'da bir hizmet dakikada 16 (Hobby) ya da 32 (Pro) işlemcilik yeni iş başlatıyor. Bu, API sınırından çok daha dar ve yalnız fiyat sayfasında yazıyor.

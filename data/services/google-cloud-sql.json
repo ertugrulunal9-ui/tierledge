@@ -127,7 +127,7 @@
     {
       "id": "n4",
       "name": "Enterprise N4, one zone",
-      "base_usd": 103.48,
+      "base_usd": 83.04,
       "per_seat_usd": 0,
       "included_seats": 100,
       "commercial_allowed": true,
@@ -143,24 +143,28 @@
       "mau_overage_usd": 0,
       "max_db_gb": 20,
       "db_overage_per_gb_usd": 0.115,
-      "db_memory_gb": 8,
+      "db_memory_gb": 4,
       "db_sizes": [
         {
+          "memory_gb": 8,
+          "extra_usd": 20.44
+        },
+        {
           "memory_gb": 16,
-          "extra_usd": 40.88
+          "extra_usd": 61.32
         },
         {
           "memory_gb": 32,
-          "extra_usd": 182.94
+          "extra_usd": 203.38
         }
       ],
       "db_cap_gb": 65536,
-      "caveat": "One server of the newer N4 type without a standby: 2 CPUs, 8 GB of memory and 20 GB of storage ($0.115/GB extra). 16 GB with 2 CPUs $144.36, 32 GB with 4 CPUs $286.42. We count the lowest disk speed. Google presets a higher one, which adds $22.40/mo up to 256 GB."
+      "caveat": "One server of the newer N4 type without a standby: 2 CPUs, 4 GB of memory and 20 GB of storage ($0.115/GB extra). 8 GB costs $103.48 and 16 GB $144.36, also with 2 CPUs, and 32 GB with 4 CPUs $286.42. We count the lowest disk speed. Google presets a higher one, which adds $22.40/mo up to 256 GB and $88 up to 512 GB."
     },
     {
       "id": "n4-ha",
       "name": "Enterprise N4, high availability",
-      "base_usd": 206.96,
+      "base_usd": 166.08,
       "per_seat_usd": 0,
       "included_seats": 100,
       "commercial_allowed": true,
@@ -176,19 +180,23 @@
       "mau_overage_usd": 0,
       "max_db_gb": 20,
       "db_overage_per_gb_usd": 0.23,
-      "db_memory_gb": 8,
+      "db_memory_gb": 4,
       "db_sizes": [
         {
+          "memory_gb": 8,
+          "extra_usd": 40.88
+        },
+        {
           "memory_gb": 16,
-          "extra_usd": 81.76
+          "extra_usd": 122.64
         },
         {
           "memory_gb": 32,
-          "extra_usd": 365.87
+          "extra_usd": 406.75
         }
       ],
       "db_cap_gb": 65536,
-      "caveat": "A server and a standby in a second zone that takes over: 2 CPUs and 8 GB of memory each, and 20 GB of storage ($0.23/GB extra for both). 16 GB with 2 CPUs $288.72, 32 GB with 4 CPUs $572.83. The disk speed that Google presets adds $44.80/mo."
+      "caveat": "A server and a standby in a second zone that takes over: 2 CPUs and 4 GB of memory each, and 20 GB of storage ($0.23/GB extra for both). 8 GB costs $206.96 and 16 GB $288.72, also with 2 CPUs, and 32 GB with 4 CPUs $572.83. The disk speed that Google presets adds $44.80/mo up to 256 GB."
     }
   ],
   "cliffs": [
@@ -196,8 +204,8 @@
       "id": "google-cloud-sql-edition",
       "severity": "warning",
       "trigger": "always_on_floor",
-      "headline": "Google presets an edition that starts at about $177/mo",
-      "detail": "The console selects Enterprise Plus for a new database, and so do the command line and the API for PostgreSQL 16 and later. Its smallest servers have 2 CPUs and 15 or 16 GB of memory, and storage comes on top. Choose Enterprise to pay the prices on this page."
+      "headline": "Google presets an edition that starts at about $185/mo",
+      "detail": "The console selects Enterprise Plus for a new database, and so do the command line and the API for PostgreSQL 16 and later. Its smallest server in Iowa has 2 CPUs and 16 GB of memory, and storage comes on top. Choose Enterprise to pay the prices on this page."
     },
     {
       "id": "google-cloud-sql-dedicated",
