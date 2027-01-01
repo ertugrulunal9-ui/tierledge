@@ -89,6 +89,10 @@ declare module 'virtual:data/old_versions' {
   const part: import('./lib/types').Dataset['old_versions'];
   export default part;
 }
+declare module 'virtual:data/kubernetes_hosts' {
+  const part: import('./lib/types').Dataset['kubernetes_hosts'];
+  export default part;
+}
 declare module 'virtual:data/redis_hosts' {
   const part: import('./lib/types').Dataset['redis_hosts'];
   export default part;

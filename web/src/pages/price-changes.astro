@@ -75,6 +75,7 @@ function pageLabel(c: Row): string {
   if (c.path.startsWith('/services/')) return `${c.vendor}'s plans and prices`;
   if (c.path.startsWith('/llm/') && c.kind !== 'model') return 'Model prices';
   if (c.path === '/database-extended-support/') return 'What old versions cost';
+  if (c.path.startsWith('/kubernetes-pricing/')) return 'Kubernetes prices compared';
   if (c.path.startsWith('/redis-pricing/')) return 'Redis prices compared';
   return closes(c) ? 'What to use instead' : 'What it costs';
 }

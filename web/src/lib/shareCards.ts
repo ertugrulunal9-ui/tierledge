@@ -1,5 +1,6 @@
 import { JOB_EXAMPLES, jobMonth, rankJobs } from './backgroundJobs';
 import { oldVersionExamples, oldVersionRows } from './oldVersions';
+import { KUBERNETES_EXAMPLES, kubernetesRows } from './kubernetesPrices';
 import { REDIS_EXAMPLES, redisName, redisRows } from './redisPrices';
 import { planName, rankSupport, SUPPORT_EXAMPLES, supportMonth } from './supportPlans';
 import { CODING_EXAMPLES, rankCoding, toolName } from './codingPlans';
@@ -413,6 +414,14 @@ cards.set('/database-extended-support/', {
   note: `The extra charge for PostgreSQL 14 on 2 vCPU in the cheapest US regions, and the day it starts in ${oldVersionRows(ds, oldVersionExample, BUILD_DATE)[0].version.from.slice(0, 4)}.`,
   checked: month(...ds.old_versions.map((o) => o.last_verified)),
   rows: oldVersionRows(ds, oldVersionExample, BUILD_DATE).map((r) => ({ label: r.offer.service, values: [`${planPrice(r.est.first_usd)}/mo from ${longDate(r.version.from).replace(/^(\w{3})\w* (\d+), \d+$/, '$1 $2')}`] })),
+});
+
+cards.set('/kubernetes-pricing/', {
+  section: 'Kubernetes pricing',
+  title: 'What does a Kubernetes cluster cost?',
+  note: 'A month with three nodes of 2 vCPU and 4 GB, their disks and addresses and one load balancer.',
+  checked: month(...ds.kubernetes_hosts.map((h) => h.last_verified)),
+  rows: kubernetesRows(ds, KUBERNETES_EXAMPLES[0].state).filter((r) => r.host.id !== 'linode-lke').map((r) => ({ label: r.host.name, values: [`${planPrice(r.est!.monthly_usd)}/mo`] })),
 });
 
 cards.set('/redis-pricing/', {

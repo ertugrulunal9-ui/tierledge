@@ -1,0 +1,229 @@
+---
+import NeedsScript from '../components/NeedsScript.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import rawBundle from '../data/bundle.json';
+import { BUILD_DATE, checkedSpan, datedTitle, latestOf, listNames, longDate, planPrice, usd } from '../lib/display';
+import { KUBERNETES_EXAMPLES, MAX_KUBERNETES, kubernetesHeadline, kubernetesRows, kubernetesText, versionDay, type KubernetesState } from '../lib/kubernetesPrices';
+import { buildBreadcrumbSchema, buildFaqSchema } from '../lib/seo';
+import type { Dataset, KubernetesHost, KubernetesVersion } from '../lib/types';
+
+const ds = rawBundle as unknown as Dataset;
+const hosts = ds.kubernetes_hosts;
+const start = KUBERNETES_EXAMPLES[0].state;
+const rows = kubernetesRows(ds, start);
+const checked = hosts.map((h) => h.last_verified);
+
+const [eks, gke, aks, doks, lke] = ['amazon-eks', 'google-gke', 'azure-aks', 'digitalocean-kubernetes', 'linode-lke'].map((id) => hosts.find((h) => h.id === id)!);
+const estimate = (h: KubernetesHost, change: Partial<KubernetesState> = {}) => kubernetesRows({ kubernetes_hosts: [h] }, { ...start, ...change })[0].est!;
+const total = (h: KubernetesHost, change: Partial<KubernetesState> = {}): string => planPrice(estimate(h, change).monthly_usd);
+/** A price of this host for a month, in cents. */
+const monthly = (h: KubernetesHost, price: number): number => Math.round(price * (h.hourly ? 730 : 1) * 100) / 100;
+const tier = (h: KubernetesHost, name: string) => h.tiers.find((t) => t.name === name)!;
+const fee = (h: KubernetesHost, name: string): string => planPrice(monthly(h, tier(h, name).usd));
+const extra = monthly(eks, eks.tiers[0].old_usd!);
+const withVersions = hosts.filter((h) => h.versions.length > 0);
+const versionNames = [...new Set(withVersions.flatMap((h) => h.versions.map((v) => v.version)))].sort().reverse();
+const version = (h: KubernetesHost, name: string): KubernetesVersion | undefined => h.versions.find((v) => v.version === name);
+const SHORT: Record<string, string> = { 'amazon-eks': 'Amazon EKS', 'google-gke': 'Google GKE', 'azure-aks': 'Azure AKS', 'digitalocean-kubernetes': 'DigitalOcean' };
+const sellsTime = (h: KubernetesHost): boolean => h.tiers.some((t) => t.old_usd !== null);
+
+/** Google's price for the resources of a pod on Autopilot, an hour. The record of GKE names both. */
+const AUTOPILOT = { vcpu: 0.0445, gib: 0.0049225 };
+const node = gke.nodes.find((n) => n.name === 'e2-standard-2')!;
+const pods = (AUTOPILOT.vcpu * node.vcpus + AUTOPILOT.gib * node.memory_gb) * 730;
+const nodeMonth = monthly(gke, node.usd) + gke.disk_usd + monthly(gke, gke.address_usd);
+
+// The text below names these relations, so the data has to agree with them.
+const agree = (ok: boolean, what: string) => {
+  if (!ok) throw new Error(`The Kubernetes page says that ${what}`);
+};
+agree(gke.note.includes(`$${AUTOPILOT.vcpu}`) && gke.note.includes(`$${AUTOPILOT.gib}`), 'Autopilot costs what the record of GKE says');
+agree(Math.abs(nodeMonth / pods - 2 / 3) < 0.02, 'Autopilot is cheaper when pods ask for less than two thirds of a node');
+agree([eks, gke].every((h) => h.tiers.every((t) => monthly(h, t.old_usd!) === extra)) && monthly(aks, tier(aks, 'Premium').usd - tier(aks, 'Standard').usd) === extra, 'an old version costs the same extra at AWS, Google and Azure');
+agree(tier(gke, 'Zonal').credit_usd > monthly(gke, tier(gke, 'Zonal').usd) && tier(gke, 'Regional').credit_usd === 0, 'the credit of Google pays for a zonal cluster and not for a regional one');
+agree([aks, doks, lke].every((h) => tier(h, 'Free').usd === 0), 'Azure, DigitalOcean and Linode have a free control plane');
+agree(version(eks, '1.35')!.normal_until === '2027-03-27' && version(eks, '1.32')!.ends === '2027-03-23', 'EKS 1.35 costs extra from March 27, 2027, and 1.32 ends on March 23');
+agree(rows[0].host === lke && rows[rows.length - 1].host === aks, 'Linode is the cheapest for three small nodes and Azure the dearest');
+
+const faqs = [
+  {
+    q: 'How much does a managed Kubernetes cluster cost a month?',
+    a: `Three nodes with 2 vCPU and 4 GB and one load balancer cost ${total(lke)} at Linode, ${total(doks)} at DigitalOcean, ${total(gke)} at Google, ${total(eks)} at AWS and ${total(aks)} at Azure. With a control plane for production it is ${total(lke, { safe: 1 })} at Linode, ${total(doks, { safe: 1 })} at DigitalOcean, ${total(eks, { safe: 1 })} at AWS, ${total(gke, { safe: 1 })} at Google and ${total(aks, { safe: 1 })} at Azure. Traffic, storage for your data and logs come on top.`,
+  },
+  {
+    q: 'Is there a free managed Kubernetes?',
+    a: `The control plane is free on the Free tier of Azure and at DigitalOcean and Linode. Google's credit of $${tier(gke, 'Zonal').credit_usd.toFixed(2)} a month pays for one zonal or Autopilot cluster in each billing account. At AWS every cluster costs ${fee(eks, 'Standard support')} a month, also without nodes. You pay for the nodes everywhere.`,
+  },
+  {
+    q: 'What does Amazon EKS cost?',
+    a: `$${eks.tiers[0].usd.toFixed(2)} an hour for each cluster, which is ${fee(eks, 'Standard support')} a month, plus the servers, their disks, their public addresses and the load balancer. A cluster on a Kubernetes version past its first 14 months costs $${(eks.tiers[0].usd + eks.tiers[0].old_usd!).toFixed(2)} an hour, or ${planPrice(monthly(eks, eks.tiers[0].usd + eks.tiers[0].old_usd!))} a month.`,
+  },
+  {
+    q: 'What happens when my Kubernetes version gets old?',
+    a: `After about 14 months of normal support at AWS and Google and 12 at Azure, you upgrade, pay or get upgraded. AWS lets the cluster stay and charges ${planPrice(extra)} a month more, unless you told it to upgrade by itself. Google charges the same, but only for clusters in its Extended channel, and upgrades the others. At Azure you have to choose the Premium tier. DigitalOcean upgrades the cluster 30 days after the end of support.`,
+  },
+  {
+    q: 'Is GKE Autopilot cheaper than your own nodes?',
+    a: `Only when your nodes would be a third empty or more. Autopilot bills what your pods ask for. Pods that ask for ${node.vcpus} vCPU and ${node.memory_gb} GiB all month cost ${usd(pods)} in Iowa. A node of that size, ${node.name}, costs ${usd(nodeMonth)} with its disk and address. But Google keeps a part of each node for itself, and you look after the nodes.`,
+  },
+  {
+    q: 'Do I need Kubernetes for a small app?',
+    a: 'Usually not. One or two services run on a container host or on a single server for less, without versions to upgrade. Kubernetes pays off when many services share the same machines, or when you need it to move between clouds.',
+  },
+];
+
+const title = datedTitle('Kubernetes Pricing: EKS, GKE, AKS & More', latestOf(...checked));
+const desc = `Three small nodes cost ${total(lke)} to ${total(aks)} a month. Compare EKS, GKE, AKS, DigitalOcean and Linode with cluster fee, disks, addresses and load balancer.`;
+const jsonLd = [
+  buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Calculators', path: '/calculators/' }, { name: 'Kubernetes pricing', path: '/kubernetes-pricing/' }]),
+  buildFaqSchema(faqs),
+];
+/** What a source is, by its address. The first match counts. */
+const SOURCES: [RegExp, string][] = [
+  [/versions|release-schedule|supported-releases/, 'versions'], [/upgrade-policy|release-channels/, 'old versions'], [/sla/, 'uptime'], [/load-balancer-standard|configure-load/, 'load balancer guide'], [/load-?balanc|nodebalancers|elasticload/, 'load balancer'], [/ec2|general-purpose|virtual-machines|linode\/types/, 'nodes'],
+  [/ebs|disks/, 'disks'], [/vpc|ip-addresses/, 'addresses'], [/tiers/, 'tiers'], [/system-pools/, 'system nodes'], [/storage/, 'disk size'], [/limits/, 'limits'], [/details\/pricing/, 'price rules'], [/./, 'prices'],
+];
+const links = (h: KubernetesHost): { url: string; name: string }[] => {
+  const seen: Record<string, number> = {};
+  return h.sources.map((url) => {
+    const name = SOURCES.find(([re]) => re.test(url))![1];
+    seen[name] = (seen[name] ?? 0) + 1;
+    return { url, name: seen[name] === 1 ? name : `${name} ${seen[name]}` };
+  });
+};
+---
+<BaseLayout title={title} description={desc} active="calculators" canonicalPath="/kubernetes-pricing/" jsonLd={jsonLd}>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/calculators/">Calculators</a> / Kubernetes pricing</nav>
+  <h1>What does a managed Kubernetes cluster cost?</h1>
+  <p class="subtitle">{hosts.length} hosts, priced for your own nodes, with the fees that price pages list elsewhere: disks, addresses and a load balancer. Last checked {checkedSpan(checked)}.</p>
+
+  <div class="answer-box">
+    <strong>Direct answer:</strong> three nodes with 2 vCPU and 4 GB and one load balancer cost {total(lke)} a month at Linode, {total(doks)} at DigitalOcean, {total(gke)} at Google, {total(eks)} at AWS and {total(aks)} at Azure. The control plane alone costs {fee(eks, 'Standard support')} a month at AWS and nothing at Azure, DigitalOcean and Linode in the basic tier. Google waives it for one zonal cluster. A cluster that stays on an old Kubernetes version costs {planPrice(extra)} a month more at AWS and Google, and at AWS that starts by itself.
+  </div>
+
+  <div class="panel stack-gap" id="calculator" data-built={BUILD_DATE}>
+    <h2>Price your own cluster</h2>
+    <NeedsScript />
+    <div class="action-row" role="group" aria-label="Examples">
+      {KUBERNETES_EXAMPLES.map((e, i) => <button type="button" class:list={['preset-btn', { active: i === 0 }]} aria-pressed={i === 0 ? 'true' : 'false'} data-example={e.id}>{e.label}</button>)}
+    </div>
+    <div class="calc-controls">
+      <div class="control-group">
+        <label for="ku-nodes">Nodes</label>
+        <input id="ku-nodes" type="number" min="1" max={MAX_KUBERNETES.nodes} step="1" value={start.nodes} />
+      </div>
+      <div class="control-group">
+        <label for="ku-cpu">vCPU of a node</label>
+        <input id="ku-cpu" type="number" min="1" max={MAX_KUBERNETES.cpu} step="1" value={start.cpu} />
+      </div>
+      <div class="control-group">
+        <label for="ku-memory">GB of memory of a node</label>
+        <input id="ku-memory" type="number" min="2" max={MAX_KUBERNETES.memory} step="any" value={start.memory} />
+      </div>
+    </div>
+    <div class="toggle-row" style="margin-top:12px;">
+      <label class="toggle"><input id="ku-safe" type="checkbox" checked={start.safe === 1} /> Control plane for production</label>
+      <label class="toggle"><input id="ku-dedicated" type="checkbox" checked={start.dedicated === 1} /> Nodes with their full CPU all day</label>
+      <label class="toggle"><input id="ku-old" type="checkbox" checked={start.old === 1} /> Kubernetes version past its normal support</label>
+    </div>
+    <p class="visually-hidden" role="status" id="ku-status"></p>
+    <div class="calc-result"><strong id="ku-headline">{kubernetesHeadline(rows, start)}</strong></div>
+    <div class="table-scroll">
+      <table class="ledger stack" id="ku-table">
+        <thead><tr><th>Host and nodes</th><th class="num">Cluster</th><th class="num">Nodes</th><th class="num">Disks, addresses</th><th class="num">Load balancer</th><th class="num">A month</th></tr></thead>
+        <tbody id="ku-rows">
+          {rows.map((r) => (
+            <tr>
+              <td><strong><a href={`#${r.host.id}`}>{r.host.name}</a></strong><div class="field-note">{kubernetesText(r, start)}</div></td>
+              <td class="num" data-label="Cluster">{planPrice(r.est!.cluster_usd)}</td>
+              <td class="num" data-label="Nodes">{planPrice(r.est!.nodes_usd)}</td>
+              <td class="num" data-label="Disks, addresses">{planPrice(r.est!.extras_usd)}</td>
+              <td class="num" data-label="Load balancer">{planPrice(r.est!.balancer_usd)}</td>
+              <td class="num" data-label="A month"><strong>{planPrice(r.est!.monthly_usd)}</strong></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="field-note" style="margin:10px 0;">We take the cheapest node with an Intel or AMD processor that has at least your size. For production we take a control plane with copies or with a promise of at least 99.9% uptime. Without the tick for full CPU, nodes may be of a type that shares its processor or slows down after long work. The prices are for {listNames(hosts.filter((h) => h.place).map((h) => `${h.place} at ${h.vendor}`))}. An hourly price counts 730 hours. Without traffic, volumes for your data, logs, backups and tax, and without discounts for a contract of one or three years. A part of each node's memory belongs to Kubernetes, so your apps get less than the size in the table.</p>
+    <button type="button" class="btn" id="ku-copy">Copy link to this estimate</button>
+  </div>
+
+  <div class="panel" id="hosts">
+    <h2>What you pay for at each host</h2>
+    <div class="table-scroll">
+      <table class="ledger stack">
+        <thead><tr><th>Host</th><th>Cluster, a month</th><th>Uptime promise</th><th>Counted with the nodes</th><th>Good to know</th></tr></thead>
+        <tbody>
+          {hosts.map((h) => (
+            <tr id={h.id}>
+              <td><strong>{h.service_id ? <a href={`/services/${h.service_id}/`}>{h.name}</a> : h.name}</strong><div>{h.vendor}</div><div class="field-note">{links(h).map((l, i) => <>{i > 0 && ', '}<a href={l.url} target="_blank" rel="noopener noreferrer">{l.name}</a></>)}</div></td>
+              <td class="full" data-label="Cluster, a month">{h.tiers.map((t) => <div>{t.name}: {planPrice(monthly(h, t.usd))}</div>)}</td>
+              <td class="full" data-label="Uptime promise">{h.promise}.</td>
+              <td class="full" data-label="Counted with the nodes">{h.extras}.</td>
+              <td class="full" data-label="Good to know">{h.note}.</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel" id="old-versions">
+    <h2>An old version costs {planPrice(extra)} more a month</h2>
+    <p class="panel-note">For each cluster, and no matter how small it is.</p>
+    <p style="margin:0 0 12px;">A new Kubernetes version comes out about every four months, and each one has normal support for 12 to 14 months. After that, AWS and Google take $0.60 an hour for the cluster instead of $0.10. At Azure you pay the same when you move to the Premium tier. <strong>At AWS the charge starts by itself</strong> for clusters that were created with the command line, the API or CloudFormation, because their upgrade policy is EXTENDED unless you chose another one. Only the console sets STANDARD. Change it before the normal support of your version ends: AWS does not let you turn it off afterwards, so only an upgrade ends the charge.</p>
+    <div class="table-scroll">
+      <table class="ledger stack">
+        <thead><tr><th>Version</th>{withVersions.map((h) => <th>{SHORT[h.id]}</th>)}</tr></thead>
+        <tbody>
+          {versionNames.map((name) => (
+            <tr>
+              <td><strong>Kubernetes {name}</strong></td>
+              {withVersions.map((h) => {
+                const v = version(h, name);
+                return (
+                  <td class="full" data-label={SHORT[h.id]}>
+                    {!v ? 'Support has ended' : v.normal_until < BUILD_DATE ? `Normal support ended ${versionDay(h, v.normal_until)}` : `Normal until ${versionDay(h, v.normal_until)}`}
+                    {v && <div class="field-note">{sellsTime(h) ? `Paid support until ${versionDay(h, v.ends)}` : `Upgraded from ${versionDay(h, v.ends)}`}</div>}
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <ul style="margin:12px 0 0;">
+      {withVersions.map((h) => <li><strong>{SHORT[h.id]}:</strong> {h.old}.</li>)}
+    </ul>
+    <p style="margin:12px 0 0;">The next dates: EKS 1.32 ends on {longDate(version(eks, '1.32')!.ends)}, and EKS 1.35 costs extra from {longDate(version(eks, '1.35')!.normal_until)}. Both are in our <a href="/price-changes/">calendar of price changes</a>. Databases have the same kind of charge: see <a href="/database-extended-support/">what old PostgreSQL and MySQL versions cost</a>.</p>
+  </div>
+
+  <div class="panel" id="save">
+    <h2>Five ways to pay less</h2>
+    <ul style="margin:0;">
+      <li><strong>Share one load balancer.</strong> Every Kubernetes service of type LoadBalancer gets its own at most hosts, for {planPrice(monthly(lke, lke.balancer_usd))} to {planPrice(monthly(eks, eks.balancer_usd))} a month each. One ingress or gateway can serve all your apps behind a single one.</li>
+      <li><strong>Use Google's credit.</strong> It pays for one zonal or Autopilot cluster in each billing account. A zonal cluster has its control plane in one zone. While that zone is down or Google upgrades the control plane, your apps keep running on the other nodes, but you cannot change anything.</li>
+      <li><strong>Use the system nodes at Azure.</strong> Two nodes with at least 4 vCPU are a must there. When your apps fit next to the system on them, two are enough, for {total(aks, { nodes: 2, cpu: 4, memory: 8 })} instead of {total(aks)} with a third small node. For production Microsoft advises three.</li>
+      <li><strong>Delete clusters that nobody uses.</strong> At AWS an empty one costs {fee(eks, 'Standard support')} a month, and {planPrice(monthly(eks, eks.tiers[0].usd + eks.tiers[0].old_usd!))} once its version is old.</li>
+      <li><strong>Try Arm nodes.</strong> Small ones cost about 10% less at AWS and Azure. Your container images have to be built for Arm.</li>
+    </ul>
+  </div>
+
+  <div class="panel">
+    <h2>Questions about Kubernetes prices</h2>
+    <div class="faq-list">
+      {faqs.map((f) => (<div class="faq-item"><h3>{f.q}</h3><p>{f.a}</p></div>))}
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Sources and the next step</h2>
+    <p style="margin:0;">Every price and date comes from the vendor's own pages, which are linked at each host above. No vendor pays for a place on this page. Next: <a href="/vps-pricing/">what a single server costs at Hetzner, DigitalOcean and others</a>, <a href="/hosting-pricing/">what containers cost on Render, Railway or Fly.io</a>, <a href="/postgres-pricing/">a managed Postgres next to the cluster</a>, <a href="/redis-pricing/">a managed Redis</a>, and <a href="/cloud-support-pricing/">what support from AWS, Google and Azure costs</a>.</p>
+  </div>
+
+  <script>
+    import '../scripts/kubernetesCalculator';
+  </script>
+</BaseLayout>

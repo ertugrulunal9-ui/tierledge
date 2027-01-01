@@ -971,6 +971,7 @@ pub struct Dataset {
     pub old_version_hosts: Vec<OldVersionHost>,
     pub redis_hosts: Vec<RedisHost>,
     pub redis_extended_support: RedisExtendedSupport,
+    pub kubernetes_hosts: Vec<KubernetesHost>,
     pub credits: Vec<CreditProgram>,
     pub presets: Vec<Preset>,
     pub changelog: Vec<ChangelogEntry>,
@@ -2370,6 +2371,113 @@ pub struct OldVersionEstimate {
     pub third_usd: Option<f64>,
     /// All days between the two dates.
     pub total_usd: f64,
+}
+
+/// A way to pay for the control plane of a cluster.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct KubernetesTier {
+    pub name: String,
+    pub usd: f64,
+    /// Added when the cluster runs a version past its normal support. `None` when this tier cannot stay on one.
+    pub old_usd: Option<f64>,
+    /// A monthly credit of the vendor that pays for one such cluster.
+    pub credit_usd: f64,
+    /// Meant for production: copies of the control plane, or a promise of at least 99.9% uptime.
+    pub safe: bool,
+}
+
+/// A server that can be a node.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct KubernetesNode {
+    pub name: String,
+    pub vcpus: u32,
+    pub memory_gb: f64,
+    pub usd: f64,
+    /// It cannot use its whole CPU all day, or shares it with other customers.
+    pub shared: bool,
+    /// Allowed as one of the system nodes that the host asks for.
+    pub system: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct KubernetesVersion {
+    pub version: String,
+    /// The last day of support without an extra charge.
+    pub normal_until: String,
+    /// When the host stops to support it, or upgrades the cluster itself.
+    pub ends: String,
+}
+
+/// A managed Kubernetes (data/kubernetes_hosts.json).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct KubernetesHost {
+    pub id: String,
+    pub name: String,
+    pub vendor: String,
+    pub service_id: Option<String>,
+    /// The region of the prices, when they differ by region.
+    pub place: Option<String>,
+    /// All prices but the one of the disk are for an hour, not for a month.
+    pub hourly: bool,
+    pub tiers: Vec<KubernetesTier>,
+    /// The least nodes of a cluster that have to be of a type with `system`.
+    pub system_nodes: u32,
+    pub nodes: Vec<KubernetesNode>,
+    /// A month of the default disk of a node. 0 when it comes with the node.
+    pub disk_usd: f64,
+    /// The public address of a node. 0 when it comes with the node or none is needed.
+    pub address_usd: f64,
+    /// A load balancer with its own addresses, without the charge for what passes through it.
+    pub balancer_usd: f64,
+    /// Newest first. Empty when we could not read them.
+    pub versions: Vec<KubernetesVersion>,
+    /// The vendor names months, not days, for its versions.
+    pub by_month: bool,
+    /// The uptime that the vendor promises for the control plane.
+    pub promise: String,
+    /// What the estimate adds to the nodes.
+    pub extras: String,
+    /// What happens to an old version.
+    pub old: String,
+    pub note: String,
+    pub sources: Vec<String>,
+    pub last_verified: String,
+}
+
+#[derive(Debug, Clone, Copy, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct KubernetesUse {
+    pub nodes: u32,
+    pub memory_gb: f64,
+    pub vcpus: u32,
+    /// Only nodes that have their whole CPU all day.
+    pub dedicated: bool,
+    /// A control plane for production.
+    pub safe: bool,
+    /// The cluster runs a version past its normal support.
+    pub old: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct KubernetesEstimate {
+    /// The sum of the four parts.
+    pub monthly_usd: f64,
+    pub tier: String,
+    pub cluster_usd: f64,
+    pub nodes_usd: f64,
+    /// Disks and addresses of the nodes.
+    pub extras_usd: f64,
+    pub balancer_usd: f64,
+    /// The nodes that are paid for. More than asked when the host wants more system nodes.
+    pub nodes: u32,
+    /// `None` when every node is a system node.
+    pub node: Option<String>,
+    /// The type of the system nodes, when the host asks for them.
+    pub system_node: Option<String>,
 }
 
 /// A size of a managed Redis or Valkey, or a range of sizes with one price per GB.

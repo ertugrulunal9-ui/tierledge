@@ -2545,6 +2545,59 @@ fn old_version_records_are_checked() {
 }
 
 #[test]
+fn kubernetes_counts_the_fee_the_nodes_and_what_they_need() {
+    use tierledge_engine::pricing::estimate_kubernetes;
+    use tierledge_engine::schema::KubernetesUse;
+    let data = ds();
+    let cost = |id: &str, nodes: u32, memory_gb: f64, vcpus: u32, [dedicated, safe, old]: [bool; 3]| {
+        let h = data.kubernetes_hosts.iter().find(|h| h.id == id).unwrap_or_else(|| panic!("no {id}"));
+        estimate_kubernetes(h, KubernetesUse { nodes, memory_gb, vcpus, dedicated, safe, old })
+    };
+    let parts = |id: &str, flags: [bool; 3]| cost(id, 3, 4.0, 2, flags).map(|e| (e.cluster_usd, e.nodes_usd, e.extras_usd, e.balancer_usd, e.monthly_usd));
+    let plain = [false; 3];
+
+    // $0.10 an hour, three t3a.medium at $0.0376, a disk of 20 GiB at $0.08 and an address at $0.005 an hour for each, and a load balancer at $0.0225 with two addresses.
+    assert_eq!(parts("amazon-eks", plain), Some((73.0, 82.34, 15.75, 23.73, 194.82)));
+    // AWS's price for an old version is $0.60 an hour, $438 a month.
+    assert_eq!(cost("amazon-eks", 3, 4.0, 2, [false, true, true]).map(|e| e.cluster_usd), Some(438.0));
+    // Google's credit pays for one zonal cluster, not for a regional one, and not for the extra of an old version.
+    let google = |flags| cost("google-gke", 3, 4.0, 2, flags).map(|e| (e.cluster_usd, e.tier));
+    assert_eq!((google(plain), google([false, true, false]), google([false, false, true])), (Some((0.0, "Zonal".into())), Some((73.0, "Regional".into())), Some((365.0, "Zonal".into()))));
+    // Azure asks for two system nodes with 4 vCPU that are not of the B series. Only the third node may be a small one.
+    let azure = cost("azure-aks", 3, 4.0, 2, plain).unwrap();
+    assert_eq!((azure.system_node.as_deref(), azure.node.as_deref(), azure.nodes_usd), (Some("D4als v6"), Some("B2als v2"), 262.51));
+    let one = cost("azure-aks", 1, 4.0, 2, plain).unwrap();
+    assert_eq!((one.nodes, one.node, one.nodes_usd), (2, None, 235.06));
+    // An old version needs the Premium tier for $0.60 an hour.
+    assert_eq!(cost("azure-aks", 3, 4.0, 2, [false, false, true]).map(|e| (e.cluster_usd, e.tier)), Some((438.0, "Premium".into())));
+    // DigitalOcean and Linode give the control plane for free, and charge for one that is highly available.
+    assert_eq!((parts("digitalocean-kubernetes", plain), parts("digitalocean-kubernetes", [false, true, false])), (Some((0.0, 72.0, 0.0, 15.0, 87.0)), Some((40.0, 72.0, 0.0, 15.0, 127.0))));
+    assert_eq!((parts("linode-lke", plain).map(|p| p.4), parts("linode-lke", [true, true, false]).map(|p| p.4)), (Some(82.0), Some(178.0)));
+    // No paid time for an old version there, and no node with 65 GB anywhere.
+    assert_eq!(parts("digitalocean-kubernetes", [false, false, true]), None);
+    assert!(data.kubernetes_hosts.iter().all(|h| cost(&h.id, 1, 65.0, 1, plain).is_none()));
+}
+
+#[test]
+fn kubernetes_records_are_checked() {
+    let broken = |change: &dyn Fn(&mut Dataset)| {
+        let mut data = ds();
+        change(&mut data);
+        validate_dataset(&data).is_err()
+    };
+    assert!(!broken(&|_| {}));
+    assert!(broken(&|d| d.kubernetes_hosts[1].id = d.kubernetes_hosts[0].id.clone()));
+    assert!(broken(&|d| d.kubernetes_hosts[0].service_id = Some("gone".into())));
+    assert!(broken(&|d| d.kubernetes_hosts[0].sources.clear()));
+    assert!(broken(&|d| d.kubernetes_hosts[0].tiers[0].safe = false));
+    assert!(broken(&|d| d.kubernetes_hosts[0].nodes[1].name = d.kubernetes_hosts[0].nodes[0].name.clone()));
+    assert!(broken(&|d| d.kubernetes_hosts[0].nodes.iter_mut().for_each(|n| n.system = false)));
+    assert!(broken(&|d| d.kubernetes_hosts[0].balancer_usd = 0.0));
+    assert!(broken(&|d| d.kubernetes_hosts[0].versions.reverse()));
+    assert!(broken(&|d| d.kubernetes_hosts[0].versions[0].ends = "2027-01-01".into()));
+}
+
+#[test]
 fn redis_matches_the_vendors_own_examples() {
     use tierledge_engine::pricing::estimate_redis;
     use tierledge_engine::schema::RedisUse;

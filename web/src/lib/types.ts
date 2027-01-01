@@ -1324,6 +1324,102 @@ export interface OldVersionOffer {
   last_verified: string;
 }
 
+/** A way to pay for the control plane of a cluster. */
+export interface KubernetesTier {
+  name: string;
+  usd: number;
+  /** Added when the cluster runs a version past its normal support. Null when this tier cannot stay on one. */
+  old_usd: number | null;
+  /** A monthly credit of the vendor that pays for one such cluster. */
+  credit_usd: number;
+  /** Meant for production: copies of the control plane, or a promise of at least 99.9% uptime. */
+  safe: boolean;
+}
+
+/** A server that can be a node. */
+export interface KubernetesNode {
+  name: string;
+  vcpus: number;
+  memory_gb: number;
+  usd: number;
+  /** It cannot use its whole CPU all day, or shares it with other customers. */
+  shared: boolean;
+  /** Allowed as one of the system nodes that the host asks for. */
+  system: boolean;
+}
+
+export interface KubernetesVersion {
+  version: string;
+  /** The last day of support without an extra charge. */
+  normal_until: string;
+  /** When the host stops to support it, or upgrades the cluster itself. */
+  ends: string;
+}
+
+/** A managed Kubernetes (data/kubernetes_hosts.json). */
+export interface KubernetesHost {
+  id: string;
+  name: string;
+  vendor: string;
+  service_id: string | null;
+  /** The region of the prices, when they differ by region. */
+  place: string | null;
+  /** All prices but the one of the disk are for an hour, not for a month. */
+  hourly: boolean;
+  tiers: KubernetesTier[];
+  /** The least nodes of a cluster that have to be of a type with `system`. */
+  system_nodes: number;
+  nodes: KubernetesNode[];
+  /** A month of the default disk of a node. 0 when it comes with the node. */
+  disk_usd: number;
+  /** The public address of a node. 0 when it comes with the node or none is needed. */
+  address_usd: number;
+  /** A load balancer with its own addresses, without the charge for what passes through it. */
+  balancer_usd: number;
+  /** Newest first. Empty when we could not read them. */
+  versions: KubernetesVersion[];
+  /** The vendor names months, not days, for its versions. */
+  by_month: boolean;
+  /** The uptime that the vendor promises for the control plane. */
+  promise: string;
+  /** What the estimate adds to the nodes. */
+  extras: string;
+  /** What happens to an old version. */
+  old: string;
+  note: string;
+  sources: string[];
+  last_verified: string;
+}
+
+export interface KubernetesUse {
+  nodes: number;
+  memory_gb: number;
+  vcpus: number;
+  /** Only nodes that have their whole CPU all day. */
+  dedicated: boolean;
+  /** A control plane for production. */
+  safe: boolean;
+  /** The cluster runs a version past its normal support. */
+  old: boolean;
+}
+
+export interface KubernetesEstimate {
+  /** The sum of the four parts. */
+  monthly_usd: number;
+  tier: string;
+  cluster_usd: number;
+  nodes_usd: number;
+  /** Disks and addresses of the nodes. */
+  extras_usd: number;
+  balancer_usd: number;
+  /** The nodes that are paid for. More than asked when the host wants more system nodes. */
+  nodes: number;
+  /** Null when every node is a system node. */
+  node: string | null;
+  /** The type of the system nodes, when the host asks for them. */
+  system_node: string | null;
+}
+
 /** A size of a managed Redis or Valkey, or a range of sizes with one price per GB. */
 export interface RedisPlan {
   name: string;
@@ -1734,6 +1830,7 @@ export interface Dataset {
   old_version_hosts: OldVersionHost[];
   redis_hosts: RedisHost[];
   redis_extended_support: RedisExtendedSupport;
+  kubernetes_hosts: KubernetesHost[];
   credits: CreditProgram[];
   presets: Preset[];
   changelog: ChangelogEntry[];

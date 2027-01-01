@@ -12301,6 +12301,55 @@
       "last_verified": "2027-01-01"
     },
     {
+      "id": "eks-1-32-ends",
+      "vendor": "AWS",
+      "title": "Amazon EKS with Kubernetes 1.32",
+      "date": "2027-03-23",
+      "when": "",
+      "until": null,
+      "kind": "closes",
+      "prices": [],
+      "change": "Extended support ends, and AWS then upgrades clusters that still run this version to the next one. Until then the version costs $0.60 an hour for each cluster, not $0.10.",
+      "who": "Every EKS cluster on Kubernetes 1.32.",
+      "action": "Upgrade the cluster yourself, one version at a time. Version 1.36 has normal support until August 2, 2027.",
+      "path": "/kubernetes-pricing/#old-versions",
+      "service_ids": [],
+      "in_totals": false,
+      "sources": [
+        "https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html",
+        "https://aws.amazon.com/eks/pricing/"
+      ],
+      "last_verified": "2027-01-01"
+    },
+    {
+      "id": "eks-1-35-extended",
+      "vendor": "AWS",
+      "title": "Amazon EKS with Kubernetes 1.35",
+      "date": "2027-03-27",
+      "when": "",
+      "until": null,
+      "kind": "surcharge",
+      "prices": [
+        {
+          "unit": "per hour for each cluster",
+          "before_usd": 0.0,
+          "after_usd": 0.5
+        }
+      ],
+      "change": "Extended support starts, and a cluster costs $0.60 an hour instead of $0.10. That is $365 more a month. Versions 1.32, 1.33 and 1.34 already cost that.",
+      "who": "Every EKS cluster on Kubernetes 1.35 with the upgrade policy EXTENDED, the default outside the console.",
+      "action": "Upgrade to a newer version, or set the upgrade policy to STANDARD before that day. AWS then upgrades the cluster itself.",
+      "path": "/kubernetes-pricing/#old-versions",
+      "service_ids": [],
+      "in_totals": false,
+      "sources": [
+        "https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html",
+        "https://docs.aws.amazon.com/eks/latest/userguide/view-upgrade-policy.html",
+        "https://aws.amazon.com/eks/pricing/"
+      ],
+      "last_verified": "2027-01-01"
+    },
+    {
       "id": "openai-astra-law-promo",
       "vendor": "OpenAI",
       "title": "Promotional price of GPT-6.3 Astra for Law",
@@ -12422,6 +12471,27 @@
         "https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing"
       ],
       "last_verified": "2026-12-27"
+    },
+    {
+      "id": "aks-forced-upgrades",
+      "vendor": "Microsoft",
+      "title": "Azure Kubernetes Service upgrades old clusters",
+      "date": "2027-06-01",
+      "when": "",
+      "until": null,
+      "kind": "terms",
+      "prices": [],
+      "change": "Microsoft starts to upgrade clusters that stay on an unsupported Kubernetes version, 60 days after the support has ended. Such an upgrade ignores your maintenance window and does not check whether your apps still work with the new version.",
+      "who": "AKS clusters on Kubernetes 1.35 or older without long-term support, and those with long-term support on 1.32 or older.",
+      "action": "Upgrade before June, or move the cluster to the Premium tier for $0.60 an hour and turn on long-term support.",
+      "path": "/kubernetes-pricing/#old-versions",
+      "service_ids": [],
+      "in_totals": false,
+      "sources": [
+        "https://learn.microsoft.com/en-us/azure/aks/supported-kubernetes-versions",
+        "https://learn.microsoft.com/en-us/azure/aks/long-term-support"
+      ],
+      "last_verified": "2027-01-01"
     },
     {
       "id": "firebase-test-lab-closes",
@@ -35751,6 +35821,868 @@
     ],
     "last_verified": "2027-01-01"
   },
+  "kubernetes_hosts": [
+    {
+      "id": "amazon-eks",
+      "name": "Amazon EKS",
+      "vendor": "AWS",
+      "service_id": null,
+      "place": "Northern Virginia",
+      "hourly": true,
+      "tiers": [
+        {
+          "name": "Standard support",
+          "usd": 0.1,
+          "old_usd": 0.5,
+          "credit_usd": 0.0,
+          "safe": true
+        }
+      ],
+      "system_nodes": 0,
+      "nodes": [
+        {
+          "name": "t3a.small",
+          "vcpus": 2,
+          "memory_gb": 2.0,
+          "usd": 0.0188,
+          "shared": true,
+          "system": true
+        },
+        {
+          "name": "t3a.medium",
+          "vcpus": 2,
+          "memory_gb": 4.0,
+          "usd": 0.0376,
+          "shared": true,
+          "system": true
+        },
+        {
+          "name": "t3a.large",
+          "vcpus": 2,
+          "memory_gb": 8.0,
+          "usd": 0.0752,
+          "shared": true,
+          "system": true
+        },
+        {
+          "name": "t3a.xlarge",
+          "vcpus": 4,
+          "memory_gb": 16.0,
+          "usd": 0.1504,
+          "shared": true,
+          "system": true
+        },
+        {
+          "name": "t3a.2xlarge",
+          "vcpus": 8,
+          "memory_gb": 32.0,
+          "usd": 0.3008,
+          "shared": true,
+          "system": true
+        },
+        {
+          "name": "c6a.large",
+          "vcpus": 2,
+          "memory_gb": 4.0,
+          "usd": 0.0765,
+          "shared": false,
+          "system": true
+        },
+        {
+          "name": "c6a.xlarge",
+          "vcpus": 4,
+          "memory_gb": 8.0,
+          "usd": 0.153,
+          "shared": false,
+          "system": true
+        },
+        {
+          "name": "c6a.2xlarge",
+          "vcpus": 8,
+          "memory_gb": 16.0,
+          "usd": 0.306,
+          "shared": false,
+          "system": true
+        },
+        {
+          "name": "c6a.4xlarge",
+          "vcpus": 16,
+          "memory_gb": 32.0,
+          "usd": 0.612,
+          "shared": false,
+          "system": true
+        },
+        {
+          "name": "m6a.large",
+          "vcpus": 2,
+          "memory_gb": 8.0,
+          "usd": 0.0864,
+          "shared": false,
+          "system": true
+        },
+        {
+          "name": "m6a.xlarge",
+          "vcpus": 4,
+          "memory_gb": 16.0,
+          "usd": 0.1728,
+          "shared": false,
+          "system": true
+        },
+        {
+          "name": "m6a.2xlarge",
+          "vcpus": 8,
+          "memory_gb": 32.0,
+          "usd": 0.3456,
+          "shared": false,
+          "system": true
+        },
+        {
+          "name": "m6a.4xlarge",
+          "vcpus": 16,
+          "memory_gb": 64.0,
+          "usd": 0.6912,
+          "shared": false,
+          "system": true
+        }
+      ],
+      "disk_usd": 1.6,
+      "address_usd": 0.005,
+      "balancer_usd": 0.0325,
+      "versions": [
+        {
+          "version": "1.37",
+          "normal_until": "2027-12-01",
+          "ends": "2028-12-01"
+        },
+        {
+          "version": "1.36",
+          "normal_until": "2027-08-02",
+          "ends": "2028-08-02"
+        },
+        {
+          "version": "1.35",
+          "normal_until": "2027-03-27",
+          "ends": "2028-03-27"
+        },
+        {
+          "version": "1.34",
+          "normal_until": "2026-12-02",
+          "ends": "2027-12-02"
+        },
+        {
+          "version": "1.33",
+          "normal_until": "2026-07-29",
+          "ends": "2027-07-29"
+        },
+        {
+          "version": "1.32",
+          "normal_until": "2026-03-23",
+          "ends": "2027-03-23"
+        }
+      ],
+      "by_month": false,
+      "promise": "99.95% for every cluster",
+      "extras": "A disk of 20 GiB, the default, priced as gp3. A public address for every node. The load balancer has one address in each of two zones",
+      "old": "Extended support starts by itself unless the upgrade policy is set to STANDARD. It costs $0.50 an hour for up to 12 months, then AWS upgrades the cluster",
+      "note": "With nodes in private networks you pay no address for each, but a NAT gateway instead, from $0.045 an hour. EKS Auto Mode, which looks after the nodes, costs extra for each of them",
+      "sources": [
+        "https://aws.amazon.com/eks/pricing/",
+        "https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html",
+        "https://docs.aws.amazon.com/eks/latest/userguide/view-upgrade-policy.html",
+        "https://aws.amazon.com/eks/sla/",
+        "https://aws.amazon.com/ec2/pricing/on-demand/",
+        "https://aws.amazon.com/ebs/pricing/",
+        "https://aws.amazon.com/vpc/pricing/",
+        "https://aws.amazon.com/elasticloadbalancing/pricing/"
+      ],
+      "last_verified": "2027-01-01"
+    },
+    {
+      "id": "google-gke",
+      "name": "Google Kubernetes Engine",
+      "vendor": "Google",
+      "service_id": null,
+      "place": "Iowa",
+      "hourly": true,
+      "tiers": [
+        {
+          "name": "Zonal",
+          "usd": 0.1,
+          "old_usd": 0.5,
+          "credit_usd": 74.4,
+          "safe": false
+        },
+        {
+          "name": "Regional",
+          "usd": 0.1,
+          "old_usd": 0.5,
+          "credit_usd": 0.0,
+          "safe": true
+        }
+      ],
+      "system_nodes": 0,
+      "nodes": [
+        {
+          "name": "e2-small",
+          "vcpus": 2,
+          "memory_gb": 2.0,
+          "usd": 0.016753,
+          "shared": true,
+          "system": true
+        },
+        {
+          "name": "e2-medium",
+          "vcpus": 2,
+          "memory_gb": 4.0,
+          "usd": 0.033506,
+          "shared": true,
+          "system": true
+        },
+        {
+          "name": "e2-highcpu-4",
+          "vcpus": 4,
+          "memory_gb": 4.0,
+          "usd": 0.09894,
+          "shared": false,
+          "system": true
+        },
+        {
+          "name": "e2-highcpu-8",
+          "vcpus": 8,
+          "memory_gb": 8.0,
+          "usd": 0.197881,
+          "shared": false,
+          "system": true
+        },
+        {
+          "name": "e2-highcpu-16",
+          "vcpus": 16,
+          "memory_gb": 16.0,
+          "usd": 0.395762,
+          "shared": false,
+          "system": true
+        },
+        {
+          "name": "e2-highmem-2",
+          "vcpus": 2,
+          "memory_gb": 16.0,
+          "usd": 0.0904,
+          "shared": false,
+          "system": true
+        },
+        {
+          "name": "e2-standard-2",
+          "vcpus": 2,
+          "memory_gb": 8.0,
+          "usd": 0.067011,
+          "shared": false,
+          "system": true
+        },
+        {
+          "name": "e2-standard-4",
+          "vcpus": 4,
+          "memory_gb": 16.0,
+          "usd": 0.134023,
+          "shared": false,
+          "system": true
+        },
+        {
+          "name": "e2-standard-8",
+          "vcpus": 8,
+          "memory_gb": 32.0,
+          "usd": 0.268046,
+          "shared": false,
+          "system": true
+        },
+        {
+          "name": "e2-standard-16",
+          "vcpus": 16,
+          "memory_gb": 64.0,
+          "usd": 0.536091,
+          "shared": false,
+          "system": true
+        }
+      ],
+      "disk_usd": 10.0,
+      "address_usd": 0.005,
+      "balancer_usd": 0.025,
+      "versions": [
+        {
+          "version": "1.37",
+          "normal_until": "2027-12-22",
+          "ends": "2028-10-22"
+        },
+        {
+          "version": "1.36",
+          "normal_until": "2027-08-09",
+          "ends": "2028-06-09"
+        },
+        {
+          "version": "1.35",
+          "normal_until": "2027-04-11",
+          "ends": "2028-02-11"
+        },
+        {
+          "version": "1.34",
+          "normal_until": "2027-01-25",
+          "ends": "2027-11-25"
+        },
+        {
+          "version": "1.33",
+          "normal_until": "2026-08-12",
+          "ends": "2027-06-12"
+        },
+        {
+          "version": "1.32",
+          "normal_until": "2026-04-27",
+          "ends": "2027-02-11"
+        }
+      ],
+      "by_month": false,
+      "promise": "99.5% for a zonal cluster, 99.95% for a regional one",
+      "extras": "A balanced disk of 100 GB, the default, and a public address for every node. The address of the load balancer is free",
+      "old": "Only a cluster in the Extended release channel can stay on it, for about 10 months and $0.50 an hour. Google upgrades all others",
+      "note": "A credit of $74.40 a month pays for one zonal or Autopilot cluster in each billing account. A regional cluster does not get it. Autopilot bills what your pods ask for instead of nodes, at $0.0445 per vCPU and $0.0049225 per GiB an hour",
+      "sources": [
+        "https://cloud.google.com/kubernetes-engine/pricing",
+        "https://docs.cloud.google.com/kubernetes-engine/docs/release-schedule",
+        "https://docs.cloud.google.com/kubernetes-engine/docs/concepts/release-channels",
+        "https://cloud.google.com/kubernetes-engine/sla",
+        "https://cloud.google.com/products/compute/pricing/general-purpose",
+        "https://cloud.google.com/compute/disks-image-pricing",
+        "https://cloud.google.com/vpc/pricing",
+        "https://cloud.google.com/load-balancing/pricing"
+      ],
+      "last_verified": "2027-01-01"
+    },
+    {
+      "id": "azure-aks",
+      "name": "Azure Kubernetes Service",
+      "vendor": "Microsoft",
+      "service_id": null,
+      "place": "East US",
+      "hourly": true,
+      "tiers": [
+        {
+          "name": "Free",
+          "usd": 0.0,
+          "old_usd": null,
+          "credit_usd": 0.0,
+          "safe": false
+        },
+        {
+          "name": "Standard",
+          "usd": 0.1,
+          "old_usd": null,
+          "credit_usd": 0.0,
+          "safe": true
+        },
+        {
+          "name": "Premium",
+          "usd": 0.6,
+          "old_usd": 0.0,
+          "credit_usd": 0.0,
+          "safe": true
+        }
+      ],
+      "system_nodes": 2,
+      "nodes": [
+        {
+          "name": "B2als v2",
+          "vcpus": 2,
+          "memory_gb": 4.0,
+          "usd": 0.0376,
+          "shared": true,
+          "system": false
+        },
+        {
+          "name": "B4als v2",
+          "vcpus": 4,
+          "memory_gb": 8.0,
+          "usd": 0.133,
+          "shared": true,
+          "system": false
+        },
+        {
+          "name": "B8als v2",
+          "vcpus": 8,
+          "memory_gb": 16.0,
+          "usd": 0.266,
+          "shared": true,
+          "system": false
+        },
+        {
+          "name": "B16als v2",
+          "vcpus": 16,
+          "memory_gb": 32.0,
+          "usd": 0.533,
+          "shared": true,
+          "system": false
+        },
+        {
+          "name": "B2as v2",
+          "vcpus": 2,
+          "memory_gb": 8.0,
+          "usd": 0.0752,
+          "shared": true,
+          "system": false
+        },
+        {
+          "name": "B4as v2",
+          "vcpus": 4,
+          "memory_gb": 16.0,
+          "usd": 0.15,
+          "shared": true,
+          "system": false
+        },
+        {
+          "name": "B8as v2",
+          "vcpus": 8,
+          "memory_gb": 32.0,
+          "usd": 0.301,
+          "shared": true,
+          "system": false
+        },
+        {
+          "name": "B16as v2",
+          "vcpus": 16,
+          "memory_gb": 64.0,
+          "usd": 0.602,
+          "shared": true,
+          "system": false
+        },
+        {
+          "name": "D2als v6",
+          "vcpus": 2,
+          "memory_gb": 4.0,
+          "usd": 0.0804,
+          "shared": false,
+          "system": false
+        },
+        {
+          "name": "D4als v6",
+          "vcpus": 4,
+          "memory_gb": 8.0,
+          "usd": 0.161,
+          "shared": false,
+          "system": true
+        },
+        {
+          "name": "D8als v6",
+          "vcpus": 8,
+          "memory_gb": 16.0,
+          "usd": 0.322,
+          "shared": false,
+          "system": true
+        },
+        {
+          "name": "D16als v6",
+          "vcpus": 16,
+          "memory_gb": 32.0,
+          "usd": 0.643,
+          "shared": false,
+          "system": true
+        },
+        {
+          "name": "D2as v5",
+          "vcpus": 2,
+          "memory_gb": 8.0,
+          "usd": 0.086,
+          "shared": false,
+          "system": false
+        },
+        {
+          "name": "D4as v5",
+          "vcpus": 4,
+          "memory_gb": 16.0,
+          "usd": 0.172,
+          "shared": false,
+          "system": true
+        },
+        {
+          "name": "D8as v5",
+          "vcpus": 8,
+          "memory_gb": 32.0,
+          "usd": 0.344,
+          "shared": false,
+          "system": true
+        },
+        {
+          "name": "D16as v5",
+          "vcpus": 16,
+          "memory_gb": 64.0,
+          "usd": 0.688,
+          "shared": false,
+          "system": true
+        }
+      ],
+      "disk_usd": 19.71,
+      "address_usd": 0.0,
+      "balancer_usd": 0.035,
+      "versions": [
+        {
+          "version": "1.37",
+          "normal_until": "2027-10-31",
+          "ends": "2028-10-31"
+        },
+        {
+          "version": "1.36",
+          "normal_until": "2027-06-30",
+          "ends": "2028-06-30"
+        },
+        {
+          "version": "1.35",
+          "normal_until": "2027-03-31",
+          "ends": "2028-03-31"
+        },
+        {
+          "version": "1.34",
+          "normal_until": "2026-11-30",
+          "ends": "2027-11-30"
+        },
+        {
+          "version": "1.33",
+          "normal_until": "2026-07-31",
+          "ends": "2027-07-31"
+        },
+        {
+          "version": "1.32",
+          "normal_until": "2026-03-31",
+          "ends": "2027-03-31"
+        }
+      ],
+      "by_month": true,
+      "promise": "None on the Free tier. 99.95% on Standard and Premium in a region with zones, 99.9% in others",
+      "extras": "A disk of 128 GB, the default for these nodes. The load balancer has an address for traffic in and one for traffic out. The nodes need none",
+      "old": "You have to move the cluster to the Premium tier yourself, which gives it 12 more months. From June 1, 2027 Microsoft upgrades clusters that stay on an unsupported version",
+      "note": "Every cluster needs two system nodes with at least 4 vCPU, and the cheap B series is not allowed for them. So small clusters cost more here",
+      "sources": [
+        "https://azure.microsoft.com/en-us/pricing/details/kubernetes-service/",
+        "https://learn.microsoft.com/en-us/azure/aks/supported-kubernetes-versions",
+        "https://learn.microsoft.com/en-us/azure/aks/free-standard-pricing-tiers",
+        "https://learn.microsoft.com/en-us/azure/aks/use-system-pools",
+        "https://learn.microsoft.com/en-us/azure/aks/concepts-storage",
+        "https://learn.microsoft.com/en-us/azure/aks/load-balancer-standard",
+        "https://azure.microsoft.com/en-us/pricing/details/virtual-machines/linux/",
+        "https://azure.microsoft.com/en-us/pricing/details/managed-disks/",
+        "https://azure.microsoft.com/en-us/pricing/details/load-balancer/",
+        "https://azure.microsoft.com/en-us/pricing/details/ip-addresses/"
+      ],
+      "last_verified": "2027-01-01"
+    },
+    {
+      "id": "digitalocean-kubernetes",
+      "name": "DigitalOcean Kubernetes",
+      "vendor": "DigitalOcean",
+      "service_id": "digitalocean",
+      "place": null,
+      "hourly": false,
+      "tiers": [
+        {
+          "name": "Free",
+          "usd": 0.0,
+          "old_usd": null,
+          "credit_usd": 0.0,
+          "safe": false
+        },
+        {
+          "name": "High availability",
+          "usd": 40.0,
+          "old_usd": null,
+          "credit_usd": 0.0,
+          "safe": true
+        }
+      ],
+      "system_nodes": 0,
+      "nodes": [
+        {
+          "name": "s-1vcpu-2gb",
+          "vcpus": 1,
+          "memory_gb": 2.0,
+          "usd": 12.0,
+          "shared": true,
+          "system": true
+        },
+        {
+          "name": "s-2vcpu-2gb",
+          "vcpus": 2,
+          "memory_gb": 2.0,
+          "usd": 18.0,
+          "shared": true,
+          "system": true
+        },
+        {
+          "name": "s-2vcpu-4gb",
+          "vcpus": 2,
+          "memory_gb": 4.0,
+          "usd": 24.0,
+          "shared": true,
+          "system": true
+        },
+        {
+          "name": "s-2vcpu-8gb-amd",
+          "vcpus": 2,
+          "memory_gb": 8.0,
+          "usd": 42.0,
+          "shared": true,
+          "system": true
+        },
+        {
+          "name": "s-4vcpu-8gb",
+          "vcpus": 4,
+          "memory_gb": 8.0,
+          "usd": 48.0,
+          "shared": true,
+          "system": true
+        },
+        {
+          "name": "s-4vcpu-16gb-amd",
+          "vcpus": 4,
+          "memory_gb": 16.0,
+          "usd": 84.0,
+          "shared": true,
+          "system": true
+        },
+        {
+          "name": "s-8vcpu-16gb",
+          "vcpus": 8,
+          "memory_gb": 16.0,
+          "usd": 96.0,
+          "shared": true,
+          "system": true
+        },
+        {
+          "name": "s-8vcpu-32gb-amd",
+          "vcpus": 8,
+          "memory_gb": 32.0,
+          "usd": 168.0,
+          "shared": true,
+          "system": true
+        },
+        {
+          "name": "c-2",
+          "vcpus": 2,
+          "memory_gb": 4.0,
+          "usd": 42.0,
+          "shared": false,
+          "system": true
+        },
+        {
+          "name": "c-4",
+          "vcpus": 4,
+          "memory_gb": 8.0,
+          "usd": 84.0,
+          "shared": false,
+          "system": true
+        },
+        {
+          "name": "c-8",
+          "vcpus": 8,
+          "memory_gb": 16.0,
+          "usd": 168.0,
+          "shared": false,
+          "system": true
+        },
+        {
+          "name": "c-16",
+          "vcpus": 16,
+          "memory_gb": 32.0,
+          "usd": 336.0,
+          "shared": false,
+          "system": true
+        },
+        {
+          "name": "g-2vcpu-8gb",
+          "vcpus": 2,
+          "memory_gb": 8.0,
+          "usd": 63.0,
+          "shared": false,
+          "system": true
+        },
+        {
+          "name": "g-4vcpu-16gb",
+          "vcpus": 4,
+          "memory_gb": 16.0,
+          "usd": 126.0,
+          "shared": false,
+          "system": true
+        },
+        {
+          "name": "g-8vcpu-32gb",
+          "vcpus": 8,
+          "memory_gb": 32.0,
+          "usd": 252.0,
+          "shared": false,
+          "system": true
+        },
+        {
+          "name": "g-16vcpu-64gb",
+          "vcpus": 16,
+          "memory_gb": 64.0,
+          "usd": 504.0,
+          "shared": false,
+          "system": true
+        }
+      ],
+      "disk_usd": 0.0,
+      "address_usd": 0.0,
+      "balancer_usd": 15.0,
+      "versions": [
+        {
+          "version": "1.37",
+          "normal_until": "2027-10-28",
+          "ends": "2027-11-27"
+        },
+        {
+          "version": "1.36",
+          "normal_until": "2027-06-28",
+          "ends": "2027-07-28"
+        },
+        {
+          "version": "1.35",
+          "normal_until": "2027-02-28",
+          "ends": "2027-03-28"
+        }
+      ],
+      "by_month": false,
+      "promise": "None without high availability, 99.95% with it",
+      "extras": "The disk, the address and some traffic come with each node. The load balancer is the network type, the default since version 1.33. The HTTP type costs $12",
+      "old": "No paid extension. 30 days after the end of support DigitalOcean upgrades the cluster, even when automatic upgrades are off",
+      "note": "From version 1.36 on, a cluster that is created through the API gets high availability for $40 a month unless you turn it off",
+      "sources": [
+        "https://www.digitalocean.com/pricing/kubernetes",
+        "https://docs.digitalocean.com/products/kubernetes/details/pricing/",
+        "https://docs.digitalocean.com/products/kubernetes/details/supported-releases/",
+        "https://www.digitalocean.com/sla/doks",
+        "https://docs.digitalocean.com/products/kubernetes/details/limits/",
+        "https://docs.digitalocean.com/products/networking/load-balancers/details/pricing/",
+        "https://docs.digitalocean.com/products/kubernetes/how-to/configure-load-balancers/"
+      ],
+      "last_verified": "2027-01-01"
+    },
+    {
+      "id": "linode-lke",
+      "name": "Linode Kubernetes Engine",
+      "vendor": "Akamai",
+      "service_id": null,
+      "place": null,
+      "hourly": false,
+      "tiers": [
+        {
+          "name": "Free",
+          "usd": 0.0,
+          "old_usd": null,
+          "credit_usd": 0.0,
+          "safe": false
+        },
+        {
+          "name": "High availability",
+          "usd": 60.0,
+          "old_usd": null,
+          "credit_usd": 0.0,
+          "safe": true
+        }
+      ],
+      "system_nodes": 0,
+      "nodes": [
+        {
+          "name": "g6-standard-1",
+          "vcpus": 1,
+          "memory_gb": 2.0,
+          "usd": 12.0,
+          "shared": true,
+          "system": true
+        },
+        {
+          "name": "g6-standard-2",
+          "vcpus": 2,
+          "memory_gb": 4.0,
+          "usd": 24.0,
+          "shared": true,
+          "system": true
+        },
+        {
+          "name": "g6-standard-4",
+          "vcpus": 4,
+          "memory_gb": 8.0,
+          "usd": 48.0,
+          "shared": true,
+          "system": true
+        },
+        {
+          "name": "g6-standard-6",
+          "vcpus": 6,
+          "memory_gb": 16.0,
+          "usd": 96.0,
+          "shared": true,
+          "system": true
+        },
+        {
+          "name": "g6-standard-8",
+          "vcpus": 8,
+          "memory_gb": 32.0,
+          "usd": 192.0,
+          "shared": true,
+          "system": true
+        },
+        {
+          "name": "g6-standard-16",
+          "vcpus": 16,
+          "memory_gb": 64.0,
+          "usd": 384.0,
+          "shared": true,
+          "system": true
+        },
+        {
+          "name": "g6-dedicated-2",
+          "vcpus": 2,
+          "memory_gb": 4.0,
+          "usd": 36.0,
+          "shared": false,
+          "system": true
+        },
+        {
+          "name": "g6-dedicated-4",
+          "vcpus": 4,
+          "memory_gb": 8.0,
+          "usd": 72.0,
+          "shared": false,
+          "system": true
+        },
+        {
+          "name": "g6-dedicated-8",
+          "vcpus": 8,
+          "memory_gb": 16.0,
+          "usd": 144.0,
+          "shared": false,
+          "system": true
+        },
+        {
+          "name": "g6-dedicated-16",
+          "vcpus": 16,
+          "memory_gb": 32.0,
+          "usd": 288.0,
+          "shared": false,
+          "system": true
+        }
+      ],
+      "disk_usd": 0.0,
+      "address_usd": 0.0,
+      "balancer_usd": 10.0,
+      "versions": [],
+      "by_month": false,
+      "promise": "We could not open its page",
+      "extras": "The disk, the address and some traffic come with each node",
+      "old": "We could not read its rules for old versions",
+      "note": "LKE Enterprise costs $300 a month for each cluster. Jakarta and São Paulo cost more",
+      "sources": [
+        "https://api.linode.com/v4/lke/types",
+        "https://api.linode.com/v4/linode/types",
+        "https://api.linode.com/v4/nodebalancers/types"
+      ],
+      "last_verified": "2027-01-01"
+    }
+  ],
   "credits": [
     {
       "id": "anthropic-startup-program",

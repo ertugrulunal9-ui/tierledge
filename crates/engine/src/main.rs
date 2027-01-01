@@ -6,8 +6,8 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use tierledge_engine::credits::evaluate_credits;
 use tierledge_engine::loader::load_dataset;
-use tierledge_engine::pricing::{apply_scheduled_prices, estimate_actions, estimate_agent, estimate_app, estimate_coding, estimate_copilot, estimate_embeddings, estimate_hosted, estimate_images, estimate_jobs, estimate_logs, estimate_old_version, estimate_payments, estimate_projects, estimate_redis, estimate_sandbox, estimate_search, estimate_server, estimate_speech, estimate_sso, estimate_storage, estimate_support, estimate_transcription, estimate_vectors, simulate_stack};
-use tierledge_engine::schema::{ActionsUse, AgentUse, AppUse, CodingUse, CopilotUse, CreditProfile, EmbeddingUse, HostedUse, ImageUse, JobUse, LogUse, OldVersionOffer, OldVersionUse, PaymentUse, ProjectUse, RedisUse, SandboxUse, SearchUse, ServerNeed, SpeechUse, StackInput, StorageUse, SupportUse, TranscriptionUse, VectorUse};
+use tierledge_engine::pricing::{apply_scheduled_prices, estimate_actions, estimate_agent, estimate_app, estimate_coding, estimate_copilot, estimate_embeddings, estimate_hosted, estimate_images, estimate_jobs, estimate_kubernetes, estimate_logs, estimate_old_version, estimate_payments, estimate_projects, estimate_redis, estimate_sandbox, estimate_search, estimate_server, estimate_speech, estimate_sso, estimate_storage, estimate_support, estimate_transcription, estimate_vectors, simulate_stack};
+use tierledge_engine::schema::{ActionsUse, AgentUse, AppUse, CodingUse, CopilotUse, CreditProfile, EmbeddingUse, HostedUse, ImageUse, JobUse, KubernetesUse, LogUse, OldVersionOffer, OldVersionUse, PaymentUse, ProjectUse, RedisUse, SandboxUse, SearchUse, ServerNeed, SpeechUse, StackInput, StorageUse, SupportUse, TranscriptionUse, VectorUse};
 
 fn arg_val(args: &[String], flag: &str) -> Option<String> {
     args.windows(2).find(|w| w[0] == flag).map(|w| w[1].clone())
@@ -36,7 +36,7 @@ fn run() -> Result<(), String> {
         "validate" => {
             let ds = load_dataset(&data_dir)?;
             println!(
-                "OK: {} services, {} storage services, {} payment services, {} models, {} older models, {} other closing models, {} announced changes, {} spending limits, {} project rules, {} Copilot models, {} Actions runners, {} log rules, {} speech-to-text models, {} text-to-speech models, {} image prices, {} embedding models, {} vector databases, {} sandboxes, {} search APIs, {} app hosts, {} server lists, {} open models, {} hosts of open models, {} coding tools, {} job services, {} cron services, {} vendors of support, {} hosts with support, {} databases that charge for old versions, {} hosts that do not, {} Redis offers, {} credits, {} presets, {} changelog entries, {} updates",
+                "OK: {} services, {} storage services, {} payment services, {} models, {} older models, {} other closing models, {} announced changes, {} spending limits, {} project rules, {} Copilot models, {} Actions runners, {} log rules, {} speech-to-text models, {} text-to-speech models, {} image prices, {} embedding models, {} vector databases, {} sandboxes, {} search APIs, {} app hosts, {} server lists, {} open models, {} hosts of open models, {} coding tools, {} job services, {} cron services, {} vendors of support, {} hosts with support, {} databases that charge for old versions, {} hosts that do not, {} Redis offers, {} Kubernetes hosts, {} credits, {} presets, {} changelog entries, {} updates",
                 ds.services.len(),
                 ds.storage.len(),
                 ds.payments.len(),
@@ -68,6 +68,7 @@ fn run() -> Result<(), String> {
                 ds.old_versions.len(),
                 ds.old_version_hosts.len(),
                 ds.redis_hosts.len(),
+                ds.kubernetes_hosts.len(),
                 ds.credits.len(),
                 ds.presets.len(),
                 ds.changelog.len(),
@@ -221,6 +222,13 @@ fn run() -> Result<(), String> {
             let uses: Vec<OldVersionUse> = serde_json::from_str(&raw).map_err(|e| e.to_string())?;
             let row = |u: &OldVersionUse, o: &OldVersionOffer| o.regions.iter().map(|r| o.versions.iter().map(|v| estimate_old_version(r, v, u)).collect::<Vec<_>>()).collect::<Vec<_>>();
             let rows: Vec<std::collections::BTreeMap<_, _>> = uses.iter().map(|u| ds.old_versions.iter().map(|o| (&o.id, row(u, o))).collect()).collect();
+            println!("{}", serde_json::to_string_pretty(&rows).map_err(|e| e.to_string())?);
+        }
+        "kubernetes" => {
+            let ds = load_dataset(&data_dir)?;
+            let raw = arg_val(&args, "--use").ok_or("--use <json> required")?;
+            let uses: Vec<KubernetesUse> = serde_json::from_str(&raw).map_err(|e| e.to_string())?;
+            let rows: Vec<std::collections::BTreeMap<_, _>> = uses.iter().map(|u| ds.kubernetes_hosts.iter().map(|h| (&h.id, estimate_kubernetes(h, *u))).collect()).collect();
             println!("{}", serde_json::to_string_pretty(&rows).map_err(|e| e.to_string())?);
         }
         "redis" => {

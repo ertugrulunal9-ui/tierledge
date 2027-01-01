@@ -2,7 +2,7 @@ use std::collections::HashSet;
 use std::fs;
 use std::path::Path;
 
-use crate::schema::{ActionsRules, AppHost, AppHostKind, ChangelogEntry, ClosingModel, CodingBuyer, CodingTool, ComingChange, CopilotRules, CreditProgram, CronService, Dataset, EmbeddingModel, ImageModel, JobService, LlmModel, LogRule, ModelHost, OldVersionHost, OldVersionOffer, OpenModel, PaymentService, Preset, PriceStep, ProjectBilling, ProjectRule, RecordUpdate, RedisExtendedSupport, RedisHost, Sandbox, SandboxSize, SearchApi, ServerList, Service, SpeechModel, SpendControl, SpendLimit, StorageService, SupportIncluded, SupportVendor, TranscriptionModel, VectorStore};
+use crate::schema::{ActionsRules, AppHost, AppHostKind, ChangelogEntry, ClosingModel, CodingBuyer, CodingTool, ComingChange, CopilotRules, CreditProgram, CronService, Dataset, EmbeddingModel, ImageModel, JobService, KubernetesHost, LlmModel, LogRule, ModelHost, OldVersionHost, OldVersionOffer, OpenModel, PaymentService, Preset, PriceStep, ProjectBilling, ProjectRule, RecordUpdate, RedisExtendedSupport, RedisHost, Sandbox, SandboxSize, SearchApi, ServerList, Service, SpeechModel, SpendControl, SpendLimit, StorageService, SupportIncluded, SupportVendor, TranscriptionModel, VectorStore};
 
 pub fn load_dataset(data_dir: &Path) -> Result<Dataset, String> {
     let mut services: Vec<Service> = load_dir(&data_dir.join("services"))?;
@@ -44,9 +44,10 @@ pub fn load_dataset(data_dir: &Path) -> Result<Dataset, String> {
     let old_version_hosts: Vec<OldVersionHost> = load_file(&data_dir.join("old_version_hosts.json"))?;
     let redis_hosts: Vec<RedisHost> = load_file(&data_dir.join("redis_hosts.json"))?;
     let redis_extended_support: RedisExtendedSupport = load_file(&data_dir.join("redis_extended_support.json"))?;
+    let kubernetes_hosts: Vec<KubernetesHost> = load_file(&data_dir.join("kubernetes_hosts.json"))?;
     let mut updates: Vec<RecordUpdate> = load_file(&data_dir.join("updates.json"))?;
     updates.sort_by(|a, b| b.date.cmp(&a.date));
-    let ds = Dataset { services, storage, payments, models, older_models, closing_models, coming_changes, spend_limits, project_rules, copilot, github_actions, log_costs, transcription, text_to_speech, image_generation, embeddings, vector_stores, sandboxes, search_apis, app_hosts, server_lists, open_models, model_hosts, coding_plans, job_services, cron_services, support_plans, support_included, old_versions, old_version_hosts, redis_hosts, redis_extended_support, credits, presets, changelog, updates };
+    let ds = Dataset { services, storage, payments, models, older_models, closing_models, coming_changes, spend_limits, project_rules, copilot, github_actions, log_costs, transcription, text_to_speech, image_generation, embeddings, vector_stores, sandboxes, search_apis, app_hosts, server_lists, open_models, model_hosts, coding_plans, job_services, cron_services, support_plans, support_included, old_versions, old_version_hosts, redis_hosts, redis_extended_support, kubernetes_hosts, credits, presets, changelog, updates };
     validate_dataset(&ds)?;
     Ok(ds)
 }
@@ -454,6 +455,37 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
         }
     }
 
+    let mut kubernetes_ids = HashSet::new();
+    for h in &ds.kubernetes_hosts {
+        validate_date(&h.last_verified, &h.id)?;
+        if !kubernetes_ids.insert(h.id.as_str()) || [&h.name, &h.vendor, &h.promise, &h.extras, &h.old, &h.note].iter().any(|text| text.is_empty()) {
+            return Err(format!("the Kubernetes of {} is a duplicate or has an empty field", h.id));
+        }
+        if h.service_id.as_deref().is_some_and(|id| !svc_ids.contains(id)) {
+            return Err(format!("the Kubernetes of {} names a service that does not exist", h.id));
+        }
+        if h.sources.is_empty() || h.sources.iter().any(|url| !url.starts_with("https://")) {
+            return Err(format!("the Kubernetes of {} has no https:// source", h.id));
+        }
+        let mut names = HashSet::new();
+        if !h.tiers.iter().any(|t| t.safe) || h.tiers.iter().any(|t| t.name.is_empty() || !names.insert(t.name.as_str()) || t.usd < 0.0 || t.credit_usd < 0.0 || t.old_usd.is_some_and(|usd| usd < 0.0)) {
+            return Err(format!("the Kubernetes of {} has no tier for production, two with one name, or a price below 0", h.id));
+        }
+        names.clear();
+        if h.nodes.iter().any(|n| !names.insert(n.name.as_str()) || n.usd <= 0.0 || n.vcpus == 0 || n.memory_gb <= 0.0) || !h.nodes.iter().any(|n| n.system && !n.shared) {
+            return Err(format!("the nodes of the Kubernetes of {} have a duplicate or an empty one, or none for the system", h.id));
+        }
+        if h.disk_usd < 0.0 || h.address_usd < 0.0 || h.balancer_usd <= 0.0 {
+            return Err(format!("the Kubernetes of {} has a price below 0, or no load balancer", h.id));
+        }
+        for v in &h.versions {
+            validate_date(&v.normal_until, &h.id)?;
+            validate_date(&v.ends, &h.id)?;
+        }
+        if h.versions.iter().any(|v| v.normal_until >= v.ends) || h.versions.windows(2).any(|w| w[0].normal_until <= w[1].normal_until || w[0].ends <= w[1].ends) {
+            return Err(format!("the versions of the Kubernetes of {} are out of order", h.id));
+        }
+    }
     let mut redis_ids = HashSet::new();
     for h in &ds.redis_hosts {
         validate_date(&h.last_verified, &h.id)?;
@@ -977,6 +1009,7 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
         .chain(ds.old_versions.iter().map(|x| &x.id).map(within("old_versions")))
         .chain(ds.old_version_hosts.iter().map(|x| &x.id).map(within("old_version_hosts")))
         .chain(ds.redis_hosts.iter().map(|x| &x.id).map(within("redis_hosts")))
+        .chain(ds.kubernetes_hosts.iter().map(|x| &x.id).map(within("kubernetes_hosts")))
         .chain(ds.log_costs.iter().map(|x| &x.id).map(within("log_costs")))
         .chain(ds.spend_limits.iter().map(|x| &x.id).map(within("spend_limits")))
         .chain(ds.project_rules.iter().map(|x| &x.service_id).map(within("project_rules")))

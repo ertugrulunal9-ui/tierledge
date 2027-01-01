@@ -648,6 +648,47 @@
     "last_verified": "2027-01-01"
   },
   {
+    "id": "eks-1-32-ends",
+    "vendor": "AWS",
+    "title": "Amazon EKS with Kubernetes 1.32",
+    "date": "2027-03-23",
+    "kind": "closes",
+    "prices": [],
+    "change": "Extended support ends, and AWS then upgrades clusters that still run this version to the next one. Until then the version costs $0.60 an hour for each cluster, not $0.10.",
+    "who": "Every EKS cluster on Kubernetes 1.32.",
+    "action": "Upgrade the cluster yourself, one version at a time. Version 1.36 has normal support until August 2, 2027.",
+    "path": "/kubernetes-pricing/#old-versions",
+    "sources": [
+      "https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html",
+      "https://aws.amazon.com/eks/pricing/"
+    ],
+    "last_verified": "2027-01-01"
+  },
+  {
+    "id": "eks-1-35-extended",
+    "vendor": "AWS",
+    "title": "Amazon EKS with Kubernetes 1.35",
+    "date": "2027-03-27",
+    "kind": "surcharge",
+    "prices": [
+      {
+        "unit": "per hour for each cluster",
+        "before_usd": 0,
+        "after_usd": 0.5
+      }
+    ],
+    "change": "Extended support starts, and a cluster costs $0.60 an hour instead of $0.10. That is $365 more a month. Versions 1.32, 1.33 and 1.34 already cost that.",
+    "who": "Every EKS cluster on Kubernetes 1.35 with the upgrade policy EXTENDED, the default outside the console.",
+    "action": "Upgrade to a newer version, or set the upgrade policy to STANDARD before that day. AWS then upgrades the cluster itself.",
+    "path": "/kubernetes-pricing/#old-versions",
+    "sources": [
+      "https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html",
+      "https://docs.aws.amazon.com/eks/latest/userguide/view-upgrade-policy.html",
+      "https://aws.amazon.com/eks/pricing/"
+    ],
+    "last_verified": "2027-01-01"
+  },
+  {
     "id": "openai-astra-law-promo",
     "vendor": "OpenAI",
     "title": "Promotional price of GPT-6.3 Astra for Law",
@@ -748,6 +789,23 @@
       "https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing"
     ],
     "last_verified": "2026-12-27"
+  },
+  {
+    "id": "aks-forced-upgrades",
+    "vendor": "Microsoft",
+    "title": "Azure Kubernetes Service upgrades old clusters",
+    "date": "2027-06-01",
+    "kind": "terms",
+    "prices": [],
+    "change": "Microsoft starts to upgrade clusters that stay on an unsupported Kubernetes version, 60 days after the support has ended. Such an upgrade ignores your maintenance window and does not check whether your apps still work with the new version.",
+    "who": "AKS clusters on Kubernetes 1.35 or older without long-term support, and those with long-term support on 1.32 or older.",
+    "action": "Upgrade before June, or move the cluster to the Premium tier for $0.60 an hour and turn on long-term support.",
+    "path": "/kubernetes-pricing/#old-versions",
+    "sources": [
+      "https://learn.microsoft.com/en-us/azure/aks/supported-kubernetes-versions",
+      "https://learn.microsoft.com/en-us/azure/aks/long-term-support"
+    ],
+    "last_verified": "2027-01-01"
   },
   {
     "id": "firebase-test-lab-closes",

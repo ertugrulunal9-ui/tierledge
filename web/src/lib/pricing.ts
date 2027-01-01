@@ -29,6 +29,10 @@ import type {
   JobEstimate,
   JobService,
   JobUse,
+  KubernetesEstimate,
+  KubernetesHost,
+  KubernetesNode,
+  KubernetesUse,
   LayerEstimate,
   LlmModel,
   LogEstimate,
@@ -1080,6 +1084,48 @@ export function estimateOldVersion(r: OldVersionRegion, v: OldVersion, u: OldVer
     first_usd: round2(r.first_usd * size * 730),
     third_usd: third === null ? null : round2(third * size * 730),
     total_usd: round2(((rise - from) * r.first_usd + dear * (third ?? 0)) * 24 * size),
+  };
+}
+
+/**
+ * A month of one Kubernetes cluster with its nodes and one load balancer, each of the cheapest type that fits.
+ * Null when the host has no such tier or no node of this size.
+ */
+export function estimateKubernetes(h: KubernetesHost, u: KubernetesUse): KubernetesEstimate | null {
+  const hours = h.hourly ? 730 : 1;
+  let tier: { usd: number; name: string } | null = null;
+  for (const t of h.tiers) {
+    const extra = u.old ? t.old_usd : 0;
+    if (extra === null || (u.safe && !t.safe)) continue;
+    const usd = Math.max(t.usd * hours - t.credit_usd, 0) + extra * hours;
+    if (!tier || usd < tier.usd) tier = { usd, name: t.name };
+  }
+  const cheapest = (system: boolean): KubernetesNode | null => {
+    let best: KubernetesNode | null = null;
+    for (const n of h.nodes) {
+      const fits = n.memory_gb >= u.memory_gb && n.vcpus >= u.vcpus && !(u.dedicated && n.shared) && (n.system || !system);
+      if (fits && (!best || n.usd < best.usd)) best = n;
+    }
+    return best;
+  };
+  const nodes = Math.max(u.nodes, h.system_nodes);
+  const more = nodes - h.system_nodes;
+  const [worker, system] = [cheapest(false), cheapest(true)];
+  if (!tier || !worker || !system) return null;
+  const cluster_usd = round2(tier.usd);
+  const nodes_usd = round2((system.usd * h.system_nodes + worker.usd * more) * hours);
+  const extras_usd = round2((h.disk_usd + h.address_usd * hours) * nodes);
+  const balancer_usd = round2(h.balancer_usd * hours);
+  return {
+    monthly_usd: round2(cluster_usd + nodes_usd + extras_usd + balancer_usd),
+    tier: tier.name,
+    cluster_usd,
+    nodes_usd,
+    extras_usd,
+    balancer_usd,
+    nodes,
+    node: more > 0 ? worker.name : null,
+    system_node: h.system_nodes > 0 ? system.name : null,
   };
 }
 

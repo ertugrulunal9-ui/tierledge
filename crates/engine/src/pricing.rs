@@ -1,7 +1,7 @@
 use crate::schema::{
     ActionsEstimate, ActionsPlan, ActionsRules, ActionsUse, AgentEstimate, AgentUse, AlternativeSummary, AppEstimate, AppHost, AppSize, AppUse, CodingBuyer, CodingEstimate, CodingTool,
     CodingUse, CopilotEstimate, CopilotModel, CopilotPlan, CopilotRules, CopilotUse, Dataset, EmbeddingEstimate, EmbeddingModel, EmbeddingUse, ExpiryPoint, HostedPrice, HostedUse,
-    ImageModel, ImageUse, JobEstimate, JobService, JobUse, LayerEstimate, LlmModel, LogEstimate, LogRule, LogUse, OldVersion, OldVersionEstimate, OldVersionRegion, OldVersionUse, RedisEstimate, RedisHost, RedisUse, PaymentEstimate, PaymentService, PaymentUse, PriceStep, ProjectBilling,
+    ImageModel, ImageUse, JobEstimate, JobService, JobUse, KubernetesEstimate, KubernetesHost, KubernetesNode, KubernetesUse, LayerEstimate, LlmModel, LogEstimate, LogRule, LogUse, OldVersion, OldVersionEstimate, OldVersionRegion, OldVersionUse, RedisEstimate, RedisHost, RedisUse, PaymentEstimate, PaymentService, PaymentUse, PriceStep, ProjectBilling,
     ProjectEstimate, ProjectPlan, ProjectRule, ProjectUse, REQUESTS_PER_USER, Sandbox, SandboxEstimate, SandboxSize, SandboxUse, ScalingPoint, SearchApi, SearchEstimate, SearchUse,
     ServerEstimate, ServerList, ServerNeed, Service, SimulationOutput, SpeechModel, SpeechUse, SsoEstimate, SsoPlan, StackInput, StorageEstimate, StoragePlan, StorageService, StorageStep,
     StorageUse, SupportEstimate, SupportPlan, SupportUse, SwapPair, Tier, Timestamps, TranscriptionModel, TranscriptionUse, TriggeredCliff, VectorEstimate, VectorServer, VectorStore, VectorUnit, VectorUse,
@@ -1513,6 +1513,53 @@ pub fn estimate_old_version(r: &OldVersionRegion, v: &OldVersion, u: &OldVersion
         third_usd: third.map(|usd| round2(usd * size * 730.0)),
         total_usd: round2(((rise - from) * r.first_usd + dear * third.unwrap_or(0.0)) * 24.0 * size),
     }
+}
+
+/// A month of one Kubernetes cluster with its nodes and one load balancer, each of the cheapest type that fits.
+/// `None` when the host has no such tier or no node of this size.
+pub fn estimate_kubernetes(h: &KubernetesHost, u: KubernetesUse) -> Option<KubernetesEstimate> {
+    let hours = if h.hourly { 730.0 } else { 1.0 };
+    let mut tier: Option<(f64, &str)> = None;
+    for t in &h.tiers {
+        let extra = if u.old { t.old_usd } else { Some(0.0) };
+        let Some(extra) = extra else { continue };
+        if u.safe && !t.safe {
+            continue;
+        }
+        let usd = (t.usd * hours - t.credit_usd).max(0.0) + extra * hours;
+        if tier.is_none_or(|(best, _)| usd < best) {
+            tier = Some((usd, &t.name));
+        }
+    }
+    let (fee, tier) = tier?;
+    let cheapest = |system: bool| {
+        let mut best: Option<&KubernetesNode> = None;
+        for n in &h.nodes {
+            let fits = n.memory_gb >= u.memory_gb && n.vcpus >= u.vcpus && !(u.dedicated && n.shared) && (n.system || !system);
+            if fits && best.is_none_or(|b| n.usd < b.usd) {
+                best = Some(n);
+            }
+        }
+        best
+    };
+    let nodes = u.nodes.max(h.system_nodes);
+    let more = nodes - h.system_nodes;
+    let (worker, system) = (cheapest(false)?, cheapest(true)?);
+    let cluster_usd = round2(fee);
+    let nodes_usd = round2((system.usd * h.system_nodes as f64 + worker.usd * more as f64) * hours);
+    let extras_usd = round2((h.disk_usd + h.address_usd * hours) * nodes as f64);
+    let balancer_usd = round2(h.balancer_usd * hours);
+    Some(KubernetesEstimate {
+        monthly_usd: round2(cluster_usd + nodes_usd + extras_usd + balancer_usd),
+        tier: tier.to_string(),
+        cluster_usd,
+        nodes_usd,
+        extras_usd,
+        balancer_usd,
+        nodes,
+        node: (more > 0).then(|| worker.name.clone()),
+        system_node: (h.system_nodes > 0).then(|| system.name.clone()),
+    })
 }
 
 /// A month of Redis at one host: the cheapest size that holds the data and its traffic, or the price of what is used.

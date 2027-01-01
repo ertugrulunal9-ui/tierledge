@@ -15,7 +15,7 @@ fs.mkdirSync(tmpDir, { recursive: true });
 fs.writeFileSync(path.join(tmpDir, 'pricing.ts'), tsPricing);
 fs.writeFileSync(path.join(tmpDir, 'credits.ts'), tsCredits);
 
-const { applyScheduledPrices, estimateActions, estimateCoding, estimateAgent, estimateApp, estimateCopilot, estimateEmbeddings, estimateHosted, estimateImages, estimateJobs, estimateLogs, estimateOldVersion, estimateSpeech, estimateSso, estimatePayments, estimateProjects, estimateRedis, estimateSandbox, estimateSearch, estimateServer, estimateStorage, estimateSupport, estimateTranscription, estimateVectors, simulateStack } = await import(path.join(tmpDir, 'pricing.ts'));
+const { applyScheduledPrices, estimateActions, estimateCoding, estimateAgent, estimateApp, estimateCopilot, estimateEmbeddings, estimateHosted, estimateImages, estimateJobs, estimateKubernetes, estimateLogs, estimateOldVersion, estimateSpeech, estimateSso, estimatePayments, estimateProjects, estimateRedis, estimateSandbox, estimateSearch, estimateServer, estimateStorage, estimateSupport, estimateTranscription, estimateVectors, simulateStack } = await import(path.join(tmpDir, 'pricing.ts'));
 const { evaluateCredits } = await import(path.join(tmpDir, 'credits.ts'));
 
 // Built once and called directly: `cargo run` checks the whole workspace again on each of the hundreds of calls.
@@ -642,6 +642,29 @@ for (const memory_gb of [0.25, 0.5, 1, 2, 4, 8, 16, 30, 64]) {
     }
   });
   if (failed === failedBefore) console.log(`PARITY OK: old database versions for ${uses.length} cases`);
+}
+
+{
+  const failedBefore = failed;
+  const uses = [];
+  for (const nodes of [1, 3, 100]) {
+    for (const memory_gb of [2, 4, 7.5, 33]) {
+      for (const vcpus of [1, 2, 4, 9]) {
+        for (let flags = 0; flags < 8; flags++) uses.push({ nodes, memory_gb, vcpus, dedicated: (flags & 1) > 0, safe: (flags & 2) > 0, old: (flags & 4) > 0 });
+      }
+    }
+  }
+  const rust = runRust(['kubernetes', '--data', 'data', '--use', JSON.stringify(uses)]);
+  uses.forEach((use, i) => {
+    for (const h of bundle.kubernetes_hosts) {
+      const [a, b] = [JSON.stringify(rust[i][h.id]), JSON.stringify(estimateKubernetes(h, use))];
+      if (a !== b) {
+        console.error(`MISMATCH kubernetes ${h.id} ${JSON.stringify(use)}: rust=${a} ts=${b}`);
+        failed++;
+      }
+    }
+  });
+  if (failed === failedBefore) console.log(`PARITY OK: Kubernetes for ${uses.length} cases`);
 }
 
 {

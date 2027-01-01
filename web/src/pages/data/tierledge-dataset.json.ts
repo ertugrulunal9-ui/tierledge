@@ -46,6 +46,7 @@ export async function GET(): Promise<Response> {
       old_version_offers: bundle.old_versions.length,
       old_version_hosts: bundle.old_version_hosts.length,
       redis_hosts: bundle.redis_hosts.length,
+      kubernetes_hosts: bundle.kubernetes_hosts.length,
       credits: bundle.credits.length,
       presets: bundle.presets.length,
       changelog: bundle.changelog.length,

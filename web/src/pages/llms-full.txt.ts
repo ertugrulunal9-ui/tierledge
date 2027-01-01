@@ -181,6 +181,17 @@ export async function GET(): Promise<Response> {
   for (const h of all.old_version_hosts) lines.push(`- **${h.name}**: ${h.policy}. ${h.dates}. Checked ${h.last_verified} at ${h.sources[0]}`);
   lines.push('');
 
+  lines.push(`## Managed Kubernetes (${all.kubernetes_hosts.length} hosts)`, '', 'Prices in US dollars without tax, traffic and volumes for data.', '');
+  for (const h of (bundle as unknown as Dataset).kubernetes_hosts) {
+    const per = h.hourly ? 'an hour' : 'a month';
+    lines.push(`### ${h.name}`, '');
+    for (const t of h.tiers) lines.push(`- Control plane, ${t.name}: $${t.usd} ${per}${t.old_usd === null ? '' : `, $${Number((t.usd + t.old_usd).toFixed(4))} on a version past its normal support`}${t.credit_usd ? `, with a credit of $${t.credit_usd} a month for each billing account` : ''}`);
+    lines.push(`- Nodes ${per}: ${h.nodes.map((n) => `${n.name} (${n.vcpus} vCPU, ${n.memory_gb} GB) $${n.usd}`).join(', ')}`);
+    lines.push(`- ${h.disk_usd ? `Default disk of a node $${h.disk_usd} a month. ` : ''}${h.address_usd ? `Public address of a node $${h.address_usd} ${per}. ` : ''}Load balancer with its addresses $${Number(h.balancer_usd.toFixed(4))} ${per}.`);
+    if (h.versions.length > 0) lines.push(`- Versions: ${h.versions.map((v) => `${v.version} normal until ${v.normal_until}, ends ${v.ends}`).join('; ')}`);
+    lines.push(`- ${h.place ? `Prices for ${h.place}. ` : ''}Uptime promise: ${h.promise}. Counted with the nodes: ${h.extras}. Old versions: ${h.old}. ${h.note}. Checked ${h.last_verified} at ${h.sources.join(' , ')}`, '');
+  }
+
   lines.push(`## Managed Redis and Valkey (${all.redis_hosts.length} offers)`, '', 'Prices in US dollars without tax. "Data" is what fits after the memory that the vendor sets aside.', '');
   for (const h of (bundle as unknown as Dataset).redis_hosts) {
     const per = h.hourly ? 'an hour' : 'a month';
