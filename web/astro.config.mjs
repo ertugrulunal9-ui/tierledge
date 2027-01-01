@@ -28,5 +28,7 @@ const dataParts = {
 export default {
   output: 'static',
   site: 'https://tierledge.com',
+  // Keeps the space where a line ends inside a sentence. Astro 7 drops it unless this is true, and words run together.
+  compressHTML: true,
   vite: { plugins: [dataParts] },
 };

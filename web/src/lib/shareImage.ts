@@ -95,4 +95,5 @@ export function cardSvg(card: ShareCard): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}">${out.join('')}</svg>`;
 }
 
-export const cardPng = (card: ShareCard): Promise<Buffer> => sharp(Buffer.from(cardSvg(card))).png({ palette: true, colours: 64, effort: 7 }).toBuffer();
+// 16 colours keep a card near 22 kB. With 17 to 256, sharp 0.35 writes about 250 and the file is 60% larger.
+export const cardPng = (card: ShareCard): Promise<Buffer> => sharp(Buffer.from(cardSvg(card))).png({ palette: true, colours: 16, effort: 7 }).toBuffer();
