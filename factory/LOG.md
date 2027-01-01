@@ -2,6 +2,13 @@
 
 En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı rakamları sohbetteki raporda kalır.
 
+## 1 Ocak 2027, sürümden sonra (sonraki sürüme girecek)
+
+- Astro 5'ten 7'ye geçildi. 264 sayfanın metni ve bütün paylaşım resimleri öncekiyle aynı. `npm audit` uyarısı 9'dan 5'e indi; kalanlar yalnız derlemede çalışan `svgo`'dan geliyor.
+- Öğrenilen: sharp 0.35'te 16'dan fazla renk istenince resim %60 büyüyor. Bir kütüphane yükseltmesinden sonra yalnız görünüme değil, `dist` boyutuna da bakılmalı: trafik krediyle ödeniyor.
+- Kredi programları: AWS'nin ücretli plandaki hesap koşulu ve Google'ın çalışan ilk sürüm ve iş modeli koşulu kayıtlarda yoktu, eklendi. Scaleway ve OVHcloud sayfaları okunamadı, tarihleri değişmedi.
+- 320 piksel genişlikte fatura çubuğu artık kesilmiyor.
+
 ## 1 Ocak 2027: büyük sürüm
 
 - Yayınlanan: aşağıdaki Aralık işlerinin tamamı, 81 yeni sayfa (181'den 262'ye).

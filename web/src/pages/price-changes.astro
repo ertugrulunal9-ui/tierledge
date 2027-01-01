@@ -20,7 +20,8 @@ const monthOf = (c: DatedChange) => monthName(c.date);
 const months = [...new Set(ahead.map(monthOf))].map((name) => ({ name, rows: ahead.filter((c) => monthOf(c) === name) }));
 const vendorsOf = (rows: Row[]) => [...new Set(rows.map((c) => c.vendor))].sort((a, b) => a.localeCompare(b));
 const vendors = vendorsOf(shown);
-const withCalendar = vendorsOf(dated);
+/** A calendar also keeps the days that are too old for this page. */
+const withCalendar = vendorsOf(all.filter(isDated)).filter((v) => vendors.includes(v));
 
 const costly = dated.filter((c) => ['price', 'billing', 'surcharge', 'offer'].includes(c.kind)).sort((a, b) => dearFrom(a).localeCompare(dearFrom(b)));
 /** The next month in which something costs more. */

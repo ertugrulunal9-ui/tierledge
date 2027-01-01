@@ -4,10 +4,8 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
 
 ## Sıradaki
 
-0. **Astro 5'ten 7'ye geçiş.** `npm audit` 5 için uyarı veriyor; site durağan olduğu için acil değil. 31 Aralık'ta bir kopyada denendi: `astro.config.mjs` içine `compressHTML: true` yazılınca
-   metinler aynı kalıyor ve `check-site.mjs` geçiyor. O ayar olmadan satır sonundaki boşluklar atılıyor ve sözcükler birleşiyor.
-   1 Ocak incelemesinden kalan küçük işler: 320 piksel genişlikte fatura çubuğunun sonu kesiliyor ("price warnings" yerine "warnings"); Gemini 4 Carbon ve Neon'un ucuz seçeneği olarak
-   3.8 Flash yazıyor, Gemini Helium artık ondan biraz ucuz; `/price-changes/` içindeki "has not named a day" cümlesi, satıcının 60 günden eski tarihli bir kaydı da varsa yanlış olur.
+0. **Sonraki sürümden önce.** `release-reviewer` `cdf2905` sonrasını incelesin. `data/updates.json` içindeki `aws-activate-founders`, `aws-activate-portfolio` (ücretli plan) ve
+   `google-cloud-start` düzeltmelerinin tarihini yayın gününe çevir. Astro 7 Node 22.23.4 ya da yenisini istiyor: Netlify önizlemesi kurulmadan birleştirme.
 1. **Tarihi belli fiyat değişiklikleri.** Her birini satıcının sayfasında doğrula, sonra kaydı güncelle ve
    `data/updates.json` içine `vendor_change` olarak yaz:
    - 6 Ocak 2027: tts-1, tts-1-hd ve gpt-4o-mini-tts kapanıyor. `/text-to-speech-pricing/` hesaplayıcısı onları o gün bırakıyor. Metinler tarihten sonra da doğru okunuyor; sonraki yayında cevap kutusunu, soruları, açıklamayı ve paylaşım kartını geçmiş zamana çevir.

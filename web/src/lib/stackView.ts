@@ -159,7 +159,7 @@ export function stackView(ds: StackData & Pick<Dataset, 'credits'>, stack: Stack
     annual: `${fmt(res.total_annual_usd)} / year`,
     warnings: res.cliffs.length,
     critical: res.cliffs.some((c) => c.severity === 'critical'),
-    warningsLabel: `${res.cliffs.length} price warning${res.cliffs.length === 1 ? '' : 's'}`,
+    warningsLabel: `${res.cliffs.length} warning${res.cliffs.length === 1 ? '' : 's'}`,
     savings: fmt(res.cheaper_alternative.monthly_savings_usd),
     saves: res.cheaper_alternative.monthly_savings_usd > 0,
     savingsNote: res.cheaper_alternative.monthly_savings_usd > 0 ? `${fmt(res.cheaper_alternative.alt_monthly_usd)}/mo with cheaper services` : unfit.length > 0 ? 'First choose services with a plan that fits' : 'No change saves enough',
