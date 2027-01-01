@@ -447,6 +447,30 @@
     "last_verified": "2027-01-01"
   },
   {
+    "id": "elasticache-redis-6",
+    "vendor": "AWS",
+    "title": "Amazon ElastiCache for Redis OSS 6",
+    "date": "2027-02-01",
+    "kind": "surcharge",
+    "prices": [
+      {
+        "unit": "per hour on a cache.m6g.large",
+        "before_usd": 0,
+        "after_usd": 0.119
+      }
+    ],
+    "change": "Extended support starts, and AWS adds 80% of the normal price to every node. In Northern Virginia a cache.m6g.large then costs about $196 a month instead of $109. In the third year the extra is 160%. Redis OSS 4 and 5 have cost extra since February 1, 2026.",
+    "who": "Every ElastiCache node that still runs Redis OSS 6, replicas and reserved nodes included.",
+    "action": "Upgrade the cache to Valkey, which also costs 20% less than Redis OSS, or to Redis OSS 7.",
+    "path": "/redis-pricing/#old-elasticache",
+    "sources": [
+      "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/extended-support-versions.html",
+      "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/extended-support-charges.html",
+      "https://aws.amazon.com/elasticache/pricing/"
+    ],
+    "last_verified": "2027-01-01"
+  },
+  {
     "id": "netlify-visual-editor-closes",
     "vendor": "Netlify",
     "title": "Visual Editor",
@@ -653,6 +677,22 @@
       "https://docs.lemonsqueezy.com/migration"
     ],
     "last_verified": "2026-12-27"
+  },
+  {
+    "id": "azure-cache-redis-enterprise-closes",
+    "vendor": "Microsoft",
+    "title": "Azure Cache for Redis Enterprise",
+    "date": "2027-03-31",
+    "kind": "closes",
+    "prices": [],
+    "change": "The Enterprise and Enterprise Flash tiers retire, and caches that still run are switched off on April 1. The Basic, Standard and Premium tiers follow on September 30, 2028.",
+    "who": "Everyone with a cache on one of the two tiers.",
+    "action": "Move to Azure Managed Redis. Your programs need its new host name and key.",
+    "path": "/redis-pricing/#azure-cache",
+    "sources": [
+      "https://learn.microsoft.com/en-us/azure/azure-cache-for-redis/retirement-faq"
+    ],
+    "last_verified": "2027-01-01"
   },
   {
     "id": "heroku-22-end-of-life",

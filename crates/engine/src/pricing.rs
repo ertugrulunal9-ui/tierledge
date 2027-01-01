@@ -1,7 +1,7 @@
 use crate::schema::{
     ActionsEstimate, ActionsPlan, ActionsRules, ActionsUse, AgentEstimate, AgentUse, AlternativeSummary, AppEstimate, AppHost, AppSize, AppUse, CodingBuyer, CodingEstimate, CodingTool,
     CodingUse, CopilotEstimate, CopilotModel, CopilotPlan, CopilotRules, CopilotUse, Dataset, EmbeddingEstimate, EmbeddingModel, EmbeddingUse, ExpiryPoint, HostedPrice, HostedUse,
-    ImageModel, ImageUse, JobEstimate, JobService, JobUse, LayerEstimate, LlmModel, LogEstimate, LogRule, LogUse, OldVersion, OldVersionEstimate, OldVersionRegion, OldVersionUse, PaymentEstimate, PaymentService, PaymentUse, PriceStep, ProjectBilling,
+    ImageModel, ImageUse, JobEstimate, JobService, JobUse, LayerEstimate, LlmModel, LogEstimate, LogRule, LogUse, OldVersion, OldVersionEstimate, OldVersionRegion, OldVersionUse, RedisEstimate, RedisHost, RedisUse, PaymentEstimate, PaymentService, PaymentUse, PriceStep, ProjectBilling,
     ProjectEstimate, ProjectPlan, ProjectRule, ProjectUse, REQUESTS_PER_USER, Sandbox, SandboxEstimate, SandboxSize, SandboxUse, ScalingPoint, SearchApi, SearchEstimate, SearchUse,
     ServerEstimate, ServerList, ServerNeed, Service, SimulationOutput, SpeechModel, SpeechUse, SsoEstimate, SsoPlan, StackInput, StorageEstimate, StoragePlan, StorageService, StorageStep,
     StorageUse, SupportEstimate, SupportPlan, SupportUse, SwapPair, Tier, Timestamps, TranscriptionModel, TranscriptionUse, TriggeredCliff, VectorEstimate, VectorServer, VectorStore, VectorUnit, VectorUse,
@@ -1513,6 +1513,37 @@ pub fn estimate_old_version(r: &OldVersionRegion, v: &OldVersion, u: &OldVersion
         third_usd: third.map(|usd| round2(usd * size * 730.0)),
         total_usd: round2(((rise - from) * r.first_usd + dear * third.unwrap_or(0.0)) * 24.0 * size),
     }
+}
+
+/// A month of Redis at one host: the cheapest size that holds the data and its traffic, or the price of what is used.
+/// `None` when nothing fits.
+pub fn estimate_redis(h: &RedisHost, u: RedisUse) -> Option<RedisEstimate> {
+    let hours = if h.hourly { 730.0 } else { 1.0 };
+    // A million commands of 1 KB move 1 GB.
+    let transfer = u.commands_m * u.command_kb;
+    if let Some(p) = &h.usage {
+        let per_gb = if u.standby { p.pair_usd_per_gb? } else { p.usd_per_gb };
+        if p.max_gb.is_some_and(|most| u.data_gb > most) {
+            return None;
+        }
+        let units = if p.by_size { u.commands_m * u.command_kb.max(1.0) } else { u.commands_m };
+        let usd = u.data_gb.max(p.min_gb) * per_gb * hours + units * p.usd_per_million + (transfer - p.free_transfer_gb).max(0.0) * p.usd_per_transfer_gb;
+        return Some(RedisEstimate { monthly_usd: round2(usd.max(p.min_usd)), plan: None, size_gb: None, holds_gb: None });
+    }
+    let mut best: Option<RedisEstimate> = None;
+    for p in &h.plans {
+        let (price, room) = if u.standby { (p.pair_usd, p.pair_data_gb) } else { (Some(p.usd), Some(p.data_gb)) };
+        let (Some(usd), Some(room)) = (price, room) else { continue };
+        if u.data_gb > room || p.commands_m.is_some_and(|most| u.commands_m > most) || p.transfer_gb.is_some_and(|most| transfer > most) {
+            continue;
+        }
+        let size = if p.per_gb { u.data_gb.ceil().max(p.memory_gb) } else { p.memory_gb };
+        let monthly_usd = round2(usd * hours * if p.per_gb { size } else { 1.0 });
+        if best.as_ref().is_none_or(|b| monthly_usd < b.monthly_usd) {
+            best = Some(RedisEstimate { monthly_usd, plan: Some(p.name.clone()), size_gb: Some(size), holds_gb: Some(if p.per_gb { size } else { room }) });
+        }
+    }
+    best
 }
 
 /// The best plan of a coding tool for a budget: the dearest one that each person can have for it, because it includes the most.

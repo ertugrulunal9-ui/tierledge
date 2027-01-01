@@ -1,5 +1,6 @@
 import { JOB_EXAMPLES, jobMonth, rankJobs } from './backgroundJobs';
 import { oldVersionExamples, oldVersionRows } from './oldVersions';
+import { REDIS_EXAMPLES, redisName, redisRows } from './redisPrices';
 import { planName, rankSupport, SUPPORT_EXAMPLES, supportMonth } from './supportPlans';
 import { CODING_EXAMPLES, rankCoding, toolName } from './codingPlans';
 import bundle from '../data/bundle.json';
@@ -412,6 +413,14 @@ cards.set('/database-extended-support/', {
   note: `The extra charge for PostgreSQL 14 on 2 vCPU in the cheapest US regions, and the day it starts in ${oldVersionRows(ds, oldVersionExample, BUILD_DATE)[0].version.from.slice(0, 4)}.`,
   checked: month(...ds.old_versions.map((o) => o.last_verified)),
   rows: oldVersionRows(ds, oldVersionExample, BUILD_DATE).map((r) => ({ label: r.offer.service, values: [`${planPrice(r.est.first_usd)}/mo from ${longDate(r.version.from).replace(/^(\w{3})\w* (\d+), \d+$/, '$1 $2')}`] })),
+});
+
+cards.set('/redis-pricing/', {
+  section: 'Redis pricing',
+  title: 'What does a managed Redis cost?',
+  note: 'A month with 1 GB of data and 50 million commands, without a standby.',
+  checked: month(...ds.redis_hosts.map((h) => h.last_verified)),
+  rows: redisRows(ds, REDIS_EXAMPLES[0].state).filter((r) => ['redis-cloud', 'elasticache-nodes', 'upstash-fixed', 'heroku-key-value'].includes(r.host.id)).map((r) => ({ label: redisName(r.host), values: [`${planPrice(r.est!.monthly_usd)}/mo`] })),
 });
 
 const codingRows = rankCoding(ds, CODING_EXAMPLES[0].state);

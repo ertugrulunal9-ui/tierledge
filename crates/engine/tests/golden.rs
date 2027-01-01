@@ -2545,6 +2545,62 @@ fn old_version_records_are_checked() {
 }
 
 #[test]
+fn redis_matches_the_vendors_own_examples() {
+    use tierledge_engine::pricing::estimate_redis;
+    use tierledge_engine::schema::RedisUse;
+    let data = ds();
+    let cost = |id: &str, data_gb: f64, commands_m: f64, command_kb: f64, standby: bool| {
+        let h = data.redis_hosts.iter().find(|h| h.id == id).unwrap_or_else(|| panic!("no {id}"));
+        estimate_redis(h, RedisUse { data_gb, commands_m, command_kb, standby }).map(|e| (e.monthly_usd, e.plan.unwrap_or_default()))
+    };
+    let by_use = |usd: f64| Some((usd, String::new()));
+    let plan = |usd: f64, name: &str| Some((usd, name.to_string()));
+
+    // AWS's example: 100 MB and 262.8 million commands of 1 KB on ElastiCache Serverless cost $6.59 a month. Less data costs the same.
+    assert_eq!((cost("elasticache-serverless", 100.0 / 1024.0, 262.8, 1.0, false), cost("elasticache-serverless", 0.01, 262.8, 1.0, true)), (by_use(6.59), by_use(6.59)));
+    // A command of 2 KB counts twice, one of 100 bytes still once.
+    assert_eq!((cost("elasticache-serverless", 0.0, 262.8, 2.0, false), cost("elasticache-serverless", 0.0, 262.8, 0.1, false)), (by_use(7.2), by_use(6.59)));
+    // AWS's example: one cache.t4g.micro with Valkey costs $9.34 a month. A replica doubles it.
+    assert_eq!((cost("elasticache-nodes", 0.3, 1.0, 1.0, false), cost("elasticache-nodes", 0.3, 1.0, 1.0, true)), (plan(9.34, "cache.t4g.micro"), plan(18.69, "cache.t4g.micro")));
+    // 25% of a node is set aside, so 0.5 GiB do not hold 0.4.
+    assert_eq!(cost("elasticache-nodes", 0.4, 1.0, 1.0, false), plan(18.69, "cache.t4g.small"));
+    // A part of a GiB is paid as a whole one. Google's price falls from 5 GiB on, so 5 are the cheapest way to get 3: these would cost $107.31.
+    assert_eq!((cost("memorystore-redis", 1.1, 1.0, 1.0, false), cost("memorystore-redis", 3.0, 1.0, 1.0, false), cost("memorystore-redis", 5.1, 1.0, 1.0, false)), (plan(71.54, "M1"), plan(98.55, "M2"), plan(118.26, "M2")));
+    // Upstash: $0.20 for 100,000 commands, and traffic is free up to 200 GB.
+    assert_eq!((cost("upstash-usage", 0.0, 0.1, 1.0, false), cost("upstash-usage", 1.0, 300.0, 1.0, false)), (by_use(0.2), by_use(603.5)));
+    // The free plan stops at 500,000 commands, and a plan has to hold the traffic too.
+    assert_eq!((cost("upstash-fixed", 0.2, 0.5, 1.0, false), cost("upstash-fixed", 0.2, 0.6, 1.0, false), cost("upstash-fixed", 0.2, 60.0, 1.0, false)), (plan(0.0, "Free"), plan(10.0, "Fixed 250 MB"), plan(20.0, "Fixed 1 GB")));
+    // A standby takes half of a Redis Cloud plan, and the free plan has none.
+    assert_eq!((cost("redis-cloud", 0.5, 1.0, 1.0, true), cost("redis-cloud", 0.51, 1.0, 1.0, true), cost("redis-cloud", 0.01, 1.0, 1.0, true)), (plan(22.0, "1 GB"), plan(52.0, "2.5 GB"), plan(9.0, "250 MB")));
+    // Railway's Hobby plan costs $5 at least.
+    assert_eq!((cost("railway-redis", 0.1, 1.0, 1.0, false), cost("railway-redis", 1.0, 1.0, 1.0, true)), (by_use(5.0), by_use(30.45)));
+    // No standby at Render, and no plan for so much data.
+    assert_eq!((cost("render-key-value", 1.0, 1.0, 1.0, true), cost("render-key-value", 51.0, 1.0, 1.0, false), cost("upstash-usage", 101.0, 1.0, 1.0, false)), (None, None, None));
+}
+
+#[test]
+fn redis_records_are_checked() {
+    let broken = |change: &dyn Fn(&mut Dataset)| {
+        let mut data = ds();
+        change(&mut data);
+        validate_dataset(&data).is_err()
+    };
+    let first_with_plans = ds().redis_hosts.iter().position(|h| h.plans.len() > 1).unwrap();
+    assert!(!broken(&|_| {}));
+    assert!(broken(&|d| d.redis_hosts[1].id = d.redis_hosts[0].id.clone()));
+    assert!(broken(&|d| d.redis_hosts[0].service_id = Some("gone".into())));
+    assert!(broken(&|d| d.redis_hosts[0].sources.clear()));
+    assert!(broken(&|d| d.redis_hosts[first_with_plans].plans.clear()));
+    assert!(broken(&|d| d.redis_hosts[first_with_plans].usage = d.redis_hosts.iter().find_map(|h| h.usage.clone())));
+    assert!(broken(&|d| d.redis_hosts[first_with_plans].plans[1].data_gb = 1e6));
+    assert!(broken(&|d| d.redis_hosts[first_with_plans].plans[1].pair_data_gb = None));
+    assert!(broken(&|d| d.redis_hosts[first_with_plans].plans[1].pair_usd = Some(0.01)));
+    assert!(broken(&|d| d.redis_extended_support.versions[0].third = None));
+    assert!(broken(&|d| d.redis_extended_support.nodes[0].first_usd += 0.01));
+    assert!(broken(&|d| d.redis_extended_support.nodes[0].valkey_usd = d.redis_extended_support.nodes[0].redis_usd));
+}
+
+#[test]
 fn support_records_are_checked() {
     use tierledge_engine::loader::validate_dataset;
     use tierledge_engine::schema::Dataset;

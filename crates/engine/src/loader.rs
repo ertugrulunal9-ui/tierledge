@@ -2,7 +2,7 @@ use std::collections::HashSet;
 use std::fs;
 use std::path::Path;
 
-use crate::schema::{ActionsRules, AppHost, AppHostKind, ChangelogEntry, ClosingModel, CodingBuyer, CodingTool, ComingChange, CopilotRules, CreditProgram, CronService, Dataset, EmbeddingModel, ImageModel, JobService, LlmModel, LogRule, ModelHost, OldVersionHost, OldVersionOffer, OpenModel, PaymentService, Preset, PriceStep, ProjectBilling, ProjectRule, RecordUpdate, Sandbox, SandboxSize, SearchApi, ServerList, Service, SpeechModel, SpendControl, SpendLimit, StorageService, SupportIncluded, SupportVendor, TranscriptionModel, VectorStore};
+use crate::schema::{ActionsRules, AppHost, AppHostKind, ChangelogEntry, ClosingModel, CodingBuyer, CodingTool, ComingChange, CopilotRules, CreditProgram, CronService, Dataset, EmbeddingModel, ImageModel, JobService, LlmModel, LogRule, ModelHost, OldVersionHost, OldVersionOffer, OpenModel, PaymentService, Preset, PriceStep, ProjectBilling, ProjectRule, RecordUpdate, RedisExtendedSupport, RedisHost, Sandbox, SandboxSize, SearchApi, ServerList, Service, SpeechModel, SpendControl, SpendLimit, StorageService, SupportIncluded, SupportVendor, TranscriptionModel, VectorStore};
 
 pub fn load_dataset(data_dir: &Path) -> Result<Dataset, String> {
     let mut services: Vec<Service> = load_dir(&data_dir.join("services"))?;
@@ -42,9 +42,11 @@ pub fn load_dataset(data_dir: &Path) -> Result<Dataset, String> {
     let support_included: Vec<SupportIncluded> = load_file(&data_dir.join("support_included.json"))?;
     let old_versions: Vec<OldVersionOffer> = load_file(&data_dir.join("old_versions.json"))?;
     let old_version_hosts: Vec<OldVersionHost> = load_file(&data_dir.join("old_version_hosts.json"))?;
+    let redis_hosts: Vec<RedisHost> = load_file(&data_dir.join("redis_hosts.json"))?;
+    let redis_extended_support: RedisExtendedSupport = load_file(&data_dir.join("redis_extended_support.json"))?;
     let mut updates: Vec<RecordUpdate> = load_file(&data_dir.join("updates.json"))?;
     updates.sort_by(|a, b| b.date.cmp(&a.date));
-    let ds = Dataset { services, storage, payments, models, older_models, closing_models, coming_changes, spend_limits, project_rules, copilot, github_actions, log_costs, transcription, text_to_speech, image_generation, embeddings, vector_stores, sandboxes, search_apis, app_hosts, server_lists, open_models, model_hosts, coding_plans, job_services, cron_services, support_plans, support_included, old_versions, old_version_hosts, credits, presets, changelog, updates };
+    let ds = Dataset { services, storage, payments, models, older_models, closing_models, coming_changes, spend_limits, project_rules, copilot, github_actions, log_costs, transcription, text_to_speech, image_generation, embeddings, vector_stores, sandboxes, search_apis, app_hosts, server_lists, open_models, model_hosts, coding_plans, job_services, cron_services, support_plans, support_included, old_versions, old_version_hosts, redis_hosts, redis_extended_support, credits, presets, changelog, updates };
     validate_dataset(&ds)?;
     Ok(ds)
 }
@@ -449,6 +451,54 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
         }
         if h.sources.is_empty() || h.sources.iter().any(|url| !url.starts_with("https://")) {
             return Err(format!("old versions at {} have no https:// source", h.id));
+        }
+    }
+
+    let mut redis_ids = HashSet::new();
+    for h in &ds.redis_hosts {
+        validate_date(&h.last_verified, &h.id)?;
+        if !redis_ids.insert(h.id.as_str()) || [&h.name, &h.variant, &h.engine, &h.room, &h.standby, &h.disk, &h.full].iter().any(|text| text.is_empty()) {
+            return Err(format!("the Redis of {} is a duplicate or has an empty field", h.id));
+        }
+        if h.service_id.as_deref().is_some_and(|id| !svc_ids.contains(id)) {
+            return Err(format!("the Redis of {} names a service that does not exist", h.id));
+        }
+        if h.sources.is_empty() || h.sources.iter().any(|url| !url.starts_with("https://")) {
+            return Err(format!("the Redis of {} has no https:// source", h.id));
+        }
+        if h.plans.is_empty() == h.usage.is_none() {
+            return Err(format!("the Redis of {} needs either plans or a price for use", h.id));
+        }
+        if h.usage.as_ref().is_some_and(|u| u.usd_per_gb <= 0.0 || u.pair_usd_per_gb.is_some_and(|usd| usd < u.usd_per_gb) || u.max_gb.is_some_and(|gb| gb <= u.min_gb)) {
+            return Err(format!("the Redis of {} has no price for its memory, a copy that makes it cheaper, or no room", h.id));
+        }
+        let mut names = HashSet::new();
+        for p in &h.plans {
+            let room = if p.per_gb { p.data_gb >= p.memory_gb } else { p.data_gb <= p.memory_gb };
+            let pair = p.pair_usd.is_some() == p.pair_data_gb.is_some() && p.pair_usd.is_none_or(|usd| usd >= p.usd) && p.pair_data_gb.is_none_or(|gb| gb > 0.0 && gb <= p.data_gb);
+            if !names.insert(p.name.as_str()) || p.usd < 0.0 || p.data_gb <= 0.0 || !room || !pair {
+                return Err(format!("plan {} of the Redis of {} is a duplicate, or its sizes or prices do not fit together", p.name, h.id));
+            }
+        }
+    }
+    let old = &ds.redis_extended_support;
+    validate_date(&old.last_verified, "redis_extended_support")?;
+    if old.place.is_empty() || old.versions.is_empty() || old.sources.is_empty() || old.sources.iter().any(|url| !url.starts_with("https://")) {
+        return Err("the extended support of Redis has an empty field or no https:// source".into());
+    }
+    for v in &old.versions {
+        for day in [Some(&v.from), v.third.as_ref(), Some(&v.end)].into_iter().flatten() {
+            validate_date(day, "redis_extended_support")?;
+        }
+        if v.from >= v.end || v.third.as_ref().is_none_or(|t| *t <= v.from || *t >= v.end) {
+            return Err(format!("the days of Redis OSS {} are out of order", v.version));
+        }
+    }
+    for n in &old.nodes {
+        // AWS rounds the charge of an hour to a tenth of a cent.
+        let share = |usd: f64, pct: f64| (usd - n.redis_usd * pct / 100.0).abs() < 0.0011;
+        if !share(n.first_usd, old.first_pct) || !share(n.third_usd, old.third_pct) || n.valkey_usd >= n.redis_usd || n.memory_gb <= 0.0 {
+            return Err(format!("the extra charge of {} is not its share of the normal price, or Valkey is not cheaper", n.name));
         }
     }
 
@@ -926,10 +976,11 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
         .chain(ds.support_included.iter().map(|x| &x.id).map(within("support_included")))
         .chain(ds.old_versions.iter().map(|x| &x.id).map(within("old_versions")))
         .chain(ds.old_version_hosts.iter().map(|x| &x.id).map(within("old_version_hosts")))
+        .chain(ds.redis_hosts.iter().map(|x| &x.id).map(within("redis_hosts")))
         .chain(ds.log_costs.iter().map(|x| &x.id).map(within("log_costs")))
         .chain(ds.spend_limits.iter().map(|x| &x.id).map(within("spend_limits")))
         .chain(ds.project_rules.iter().map(|x| &x.service_id).map(within("project_rules")))
-        .chain(["copilot".to_string(), "github_actions".to_string()])
+        .chain(["copilot".to_string(), "github_actions".to_string(), "redis_extended_support".to_string()])
         .collect();
     let mut seen = HashSet::new();
     for u in &ds.updates {

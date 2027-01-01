@@ -35,6 +35,7 @@ export const CALCULATOR_GROUPS: { name: string; items: Calculator[] }[] = [
       { path: '/bandwidth/', name: 'Bandwidth pricing', note: 'What 1 TB of traffic costs on each host.' },
       { path: '/postgres-pricing/', name: 'Postgres pricing', note: `Neon, Supabase, Amazon RDS and ${bundle.services.filter((s) => s.database_engine === 'Postgres').length - 3} more, by server size.` },
       { path: '/database-extended-support/', name: 'Old database versions', note: 'What PostgreSQL 14 or MySQL 8.0 costs extra at AWS, Google and Azure.' },
+      { path: '/redis-pricing/', name: 'Redis and Valkey pricing', note: 'Upstash, Redis Cloud, ElastiCache and more, by data and commands.' },
       { path: '/storage-pricing/', name: 'Object storage pricing', note: `S3, R2 and ${bundle.storage.length - 3} more on your own files and traffic.` },
       { path: '/background-job-pricing/', name: 'Background jobs and cron', note: 'Inngest, Trigger.dev, Temporal, QStash and SQS on your own jobs.' },
       { path: '/log-pricing/', name: 'Log pricing', note: 'Which hosts charge for logs, and what errors cost on Sentry.' },

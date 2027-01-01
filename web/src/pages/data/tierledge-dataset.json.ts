@@ -45,6 +45,7 @@ export async function GET(): Promise<Response> {
       support_included: bundle.support_included.length,
       old_version_offers: bundle.old_versions.length,
       old_version_hosts: bundle.old_version_hosts.length,
+      redis_hosts: bundle.redis_hosts.length,
       credits: bundle.credits.length,
       presets: bundle.presets.length,
       changelog: bundle.changelog.length,

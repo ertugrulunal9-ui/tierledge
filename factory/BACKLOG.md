@@ -99,7 +99,8 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
   Heroku Performance dyno'ları taşınma hesaplayıcısında yok: kendi işlemcileri var, bellekle karşılaştırılamaz.
 - `/payment-fees/`: Creem kayıtlı kart taşımayı geliştiriyor, Dodo'nun fiyat sayfası ile soru sayfası PayPal konusunda çelişiyor. Kayıtlar kontrol edilirken ikisine de bak.
   ABD dışındaki satıcının ödeme alma kesintisi (Paddle 15 dolar, Lemon Squeezy %1, Polar en çok %1,25) metinde var, hesapta seçilemiyor.
-- Redis (Upstash, Redis Cloud, sabit boy sunucular): talep kanıtı zayıf, çoğu tartışma 2023'ten eski.
+- `/redis-pricing/` sayfasında olmayanlar: Aiven, Redis Cloud Pro (ayda en az $200), Azure'un Compute ve Flash boyları, Memorystore for Valkey'in çok parçalı kurulumu, ElastiCache'in Frankfurt fiyatları.
+  Azure Managed Redis'in 175 GB'tan büyük boyları önizlemede; genel kullanıma açılınca ekle. Railway'in satırı işlemci ücretini içermiyor.
 - `/cloud-support-pricing/` sayfasında bilinmeyenler: MongoDB'nin Enterprise ve 1 saatlik seçeneğinin en az tutarı, Heroku Success Plan fiyatları, Fly.io Premium'un gece de geçerli olup olmadığı,
   seçim yapmayan eski AWS Business Support hesaplarına ne olduğu. Vultr, Oracle Cloud ve Alibaba okunmadı. AWS'nin eski oranları yalnız Arapça fiyat sayfasındaydı; o sayfa güncellenince kaynak bağlantısını kaldır.
 - `/price-changes/`: listede olmayan, satıcı sayfası buradan açılmayan duyurular: JetBrains abonelikleri (1 Şubat 2027) ve Val Town'ın kapanışı (10 Ocak 2027). RSS'e de eklenebilir,

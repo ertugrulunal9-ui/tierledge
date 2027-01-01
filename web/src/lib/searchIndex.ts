@@ -10,6 +10,7 @@ import { llmPairs } from './llmCompare';
 import { WORKLOADS } from './llm';
 import { allHosts, FAMILIES, familyModels, familyPath, hostedSpread, inOut, offers, rankHosted } from './openModels';
 import { rateLabel } from './payments';
+import { REDIS_EXAMPLES, redisName, redisRows } from './redisPrices';
 import type { SearchEntry } from './search';
 import { perThousand } from './searchApis';
 import { ram } from './serverLists';
@@ -42,6 +43,7 @@ const ALSO: Record<string, string> = {
   '/ai-agent-cost/': 'coding support bot claude code',
   '/ai-coding-pricing/': 'cursor claude code codex windsurf copilot subscription ide editor assistant vibe',
   '/github-copilot-credits/': 'premium requests code review',
+  '/redis-pricing/': 'cache key-value kv store in-memory memorystore',
   '/hosting-pricing/': 'paas container deploy server app',
   '/vps-pricing/': 'virtual machine droplet cloud server memory ram 1 2 4 8 16 32 64 gb',
   '/bandwidth/': 'egress traffic transfer cdn',
@@ -183,6 +185,9 @@ export function searchEntries(ds: Dataset): SearchEntry[] {
   for (const o of ds.old_versions) {
     const { first_usd } = o.regions[0];
     add('Old database versions', `/database-extended-support/#${serviceAnchor(o.service)}`, `Old ${o.engine} versions on ${o.service}`, `$${first_usd.toFixed(2)} extra per vCPU and hour`, `extended support end of life eol outdated upgrade rds ${o.engine === 'PostgreSQL' ? 'postgres' : ''} ${o.versions.map((v) => `${v.version} ${o.engine.toLowerCase()}${v.version}`).join(' ')}`, 2);
+  }
+  for (const { host, est } of redisRows(ds, REDIS_EXAMPLES[0].state)) {
+    add('Redis', `/redis-pricing/#${host.id}`, redisName(host), est ? `${planPrice(est.monthly_usd)} a month for 1 GB of data` : 'No plan for 1 GB of data', `redis valkey cache key-value kv store in-memory ${host.id.startsWith('upstash') ? 'fly.io' : ''}`, 5);
   }
   // Other names that people type for these tools.
   const alsoCalled: Record<string, string> = { 'Grok Build': 'supergrok', Cursor: 'anysphere', 'JetBrains AI': 'junie air assistant', Amp: 'ampcode sourcegraph' };

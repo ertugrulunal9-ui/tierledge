@@ -4,6 +4,10 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
 
 ## 1 Ocak 2027, sürümden sonra (sonraki sürüme girecek)
 
+- `/redis-pricing/`: dokuz satıcının 13 Redis ve Valkey teklifi, veri ve komut sayısına göre, yedekli ve yedeksiz. 1 GB ve 50 milyon komutta ayda $5 ile $200 arası. Hesap iki motorda da var ve AWS'nin iki örneğini veriyor.
+  Tabloda verinin kaç GB'a sığdığı, yedek, diske yazma ve bellek dolunca ne olduğu da var. ElastiCache'in Redis 4, 5 ve 6 için ek ücreti (%80, üçüncü yılda %160) ayrı bölümde. Takvime iki kayıt eklendi: ElastiCache Redis 6 (1 Şubat) ve Azure Cache for Redis Enterprise (31 Mart).
+- Öğrenilen: plan adındaki bellek veriye ayrılan bellek değil. DigitalOcean'da 1 GiB'ın yarısı, ElastiCache'te dörtte üçü kalıyor; Redis Cloud'da yedek kopya planın yarısını alıyor. Boy karşılaştıran her sayfada önce bu soru sorulmalı.
+- Öğrenilen: fiyat büyüdükçe düşebilir. Google'da 5 GiB, 3 GiB'tan ucuz. Motor "sığan en küçük" değil "sığan en ucuz" boyu seçmeli.
 - `/database-extended-support/`: eski PostgreSQL ve MySQL sürümlerinin Amazon RDS, Aurora, Google Cloud SQL ve Azure'daki ek ücreti, her sürümün tarihleriyle ve "yükseltene kadar ne öderim" hesabıyla.
   ABD'de işlemci başına saatte $0.10 (AWS) ya da $0.07 (Google, Azure), üçüncü yılda iki katı. En küçük RDS sunucusunda ek ücret sunucunun sekiz katı. Hesap iki motorda da var ve AWS'nin kendi örneklerini veriyor.
   Ücret almayan dört barındırıcının eski sürümlere ne yaptığı da sayfada. Takvime üç kayıt eklendi: Azure'da PostgreSQL 14 ve MySQL 8.0, Heroku Postgres 15.

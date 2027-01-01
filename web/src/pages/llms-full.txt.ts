@@ -181,6 +181,23 @@ export async function GET(): Promise<Response> {
   for (const h of all.old_version_hosts) lines.push(`- **${h.name}**: ${h.policy}. ${h.dates}. Checked ${h.last_verified} at ${h.sources[0]}`);
   lines.push('');
 
+  lines.push(`## Managed Redis and Valkey (${all.redis_hosts.length} offers)`, '', 'Prices in US dollars without tax. "Data" is what fits after the memory that the vendor sets aside.', '');
+  for (const h of (bundle as unknown as Dataset).redis_hosts) {
+    const per = h.hourly ? 'an hour' : 'a month';
+    lines.push(`### ${h.name}, ${h.variant}`, '');
+    for (const p of h.plans) {
+      const size = p.per_gb ? `${p.memory_gb} to ${p.data_gb} GiB: $${p.usd} ${per} for each GiB` : `${p.name}: $${p.usd} ${per}, ${p.data_gb} GB of data`;
+      const pair = p.pair_usd === null ? '' : `, $${p.pair_usd}${p.pair_data_gb === p.data_gb ? '' : ` for ${p.pair_data_gb} GB`} with a standby`;
+      lines.push(`- ${size}${pair}${p.transfer_gb === null ? '' : `, up to ${p.transfer_gb.toLocaleString('en-US')} GB of traffic a month`}${p.commands_m === null ? '' : `, up to ${(p.commands_m * 1e6).toLocaleString('en-US')} commands a month`}`);
+    }
+    lines.push(`- Runs ${h.engine}.${h.place ? ` Prices for ${h.place}.` : ''} Room for data: ${h.room}. Standby: ${h.standby}. Saved to disk: ${h.disk}. When memory is full: ${h.full}.${h.note ? ` ${h.note}.` : ''} Checked ${h.last_verified} at ${h.sources.join(' , ')}`, '');
+  }
+  const oldRedis = (bundle as unknown as Dataset).redis_extended_support;
+  lines.push('## Old Redis OSS Versions on Amazon ElastiCache', '', `The extra charge is ${oldRedis.first_pct}% of the normal price of a node in the first two years and ${oldRedis.third_pct}% in the third.`, '');
+  for (const v of oldRedis.versions) lines.push(`- Redis OSS ${v.version}: costs extra from ${v.from}, at the price of the third year from ${v.third}, ends ${v.end}`);
+  for (const n of oldRedis.nodes) lines.push(`- ${n.name} (${n.memory_gb} GiB, ${oldRedis.place}): $${n.redis_usd} an hour with Redis OSS, $${n.first_usd} extra, $${n.third_usd} extra in the third year, $${n.valkey_usd} with Valkey`);
+  lines.push(`- Checked ${oldRedis.last_verified} at ${oldRedis.sources.join(' , ')}`, '');
+
   lines.push(`## Support Plans (${all.support_plans.length} vendors)`, '', 'Prices a month in US dollars without tax. The times are goals for a first answer.', '');
   for (const v of (bundle as unknown as Dataset).support_plans) {
     lines.push(`### ${v.name}`, '');

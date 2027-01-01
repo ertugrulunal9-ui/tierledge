@@ -38,6 +38,9 @@ import type {
   OldVersionEstimate,
   OldVersionRegion,
   OldVersionUse,
+  RedisEstimate,
+  RedisHost,
+  RedisUse,
   PaymentEstimate,
   PaymentService,
   PaymentUse,
@@ -1078,6 +1081,34 @@ export function estimateOldVersion(r: OldVersionRegion, v: OldVersion, u: OldVer
     third_usd: third === null ? null : round2(third * size * 730),
     total_usd: round2(((rise - from) * r.first_usd + dear * (third ?? 0)) * 24 * size),
   };
+}
+
+/**
+ * A month of Redis at one host: the cheapest size that holds the data and its traffic, or the price of what is used.
+ * Null when nothing fits.
+ */
+export function estimateRedis(h: RedisHost, u: RedisUse): RedisEstimate | null {
+  const hours = h.hourly ? 730 : 1;
+  // A million commands of 1 KB move 1 GB.
+  const transfer = u.commands_m * u.command_kb;
+  if (h.usage) {
+    const p = h.usage;
+    const perGb = u.standby ? p.pair_usd_per_gb : p.usd_per_gb;
+    if (perGb === null || (p.max_gb !== null && u.data_gb > p.max_gb)) return null;
+    const units = p.by_size ? u.commands_m * Math.max(u.command_kb, 1) : u.commands_m;
+    const usd = Math.max(u.data_gb, p.min_gb) * perGb * hours + units * p.usd_per_million + Math.max(transfer - p.free_transfer_gb, 0) * p.usd_per_transfer_gb;
+    return { monthly_usd: round2(Math.max(usd, p.min_usd)), plan: null, size_gb: null, holds_gb: null };
+  }
+  let best: RedisEstimate | null = null;
+  for (const p of h.plans) {
+    const usd = u.standby ? p.pair_usd : p.usd;
+    const room = u.standby ? p.pair_data_gb : p.data_gb;
+    if (usd === null || room === null || u.data_gb > room || (p.commands_m !== null && u.commands_m > p.commands_m) || (p.transfer_gb !== null && transfer > p.transfer_gb)) continue;
+    const size = p.per_gb ? Math.max(Math.ceil(u.data_gb), p.memory_gb) : p.memory_gb;
+    const monthly_usd = round2(usd * hours * (p.per_gb ? size : 1));
+    if (!best || monthly_usd < best.monthly_usd) best = { monthly_usd, plan: p.name, size_gb: size, holds_gb: p.per_gb ? size : room };
+  }
+  return best;
 }
 
 /**

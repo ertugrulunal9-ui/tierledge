@@ -1,0 +1,99 @@
+{
+  "place": "Northern Virginia",
+  "first_pct": 80,
+  "third_pct": 160,
+  "versions": [
+    {
+      "version": "4",
+      "from": "2026-02-01",
+      "third": "2028-02-01",
+      "end": "2029-01-31"
+    },
+    {
+      "version": "5",
+      "from": "2026-02-01",
+      "third": "2028-02-01",
+      "end": "2029-01-31"
+    },
+    {
+      "version": "6",
+      "from": "2027-02-01",
+      "third": "2029-02-01",
+      "end": "2030-01-31"
+    }
+  ],
+  "nodes": [
+    {
+      "name": "cache.t3.micro",
+      "memory_gb": 0.5,
+      "redis_usd": 0.017,
+      "first_usd": 0.014,
+      "third_usd": 0.027,
+      "valkey_usd": 0.0136
+    },
+    {
+      "name": "cache.t4g.small",
+      "memory_gb": 1.37,
+      "redis_usd": 0.032,
+      "first_usd": 0.026,
+      "third_usd": 0.051,
+      "valkey_usd": 0.0256
+    },
+    {
+      "name": "cache.t4g.medium",
+      "memory_gb": 3.09,
+      "redis_usd": 0.065,
+      "first_usd": 0.052,
+      "third_usd": 0.104,
+      "valkey_usd": 0.052
+    },
+    {
+      "name": "cache.m5.large",
+      "memory_gb": 6.38,
+      "redis_usd": 0.156,
+      "first_usd": 0.125,
+      "third_usd": 0.25,
+      "valkey_usd": 0.1248
+    },
+    {
+      "name": "cache.m6g.large",
+      "memory_gb": 6.38,
+      "redis_usd": 0.149,
+      "first_usd": 0.119,
+      "third_usd": 0.238,
+      "valkey_usd": 0.1192
+    },
+    {
+      "name": "cache.r5.large",
+      "memory_gb": 13.07,
+      "redis_usd": 0.216,
+      "first_usd": 0.173,
+      "third_usd": 0.346,
+      "valkey_usd": 0.1728
+    },
+    {
+      "name": "cache.r6g.large",
+      "memory_gb": 13.07,
+      "redis_usd": 0.206,
+      "first_usd": 0.165,
+      "third_usd": 0.33,
+      "valkey_usd": 0.1648
+    },
+    {
+      "name": "cache.r6g.xlarge",
+      "memory_gb": 26.32,
+      "redis_usd": 0.411,
+      "first_usd": 0.329,
+      "third_usd": 0.658,
+      "valkey_usd": 0.3288
+    }
+  ],
+  "sources": [
+    "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/extended-support-versions.html",
+    "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/extended-support-charges.html",
+    "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/extended-support-responsibilities.html",
+    "https://aws.amazon.com/elasticache/pricing/",
+    "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonElastiCache/current/us-east-1/index.csv"
+  ],
+  "last_verified": "2027-01-01"
+}

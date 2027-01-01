@@ -969,6 +969,8 @@ pub struct Dataset {
     pub support_included: Vec<SupportIncluded>,
     pub old_versions: Vec<OldVersionOffer>,
     pub old_version_hosts: Vec<OldVersionHost>,
+    pub redis_hosts: Vec<RedisHost>,
+    pub redis_extended_support: RedisExtendedSupport,
     pub credits: Vec<CreditProgram>,
     pub presets: Vec<Preset>,
     pub changelog: Vec<ChangelogEntry>,
@@ -2368,6 +2370,124 @@ pub struct OldVersionEstimate {
     pub third_usd: Option<f64>,
     /// All days between the two dates.
     pub total_usd: f64,
+}
+
+/// A size of a managed Redis or Valkey, or a range of sizes with one price per GB.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RedisPlan {
+    pub name: String,
+    /// The memory in the name of the plan. With a price per GB, the smallest size of the range.
+    pub memory_gb: f64,
+    /// The data that fits. With a price per GB, the largest size of the range.
+    pub data_gb: f64,
+    pub usd: f64,
+    /// Together with a copy that takes over. `None` when this size has no such copy.
+    pub pair_usd: Option<f64>,
+    pub pair_data_gb: Option<f64>,
+    /// The price is for each whole GB.
+    pub per_gb: bool,
+    /// The most traffic a month.
+    pub transfer_gb: Option<f64>,
+    /// The most commands a month, in millions.
+    pub commands_m: Option<f64>,
+}
+
+/// A Redis that is billed by use.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RedisUsage {
+    pub usd_per_gb: f64,
+    /// Together with a copy that takes over. The same price when one is always included.
+    pub pair_usd_per_gb: Option<f64>,
+    /// The least that is counted as stored.
+    pub min_gb: f64,
+    pub max_gb: Option<f64>,
+    pub usd_per_million: f64,
+    /// A command counts once for each KB it moves, and at least once.
+    pub by_size: bool,
+    pub free_transfer_gb: f64,
+    pub usd_per_transfer_gb: f64,
+    /// The least that is billed a month.
+    pub min_usd: f64,
+}
+
+/// A managed Redis or Valkey (data/redis_hosts.json). It has plans or a price for use.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RedisHost {
+    pub id: String,
+    pub name: String,
+    /// What tells two offers of one vendor apart.
+    pub variant: String,
+    pub service_id: Option<String>,
+    pub engine: String,
+    /// The region of the prices, when they differ by region.
+    pub place: Option<String>,
+    /// Prices for memory are for an hour, not for a month.
+    pub hourly: bool,
+    pub plans: Vec<RedisPlan>,
+    pub usage: Option<RedisUsage>,
+    /// How much of the memory is left for data.
+    pub room: String,
+    pub standby: String,
+    /// Whether the data is also saved to disk.
+    pub disk: String,
+    /// What happens when the memory is full.
+    pub full: String,
+    pub note: Option<String>,
+    pub sources: Vec<String>,
+    pub last_verified: String,
+}
+
+/// A node of Amazon ElastiCache, with prices for an hour.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RedisNode {
+    pub name: String,
+    pub memory_gb: f64,
+    pub redis_usd: f64,
+    /// The extra charge in the first two years of extended support, and in the third.
+    pub first_usd: f64,
+    pub third_usd: f64,
+    pub valkey_usd: f64,
+}
+
+/// What Amazon ElastiCache charges for Redis OSS versions past their end of life (data/redis_extended_support.json).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RedisExtendedSupport {
+    pub place: String,
+    /// The extra charge in percent of the normal price.
+    pub first_pct: f64,
+    pub third_pct: f64,
+    pub versions: Vec<OldVersion>,
+    pub nodes: Vec<RedisNode>,
+    pub sources: Vec<String>,
+    pub last_verified: String,
+}
+
+#[derive(Debug, Clone, Copy, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct RedisUse {
+    pub data_gb: f64,
+    /// Commands a month, in millions.
+    pub commands_m: f64,
+    /// What an average command moves.
+    pub command_kb: f64,
+    /// A second copy that takes over when the first one fails.
+    pub standby: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct RedisEstimate {
+    pub monthly_usd: f64,
+    /// `None` when the use is billed and not a size.
+    pub plan: Option<String>,
+    /// The size that is paid for.
+    pub size_gb: Option<f64>,
+    /// The data that fits into it.
+    pub holds_gb: Option<f64>,
 }
 
 /// An AI coding tool with the plans it is sold in (data/coding_plans.json).

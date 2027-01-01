@@ -1324,6 +1324,111 @@ export interface OldVersionOffer {
   last_verified: string;
 }
 
+/** A size of a managed Redis or Valkey, or a range of sizes with one price per GB. */
+export interface RedisPlan {
+  name: string;
+  /** The memory in the name of the plan. With a price per GB, the smallest size of the range. */
+  memory_gb: number;
+  /** The data that fits. With a price per GB, the largest size of the range. */
+  data_gb: number;
+  usd: number;
+  /** Together with a copy that takes over. Null when this size has no such copy. */
+  pair_usd: number | null;
+  pair_data_gb: number | null;
+  /** The price is for each whole GB. */
+  per_gb: boolean;
+  /** The most traffic a month. */
+  transfer_gb: number | null;
+  /** The most commands a month, in millions. */
+  commands_m: number | null;
+}
+
+/** A Redis that is billed by use. */
+export interface RedisUsage {
+  usd_per_gb: number;
+  /** Together with a copy that takes over. The same price when one is always included. */
+  pair_usd_per_gb: number | null;
+  /** The least that is counted as stored. */
+  min_gb: number;
+  max_gb: number | null;
+  usd_per_million: number;
+  /** A command counts once for each KB it moves, and at least once. */
+  by_size: boolean;
+  free_transfer_gb: number;
+  usd_per_transfer_gb: number;
+  /** The least that is billed a month. */
+  min_usd: number;
+}
+
+/** A managed Redis or Valkey (data/redis_hosts.json). It has plans or a price for use. */
+export interface RedisHost {
+  id: string;
+  name: string;
+  /** What tells two offers of one vendor apart. */
+  variant: string;
+  service_id: string | null;
+  engine: string;
+  /** The region of the prices, when they differ by region. */
+  place: string | null;
+  /** Prices for memory are for an hour, not for a month. */
+  hourly: boolean;
+  plans: RedisPlan[];
+  usage: RedisUsage | null;
+  /** How much of the memory is left for data. */
+  room: string;
+  standby: string;
+  /** Whether the data is also saved to disk. */
+  disk: string;
+  /** What happens when the memory is full. */
+  full: string;
+  note: string | null;
+  sources: string[];
+  last_verified: string;
+}
+
+/** A node of Amazon ElastiCache, with prices for an hour. */
+export interface RedisNode {
+  name: string;
+  memory_gb: number;
+  redis_usd: number;
+  /** The extra charge in the first two years of extended support, and in the third. */
+  first_usd: number;
+  third_usd: number;
+  valkey_usd: number;
+}
+
+/** What Amazon ElastiCache charges for Redis OSS versions past their end of life (data/redis_extended_support.json). */
+export interface RedisExtendedSupport {
+  place: string;
+  /** The extra charge in percent of the normal price. */
+  first_pct: number;
+  third_pct: number;
+  versions: OldVersion[];
+  nodes: RedisNode[];
+  sources: string[];
+  last_verified: string;
+}
+
+export interface RedisUse {
+  data_gb: number;
+  /** Commands a month, in millions. */
+  commands_m: number;
+  /** What an average command moves. */
+  command_kb: number;
+  /** A second copy that takes over when the first one fails. */
+  standby: boolean;
+}
+
+export interface RedisEstimate {
+  monthly_usd: number;
+  /** Null when the use is billed and not a size. */
+  plan: string | null;
+  /** The size that is paid for. */
+  size_gb: number | null;
+  /** The data that fits into it. */
+  holds_gb: number | null;
+}
+
 /** A host that names no charge for old versions, and what it does with them (data/old_version_hosts.json). */
 export interface OldVersionHost {
   id: string;
@@ -1625,6 +1730,8 @@ export interface Dataset {
   support_included: SupportIncluded[];
   old_versions: OldVersionOffer[];
   old_version_hosts: OldVersionHost[];
+  redis_hosts: RedisHost[];
+  redis_extended_support: RedisExtendedSupport;
   credits: CreditProgram[];
   presets: Preset[];
   changelog: ChangelogEntry[];

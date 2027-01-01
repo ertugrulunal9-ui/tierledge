@@ -15,7 +15,7 @@ fs.mkdirSync(tmpDir, { recursive: true });
 fs.writeFileSync(path.join(tmpDir, 'pricing.ts'), tsPricing);
 fs.writeFileSync(path.join(tmpDir, 'credits.ts'), tsCredits);
 
-const { applyScheduledPrices, estimateActions, estimateCoding, estimateAgent, estimateApp, estimateCopilot, estimateEmbeddings, estimateHosted, estimateImages, estimateJobs, estimateLogs, estimateOldVersion, estimateSpeech, estimateSso, estimatePayments, estimateProjects, estimateSandbox, estimateSearch, estimateServer, estimateStorage, estimateSupport, estimateTranscription, estimateVectors, simulateStack } = await import(path.join(tmpDir, 'pricing.ts'));
+const { applyScheduledPrices, estimateActions, estimateCoding, estimateAgent, estimateApp, estimateCopilot, estimateEmbeddings, estimateHosted, estimateImages, estimateJobs, estimateLogs, estimateOldVersion, estimateSpeech, estimateSso, estimatePayments, estimateProjects, estimateRedis, estimateSandbox, estimateSearch, estimateServer, estimateStorage, estimateSupport, estimateTranscription, estimateVectors, simulateStack } = await import(path.join(tmpDir, 'pricing.ts'));
 const { evaluateCredits } = await import(path.join(tmpDir, 'credits.ts'));
 
 // Built once and called directly: `cargo run` checks the whole workspace again on each of the hundreds of calls.
@@ -642,6 +642,27 @@ for (const memory_gb of [0.25, 0.5, 1, 2, 4, 8, 16, 30, 64]) {
     }
   });
   if (failed === failedBefore) console.log(`PARITY OK: old database versions for ${uses.length} cases`);
+}
+
+{
+  const failedBefore = failed;
+  const uses = [];
+  for (const data_gb of [0.01, 0.0976, 0.25, 0.5, 1, 1.0275, 1.3, 3.5, 4, 7.7, 10, 12, 33.3, 52, 88, 100, 250, 600]) {
+    for (const [commands_m, command_kb] of [[0, 1], [0.5, 1], [0.6, 0.2], [50, 1], [262.8, 1], [777.7, 3.2], [10_000, 0.1], [90_000, 12]]) {
+      for (const standby of [false, true]) uses.push({ data_gb, commands_m, command_kb, standby });
+    }
+  }
+  const rust = runRust(['redis', '--data', 'data', '--use', JSON.stringify(uses)]);
+  uses.forEach((use, i) => {
+    for (const h of bundle.redis_hosts) {
+      const [a, b] = [JSON.stringify(rust[i][h.id]), JSON.stringify(estimateRedis(h, use))];
+      if (a !== b) {
+        console.error(`MISMATCH redis ${h.id} ${JSON.stringify(use)}: rust=${a} ts=${b}`);
+        failed++;
+      }
+    }
+  });
+  if (failed === failedBefore) console.log(`PARITY OK: Redis for ${uses.length} cases`);
 }
 
 for (const searches of [0, 1, 250, 999, 1000, 1428, 1429, 2501, 5000, 7777, 10_000, 45_678, 50_000, 100_000, 300_001, 777_777, 1_000_000, 9_999_999]) {
