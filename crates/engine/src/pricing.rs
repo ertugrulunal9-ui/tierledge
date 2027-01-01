@@ -1533,11 +1533,12 @@ pub fn estimate_kubernetes(h: &KubernetesHost, u: KubernetesUse) -> Option<Kuber
         }
     }
     let (fee, tier) = tier?;
+    let disk = |n: &KubernetesNode| h.disks.iter().rev().find(|d| d.from_vcpus <= n.vcpus).map_or(0.0, |d| d.usd);
     let cheapest = |system: bool| {
         let mut best: Option<&KubernetesNode> = None;
         for n in &h.nodes {
             let fits = n.memory_gb >= u.memory_gb && n.vcpus >= u.vcpus && !(u.dedicated && n.shared) && (n.system || !system);
-            if fits && best.is_none_or(|b| n.usd < b.usd) {
+            if fits && best.is_none_or(|b| n.usd * hours + disk(n) < b.usd * hours + disk(b)) {
                 best = Some(n);
             }
         }
@@ -1548,7 +1549,7 @@ pub fn estimate_kubernetes(h: &KubernetesHost, u: KubernetesUse) -> Option<Kuber
     let (worker, system) = (cheapest(false)?, cheapest(true)?);
     let cluster_usd = round2(fee);
     let nodes_usd = round2((system.usd * h.system_nodes as f64 + worker.usd * more as f64) * hours);
-    let extras_usd = round2((h.disk_usd + h.address_usd * hours) * nodes as f64);
+    let extras_usd = round2(disk(system) * h.system_nodes as f64 + disk(worker) * more as f64 + h.address_usd * hours * nodes as f64);
     let balancer_usd = round2(h.balancer_usd * hours);
     Some(KubernetesEstimate {
         monthly_usd: round2(cluster_usd + nodes_usd + extras_usd + balancer_usd),

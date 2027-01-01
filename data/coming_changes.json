@@ -673,9 +673,9 @@
     "date": "2027-03-23",
     "kind": "closes",
     "prices": [],
-    "change": "Extended support ends, and AWS then upgrades clusters that still run this version to the next one. Until then the version costs $0.60 an hour for each cluster, not $0.10.",
+    "change": "Extended support ends, and AWS then upgrades clusters that still run this version to the next one. The charge goes on: 1.33 is an old version too and costs $0.60 an hour for each cluster, not $0.10, until July 29, 2027.",
     "who": "Every EKS cluster on Kubernetes 1.32.",
-    "action": "Upgrade the cluster yourself, one version at a time. Version 1.36 has normal support until August 2, 2027.",
+    "action": "Upgrade the cluster yourself, one version at a time, up to 1.36 or 1.37. Their normal support lasts until August and December 2027.",
     "path": "/kubernetes-pricing/#old-versions",
     "sources": [
       "https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html",

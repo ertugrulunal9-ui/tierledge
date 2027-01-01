@@ -1372,8 +1372,8 @@ export interface KubernetesHost {
   /** The least nodes of a cluster that have to be of a type with `system`. */
   system_nodes: number;
   nodes: KubernetesNode[];
-  /** A month of the default disk of a node. 0 when it comes with the node. */
-  disk_usd: number;
+  /** A month of the disk that a node gets by default, from so many vCPU on. Empty when it comes with the node. */
+  disks: { from_vcpus: number; usd: number }[];
   /** The public address of a node. 0 when it comes with the node or none is needed. */
   address_usd: number;
   /** A load balancer with its own addresses, without the charge for what passes through it. */

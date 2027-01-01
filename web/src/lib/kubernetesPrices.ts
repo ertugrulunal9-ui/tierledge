@@ -34,8 +34,7 @@ export function kubernetesRows(ds: Data, s: KubernetesState): KubernetesRow[] {
 /** The tier and the nodes that the price is for, or why there is none. */
 export function kubernetesText({ host, est }: KubernetesRow, s: KubernetesState): string {
   if (!est) {
-    if (s.old === 1 && host.tiers.every((t) => t.old_usd === null)) return host.versions.length ? 'Sells no support for old versions, and upgrades the cluster' : 'We could not read its rules for old versions';
-    return 'No node this large in our list';
+    return s.old === 1 && host.tiers.every((t) => t.old_usd === null) ? 'Sells no support for old versions, and upgrades the cluster' : 'No node this large in our list';
   }
   const size = (name: string) => {
     const n = host.nodes.find((x) => x.name === name)!;
@@ -48,7 +47,7 @@ export function kubernetesText({ host, est }: KubernetesRow, s: KubernetesState)
 }
 
 /** What stands in place of a price. */
-export const kubernetesMissing = (h: KubernetesHost, s: KubernetesState): string => (s.old === 1 && h.versions.length === 0 ? 'Not known' : 'Not sold');
+export const kubernetesMissing = (h: KubernetesHost, s: KubernetesState): string => (s.old === 1 && h.tiers.every((t) => t.old_usd === null) ? 'Not sold' : 'Not in our list');
 
 /** One sentence with the cheapest and the dearest host. */
 export function kubernetesHeadline(rows: KubernetesRow[], s: KubernetesState): string {

@@ -475,7 +475,10 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
         if h.nodes.iter().any(|n| !names.insert(n.name.as_str()) || n.usd <= 0.0 || n.vcpus == 0 || n.memory_gb <= 0.0) || !h.nodes.iter().any(|n| n.system && !n.shared) {
             return Err(format!("the nodes of the Kubernetes of {} have a duplicate or an empty one, or none for the system", h.id));
         }
-        if h.disk_usd < 0.0 || h.address_usd < 0.0 || h.balancer_usd <= 0.0 {
+        if h.disks.first().is_some_and(|d| d.from_vcpus > 1) || h.disks.iter().any(|d| d.usd <= 0.0) || h.disks.windows(2).any(|w| w[0].from_vcpus >= w[1].from_vcpus) {
+            return Err(format!("the disks of the Kubernetes of {} are free, out of order or leave out the small nodes", h.id));
+        }
+        if h.address_usd < 0.0 || h.balancer_usd <= 0.0 {
             return Err(format!("the Kubernetes of {} has a price below 0, or no load balancer", h.id));
         }
         for v in &h.versions {

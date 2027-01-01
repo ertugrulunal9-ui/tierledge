@@ -24,14 +24,14 @@ const extra = monthly(eks, eks.tiers[0].old_usd!);
 const withVersions = hosts.filter((h) => h.versions.length > 0);
 const versionNames = [...new Set(withVersions.flatMap((h) => h.versions.map((v) => v.version)))].sort().reverse();
 const version = (h: KubernetesHost, name: string): KubernetesVersion | undefined => h.versions.find((v) => v.version === name);
-const SHORT: Record<string, string> = { 'amazon-eks': 'Amazon EKS', 'google-gke': 'Google GKE', 'azure-aks': 'Azure AKS', 'digitalocean-kubernetes': 'DigitalOcean' };
+const SHORT: Record<string, string> = { 'amazon-eks': 'Amazon EKS', 'google-gke': 'Google GKE', 'azure-aks': 'Azure AKS', 'digitalocean-kubernetes': 'DigitalOcean', 'linode-lke': 'Linode' };
 const sellsTime = (h: KubernetesHost): boolean => h.tiers.some((t) => t.old_usd !== null);
 
 /** Google's price for the resources of a pod on Autopilot, an hour. The record of GKE names both. */
 const AUTOPILOT = { vcpu: 0.0445, gib: 0.0049225 };
 const node = gke.nodes.find((n) => n.name === 'e2-standard-2')!;
 const pods = (AUTOPILOT.vcpu * node.vcpus + AUTOPILOT.gib * node.memory_gb) * 730;
-const nodeMonth = monthly(gke, node.usd) + gke.disk_usd + monthly(gke, gke.address_usd);
+const nodeMonth = monthly(gke, node.usd) + gke.disks[0].usd + monthly(gke, gke.address_usd);
 
 // The text below names these relations, so the data has to agree with them.
 const agree = (ok: boolean, what: string) => {
@@ -60,7 +60,7 @@ const faqs = [
   },
   {
     q: 'What happens when my Kubernetes version gets old?',
-    a: `After about 14 months of normal support at AWS and Google and 12 at Azure, you upgrade, pay or get upgraded. AWS lets the cluster stay and charges ${planPrice(extra)} a month more, unless you told it to upgrade by itself. Google charges the same, but only for clusters in its Extended channel, and upgrades the others. At Azure you have to choose the Premium tier. DigitalOcean upgrades the cluster 30 days after the end of support.`,
+    a: `After about 14 months of normal support at AWS and Google and 12 at Azure, you upgrade, pay or get upgraded. AWS lets the cluster stay and charges ${planPrice(extra)} a month more, unless you told it to upgrade by itself. Google charges the same, but only for clusters in its Extended channel, and upgrades the others. At Azure you have to choose the Premium tier. DigitalOcean upgrades the cluster 30 days after the end of support, and Linode when a version is about a year old.`,
   },
   {
     q: 'Is GKE Autopilot cheaper than your own nodes?',
@@ -80,7 +80,7 @@ const jsonLd = [
 ];
 /** What a source is, by its address. The first match counts. */
 const SOURCES: [RegExp, string][] = [
-  [/versions|release-schedule|supported-releases/, 'versions'], [/upgrade-policy|release-channels/, 'old versions'], [/sla/, 'uptime'], [/load-balancer-standard|configure-load/, 'load balancer guide'], [/load-?balanc|nodebalancers|elasticload/, 'load balancer'], [/ec2|general-purpose|virtual-machines|linode\/types/, 'nodes'],
+  [/versions|versioning|release-schedule|supported-releases/, 'versions'], [/upgrade-policy|release-channels/, 'old versions'], [/sla|ha-control-plane/, 'uptime'], [/automatic/, 'AKS Automatic'], [/load-balancer-standard|configure-load/, 'load balancer guide'], [/load-?balanc|nodebalancers|elasticload/, 'load balancer'], [/ec2|general-purpose|virtual-machines|linode\/types/, 'nodes'],
   [/ebs|disks/, 'disks'], [/vpc|ip-addresses/, 'addresses'], [/tiers/, 'tiers'], [/system-pools/, 'system nodes'], [/storage/, 'disk size'], [/limits/, 'limits'], [/details\/pricing/, 'price rules'], [/./, 'prices'],
 ];
 const links = (h: KubernetesHost): { url: string; name: string }[] => {
@@ -145,7 +145,7 @@ const links = (h: KubernetesHost): { url: string; name: string }[] => {
         </tbody>
       </table>
     </div>
-    <p class="field-note" style="margin:10px 0;">We take the cheapest node with an Intel or AMD processor that has at least your size. For production we take a control plane with copies or with a promise of at least 99.9% uptime. Without the tick for full CPU, nodes may be of a type that shares its processor or slows down after long work. The prices are for {listNames(hosts.filter((h) => h.place).map((h) => `${h.place} at ${h.vendor}`))}. An hourly price counts 730 hours. Without traffic, volumes for your data, logs, backups and tax, and without discounts for a contract of one or three years. A part of each node's memory belongs to Kubernetes, so your apps get less than the size in the table.</p>
+    <p class="field-note" style="margin:10px 0;">We take the cheapest node that has at least your size, among the ready-made types with an Intel or AMD processor and without a local disk. For production we take a control plane with copies or with a promise of at least 99.9% uptime. Without the tick for full CPU, nodes may be of a type that shares its processor, slows down or costs more after long work. The prices are for {listNames(hosts.filter((h) => h.place).map((h) => `${h.place} at ${h.vendor}`))}. An hourly price counts 730 hours. Without traffic, volumes for your data, logs, backups and tax, and without discounts for long use or for a contract. A part of each node's memory belongs to Kubernetes, so your apps get less than the size in the table.</p>
     <button type="button" class="btn" id="ku-copy">Copy link to this estimate</button>
   </div>
 
@@ -172,7 +172,7 @@ const links = (h: KubernetesHost): { url: string; name: string }[] => {
   <div class="panel" id="old-versions">
     <h2>An old version costs {planPrice(extra)} more a month</h2>
     <p class="panel-note">For each cluster, and no matter how small it is.</p>
-    <p style="margin:0 0 12px;">A new Kubernetes version comes out about every four months, and each one has normal support for 12 to 14 months. After that, AWS and Google take $0.60 an hour for the cluster instead of $0.10. At Azure you pay the same when you move to the Premium tier. <strong>At AWS the charge starts by itself</strong> for clusters that were created with the command line, the API or CloudFormation, because their upgrade policy is EXTENDED unless you chose another one. Only the console sets STANDARD. Change it before the normal support of your version ends: AWS does not let you turn it off afterwards, so only an upgrade ends the charge.</p>
+    <p style="margin:0 0 12px;">A new Kubernetes version comes out about every four months, and each one has normal support for about a year, or 14 months at AWS and Google. After that, AWS and Google take $0.60 an hour for the cluster instead of $0.10. At Azure you pay the same when you move to the Premium tier. <strong>At AWS the charge starts by itself</strong> for clusters that were created with the command line, the API or CloudFormation, because their upgrade policy is EXTENDED unless you chose another one. Only the console sets STANDARD. Change it before the normal support of your version ends: AWS does not let you turn it off afterwards, so only an upgrade ends the charge.</p>
     <div class="table-scroll">
       <table class="ledger stack">
         <thead><tr><th>Version</th>{withVersions.map((h) => <th>{SHORT[h.id]}</th>)}</tr></thead>
@@ -203,9 +203,9 @@ const links = (h: KubernetesHost): { url: string; name: string }[] => {
   <div class="panel" id="save">
     <h2>Five ways to pay less</h2>
     <ul style="margin:0;">
-      <li><strong>Share one load balancer.</strong> Every Kubernetes service of type LoadBalancer gets its own at most hosts, for {planPrice(monthly(lke, lke.balancer_usd))} to {planPrice(monthly(eks, eks.balancer_usd))} a month each. One ingress or gateway can serve all your apps behind a single one.</li>
-      <li><strong>Use Google's credit.</strong> It pays for one zonal or Autopilot cluster in each billing account. A zonal cluster has its control plane in one zone. While that zone is down or Google upgrades the control plane, your apps keep running on the other nodes, but you cannot change anything.</li>
-      <li><strong>Use the system nodes at Azure.</strong> Two nodes with at least 4 vCPU are a must there. When your apps fit next to the system on them, two are enough, for {total(aks, { nodes: 2, cpu: 4, memory: 8 })} instead of {total(aks)} with a third small node. For production Microsoft advises three.</li>
+      <li><strong>Share one load balancer.</strong> At AWS, DigitalOcean and Linode every Kubernetes service of type LoadBalancer gets its own, for {planPrice(monthly(lke, lke.balancer_usd))} to {planPrice(monthly(eks, eks.balancer_usd))} a month each. One ingress or gateway can serve all your apps behind a single one.</li>
+      <li><strong>Use Google's credit.</strong> It pays for one zonal or Autopilot cluster in each billing account. A zonal cluster has its control plane in one zone, and its nodes too unless you spread them. When that zone fails, your apps stop with it. While Google upgrades the control plane they keep running, but you cannot change anything.</li>
+      <li><strong>Use the system nodes at Azure, for tests.</strong> Two nodes with at least 4 vCPU are a must there. Apps can run next to the system on them, and two nodes cost {total(aks, { nodes: 2, cpu: 4, memory: 8 })} instead of {total(aks)} with a third small one. Microsoft does not recommend it, and advises three system nodes for production.</li>
       <li><strong>Delete clusters that nobody uses.</strong> At AWS an empty one costs {fee(eks, 'Standard support')} a month, and {planPrice(monthly(eks, eks.tiers[0].usd + eks.tiers[0].old_usd!))} once its version is old.</li>
       <li><strong>Try Arm nodes.</strong> Small ones cost about 10% less at AWS and Azure. Your container images have to be built for Arm.</li>
     </ul>

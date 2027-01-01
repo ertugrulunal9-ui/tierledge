@@ -2595,9 +2595,20 @@ fn kubernetes_counts_the_fee_the_nodes_and_what_they_need() {
     // DigitalOcean and Linode give the control plane for free, and charge for one that is highly available.
     assert_eq!((parts("digitalocean-kubernetes", plain), parts("digitalocean-kubernetes", [false, true, false])), (Some((0.0, 72.0, 0.0, 15.0, 87.0)), Some((40.0, 72.0, 0.0, 15.0, 127.0))));
     assert_eq!((parts("linode-lke", plain).map(|p| p.4), parts("linode-lke", [true, true, false]).map(|p| p.4)), (Some(82.0), Some(178.0)));
-    // No paid time for an old version there, and no node with 65 GB anywhere.
+    // A node with much memory has to be as cheap as the host sells it: r5a.large at $0.113, E2as v5 at $0.113, m-2vcpu-16gb at $84, g7-highmem-1 at $60.
+    let full = [true, false, false];
+    let node = |id: &str| cost(id, 3, 16.0, 2, full).map(|e| (e.node.unwrap(), e.nodes_usd)).unwrap();
+    assert_eq!(node("amazon-eks"), ("r5a.large".into(), 247.47));
+    assert_eq!(node("google-gke"), ("e2-highmem-2".into(), 197.98));
+    assert_eq!(node("digitalocean-kubernetes"), ("m-2vcpu-16gb".into(), 252.0));
+    assert_eq!(node("linode-lke"), ("g7-highmem-1".into(), 180.0));
+    // Azure gives larger nodes a larger disk: $38.01 for 256 GB from 8 vCPU on, and $19.71 for 128 GB below.
+    let disks = |nodes: u32, vcpus: u32| cost("azure-aks", nodes, 4.0, vcpus, full).map(|e| e.extras_usd);
+    assert_eq!((disks(3, 2), disks(20, 8), disks(2, 16)), (Some(59.13), Some(760.2), Some(146.44)));
+    // No paid time for an old version there, and no node with more than 64 GB at most hosts.
     assert_eq!(parts("digitalocean-kubernetes", [false, false, true]), None);
-    assert!(data.kubernetes_hosts.iter().all(|h| cost(&h.id, 1, 65.0, 1, plain).is_none()));
+    assert!(data.kubernetes_hosts.iter().all(|h| cost(&h.id, 1, 64.0, 16, full).is_some()));
+    assert_eq!(cost("amazon-eks", 1, 65.0, 1, plain).map(|e| e.monthly_usd), None);
 }
 
 #[test]
@@ -2615,6 +2626,8 @@ fn kubernetes_records_are_checked() {
     assert!(broken(&|d| d.kubernetes_hosts[0].nodes[1].name = d.kubernetes_hosts[0].nodes[0].name.clone()));
     assert!(broken(&|d| d.kubernetes_hosts[0].nodes.iter_mut().for_each(|n| n.system = false)));
     assert!(broken(&|d| d.kubernetes_hosts[0].balancer_usd = 0.0));
+    assert!(broken(&|d| d.kubernetes_hosts[2].disks.reverse()));
+    assert!(broken(&|d| drop(d.kubernetes_hosts[2].disks.remove(0))));
     assert!(broken(&|d| d.kubernetes_hosts[0].versions.reverse()));
     assert!(broken(&|d| d.kubernetes_hosts[0].versions[0].ends = "2027-01-01".into()));
 }

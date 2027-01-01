@@ -468,11 +468,12 @@ export function estimateKubernetes(h: KubernetesHost, u: KubernetesUse): Kuberne
     const usd = Math.max(t.usd * hours - t.credit_usd, 0) + extra * hours;
     if (!tier || usd < tier.usd) tier = { usd, name: t.name };
   }
+  const disk = (n: KubernetesNode) => h.disks.findLast((d) => d.from_vcpus <= n.vcpus)?.usd ?? 0;
   const cheapest = (system: boolean): KubernetesNode | null => {
     let best: KubernetesNode | null = null;
     for (const n of h.nodes) {
       const fits = n.memory_gb >= u.memory_gb && n.vcpus >= u.vcpus && !(u.dedicated && n.shared) && (n.system || !system);
-      if (fits && (!best || n.usd < best.usd)) best = n;
+      if (fits && (!best || n.usd * hours + disk(n) < best.usd * hours + disk(best))) best = n;
     }
     return best;
   };
@@ -482,7 +483,7 @@ export function estimateKubernetes(h: KubernetesHost, u: KubernetesUse): Kuberne
   if (!tier || !worker || !system) return null;
   const cluster_usd = round2(tier.usd);
   const nodes_usd = round2((system.usd * h.system_nodes + worker.usd * more) * hours);
-  const extras_usd = round2((h.disk_usd + h.address_usd * hours) * nodes);
+  const extras_usd = round2(disk(system) * h.system_nodes + disk(worker) * more + h.address_usd * hours * nodes);
   const balancer_usd = round2(h.balancer_usd * hours);
   return {
     monthly_usd: round2(cluster_usd + nodes_usd + extras_usd + balancer_usd),

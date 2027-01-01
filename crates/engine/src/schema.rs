@@ -2390,6 +2390,14 @@ pub struct KubernetesTier {
     pub safe: bool,
 }
 
+/// A month of the disk that a node gets by default, from this many vCPU on.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct KubernetesDisk {
+    pub from_vcpus: u32,
+    pub usd: f64,
+}
+
 /// A server that can be a node.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -2430,8 +2438,8 @@ pub struct KubernetesHost {
     /// The least nodes of a cluster that have to be of a type with `system`.
     pub system_nodes: u32,
     pub nodes: Vec<KubernetesNode>,
-    /// A month of the default disk of a node. 0 when it comes with the node.
-    pub disk_usd: f64,
+    /// From small to large nodes. Empty when a disk comes with the node.
+    pub disks: Vec<KubernetesDisk>,
     /// The public address of a node. 0 when it comes with the node or none is needed.
     pub address_usd: f64,
     /// A load balancer with its own addresses, without the charge for what passes through it.

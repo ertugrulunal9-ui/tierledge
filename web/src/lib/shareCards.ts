@@ -419,9 +419,9 @@ cards.set('/database-extended-support/', {
 cards.set('/kubernetes-pricing/', {
   section: 'Kubernetes pricing',
   title: 'What does a Kubernetes cluster cost?',
-  note: 'A month with three nodes of 2 vCPU and 4 GB, their disks and addresses and one load balancer.',
+  note: 'A month with three nodes of 2 vCPU and 4 GB, their disks and addresses, and one load balancer.',
   checked: month(...ds.kubernetes_hosts.map((h) => h.last_verified)),
-  rows: kubernetesRows(ds, KUBERNETES_EXAMPLES[0].state).filter((r) => r.host.id !== 'linode-lke').map((r) => ({ label: r.host.name, values: [`${planPrice(r.est!.monthly_usd)}/mo`] })),
+  rows: kubernetesRows(ds, KUBERNETES_EXAMPLES[0].state).map((r) => ({ label: r.host.name, values: [`${planPrice(r.est!.monthly_usd)}/mo`] })),
 });
 
 cards.set('/redis-pricing/', {

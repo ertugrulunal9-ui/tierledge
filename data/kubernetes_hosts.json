@@ -58,10 +58,50 @@
         "system": true
       },
       {
+        "name": "c7a.medium",
+        "vcpus": 1,
+        "memory_gb": 2,
+        "usd": 0.05132,
+        "shared": false,
+        "system": true
+      },
+      {
+        "name": "m7a.medium",
+        "vcpus": 1,
+        "memory_gb": 4,
+        "usd": 0.05796,
+        "shared": false,
+        "system": true
+      },
+      {
+        "name": "r7a.medium",
+        "vcpus": 1,
+        "memory_gb": 8,
+        "usd": 0.07608,
+        "shared": false,
+        "system": true
+      },
+      {
         "name": "c6a.large",
         "vcpus": 2,
         "memory_gb": 4,
         "usd": 0.0765,
+        "shared": false,
+        "system": true
+      },
+      {
+        "name": "m5a.large",
+        "vcpus": 2,
+        "memory_gb": 8,
+        "usd": 0.086,
+        "shared": false,
+        "system": true
+      },
+      {
+        "name": "r5a.large",
+        "vcpus": 2,
+        "memory_gb": 16,
+        "usd": 0.113,
         "shared": false,
         "system": true
       },
@@ -74,10 +114,42 @@
         "system": true
       },
       {
+        "name": "m5a.xlarge",
+        "vcpus": 4,
+        "memory_gb": 16,
+        "usd": 0.172,
+        "shared": false,
+        "system": true
+      },
+      {
+        "name": "r5a.xlarge",
+        "vcpus": 4,
+        "memory_gb": 32,
+        "usd": 0.226,
+        "shared": false,
+        "system": true
+      },
+      {
         "name": "c6a.2xlarge",
         "vcpus": 8,
         "memory_gb": 16,
         "usd": 0.306,
+        "shared": false,
+        "system": true
+      },
+      {
+        "name": "m5a.2xlarge",
+        "vcpus": 8,
+        "memory_gb": 32,
+        "usd": 0.344,
+        "shared": false,
+        "system": true
+      },
+      {
+        "name": "r5a.2xlarge",
+        "vcpus": 8,
+        "memory_gb": 64,
+        "usd": 0.452,
         "shared": false,
         "system": true
       },
@@ -90,39 +162,20 @@
         "system": true
       },
       {
-        "name": "m6a.large",
-        "vcpus": 2,
-        "memory_gb": 8,
-        "usd": 0.0864,
-        "shared": false,
-        "system": true
-      },
-      {
-        "name": "m6a.xlarge",
-        "vcpus": 4,
-        "memory_gb": 16,
-        "usd": 0.1728,
-        "shared": false,
-        "system": true
-      },
-      {
-        "name": "m6a.2xlarge",
-        "vcpus": 8,
-        "memory_gb": 32,
-        "usd": 0.3456,
-        "shared": false,
-        "system": true
-      },
-      {
-        "name": "m6a.4xlarge",
+        "name": "m5a.4xlarge",
         "vcpus": 16,
         "memory_gb": 64,
-        "usd": 0.6912,
+        "usd": 0.688,
         "shared": false,
         "system": true
       }
     ],
-    "disk_usd": 1.6,
+    "disks": [
+      {
+        "from_vcpus": 1,
+        "usd": 1.6
+      }
+    ],
     "address_usd": 0.005,
     "balancer_usd": 0.0325,
     "versions": [
@@ -161,7 +214,7 @@
     "promise": "99.95% for every cluster",
     "extras": "A disk of 20 GiB, the default, priced as gp3. A public address for every node. The load balancer has one address in each of two zones",
     "old": "Extended support starts by itself unless the upgrade policy is set to STANDARD. It costs $0.50 an hour for up to 12 months, then AWS upgrades the cluster",
-    "note": "With nodes in private networks you pay no address for each, but a NAT gateway instead, from $0.045 an hour. EKS Auto Mode, which looks after the nodes, costs extra for each of them",
+    "note": "The small t3a nodes launch in unlimited mode, so you pay extra when they work above their baseline all day. With nodes in private networks you pay no address for each, but a NAT gateway instead, from $0.045 an hour. EKS Auto Mode, which looks after the nodes, costs extra for each of them",
     "sources": [
       "https://aws.amazon.com/eks/pricing/",
       "https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-versions.html",
@@ -216,34 +269,18 @@
         "system": true
       },
       {
-        "name": "e2-highcpu-4",
-        "vcpus": 4,
+        "name": "t2d-standard-1",
+        "vcpus": 1,
         "memory_gb": 4,
-        "usd": 0.09894,
+        "usd": 0.042246,
         "shared": false,
         "system": true
       },
       {
-        "name": "e2-highcpu-8",
-        "vcpus": 8,
-        "memory_gb": 8,
-        "usd": 0.197881,
-        "shared": false,
-        "system": true
-      },
-      {
-        "name": "e2-highcpu-16",
-        "vcpus": 16,
-        "memory_gb": 16,
-        "usd": 0.395762,
-        "shared": false,
-        "system": true
-      },
-      {
-        "name": "e2-highmem-2",
+        "name": "e2-highcpu-2",
         "vcpus": 2,
-        "memory_gb": 16,
-        "usd": 0.0904,
+        "memory_gb": 2,
+        "usd": 0.04947,
         "shared": false,
         "system": true
       },
@@ -256,10 +293,42 @@
         "system": true
       },
       {
+        "name": "e2-highmem-2",
+        "vcpus": 2,
+        "memory_gb": 16,
+        "usd": 0.0904,
+        "shared": false,
+        "system": true
+      },
+      {
+        "name": "e2-highcpu-4",
+        "vcpus": 4,
+        "memory_gb": 4,
+        "usd": 0.09894,
+        "shared": false,
+        "system": true
+      },
+      {
         "name": "e2-standard-4",
         "vcpus": 4,
         "memory_gb": 16,
         "usd": 0.134023,
+        "shared": false,
+        "system": true
+      },
+      {
+        "name": "e2-highmem-4",
+        "vcpus": 4,
+        "memory_gb": 32,
+        "usd": 0.180799,
+        "shared": false,
+        "system": true
+      },
+      {
+        "name": "e2-highcpu-8",
+        "vcpus": 8,
+        "memory_gb": 8,
+        "usd": 0.197881,
         "shared": false,
         "system": true
       },
@@ -272,6 +341,22 @@
         "system": true
       },
       {
+        "name": "e2-highmem-8",
+        "vcpus": 8,
+        "memory_gb": 64,
+        "usd": 0.361599,
+        "shared": false,
+        "system": true
+      },
+      {
+        "name": "e2-highcpu-16",
+        "vcpus": 16,
+        "memory_gb": 16,
+        "usd": 0.395762,
+        "shared": false,
+        "system": true
+      },
+      {
         "name": "e2-standard-16",
         "vcpus": 16,
         "memory_gb": 64,
@@ -280,7 +365,12 @@
         "system": true
       }
     ],
-    "disk_usd": 10,
+    "disks": [
+      {
+        "from_vcpus": 1,
+        "usd": 10
+      }
+    ],
     "address_usd": 0.005,
     "balancer_usd": 0.025,
     "versions": [
@@ -373,34 +463,18 @@
         "system": false
       },
       {
-        "name": "B4als v2",
-        "vcpus": 4,
-        "memory_gb": 8,
-        "usd": 0.133,
-        "shared": true,
-        "system": false
-      },
-      {
-        "name": "B8als v2",
-        "vcpus": 8,
-        "memory_gb": 16,
-        "usd": 0.266,
-        "shared": true,
-        "system": false
-      },
-      {
-        "name": "B16als v2",
-        "vcpus": 16,
-        "memory_gb": 32,
-        "usd": 0.533,
-        "shared": true,
-        "system": false
-      },
-      {
         "name": "B2as v2",
         "vcpus": 2,
         "memory_gb": 8,
         "usd": 0.0752,
+        "shared": true,
+        "system": false
+      },
+      {
+        "name": "B4als v2",
+        "vcpus": 4,
+        "memory_gb": 8,
+        "usd": 0.133,
         "shared": true,
         "system": false
       },
@@ -413,10 +487,26 @@
         "system": false
       },
       {
+        "name": "B8als v2",
+        "vcpus": 8,
+        "memory_gb": 16,
+        "usd": 0.266,
+        "shared": true,
+        "system": false
+      },
+      {
         "name": "B8as v2",
         "vcpus": 8,
         "memory_gb": 32,
         "usd": 0.301,
+        "shared": true,
+        "system": false
+      },
+      {
+        "name": "B16als v2",
+        "vcpus": 16,
+        "memory_gb": 32,
+        "usd": 0.533,
         "shared": true,
         "system": false
       },
@@ -437,10 +527,42 @@
         "system": false
       },
       {
+        "name": "D2as v5",
+        "vcpus": 2,
+        "memory_gb": 8,
+        "usd": 0.086,
+        "shared": false,
+        "system": false
+      },
+      {
+        "name": "E2as v5",
+        "vcpus": 2,
+        "memory_gb": 16,
+        "usd": 0.113,
+        "shared": false,
+        "system": false
+      },
+      {
         "name": "D4als v6",
         "vcpus": 4,
         "memory_gb": 8,
         "usd": 0.161,
+        "shared": false,
+        "system": true
+      },
+      {
+        "name": "D4as v5",
+        "vcpus": 4,
+        "memory_gb": 16,
+        "usd": 0.172,
+        "shared": false,
+        "system": true
+      },
+      {
+        "name": "E4as v5",
+        "vcpus": 4,
+        "memory_gb": 32,
+        "usd": 0.226,
         "shared": false,
         "system": true
       },
@@ -453,34 +575,26 @@
         "system": true
       },
       {
-        "name": "D16als v6",
-        "vcpus": 16,
-        "memory_gb": 32,
-        "usd": 0.643,
-        "shared": false,
-        "system": true
-      },
-      {
-        "name": "D2as v5",
-        "vcpus": 2,
-        "memory_gb": 8,
-        "usd": 0.086,
-        "shared": false,
-        "system": false
-      },
-      {
-        "name": "D4as v5",
-        "vcpus": 4,
-        "memory_gb": 16,
-        "usd": 0.172,
-        "shared": false,
-        "system": true
-      },
-      {
         "name": "D8as v5",
         "vcpus": 8,
         "memory_gb": 32,
         "usd": 0.344,
+        "shared": false,
+        "system": true
+      },
+      {
+        "name": "E8as v5",
+        "vcpus": 8,
+        "memory_gb": 64,
+        "usd": 0.452,
+        "shared": false,
+        "system": true
+      },
+      {
+        "name": "D16als v6",
+        "vcpus": 16,
+        "memory_gb": 32,
+        "usd": 0.643,
         "shared": false,
         "system": true
       },
@@ -493,7 +607,20 @@
         "system": true
       }
     ],
-    "disk_usd": 19.71,
+    "disks": [
+      {
+        "from_vcpus": 1,
+        "usd": 19.71
+      },
+      {
+        "from_vcpus": 8,
+        "usd": 38.01
+      },
+      {
+        "from_vcpus": 16,
+        "usd": 73.22
+      }
+    ],
     "address_usd": 0,
     "balancer_usd": 0.035,
     "versions": [
@@ -530,14 +657,15 @@
     ],
     "by_month": true,
     "promise": "None on the Free tier. 99.95% on Standard and Premium in a region with zones, 99.9% in others",
-    "extras": "A disk of 128 GB, the default for these nodes. The load balancer has an address for traffic in and one for traffic out. The nodes need none",
+    "extras": "The default disk: 128 GB, 256 GB from 8 vCPU and 512 GB from 16 vCPU. The load balancer has an address for traffic in and one for traffic out. The nodes need none",
     "old": "You have to move the cluster to the Premium tier yourself, which gives it 12 more months. From June 1, 2027 Microsoft upgrades clusters that stay on an unsupported version",
-    "note": "Every cluster needs two system nodes with at least 4 vCPU, and the cheap B series is not allowed for them. So small clusters cost more here",
+    "note": "Every cluster on these tiers needs two system nodes with at least 4 vCPU, and the cheap B series is not allowed for them. So small clusters cost more here. AKS Automatic runs the system nodes itself, for $0.16 an hour and a charge for each vCPU that your apps use",
     "sources": [
       "https://azure.microsoft.com/en-us/pricing/details/kubernetes-service/",
       "https://learn.microsoft.com/en-us/azure/aks/supported-kubernetes-versions",
       "https://learn.microsoft.com/en-us/azure/aks/free-standard-pricing-tiers",
       "https://learn.microsoft.com/en-us/azure/aks/use-system-pools",
+      "https://learn.microsoft.com/en-us/azure/aks/intro-aks-automatic",
       "https://learn.microsoft.com/en-us/azure/aks/concepts-storage",
       "https://learn.microsoft.com/en-us/azure/aks/load-balancer-standard",
       "https://azure.microsoft.com/en-us/pricing/details/virtual-machines/linux/",
@@ -645,34 +773,26 @@
         "system": true
       },
       {
-        "name": "c-4",
-        "vcpus": 4,
+        "name": "g-2vcpu-8gb",
+        "vcpus": 2,
         "memory_gb": 8,
+        "usd": 63,
+        "shared": false,
+        "system": true
+      },
+      {
+        "name": "m-2vcpu-16gb",
+        "vcpus": 2,
+        "memory_gb": 16,
         "usd": 84,
         "shared": false,
         "system": true
       },
       {
-        "name": "c-8",
-        "vcpus": 8,
-        "memory_gb": 16,
-        "usd": 168,
-        "shared": false,
-        "system": true
-      },
-      {
-        "name": "c-16",
-        "vcpus": 16,
-        "memory_gb": 32,
-        "usd": 336,
-        "shared": false,
-        "system": true
-      },
-      {
-        "name": "g-2vcpu-8gb",
-        "vcpus": 2,
+        "name": "c-4",
+        "vcpus": 4,
         "memory_gb": 8,
-        "usd": 63,
+        "usd": 84,
         "shared": false,
         "system": true
       },
@@ -685,10 +805,42 @@
         "system": true
       },
       {
+        "name": "m-4vcpu-32gb",
+        "vcpus": 4,
+        "memory_gb": 32,
+        "usd": 168,
+        "shared": false,
+        "system": true
+      },
+      {
+        "name": "c-8",
+        "vcpus": 8,
+        "memory_gb": 16,
+        "usd": 168,
+        "shared": false,
+        "system": true
+      },
+      {
         "name": "g-8vcpu-32gb",
         "vcpus": 8,
         "memory_gb": 32,
         "usd": 252,
+        "shared": false,
+        "system": true
+      },
+      {
+        "name": "m-8vcpu-64gb",
+        "vcpus": 8,
+        "memory_gb": 64,
+        "usd": 336,
+        "shared": false,
+        "system": true
+      },
+      {
+        "name": "c-16",
+        "vcpus": 16,
+        "memory_gb": 32,
+        "usd": 336,
         "shared": false,
         "system": true
       },
@@ -701,7 +853,7 @@
         "system": true
       }
     ],
-    "disk_usd": 0,
+    "disks": [],
     "address_usd": 0,
     "balancer_usd": 15,
     "versions": [
@@ -819,10 +971,34 @@
         "system": true
       },
       {
+        "name": "g7-highmem-1",
+        "vcpus": 2,
+        "memory_gb": 24,
+        "usd": 60,
+        "shared": false,
+        "system": true
+      },
+      {
+        "name": "g7-highmem-2",
+        "vcpus": 2,
+        "memory_gb": 48,
+        "usd": 120,
+        "shared": false,
+        "system": true
+      },
+      {
         "name": "g6-dedicated-4",
         "vcpus": 4,
         "memory_gb": 8,
         "usd": 72,
+        "shared": false,
+        "system": true
+      },
+      {
+        "name": "g7-highmem-4",
+        "vcpus": 4,
+        "memory_gb": 90,
+        "usd": 240,
         "shared": false,
         "system": true
       },
@@ -835,27 +1011,61 @@
         "system": true
       },
       {
+        "name": "g7-highmem-8",
+        "vcpus": 8,
+        "memory_gb": 150,
+        "usd": 480,
+        "shared": false,
+        "system": true
+      },
+      {
         "name": "g6-dedicated-16",
         "vcpus": 16,
         "memory_gb": 32,
         "usd": 288,
         "shared": false,
         "system": true
+      },
+      {
+        "name": "g6-dedicated-32",
+        "vcpus": 32,
+        "memory_gb": 64,
+        "usd": 576,
+        "shared": false,
+        "system": true
       }
     ],
-    "disk_usd": 0,
+    "disks": [],
     "address_usd": 0,
     "balancer_usd": 10,
-    "versions": [],
+    "versions": [
+      {
+        "version": "1.37",
+        "normal_until": "2027-07-29",
+        "ends": "2027-10-21"
+      },
+      {
+        "version": "1.36",
+        "normal_until": "2027-03-26",
+        "ends": "2027-06-17"
+      },
+      {
+        "version": "1.35",
+        "normal_until": "2026-11-25",
+        "ends": "2027-02-28"
+      }
+    ],
     "by_month": false,
-    "promise": "We could not open its page",
+    "promise": "99.9% with high availability. Without it the control plane has no copies",
     "extras": "The disk, the address and some traffic come with each node",
-    "old": "We could not read its rules for old versions",
+    "old": "No paid extension. From the first of these dates a version is deprecated: new clusters cannot use it, and it gets no more regular security fixes. On the second Akamai upgrades the cluster and replaces its nodes",
     "note": "LKE Enterprise costs $300 a month for each cluster. Jakarta and São Paulo cost more",
     "sources": [
       "https://api.linode.com/v4/lke/types",
       "https://api.linode.com/v4/linode/types",
-      "https://api.linode.com/v4/nodebalancers/types"
+      "https://api.linode.com/v4/nodebalancers/types",
+      "https://techdocs.akamai.com/cloud-computing/docs/lke-versioning-and-life-cycle-policy",
+      "https://techdocs.akamai.com/cloud-computing/docs/high-availability-ha-control-plane-on-lke"
     ],
     "last_verified": "2027-01-01"
   }

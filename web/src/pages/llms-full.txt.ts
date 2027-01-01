@@ -189,7 +189,7 @@ export async function GET(): Promise<Response> {
     lines.push(`### ${h.name}`, '');
     for (const t of h.tiers) lines.push(`- Control plane, ${t.name}: $${t.usd} ${per}${t.old_usd === null ? '' : `, $${Number((t.usd + t.old_usd).toFixed(4))} on a version past its normal support`}${t.credit_usd ? `, with a credit of $${t.credit_usd} a month for each billing account` : ''}`);
     lines.push(`- Nodes ${per}: ${h.nodes.map((n) => `${n.name} (${n.vcpus} vCPU, ${n.memory_gb} GB) $${n.usd}`).join(', ')}`);
-    lines.push(`- ${h.disk_usd ? `Default disk of a node $${h.disk_usd} a month. ` : ''}${h.address_usd ? `Public address of a node $${h.address_usd} ${per}. ` : ''}Load balancer with its addresses $${Number(h.balancer_usd.toFixed(4))} ${per}.`);
+    lines.push(`- ${h.disks.map((d) => `Default disk of a node${h.disks.length > 1 ? ` from ${d.from_vcpus} vCPU` : ''} $${d.usd} a month. `).join('')}${h.address_usd ? `Public address of a node $${h.address_usd} ${per}. ` : ''}Load balancer with its addresses $${Number(h.balancer_usd.toFixed(4))} ${per}.`);
     if (h.versions.length > 0) lines.push(`- Versions: ${h.versions.map((v) => `${v.version} normal until ${v.normal_until}, ends ${v.ends}`).join('; ')}`);
     lines.push(`- ${h.place ? `Prices for ${h.place}. ` : ''}Uptime promise: ${h.promise}. Counted with the nodes: ${h.extras}. Old versions: ${h.old}. ${h.note}. Checked ${h.last_verified} at ${h.sources.join(' , ')}`, '');
   }

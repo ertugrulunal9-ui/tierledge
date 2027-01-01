@@ -4,7 +4,7 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
 
 ## Sıradaki
 
-0. **Sonraki sürümden önce.** `cdf2905` ile `20719a4` arası 1 Ocak'ta incelendi ve düzeltildi; `release-reviewer` yalnız sonrasına baksın (eski sürümler sayfasının düzeltmeleri dahil). `data/updates.json` içindeki `aws-activate-founders`, `aws-activate-portfolio` (ücretli plan),
+0. **Sonraki sürümden önce.** `cdf2905` ile `9eaa35b` arası 1 Ocak'ta incelendi ve düzeltildi; `release-reviewer` yalnız sonrasına baksın. `data/updates.json` içindeki `aws-activate-founders`, `aws-activate-portfolio` (ücretli plan),
    `google-cloud-start`, `google-cloud-scale`, `sandboxes:aws-lambda-microvms` ve `sandboxes:aws-agentcore` düzeltmelerinin tarihini yayın gününe çevir. Astro 7 Node 22.23.4 ya da yenisini istiyor: Netlify önizlemesi kurulmadan birleştirme.
 1. **Tarihi belli fiyat değişiklikleri.** Her birini satıcının sayfasında doğrula, sonra kaydı güncelle ve
    `data/updates.json` içine `vendor_change` olarak yaz:
@@ -38,7 +38,7 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
    - DigitalOcean Postgres: plan değişikliği bütün hesaplara ulaşınca (`https://docs.digitalocean.com/release-notes/upcoming/dbaas-plan-changes/`) `digitalocean-postgres` notundaki
      "account by account" cümlesini kaldır. Yayılma geri çekilirse 8 GB ve üstü Standard fiyatlarını ekle.
    - Veritabanı sayfasında eksik olanlar: Amazon Aurora (tablolarda yok, yalnız bir soruda anlatılıyor), Azure, Railway ve Fly.io Postgres. AWS fiyatları `pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/` dosyasından okunuyor.
-   - Barındırma sayfasında eksik olabilecekler: Google Cloud Run, AWS (App Runner, Lightsail, Fargate), Azure, Coolify. `data/app_hosts.json` içindeki boylar satıcının listesinden elle seçildi;
+   - Barındırma sayfasında eksik olabilecekler: AWS Fargate (yük dengeleyicisiyle), Azure Container Apps, Coolify. Cloud Run bütün ay açık bir kapsayıcı olarak hesaplanıyor; istek başına ödenen hâli yalnız bir soruda. `data/app_hosts.json` içindeki boylar satıcının listesinden elle seçildi;
      satıcı yeni bir boy eklerse kayıt kendiliğinden öğrenmez. Netlify Server ve Cloudflare Containers da belleğe göre satılıyor, tabloda yoklar. Hetzner CX geri gelirse orada da CPX yerine CX yazılır.
    - E-posta sayfasında eksik olabilecekler: Brevo, MailerSend, Mailtrap, Loops. SendGrid aşım fiyatları Twilio'nun PDF'inden geliyor (fiyat sayfasındaki "Download PDF"); her kontrolde oraya da bak.
 3. **Auth0 50.000 kullanıcı üstü.** Auth0 bu sınırın üstünde fiyat yayınlamıyor (30.000 üstü yalnızca auth0.com/pricing.md içinde),
@@ -99,8 +99,9 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
   Heroku Performance dyno'ları taşınma hesaplayıcısında yok: kendi işlemcileri var, bellekle karşılaştırılamaz.
 - `/payment-fees/`: Creem kayıtlı kart taşımayı geliştiriyor, Dodo'nun fiyat sayfası ile soru sayfası PayPal konusunda çelişiyor. Kayıtlar kontrol edilirken ikisine de bak.
   ABD dışındaki satıcının ödeme alma kesintisi (Paddle 15 dolar, Lemon Squeezy %1, Polar en çok %1,25) metinde var, hesapta seçilemiyor.
-- `/kubernetes-pricing/` sayfasında olmayanlar: Vultr, Scaleway, OVHcloud ve Civo (fiyat sayfaları ya da API'leri okunamadı veya bakılmadı), Arm sunucular, GKE Autopilot ve AKS Automatic hesabı, Linode'un sürüm kuralları.
-  Sürüm tarihleri her ay değişebilir: EKS ve GKE yeni sürüm çıkarınca `kubernetes_hosts.json` içindeki `versions` listesine ekle. GKE 1.34'ün normal desteği 25 Ocak'ta bitiyor.
+- `/kubernetes-pricing/` sayfasında olmayanlar: Vultr, Scaleway, OVHcloud ve Civo (fiyat sayfaları ya da API'leri okunamadı veya bakılmadı), Arm sunucular, GKE Autopilot ve AKS Automatic hesabı, Google'ın N1 ve N2 sunucularındaki kendiliğinden gelen indirim, DigitalOcean'ın boyu ayrı ayrı seçilen v5 sunucuları.
+  Sunucu listesi, 16 işlemci ve 64 GB'a kadar her boyun en ucuzu: yeni bir aile çıkınca satıcının bütün listesinden yeniden seçilmeli.
+  Sürüm tarihleri her ay değişebilir: EKS, GKE, AKS, DigitalOcean ve Linode yeni sürüm çıkarınca `kubernetes_hosts.json` içindeki `versions` listesine ekle. GKE 1.34'ün normal desteği 25 Ocak'ta bitiyor.
 - `/redis-pricing/` sayfasında olmayanlar: Aiven, Redis Cloud Pro (ayda en az $200), Azure'un Compute ve Flash boyları, Memorystore for Valkey'in çok parçalı kurulumu, ElastiCache'in Frankfurt fiyatları.
   Azure Managed Redis'in 175 GB'tan büyük boyları önizlemede; genel kullanıma açılınca ekle. Railway'in satırı işlemci ücretini içermiyor.
 - `/cloud-support-pricing/` sayfasında bilinmeyenler: MongoDB'nin Enterprise ve 1 saatlik seçeneğinin en az tutarı, Heroku Success Plan fiyatları, Fly.io Premium'un gece de geçerli olup olmadığı,
