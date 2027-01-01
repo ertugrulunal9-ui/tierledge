@@ -22847,12 +22847,14 @@
       ],
       "metered": null,
       "system_gb": 0.0,
-      "note": "This is for a container that stays on all month, in Iowa with traffic to North America. By default Cloud Run bills only while it answers requests, and an app with few visitors can cost nothing.",
+      "note": "This is for a service that stays on all month, in Iowa with traffic to North America. By default Cloud Run bills only while it answers requests, and an app with few visitors can cost nothing.",
       "sources": [
         "https://cloud.google.com/run/pricing",
         "https://cloud.google.com/vpc/network-pricing",
         "https://docs.cloud.google.com/run/docs/configuring/services/memory-limits",
         "https://docs.cloud.google.com/run/docs/configuring/billing-settings",
+        "https://docs.cloud.google.com/run/docs/instances/create-and-manage-instances",
+        "https://docs.cloud.google.com/run/docs/configuring/instances/cpu",
         "https://cloud.google.com/security/compliance/soc-2"
       ],
       "last_verified": "2027-01-01"
@@ -36132,6 +36134,14 @@
           "system": true
         },
         {
+          "name": "x8i.large",
+          "vcpus": 2,
+          "memory_gb": 32.0,
+          "usd": 0.21883,
+          "shared": false,
+          "system": true
+        },
+        {
           "name": "c6a.xlarge",
           "vcpus": 4,
           "memory_gb": 8.0,
@@ -36152,6 +36162,14 @@
           "vcpus": 4,
           "memory_gb": 32.0,
           "usd": 0.226,
+          "shared": false,
+          "system": true
+        },
+        {
+          "name": "x8i.xlarge",
+          "vcpus": 4,
+          "memory_gb": 64.0,
+          "usd": 0.43766,
           "shared": false,
           "system": true
         },
@@ -36569,6 +36587,14 @@
           "system": false
         },
         {
+          "name": "FX2ms v2",
+          "vcpus": 2,
+          "memory_gb": 42.0,
+          "usd": 0.221,
+          "shared": false,
+          "system": false
+        },
+        {
           "name": "D4als v6",
           "vcpus": 4,
           "memory_gb": 8.0,
@@ -36589,6 +36615,14 @@
           "vcpus": 4,
           "memory_gb": 32.0,
           "usd": 0.226,
+          "shared": false,
+          "system": true
+        },
+        {
+          "name": "FX4ms v2",
+          "vcpus": 4,
+          "memory_gb": 84.0,
+          "usd": 0.443,
           "shared": false,
           "system": true
         },
@@ -36903,7 +36937,7 @@
       "promise": "None without high availability, 99.95% with it",
       "extras": "The disk, the address and some traffic come with each node. The load balancer is the network type, the default since version 1.33. The HTTP type costs $12",
       "old": "No paid extension. 30 days after the end of support DigitalOcean upgrades the cluster, even when automatic upgrades are off",
-      "note": "From version 1.36 on, a cluster that is created through the API gets high availability for $40 a month unless you turn it off",
+      "note": "From version 1.36 on, a cluster that is created through the API gets high availability for $40 a month unless you turn it off. Nodes can also be v5 Droplets, whose processors and memory you choose one by one. They are not in our list and cost less for some sizes between the bundled ones",
       "sources": [
         "https://www.digitalocean.com/pricing/kubernetes",
         "https://docs.digitalocean.com/products/kubernetes/details/pricing/",

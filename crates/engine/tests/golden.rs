@@ -2602,6 +2602,10 @@ fn kubernetes_counts_the_fee_the_nodes_and_what_they_need() {
     assert_eq!(node("google-gke"), ("e2-highmem-2".into(), 197.98));
     assert_eq!(node("digitalocean-kubernetes"), ("m-2vcpu-16gb".into(), 252.0));
     assert_eq!(node("linode-lke"), ("g7-highmem-1".into(), 180.0));
+    // Types with little processor and much memory: x8i.large at $0.21883 and FX2ms v2 at $0.221, not twice the size at $0.452.
+    let forty = |id: &str, memory: f64| cost(id, 3, memory, 2, full).map(|e| (e.node.unwrap(), e.nodes_usd)).unwrap();
+    assert_eq!(forty("amazon-eks", 32.0), ("x8i.large".into(), 479.24));
+    assert_eq!(forty("azure-aks", 40.0).0, "FX2ms v2");
     // Azure gives larger nodes a larger disk: $38.01 for 256 GB from 8 vCPU on, and $19.71 for 128 GB below.
     let disks = |nodes: u32, vcpus: u32| cost("azure-aks", nodes, 4.0, vcpus, full).map(|e| e.extras_usd);
     assert_eq!((disks(3, 2), disks(20, 8), disks(2, 16)), (Some(59.13), Some(760.2), Some(146.44)));

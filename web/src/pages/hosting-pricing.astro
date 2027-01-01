@@ -82,10 +82,10 @@ const faqs = [
   },
   {
     q: 'What does Google Cloud Run cost?',
-    a: `By default only the time in which a container answers requests: $0.000024 a second for each vCPU, $0.0000025 for each GB of memory, and $0.40 for a million requests. Each month 180,000 vCPU-seconds, 360,000 GB-seconds and 2 million requests are free in Iowa, so a container with 1 vCPU and 1 GB that is busy for an hour a day costs nothing. The first visitor after a break waits for it to start. To avoid that, keep one copy warm: while it waits it costs $0.0000025 a second for each vCPU and each GB, here $13.14 a month. One that also works between requests is billed for the whole month and costs ${price('google-cloud-run', quiet)}, far more than on Fly.io or DigitalOcean, because you pay for a whole vCPU. Traffic costs $0.12 per GB after the first.`,
+    a: `By default only the time in which a container answers requests: $0.000024 a second for each vCPU, $0.0000025 for each GB of memory, and $0.40 for a million requests. Each month 180,000 vCPU-seconds, 360,000 GB-seconds and 2 million requests are free in Iowa, so a container with 1 vCPU and 1 GB that is busy for an hour a day costs nothing. The first visitor after a break waits for it to start. To avoid that, keep one copy warm: while it waits it costs $0.0000025 a second for each vCPU and each GB, here $13.14 a month. A service that also works between requests is billed for the whole month and costs ${price('google-cloud-run', quiet)}, far more than on Fly.io or DigitalOcean. Google has a cheaper way for a single copy that never scales, called Cloud Run instances: at its listed prices 1 vCPU and 1 GB come to $5.78 a month. It is still a preview, you get a sixteenth of the vCPU all the time and more in bursts, and Iowa, South Carolina and Belgium do not have it yet. Traffic costs $0.12 per GB after the first.`,
   },
   {
-    q: 'Which AWS service runs a container for the least money?',
+    q: 'Which AWS service runs a container that is always on for the least money?',
     a: `Lightsail, for an app that needs up to 1 GB: ${price('lightsail-containers', quiet)} a month with a load balancer and 500 GB of traffic. App Runner takes no new customers, and AWS recommends Amazon ECS Express Mode in its place. That has no fee of its own, but you pay for Fargate, for traffic and for an Application Load Balancer, and the load balancer alone starts at $0.0225 an hour, or $16.43 a month, in Virginia. Several apps can share it.`,
   },
   {
@@ -107,7 +107,7 @@ const jsonLd = [
   <p class="subtitle">The same app on {rows.length} hosts: as a container, on a server you run, or billed by request. Last checked {checkedSpan(checked)}.</p>
 
   <div class="answer-box">
-    <strong>Direct answer:</strong> A container with 1 GB of memory that is always on costs, before traffic, {price('flyio-machines', quiet)} a month on Fly.io, {price('digitalocean-app-platform', quiet)} on DigitalOcean App Platform and as an Amazon Lightsail container, about {price('railway-services', quiet)} on Railway, {price('render-web', quiet)} on Render (with 2 GB), {price('google-cloud-run', quiet)} on Google Cloud Run and {price('heroku-dynos', quiet)} on Heroku. A server for the same app costs {price('hetzner-cloud', quiet)} at Hetzner and {price('digitalocean-droplets', quiet)} at DigitalOcean, and you run it yourself. Vercel, Netlify and Cloudflare bill requests instead: a million with 50 GB of traffic cost a company {price('vercel')}, {price('netlify')} and {price('cloudflare')}.
+    <strong>Direct answer:</strong> A container with 1 GB of memory that is always on costs, before traffic, {price('flyio-machines', quiet)} a month on Fly.io, {price('digitalocean-app-platform', quiet)} on DigitalOcean App Platform and as an Amazon Lightsail container, about {price('railway-services', quiet)} on Railway, {price('render-web', quiet)} on Render (with 2 GB), {price('google-cloud-run', quiet)} as a Google Cloud Run service and {price('heroku-dynos', quiet)} on Heroku. A server for the same app costs {price('hetzner-cloud', quiet)} at Hetzner and {price('digitalocean-droplets', quiet)} at DigitalOcean, and you run it yourself. Vercel, Netlify and Cloudflare bill requests instead: a million with 50 GB of traffic cost a company {price('vercel')}, {price('netlify')} and {price('cloudflare')}.
   </div>
 
   <div class="panel stack-gap" id="calculator">
@@ -180,7 +180,7 @@ const jsonLd = [
         </tbody>
       </table>
     </div>
-    <p style="margin:10px 0 0;">A server needs about 512 MB for its system, so you see the next size up. The same goes for sizes that a host does not sell: 2 GB instead of 1 GB on Render, 14 GB instead of 4 or 8 GB on Heroku. Heroku sells its dynos from 2.5 GB up only to customers with an established payment history. The smallest machine on Fly.io is free for one person as long as machine and traffic stay below $5. Railway bills what the app uses, so its prices are for an app that fills its memory and keeps {CPU_SHARE} of a processor busy. The other hosts bill the size, however little of it you use. That is also how Google Cloud Run bills a container that stays on. Its usual way is to bill by request: see the question below.</p>
+    <p style="margin:10px 0 0;">A server needs about 512 MB for its system, so you see the next size up. The same goes for sizes that a host does not sell: 2 GB instead of 1 GB on Render, 14 GB instead of 4 or 8 GB on Heroku. Heroku sells its dynos from 2.5 GB up only to customers with an established payment history. The smallest machine on Fly.io is free for one person as long as machine and traffic stay below $5. Railway bills what the app uses, so its prices are for an app that fills its memory and keeps {CPU_SHARE} of a processor busy. The other hosts bill the size, however little of it you use. That is also how Google Cloud Run bills a service that stays on. It has two cheaper ways, by request and for a single copy: see the question below.</p>
   </div>
 
   <div class="panel" id="by-requests">
@@ -245,7 +245,7 @@ const jsonLd = [
     <ul style="margin:0; padding-left:20px;">
       <li><strong>Traffic.</strong> Render bills $0.15 for each GB after the first 5 or 25, Railway $0.05, Fly.io $0.02. Hetzner includes 20 TB. For large files, see <a href="/bandwidth/">bandwidth pricing by host</a>.</li>
       <li><strong>The database.</strong> On a server you can run it next to your app. Elsewhere it is billed on top or uses up what the plan includes. See <a href="/postgres-pricing/">what Postgres costs</a>.</li>
-      <li><strong>The processor.</strong> The small sizes of Fly.io, Heroku and DigitalOcean share it with other customers, and Render's $7 size has half of one. An app that computes a lot needs a bigger or dedicated size, which costs more.</li>
+      <li><strong>The processor.</strong> The small sizes of Fly.io, Heroku and DigitalOcean share it with other customers, Render's $7 size has half of one, and Lightsail's $10 size a quarter. An app that computes a lot needs a bigger or dedicated size, which costs more.</li>
       <li><strong>Several apps.</strong> A server can run many of them for one price, and most containers are billed one by one. See <a href="/side-projects/">who charges for every project</a>.</li>
       <li><strong>A limit on the bill.</strong> Not every host stops when your budget is used up. See <a href="/spending-limits/">spending limits</a>.</li>
       <li><strong>Netlify Server.</strong> Netlify can also keep a Node.js server running, billed by memory: 3 credits an hour for 1 GB, so 2,190 of the 3,000 credits in Pro for a full month. An instance stops after 5 minutes without visitors. Accounts created before December 16, 2026 pay from January 7, 2027.</li>

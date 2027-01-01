@@ -4,7 +4,7 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
 
 ## Sıradaki
 
-0. **Sonraki sürümden önce.** `cdf2905` ile `9eaa35b` arası 1 Ocak'ta incelendi ve düzeltildi; `release-reviewer` yalnız sonrasına baksın. `data/updates.json` içindeki `aws-activate-founders`, `aws-activate-portfolio` (ücretli plan),
+0. **Sonraki sürümden önce.** `cdf2905` ile `46b9e57` arası 1 Ocak'ta incelendi ve düzeltildi; `release-reviewer` yalnız sonrasına baksın. `data/updates.json` içindeki `aws-activate-founders`, `aws-activate-portfolio` (ücretli plan),
    `google-cloud-start`, `google-cloud-scale`, `sandboxes:aws-lambda-microvms` ve `sandboxes:aws-agentcore` düzeltmelerinin tarihini yayın gününe çevir. Astro 7 Node 22.23.4 ya da yenisini istiyor: Netlify önizlemesi kurulmadan birleştirme.
 1. **Tarihi belli fiyat değişiklikleri.** Her birini satıcının sayfasında doğrula, sonra kaydı güncelle ve
    `data/updates.json` içine `vendor_change` olarak yaz:
@@ -38,7 +38,7 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
    - DigitalOcean Postgres: plan değişikliği bütün hesaplara ulaşınca (`https://docs.digitalocean.com/release-notes/upcoming/dbaas-plan-changes/`) `digitalocean-postgres` notundaki
      "account by account" cümlesini kaldır. Yayılma geri çekilirse 8 GB ve üstü Standard fiyatlarını ekle.
    - Veritabanı sayfasında eksik olanlar: Amazon Aurora (tablolarda yok, yalnız bir soruda anlatılıyor), Azure, Railway ve Fly.io Postgres. AWS fiyatları `pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/` dosyasından okunuyor.
-   - Barındırma sayfasında eksik olabilecekler: AWS Fargate (yük dengeleyicisiyle), Azure Container Apps, Coolify. Cloud Run bütün ay açık bir kapsayıcı olarak hesaplanıyor; istek başına ödenen hâli yalnız bir soruda. `data/app_hosts.json` içindeki boylar satıcının listesinden elle seçildi;
+   - Barındırma sayfasında eksik olabilecekler: AWS Fargate (yük dengeleyicisiyle), Azure Container Apps, Coolify. Cloud Run bütün ay açık bir kapsayıcı olarak hesaplanıyor; istek başına ödenen hâli yalnız bir soruda. Cloud Run instances ön izlemeden çıkınca ya da Iowa'da satılınca hesaba girsin. `data/app_hosts.json` içindeki boylar satıcının listesinden elle seçildi;
      satıcı yeni bir boy eklerse kayıt kendiliğinden öğrenmez. Netlify Server ve Cloudflare Containers da belleğe göre satılıyor, tabloda yoklar. Hetzner CX geri gelirse orada da CPX yerine CX yazılır.
    - E-posta sayfasında eksik olabilecekler: Brevo, MailerSend, Mailtrap, Loops. SendGrid aşım fiyatları Twilio'nun PDF'inden geliyor (fiyat sayfasındaki "Download PDF"); her kontrolde oraya da bak.
 3. **Auth0 50.000 kullanıcı üstü.** Auth0 bu sınırın üstünde fiyat yayınlamıyor (30.000 üstü yalnızca auth0.com/pricing.md içinde),

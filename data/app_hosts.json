@@ -589,12 +589,12 @@
     ],
     "metered": null,
     "system_gb": 0,
-    "note": "This is for a container that stays on all month, in Iowa with traffic to North America. By default Cloud Run bills only while it answers requests, and an app with few visitors can cost nothing.",
+    "note": "This is for a service that stays on all month, in Iowa with traffic to North America. By default Cloud Run bills only while it answers requests, and an app with few visitors can cost nothing.",
     "sources": [
       "https://cloud.google.com/run/pricing",
       "https://cloud.google.com/vpc/network-pricing",
       "https://docs.cloud.google.com/run/docs/configuring/services/memory-limits",
-      "https://docs.cloud.google.com/run/docs/configuring/billing-settings",
+      "https://docs.cloud.google.com/run/docs/configuring/billing-settings", "https://docs.cloud.google.com/run/docs/instances/create-and-manage-instances", "https://docs.cloud.google.com/run/docs/configuring/instances/cpu",
       "https://cloud.google.com/security/compliance/soc-2"
     ],
     "last_verified": "2027-01-01"
