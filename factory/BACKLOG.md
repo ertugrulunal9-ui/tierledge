@@ -4,19 +4,10 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
 
 ## Sıradaki
 
-0. **1 Ocak sürümü tek sürümdür** (sahibinin kararı, 27 Aralık). `claude/adoring-ritchie-9e3f67` dalı `claude/admiring-ritchie-ujpe5r` dalına alındı ve
-   birleşmiş hâli incelendi: yayın bu daldan çıkar. Yayınlarken `data/updates.json` içindeki 27 ve 28 Aralık tarihli kayıtlara (Anthropic, Better Auth, Amazon SES, Resend, Cloudflare, Fly.io, MongoDB Atlas, Dodo Payments) yayın gününü yaz,
-   Gemini değişikliğini `vendor_change` olarak ekle ve paketi yeniden çıkar.
-   Sürümden sonraki ilk iş: Astro 5'ten 7'ye geçiş (`npm audit` 5 için uyarı veriyor; site durağan olduğu için acil değil). 31 Aralık'ta bir kopyada denendi: `astro.config.mjs` içine `compressHTML: true` yazılınca
+0. **Astro 5'ten 7'ye geçiş.** `npm audit` 5 için uyarı veriyor; site durağan olduğu için acil değil. 31 Aralık'ta bir kopyada denendi: `astro.config.mjs` içine `compressHTML: true` yazılınca
    metinler aynı kalıyor ve `check-site.mjs` geçiyor. O ayar olmadan satır sonundaki boşluklar atılıyor ve sözcükler birleşiyor.
 1. **Tarihi belli fiyat değişiklikleri.** Her birini satıcının sayfasında doğrula, sonra kaydı güncelle ve
    `data/updates.json` içine `vendor_change` olarak yaz:
-   - 1 Ocak sürümünden önce: `release-reviewer` ajanı son incelemeden sonraki commit'leri incelesin. `c0cc5f0` ve öncesi incelendi.
-     Gemini, Clerk ve düzeltme tarihlerindeki değişiklik 29 Aralık'ta bir kopyada, saat 1 Ocak'a alınarak denendi: bütün denetimler geçti. O gün Google ve Clerk sayfalarını okumadan uygulama.
-   - 1 Ocak 2027: Gemini 3.8 Flash iki katına çıkıyor. Yeni fiyatı ana fiyat yap, `scheduled_price` alanını kaldır,
-     `data/older_models.json` içindeki Gemini 3.6 Flash için de aynısını yap. Gemini 3.8 Flash ve Gemini Helium notlarındaki "From Jan 1" cümlesini geçmişe çevir, yayınla.
-     `data/text_to_speech.json` içindeki iki Gemini 3.8 TTS kaydı şimdiden yeni fiyatla yazıldı ("since January 1, 2027"): yayından önce Google'ın sayfasında doğrula, değişmediyse düzelt. Bu yüzden 1 Ocak'tan önce yayınlama.
-     Aynı gün Clerk dizin eşitlemesini (SCIM) ücretlendirmeye başlıyor: Clerk SSO notundaki ve `/sso-pricing/` sayfasındaki "from January 1, 2027" ifadesini şimdiki zamana çevir.
    - 6 Ocak 2027: tts-1, tts-1-hd ve gpt-4o-mini-tts kapanıyor. `/text-to-speech-pricing/` hesaplayıcısı onları o gün bırakıyor. Metinler tarihten sonra da doğru okunuyor; sonraki yayında cevap kutusunu, soruları, açıklamayı ve paylaşım kartını geçmiş zamana çevir.
    - 28 Ocak 2027: Google Cloud'un Long Audio Synthesis yolu kapanıyor. `/text-to-speech-pricing/` içindeki cümleyi kaldır. 30 Ocak'ta eski Gemini TTS önizlemeleri kapanıyor.
    - Metinden sese, buradan okunamayanlar: Deepgram Aura-1'in dilleri, Polly ve Deepgram'ın istek sınırları, Polly Standard'ın ücretsiz hakkının süresi (Amazon'un sayfaları çelişiyor), Speechmatics çevirisinin zaman bilgisi. Bir sayfa bunu açıkça söylerse kaydı tamamla.
@@ -26,7 +17,6 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
    - 31 Mart 2027: Lemon Squeezy kapanıyor. O günden sonra `/payment-fees/` metinlerini geçmiş zamana çevir. 1 Aralık 2027'de Stripe'ın geçiş indirimi bitiyor.
    - 20 Ocak 2027: Vercel, Flat Rate CDN'deki ekiplerde de ISR yazmalarını Observability Plus olayı olarak faturalıyor. `/log-pricing/` içindeki "free until January 19, 2027" ayracını kaldır.
    - 14 Ocak, 22 Ocak ve 1 Nisan 2027: `/llm/shutdown-dates/` tarihlerini kaynak sayfalarda yeniden oku (`older_models.json` `shutdown`, `closing_models.json`). Metinler tarihten sonra da doğru kalacak biçimde yazıldı. Kapanan modelin fiyatı satıcının sayfasından silinirse kaydı olduğu gibi bırak, `last_verified` değişmez.
-   - 1 Ocak sürümünden önce: FLUX 3.1 Image'ın %25 tanıtım indirimi 31 Aralık'ta bitiyor. `data/image_generation.json` şimdiden indirimsiz fiyatla yazıldı: bfl.ai/pricing sayfasında doğrula.
    - 1 Ocak'tan sonra: Azure MAI-Transcribe-2'nin saati 31 Aralık'a kadar kampanyayla $0.10. Yeni fiyatı oku ve modeli `data/transcription.json`'a ekle, kampanya bitmeden ekleme.
    - 13 Şubat 2027: Deepgram'ın canlı ses kampanyası bitiyor (Nova-3 $0.0048, öncesi $0.0077). Fiyatı ve notu yeniden oku.
    - 10 Şubat 2027: gpt-image-2 kapanıyor. `/image-generation-pricing/` hesaplayıcısı onu o gün bırakıyor. Sonraki yayında cevap kutusunu, taşınma tablosunu, soruları ve açıklamayı geçmiş zamana çevir. 15 Mart'ta Gemini 2.5 Flash Image için de.
@@ -54,7 +44,7 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
 4. **Mistral 5 Flash ve Nano.** Fiyatları yayınlandı ama ikisi de önizlemede. Önizleme bitince ekle.
    - **Açık modeller: yayına hazır.** Eksik satıcılar: SambaNova (fiyat sayfası bulunamadı), Nebius (ağ kapalı), Amazon Bedrock. Eksik modeller: Mistral'in açık modelleri, Hy4, Step 5, Nemotron.
      Alibaba'nın fiyatı "Global" kapsamı, Qwen3.8 27B'de "International"; Qwen4 35B'nin önbellek fiyatı yalnız konsolunda yazıyor.
-     Fireworks'ün toplu işleri durdurulmuş durumda: 1 Ocak öncesi `docs.fireworks.ai/guides/batch-inference` sayfasına yeniden bak.
+     Fireworks'ün toplu işleri 1 Ocak'ta hâlâ durdurulmuştu: `docs.fireworks.ai/guides/batch-inference` sayfasına her ay bak.
      DeepInfra'nın iki indirimi (Kimi K3.1 Pro %5, Qwen4 35B A3B %20) tarih vermiyor: her ay bak. Llama'nın Groq'ta fiyatı yok, yalnız sözleşmeyle.
    - Grok: `docs.grok.com` sayfalarının sonuna `.md` yazınca düz metin geliyor. Fiyatlar `developers/pricing`, kapanan adlar `developers/migration` altında.
 5. **Scaleway kredi programı.** Sayfası otomatik okumayı reddediyor (403), kayıt 20 Aralık'tan kalma. Arama sonuçları
@@ -90,7 +80,7 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
 - `/ai-agent-cost/`: Claude Code'un geliştirici başına günlük ortalaması (13 dolar) ve önbelleğin ömrü sayfanın metninde duruyor, veri dosyasında değil: üç ayda bir `code.claude.com/docs/en/costs`
   ve satıcıların önbellek sayfalarından (`cache_rules.source_url`) yeniden oku. 12 Ocak'tan sonra "From January 12, 2027" cümlesini şimdiki zamana çevir.
   Eklenebilir: Batch fiyatı, başarısız denemelerin payı, yoğun olmayan saat.
-- `/search-api-pricing/`: metinler Google'ın 1 Ocak 2027 kapanışını tarihe bakarak kendiliğinden geçmiş zamana çeviriyor; o günden sonraki ilk yayında Google'ın sayfasını yeniden oku.
+- `/search-api-pricing/`: metinler Google'ın 1 Ocak 2027 kapanışını tarihe bakarak kendiliğinden geçmiş zamana çeviriyor. 1 Ocak'ta Google'ın sayfası hâlâ kapanışı 1 Ocak olarak yazıyordu.
   Olmayanlar: Mistral'ın web araması (fiyatı sayfasından okunamadı), Exa ve Linkup'ın derin aramaları, Bright Data, DataForSEO, SearchApi (okunmadı). Cloudflare'in arama API'si beta'dan çıkınca fiyatını yeniden oku.
   Sonuç başına ek ücret (Exa, Parallel, Firecrawl) hesaplayıcıda yok, tabloda yazıyor.
 - Ocakta MongoDB Atlas'ın ayrılmış sunucularına ücretsiz Developer desteği geliyor (mongodb.com/pricing.md). Başlayınca kaydın notuna ekle.

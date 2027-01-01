@@ -2,7 +2,15 @@
 
 En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı rakamları sohbetteki raporda kalır.
 
-## Vardiya arası: 27, 28, 29, 30 ve 31 Aralık 2026 (1 Ocak sürümüne girecek)
+## 1 Ocak 2027: büyük sürüm
+
+- Yayınlanan: aşağıdaki Aralık işlerinin tamamı, 81 yeni sayfa (181'den 262'ye).
+- O sabah satıcı sayfalarında okunup uygulananlar: Gemini 3.8 Flash ve 3.6 Flash iki katına çıktı, Gemini 3.8'in iki ses modeli de. FLUX 3.1 Image indirimi bitti. Clerk dizin eşitlemesi ücretli oldu.
+  Vultr'da iki sunucunun São Paulo'daki satışı değişti.
+- Öğrenilen: planlanmış fiyatı olan model kalmayınca `llms-full.txt.ts` tür denetiminden geçmedi, çünkü türler paketin o günkü içeriğinden çıkıyordu. Paketi kullanan kod `Dataset` türüyle okumalı.
+  1 Ocak provası tür denetimini çalıştırmıyordu, bu yüzden hata yayın sabahı çıktı.
+
+## Vardiya arası: 27, 28, 29, 30 ve 31 Aralık 2026 (1 Ocak sürümüne girdi)
 
 **Üretilen:**
 - `/postgres-pricing/` artık Amazon RDS ve Google Cloud SQL'i de fiyatlıyor (sekiz Postgres hizmeti). Üç yeni karşılaştırma ve iki alternatif sayfası var. En küçük RDS sunucusu $11.68,

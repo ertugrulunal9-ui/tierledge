@@ -70,7 +70,8 @@ export async function GET(): Promise<Response> {
   lines.push('');
 
   lines.push(`## LLM API Models (${bundle.models.length} current, ${bundle.older_models.length} older)`, '');
-  for (const m of [...bundle.models, ...bundle.older_models]) {
+  const everyModel = [...(bundle as Dataset).models, ...(bundle as Dataset).older_models];
+  for (const m of everyModel) {
     const lc = m.long_context_threshold_tokens
       ? ` | long-context ${m.long_context_threshold_tokens % 1000 === 999 ? `>=${m.long_context_threshold_tokens + 1}` : `>${m.long_context_threshold_tokens}`} tok: $${m.long_context_input_per_1m_usd}/$${m.long_context_output_per_1m_usd}`
       : '';

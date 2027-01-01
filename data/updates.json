@@ -1,69 +1,76 @@
 [
   {
-    "date": "2026-12-31",
+    "date": "2027-01-01",
+    "record_id": "google/gemini-3.8-flash",
+    "kind": "vendor_change",
+    "before": "$0.75 per 1M input tokens, $3.75 per 1M output tokens and $0.075 per 1M cached tokens.",
+    "after": "All three doubled when the introductory price ended: $1.50, $7.50 and $0.15. Gemini 3.6 Flash changed by the same amounts."
+  },
+  {
+    "date": "2027-01-01",
     "record_id": "supabase",
     "kind": "correction",
     "before": "A free project was said to pause after 7 days without use.",
     "after": "Supabase pauses it when its database gets few queries over 7 days, so a project with a little use can pause too. A few queries each day are normally enough to keep it running."
   },
   {
-    "date": "2026-12-29",
+    "date": "2027-01-01",
     "record_id": "hetzner",
     "kind": "correction",
     "before": "The comparison with DigitalOcean said that DigitalOcean has the higher prices above 1 GB of memory.",
     "after": "That holds in Helsinki. In Nuremberg Hetzner costs more with 1, 2 and 8 GB, in the USA up to 16 GB, and in Singapore at every size in our table. The page now compares both by location."
   },
   {
-    "date": "2026-12-28",
+    "date": "2027-01-01",
     "record_id": "mongodb-atlas",
     "kind": "correction",
     "before": "A SOC2 report was said to need a dedicated cluster, from $56.94 a month.",
     "after": "MongoDB's report covers Atlas and leaves out only previews. The Free and Flex clusters now count as covered."
   },
   {
-    "date": "2026-12-28",
+    "date": "2027-01-01",
     "record_id": "dodo-payments",
     "kind": "correction",
     "before": "Only your bank was said to charge for a wire outside the US.",
     "after": "Dodo also takes a fee from an international SWIFT wire. A transfer to a local account avoids it."
   },
   {
-    "date": "2026-12-28",
+    "date": "2027-01-01",
     "record_id": "flyio",
     "kind": "correction",
     "before": "A machine with 512 MB was priced at $4.39 a month, the price with two shared processors.",
     "after": "With one shared processor it costs $3.70, so we use that. The $5 of free usage then also covers 65 GB of traffic instead of 30 GB."
   },
   {
-    "date": "2026-12-28",
+    "date": "2027-01-01",
     "record_id": "cloudflare",
     "kind": "correction",
     "before": "The 30M CPU-ms of Workers Paid lasted as long as its 10M requests, which left out up to $0.80 a month.",
     "after": "At 7 ms a request they are used up after about 4.3M requests. From there we add $0.02 per million CPU-ms, as in Cloudflare's own example."
   },
   {
-    "date": "2026-12-27",
+    "date": "2027-01-01",
     "record_id": "anthropic-startup-program",
     "kind": "correction",
     "before": "Marked as a waitlist.",
     "after": "Marked as paused, because the program accepts no new applications while its cohort is full."
   },
   {
-    "date": "2026-12-27",
+    "date": "2027-01-01",
     "record_id": "better-auth",
     "kind": "correction",
     "before": "The optional hosted dashboard costs $20/mo.",
     "after": "It is free for one person. More people need the $20/mo plan."
   },
   {
-    "date": "2026-12-27",
+    "date": "2027-01-01",
     "record_id": "aws-ses",
     "kind": "correction",
     "before": "Attachments were listed as a charge of the à la carte plan only.",
     "after": "They cost $0.12/GB on Essentials too."
   },
   {
-    "date": "2026-12-27",
+    "date": "2027-01-01",
     "record_id": "resend",
     "kind": "correction",
     "before": "Extra emails were priced one by one.",

@@ -1492,8 +1492,7 @@
         "disk_gb": 448,
         "available": true,
         "prices": [
-          { "region": "most", "usd": 144, "eur": null, "included_traffic": 6144 },
-          { "region": "sao-paulo", "usd": 216, "eur": null, "included_traffic": 6144 }
+          { "region": "most", "usd": 144, "eur": null, "included_traffic": 6144 }
         ]
       },
       {
@@ -1657,7 +1656,8 @@
         "disk_gb": 25,
         "available": true,
         "prices": [
-          { "region": "most", "usd": 6, "eur": null, "included_traffic": 2048 }
+          { "region": "most", "usd": 6, "eur": null, "included_traffic": 2048 },
+          { "region": "sao-paulo", "usd": 9, "eur": null, "included_traffic": 2048 }
         ]
       },
       {
