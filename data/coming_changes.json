@@ -1,0 +1,697 @@
+[
+  {
+    "id": "github-copilot-discounts",
+    "vendor": "GitHub",
+    "title": "30% off Copilot Fusion and Adaptive code reviews",
+    "date": "2026-12-31",
+    "kind": "offer",
+    "prices": [],
+    "change": "The discount on model costs with Copilot Fusion ends, and so does the one on automatic code reviews at Adaptive effort.",
+    "who": "Paid Copilot plans that use either of them.",
+    "action": "Expect the same work to use about 43% more credits.",
+    "path": "/github-copilot-credits/",
+    "sources": [
+      "https://docs.github.com/en/copilot/concepts/billing/usage-based-billing-for-individuals",
+      "https://docs.github.com/en/copilot/concepts/agents/code-review"
+    ],
+    "last_verified": "2026-12-27"
+  },
+  {
+    "id": "gemini-3-8-flash-price",
+    "vendor": "Google",
+    "title": "Gemini 3.8 Flash, Gemini 3.7 Flash and Gemini 3.6 Flash",
+    "date": "2027-01-01",
+    "kind": "price",
+    "prices": [
+      {
+        "unit": "per 1M input tokens",
+        "before_usd": 0.75,
+        "after_usd": 1.5
+      },
+      {
+        "unit": "per 1M cached input tokens",
+        "before_usd": 0.075,
+        "after_usd": 0.15
+      },
+      {
+        "unit": "per 1M output tokens",
+        "before_usd": 3.75,
+        "after_usd": 7.5
+      }
+    ],
+    "change": "The introductory price ends and all rates double.",
+    "who": "Everyone who pays for one of the three on Google Cloud, and for 3.8 Flash or 3.6 Flash on the Gemini API.",
+    "action": "Compare it with other models on your own volume before your January bill.",
+    "path": "/llm/gemini-3-8-flash/",
+    "sources": [
+      "https://ai.google.dev/gemini-api/docs/pricing",
+      "https://cloud.google.com/vertex-ai/generative-ai/pricing"
+    ],
+    "last_verified": "2027-01-01"
+  },
+  {
+    "id": "gemini-3-8-tts-price",
+    "vendor": "Google",
+    "title": "Gemini 3.8 Flash TTS and Flash-Lite TTS",
+    "date": "2027-01-01",
+    "kind": "price",
+    "prices": [
+      {
+        "unit": "per 1M audio tokens on Flash TTS",
+        "before_usd": 9,
+        "after_usd": 18
+      },
+      {
+        "unit": "per 1M audio tokens on Flash-Lite TTS",
+        "before_usd": 6,
+        "after_usd": 12
+      },
+      {
+        "unit": "per 1M text tokens on both",
+        "before_usd": 0.5,
+        "after_usd": 1
+      }
+    ],
+    "change": "The introductory price of both speech models ends.",
+    "who": "Everyone who makes speech with them, on the Gemini API or on Google Cloud.",
+    "path": "/text-to-speech-pricing/",
+    "sources": [
+      "https://cloud.google.com/text-to-speech/pricing",
+      "https://ai.google.dev/gemini-api/docs/pricing"
+    ],
+    "last_verified": "2027-01-01"
+  },
+  {
+    "id": "gemini-robotics-price",
+    "vendor": "Google",
+    "title": "Gemini Robotics ER 2 and ER 2 Streaming",
+    "date": "2027-01-01",
+    "kind": "price",
+    "prices": [
+      {
+        "unit": "per 1M input tokens",
+        "before_usd": 1,
+        "after_usd": 2
+      },
+      {
+        "unit": "per 1M output tokens",
+        "before_usd": 5,
+        "after_usd": 10
+      }
+    ],
+    "change": "The introductory price of both preview models ends and all rates double.",
+    "who": "Everyone who uses one of the two on the paid tier of the Gemini API.",
+    "path": "",
+    "sources": [
+      "https://ai.google.dev/gemini-api/docs/pricing"
+    ],
+    "last_verified": "2027-01-01"
+  },
+  {
+    "id": "google-custom-search-closes",
+    "vendor": "Google",
+    "title": "Custom Search JSON API",
+    "date": "2027-01-01",
+    "kind": "closes",
+    "prices": [],
+    "change": "Google ends the API that let a program search the whole web for $5 per 1,000 queries.",
+    "who": "Everyone who still calls it. New customers are not accepted any more.",
+    "action": "Move to another search API.",
+    "path": "/search-api-pricing/",
+    "sources": [
+      "https://developers.google.com/custom-search/v1/overview"
+    ],
+    "last_verified": "2027-01-01"
+  },
+  {
+    "id": "cloud-sql-mysql-8-0",
+    "vendor": "Google",
+    "title": "Cloud SQL for MySQL 8.0",
+    "date": "2027-01-01",
+    "kind": "surcharge",
+    "prices": [
+      {
+        "unit": "per vCPU and hour",
+        "before_usd": 0,
+        "after_usd": 0.07
+      }
+    ],
+    "change": "Extended support starts, and Google bills it on top of the normal price. In Iowa 2 vCPU cost about $102 more a month, twice that with high availability. Small shared-core instances pay an extra $0.018 or $0.035 an hour for the whole instance instead. In the third year the rates double.",
+    "who": "Every Cloud SQL instance that still runs MySQL 8.0.",
+    "action": "Upgrade the instance to MySQL 8.4.",
+    "path": "",
+    "sources": [
+      "https://docs.cloud.google.com/sql/docs/mysql/db-versions",
+      "https://cloud.google.com/sql/pricing"
+    ],
+    "last_verified": "2026-12-27"
+  },
+  {
+    "id": "aws-developer-business-support",
+    "vendor": "AWS",
+    "title": "Developer Support and Business Support",
+    "date": "2027-01-01",
+    "kind": "closes",
+    "prices": [],
+    "change": "Both support plans end. Business Support+ takes their place: 9% of your first $10,000 of AWS charges a month, less above that, and at least $29 for each account.",
+    "who": "AWS accounts on one of the two plans.",
+    "action": "Choose Business Support+ yourself. AWS does not move you by itself, and Developer Support customers fall back to the free Basic Support.",
+    "path": "",
+    "sources": [
+      "https://aws.amazon.com/premiumsupport/faqs/",
+      "https://aws.amazon.com/premiumsupport/pricing/"
+    ],
+    "last_verified": "2026-12-27"
+  },
+  {
+    "id": "cloudflare-r2-new",
+    "vendor": "Cloudflare",
+    "title": "R2 storage, new subscriptions",
+    "date": "2027-01-01",
+    "kind": "price",
+    "prices": [
+      {
+        "unit": "per GB a month",
+        "before_usd": 0.015,
+        "after_usd": 0.0185
+      }
+    ],
+    "change": "Standard storage costs more. Requests and the free traffic out stay as they are.",
+    "who": "Everyone who subscribes or subscribes again from this day on.",
+    "path": "/storage-pricing/",
+    "service_ids": [
+      "cloudflare"
+    ],
+    "sources": [
+      "https://developers.cloudflare.com/r2/pricing/",
+      "https://developers.cloudflare.com/changelog/post/2026-12-08-r2-pricing-update/"
+    ],
+    "last_verified": "2027-01-01"
+  },
+  {
+    "id": "clerk-directory-sync",
+    "vendor": "Clerk",
+    "title": "Directory Sync (SCIM)",
+    "date": "2027-01-01",
+    "kind": "billing",
+    "prices": [
+      {
+        "unit": "per extra connection a month",
+        "before_usd": 0,
+        "after_usd": 75
+      }
+    ],
+    "change": "Each connection after the first one is billed, with volume discounts from the 16th on.",
+    "who": "Apps on a paid Clerk plan with two or more directory connections.",
+    "path": "/sso-pricing/",
+    "service_ids": [
+      "clerk"
+    ],
+    "sources": [
+      "https://clerk.com/pricing"
+    ],
+    "last_verified": "2027-01-01"
+  },
+  {
+    "id": "mongodb-atlas-prices",
+    "vendor": "MongoDB",
+    "title": "Some Atlas prices",
+    "date": "2027-01-01",
+    "until": "2027-02-01",
+    "kind": "price",
+    "prices": [],
+    "change": "Some prices rise between January 1 and February 1. MongoDB already shows the new ones, but does not say which ones changed. From January 2027 dedicated clusters also include Developer Support.",
+    "who": "Atlas customers.",
+    "action": "Compare your January and February invoices with the one for December.",
+    "path": "/services/mongodb-atlas/",
+    "service_ids": [
+      "mongodb-atlas"
+    ],
+    "in_totals": true,
+    "sources": [
+      "https://www.mongodb.com/pricing.md",
+      "https://www.mongodb.com/pricing"
+    ],
+    "last_verified": "2026-12-27"
+  },
+  {
+    "id": "vercel-holiday-bundle",
+    "vendor": "Vercel",
+    "title": "Holiday Bundle: Pro and Token Pass for $10",
+    "date": "2027-01-03",
+    "kind": "offer",
+    "prices": [],
+    "change": "The first month of both costs $10 in total. After it they renew at $25 a month.",
+    "who": "Hobby teams, new Pro teams and Pro trials, once per person.",
+    "path": "/services/vercel/",
+    "service_ids": [
+      "vercel"
+    ],
+    "sources": [
+      "https://vercel.com/docs/plans/pro-plan/holiday-bundle"
+    ],
+    "last_verified": "2026-12-27"
+  },
+  {
+    "id": "netlify-server-billing",
+    "vendor": "Netlify",
+    "title": "Netlify Server",
+    "date": "2027-01-07",
+    "kind": "billing",
+    "prices": [],
+    "change": "A running instance uses 3 credits an hour for each GB of memory. The 300 credits of the Free plan last 100 hours with 1 GB, and then all projects of the team pause until the next cycle.",
+    "who": "Accounts created before December 16, 2026. Newer ones pay from their first day.",
+    "action": "Check that your servers can fall asleep: an instance stops after 5 idle minutes.",
+    "path": "/services/netlify/",
+    "service_ids": [
+      "netlify"
+    ],
+    "sources": [
+      "https://www.netlify.com/changelog/2026-12-08-netlify-server-pricing/"
+    ],
+    "last_verified": "2026-12-27"
+  },
+  {
+    "id": "jetbrains-ai-assistant-closes",
+    "vendor": "JetBrains",
+    "title": "AI Assistant plugin",
+    "date": "2027-01-08",
+    "kind": "closes",
+    "prices": [],
+    "change": "JetBrains ends the support and the updates of the plugin. It stays available for IDE versions up to 2026.3.2, but some features can stop working.",
+    "who": "Everyone who uses AI Assistant in a JetBrains IDE.",
+    "action": "Switch to JetBrains Air in IDEs. It works with the same JetBrains AI license and credits.",
+    "path": "/ai-coding-pricing/#jetbrains-ai",
+    "sources": [
+      "https://www.jetbrains.com/help/ai-assistant/switch-to-air.html"
+    ],
+    "last_verified": "2026-12-30"
+  },
+  {
+    "id": "openai-eu-fast-tier",
+    "vendor": "OpenAI",
+    "title": "Fast and priority processing in the EU on GPT-5.2 and GPT-5.4",
+    "date": "2027-01-11",
+    "kind": "closes",
+    "prices": [],
+    "change": "GPT-5.2, GPT-5.4 and GPT-5.4 mini lose the service tiers \"fast\" and \"priority\" for projects with EU data residency.",
+    "who": "API projects with EU data residency that ask for one of these tiers.",
+    "action": "Use the default tier, or a GPT-6.2 model.",
+    "path": "/llm/openai/",
+    "sources": [
+      "https://developers.openai.com/api/docs/deprecations"
+    ],
+    "last_verified": "2026-12-27"
+  },
+  {
+    "id": "gemini-4-cache-writes",
+    "vendor": "Google",
+    "title": "Writing to the cache of Gemini 4",
+    "date": "2027-01-12",
+    "kind": "price",
+    "prices": [],
+    "change": "Text that goes into the prompt cache costs 1.25 times the input price. In return the cache lasts at least 5 minutes.",
+    "who": "Everyone who sends long prompts to a Gemini 4 model. Google lists Gemini Helium among them.",
+    "action": "Turn cache writes off for prompts that never repeat.",
+    "path": "/ai-agent-cost/",
+    "sources": [
+      "https://ai.google.dev/gemini-api/docs/caching"
+    ],
+    "last_verified": "2026-12-27"
+  },
+  {
+    "id": "copilot-review-default",
+    "vendor": "GitHub",
+    "title": "Copilot code review picks the effort itself",
+    "date": "2027-01-14",
+    "kind": "terms",
+    "prices": [],
+    "change": "The built-in default changes from Balanced to Adaptive, so Copilot chooses Lite, Balanced or Max for each pull request, and the price goes with it.",
+    "who": "Repositories where nobody has set a review effort.",
+    "action": "Set an effort yourself to keep the price predictable.",
+    "path": "/github-copilot-credits/",
+    "sources": [
+      "https://github.com/orgs/community/discussions/215301"
+    ],
+    "last_verified": "2026-12-25"
+  },
+  {
+    "id": "vercel-isr-writes",
+    "vendor": "Vercel",
+    "title": "ISR writes under Observability Plus",
+    "date": "2027-01-20",
+    "kind": "billing",
+    "prices": [
+      {
+        "unit": "per 1M events",
+        "before_usd": 0,
+        "after_usd": 1.2
+      }
+    ],
+    "change": "The Flat Rate CDN no longer covers them, so they are billed as Observability Plus events.",
+    "who": "Pro teams on the Flat Rate CDN that have Observability Plus.",
+    "action": "Exclude a project from Observability Plus to stop these charges.",
+    "path": "/log-pricing/",
+    "service_ids": [
+      "vercel"
+    ],
+    "sources": [
+      "https://vercel.com/docs/pricing/flat-rate-cdn",
+      "https://vercel.com/docs/observability/observability-plus"
+    ],
+    "last_verified": "2026-12-27"
+  },
+  {
+    "id": "google-long-audio-closes",
+    "vendor": "Google",
+    "title": "Long Audio Synthesis in Cloud Text-to-Speech",
+    "date": "2027-01-28",
+    "kind": "closes",
+    "prices": [],
+    "change": "Requests to this API fail from this day on. It took up to 1 million bytes of text at once.",
+    "who": "Everyone who makes audiobooks or long recordings with it.",
+    "action": "Split long texts in your own code.",
+    "path": "/text-to-speech-pricing/",
+    "sources": [
+      "https://docs.cloud.google.com/text-to-speech/docs/create-audio-text-long-audio-synthesis"
+    ],
+    "last_verified": "2026-12-27"
+  },
+  {
+    "id": "cloud-sql-postgres-14",
+    "vendor": "Google",
+    "title": "Cloud SQL for PostgreSQL 14",
+    "date": "2027-02-01",
+    "kind": "surcharge",
+    "prices": [
+      {
+        "unit": "per vCPU and hour",
+        "before_usd": 0,
+        "after_usd": 0.07
+      }
+    ],
+    "change": "Extended support starts, and Google bills it on top of the normal price. In Iowa 2 vCPU cost about $102 more a month, twice that with high availability. Small shared-core instances pay an extra $0.018 or $0.035 an hour for the whole instance instead. In the third year the rates double.",
+    "who": "Every Cloud SQL instance that still runs PostgreSQL 14.",
+    "action": "Upgrade the instance. PostgreSQL 15 has time until February 1, 2028.",
+    "path": "/services/google-cloud-sql/",
+    "sources": [
+      "https://docs.cloud.google.com/sql/docs/postgres/db-versions",
+      "https://cloud.google.com/sql/pricing"
+    ],
+    "last_verified": "2026-12-27"
+  },
+  {
+    "id": "netlify-visual-editor-closes",
+    "vendor": "Netlify",
+    "title": "Visual Editor",
+    "date": "2027-02-08",
+    "kind": "closes",
+    "prices": [],
+    "change": "The editor is gone after this day. Your sites stay online.",
+    "who": "Teams that edit their site with it.",
+    "path": "",
+    "service_ids": [
+      "netlify"
+    ],
+    "sources": [
+      "https://www.netlify.com/changelog/2026-11-10-visual-editor-deprecation/"
+    ],
+    "last_verified": "2026-12-27"
+  },
+  {
+    "id": "deepgram-streaming-promo",
+    "vendor": "Deepgram",
+    "title": "Lower price for live speech to text",
+    "date": "2027-02-13",
+    "kind": "offer",
+    "prices": [
+      {
+        "unit": "per minute on Nova-3 for one language",
+        "before_usd": 0.0048,
+        "after_usd": 0.0077
+      },
+      {
+        "unit": "per minute on Nova-3 for several languages",
+        "before_usd": 0.0058,
+        "after_usd": 0.0092
+      },
+      {
+        "unit": "per minute on Flux English",
+        "before_usd": 0.0065,
+        "after_usd": 0.0077
+      }
+    ],
+    "change": "The visible page only says \"promo pricing\". The day comes from the price data that Deepgram puts into the page for search engines. The second amount is the price before the promotion. The Growth plan has the same offer at lower prices: Nova-3 for one language goes from $0.0042 to $0.0065 there.",
+    "who": "Customers on Pay as you go or Growth who transcribe live audio.",
+    "path": "/speech-to-text-pricing/",
+    "sources": [
+      "https://deepgram.com/pricing"
+    ],
+    "last_verified": "2026-12-27"
+  },
+  {
+    "id": "openai-ultrafast-price",
+    "vendor": "OpenAI",
+    "title": "Ultrafast mode on GPT-6.2 Astra and GPT-6.2 Sol",
+    "date": "2027-03-01",
+    "kind": "price",
+    "prices": [
+      {
+        "unit": "per 1M input tokens on GPT-6.2 Sol",
+        "before_usd": 6,
+        "after_usd": 12
+      },
+      {
+        "unit": "per 1M output tokens on GPT-6.2 Sol",
+        "before_usd": 30,
+        "after_usd": 60
+      },
+      {
+        "unit": "per 1M input tokens on GPT-6.2 Astra",
+        "before_usd": 24,
+        "after_usd": 48
+      },
+      {
+        "unit": "per 1M output tokens on GPT-6.2 Astra",
+        "before_usd": 120,
+        "after_usd": 240
+      }
+    ],
+    "change": "Ultrafast costs 6 times the standard price instead of 3 times. The other speeds stay as they are.",
+    "who": "Everyone who sends requests to these models in Ultrafast mode.",
+    "action": "Fast mode costs twice the standard price.",
+    "path": "/llm/gpt-6-2-sol/",
+    "sources": [
+      "https://developers.openai.com/api/docs/models/gpt-6.2-sol.md",
+      "https://developers.openai.com/api/docs/pricing"
+    ],
+    "last_verified": "2026-12-27"
+  },
+  {
+    "id": "rds-postgres-12",
+    "vendor": "AWS",
+    "title": "Amazon RDS for PostgreSQL 12",
+    "date": "2027-03-01",
+    "kind": "price",
+    "prices": [
+      {
+        "unit": "per vCPU and hour",
+        "before_usd": 0.1,
+        "after_usd": 0.2
+      }
+    ],
+    "change": "The third year of extended support starts, and its price doubles. In US East a server with 2 vCPU then pays $292 a month on top of its normal price, instead of $146.",
+    "who": "Every RDS server that still runs PostgreSQL 12.",
+    "action": "Upgrade to a version in standard support. The extra charge then stops.",
+    "path": "/services/amazon-rds/",
+    "sources": [
+      "https://aws.amazon.com/rds/postgresql/pricing/"
+    ],
+    "last_verified": "2026-12-31"
+  },
+  {
+    "id": "cloudflare-r2-existing",
+    "vendor": "Cloudflare",
+    "title": "R2 storage, older subscriptions",
+    "date": "2027-03-15",
+    "kind": "price",
+    "prices": [
+      {
+        "unit": "per GB a month",
+        "before_usd": 0.015,
+        "after_usd": 0.0185
+      }
+    ],
+    "change": "Standard storage costs more here too: $3.50 more a month for each 1,000 GB.",
+    "who": "Pay-as-you-go subscriptions from before January 1, 2027. Contracts keep their price until they renew.",
+    "path": "/storage-pricing/",
+    "service_ids": [
+      "cloudflare"
+    ],
+    "sources": [
+      "https://developers.cloudflare.com/r2/pricing/",
+      "https://developers.cloudflare.com/changelog/post/2026-12-08-r2-pricing-update/"
+    ],
+    "last_verified": "2027-01-01"
+  },
+  {
+    "id": "openai-astra-law-promo",
+    "vendor": "OpenAI",
+    "title": "Promotional price of GPT-6.3 Astra for Law",
+    "date": "2027-03-31",
+    "kind": "offer",
+    "prices": [],
+    "change": "Until then it costs $8 per 1M input tokens and $40 per 1M output tokens for short prompts. OpenAI does not say what it costs after that.",
+    "who": "API customers with access to this model.",
+    "path": "",
+    "sources": [
+      "https://developers.openai.com/api/docs/pricing"
+    ],
+    "last_verified": "2026-12-27"
+  },
+  {
+    "id": "lemon-squeezy-closes",
+    "vendor": "Lemon Squeezy",
+    "title": "The whole platform",
+    "date": "2027-03-31",
+    "kind": "closes",
+    "prices": [],
+    "change": "It stops processing payments, subscription renewals included.",
+    "who": "Every store on Lemon Squeezy.",
+    "action": "Start to move now. Lemon Squeezy says that it can take up to 8 weeks.",
+    "path": "/payment-fees/",
+    "sources": [
+      "https://docs.lemonsqueezy.com/migration"
+    ],
+    "last_verified": "2026-12-27"
+  },
+  {
+    "id": "heroku-22-end-of-life",
+    "vendor": "Heroku",
+    "title": "The Heroku-22 stack",
+    "date": "2027-04-30",
+    "kind": "closes",
+    "prices": [],
+    "change": "The stack, which is based on Ubuntu 22.04, reaches its end of life.",
+    "who": "Apps that still run on it.",
+    "action": "Move the app to Heroku-24 or Heroku-26, or look at other hosts.",
+    "path": "/heroku-migration/",
+    "service_ids": [
+      "heroku"
+    ],
+    "sources": [
+      "https://devcenter.heroku.com/articles/heroku-22-stack"
+    ],
+    "last_verified": "2026-12-27"
+  },
+  {
+    "id": "copilot-mai-code",
+    "vendor": "GitHub",
+    "title": "MAI Code 2 and MAI Code 2 Flash in Copilot",
+    "date": "2027-05-17",
+    "kind": "price",
+    "prices": [
+      {
+        "unit": "per 1M input tokens on MAI Code 2",
+        "before_usd": 0.5,
+        "after_usd": 1
+      },
+      {
+        "unit": "per 1M output tokens on MAI Code 2",
+        "before_usd": 2.5,
+        "after_usd": 5
+      },
+      {
+        "unit": "per 1M input tokens on MAI Code 2 Flash",
+        "before_usd": 0.05,
+        "after_usd": 0.1
+      },
+      {
+        "unit": "per 1M output tokens on MAI Code 2 Flash",
+        "before_usd": 0.25,
+        "after_usd": 0.5
+      }
+    ],
+    "change": "The promotional price ends and all rates double.",
+    "who": "Copilot users who chose one of these models.",
+    "path": "/github-copilot-credits/",
+    "sources": [
+      "https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing"
+    ],
+    "last_verified": "2026-12-27"
+  },
+  {
+    "id": "firebase-test-lab-closes",
+    "vendor": "Google",
+    "title": "Firebase Test Lab",
+    "date": "2027-09-30",
+    "kind": "closes",
+    "prices": [],
+    "change": "Google shuts it down and points to the Developer Device Platform on Google Cloud.",
+    "who": "Teams that test their apps on its devices.",
+    "path": "",
+    "sources": [
+      "https://firebase.google.com/docs/test-lab"
+    ],
+    "last_verified": "2026-12-27"
+  },
+  {
+    "id": "stripe-lemon-squeezy-offer",
+    "vendor": "Stripe",
+    "title": "Lower Managed Payments fee for Lemon Squeezy stores",
+    "date": "2027-12-01",
+    "kind": "offer",
+    "prices": [],
+    "change": "Stores that moved over pay 1.5% on top of the card fee until this day, and 3.5% after it.",
+    "who": "Sellers who moved from Lemon Squeezy with its migration tool.",
+    "path": "/payment-fees/",
+    "sources": [
+      "https://docs.lemonsqueezy.com/migration",
+      "https://stripe.com/managed-payments"
+    ],
+    "last_verified": "2026-12-27"
+  },
+  {
+    "id": "openai-domain-promos",
+    "vendor": "OpenAI",
+    "title": "Promotional prices of its models for life sciences, healthcare and older law models",
+    "date": null,
+    "when": "Not before 2027",
+    "kind": "offer",
+    "prices": [],
+    "change": "OpenAI promises the promotional price of GPT-6 and GPT-6.2 Astra for Law, GPT-6 Rosalind and its Healthcare models at least through December 31, 2026. It names no day on which it ends, and no price after that.",
+    "who": "API customers with access to one of these models.",
+    "path": "",
+    "sources": [
+      "https://developers.openai.com/api/docs/pricing"
+    ],
+    "last_verified": "2026-12-27"
+  },
+  {
+    "id": "supabase-logs-billing",
+    "vendor": "Supabase",
+    "title": "Logs",
+    "date": null,
+    "when": "Early 2027",
+    "kind": "billing",
+    "prices": [
+      {
+        "unit": "per GB after the first 20 GB a month",
+        "before_usd": 0,
+        "after_usd": 0.5
+      }
+    ],
+    "change": "The price for logs is set, but Supabase does not bill them yet and names no day.",
+    "who": "Team organizations with more than 20 GB of new logs a month, and Pro organizations that also have the spend cap switched off. It is on by default.",
+    "action": "Look at your log volume now, while it costs nothing.",
+    "path": "/log-pricing/",
+    "service_ids": [
+      "supabase",
+      "supabase-auth"
+    ],
+    "sources": [
+      "https://supabase.com/docs/guides/platform/manage-your-usage/logs-ingest"
+    ],
+    "last_verified": "2026-12-27"
+  }
+]

@@ -1,0 +1,596 @@
+[
+  {
+    "id": "render-web",
+    "name": "Render",
+    "service_id": "render",
+    "kind": "container",
+    "plans": [
+      {
+        "name": "Hobby",
+        "fee_usd": 0,
+        "credit_usd": 0,
+        "hard_stop": false,
+        "max_people": 1,
+        "soc2": false,
+        "included_gb": 5,
+        "egress_usd_per_gb": 0.15,
+        "max_memory_gb": null,
+        "max_containers": 25
+      },
+      {
+        "name": "Pro",
+        "fee_usd": 25,
+        "credit_usd": 0,
+        "hard_stop": false,
+        "max_people": null,
+        "soc2": true,
+        "included_gb": 25,
+        "egress_usd_per_gb": 0.15,
+        "max_memory_gb": null,
+        "max_containers": null
+      },
+      {
+        "name": "Scale",
+        "fee_usd": 499,
+        "credit_usd": 0,
+        "hard_stop": false,
+        "max_people": null,
+        "soc2": true,
+        "included_gb": 1000,
+        "egress_usd_per_gb": 0.15,
+        "max_memory_gb": null,
+        "max_containers": null
+      }
+    ],
+    "sizes": [
+      {
+        "name": "512 MB",
+        "memory_gb": 0.5,
+        "cpu": "0.5 CPU",
+        "usd": 7,
+        "included_gb": 0,
+        "max_containers": null,
+        "single_copy": false
+      },
+      {
+        "name": "2 GB",
+        "memory_gb": 2,
+        "cpu": "1 CPU",
+        "usd": 25,
+        "included_gb": 0,
+        "max_containers": null,
+        "single_copy": false
+      },
+      {
+        "name": "4 GB",
+        "memory_gb": 4,
+        "cpu": "2 CPUs",
+        "usd": 85,
+        "included_gb": 0,
+        "max_containers": null,
+        "single_copy": false
+      },
+      {
+        "name": "8 GB",
+        "memory_gb": 8,
+        "cpu": "2 CPUs",
+        "usd": 135,
+        "included_gb": 0,
+        "max_containers": null,
+        "single_copy": false
+      },
+      {
+        "name": "16 GB",
+        "memory_gb": 16,
+        "cpu": "2 CPUs",
+        "usd": 200,
+        "included_gb": 0,
+        "max_containers": null,
+        "single_copy": false
+      }
+    ],
+    "metered": null,
+    "system_gb": 0,
+    "note": "The second person needs the Pro plan.",
+    "sources": [
+      "https://render.com/pricing"
+    ],
+    "last_verified": "2026-12-28"
+  },
+  {
+    "id": "railway-services",
+    "name": "Railway",
+    "service_id": "railway",
+    "kind": "container",
+    "plans": [
+      {
+        "name": "Hobby",
+        "fee_usd": 5,
+        "credit_usd": 5,
+        "hard_stop": false,
+        "max_people": 3,
+        "soc2": false,
+        "included_gb": 0,
+        "egress_usd_per_gb": 0.05,
+        "max_memory_gb": 8,
+        "max_containers": null
+      },
+      {
+        "name": "Pro",
+        "fee_usd": 20,
+        "credit_usd": 20,
+        "hard_stop": false,
+        "max_people": null,
+        "soc2": true,
+        "included_gb": 0,
+        "egress_usd_per_gb": 0.05,
+        "max_memory_gb": 24,
+        "max_containers": null
+      }
+    ],
+    "sizes": [],
+    "metered": {
+      "memory_usd_per_gb": 10,
+      "cpu_usd": 20
+    },
+    "system_gb": 0,
+    "note": "Railway bills the memory and processor time that the app really uses. Here it uses all the memory you chose.",
+    "sources": [
+      "https://railway.com/pricing",
+      "https://docs.railway.com/pricing/plans"
+    ],
+    "last_verified": "2026-12-28"
+  },
+  {
+    "id": "flyio-machines",
+    "name": "Fly.io",
+    "service_id": "flyio",
+    "kind": "container",
+    "plans": [
+      {
+        "name": "Free",
+        "fee_usd": 0,
+        "credit_usd": 5,
+        "hard_stop": true,
+        "max_people": 1,
+        "soc2": false,
+        "included_gb": 0,
+        "egress_usd_per_gb": 0.02,
+        "max_memory_gb": null,
+        "max_containers": 3
+      },
+      {
+        "name": "Developer",
+        "fee_usd": 0,
+        "credit_usd": 0,
+        "hard_stop": false,
+        "max_people": 3,
+        "soc2": true,
+        "included_gb": 0,
+        "egress_usd_per_gb": 0.02,
+        "max_memory_gb": null,
+        "max_containers": 100
+      },
+      {
+        "name": "Team",
+        "fee_usd": 250,
+        "credit_usd": 150,
+        "hard_stop": false,
+        "max_people": null,
+        "soc2": true,
+        "included_gb": 0,
+        "egress_usd_per_gb": 0.02,
+        "max_memory_gb": null,
+        "max_containers": 2500
+      }
+    ],
+    "sizes": [
+      {
+        "name": "shared-cpu-1x with 512 MB",
+        "memory_gb": 0.5,
+        "cpu": "1 shared CPU",
+        "usd": 3.7,
+        "included_gb": 0,
+        "max_containers": null,
+        "single_copy": false
+      },
+      {
+        "name": "shared-cpu-1x with 1 GB",
+        "memory_gb": 1,
+        "cpu": "1 shared CPU",
+        "usd": 6.7,
+        "included_gb": 0,
+        "max_containers": null,
+        "single_copy": false
+      },
+      {
+        "name": "shared-cpu-1x with 2 GB",
+        "memory_gb": 2,
+        "cpu": "1 shared CPU",
+        "usd": 12.7,
+        "included_gb": 0,
+        "max_containers": null,
+        "single_copy": false
+      },
+      {
+        "name": "shared-cpu-2x with 4 GB",
+        "memory_gb": 4,
+        "cpu": "2 shared CPUs",
+        "usd": 25.39,
+        "included_gb": 0,
+        "max_containers": null,
+        "single_copy": false
+      },
+      {
+        "name": "shared-cpu-4x with 8 GB",
+        "memory_gb": 8,
+        "cpu": "4 shared CPUs",
+        "usd": 50.78,
+        "included_gb": 0,
+        "max_containers": null,
+        "single_copy": false
+      },
+      {
+        "name": "shared-cpu-8x with 16 GB",
+        "memory_gb": 16,
+        "cpu": "8 shared CPUs",
+        "usd": 101.56,
+        "included_gb": 0,
+        "max_containers": null,
+        "single_copy": false
+      }
+    ],
+    "metered": null,
+    "system_gb": 0,
+    "note": "Prices for Ashburn, Virginia, with traffic to North America and Europe. Memory costs $6 per GB, however many processors you take.",
+    "sources": [
+      "https://fly.io/pricing/",
+      "https://fly.io/calculator/"
+    ],
+    "last_verified": "2026-12-28"
+  },
+  {
+    "id": "heroku-dynos",
+    "name": "Heroku",
+    "service_id": "heroku",
+    "kind": "container",
+    "plans": [
+      {
+        "name": "Pay per dyno",
+        "fee_usd": 0,
+        "credit_usd": 0,
+        "hard_stop": false,
+        "max_people": 25,
+        "soc2": true,
+        "included_gb": 2000,
+        "egress_usd_per_gb": null,
+        "max_memory_gb": null,
+        "max_containers": null
+      }
+    ],
+    "sizes": [
+      {
+        "name": "Basic",
+        "memory_gb": 0.5,
+        "cpu": "shared CPU",
+        "usd": 7,
+        "included_gb": 0,
+        "max_containers": 10,
+        "single_copy": true
+      },
+      {
+        "name": "Standard-1X",
+        "memory_gb": 0.5,
+        "cpu": "shared CPU",
+        "usd": 25,
+        "included_gb": 0,
+        "max_containers": null,
+        "single_copy": false
+      },
+      {
+        "name": "Standard-2X",
+        "memory_gb": 1,
+        "cpu": "shared CPU",
+        "usd": 50,
+        "included_gb": 0,
+        "max_containers": null,
+        "single_copy": false
+      },
+      {
+        "name": "Performance-M",
+        "memory_gb": 2.5,
+        "cpu": "dedicated CPU",
+        "usd": 250,
+        "included_gb": 0,
+        "max_containers": null,
+        "single_copy": false
+      },
+      {
+        "name": "Performance-L",
+        "memory_gb": 14,
+        "cpu": "dedicated CPU",
+        "usd": 500,
+        "included_gb": 0,
+        "max_containers": null,
+        "single_copy": false
+      },
+      {
+        "name": "Performance-L-RAM",
+        "memory_gb": 30,
+        "cpu": "dedicated CPU",
+        "usd": 500,
+        "included_gb": 0,
+        "max_containers": null,
+        "single_copy": false
+      }
+    ],
+    "metered": null,
+    "system_gb": 0,
+    "note": "Dynos with 2.5 GB and more go only to customers with an established payment history.",
+    "sources": [
+      "https://www.heroku.com/pricing/",
+      "https://devcenter.heroku.com/articles/limits",
+      "https://devcenter.heroku.com/articles/heroku-teams",
+      "https://devcenter.heroku.com/articles/dyno-sizes"
+    ],
+    "last_verified": "2026-12-28"
+  },
+  {
+    "id": "digitalocean-app-platform",
+    "name": "DigitalOcean App Platform",
+    "service_id": null,
+    "kind": "container",
+    "plans": [
+      {
+        "name": "App Platform",
+        "fee_usd": 0,
+        "credit_usd": 0,
+        "hard_stop": false,
+        "max_people": null,
+        "soc2": true,
+        "included_gb": 0,
+        "egress_usd_per_gb": 0.02,
+        "max_memory_gb": null,
+        "max_containers": null
+      }
+    ],
+    "sizes": [
+      {
+        "name": "512 MB",
+        "memory_gb": 0.5,
+        "cpu": "1 shared CPU",
+        "usd": 5,
+        "included_gb": 50,
+        "max_containers": null,
+        "single_copy": true
+      },
+      {
+        "name": "1 GB, fixed",
+        "memory_gb": 1,
+        "cpu": "1 shared CPU",
+        "usd": 10,
+        "included_gb": 100,
+        "max_containers": null,
+        "single_copy": true
+      },
+      {
+        "name": "2 GB",
+        "memory_gb": 2,
+        "cpu": "1 shared CPU",
+        "usd": 25,
+        "included_gb": 200,
+        "max_containers": null,
+        "single_copy": false
+      },
+      {
+        "name": "4 GB",
+        "memory_gb": 4,
+        "cpu": "1 dedicated CPU",
+        "usd": 49,
+        "included_gb": 400,
+        "max_containers": null,
+        "single_copy": false
+      },
+      {
+        "name": "8 GB",
+        "memory_gb": 8,
+        "cpu": "2 dedicated CPUs",
+        "usd": 98,
+        "included_gb": 600,
+        "max_containers": null,
+        "single_copy": false
+      },
+      {
+        "name": "16 GB",
+        "memory_gb": 16,
+        "cpu": "4 dedicated CPUs",
+        "usd": 196,
+        "included_gb": 800,
+        "max_containers": null,
+        "single_copy": false
+      }
+    ],
+    "metered": null,
+    "system_gb": 0,
+    "note": "",
+    "sources": [
+      "https://docs.digitalocean.com/products/app-platform/details/pricing/"
+    ],
+    "last_verified": "2026-12-28"
+  },
+  {
+    "id": "digitalocean-droplets",
+    "name": "DigitalOcean Droplets",
+    "service_id": "digitalocean",
+    "kind": "server",
+    "plans": [
+      {
+        "name": "Basic Droplet",
+        "fee_usd": 0,
+        "credit_usd": 0,
+        "hard_stop": false,
+        "max_people": null,
+        "soc2": true,
+        "included_gb": 0,
+        "egress_usd_per_gb": 0.01,
+        "max_memory_gb": null,
+        "max_containers": null
+      }
+    ],
+    "sizes": [
+      {
+        "name": "1 GB Droplet",
+        "memory_gb": 1,
+        "cpu": "1 shared CPU",
+        "usd": 6,
+        "included_gb": 1000,
+        "max_containers": null,
+        "single_copy": false
+      },
+      {
+        "name": "2 GB Droplet",
+        "memory_gb": 2,
+        "cpu": "1 shared CPU",
+        "usd": 12,
+        "included_gb": 2000,
+        "max_containers": null,
+        "single_copy": false
+      },
+      {
+        "name": "4 GB Droplet",
+        "memory_gb": 4,
+        "cpu": "2 shared CPUs",
+        "usd": 24,
+        "included_gb": 4000,
+        "max_containers": null,
+        "single_copy": false
+      },
+      {
+        "name": "8 GB Premium AMD Droplet",
+        "memory_gb": 8,
+        "cpu": "2 shared CPUs",
+        "usd": 42,
+        "included_gb": 5000,
+        "max_containers": null,
+        "single_copy": false
+      },
+      {
+        "name": "16 GB Premium AMD Droplet",
+        "memory_gb": 16,
+        "cpu": "4 shared CPUs",
+        "usd": 84,
+        "included_gb": 8000,
+        "max_containers": null,
+        "single_copy": false
+      },
+      {
+        "name": "32 GB Premium AMD Droplet",
+        "memory_gb": 32,
+        "cpu": "8 shared CPUs",
+        "usd": 168,
+        "included_gb": 10000,
+        "max_containers": null,
+        "single_copy": false
+      }
+    ],
+    "metered": null,
+    "system_gb": 0.5,
+    "note": "You install and update the system yourself.",
+    "sources": [
+      "https://www.digitalocean.com/pricing/droplets"
+    ],
+    "last_verified": "2026-12-28"
+  },
+  {
+    "id": "hetzner-cloud",
+    "name": "Hetzner Cloud",
+    "service_id": "hetzner",
+    "kind": "server",
+    "plans": [
+      {
+        "name": "Regular Performance",
+        "fee_usd": 0,
+        "credit_usd": 0,
+        "hard_stop": false,
+        "max_people": null,
+        "soc2": false,
+        "included_gb": 0,
+        "egress_usd_per_gb": 0.0012,
+        "max_memory_gb": null,
+        "max_containers": null
+      }
+    ],
+    "sizes": [
+      {
+        "name": "CPX02",
+        "memory_gb": 1,
+        "cpu": "1 shared CPU",
+        "usd": 6.59,
+        "included_gb": 20000,
+        "max_containers": null,
+        "single_copy": false
+      },
+      {
+        "name": "CPX12",
+        "memory_gb": 2,
+        "cpu": "1 shared CPU",
+        "usd": 11.59,
+        "included_gb": 20000,
+        "max_containers": null,
+        "single_copy": false
+      },
+      {
+        "name": "CPX22",
+        "memory_gb": 4,
+        "cpu": "2 shared CPUs",
+        "usd": 20.09,
+        "included_gb": 20000,
+        "max_containers": null,
+        "single_copy": false
+      },
+      {
+        "name": "CPX32",
+        "memory_gb": 8,
+        "cpu": "4 shared CPUs",
+        "usd": 36.09,
+        "included_gb": 20000,
+        "max_containers": null,
+        "single_copy": false
+      },
+      {
+        "name": "CPX42",
+        "memory_gb": 16,
+        "cpu": "8 shared CPUs",
+        "usd": 70.09,
+        "included_gb": 20000,
+        "max_containers": null,
+        "single_copy": false
+      },
+      {
+        "name": "CPX52",
+        "memory_gb": 24,
+        "cpu": "12 shared CPUs",
+        "usd": 101.59,
+        "included_gb": 20000,
+        "max_containers": null,
+        "single_copy": false
+      },
+      {
+        "name": "CPX62",
+        "memory_gb": 32,
+        "cpu": "16 shared CPUs",
+        "usd": 130.59,
+        "included_gb": 20000,
+        "max_containers": null,
+        "single_copy": false
+      }
+    ],
+    "metered": null,
+    "system_gb": 0.5,
+    "note": "Price in Helsinki before VAT. You install and update the system yourself.",
+    "sources": [
+      "https://www.hetzner.com/cloud/regular-performance"
+    ],
+    "last_verified": "2026-12-28"
+  }
+]

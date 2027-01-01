@@ -16,6 +16,8 @@ export function GET(): Response {
     output_per_1m_usd: m.output_per_1m_usd,
     cache_write_per_1m_usd: m.cache_write_per_1m_usd,
     batch_discount_pct: m.batch_discount_pct,
+    context_window_tokens: m.context_window_tokens,
+    max_input_tokens: m.max_input_tokens,
     long_context_above_input_tokens: m.long_context_threshold_tokens,
     long_context_input_per_1m_usd: m.long_context_input_per_1m_usd,
     long_context_cached_input_per_1m_usd: m.long_context_cached_input_per_1m_usd,
@@ -25,6 +27,8 @@ export function GET(): Response {
     next_cached_input_per_1m_usd: m.scheduled_price?.cached_input_per_1m_usd,
     next_output_per_1m_usd: m.scheduled_price?.output_per_1m_usd,
     newer_model: m.successor_id,
+    shutdown_date: m.shutdown?.date,
+    shutdown_date_is_earliest: m.shutdown ? m.shutdown.earliest : null,
     last_verified: m.last_verified,
     source_url: m.official_url,
   })));

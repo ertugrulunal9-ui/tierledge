@@ -1,0 +1,60 @@
+/*
+ * IBM Plex, served from our own site. The Sans file holds every weight, the Mono files 400 and 600.
+ * The fallbacks are system fonts stretched to the width and height of Plex. If Sans is not there in the first moment, the
+ * page keeps its fallback and the next page has Plex, so text never moves. Mono letters have the width of their fallback.
+ */
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 700;
+  font-display: optional;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2") format("woff2");
+  font-weight: 400 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-600-normal.woff2") format("woff2");
+  font-weight: 600 700;
+  font-display: swap;
+}
+
+/* Windows, macOS, iOS and Linux. */
+@font-face {
+  font-family: "Sans Fallback";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans");
+  font-weight: 100 500;
+  size-adjust: 100.2%;
+  ascent-override: 102.3%;
+  descent-override: 27.4%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Sans Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold");
+  font-weight: 600 700;
+  size-adjust: 98.6%;
+  ascent-override: 104%;
+  descent-override: 27.9%;
+  line-gap-override: 0%;
+}
+/* Android. */
+@font-face {
+  font-family: "Sans Fallback Android";
+  src: local("Roboto"), local("Roboto-Regular");
+  size-adjust: 101.4%;
+  ascent-override: 101.1%;
+  descent-override: 27.1%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Mono Fallback";
+  src: local("Menlo"), local("Menlo-Regular"), local("Courier New"), local("CourierNewPSMT"), local("Liberation Mono"), local("Droid Sans Mono");
+  size-adjust: 100%;
+  ascent-override: 102.5%;
+  descent-override: 27.5%;
+  line-gap-override: 0%;
+}

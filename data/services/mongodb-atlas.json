@@ -4,10 +4,10 @@
   "category": "database",
   "official_url": "https://www.mongodb.com/pricing",
   "rss_url": null,
-  "last_verified": "2026-12-24",
+  "last_verified": "2026-12-28",
   "cheaper_alternative_id": "neon",
   "database_engine": "MongoDB",
-  "field_note": "Flex is capped at $30/mo but stops at 5 GB. Dedicated clusters, needed for SOC2, start at $56.94/mo plus data transfer. MongoDB raises some Atlas prices between Jan 1 and Feb 1, 2027; these are the new ones.",
+  "field_note": "Flex is capped at $30/mo but stops at 5 GB. Above that you need a dedicated cluster, from $56.94/mo plus data transfer. MongoDB's SOC 2 report covers Atlas and leaves out only previews. MongoDB raises some Atlas prices between Jan 1 and Feb 1, 2027; these are the new ones.",
   "tiers": [
     {
       "id": "m0",
@@ -16,7 +16,7 @@
       "per_seat_usd": 0,
       "included_seats": 100,
       "commercial_allowed": true,
-      "soc2_included": false,
+      "soc2_included": true,
       "max_mau": 10000,
       "max_db_gb": 0.5,
       "included_egress_gb": 43,
@@ -37,7 +37,7 @@
       "per_seat_usd": 0,
       "included_seats": 100,
       "commercial_allowed": true,
-      "soc2_included": false,
+      "soc2_included": true,
       "max_mau": 40000,
       "max_db_gb": 5,
       "included_egress_gb": 0,
@@ -189,8 +189,8 @@
       "id": "mongo-m10-jump",
       "severity": "warning",
       "trigger": "paid_tier_jump",
-      "headline": "Dedicated M10 starts at $56.94/mo",
-      "detail": "Outgrowing Flex (more than 5 GB, private networking or SOC2) moves you to a dedicated cluster."
+      "headline": "A dedicated cluster (M10) starts at $56.94/mo",
+      "detail": "More than 5 GB of data, or a private network, moves you from Flex to a dedicated cluster."
     }
   ]
 }

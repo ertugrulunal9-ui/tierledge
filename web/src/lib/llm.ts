@@ -1,4 +1,4 @@
-import { isPeakPriced, modelSlug, rate, usd } from './display';
+import { isPeakPriced, longFrom, modelSlug, rate, usd } from './display';
 import { estimateLlm, llmCost, round2 } from './pricing';
 import type { LayerEstimate, LlmModel } from './types';
 
@@ -62,7 +62,8 @@ function scaleRates(m: LlmModel, factor: number): LlmModel {
 /** The model at its batch prices, or unchanged when the vendor publishes none. */
 export function batchPrices(m: LlmModel): LlmModel {
   if (m.batch_discount_pct === null) return m;
-  const batch = scaleRates(m, 1 - m.batch_discount_pct / 100);
+  const half = scaleRates(m, 1 - m.batch_discount_pct / 100);
+  const batch = m.batch_no_cache_discount ? { ...half, cached_input_per_1m_usd: half.input_per_1m_usd } : half;
   return m.batch_cache_writes_free ? { ...batch, cache_write_per_1m_usd: null, long_context_cache_write_per_1m_usd: null } : batch;
 }
 
@@ -115,8 +116,27 @@ export function cacheWriteCeiling(model: LlmModel, u: LlmUsage): number {
   return Math.max(0, inM * (1 - cacheFrac) * (writeRate - inRate));
 }
 
-/** Models take prompts up to a limit that is not in the dataset. */
-export const longPromptNote = (u: LlmUsage): string => (u.inputTokens > 128_000 ? 'Check that the model accepts prompts this long.' : '');
+/** Whether the model takes a request of this length. */
+export const takesPrompt = (m: LlmModel, inputTokens: number, outputTokens: number): boolean =>
+  inputTokens <= (m.max_input_tokens ?? Infinity) && inputTokens + outputTokens <= (m.context_window_tokens ?? Infinity);
+
+/** The longest prompt that the model takes. */
+export const longestPrompt = (m: LlmModel): number => m.max_input_tokens ?? m.context_window_tokens!;
+
+/** "1,000,000 tokens for prompt and reply together". */
+export function requestLimit(m: LlmModel): string {
+  const n = (v: number) => `${v.toLocaleString('en-US')} tokens`;
+  if (m.context_window_tokens === null) return `${n(m.max_input_tokens!)} for the prompt, with a limit of its own for the reply`;
+  return `${n(m.context_window_tokens)} for prompt and reply together${m.max_input_tokens ? `, and at most ${n(m.max_input_tokens)} for the prompt` : ''}`;
+}
+
+/** Names the models that do not take requests of this length. */
+export function longPromptNote(models: LlmModel[], u: LlmUsage): string {
+  const no = models.filter((m) => !takesPrompt(m, u.inputTokens, u.outputTokens));
+  if (no.length === 0) return '';
+  if (no.length > 3) return `${no.length === models.length ? 'None of these models takes' : `${no.length} of these models do not take`} so many tokens in one request.`;
+  return `${no.map((m) => `${m.name} takes ${requestLimit(m)}.`).join(' ')} So ${no.length === 1 ? 'its price is' : 'their prices are'} only for comparison.`;
+}
 
 export interface ModelBill {
   price: string;
@@ -169,10 +189,10 @@ export function modelBill(models: LlmModel[], id: string, s: LlmState): ModelBil
     formula: `${est.formula.split(' => ')[0]} => ${usd(cost)}/mo`,
     notes: [
       newer && newerNote(m, newer.model, cost, s),
-      est.cliffs.length > 0 && `Prompts above ${(m.long_context_threshold_tokens ?? 0).toLocaleString('en-US')} tokens are billed at the long-context rate.`,
+      est.cliffs.length > 0 && `Prompts ${longFrom(m.long_context_threshold_tokens ?? 0)} tokens are billed at the long-context rate.`,
       writes > 0 && `Writing the rest of the input to the cache can add up to ${usd(writes)}/mo.`,
       batch && m.batch_discount_pct === null && `${m.provider} publishes no batch price for this model, so this is the standard price.`,
-      longPromptNote(s),
+      longPromptNote([m, ...(newer ? [newer.model] : [])], s),
       isPeakPriced(m) && 'This is the peak rate. Off-peak requests cost half.',
     ].filter((n): n is string => !!n),
     rows: ranked.map((r) => ({

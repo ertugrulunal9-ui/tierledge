@@ -1,0 +1,422 @@
+[
+  {
+    "date": "2027-01-01",
+    "record_id": "google/gemini-3.8-flash",
+    "kind": "vendor_change",
+    "before": "$0.75 per 1M input tokens, $3.75 per 1M output tokens and $0.075 per 1M cached tokens.",
+    "after": "All three doubled when the introductory price ended: $1.50, $7.50 and $0.15. Gemini 3.6 Flash changed by the same amounts."
+  },
+  {
+    "date": "2027-01-01",
+    "record_id": "supabase",
+    "kind": "correction",
+    "before": "A free project was said to pause after 7 days without use.",
+    "after": "Supabase pauses it when its database gets few queries over 7 days, so a project with a little use can pause too. A few queries each day are normally enough to keep it running."
+  },
+  {
+    "date": "2027-01-01",
+    "record_id": "hetzner",
+    "kind": "correction",
+    "before": "The comparison with DigitalOcean said that DigitalOcean has the higher prices above 1 GB of memory.",
+    "after": "That holds in Helsinki. In Nuremberg Hetzner costs more with 1, 2 and 8 GB, in the USA up to 16 GB, and in Singapore at every size in our table. The page now compares both by location."
+  },
+  {
+    "date": "2027-01-01",
+    "record_id": "mongodb-atlas",
+    "kind": "correction",
+    "before": "A SOC2 report was said to need a dedicated cluster, from $56.94 a month.",
+    "after": "MongoDB's report covers Atlas and leaves out only previews. The Free and Flex clusters now count as covered."
+  },
+  {
+    "date": "2027-01-01",
+    "record_id": "dodo-payments",
+    "kind": "correction",
+    "before": "Only your bank was said to charge for a wire outside the US.",
+    "after": "Dodo also takes a fee from an international SWIFT wire. A transfer to a local account avoids it."
+  },
+  {
+    "date": "2027-01-01",
+    "record_id": "flyio",
+    "kind": "correction",
+    "before": "A machine with 512 MB was priced at $4.39 a month, the price with two shared processors.",
+    "after": "With one shared processor it costs $3.70, so we use that. The $5 of free usage then also covers 65 GB of traffic instead of 30 GB."
+  },
+  {
+    "date": "2027-01-01",
+    "record_id": "cloudflare",
+    "kind": "correction",
+    "before": "The 30M CPU-ms of Workers Paid lasted as long as its 10M requests, which left out up to $0.80 a month.",
+    "after": "At 7 ms a request they are used up after about 4.3M requests. From there we add $0.02 per million CPU-ms, as in Cloudflare's own example."
+  },
+  {
+    "date": "2027-01-01",
+    "record_id": "anthropic-startup-program",
+    "kind": "correction",
+    "before": "Marked as a waitlist.",
+    "after": "Marked as paused, because the program accepts no new applications while its cohort is full."
+  },
+  {
+    "date": "2027-01-01",
+    "record_id": "better-auth",
+    "kind": "correction",
+    "before": "The optional hosted dashboard costs $20/mo.",
+    "after": "It is free for one person. More people need the $20/mo plan."
+  },
+  {
+    "date": "2027-01-01",
+    "record_id": "aws-ses",
+    "kind": "correction",
+    "before": "Attachments were listed as a charge of the à la carte plan only.",
+    "after": "They cost $0.12/GB on Essentials too."
+  },
+  {
+    "date": "2027-01-01",
+    "record_id": "resend",
+    "kind": "correction",
+    "before": "Extra emails were priced one by one.",
+    "after": "Resend bills them in blocks of 1,000, so a started block counts in full. A bill rises by less than $0.90 a month."
+  },
+  {
+    "date": "2026-12-25",
+    "record_id": "vercel",
+    "kind": "correction",
+    "before": "CDN requests were not counted, so Hobby looked enough for 100,000 users. Pro listed $0.15/GB as an add-on past its included 1 TB.",
+    "after": "Hobby and Pro include 1M CDN requests, about 10,000 users by our estimate. Past that or 1 TB, a bigger CDN tier adds $20 a month to Pro (10M requests, 50 TB). On-demand pricing bills from the first GB instead."
+  },
+  {
+    "date": "2026-12-25",
+    "record_id": "netlify",
+    "kind": "correction",
+    "before": "Requests and functions were not counted, so Free looked enough for 25,000 users.",
+    "after": "Requests (2 credits per 10,000) and functions (10 credits per GB-hour) use the same credits as traffic. By our estimate Free covers at most about 4,000 users, with nothing left for traffic."
+  },
+  {
+    "date": "2026-12-25",
+    "record_id": "cloudflare",
+    "kind": "correction",
+    "before": "CPU time was not counted, so every 100,000 users above the first 100,000 cost $3 a month on Workers Paid.",
+    "after": "They cost $4.40, by our estimate of 100 requests per user and 7 ms of CPU time each."
+  },
+  {
+    "date": "2026-12-25",
+    "record_id": "hetzner",
+    "kind": "correction",
+    "before": "A server with 8 GB of memory was taken as enough for 500,000 users.",
+    "after": "We count on 150,000 users for that size, by the same rule as for DigitalOcean. Both numbers are our own estimates."
+  },
+  {
+    "date": "2026-12-25",
+    "record_id": "anthropic-startup-program",
+    "kind": "correction",
+    "before": "Up to $25,000, valid for 12 months. We also listed a live website and an email address on your own domain as required.",
+    "after": "Up to $100,000 through a partner investor, with no expiry stated. New applications are closed. Anthropic does not say whether you need a live website or an email address on your own domain."
+  },
+  {
+    "date": "2026-12-25",
+    "record_id": "aws-activate-founders",
+    "kind": "correction",
+    "before": "Credits last 24 months. We also listed a registered company as required.",
+    "after": "Count on 12 months. AWS says credits usually expire within 1 to 2 years, depending on the package. AWS does not say whether you need a registered company."
+  },
+  {
+    "date": "2026-12-25",
+    "record_id": "aws-activate-portfolio",
+    "kind": "correction",
+    "before": "Credits last 24 months. We also listed a registered company as required.",
+    "after": "Count on 12 months. AWS says credits usually expire within 1 to 2 years, depending on the package. AWS does not say whether you need a registered company."
+  },
+  {
+    "date": "2026-12-25",
+    "record_id": "cloudflare-for-startups",
+    "kind": "correction",
+    "before": "$25,000 for a funded startup, and R2 storage covered up to $10,000 on every tier.",
+    "after": "$10,000 without a partner investor. R2 is covered up to $2,500, $5,000 or $10,000, depending on the tier."
+  },
+  {
+    "date": "2026-12-25",
+    "record_id": "digitalocean-hatch",
+    "kind": "correction",
+    "before": "Up to $100,000, for self-funded startups too. We also listed a registered company as required.",
+    "after": "DigitalOcean publishes no amount and gives the credits through approved partners. Applications are still paused. DigitalOcean does not say whether you need a registered company."
+  },
+  {
+    "date": "2026-12-25",
+    "record_id": "elevenlabs-grants",
+    "kind": "correction",
+    "before": "Worth $4,000 to a founder without investors. We also listed a registered company and a live website as required.",
+    "after": "Worth $5,500, with or without investors. ElevenLabs does not say whether the company must be registered or have a live website."
+  },
+  {
+    "date": "2026-12-25",
+    "record_id": "github-student-and-startups",
+    "kind": "correction",
+    "before": "Student pack and GitHub for Startups in one record, worth up to $5,000.",
+    "after": "The student pack only, worth $487. GitHub for Startups is a separate program that we do not cover."
+  },
+  {
+    "date": "2026-12-25",
+    "record_id": "google-cloud-scale",
+    "kind": "correction",
+    "before": "Up to $200,000. We also listed a registered company as required.",
+    "after": "Up to $350,000 for AI startups and $200,000 for others. Google does not say whether you need a registered company."
+  },
+  {
+    "date": "2026-12-25",
+    "record_id": "google-cloud-start",
+    "kind": "correction",
+    "before": "$2,000 for startups that already raised money, too. We also listed a registered company as required.",
+    "after": "Only for founders who have not raised yet. Funded startups are sent to the Scale tier. Google does not say whether you need a registered company."
+  },
+  {
+    "date": "2026-12-25",
+    "record_id": "microsoft-founders-hub",
+    "kind": "correction",
+    "before": "$25,000 for a funded startup, valid for 12 months. We also listed a registered company, a live website and an email address on your own domain as required.",
+    "after": "Up to $5,000 after business verification. Microsoft does not say whether that needs a registered company, a live website or an email address on your own domain. More unlocks as your Azure usage grows, and no expiry is stated."
+  },
+  {
+    "date": "2026-12-25",
+    "record_id": "mongodb-for-startups",
+    "kind": "correction",
+    "before": "$5,000 for a funded startup, valid for 12 months. We also listed a registered company as required.",
+    "after": "$500, valid for 6 months. Larger amounts depend on your investment partner. MongoDB does not say whether you need a registered company."
+  },
+  {
+    "date": "2026-12-25",
+    "record_id": "neon-startup-program",
+    "kind": "correction",
+    "before": "Up to $100,000, and nothing for founders without investors. We also listed a registered company, a live website and an email address on your own domain as required.",
+    "after": "Up to $200,000, shared with Databricks, and up to $1,000 for self-funded founders. Neon does not say whether you need a registered company, a live website or an email address on your own domain."
+  },
+  {
+    "date": "2026-12-25",
+    "record_id": "notion-for-startups",
+    "kind": "correction",
+    "before": "Worth $600 to a small team, with a 6-month expiry. We also listed a registered company as required.",
+    "after": "Teams with fewer than 10 employees get 1 month, worth $20 for each member. Startups without a partner get up to 3 months, and those with a partner get 6. Notion does not say whether you need a registered company."
+  },
+  {
+    "date": "2026-12-25",
+    "record_id": "nvidia-inception",
+    "kind": "correction",
+    "before": "Membership expires after 12 months. We also listed an email address on your own domain as required.",
+    "after": "NVIDIA states no expiry. NVIDIA does not say whether you need an email address on your own domain."
+  },
+  {
+    "date": "2026-12-25",
+    "record_id": "openai-startup-credits",
+    "kind": "correction",
+    "before": "Up to $2,500. We also listed a registered company and a live website as required.",
+    "after": "OpenAI publishes no amount. OpenAI does not say whether you need a registered company or a live website."
+  },
+  {
+    "date": "2026-12-25",
+    "record_id": "ovhcloud-startup",
+    "kind": "correction",
+    "before": "$20,000 for a funded startup. We also listed a registered company, a live website and an email address on your own domain as required.",
+    "after": "€10,000 for pre-seed and seed startups. Larger amounts are for startups at Series A or beyond. OVHcloud does not say whether you need a registered company, a live website or an email address on your own domain."
+  },
+  {
+    "date": "2026-12-25",
+    "record_id": "posthog-for-startups",
+    "kind": "correction",
+    "before": "The limits on AI tools were missing. We also listed a registered company and a live website as required.",
+    "after": "Since September 14, 2026, credits do not cover AI tools such as PostHog AI. PostHog does not say whether the company must be registered or have a live website."
+  },
+  {
+    "date": "2026-12-25",
+    "record_id": "sentry-for-startups",
+    "kind": "correction",
+    "before": "$500 for founders without investors. We also listed a registered company, a live website and an email address on your own domain as required.",
+    "after": "The full $5,000 is open to founders without investors. Sentry does not say whether you need a registered company, a live website or an email address on your own domain."
+  },
+  {
+    "date": "2026-12-25",
+    "record_id": "supabase-startups",
+    "kind": "correction",
+    "before": "An open program with up to $10,000. We also listed a registered company, a live website and an email address on your own domain as required.",
+    "after": "Marked unconfirmed, with no amount. We found no Supabase page that confirms the program or its rules."
+  },
+  {
+    "date": "2026-12-24",
+    "record_id": "turso",
+    "kind": "correction",
+    "before": "Pro cost $99 with 100 GB of storage, Developer cost $4.99, extra storage cost $0.75/GB on every paid plan, and every plan allowed a team.",
+    "after": "Pro costs $499 with 50 GB, and Developer costs $5.99 ($4.99 only when billed yearly). Extra storage costs $0.50/GB on Scaler and $0.45/GB on Pro. Teams start on Scaler at $29."
+  },
+  {
+    "date": "2026-12-24",
+    "record_id": "clerk",
+    "kind": "correction",
+    "before": "The $25 Pro plan covered SOC2, no plan had a limit on dashboard seats, and users above 100,000 cost $0.02 each.",
+    "after": "The SOC2 report needs Business at $300. Free and Pro include up to 3 dashboard seats. Users above 100,000 cost $0.018 each."
+  },
+  {
+    "date": "2026-12-24",
+    "record_id": "supabase-auth",
+    "kind": "correction",
+    "before": "Priced on its own at $0 up to 100,000 users, with SOC2 included, whichever database you picked.",
+    "after": "Above 50,000 users it needs the Supabase Pro plan at $25 a month, and SOC2 needs Team at $599."
+  },
+  {
+    "date": "2026-12-24",
+    "record_id": "flyio",
+    "kind": "correction",
+    "before": "No free plan, and no limit on team size. Paid use started at $7 a month, our estimate with a dedicated IP address.",
+    "after": "Free includes $5 of usage a month for one user. Developer allows 3 users, and a fourth needs Team at $250. Paid use starts at $4.39, the price of the machine we count on."
+  },
+  {
+    "date": "2026-12-24",
+    "record_id": "hetzner",
+    "kind": "correction",
+    "before": "Priced on the CX23 at $7.10 and the CX33 at $10.50.",
+    "after": "Hetzner had marked both as not available, so we price the CPX servers you can order, from $6.59 for 1 GB of memory and $20.09 for 4 GB."
+  },
+  {
+    "date": "2026-12-24",
+    "record_id": "netlify",
+    "kind": "correction",
+    "before": "The $20 Pro plan covered SOC2.",
+    "after": "No plan with a public price includes SOC2."
+  },
+  {
+    "date": "2026-12-24",
+    "record_id": "postmark",
+    "kind": "correction",
+    "before": "Three plans, with no limit on users. Extra emails on the 50,000 plan cost $1.30 per 1,000.",
+    "after": "All 18 paid plans. Basic allows 4 users, and those extra emails cost $1.80 per 1,000."
+  },
+  {
+    "date": "2026-12-24",
+    "record_id": "resend",
+    "kind": "correction",
+    "before": "Extra emails on the $35 plan had no price, and the largest plans were missing.",
+    "after": "Extra emails cost $0.90 per 1,000, and plans up to 2.5 million emails are listed."
+  },
+  {
+    "date": "2026-12-24",
+    "record_id": "neon",
+    "kind": "correction",
+    "before": "Free was taken as enough for 15,000 users. Launch started at $16 and Scale at $69, estimates without a vendor source.",
+    "after": "We count on 700 users for Free, about $15.19 for Launch and about $31.43 for Scale, from the compute hours in Neon's own example apps."
+  },
+  {
+    "date": "2026-12-24",
+    "record_id": "mongodb-atlas",
+    "kind": "correction",
+    "before": "Flex charged $0.09/GB past 100 GB of traffic. M10 included 250 GB, and extra storage cost $0.25/GB. None of it had a vendor source.",
+    "after": "Flex includes data transfer. Traffic out of M10 is billed from the start at $0.09/GB, and MongoDB publishes no price per GB for a bigger disk."
+  },
+  {
+    "date": "2026-12-24",
+    "record_id": "cloudflare",
+    "kind": "correction",
+    "before": "Workers Free stopped at 5,000 GB of traffic and was not covered by SOC2. We said commercial use was allowed and did not mention the ban on collecting card numbers.",
+    "after": "Cloudflare does not bill or cap traffic on Workers, and SOC2 covers the free plan. Commercial sites are allowed, but the terms ban collecting card numbers on sites using free services."
+  },
+  {
+    "date": "2026-12-24",
+    "record_id": "railway",
+    "kind": "correction",
+    "before": "The Hobby plan was for one person.",
+    "after": "Hobby allows up to 3 members in a project."
+  },
+  {
+    "date": "2026-12-24",
+    "record_id": "aws-ses",
+    "kind": "correction",
+    "before": "Priced only at $0.16 per 1,000 emails, the default for new accounts.",
+    "after": "Also priced a la carte at $0.10 per 1,000. New accounts can switch to it."
+  },
+  {
+    "date": "2026-12-24",
+    "record_id": "vercel",
+    "kind": "correction",
+    "before": "On Pro, every GB past 1 TB cost $0.15.",
+    "after": "A bigger CDN tier covers up to 50 TB for $20 a month more."
+  },
+  {
+    "date": "2026-12-23",
+    "record_id": "railway",
+    "kind": "correction",
+    "before": "The Free plan was missing, and Pro cost $20 for each team member.",
+    "after": "Free includes $5 of usage a month. Pro costs $20 for the whole workspace, with unlimited seats."
+  },
+  {
+    "date": "2026-12-23",
+    "record_id": "resend",
+    "kind": "correction",
+    "before": "SOC2 needed the $90 Scale plan, Free allowed 1 domain, and the $35 plan for 100,000 emails was missing.",
+    "after": "SOC2 is included in every plan, Free allows 3 domains, and the $35 plan is listed."
+  },
+  {
+    "date": "2026-12-23",
+    "record_id": "flyio",
+    "kind": "correction",
+    "before": "Teams of more than 10 had no plan that fits, and SOC2 needed several machines.",
+    "after": "The SOC2 report comes with every paid plan. We corrected the team size again on December 24."
+  },
+  {
+    "date": "2026-12-23",
+    "record_id": "supabase",
+    "kind": "correction",
+    "before": "Above 100,000 users we priced the $599 Team plan plus $0.00325 per extra user, even without Supabase Auth.",
+    "after": "Pro has no user limit, and extra users are billed only if you use Supabase Auth."
+  },
+  {
+    "date": "2026-12-23",
+    "record_id": "turso",
+    "kind": "correction",
+    "before": "Every plan had a traffic limit.",
+    "after": "Turso does not meter traffic."
+  },
+  {
+    "date": "2026-12-23",
+    "record_id": "mongodb-atlas",
+    "kind": "correction",
+    "before": "The free M0 plan allowed 10 GB of traffic a month.",
+    "after": "It allows 10 GB in any 7 days, about 43 GB a month."
+  },
+  {
+    "date": "2026-12-23",
+    "record_id": "neon",
+    "kind": "correction",
+    "before": "Free included 0.5 GB of storage. Launch included 100 GB of traffic and Scale 250 GB, then $0.10/GB.",
+    "after": "Free includes 1 GB of storage. Launch and Scale include 500 GB of traffic, then $0.09/GB."
+  },
+  {
+    "date": "2026-12-23",
+    "record_id": "google/gemini-3.8-flash",
+    "kind": "correction",
+    "before": "Cached input cost $0.08 per 1M tokens.",
+    "after": "It costs $0.075 per 1M tokens until the price increase of January 1, 2027."
+  },
+  {
+    "date": "2026-12-23",
+    "record_id": "anthropic/claude-haiku-5.5",
+    "kind": "correction",
+    "before": "Cached input cost $0.01 per 1M tokens at any prompt length.",
+    "after": "It costs $0.05 when the prompt is longer than 100,000 tokens."
+  },
+  {
+    "date": "2026-12-23",
+    "record_id": "openai/gpt-6.2-astra",
+    "kind": "correction",
+    "before": "No higher price for long prompts.",
+    "after": "Prompts above 272,000 tokens cost $16 in and $60 out per 1M tokens."
+  },
+  {
+    "date": "2026-12-23",
+    "record_id": "openai/gpt-6.2-sol",
+    "kind": "correction",
+    "before": "No higher price for long prompts.",
+    "after": "Prompts above 272,000 tokens cost $4 in and $15 out per 1M tokens."
+  },
+  {
+    "date": "2026-12-23",
+    "record_id": "openai/gpt-6-luna",
+    "kind": "correction",
+    "before": "No higher price for long prompts.",
+    "after": "Prompts above 272,000 tokens cost $0.20 in and $0.75 out per 1M tokens."
+  }
+]

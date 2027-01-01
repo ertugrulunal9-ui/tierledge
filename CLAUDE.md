@@ -12,7 +12,9 @@ The site is run as an autonomous factory. Goals, limits and roles: `factory/CHAR
   Every merge to `main` that touches `web/` deploys. Batch work: at most 2 production releases a week.
 - Never invent or estimate a vendor price. A price, limit or date enters `data/` only from the vendor's own
   page or announcement, and `last_verified` changes only on a record that was really checked.
-- `data/changelog.json` is presented as human-verified. Agents do not add entries to it.
+- When a published price, limit or rule turns out wrong, or a vendor changes one, add an entry to `data/updates.json` in the
+  same commit. It feeds `/corrections/` and the RSS feed. `data/changelog.json` holds the launch notes: agents do not edit it.
+- Never call the data human-verified. AI agents check it, and `/about/` says so.
 - Pricing math lives twice, in `crates/engine/src/pricing.rs` and `web/src/lib/pricing.ts`. Change both,
   and keep `scripts/check-parity.mjs` passing. Pages and rankings call
   `estimateLayer` or `estimateLlm`, never `estimateService` alone: it leaves out the host plan of a bundled service.

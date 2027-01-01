@@ -1,21 +1,44 @@
+import { JOB_EXAMPLES, jobMonth, rankJobs } from './backgroundJobs';
+import { CODING_EXAMPLES, rankCoding, toolName } from './codingPlans';
 import bundle from '../data/bundle.json';
+import { count as actionCount, minutesFor } from './actions';
 import { ALTERNATIVE_PAGE_IDS } from './alternatives';
 import { buildScenarioInputs, COMPARISONS } from './comparisons';
 import { evaluateCredits } from './credits';
-import { BUILD_DATE, freeTierKind, isPeakPriced, latestOf, modelSlug, monthYear, rate, shortName, usd } from './display';
+import { BUILD_DATE, freeTierKind, isPeakPriced, latestOf, longDate, modelSlug, monthYear, planPrice, rate, shortName, usd } from './display';
+import { EMAIL_EXAMPLES, rankEmail } from './emailPrices';
+import { HOSTING_EXAMPLES, rankHosts } from './hostingPrices';
 import { describeApp, HEROKU_START, priceMove } from './heroku';
 import { describeSales, PAYMENT_START, rankPayments } from './payments';
+import { count as creditCount, COPILOT_TASKS, copilotStart, modelRows } from './copilot';
+import { billsLogs, describeLogs, LOG_START, rankLogs } from './logs';
+import { plainName, PROJECT_START, rankProjects } from './projects';
 import { describeUsage, onSuccessor, rankModels, WORKLOADS } from './llm';
 import { LLM_BRANDS } from './llmBrands';
 import { llmPairs } from './llmCompare';
 import { applyScheduledPrices, estimateLayer, lastDayBefore, priceLabel, simulateStack } from './pricing';
 import { DEFAULT_PROFILE } from './profileStore';
 import { rankCategory } from './ranking';
+import { correctedRecords, trackedRecords } from './records';
 import { growth } from './serviceCalculator';
 import { canonicalUrl } from './siteConfig';
+import { billOn, closingLlms, evenAt } from './shutdowns';
+import { AUTH_EXAMPLES, rankAuth } from './authPrices';
+import { DATABASE_EXAMPLES, rankDatabases } from './databasePrices';
+import { FAMILIES, familyPath, hostedSpread, rankHosted } from './openModels';
+import { cores, ownLists, ram, stock } from './serverLists';
+import { listPath, rankServers, SERVER_EXAMPLES } from './serverPrices';
 import { describeSso, rankSso, SSO_START } from './sso';
 import { describeStorage, rankStorage, STORAGE_START, STORAGE_USES } from './storage';
 import { cheaperStorage, storagePairs } from './storageCompare';
+import { millionPrice } from './speech';
+import { imageLabel } from './images';
+import { rankSandboxes, SANDBOX_EXAMPLES } from './sandboxes';
+import { AGENT_EXAMPLES, rankAgents } from './agents';
+import { rankSearches, SEARCH_EXAMPLES } from './searchApis';
+import { rankVectors, VECTOR_EXAMPLES } from './vectors';
+import { hourPrice } from './transcription';
+import { dayLabel, isDated, plannedChanges, stageOn } from './comingChanges';
 import type { Dataset, LlmModel } from './types';
 
 export interface ShareRow {
@@ -90,6 +113,17 @@ for (const m of [...ds.models, ...ds.older_models]) {
     rows: WORKLOADS.map((w) => ({ label: newer ? w.label : `${w.label}, per month`, values: [bill(m, w), ...(newer ? [bill(newer, onSuccessor(m, w))] : [])] })),
   });
 }
+const [goneFirst] = closingLlms(ds);
+const goneMini = closingLlms(ds).find((m) => m.id === 'openai/gpt-4o-mini')!;
+const goneNewer = ds.models.find((m) => m.id === goneMini.successor_id)!;
+cards.set('/llm/shutdown-dates/', {
+  section: 'LLM shutdown dates',
+  title: 'GPT-4o closes. What does the replacement cost?',
+  note: `Shutdown date: ${longDate(goneFirst.shutdown.date)}. Support chatbot, per month. Above ${count(evenAt(goneNewer, goneMini, chat)!)} thinking tokens a request ${goneNewer.name} costs more than ${goneMini.name}.`,
+  checked: month(goneMini.last_verified),
+  columns: ['Before', goneNewer.name],
+  rows: closingLlms(ds).filter((m) => m.shutdown.date === goneFirst.shutdown.date).map((m) => ({ label: m.name, values: [bill(m, chat), usd(billOn(goneNewer, m, chat, 0).cost)] })),
+});
 for (const brand of LLM_BRANDS) {
   const ranked = rankModels(ds.models.filter((m) => m.provider === brand.provider), chat);
   const shown = spread(ranked);
@@ -182,6 +216,62 @@ for (const pair of storagePairs(ds)) {
   });
 }
 const sso = rankSso(ds, SSO_START.customers, SSO_START.users).filter((r) => r.est);
+const databases = rankDatabases(ds, { ...DATABASE_EXAMPLES[0].state, memory: 8 }).filter((r) => r.est.fits);
+cards.set('/postgres-pricing/', {
+  section: 'Postgres pricing',
+  title: 'What does a Postgres database cost?',
+  note: sentence('8 GB of memory, always on, with 10 GB of data.', ofMany(databases.map((r) => r.est.monthly_usd), 'services')),
+  checked: month(...databases.map((r) => r.svc.last_verified)),
+  rows: spread(databases).map((r) => ({ label: shortName(r.svc.name), values: [`${usd(r.est.monthly_usd)}/mo`] })),
+});
+
+const authBills = rankAuth(ds, AUTH_EXAMPLES[0].state).filter((r) => r.est.fits);
+cards.set('/auth-pricing/', {
+  section: 'Auth pricing',
+  title: 'What does user sign-in cost?',
+  note: `A month with 100,000 users. ${authBills.filter((r) => r.est.monthly_usd === 0).length} of ${authBills.length} priced services cost nothing.`,
+  checked: month(...authBills.map((r) => r.svc.last_verified)),
+  rows: authBills.slice(-4).map((r) => ({ label: shortName(r.svc.name), values: [`${usd(r.est.monthly_usd)}/mo`] })),
+});
+
+const appBills = rankHosts(ds, { ...HOSTING_EXAMPLES[0].state, traffic: 0 }).filter((r) => r.kind === 'container');
+cards.set('/hosting-pricing/', {
+  section: 'Hosting pricing',
+  title: 'What does it cost to host a web app?',
+  note: sentence('One container with 1 GB of memory, always on.', ofMany(appBills.map((r) => r.usd!), 'hosts')),
+  checked: month(...ds.app_hosts.map((h) => h.last_verified)),
+  rows: spread(appBills).map((r) => ({ label: r.name, values: [`${usd(r.usd!)}/mo`] })),
+});
+
+const serverBills = rankServers(ds, { ...SERVER_EXAMPLES[0].state, memory: 8, out: 0, in: 0 }).filter((r) => r.est && !r.est.sold_out);
+cards.set('/vps-pricing/', {
+  section: 'VPS pricing',
+  title: 'What does a VPS cost, and where is it cheapest?',
+  note: sentence('A server with 8 GB of memory in the USA, before tax.', ofMany(serverBills.map((r) => r.est!.monthly_usd), 'vendors')),
+  checked: month(...ds.server_lists.map((l) => l.last_verified)),
+  rows: spread(serverBills).map((r) => ({ label: r.vendor, values: [`${usd(r.est!.monthly_usd)}/mo`] })),
+});
+for (const l of ownLists(ds)) {
+  const sizes = [1, 2, 4, 8, 16, 24].flatMap((gb) => l.servers.find((s) => s.memory_gb === gb && !s.dedicated) ?? []).slice(-4);
+  const gone = stock(l)?.short;
+  cards.set(listPath(l), {
+    section: 'VPS pricing',
+    title: `${l.vendor} pricing`,
+    note: `${l.servers.length} sizes, before tax.${gone ? ` ${gone[0].toUpperCase()}${gone.slice(1)} when we checked.` : ''}`,
+    checked: month(l.last_verified),
+    rows: sizes.map((s) => ({ label: `${ram(s.memory_gb)}, ${cores(s)}`, values: [`${usd(s.prices[0].usd)}/mo`] })),
+  });
+}
+
+const emailBills = rankEmail(ds, EMAIL_EXAMPLES[0].state).filter((r) => r.est.fits);
+cards.set('/email-pricing/', {
+  section: 'Email pricing',
+  title: 'What does it cost to send email from your app?',
+  note: sentence('100,000 emails a month.', ofMany(emailBills.map((r) => r.est.monthly_usd), 'services')),
+  checked: month(...emailBills.map((r) => r.svc.last_verified)),
+  rows: spread(emailBills).map((r) => ({ label: shortName(r.svc.name), values: [`${usd(r.est.monthly_usd)}/mo`] })),
+});
+
 cards.set('/sso-pricing/', {
   section: 'SSO pricing',
   title: 'What SAML SSO costs',
@@ -190,11 +280,161 @@ cards.set('/sso-pricing/', {
   rows: spread(sso).map((r) => ({ label: shortName(r.svc.name), values: [`${usd(r.est!.monthly_usd)}/mo`] })),
 });
 
+const copilotFix = COPILOT_TASKS[1];
+const onPro = modelRows(ds.copilot, copilotStart(ds.copilot)).filter((r) => r.model.plans.includes('pro'));
+cards.set('/github-copilot-credits/', {
+  section: 'GitHub Copilot',
+  title: `What ${creditCount(ds.copilot.plans[0].credits)} Copilot credits buy`,
+  note: `Small fixes a month on Copilot Pro. One fix: ${copilotFix.calls} calls with ${creditCount(copilotFix.input_tokens)} tokens each.`,
+  checked: month(ds.copilot.last_verified),
+  rows: ['gpt-6-luna', 'gemini-helium', 'claude-sonnet-5.6', 'grok-4.7'].map((id) => onPro.find((r) => r.model.id === id)!).map((r) => ({ label: r.model.name, values: [r.tasks[0]] })),
+});
+
+const { plans: actionPlans, runners: actionRunners, last_verified: actionsChecked } = ds.github_actions;
+cards.set('/github-actions-pricing/', {
+  section: 'GitHub Actions',
+  title: 'How many minutes do you really get?',
+  note: 'Minutes a month in private repositories. Every job is rounded up to a whole minute.',
+  checked: month(actionsChecked),
+  columns: ['Free', 'Pro and Team'],
+  rows: ['actions_linux', 'actions_linux_arm', 'actions_windows', 'actions_macos']
+    .map((id) => actionRunners.find((r) => r.id === id)!)
+    .map((r) => ({ label: r.name, values: [actionPlans[0], actionPlans[1]].map((p) => actionCount(minutesFor(p.included_usd, r))) })),
+});
+
+const speech = ds.transcription;
+cards.set('/speech-to-text-pricing/', {
+  section: 'Speech to text',
+  title: 'What does an hour of audio cost?',
+  note: 'List price of speech-to-text APIs for an hour of recorded audio.',
+  checked: month(...speech.map((m) => m.last_verified)),
+  rows: ['openai-whisper', 'openai-gpt-transcribe', 'elevenlabs', 'gemini-transcribe'].map((id) => speech.find((m) => m.id === id)!).map((m) => ({ label: m.closes ? `${m.name} (until ${longDate(m.closes)})` : m.name, values: [hourPrice(m)] })),
+});
+
+const voices = ds.text_to_speech;
+cards.set('/text-to-speech-pricing/', {
+  section: 'Text to speech',
+  title: 'What do a million characters cost?',
+  note: 'List price of text-to-speech APIs for a million characters, about 21 hours of speech.',
+  checked: month(...voices.map((m) => m.last_verified)),
+  rows: ['openai-tts-1', 'openai-realtime-mini', 'assemblyai-tts', 'google-chirp'].map((id) => voices.find((m) => m.id === id)!).map((m) => ({ label: m.closes ? `${m.name} (until ${longDate(m.closes)})` : m.name, values: [millionPrice(m)] })),
+});
+
+const pictures = ds.image_generation;
+cards.set('/image-generation-pricing/', {
+  section: 'Image generation',
+  title: 'What does a generated image cost?',
+  note: 'List price of one image of 1024 × 1024, without the prompt.',
+  checked: month(...pictures.map((m) => m.last_verified)),
+  rows: ['openai-2.6-medium', 'openai-2.5-low', 'google-nano-banana-3', 'cloudflare-flux-2-klein-4b'].map((id) => pictures.find((m) => m.id === id)!).map((m) => ({ label: `${imageLabel(m)} (${m.provider})`, values: [rate(m.usd_1k!)] })),
+});
+
+const embeddings = ds.embeddings;
+cards.set('/embedding-pricing/', {
+  section: 'Embeddings',
+  title: 'What does it cost to embed your texts?',
+  note: `List price for a million tokens, about 1,250 pages. 5 of ${embeddings.length} models, the last one is the cheapest.`,
+  checked: month(...embeddings.map((m) => m.last_verified)),
+  rows: ['openai-3-small', 'openai-3-large', 'google-embedding-2', 'voyage-4', 'cloudflare-embeddinggemma-2'].map((id) => embeddings.find((m) => m.id === id)!).map((m) => ({ label: `${m.name} (${m.provider})`, values: [rate(m.usd_per_1m_tokens)] })),
+});
+
+const vectorBills = rankVectors(ds, VECTOR_EXAMPLES[0].state).filter((r) => r.est);
+cards.set('/vector-database-pricing/', {
+  section: 'Vector databases',
+  title: 'What do a million vectors cost?',
+  note: sentence('A month with vectors of 1,536 numbers and 100,000 searches.', ofMany(vectorBills.map((r) => r.est!.monthly_usd), 'vendors')),
+  checked: month(...ds.vector_stores.map((s) => s.last_verified)),
+  rows: spread(vectorBills).map((r) => ({ label: r.store.name, values: [`${usd(r.est!.monthly_usd)}/mo`] })),
+});
+
+const sandboxBills = rankSandboxes(ds, SANDBOX_EXAMPLES[0].state).filter((r) => r.est);
+cards.set('/sandbox-pricing/', {
+  section: 'AI sandboxes',
+  title: 'What does a sandbox for AI agents cost?',
+  note: sentence('A month with 1,000 runs of 10 minutes, 2 vCPU and 4 GB.', ofMany(sandboxBills.map((r) => r.est!.monthly_usd), 'products')),
+  checked: month(...ds.sandboxes.map((b) => b.last_verified)),
+  rows: spread(sandboxBills).map((r) => ({ label: r.box.name, values: [`${usd(r.est!.monthly_usd)}/mo`] })),
+});
+
+const agentBills = rankAgents(ds.models, AGENT_EXAMPLES[0].state);
+cards.set('/ai-agent-cost/', {
+  section: 'AI agents',
+  title: 'What does an AI agent cost to run?',
+  note: sentence('A month with 300 coding tasks of 40 model calls.', ofMany(agentBills.map((r) => r.est.monthly_usd), 'models')),
+  checked: month(...ds.models.map((m) => m.last_verified)),
+  rows: spread(agentBills).map((r) => ({ label: r.model.name, values: [`${usd(r.est.monthly_usd)}/mo`] })),
+});
+
+const openBills = ds.open_models.map((m) => ({ m, rows: rankHosted(ds, m.id, chat) })).filter(({ m }) => FAMILIES.some((f) => f.lead === m.id)).sort((a, b) => a.rows[0].usd - b.rows[0].usd);
+cards.set('/open-model-pricing/', {
+  section: 'Open models',
+  title: 'What does an open model cost on each host?',
+  note: `${chat.label}: ${describeUsage(chat)}.`,
+  checked: month(...ds.model_hosts.map((h) => h.last_verified)),
+  columns: ['Cheapest host', 'Dearest'],
+  rows: ['gpt-oss-120b', 'glm-5.3', 'qwen3.8-27b', 'kimi-k3.1-pro'].map((id) => openBills.find((r) => r.m.id === id)!).map(({ m, rows }) => ({ label: m.name, values: [usd(rows[0].usd), usd(hostedSpread(rows).high.usd)] })),
+});
+for (const f of FAMILIES) {
+  const { m, rows } = openBills.find((r) => r.m.id === f.lead)!;
+  cards.set(familyPath(f.slug), {
+    section: 'Open models',
+    title: `What does ${f.name} cost on each host?`,
+    note: `${m.name}, ${chat.label.toLowerCase()}: ${describeUsage(chat)}.`,
+    checked: month(...rows.map((r) => r.host.last_verified)),
+    rows: spread(rows).map((r) => ({ label: r.name, values: [`${usd(r.usd)}/mo`] })),
+  });
+}
+
+const jobRows = rankJobs(ds, JOB_EXAMPLES[0].state).filter((r) => r.est);
+cards.set('/background-job-pricing/', {
+  section: 'Background jobs and cron',
+  title: 'What do background jobs cost?',
+  note: sentence('A month with 100,000 jobs of 3 steps.', ofMany(jobRows.map((r) => r.est!.monthly_usd), 'services')),
+  checked: month(...ds.job_services.map((j) => j.last_verified)),
+  rows: spread(jobRows).map((r) => ({ label: r.service.name, values: [`${jobMonth(r, JOB_EXAMPLES[0].state)}/mo`] })),
+});
+
+const codingRows = rankCoding(ds, CODING_EXAMPLES[0].state);
+cards.set('/ai-coding-pricing/', {
+  section: 'AI coding tools',
+  title: 'What do AI coding tools cost?',
+  note: 'The biggest plan for $20 a month or less, one person.',
+  checked: month(...ds.coding_plans.map((t) => t.last_verified)),
+  rows: ['claude-code', 'codex', 'github-copilot', 'grok-build'].map((id) => codingRows.find((r) => r.tool.id === id)!).map((r) => ({ label: toolName(r.tool), values: [`${r.plan!.name}, ${planPrice(r.est!.monthly_usd)}/mo`] })),
+});
+
+const searchBills = rankSearches(ds, SEARCH_EXAMPLES[0].state).filter((r) => r.est);
+cards.set('/search-api-pricing/', {
+  section: 'Web search APIs',
+  title: 'What does a web search API cost?',
+  note: sentence('A month with 10,000 searches.', ofMany(searchBills.map((r) => r.est!.monthly_usd), 'products')),
+  checked: month(...ds.search_apis.map((a) => a.last_verified)),
+  rows: spread(searchBills).map((r) => ({ label: r.api.name, values: [`${usd(r.est!.monthly_usd)}/mo`] })),
+});
+
+const logBills = [...rankLogs(ds, 'platform', LOG_START), ...rankLogs(ds, 'tool', LOG_START)].filter((r) => billsLogs(r.rule));
+cards.set('/log-pricing/', {
+  section: 'Log pricing',
+  title: 'What do your logs cost?',
+  note: `${describeLogs(LOG_START).split('. ')[0]}. Hosts without the fee of their plan, Sentry with it.`,
+  checked: month(latestOf(...ds.log_costs.map((r) => r.last_verified))),
+  rows: ['cloudflare', 'supabase', 'vercel-plus', 'sentry'].map((id) => logBills.find((r) => r.rule.id === id)!).map((r) => ({ label: r.rule.not_yet ? `${r.rule.name} (${r.rule.not_yet.toLowerCase()})` : r.rule.name, values: [`${usd(r.est.monthly_usd)}/mo`] })),
+});
+
+const many = rankProjects(ds, 'database', PROJECT_START).filter((r) => r.est);
+cards.set('/side-projects/', {
+  section: 'Side projects',
+  title: `The database bill for ${PROJECT_START.projects} projects`,
+  note: sentence(`${PROJECT_START.mau} users, ${PROJECT_START.db_gb} GB of data and ${PROJECT_START.egress_gb} GB of traffic a month for each.`, ofMany(many.map((r) => r.est!.monthly_usd), 'databases')),
+  checked: month(...ds.project_rules.map((r) => r.last_verified)),
+  rows: spread(many).map((r) => ({ label: plainName(r.svc), values: [`${usd(r.est!.monthly_usd)}/mo`] })),
+});
+
 const fees = rankPayments(ds, { ...PAYMENT_START, moving: 0 }).filter((r) => r.svc.merchant_of_record);
 cards.set('/payment-fees/', {
   section: 'Payment fees',
   title: 'Lemon Squeezy alternatives',
-  note: `Regular monthly fees for ${describeSales(PAYMENT_START)}`,
+  note: sentence(`Regular monthly fees for ${describeSales(PAYMENT_START)}`, ofMany(fees.map((r) => r.est.monthly_usd), 'merchants of record')),
   checked: month(...ds.payments.map((s) => s.last_verified)),
   rows: spread(fees).map((r) => ({ label: r.svc.name, values: [`${usd(r.est.monthly_usd)}/mo`] })),
 });
@@ -261,6 +501,67 @@ cards.set('/methodology/', {
     { label: 'LLM models', values: [String(ds.models.length + ds.older_models.length)] },
     { label: 'File storage options', values: [String(ds.storage.length)] },
     { label: 'Startup credit programs', values: [String(ds.credits.length)] },
+  ],
+});
+
+const ahead = plannedChanges(ds).filter(isDated).filter((c) => stageOn(c, BUILD_DATE) === 'ahead');
+cards.set('/price-changes/', {
+  section: 'Coming price changes',
+  title: 'What gets dearer, and what closes?',
+  note: `${ahead.length} announced changes by date, with a calendar to subscribe to.`,
+  checked: month(...ds.coming_changes.map((c) => c.last_verified)),
+  rows: [
+    ['gemini-3-8-flash-price', 'Gemini 3.8 Flash doubles its price'],
+    ['closes-gpt-4o', 'GPT-4o and GPT-4.1 close'],
+    ['closes-openai-transcribe', 'whisper-1 closes'],
+    ['cloudflare-r2-existing', 'Cloudflare R2 storage costs more'],
+    ['lemon-squeezy-closes', 'Lemon Squeezy closes'],
+    ['heroku-22-end-of-life', 'The Heroku-22 stack ends'],
+    ['firebase-test-lab-closes', 'Firebase Test Lab closes'],
+  ].flatMap(([id, label]) => ahead.filter((c) => c.id === id && c.date > BUILD_DATE).map((c) => ({ label, values: [dayLabel(c)] }))).slice(0, 4),
+});
+
+const records = trackedRecords(ds);
+const corrected = correctedRecords(ds);
+const recordsChecked = month(...records.map((r) => r.verified));
+cards.set('/corrections/', {
+  section: 'Corrections',
+  title: 'What we got wrong, and the fix',
+  note: 'The old value, the new value and the day it changed.',
+  checked: recordsChecked,
+  rows: [
+    { label: 'Services corrected', values: [String(corrected('service'))] },
+    { label: 'LLM models corrected', values: [String(corrected('model'))] },
+    { label: 'Startup credit programs corrected', values: [String(corrected('credit'))] },
+  ],
+});
+cards.set('/about/', {
+  section: 'About',
+  title: 'Who runs TierLedge',
+  note: 'AI agents check the prices, one person answers for the site.',
+  checked: recordsChecked,
+  rows: [
+    { label: 'Records with a check date', values: [String(records.length)] },
+    { label: 'Corrections published', values: [String(ds.updates.filter((u) => u.kind === 'correction').length)] },
+    { label: 'Paid placements', values: ['None'] },
+  ],
+});
+
+// The list of calculators: how far the prices of one example are apart.
+const apart = (path: string) => {
+  const { rows } = cards.get(path)!;
+  return [`${rows[0].values[0].replace('/mo', '')} to ${rows[rows.length - 1].values[0].replace('/mo', '')}`];
+};
+cards.set('/calculators/', {
+  section: 'Calculators',
+  title: 'One question, one calculator',
+  note: 'Cheapest to dearest vendor, a month, for one example each.',
+  checked: servicesChecked,
+  rows: [
+    { label: `${TRAFFIC_GB / 1000} TB of traffic`, values: apart('/bandwidth/') },
+    { label: `${STORAGE_START.stored_gb} GB of files, ${STORAGE_START.egress_gb} GB downloaded`, values: apart('/storage-pricing/') },
+    { label: `SAML sign-in for ${SSO_START.customers} business customers`, values: apart('/sso-pricing/') },
+    { label: `Merchant of record for ${PAYMENT_START.sales} sales of ${usd(PAYMENT_START.price_usd)}`, values: apart('/payment-fees/') },
   ],
 });
 

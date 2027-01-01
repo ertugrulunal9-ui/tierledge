@@ -1,10 +1,9 @@
-import rawBundle from '../data/bundle.json';
+import services from 'virtual:data/sso_services';
 import { esc, shortName, usd } from '../lib/display';
 import { describeSso, rankSso, SSO_START } from '../lib/sso';
-import type { Dataset } from '../lib/types';
 import { announce, bindNumberInputs } from './numberInputs';
 
-const ds = rawBundle as Dataset;
+const ds = { services };
 const state = { ...SSO_START };
 
 function render(): void {

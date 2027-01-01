@@ -1,0 +1,3758 @@
+[
+  {
+    "id": "hetzner-servers",
+    "vendor": "Hetzner",
+    "service_id": "hetzner",
+    "name": "Hetzner Cloud servers",
+    "regions": [
+      {
+        "id": "finland",
+        "name": "Finland",
+        "cities": "Helsinki",
+        "areas": ["europe"],
+        "extra_traffic_usd": 1.2
+      },
+      {
+        "id": "germany",
+        "name": "Germany",
+        "cities": "Nuremberg",
+        "areas": ["europe"],
+        "extra_traffic_usd": 1.2
+      },
+      {
+        "id": "usa",
+        "name": "USA",
+        "cities": "Ashburn and Hillsboro",
+        "areas": ["usa"],
+        "extra_traffic_usd": 1.2
+      },
+      {
+        "id": "singapore",
+        "name": "Singapore",
+        "cities": "Singapore",
+        "areas": ["asia"],
+        "extra_traffic_usd": 8.3
+      }
+    ],
+    "plan_region": "finland",
+    "traffic_unit": "TB",
+    "free_traffic": 0,
+    "inbound_counts": false,
+    "ipv4_usd": 0.6,
+    "complete": true,
+    "backups": [
+      { "name": "Daily backups", "pct": 20 }
+    ],
+    "rules": {
+      "stopped": "Full price until you delete it",
+      "billed": "By the hour, up to the monthly price",
+      "backup": "20% of the price"
+    },
+    "servers": [
+      {
+        "name": "CX23",
+        "line": "Cost-Optimized",
+        "vcpus": 2,
+        "cpu": "Intel or AMD",
+        "dedicated": false,
+        "memory_gb": 4,
+        "disk_gb": 40,
+        "available": false,
+        "prices": [
+          { "region": "finland", "usd": 7.09, "eur": 5.99, "included_traffic": 20 },
+          { "region": "germany", "usd": 7.09, "eur": 5.99, "included_traffic": 20 }
+        ]
+      },
+      {
+        "name": "CAX11",
+        "line": "Cost-Optimized",
+        "vcpus": 2,
+        "cpu": "Ampere Arm",
+        "dedicated": false,
+        "memory_gb": 4,
+        "disk_gb": 40,
+        "available": false,
+        "prices": [
+          { "region": "finland", "usd": 7.59, "eur": 6.49, "included_traffic": 20 },
+          { "region": "germany", "usd": 7.59, "eur": 6.49, "included_traffic": 20 }
+        ]
+      },
+      {
+        "name": "CX33",
+        "line": "Cost-Optimized",
+        "vcpus": 4,
+        "cpu": "Intel or AMD",
+        "dedicated": false,
+        "memory_gb": 8,
+        "disk_gb": 80,
+        "available": false,
+        "prices": [
+          { "region": "finland", "usd": 10.59, "eur": 8.99, "included_traffic": 20 },
+          { "region": "germany", "usd": 10.59, "eur": 8.99, "included_traffic": 20 }
+        ]
+      },
+      {
+        "name": "CAX21",
+        "line": "Cost-Optimized",
+        "vcpus": 4,
+        "cpu": "Ampere Arm",
+        "dedicated": false,
+        "memory_gb": 8,
+        "disk_gb": 80,
+        "available": false,
+        "prices": [
+          { "region": "finland", "usd": 13.09, "eur": 10.99, "included_traffic": 20 },
+          { "region": "germany", "usd": 13.09, "eur": 10.99, "included_traffic": 20 }
+        ]
+      },
+      {
+        "name": "CX43",
+        "line": "Cost-Optimized",
+        "vcpus": 8,
+        "cpu": "Intel or AMD",
+        "dedicated": false,
+        "memory_gb": 16,
+        "disk_gb": 160,
+        "available": false,
+        "prices": [
+          { "region": "finland", "usd": 19.09, "eur": 16.49, "included_traffic": 20 },
+          { "region": "germany", "usd": 19.09, "eur": 16.49, "included_traffic": 20 }
+        ]
+      },
+      {
+        "name": "CAX31",
+        "line": "Cost-Optimized",
+        "vcpus": 8,
+        "cpu": "Ampere Arm",
+        "dedicated": false,
+        "memory_gb": 16,
+        "disk_gb": 160,
+        "available": false,
+        "prices": [
+          { "region": "finland", "usd": 25.59, "eur": 21.49, "included_traffic": 20 },
+          { "region": "germany", "usd": 25.59, "eur": 21.49, "included_traffic": 20 }
+        ]
+      },
+      {
+        "name": "CX53",
+        "line": "Cost-Optimized",
+        "vcpus": 16,
+        "cpu": "Intel or AMD",
+        "dedicated": false,
+        "memory_gb": 32,
+        "disk_gb": 320,
+        "available": false,
+        "prices": [
+          { "region": "finland", "usd": 35.59, "eur": 29.99, "included_traffic": 20 },
+          { "region": "germany", "usd": 35.59, "eur": 29.99, "included_traffic": 20 }
+        ]
+      },
+      {
+        "name": "CAX41",
+        "line": "Cost-Optimized",
+        "vcpus": 16,
+        "cpu": "Ampere Arm",
+        "dedicated": false,
+        "memory_gb": 32,
+        "disk_gb": 320,
+        "available": false,
+        "prices": [
+          { "region": "finland", "usd": 49.09, "eur": 41.49, "included_traffic": 20 },
+          { "region": "germany", "usd": 49.09, "eur": 41.49, "included_traffic": 20 }
+        ]
+      },
+      {
+        "name": "CPX02",
+        "line": "Regular Performance",
+        "vcpus": 1,
+        "cpu": "AMD",
+        "dedicated": false,
+        "memory_gb": 1,
+        "disk_gb": 20,
+        "available": true,
+        "prices": [
+          { "region": "finland", "usd": 6.59, "eur": 5.49, "included_traffic": 20 },
+          { "region": "germany", "usd": 8.09, "eur": 6.49, "included_traffic": 20 },
+          { "region": "singapore", "usd": 9.59, "eur": 7.99, "included_traffic": 0.5 }
+        ]
+      },
+      {
+        "name": "CPX12",
+        "line": "Regular Performance",
+        "vcpus": 1,
+        "cpu": "AMD",
+        "dedicated": false,
+        "memory_gb": 2,
+        "disk_gb": 40,
+        "available": true,
+        "prices": [
+          { "region": "finland", "usd": 11.59, "eur": 9.99, "included_traffic": 20 },
+          { "region": "germany", "usd": 14.09, "eur": 11.99, "included_traffic": 20 },
+          { "region": "singapore", "usd": 18.59, "eur": 15.99, "included_traffic": 0.5 }
+        ]
+      },
+      {
+        "name": "CPX22",
+        "line": "Regular Performance",
+        "vcpus": 2,
+        "cpu": "AMD",
+        "dedicated": false,
+        "memory_gb": 4,
+        "disk_gb": 80,
+        "available": true,
+        "prices": [
+          { "region": "finland", "usd": 20.09, "eur": 16.99, "included_traffic": 20 },
+          { "region": "germany", "usd": 23.59, "eur": 19.99, "included_traffic": 20 },
+          { "region": "singapore", "usd": 31.59, "eur": 26.99, "included_traffic": 1 }
+        ]
+      },
+      {
+        "name": "CPX32",
+        "line": "Regular Performance",
+        "vcpus": 4,
+        "cpu": "AMD",
+        "dedicated": false,
+        "memory_gb": 8,
+        "disk_gb": 160,
+        "available": true,
+        "prices": [
+          { "region": "finland", "usd": 36.09, "eur": 30.49, "included_traffic": 20 },
+          { "region": "germany", "usd": 42.59, "eur": 35.99, "included_traffic": 20 },
+          { "region": "singapore", "usd": 58.59, "eur": 49.49, "included_traffic": 2 }
+        ]
+      },
+      {
+        "name": "CPX42",
+        "line": "Regular Performance",
+        "vcpus": 8,
+        "cpu": "AMD",
+        "dedicated": false,
+        "memory_gb": 16,
+        "disk_gb": 320,
+        "available": true,
+        "prices": [
+          { "region": "finland", "usd": 70.09, "eur": 59.49, "included_traffic": 20 },
+          { "region": "germany", "usd": 82.59, "eur": 69.99, "included_traffic": 20 },
+          { "region": "singapore", "usd": 110.59, "eur": 93.99, "included_traffic": 3 }
+        ]
+      },
+      {
+        "name": "CPX52",
+        "line": "Regular Performance",
+        "vcpus": 12,
+        "cpu": "AMD",
+        "dedicated": false,
+        "memory_gb": 24,
+        "disk_gb": 480,
+        "available": true,
+        "prices": [
+          { "region": "finland", "usd": 101.59, "eur": 85.49, "included_traffic": 20 },
+          { "region": "germany", "usd": 119.59, "eur": 100.99, "included_traffic": 20 },
+          { "region": "singapore", "usd": 159.09, "eur": 134.99, "included_traffic": 4 }
+        ]
+      },
+      {
+        "name": "CPX62",
+        "line": "Regular Performance",
+        "vcpus": 16,
+        "cpu": "AMD",
+        "dedicated": false,
+        "memory_gb": 32,
+        "disk_gb": 640,
+        "available": true,
+        "prices": [
+          { "region": "finland", "usd": 130.59, "eur": 110.99, "included_traffic": 20 },
+          { "region": "germany", "usd": 153.59, "eur": 130.49, "included_traffic": 20 },
+          { "region": "singapore", "usd": 203.59, "eur": 172.49, "included_traffic": 5 }
+        ]
+      },
+      {
+        "name": "CPX11",
+        "line": "Regular Performance in the USA",
+        "vcpus": 2,
+        "cpu": "AMD",
+        "dedicated": false,
+        "memory_gb": 2,
+        "disk_gb": 40,
+        "available": true,
+        "prices": [
+          { "region": "usa", "usd": 21.09, "eur": 17.99, "included_traffic": 1 }
+        ]
+      },
+      {
+        "name": "CPX21",
+        "line": "Regular Performance in the USA",
+        "vcpus": 3,
+        "cpu": "AMD",
+        "dedicated": false,
+        "memory_gb": 4,
+        "disk_gb": 80,
+        "available": true,
+        "prices": [
+          { "region": "usa", "usd": 38.09, "eur": 32.49, "included_traffic": 2 }
+        ]
+      },
+      {
+        "name": "CPX31",
+        "line": "Regular Performance in the USA",
+        "vcpus": 4,
+        "cpu": "AMD",
+        "dedicated": false,
+        "memory_gb": 8,
+        "disk_gb": 160,
+        "available": true,
+        "prices": [
+          { "region": "usa", "usd": 74.09, "eur": 62.99, "included_traffic": 3 }
+        ]
+      },
+      {
+        "name": "CPX41",
+        "line": "Regular Performance in the USA",
+        "vcpus": 8,
+        "cpu": "AMD",
+        "dedicated": false,
+        "memory_gb": 16,
+        "disk_gb": 240,
+        "available": true,
+        "prices": [
+          { "region": "usa", "usd": 142.09, "eur": 120.99, "included_traffic": 4 }
+        ]
+      },
+      {
+        "name": "CPX51",
+        "line": "Regular Performance in the USA",
+        "vcpus": 16,
+        "cpu": "AMD",
+        "dedicated": false,
+        "memory_gb": 32,
+        "disk_gb": 360,
+        "available": true,
+        "prices": [
+          { "region": "usa", "usd": 280.09, "eur": 238.49, "included_traffic": 5 }
+        ]
+      },
+      {
+        "name": "CCX13",
+        "line": "General Purpose",
+        "vcpus": 2,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 8,
+        "disk_gb": 80,
+        "available": true,
+        "prices": [
+          { "region": "finland", "usd": 43.09, "eur": 36.99, "included_traffic": 20 },
+          { "region": "germany", "usd": 51.09, "eur": 43.49, "included_traffic": 20 },
+          { "region": "usa", "usd": 51.59, "eur": 43.99, "included_traffic": 1 },
+          { "region": "singapore", "usd": 64.09, "eur": 54.49, "included_traffic": 1 }
+        ]
+      },
+      {
+        "name": "CCX23",
+        "line": "General Purpose",
+        "vcpus": 4,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 16,
+        "disk_gb": 160,
+        "available": true,
+        "prices": [
+          { "region": "finland", "usd": 86.59, "eur": 73.49, "included_traffic": 20 },
+          { "region": "germany", "usd": 102.09, "eur": 86.49, "included_traffic": 20 },
+          { "region": "usa", "usd": 103.59, "eur": 87.99, "included_traffic": 2 },
+          { "region": "singapore", "usd": 128.59, "eur": 108.99, "included_traffic": 2 }
+        ]
+      },
+      {
+        "name": "CCX33",
+        "line": "General Purpose",
+        "vcpus": 8,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 32,
+        "disk_gb": 240,
+        "available": true,
+        "prices": [
+          { "region": "finland", "usd": 139.09, "eur": 117.99, "included_traffic": 30 },
+          { "region": "germany", "usd": 163.59, "eur": 138.99, "included_traffic": 30 },
+          { "region": "usa", "usd": 166.59, "eur": 141.49, "included_traffic": 3 },
+          { "region": "singapore", "usd": 206.59, "eur": 174.99, "included_traffic": 3 }
+        ]
+      },
+      {
+        "name": "CCX43",
+        "line": "General Purpose",
+        "vcpus": 16,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 64,
+        "disk_gb": 360,
+        "available": true,
+        "prices": [
+          { "region": "finland", "usd": 277.09, "eur": 234.99, "included_traffic": 40 },
+          { "region": "germany", "usd": 326.09, "eur": 276.49, "included_traffic": 40 },
+          { "region": "usa", "usd": 330.09, "eur": 279.99, "included_traffic": 4 },
+          { "region": "singapore", "usd": 402.59, "eur": 341.49, "included_traffic": 4 }
+        ]
+      },
+      {
+        "name": "CCX53",
+        "line": "General Purpose",
+        "vcpus": 32,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 128,
+        "disk_gb": 600,
+        "available": true,
+        "prices": [
+          { "region": "finland", "usd": 535.59, "eur": 453.49, "included_traffic": 50 },
+          { "region": "germany", "usd": 630.09, "eur": 533.99, "included_traffic": 50 },
+          { "region": "usa", "usd": 636.09, "eur": 538.99, "included_traffic": 6 },
+          { "region": "singapore", "usd": 770.09, "eur": 652.49, "included_traffic": 6 }
+        ]
+      },
+      {
+        "name": "CCX63",
+        "line": "General Purpose",
+        "vcpus": 48,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 192,
+        "disk_gb": 960,
+        "available": true,
+        "prices": [
+          { "region": "finland", "usd": 856.09, "eur": 725.49, "included_traffic": 60 },
+          { "region": "germany", "usd": 1007.59, "eur": 853.99, "included_traffic": 60 },
+          { "region": "usa", "usd": 1015.09, "eur": 860.49, "included_traffic": 8 },
+          { "region": "singapore", "usd": 1224.09, "eur": 1036.99, "included_traffic": 8 }
+        ]
+      }
+    ],
+    "hourly": null,
+    "note": "Falkenstein, the second German location, lists only CPX02 and CPX12, at the prices of Nuremberg.",
+    "sources": [
+      "https://www.hetzner.com/cloud/cost-optimized/",
+      "https://www.hetzner.com/cloud/regular-performance/",
+      "https://www.hetzner.com/cloud/general-purpose/",
+      "https://docs.hetzner.com/cloud/billing/faq/",
+      "https://docs.hetzner.com/cloud/servers/backups-snapshots/overview/",
+      "https://www.hetzner.com/pressroom/statement-price-adjustment/",
+      "https://www.hetzner.com/pressroom/standardization-and-price-adjustment-of-our-server-products/",
+      "https://www.hetzner.com/pressroom/price-reduction-cloud-servers-in-helsinki-now-15-percent-cheaper/"
+    ],
+    "last_verified": "2026-12-28"
+  },
+  {
+    "id": "digitalocean-droplets-list",
+    "vendor": "DigitalOcean",
+    "service_id": "digitalocean",
+    "name": "DigitalOcean Droplets",
+    "regions": [
+      {
+        "id": "all",
+        "name": "A month",
+        "cities": "A month",
+        "areas": ["usa", "europe", "asia", "other"],
+        "extra_traffic_usd": 0.01
+      }
+    ],
+    "plan_region": "all",
+    "traffic_unit": "GiB",
+    "free_traffic": 0,
+    "inbound_counts": false,
+    "ipv4_usd": 0,
+    "complete": false,
+    "backups": [
+      { "name": "Weekly backups", "pct": 20 },
+      { "name": "Daily backups", "pct": 30 }
+    ],
+    "rules": {
+      "stopped": "Full price until you destroy it",
+      "billed": "By the second, up to 672 hours a month",
+      "backup": "20% of the price once a week, 30% daily"
+    },
+    "servers": [
+      {
+        "name": "s-1vcpu-512mb-10gb",
+        "line": "Basic, regular CPU",
+        "vcpus": 1,
+        "cpu": "Regular",
+        "dedicated": false,
+        "memory_gb": 0.5,
+        "disk_gb": 10,
+        "available": true,
+        "prices": [
+          { "region": "all", "usd": 4, "eur": null, "included_traffic": 500 }
+        ]
+      },
+      {
+        "name": "s-1vcpu-1gb",
+        "line": "Basic, regular CPU",
+        "vcpus": 1,
+        "cpu": "Regular",
+        "dedicated": false,
+        "memory_gb": 1,
+        "disk_gb": 25,
+        "available": true,
+        "prices": [
+          { "region": "all", "usd": 6, "eur": null, "included_traffic": 1000 }
+        ]
+      },
+      {
+        "name": "s-1vcpu-2gb",
+        "line": "Basic, regular CPU",
+        "vcpus": 1,
+        "cpu": "Regular",
+        "dedicated": false,
+        "memory_gb": 2,
+        "disk_gb": 50,
+        "available": true,
+        "prices": [
+          { "region": "all", "usd": 12, "eur": null, "included_traffic": 2000 }
+        ]
+      },
+      {
+        "name": "s-2vcpu-2gb",
+        "line": "Basic, regular CPU",
+        "vcpus": 2,
+        "cpu": "Regular",
+        "dedicated": false,
+        "memory_gb": 2,
+        "disk_gb": 60,
+        "available": true,
+        "prices": [
+          { "region": "all", "usd": 18, "eur": null, "included_traffic": 3000 }
+        ]
+      },
+      {
+        "name": "s-2vcpu-4gb",
+        "line": "Basic, regular CPU",
+        "vcpus": 2,
+        "cpu": "Regular",
+        "dedicated": false,
+        "memory_gb": 4,
+        "disk_gb": 80,
+        "available": true,
+        "prices": [
+          { "region": "all", "usd": 24, "eur": null, "included_traffic": 4000 }
+        ]
+      },
+      {
+        "name": "s-4vcpu-8gb",
+        "line": "Basic, regular CPU",
+        "vcpus": 4,
+        "cpu": "Regular",
+        "dedicated": false,
+        "memory_gb": 8,
+        "disk_gb": 160,
+        "available": true,
+        "prices": [
+          { "region": "all", "usd": 48, "eur": null, "included_traffic": 5000 }
+        ]
+      },
+      {
+        "name": "s-8vcpu-16gb",
+        "line": "Basic, regular CPU",
+        "vcpus": 8,
+        "cpu": "Regular",
+        "dedicated": false,
+        "memory_gb": 16,
+        "disk_gb": 320,
+        "available": true,
+        "prices": [
+          { "region": "all", "usd": 96, "eur": null, "included_traffic": 6000 }
+        ]
+      },
+      {
+        "name": "s-1vcpu-1gb-amd",
+        "line": "Basic, Premium AMD",
+        "vcpus": 1,
+        "cpu": "Premium AMD",
+        "dedicated": false,
+        "memory_gb": 1,
+        "disk_gb": 25,
+        "available": true,
+        "prices": [
+          { "region": "all", "usd": 7, "eur": null, "included_traffic": 1000 }
+        ]
+      },
+      {
+        "name": "s-1vcpu-2gb-amd",
+        "line": "Basic, Premium AMD",
+        "vcpus": 1,
+        "cpu": "Premium AMD",
+        "dedicated": false,
+        "memory_gb": 2,
+        "disk_gb": 50,
+        "available": true,
+        "prices": [
+          { "region": "all", "usd": 14, "eur": null, "included_traffic": 2000 }
+        ]
+      },
+      {
+        "name": "s-2vcpu-2gb-amd",
+        "line": "Basic, Premium AMD",
+        "vcpus": 2,
+        "cpu": "Premium AMD",
+        "dedicated": false,
+        "memory_gb": 2,
+        "disk_gb": 60,
+        "available": true,
+        "prices": [
+          { "region": "all", "usd": 21, "eur": null, "included_traffic": 3000 }
+        ]
+      },
+      {
+        "name": "s-2vcpu-4gb-amd",
+        "line": "Basic, Premium AMD",
+        "vcpus": 2,
+        "cpu": "Premium AMD",
+        "dedicated": false,
+        "memory_gb": 4,
+        "disk_gb": 80,
+        "available": true,
+        "prices": [
+          { "region": "all", "usd": 28, "eur": null, "included_traffic": 4000 }
+        ]
+      },
+      {
+        "name": "s-2vcpu-8gb-amd",
+        "line": "Basic, Premium AMD",
+        "vcpus": 2,
+        "cpu": "Premium AMD",
+        "dedicated": false,
+        "memory_gb": 8,
+        "disk_gb": 100,
+        "available": true,
+        "prices": [
+          { "region": "all", "usd": 42, "eur": null, "included_traffic": 5000 }
+        ]
+      },
+      {
+        "name": "s-4vcpu-8gb-amd",
+        "line": "Basic, Premium AMD",
+        "vcpus": 4,
+        "cpu": "Premium AMD",
+        "dedicated": false,
+        "memory_gb": 8,
+        "disk_gb": 160,
+        "available": true,
+        "prices": [
+          { "region": "all", "usd": 56, "eur": null, "included_traffic": 5000 }
+        ]
+      },
+      {
+        "name": "s-4vcpu-16gb-amd",
+        "line": "Basic, Premium AMD",
+        "vcpus": 4,
+        "cpu": "Premium AMD",
+        "dedicated": false,
+        "memory_gb": 16,
+        "disk_gb": 200,
+        "available": true,
+        "prices": [
+          { "region": "all", "usd": 84, "eur": null, "included_traffic": 8000 }
+        ]
+      },
+      {
+        "name": "s-8vcpu-16gb-amd",
+        "line": "Basic, Premium AMD",
+        "vcpus": 8,
+        "cpu": "Premium AMD",
+        "dedicated": false,
+        "memory_gb": 16,
+        "disk_gb": 320,
+        "available": true,
+        "prices": [
+          { "region": "all", "usd": 112, "eur": null, "included_traffic": 6000 }
+        ]
+      },
+      {
+        "name": "s-8vcpu-32gb-amd",
+        "line": "Basic, Premium AMD",
+        "vcpus": 8,
+        "cpu": "Premium AMD",
+        "dedicated": false,
+        "memory_gb": 32,
+        "disk_gb": 400,
+        "available": true,
+        "prices": [
+          { "region": "all", "usd": 168, "eur": null, "included_traffic": 10000 }
+        ]
+      },
+      {
+        "name": "s-1vcpu-1gb-intel",
+        "line": "Basic, Premium Intel",
+        "vcpus": 1,
+        "cpu": "Premium Intel",
+        "dedicated": false,
+        "memory_gb": 1,
+        "disk_gb": 25,
+        "available": true,
+        "prices": [
+          { "region": "all", "usd": 7, "eur": null, "included_traffic": 1000 }
+        ]
+      },
+      {
+        "name": "s-1vcpu-1gb-35gb-intel",
+        "line": "Basic, Premium Intel",
+        "vcpus": 1,
+        "cpu": "Premium Intel",
+        "dedicated": false,
+        "memory_gb": 1,
+        "disk_gb": 35,
+        "available": true,
+        "prices": [
+          { "region": "all", "usd": 8, "eur": null, "included_traffic": 1000 }
+        ]
+      },
+      {
+        "name": "s-1vcpu-2gb-intel",
+        "line": "Basic, Premium Intel",
+        "vcpus": 1,
+        "cpu": "Premium Intel",
+        "dedicated": false,
+        "memory_gb": 2,
+        "disk_gb": 50,
+        "available": true,
+        "prices": [
+          { "region": "all", "usd": 14, "eur": null, "included_traffic": 2000 }
+        ]
+      },
+      {
+        "name": "s-1vcpu-2gb-70gb-intel",
+        "line": "Basic, Premium Intel",
+        "vcpus": 1,
+        "cpu": "Premium Intel",
+        "dedicated": false,
+        "memory_gb": 2,
+        "disk_gb": 70,
+        "available": true,
+        "prices": [
+          { "region": "all", "usd": 16, "eur": null, "included_traffic": 2000 }
+        ]
+      },
+      {
+        "name": "s-2vcpu-2gb-intel",
+        "line": "Basic, Premium Intel",
+        "vcpus": 2,
+        "cpu": "Premium Intel",
+        "dedicated": false,
+        "memory_gb": 2,
+        "disk_gb": 60,
+        "available": true,
+        "prices": [
+          { "region": "all", "usd": 21, "eur": null, "included_traffic": 3000 }
+        ]
+      },
+      {
+        "name": "s-2vcpu-2gb-90gb-intel",
+        "line": "Basic, Premium Intel",
+        "vcpus": 2,
+        "cpu": "Premium Intel",
+        "dedicated": false,
+        "memory_gb": 2,
+        "disk_gb": 90,
+        "available": true,
+        "prices": [
+          { "region": "all", "usd": 24, "eur": null, "included_traffic": 3000 }
+        ]
+      },
+      {
+        "name": "s-2vcpu-4gb-intel",
+        "line": "Basic, Premium Intel",
+        "vcpus": 2,
+        "cpu": "Premium Intel",
+        "dedicated": false,
+        "memory_gb": 4,
+        "disk_gb": 80,
+        "available": true,
+        "prices": [
+          { "region": "all", "usd": 28, "eur": null, "included_traffic": 4000 }
+        ]
+      },
+      {
+        "name": "s-2vcpu-4gb-120gb-intel",
+        "line": "Basic, Premium Intel",
+        "vcpus": 2,
+        "cpu": "Premium Intel",
+        "dedicated": false,
+        "memory_gb": 4,
+        "disk_gb": 120,
+        "available": true,
+        "prices": [
+          { "region": "all", "usd": 32, "eur": null, "included_traffic": 4000 }
+        ]
+      },
+      {
+        "name": "s-2vcpu-8gb-160gb-intel",
+        "line": "Basic, Premium Intel",
+        "vcpus": 2,
+        "cpu": "Premium Intel",
+        "dedicated": false,
+        "memory_gb": 8,
+        "disk_gb": 160,
+        "available": true,
+        "prices": [
+          { "region": "all", "usd": 48, "eur": null, "included_traffic": 5000 }
+        ]
+      },
+      {
+        "name": "s-4vcpu-8gb-intel",
+        "line": "Basic, Premium Intel",
+        "vcpus": 4,
+        "cpu": "Premium Intel",
+        "dedicated": false,
+        "memory_gb": 8,
+        "disk_gb": 160,
+        "available": true,
+        "prices": [
+          { "region": "all", "usd": 56, "eur": null, "included_traffic": 5000 }
+        ]
+      },
+      {
+        "name": "s-4vcpu-8gb-240gb-intel",
+        "line": "Basic, Premium Intel",
+        "vcpus": 4,
+        "cpu": "Premium Intel",
+        "dedicated": false,
+        "memory_gb": 8,
+        "disk_gb": 240,
+        "available": true,
+        "prices": [
+          { "region": "all", "usd": 64, "eur": null, "included_traffic": 6000 }
+        ]
+      },
+      {
+        "name": "s-4vcpu-16gb-320gb-intel",
+        "line": "Basic, Premium Intel",
+        "vcpus": 4,
+        "cpu": "Premium Intel",
+        "dedicated": false,
+        "memory_gb": 16,
+        "disk_gb": 320,
+        "available": true,
+        "prices": [
+          { "region": "all", "usd": 96, "eur": null, "included_traffic": 8000 }
+        ]
+      },
+      {
+        "name": "s-8vcpu-16gb-intel",
+        "line": "Basic, Premium Intel",
+        "vcpus": 8,
+        "cpu": "Premium Intel",
+        "dedicated": false,
+        "memory_gb": 16,
+        "disk_gb": 320,
+        "available": true,
+        "prices": [
+          { "region": "all", "usd": 112, "eur": null, "included_traffic": 6000 }
+        ]
+      },
+      {
+        "name": "s-8vcpu-16gb-480gb-intel",
+        "line": "Basic, Premium Intel",
+        "vcpus": 8,
+        "cpu": "Premium Intel",
+        "dedicated": false,
+        "memory_gb": 16,
+        "disk_gb": 480,
+        "available": true,
+        "prices": [
+          { "region": "all", "usd": 128, "eur": null, "included_traffic": 9000 }
+        ]
+      },
+      {
+        "name": "s-8vcpu-32gb-640gb-intel",
+        "line": "Basic, Premium Intel",
+        "vcpus": 8,
+        "cpu": "Premium Intel",
+        "dedicated": false,
+        "memory_gb": 32,
+        "disk_gb": 640,
+        "available": true,
+        "prices": [
+          { "region": "all", "usd": 192, "eur": null, "included_traffic": 10000 }
+        ]
+      },
+      {
+        "name": "g-2vcpu-8gb",
+        "line": "General Purpose",
+        "vcpus": 2,
+        "cpu": "Regular",
+        "dedicated": true,
+        "memory_gb": 8,
+        "disk_gb": 25,
+        "available": true,
+        "prices": [
+          { "region": "all", "usd": 63, "eur": null, "included_traffic": 4000 }
+        ]
+      },
+      {
+        "name": "g-4vcpu-16gb",
+        "line": "General Purpose",
+        "vcpus": 4,
+        "cpu": "Regular",
+        "dedicated": true,
+        "memory_gb": 16,
+        "disk_gb": 50,
+        "available": true,
+        "prices": [
+          { "region": "all", "usd": 126, "eur": null, "included_traffic": 5000 }
+        ]
+      },
+      {
+        "name": "g-8vcpu-32gb",
+        "line": "General Purpose",
+        "vcpus": 8,
+        "cpu": "Regular",
+        "dedicated": true,
+        "memory_gb": 32,
+        "disk_gb": 100,
+        "available": true,
+        "prices": [
+          { "region": "all", "usd": 252, "eur": null, "included_traffic": 6000 }
+        ]
+      },
+      {
+        "name": "g-16vcpu-64gb",
+        "line": "General Purpose",
+        "vcpus": 16,
+        "cpu": "Regular",
+        "dedicated": true,
+        "memory_gb": 64,
+        "disk_gb": 200,
+        "available": true,
+        "prices": [
+          { "region": "all", "usd": 504, "eur": null, "included_traffic": 7000 }
+        ]
+      },
+      {
+        "name": "g-32vcpu-128gb",
+        "line": "General Purpose",
+        "vcpus": 32,
+        "cpu": "Regular",
+        "dedicated": true,
+        "memory_gb": 128,
+        "disk_gb": 400,
+        "available": true,
+        "prices": [
+          { "region": "all", "usd": 1008, "eur": null, "included_traffic": 8000 }
+        ]
+      },
+      {
+        "name": "g-40vcpu-160gb",
+        "line": "General Purpose",
+        "vcpus": 40,
+        "cpu": "Regular",
+        "dedicated": true,
+        "memory_gb": 160,
+        "disk_gb": 500,
+        "available": true,
+        "prices": [
+          { "region": "all", "usd": 1260, "eur": null, "included_traffic": 9000 }
+        ]
+      },
+      {
+        "name": "c-2",
+        "line": "CPU-Optimized",
+        "vcpus": 2,
+        "cpu": "Regular",
+        "dedicated": true,
+        "memory_gb": 4,
+        "disk_gb": 25,
+        "available": true,
+        "prices": [
+          { "region": "all", "usd": 42, "eur": null, "included_traffic": 4000 }
+        ]
+      },
+      {
+        "name": "c-4",
+        "line": "CPU-Optimized",
+        "vcpus": 4,
+        "cpu": "Regular",
+        "dedicated": true,
+        "memory_gb": 8,
+        "disk_gb": 50,
+        "available": true,
+        "prices": [
+          { "region": "all", "usd": 84, "eur": null, "included_traffic": 5000 }
+        ]
+      },
+      {
+        "name": "c-8",
+        "line": "CPU-Optimized",
+        "vcpus": 8,
+        "cpu": "Regular",
+        "dedicated": true,
+        "memory_gb": 16,
+        "disk_gb": 100,
+        "available": true,
+        "prices": [
+          { "region": "all", "usd": 168, "eur": null, "included_traffic": 6000 }
+        ]
+      },
+      {
+        "name": "c-16",
+        "line": "CPU-Optimized",
+        "vcpus": 16,
+        "cpu": "Regular",
+        "dedicated": true,
+        "memory_gb": 32,
+        "disk_gb": 200,
+        "available": true,
+        "prices": [
+          { "region": "all", "usd": 336, "eur": null, "included_traffic": 7000 }
+        ]
+      },
+      {
+        "name": "c-32",
+        "line": "CPU-Optimized",
+        "vcpus": 32,
+        "cpu": "Regular",
+        "dedicated": true,
+        "memory_gb": 64,
+        "disk_gb": 400,
+        "available": true,
+        "prices": [
+          { "region": "all", "usd": 672, "eur": null, "included_traffic": 9000 }
+        ]
+      },
+      {
+        "name": "c-48",
+        "line": "CPU-Optimized",
+        "vcpus": 48,
+        "cpu": "Regular",
+        "dedicated": true,
+        "memory_gb": 96,
+        "disk_gb": 600,
+        "available": true,
+        "prices": [
+          { "region": "all", "usd": 1008, "eur": null, "included_traffic": 11000 }
+        ]
+      },
+      {
+        "name": "m-2vcpu-16gb",
+        "line": "Memory-Optimized",
+        "vcpus": 2,
+        "cpu": "Regular",
+        "dedicated": true,
+        "memory_gb": 16,
+        "disk_gb": 50,
+        "available": true,
+        "prices": [
+          { "region": "all", "usd": 84, "eur": null, "included_traffic": 4000 }
+        ]
+      },
+      {
+        "name": "m-4vcpu-32gb",
+        "line": "Memory-Optimized",
+        "vcpus": 4,
+        "cpu": "Regular",
+        "dedicated": true,
+        "memory_gb": 32,
+        "disk_gb": 100,
+        "available": true,
+        "prices": [
+          { "region": "all", "usd": 168, "eur": null, "included_traffic": 6000 }
+        ]
+      },
+      {
+        "name": "m-8vcpu-64gb",
+        "line": "Memory-Optimized",
+        "vcpus": 8,
+        "cpu": "Regular",
+        "dedicated": true,
+        "memory_gb": 64,
+        "disk_gb": 200,
+        "available": true,
+        "prices": [
+          { "region": "all", "usd": 336, "eur": null, "included_traffic": 7000 }
+        ]
+      },
+      {
+        "name": "m-16vcpu-128gb",
+        "line": "Memory-Optimized",
+        "vcpus": 16,
+        "cpu": "Regular",
+        "dedicated": true,
+        "memory_gb": 128,
+        "disk_gb": 400,
+        "available": true,
+        "prices": [
+          { "region": "all", "usd": 672, "eur": null, "included_traffic": 8000 }
+        ]
+      },
+      {
+        "name": "m-24vcpu-192gb",
+        "line": "Memory-Optimized",
+        "vcpus": 24,
+        "cpu": "Regular",
+        "dedicated": true,
+        "memory_gb": 192,
+        "disk_gb": 600,
+        "available": true,
+        "prices": [
+          { "region": "all", "usd": 1008, "eur": null, "included_traffic": 9000 }
+        ]
+      },
+      {
+        "name": "m-32vcpu-256gb",
+        "line": "Memory-Optimized",
+        "vcpus": 32,
+        "cpu": "Regular",
+        "dedicated": true,
+        "memory_gb": 256,
+        "disk_gb": 800,
+        "available": true,
+        "prices": [
+          { "region": "all", "usd": 1344, "eur": null, "included_traffic": 10000 }
+        ]
+      },
+      {
+        "name": "so-2vcpu-16gb",
+        "line": "Storage-Optimized",
+        "vcpus": 2,
+        "cpu": "Regular",
+        "dedicated": true,
+        "memory_gb": 16,
+        "disk_gb": 300,
+        "available": true,
+        "prices": [
+          { "region": "all", "usd": 131, "eur": null, "included_traffic": 4000 }
+        ]
+      },
+      {
+        "name": "so-4vcpu-32gb",
+        "line": "Storage-Optimized",
+        "vcpus": 4,
+        "cpu": "Regular",
+        "dedicated": true,
+        "memory_gb": 32,
+        "disk_gb": 600,
+        "available": true,
+        "prices": [
+          { "region": "all", "usd": 262, "eur": null, "included_traffic": 6000 }
+        ]
+      },
+      {
+        "name": "so-8vcpu-64gb",
+        "line": "Storage-Optimized",
+        "vcpus": 8,
+        "cpu": "Regular",
+        "dedicated": true,
+        "memory_gb": 64,
+        "disk_gb": 1170,
+        "available": true,
+        "prices": [
+          { "region": "all", "usd": 524, "eur": null, "included_traffic": 7000 }
+        ]
+      },
+      {
+        "name": "so-16vcpu-128gb",
+        "line": "Storage-Optimized",
+        "vcpus": 16,
+        "cpu": "Regular",
+        "dedicated": true,
+        "memory_gb": 128,
+        "disk_gb": 2340,
+        "available": true,
+        "prices": [
+          { "region": "all", "usd": 1048, "eur": null, "included_traffic": 8000 }
+        ]
+      },
+      {
+        "name": "so-24vcpu-192gb",
+        "line": "Storage-Optimized",
+        "vcpus": 24,
+        "cpu": "Regular",
+        "dedicated": true,
+        "memory_gb": 192,
+        "disk_gb": 3520,
+        "available": true,
+        "prices": [
+          { "region": "all", "usd": 1572, "eur": null, "included_traffic": 9000 }
+        ]
+      },
+      {
+        "name": "so-32vcpu-256gb",
+        "line": "Storage-Optimized",
+        "vcpus": 32,
+        "cpu": "Regular",
+        "dedicated": true,
+        "memory_gb": 256,
+        "disk_gb": 4690,
+        "available": true,
+        "prices": [
+          { "region": "all", "usd": 2096, "eur": null, "included_traffic": 10000 }
+        ]
+      }
+    ],
+    "hourly": {
+      "name": "v5 Droplets",
+      "shared_vcpu_usd": 0.0158219,
+      "dedicated_vcpu_usd": 0.028,
+      "memory_gb_usd": 0.0040411,
+      "disk_gb_usd": 0.000137
+    },
+    "note": "This list leaves out the dedicated Droplets with Premium Intel processors, which go up to 60 processors and 384 GB of memory, and those with a bigger disk. With the same processors and memory they cost the same or more.",
+    "sources": [
+      "https://www.digitalocean.com/pricing/droplets",
+      "https://docs.digitalocean.com/products/droplets/details/pricing/",
+      "https://docs.digitalocean.com/platform/billing/bandwidth/",
+      "https://docs.digitalocean.com/products/droplets/details/availability/"
+    ],
+    "last_verified": "2026-12-28"
+  },
+  {
+    "id": "vultr-servers",
+    "vendor": "Vultr",
+    "service_id": null,
+    "name": "Vultr servers",
+    "regions": [
+      {
+        "id": "most",
+        "name": "30 cities",
+        "cities": "30 cities, 8 of them in the USA",
+        "areas": ["usa", "europe", "asia", "other"],
+        "extra_traffic_usd": 0.01
+      },
+      {
+        "id": "new-jersey",
+        "name": "New Jersey",
+        "cities": "New Jersey",
+        "areas": ["usa"],
+        "extra_traffic_usd": 0.01
+      },
+      {
+        "id": "sao-paulo",
+        "name": "São Paulo",
+        "cities": "São Paulo",
+        "areas": ["other"],
+        "extra_traffic_usd": 0.01
+      },
+      {
+        "id": "vx1",
+        "name": "Up to 12 cities",
+        "cities": "up to 12 cities in the USA, Europe, Sydney and Tokyo",
+        "areas": ["usa", "europe", "asia"],
+        "extra_traffic_usd": 0.01
+      },
+      {
+        "id": "chicago-seattle",
+        "name": "Chicago and Seattle",
+        "cities": "Chicago and Seattle",
+        "areas": ["usa"],
+        "extra_traffic_usd": 0.01
+      },
+      {
+        "id": "chicago",
+        "name": "Chicago",
+        "cities": "Chicago",
+        "areas": ["usa"],
+        "extra_traffic_usd": 0.01
+      }
+    ],
+    "plan_region": null,
+    "traffic_unit": "GB",
+    "free_traffic": 2048,
+    "inbound_counts": false,
+    "ipv4_usd": 0,
+    "complete": false,
+    "backups": [
+      { "name": "Automatic backups", "pct": 20 }
+    ],
+    "rules": {
+      "stopped": "Full price until you destroy it",
+      "billed": "By the hour, up to 672 hours a month. VX1: every hour",
+      "backup": "20% of the price"
+    },
+    "servers": [
+      {
+        "name": "vc2-1c-0.5gb",
+        "line": "Regular Performance",
+        "vcpus": 1,
+        "cpu": "Intel",
+        "dedicated": false,
+        "memory_gb": 0.5,
+        "disk_gb": 10,
+        "available": true,
+        "prices": [
+          { "region": "new-jersey", "usd": 3.5, "eur": null, "included_traffic": 512 }
+        ]
+      },
+      {
+        "name": "vc2-1c-1gb",
+        "line": "Regular Performance",
+        "vcpus": 1,
+        "cpu": "Intel",
+        "dedicated": false,
+        "memory_gb": 1,
+        "disk_gb": 25,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 5, "eur": null, "included_traffic": 1024 },
+          { "region": "sao-paulo", "usd": 7.5, "eur": null, "included_traffic": 1024 }
+        ]
+      },
+      {
+        "name": "vc2-1c-2gb",
+        "line": "Regular Performance",
+        "vcpus": 1,
+        "cpu": "Intel",
+        "dedicated": false,
+        "memory_gb": 2,
+        "disk_gb": 55,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 10, "eur": null, "included_traffic": 2048 },
+          { "region": "sao-paulo", "usd": 15, "eur": null, "included_traffic": 2048 }
+        ]
+      },
+      {
+        "name": "vc2-2c-2gb",
+        "line": "Regular Performance",
+        "vcpus": 2,
+        "cpu": "Intel",
+        "dedicated": false,
+        "memory_gb": 2,
+        "disk_gb": 65,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 15, "eur": null, "included_traffic": 3072 },
+          { "region": "sao-paulo", "usd": 22.5, "eur": null, "included_traffic": 3072 }
+        ]
+      },
+      {
+        "name": "vc2-2c-4gb",
+        "line": "Regular Performance",
+        "vcpus": 2,
+        "cpu": "Intel",
+        "dedicated": false,
+        "memory_gb": 4,
+        "disk_gb": 80,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 20, "eur": null, "included_traffic": 3072 },
+          { "region": "sao-paulo", "usd": 30, "eur": null, "included_traffic": 3072 }
+        ]
+      },
+      {
+        "name": "vc2-4c-8gb",
+        "line": "Regular Performance",
+        "vcpus": 4,
+        "cpu": "Intel",
+        "dedicated": false,
+        "memory_gb": 8,
+        "disk_gb": 160,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 40, "eur": null, "included_traffic": 4096 },
+          { "region": "sao-paulo", "usd": 60, "eur": null, "included_traffic": 4096 }
+        ]
+      },
+      {
+        "name": "vc2-6c-16gb",
+        "line": "Regular Performance",
+        "vcpus": 6,
+        "cpu": "Intel",
+        "dedicated": false,
+        "memory_gb": 16,
+        "disk_gb": 320,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 80, "eur": null, "included_traffic": 5120 },
+          { "region": "sao-paulo", "usd": 120, "eur": null, "included_traffic": 5120 }
+        ]
+      },
+      {
+        "name": "vc2-8c-32gb",
+        "line": "Regular Performance",
+        "vcpus": 8,
+        "cpu": "Intel",
+        "dedicated": false,
+        "memory_gb": 32,
+        "disk_gb": 640,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 160, "eur": null, "included_traffic": 6144 },
+          { "region": "sao-paulo", "usd": 240, "eur": null, "included_traffic": 6144 }
+        ]
+      },
+      {
+        "name": "vc2-16c-64gb",
+        "line": "Regular Performance",
+        "vcpus": 16,
+        "cpu": "Intel",
+        "dedicated": false,
+        "memory_gb": 64,
+        "disk_gb": 1280,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 320, "eur": null, "included_traffic": 10240 }
+        ]
+      },
+      {
+        "name": "vc2-24c-96gb",
+        "line": "Regular Performance",
+        "vcpus": 24,
+        "cpu": "Intel",
+        "dedicated": false,
+        "memory_gb": 96,
+        "disk_gb": 1600,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 640, "eur": null, "included_traffic": 15360 }
+        ]
+      },
+      {
+        "name": "vhf-1c-1gb",
+        "line": "High Frequency",
+        "vcpus": 1,
+        "cpu": "Intel",
+        "dedicated": false,
+        "memory_gb": 1,
+        "disk_gb": 32,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 6, "eur": null, "included_traffic": 1024 },
+          { "region": "sao-paulo", "usd": 9, "eur": null, "included_traffic": 1024 }
+        ]
+      },
+      {
+        "name": "vhf-1c-2gb",
+        "line": "High Frequency",
+        "vcpus": 1,
+        "cpu": "Intel",
+        "dedicated": false,
+        "memory_gb": 2,
+        "disk_gb": 64,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 12, "eur": null, "included_traffic": 2048 },
+          { "region": "sao-paulo", "usd": 18, "eur": null, "included_traffic": 2048 }
+        ]
+      },
+      {
+        "name": "vhf-2c-2gb",
+        "line": "High Frequency",
+        "vcpus": 2,
+        "cpu": "Intel",
+        "dedicated": false,
+        "memory_gb": 2,
+        "disk_gb": 80,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 18, "eur": null, "included_traffic": 3072 },
+          { "region": "sao-paulo", "usd": 27, "eur": null, "included_traffic": 3072 }
+        ]
+      },
+      {
+        "name": "vhf-2c-4gb",
+        "line": "High Frequency",
+        "vcpus": 2,
+        "cpu": "Intel",
+        "dedicated": false,
+        "memory_gb": 4,
+        "disk_gb": 128,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 24, "eur": null, "included_traffic": 3072 },
+          { "region": "sao-paulo", "usd": 36, "eur": null, "included_traffic": 3072 }
+        ]
+      },
+      {
+        "name": "vhf-3c-8gb",
+        "line": "High Frequency",
+        "vcpus": 3,
+        "cpu": "Intel",
+        "dedicated": false,
+        "memory_gb": 8,
+        "disk_gb": 256,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 48, "eur": null, "included_traffic": 4096 },
+          { "region": "sao-paulo", "usd": 72, "eur": null, "included_traffic": 4096 }
+        ]
+      },
+      {
+        "name": "vhf-4c-16gb",
+        "line": "High Frequency",
+        "vcpus": 4,
+        "cpu": "Intel",
+        "dedicated": false,
+        "memory_gb": 16,
+        "disk_gb": 384,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 96, "eur": null, "included_traffic": 5120 },
+          { "region": "sao-paulo", "usd": 144, "eur": null, "included_traffic": 5120 }
+        ]
+      },
+      {
+        "name": "vhf-6c-24gb",
+        "line": "High Frequency",
+        "vcpus": 6,
+        "cpu": "Intel",
+        "dedicated": false,
+        "memory_gb": 24,
+        "disk_gb": 448,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 144, "eur": null, "included_traffic": 6144 }
+        ]
+      },
+      {
+        "name": "vhf-8c-32gb",
+        "line": "High Frequency",
+        "vcpus": 8,
+        "cpu": "Intel",
+        "dedicated": false,
+        "memory_gb": 32,
+        "disk_gb": 512,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 192, "eur": null, "included_traffic": 7168 }
+        ]
+      },
+      {
+        "name": "vhf-12c-48gb",
+        "line": "High Frequency",
+        "vcpus": 12,
+        "cpu": "Intel",
+        "dedicated": false,
+        "memory_gb": 48,
+        "disk_gb": 768,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 256, "eur": null, "included_traffic": 8192 }
+        ]
+      },
+      {
+        "name": "vhf-16c-58gb",
+        "line": "High Frequency",
+        "vcpus": 16,
+        "cpu": "Intel",
+        "dedicated": false,
+        "memory_gb": 58,
+        "disk_gb": 1024,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 320, "eur": null, "included_traffic": 9216 }
+        ]
+      },
+      {
+        "name": "vhp-1c-1gb-amd",
+        "line": "High Performance, AMD",
+        "vcpus": 1,
+        "cpu": "AMD",
+        "dedicated": false,
+        "memory_gb": 1,
+        "disk_gb": 25,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 6, "eur": null, "included_traffic": 2048 },
+          { "region": "sao-paulo", "usd": 9, "eur": null, "included_traffic": 2048 }
+        ]
+      },
+      {
+        "name": "vhp-1c-2gb-amd",
+        "line": "High Performance, AMD",
+        "vcpus": 1,
+        "cpu": "AMD",
+        "dedicated": false,
+        "memory_gb": 2,
+        "disk_gb": 50,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 12, "eur": null, "included_traffic": 3072 },
+          { "region": "sao-paulo", "usd": 18, "eur": null, "included_traffic": 3072 }
+        ]
+      },
+      {
+        "name": "vhp-2c-2gb-amd",
+        "line": "High Performance, AMD",
+        "vcpus": 2,
+        "cpu": "AMD",
+        "dedicated": false,
+        "memory_gb": 2,
+        "disk_gb": 60,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 18, "eur": null, "included_traffic": 4096 },
+          { "region": "sao-paulo", "usd": 27, "eur": null, "included_traffic": 4096 }
+        ]
+      },
+      {
+        "name": "vhp-2c-4gb-amd",
+        "line": "High Performance, AMD",
+        "vcpus": 2,
+        "cpu": "AMD",
+        "dedicated": false,
+        "memory_gb": 4,
+        "disk_gb": 100,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 24, "eur": null, "included_traffic": 5120 },
+          { "region": "sao-paulo", "usd": 36, "eur": null, "included_traffic": 5120 }
+        ]
+      },
+      {
+        "name": "vhp-4c-8gb-amd",
+        "line": "High Performance, AMD",
+        "vcpus": 4,
+        "cpu": "AMD",
+        "dedicated": false,
+        "memory_gb": 8,
+        "disk_gb": 180,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 48, "eur": null, "included_traffic": 6144 },
+          { "region": "sao-paulo", "usd": 72, "eur": null, "included_traffic": 6144 }
+        ]
+      },
+      {
+        "name": "vhp-4c-12gb-amd",
+        "line": "High Performance, AMD",
+        "vcpus": 4,
+        "cpu": "AMD",
+        "dedicated": false,
+        "memory_gb": 12,
+        "disk_gb": 260,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 72, "eur": null, "included_traffic": 7168 },
+          { "region": "sao-paulo", "usd": 108, "eur": null, "included_traffic": 7168 }
+        ]
+      },
+      {
+        "name": "vhp-8c-16gb-amd",
+        "line": "High Performance, AMD",
+        "vcpus": 8,
+        "cpu": "AMD",
+        "dedicated": false,
+        "memory_gb": 16,
+        "disk_gb": 350,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 96, "eur": null, "included_traffic": 8192 },
+          { "region": "sao-paulo", "usd": 144, "eur": null, "included_traffic": 8192 }
+        ]
+      },
+      {
+        "name": "vhp-12c-24gb-amd",
+        "line": "High Performance, AMD",
+        "vcpus": 12,
+        "cpu": "AMD",
+        "dedicated": false,
+        "memory_gb": 24,
+        "disk_gb": 500,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 144, "eur": null, "included_traffic": 12288 },
+          { "region": "sao-paulo", "usd": 216, "eur": null, "included_traffic": 12288 }
+        ]
+      },
+      {
+        "name": "vhp-1c-1gb-intel",
+        "line": "High Performance, Intel",
+        "vcpus": 1,
+        "cpu": "Intel",
+        "dedicated": false,
+        "memory_gb": 1,
+        "disk_gb": 25,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 6, "eur": null, "included_traffic": 2048 },
+          { "region": "sao-paulo", "usd": 9, "eur": null, "included_traffic": 2048 }
+        ]
+      },
+      {
+        "name": "vhp-1c-2gb-intel",
+        "line": "High Performance, Intel",
+        "vcpus": 1,
+        "cpu": "Intel",
+        "dedicated": false,
+        "memory_gb": 2,
+        "disk_gb": 50,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 12, "eur": null, "included_traffic": 3072 },
+          { "region": "sao-paulo", "usd": 18, "eur": null, "included_traffic": 3072 }
+        ]
+      },
+      {
+        "name": "vhp-2c-2gb-intel",
+        "line": "High Performance, Intel",
+        "vcpus": 2,
+        "cpu": "Intel",
+        "dedicated": false,
+        "memory_gb": 2,
+        "disk_gb": 60,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 18, "eur": null, "included_traffic": 4096 },
+          { "region": "sao-paulo", "usd": 27, "eur": null, "included_traffic": 4096 }
+        ]
+      },
+      {
+        "name": "vhp-2c-4gb-intel",
+        "line": "High Performance, Intel",
+        "vcpus": 2,
+        "cpu": "Intel",
+        "dedicated": false,
+        "memory_gb": 4,
+        "disk_gb": 100,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 24, "eur": null, "included_traffic": 5120 },
+          { "region": "sao-paulo", "usd": 36, "eur": null, "included_traffic": 5120 }
+        ]
+      },
+      {
+        "name": "vhp-4c-8gb-intel",
+        "line": "High Performance, Intel",
+        "vcpus": 4,
+        "cpu": "Intel",
+        "dedicated": false,
+        "memory_gb": 8,
+        "disk_gb": 180,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 48, "eur": null, "included_traffic": 6144 },
+          { "region": "sao-paulo", "usd": 72, "eur": null, "included_traffic": 6144 }
+        ]
+      },
+      {
+        "name": "vhp-4c-12gb-intel",
+        "line": "High Performance, Intel",
+        "vcpus": 4,
+        "cpu": "Intel",
+        "dedicated": false,
+        "memory_gb": 12,
+        "disk_gb": 260,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 72, "eur": null, "included_traffic": 7168 },
+          { "region": "sao-paulo", "usd": 108, "eur": null, "included_traffic": 7168 }
+        ]
+      },
+      {
+        "name": "vhp-8c-16gb-intel",
+        "line": "High Performance, Intel",
+        "vcpus": 8,
+        "cpu": "Intel",
+        "dedicated": false,
+        "memory_gb": 16,
+        "disk_gb": 350,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 96, "eur": null, "included_traffic": 8192 },
+          { "region": "sao-paulo", "usd": 144, "eur": null, "included_traffic": 8192 }
+        ]
+      },
+      {
+        "name": "vhp-12c-24gb-intel",
+        "line": "High Performance, Intel",
+        "vcpus": 12,
+        "cpu": "Intel",
+        "dedicated": false,
+        "memory_gb": 24,
+        "disk_gb": 500,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 144, "eur": null, "included_traffic": 12288 },
+          { "region": "sao-paulo", "usd": 216, "eur": null, "included_traffic": 12288 }
+        ]
+      },
+      {
+        "name": "voc-c-1c-2gb-25s-amd",
+        "line": "Optimized, CPU Optimized",
+        "vcpus": 1,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 2,
+        "disk_gb": 25,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 28, "eur": null, "included_traffic": 4096 },
+          { "region": "sao-paulo", "usd": 42, "eur": null, "included_traffic": 4096 }
+        ]
+      },
+      {
+        "name": "voc-g-1c-4gb-30s-amd",
+        "line": "Optimized, General Purpose",
+        "vcpus": 1,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 4,
+        "disk_gb": 30,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 30, "eur": null, "included_traffic": 4096 },
+          { "region": "sao-paulo", "usd": 45, "eur": null, "included_traffic": 4096 }
+        ]
+      },
+      {
+        "name": "voc-m-1c-8gb-50s-amd",
+        "line": "Optimized, Memory Optimized",
+        "vcpus": 1,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 8,
+        "disk_gb": 50,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 40, "eur": null, "included_traffic": 5120 },
+          { "region": "sao-paulo", "usd": 60, "eur": null, "included_traffic": 5120 }
+        ]
+      },
+      {
+        "name": "voc-c-2c-4gb-50s-amd",
+        "line": "Optimized, CPU Optimized",
+        "vcpus": 2,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 4,
+        "disk_gb": 50,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 40, "eur": null, "included_traffic": 5120 },
+          { "region": "sao-paulo", "usd": 60, "eur": null, "included_traffic": 5120 }
+        ]
+      },
+      {
+        "name": "voc-g-2c-8gb-50s-amd",
+        "line": "Optimized, General Purpose",
+        "vcpus": 2,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 8,
+        "disk_gb": 50,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 60, "eur": null, "included_traffic": 5120 },
+          { "region": "sao-paulo", "usd": 90, "eur": null, "included_traffic": 5120 }
+        ]
+      },
+      {
+        "name": "voc-c-2c-4gb-75s-amd",
+        "line": "Optimized, CPU Optimized",
+        "vcpus": 2,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 4,
+        "disk_gb": 75,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 45, "eur": null, "included_traffic": 5120 },
+          { "region": "sao-paulo", "usd": 67.5, "eur": null, "included_traffic": 5120 }
+        ]
+      },
+      {
+        "name": "voc-c-4c-8gb-75s-amd",
+        "line": "Optimized, CPU Optimized",
+        "vcpus": 4,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 8,
+        "disk_gb": 75,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 80, "eur": null, "included_traffic": 6144 },
+          { "region": "sao-paulo", "usd": 120, "eur": null, "included_traffic": 6144 }
+        ]
+      },
+      {
+        "name": "voc-g-4c-16gb-80s-amd",
+        "line": "Optimized, General Purpose",
+        "vcpus": 4,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 16,
+        "disk_gb": 80,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 120, "eur": null, "included_traffic": 6144 },
+          { "region": "sao-paulo", "usd": 180, "eur": null, "included_traffic": 6144 }
+        ]
+      },
+      {
+        "name": "voc-m-2c-16gb-100s-amd",
+        "line": "Optimized, Memory Optimized",
+        "vcpus": 2,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 16,
+        "disk_gb": 100,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 80, "eur": null, "included_traffic": 6144 },
+          { "region": "sao-paulo", "usd": 120, "eur": null, "included_traffic": 6144 }
+        ]
+      },
+      {
+        "name": "voc-s-1c-8gb-150s-amd",
+        "line": "Optimized, Storage Optimized",
+        "vcpus": 1,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 8,
+        "disk_gb": 150,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 75, "eur": null, "included_traffic": 4096 },
+          { "region": "sao-paulo", "usd": 112.5, "eur": null, "included_traffic": 4096 }
+        ]
+      },
+      {
+        "name": "voc-c-4c-8gb-150s-amd",
+        "line": "Optimized, CPU Optimized",
+        "vcpus": 4,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 8,
+        "disk_gb": 150,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 90, "eur": null, "included_traffic": 6144 },
+          { "region": "sao-paulo", "usd": 135, "eur": null, "included_traffic": 6144 }
+        ]
+      },
+      {
+        "name": "voc-c-8c-16gb-150s-amd",
+        "line": "Optimized, CPU Optimized",
+        "vcpus": 8,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 16,
+        "disk_gb": 150,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 160, "eur": null, "included_traffic": 7168 },
+          { "region": "sao-paulo", "usd": 240, "eur": null, "included_traffic": 7168 }
+        ]
+      },
+      {
+        "name": "voc-g-8c-32gb-160s-amd",
+        "line": "Optimized, General Purpose",
+        "vcpus": 8,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 32,
+        "disk_gb": 160,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 240, "eur": null, "included_traffic": 7168 },
+          { "region": "sao-paulo", "usd": 360, "eur": null, "included_traffic": 7168 }
+        ]
+      },
+      {
+        "name": "voc-m-2c-16gb-200s-amd",
+        "line": "Optimized, Memory Optimized",
+        "vcpus": 2,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 16,
+        "disk_gb": 200,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 100, "eur": null, "included_traffic": 6144 },
+          { "region": "sao-paulo", "usd": 150, "eur": null, "included_traffic": 6144 }
+        ]
+      },
+      {
+        "name": "voc-m-4c-32gb-200s-amd",
+        "line": "Optimized, Memory Optimized",
+        "vcpus": 4,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 32,
+        "disk_gb": 200,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 160, "eur": null, "included_traffic": 8192 },
+          { "region": "sao-paulo", "usd": 240, "eur": null, "included_traffic": 8192 }
+        ]
+      },
+      {
+        "name": "voc-c-8c-16gb-300s-amd",
+        "line": "Optimized, CPU Optimized",
+        "vcpus": 8,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 16,
+        "disk_gb": 300,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 180, "eur": null, "included_traffic": 7168 },
+          { "region": "sao-paulo", "usd": 270, "eur": null, "included_traffic": 7168 }
+        ]
+      },
+      {
+        "name": "voc-c-16c-32gb-300s-amd",
+        "line": "Optimized, CPU Optimized",
+        "vcpus": 16,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 32,
+        "disk_gb": 300,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 320, "eur": null, "included_traffic": 8192 },
+          { "region": "sao-paulo", "usd": 480, "eur": null, "included_traffic": 8192 }
+        ]
+      },
+      {
+        "name": "voc-s-2c-16gb-320s-amd",
+        "line": "Optimized, Storage Optimized",
+        "vcpus": 2,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 16,
+        "disk_gb": 320,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 125, "eur": null, "included_traffic": 6144 },
+          { "region": "sao-paulo", "usd": 187.5, "eur": null, "included_traffic": 6144 }
+        ]
+      },
+      {
+        "name": "voc-g-16c-64gb-320s-amd",
+        "line": "Optimized, General Purpose",
+        "vcpus": 16,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 64,
+        "disk_gb": 320,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 480, "eur": null, "included_traffic": 8192 },
+          { "region": "sao-paulo", "usd": 720, "eur": null, "included_traffic": 8192 }
+        ]
+      },
+      {
+        "name": "voc-m-2c-16gb-400s-amd",
+        "line": "Optimized, Memory Optimized",
+        "vcpus": 2,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 16,
+        "disk_gb": 400,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 125, "eur": null, "included_traffic": 6144 },
+          { "region": "sao-paulo", "usd": 187.5, "eur": null, "included_traffic": 6144 }
+        ]
+      },
+      {
+        "name": "voc-m-4c-32gb-400s-amd",
+        "line": "Optimized, Memory Optimized",
+        "vcpus": 4,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 32,
+        "disk_gb": 400,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 195, "eur": null, "included_traffic": 8192 },
+          { "region": "sao-paulo", "usd": 292.5, "eur": null, "included_traffic": 8192 }
+        ]
+      },
+      {
+        "name": "voc-m-8c-64gb-400s-amd",
+        "line": "Optimized, Memory Optimized",
+        "vcpus": 8,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 64,
+        "disk_gb": 400,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 320, "eur": null, "included_traffic": 9216 },
+          { "region": "sao-paulo", "usd": 480, "eur": null, "included_traffic": 9216 }
+        ]
+      },
+      {
+        "name": "voc-s-2c-16gb-480s-amd",
+        "line": "Optimized, Storage Optimized",
+        "vcpus": 2,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 16,
+        "disk_gb": 480,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 155, "eur": null, "included_traffic": 6144 },
+          { "region": "sao-paulo", "usd": 232.5, "eur": null, "included_traffic": 6144 }
+        ]
+      },
+      {
+        "name": "voc-g-24c-96gb-480s-amd",
+        "line": "Optimized, General Purpose",
+        "vcpus": 24,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 96,
+        "disk_gb": 480,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 720, "eur": null, "included_traffic": 9216 },
+          { "region": "sao-paulo", "usd": 1080, "eur": null, "included_traffic": 9216 }
+        ]
+      },
+      {
+        "name": "voc-c-16c-32gb-500s-amd",
+        "line": "Optimized, CPU Optimized",
+        "vcpus": 16,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 32,
+        "disk_gb": 500,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 360, "eur": null, "included_traffic": 8192 },
+          { "region": "sao-paulo", "usd": 540, "eur": null, "included_traffic": 8192 }
+        ]
+      },
+      {
+        "name": "voc-c-32c-64gb-500s-amd",
+        "line": "Optimized, CPU Optimized",
+        "vcpus": 32,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 64,
+        "disk_gb": 500,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 640, "eur": null, "included_traffic": 9216 },
+          { "region": "sao-paulo", "usd": 960, "eur": null, "included_traffic": 9216 }
+        ]
+      },
+      {
+        "name": "voc-s-4c-32gb-640s-amd",
+        "line": "Optimized, Storage Optimized",
+        "vcpus": 4,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 32,
+        "disk_gb": 640,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 250, "eur": null, "included_traffic": 7168 },
+          { "region": "sao-paulo", "usd": 375, "eur": null, "included_traffic": 7168 }
+        ]
+      },
+      {
+        "name": "voc-g-32c-128gb-640s-amd",
+        "line": "Optimized, General Purpose",
+        "vcpus": 32,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 128,
+        "disk_gb": 640,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 960, "eur": null, "included_traffic": 9216 },
+          { "region": "sao-paulo", "usd": 1440, "eur": null, "included_traffic": 9216 }
+        ]
+      },
+      {
+        "name": "voc-g-40c-160gb-768s-amd",
+        "line": "Optimized, General Purpose",
+        "vcpus": 40,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 160,
+        "disk_gb": 768,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 1200, "eur": null, "included_traffic": 10240 }
+        ]
+      },
+      {
+        "name": "voc-m-4c-32gb-800s-amd",
+        "line": "Optimized, Memory Optimized",
+        "vcpus": 4,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 32,
+        "disk_gb": 800,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 250, "eur": null, "included_traffic": 8192 },
+          { "region": "sao-paulo", "usd": 375, "eur": null, "included_traffic": 8192 }
+        ]
+      },
+      {
+        "name": "voc-m-8c-64gb-800s-amd",
+        "line": "Optimized, Memory Optimized",
+        "vcpus": 8,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 64,
+        "disk_gb": 800,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 390, "eur": null, "included_traffic": 9216 },
+          { "region": "sao-paulo", "usd": 585, "eur": null, "included_traffic": 9216 }
+        ]
+      },
+      {
+        "name": "voc-m-16c-128gb-800s-amd",
+        "line": "Optimized, Memory Optimized",
+        "vcpus": 16,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 128,
+        "disk_gb": 800,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 640, "eur": null, "included_traffic": 10240 },
+          { "region": "sao-paulo", "usd": 960, "eur": null, "included_traffic": 10240 }
+        ]
+      },
+      {
+        "name": "voc-s-4c-32gb-960s-amd",
+        "line": "Optimized, Storage Optimized",
+        "vcpus": 4,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 32,
+        "disk_gb": 960,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 310, "eur": null, "included_traffic": 7168 },
+          { "region": "sao-paulo", "usd": 465, "eur": null, "included_traffic": 7168 }
+        ]
+      },
+      {
+        "name": "voc-g-64c-192gb-960s-amd",
+        "line": "Optimized, General Purpose",
+        "vcpus": 64,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 192,
+        "disk_gb": 960,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 1920, "eur": null, "included_traffic": 11264 }
+        ]
+      },
+      {
+        "name": "voc-c-32c-64gb-1000s-amd",
+        "line": "Optimized, CPU Optimized",
+        "vcpus": 32,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 64,
+        "disk_gb": 1000,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 720, "eur": null, "included_traffic": 10240 },
+          { "region": "sao-paulo", "usd": 1080, "eur": null, "included_traffic": 10240 }
+        ]
+      },
+      {
+        "name": "voc-m-24c-192gb-1200s-amd",
+        "line": "Optimized, Memory Optimized",
+        "vcpus": 24,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 192,
+        "disk_gb": 1200,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 960, "eur": null, "included_traffic": 11264 },
+          { "region": "sao-paulo", "usd": 1440, "eur": null, "included_traffic": 11264 }
+        ]
+      },
+      {
+        "name": "voc-s-8c-64gb-1280s-amd",
+        "line": "Optimized, Storage Optimized",
+        "vcpus": 8,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 64,
+        "disk_gb": 1280,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 500, "eur": null, "included_traffic": 8192 },
+          { "region": "sao-paulo", "usd": 750, "eur": null, "included_traffic": 8192 }
+        ]
+      },
+      {
+        "name": "voc-g-96c-256gb-1280s-amd",
+        "line": "Optimized, General Purpose",
+        "vcpus": 96,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 256,
+        "disk_gb": 1280,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 3840, "eur": null, "included_traffic": 12288 }
+        ]
+      },
+      {
+        "name": "voc-m-8c-64gb-1600s-amd",
+        "line": "Optimized, Memory Optimized",
+        "vcpus": 8,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 64,
+        "disk_gb": 1600,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 500, "eur": null, "included_traffic": 9216 },
+          { "region": "sao-paulo", "usd": 750, "eur": null, "included_traffic": 9216 }
+        ]
+      },
+      {
+        "name": "voc-m-16c-128gb-1600s-amd",
+        "line": "Optimized, Memory Optimized",
+        "vcpus": 16,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 128,
+        "disk_gb": 1600,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 785, "eur": null, "included_traffic": 10240 },
+          { "region": "sao-paulo", "usd": 1177.5, "eur": null, "included_traffic": 10240 }
+        ]
+      },
+      {
+        "name": "voc-m-32c-256gb-1600s-amd",
+        "line": "Optimized, Memory Optimized",
+        "vcpus": 32,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 256,
+        "disk_gb": 1600,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 1280, "eur": null, "included_traffic": 12288 },
+          { "region": "sao-paulo", "usd": 1920, "eur": null, "included_traffic": 12288 }
+        ]
+      },
+      {
+        "name": "voc-s-8c-64gb-1920s-amd",
+        "line": "Optimized, Storage Optimized",
+        "vcpus": 8,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 64,
+        "disk_gb": 1920,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 620, "eur": null, "included_traffic": 8192 },
+          { "region": "sao-paulo", "usd": 930, "eur": null, "included_traffic": 8192 }
+        ]
+      },
+      {
+        "name": "voc-m-24c-192gb-2400s-amd",
+        "line": "Optimized, Memory Optimized",
+        "vcpus": 24,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 192,
+        "disk_gb": 2400,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 1175, "eur": null, "included_traffic": 11264 },
+          { "region": "sao-paulo", "usd": 1762.5, "eur": null, "included_traffic": 11264 }
+        ]
+      },
+      {
+        "name": "voc-s-16c-128gb-2560s-amd",
+        "line": "Optimized, Storage Optimized",
+        "vcpus": 16,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 128,
+        "disk_gb": 2560,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 1000, "eur": null, "included_traffic": 9216 },
+          { "region": "sao-paulo", "usd": 1500, "eur": null, "included_traffic": 9216 }
+        ]
+      },
+      {
+        "name": "voc-m-16c-128gb-3200s-amd",
+        "line": "Optimized, Memory Optimized",
+        "vcpus": 16,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 128,
+        "disk_gb": 3200,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 1000, "eur": null, "included_traffic": 10240 },
+          { "region": "sao-paulo", "usd": 1500, "eur": null, "included_traffic": 10240 }
+        ]
+      },
+      {
+        "name": "voc-m-32c-256gb-3200s-amd",
+        "line": "Optimized, Memory Optimized",
+        "vcpus": 32,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 256,
+        "disk_gb": 3200,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 1565, "eur": null, "included_traffic": 12288 },
+          { "region": "sao-paulo", "usd": 2347.5, "eur": null, "included_traffic": 12288 }
+        ]
+      },
+      {
+        "name": "voc-s-16c-128gb-3840s-amd",
+        "line": "Optimized, Storage Optimized",
+        "vcpus": 16,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 128,
+        "disk_gb": 3840,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 1240, "eur": null, "included_traffic": 9216 },
+          { "region": "sao-paulo", "usd": 1860, "eur": null, "included_traffic": 9216 }
+        ]
+      },
+      {
+        "name": "voc-s-24c-192gb-3840s-amd",
+        "line": "Optimized, Storage Optimized",
+        "vcpus": 24,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 192,
+        "disk_gb": 3840,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 1500, "eur": null, "included_traffic": 10240 },
+          { "region": "sao-paulo", "usd": 2250, "eur": null, "included_traffic": 10240 }
+        ]
+      },
+      {
+        "name": "voc-m-24c-192gb-4800s-amd",
+        "line": "Optimized, Memory Optimized",
+        "vcpus": 24,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 192,
+        "disk_gb": 4800,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 1500, "eur": null, "included_traffic": 11264 },
+          { "region": "sao-paulo", "usd": 2250, "eur": null, "included_traffic": 11264 }
+        ]
+      },
+      {
+        "name": "voc-s-24c-192gb-5760s-amd",
+        "line": "Optimized, Storage Optimized",
+        "vcpus": 24,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 192,
+        "disk_gb": 5760,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 1850, "eur": null, "included_traffic": 10240 },
+          { "region": "sao-paulo", "usd": 2775, "eur": null, "included_traffic": 10240 }
+        ]
+      },
+      {
+        "name": "voc-s-32c-256gb-5760s-amd",
+        "line": "Optimized, Storage Optimized",
+        "vcpus": 32,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 256,
+        "disk_gb": 5760,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 2000, "eur": null, "included_traffic": 12288 },
+          { "region": "sao-paulo", "usd": 3000, "eur": null, "included_traffic": 12288 }
+        ]
+      },
+      {
+        "name": "vx1-c-2c-4g-120s",
+        "line": "VX1",
+        "vcpus": 2,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 4,
+        "disk_gb": 120,
+        "available": true,
+        "prices": [
+          { "region": "vx1", "usd": 41.2, "eur": null, "included_traffic": 5120 }
+        ]
+      },
+      {
+        "name": "vx1-g-2c-8g-120s",
+        "line": "VX1",
+        "vcpus": 2,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 8,
+        "disk_gb": 120,
+        "available": true,
+        "prices": [
+          { "region": "vx1", "usd": 55.48, "eur": null, "included_traffic": 5120 }
+        ]
+      },
+      {
+        "name": "vx1-c-4c-8g-240s",
+        "line": "VX1",
+        "vcpus": 4,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 8,
+        "disk_gb": 240,
+        "available": true,
+        "prices": [
+          { "region": "vx1", "usd": 82.4, "eur": null, "included_traffic": 6144 }
+        ]
+      },
+      {
+        "name": "vx1-m-2c-16g-120s",
+        "line": "VX1",
+        "vcpus": 2,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 16,
+        "disk_gb": 120,
+        "available": true,
+        "prices": [
+          { "region": "vx1", "usd": 70.08, "eur": null, "included_traffic": 5120 }
+        ]
+      },
+      {
+        "name": "vx1-g-4c-16g-240s",
+        "line": "VX1",
+        "vcpus": 4,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 16,
+        "disk_gb": 240,
+        "available": true,
+        "prices": [
+          { "region": "vx1", "usd": 111.69, "eur": null, "included_traffic": 6144 }
+        ]
+      },
+      {
+        "name": "vx1-c-8c-16g-480s",
+        "line": "VX1",
+        "vcpus": 8,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 16,
+        "disk_gb": 480,
+        "available": true,
+        "prices": [
+          { "region": "vx1", "usd": 164.8, "eur": null, "included_traffic": 7168 }
+        ]
+      },
+      {
+        "name": "vx1-m-4c-32g-240s",
+        "line": "VX1",
+        "vcpus": 4,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 32,
+        "disk_gb": 240,
+        "available": true,
+        "prices": [
+          { "region": "vx1", "usd": 140.89, "eur": null, "included_traffic": 6144 }
+        ]
+      },
+      {
+        "name": "vx1-g-8c-32g-480s",
+        "line": "VX1",
+        "vcpus": 8,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 32,
+        "disk_gb": 480,
+        "available": true,
+        "prices": [
+          { "region": "vx1", "usd": 223.38, "eur": null, "included_traffic": 7168 }
+        ]
+      },
+      {
+        "name": "vx1-c-16c-32g-960s",
+        "line": "VX1",
+        "vcpus": 16,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 32,
+        "disk_gb": 960,
+        "available": true,
+        "prices": [
+          { "region": "vx1", "usd": 329.6, "eur": null, "included_traffic": 8192 }
+        ]
+      },
+      {
+        "name": "vx1-m-8c-64g-480s",
+        "line": "VX1",
+        "vcpus": 8,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 64,
+        "disk_gb": 480,
+        "available": true,
+        "prices": [
+          { "region": "vx1", "usd": 281.78, "eur": null, "included_traffic": 7168 }
+        ]
+      },
+      {
+        "name": "vx1-g-16c-64g-960s",
+        "line": "VX1",
+        "vcpus": 16,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 64,
+        "disk_gb": 960,
+        "available": true,
+        "prices": [
+          { "region": "vx1", "usd": 446.76, "eur": null, "included_traffic": 8192 }
+        ]
+      },
+      {
+        "name": "vx1-c-32c-64g-1920s",
+        "line": "VX1",
+        "vcpus": 32,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 64,
+        "disk_gb": 1920,
+        "available": true,
+        "prices": [
+          { "region": "chicago-seattle", "usd": 659.2, "eur": null, "included_traffic": 9216 }
+        ]
+      },
+      {
+        "name": "vx1-c-48c-96g-2880s",
+        "line": "VX1",
+        "vcpus": 48,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 96,
+        "disk_gb": 2880,
+        "available": true,
+        "prices": [
+          { "region": "chicago", "usd": 988.8, "eur": null, "included_traffic": 9216 }
+        ]
+      },
+      {
+        "name": "vx1-m-16c-128g-960s",
+        "line": "VX1",
+        "vcpus": 16,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 128,
+        "disk_gb": 960,
+        "available": true,
+        "prices": [
+          { "region": "vx1", "usd": 563.56, "eur": null, "included_traffic": 8192 }
+        ]
+      },
+      {
+        "name": "vx1-g-32c-128g-1920s",
+        "line": "VX1",
+        "vcpus": 32,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 128,
+        "disk_gb": 1920,
+        "available": true,
+        "prices": [
+          { "region": "chicago-seattle", "usd": 892.79, "eur": null, "included_traffic": 9216 }
+        ]
+      },
+      {
+        "name": "vx1-g-48c-192g-2880s",
+        "line": "VX1",
+        "vcpus": 48,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 192,
+        "disk_gb": 2880,
+        "available": true,
+        "prices": [
+          { "region": "chicago", "usd": 1339.55, "eur": null, "included_traffic": 9216 }
+        ]
+      },
+      {
+        "name": "vx1-m-32c-256g-1920s",
+        "line": "VX1",
+        "vcpus": 32,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 256,
+        "disk_gb": 1920,
+        "available": true,
+        "prices": [
+          { "region": "chicago-seattle", "usd": 1126.39, "eur": null, "included_traffic": 9216 }
+        ]
+      },
+      {
+        "name": "vx1-m-48c-384g-2880s",
+        "line": "VX1",
+        "vcpus": 48,
+        "cpu": "AMD",
+        "dedicated": true,
+        "memory_gb": 384,
+        "disk_gb": 2880,
+        "available": true,
+        "prices": [
+          { "region": "chicago", "usd": 1689.95, "eur": null, "included_traffic": 9216 }
+        ]
+      }
+    ],
+    "hourly": null,
+    "note": "Not every city sells every size. The VX1 servers in this list have a disk of their own. Vultr bills them for every hour of the month, and their price here is for 730 hours. The list leaves out VX1 servers without a disk (16 GB of memory for $58.40, plus the volume it starts from, which is billed apart), VX1 sizes that no city had when we checked, the bare metal and GPU servers, and two tiny sizes: 512 MB without an IPv4 address for $2.50 in New Jersey and Atlanta, and a free one with 512 MB.",
+    "sources": [
+      "https://api.vultr.com/v2/plans",
+      "https://api.vultr.com/v2/regions",
+      "https://docs.vultr.com/support/platform/billing"
+    ],
+    "last_verified": "2026-12-29"
+  },
+  {
+    "id": "linode-servers",
+    "vendor": "Linode (Akamai)",
+    "service_id": null,
+    "name": "Linode servers",
+    "regions": [
+      {
+        "id": "most",
+        "name": "31 locations",
+        "cities": "31 locations",
+        "areas": ["usa", "europe", "asia", "other"],
+        "extra_traffic_usd": 0.005
+      },
+      {
+        "id": "jakarta",
+        "name": "Jakarta",
+        "cities": "Jakarta",
+        "areas": ["asia"],
+        "extra_traffic_usd": 0.015
+      },
+      {
+        "id": "sao-paulo",
+        "name": "São Paulo",
+        "cities": "São Paulo",
+        "areas": ["other"],
+        "extra_traffic_usd": 0.007
+      }
+    ],
+    "plan_region": null,
+    "traffic_unit": "GiB",
+    "free_traffic": 0,
+    "inbound_counts": false,
+    "ipv4_usd": 0,
+    "complete": false,
+    "backups": [],
+    "rules": {
+      "stopped": "Full price until you delete it",
+      "billed": "By the hour, up to the monthly price",
+      "backup": "A fixed price per size: $2 for 1 GB, $5 for 4 GB, $10 for 8 GB"
+    },
+    "servers": [
+      {
+        "name": "Nanode 1GB",
+        "line": "Shared CPU",
+        "vcpus": 1,
+        "cpu": null,
+        "dedicated": false,
+        "memory_gb": 1,
+        "disk_gb": 25,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 5, "eur": null, "included_traffic": 1000 },
+          { "region": "jakarta", "usd": 6, "eur": null, "included_traffic": 1000 },
+          { "region": "sao-paulo", "usd": 7, "eur": null, "included_traffic": 1000 }
+        ]
+      },
+      {
+        "name": "Linode 2GB",
+        "line": "Shared CPU",
+        "vcpus": 1,
+        "cpu": null,
+        "dedicated": false,
+        "memory_gb": 2,
+        "disk_gb": 50,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 12, "eur": null, "included_traffic": 2000 },
+          { "region": "jakarta", "usd": 14.4, "eur": null, "included_traffic": 2000 },
+          { "region": "sao-paulo", "usd": 16.8, "eur": null, "included_traffic": 2000 }
+        ]
+      },
+      {
+        "name": "Linode 4GB",
+        "line": "Shared CPU",
+        "vcpus": 2,
+        "cpu": null,
+        "dedicated": false,
+        "memory_gb": 4,
+        "disk_gb": 80,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 24, "eur": null, "included_traffic": 4000 },
+          { "region": "jakarta", "usd": 28.8, "eur": null, "included_traffic": 4000 },
+          { "region": "sao-paulo", "usd": 33.6, "eur": null, "included_traffic": 4000 }
+        ]
+      },
+      {
+        "name": "Linode 8GB",
+        "line": "Shared CPU",
+        "vcpus": 4,
+        "cpu": null,
+        "dedicated": false,
+        "memory_gb": 8,
+        "disk_gb": 160,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 48, "eur": null, "included_traffic": 5000 },
+          { "region": "jakarta", "usd": 57.6, "eur": null, "included_traffic": 5000 },
+          { "region": "sao-paulo", "usd": 67.2, "eur": null, "included_traffic": 5000 }
+        ]
+      },
+      {
+        "name": "Linode 16GB",
+        "line": "Shared CPU",
+        "vcpus": 6,
+        "cpu": null,
+        "dedicated": false,
+        "memory_gb": 16,
+        "disk_gb": 320,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 96, "eur": null, "included_traffic": 8000 },
+          { "region": "jakarta", "usd": 115.2, "eur": null, "included_traffic": 8000 },
+          { "region": "sao-paulo", "usd": 134.4, "eur": null, "included_traffic": 8000 }
+        ]
+      },
+      {
+        "name": "Linode 32GB",
+        "line": "Shared CPU",
+        "vcpus": 8,
+        "cpu": null,
+        "dedicated": false,
+        "memory_gb": 32,
+        "disk_gb": 640,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 192, "eur": null, "included_traffic": 16000 },
+          { "region": "jakarta", "usd": 230.4, "eur": null, "included_traffic": 16000 },
+          { "region": "sao-paulo", "usd": 268.8, "eur": null, "included_traffic": 16000 }
+        ]
+      },
+      {
+        "name": "Linode 64GB",
+        "line": "Shared CPU",
+        "vcpus": 16,
+        "cpu": null,
+        "dedicated": false,
+        "memory_gb": 64,
+        "disk_gb": 1280,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 384, "eur": null, "included_traffic": 20000 },
+          { "region": "jakarta", "usd": 460.8, "eur": null, "included_traffic": 20000 },
+          { "region": "sao-paulo", "usd": 537.6, "eur": null, "included_traffic": 20000 }
+        ]
+      },
+      {
+        "name": "Linode 96GB",
+        "line": "Shared CPU",
+        "vcpus": 20,
+        "cpu": null,
+        "dedicated": false,
+        "memory_gb": 96,
+        "disk_gb": 1920,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 576, "eur": null, "included_traffic": 20000 },
+          { "region": "jakarta", "usd": 691.2, "eur": null, "included_traffic": 20000 },
+          { "region": "sao-paulo", "usd": 806.4, "eur": null, "included_traffic": 20000 }
+        ]
+      },
+      {
+        "name": "Linode 128GB",
+        "line": "Shared CPU",
+        "vcpus": 24,
+        "cpu": null,
+        "dedicated": false,
+        "memory_gb": 128,
+        "disk_gb": 2560,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 768, "eur": null, "included_traffic": 20000 },
+          { "region": "jakarta", "usd": 921.6, "eur": null, "included_traffic": 20000 },
+          { "region": "sao-paulo", "usd": 1075.2, "eur": null, "included_traffic": 20000 }
+        ]
+      },
+      {
+        "name": "Linode 192GB",
+        "line": "Shared CPU",
+        "vcpus": 32,
+        "cpu": null,
+        "dedicated": false,
+        "memory_gb": 192,
+        "disk_gb": 3840,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 1152, "eur": null, "included_traffic": 20000 },
+          { "region": "jakarta", "usd": 1382.4, "eur": null, "included_traffic": 20000 },
+          { "region": "sao-paulo", "usd": 1612.8, "eur": null, "included_traffic": 20000 }
+        ]
+      },
+      {
+        "name": "Linode 24GB",
+        "line": "High Memory",
+        "vcpus": 2,
+        "cpu": null,
+        "dedicated": true,
+        "memory_gb": 24,
+        "disk_gb": 20,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 60, "eur": null, "included_traffic": 5000 },
+          { "region": "jakarta", "usd": 72, "eur": null, "included_traffic": 5000 },
+          { "region": "sao-paulo", "usd": 84, "eur": null, "included_traffic": 5000 }
+        ]
+      },
+      {
+        "name": "Linode 48GB",
+        "line": "High Memory",
+        "vcpus": 2,
+        "cpu": null,
+        "dedicated": true,
+        "memory_gb": 48,
+        "disk_gb": 40,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 120, "eur": null, "included_traffic": 6000 },
+          { "region": "jakarta", "usd": 144, "eur": null, "included_traffic": 6000 },
+          { "region": "sao-paulo", "usd": 168, "eur": null, "included_traffic": 6000 }
+        ]
+      },
+      {
+        "name": "Linode 90GB",
+        "line": "High Memory",
+        "vcpus": 4,
+        "cpu": null,
+        "dedicated": true,
+        "memory_gb": 90,
+        "disk_gb": 90,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 240, "eur": null, "included_traffic": 7000 },
+          { "region": "jakarta", "usd": 288, "eur": null, "included_traffic": 7000 },
+          { "region": "sao-paulo", "usd": 336, "eur": null, "included_traffic": 7000 }
+        ]
+      },
+      {
+        "name": "Linode 150GB",
+        "line": "High Memory",
+        "vcpus": 8,
+        "cpu": null,
+        "dedicated": true,
+        "memory_gb": 150,
+        "disk_gb": 200,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 480, "eur": null, "included_traffic": 8000 },
+          { "region": "jakarta", "usd": 576, "eur": null, "included_traffic": 8000 },
+          { "region": "sao-paulo", "usd": 672, "eur": null, "included_traffic": 8000 }
+        ]
+      },
+      {
+        "name": "Linode 300GB",
+        "line": "High Memory",
+        "vcpus": 16,
+        "cpu": null,
+        "dedicated": true,
+        "memory_gb": 300,
+        "disk_gb": 340,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 960, "eur": null, "included_traffic": 9000 },
+          { "region": "jakarta", "usd": 1152, "eur": null, "included_traffic": 9000 },
+          { "region": "sao-paulo", "usd": 1344, "eur": null, "included_traffic": 9000 }
+        ]
+      },
+      {
+        "name": "Dedicated 4GB",
+        "line": "Dedicated CPU, G6",
+        "vcpus": 2,
+        "cpu": null,
+        "dedicated": true,
+        "memory_gb": 4,
+        "disk_gb": 80,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 36, "eur": null, "included_traffic": 4000 },
+          { "region": "jakarta", "usd": 43.2, "eur": null, "included_traffic": 4000 },
+          { "region": "sao-paulo", "usd": 50.4, "eur": null, "included_traffic": 4000 }
+        ]
+      },
+      {
+        "name": "Dedicated 8GB",
+        "line": "Dedicated CPU, G6",
+        "vcpus": 4,
+        "cpu": null,
+        "dedicated": true,
+        "memory_gb": 8,
+        "disk_gb": 160,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 72, "eur": null, "included_traffic": 5000 },
+          { "region": "jakarta", "usd": 86.4, "eur": null, "included_traffic": 5000 },
+          { "region": "sao-paulo", "usd": 100.8, "eur": null, "included_traffic": 5000 }
+        ]
+      },
+      {
+        "name": "Dedicated 16GB",
+        "line": "Dedicated CPU, G6",
+        "vcpus": 8,
+        "cpu": null,
+        "dedicated": true,
+        "memory_gb": 16,
+        "disk_gb": 320,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 144, "eur": null, "included_traffic": 6000 },
+          { "region": "jakarta", "usd": 172.8, "eur": null, "included_traffic": 6000 },
+          { "region": "sao-paulo", "usd": 201.6, "eur": null, "included_traffic": 6000 }
+        ]
+      },
+      {
+        "name": "Dedicated 32GB",
+        "line": "Dedicated CPU, G6",
+        "vcpus": 16,
+        "cpu": null,
+        "dedicated": true,
+        "memory_gb": 32,
+        "disk_gb": 640,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 288, "eur": null, "included_traffic": 7000 },
+          { "region": "jakarta", "usd": 345.6, "eur": null, "included_traffic": 7000 },
+          { "region": "sao-paulo", "usd": 403.2, "eur": null, "included_traffic": 7000 }
+        ]
+      },
+      {
+        "name": "Dedicated 64GB",
+        "line": "Dedicated CPU, G6",
+        "vcpus": 32,
+        "cpu": null,
+        "dedicated": true,
+        "memory_gb": 64,
+        "disk_gb": 1280,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 576, "eur": null, "included_traffic": 8000 },
+          { "region": "jakarta", "usd": 691.2, "eur": null, "included_traffic": 8000 },
+          { "region": "sao-paulo", "usd": 806.4, "eur": null, "included_traffic": 8000 }
+        ]
+      },
+      {
+        "name": "Dedicated 96GB",
+        "line": "Dedicated CPU, G6",
+        "vcpus": 48,
+        "cpu": null,
+        "dedicated": true,
+        "memory_gb": 96,
+        "disk_gb": 1920,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 864, "eur": null, "included_traffic": 9000 },
+          { "region": "jakarta", "usd": 1036.8, "eur": null, "included_traffic": 9000 },
+          { "region": "sao-paulo", "usd": 1209.6, "eur": null, "included_traffic": 9000 }
+        ]
+      },
+      {
+        "name": "Dedicated 128GB",
+        "line": "Dedicated CPU, G6",
+        "vcpus": 50,
+        "cpu": null,
+        "dedicated": true,
+        "memory_gb": 128,
+        "disk_gb": 2500,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 1152, "eur": null, "included_traffic": 10000 },
+          { "region": "jakarta", "usd": 1382.4, "eur": null, "included_traffic": 10000 },
+          { "region": "sao-paulo", "usd": 1612.8, "eur": null, "included_traffic": 10000 }
+        ]
+      },
+      {
+        "name": "Dedicated 256GB",
+        "line": "Dedicated CPU, G6",
+        "vcpus": 56,
+        "cpu": null,
+        "dedicated": true,
+        "memory_gb": 256,
+        "disk_gb": 5000,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 2304, "eur": null, "included_traffic": 11000 },
+          { "region": "jakarta", "usd": 2764.8, "eur": null, "included_traffic": 11000 },
+          { "region": "sao-paulo", "usd": 3225.6, "eur": null, "included_traffic": 11000 }
+        ]
+      },
+      {
+        "name": "G7 Dedicated 4x2",
+        "line": "Dedicated CPU, G7",
+        "vcpus": 2,
+        "cpu": null,
+        "dedicated": true,
+        "memory_gb": 4,
+        "disk_gb": 80,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 43, "eur": null, "included_traffic": 4000 },
+          { "region": "jakarta", "usd": 51.6, "eur": null, "included_traffic": 4000 },
+          { "region": "sao-paulo", "usd": 60.2, "eur": null, "included_traffic": 4000 }
+        ]
+      },
+      {
+        "name": "G7 Dedicated 8x4",
+        "line": "Dedicated CPU, G7",
+        "vcpus": 4,
+        "cpu": null,
+        "dedicated": true,
+        "memory_gb": 8,
+        "disk_gb": 160,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 86, "eur": null, "included_traffic": 5000 },
+          { "region": "jakarta", "usd": 103.2, "eur": null, "included_traffic": 5000 },
+          { "region": "sao-paulo", "usd": 120.4, "eur": null, "included_traffic": 5000 }
+        ]
+      },
+      {
+        "name": "G7 Dedicated 16x8",
+        "line": "Dedicated CPU, G7",
+        "vcpus": 8,
+        "cpu": null,
+        "dedicated": true,
+        "memory_gb": 16,
+        "disk_gb": 320,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 173, "eur": null, "included_traffic": 6000 },
+          { "region": "jakarta", "usd": 207.6, "eur": null, "included_traffic": 6000 },
+          { "region": "sao-paulo", "usd": 242.2, "eur": null, "included_traffic": 6000 }
+        ]
+      },
+      {
+        "name": "G7 Dedicated 32x16",
+        "line": "Dedicated CPU, G7",
+        "vcpus": 16,
+        "cpu": null,
+        "dedicated": true,
+        "memory_gb": 32,
+        "disk_gb": 640,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 346, "eur": null, "included_traffic": 7000 },
+          { "region": "jakarta", "usd": 415.2, "eur": null, "included_traffic": 7000 },
+          { "region": "sao-paulo", "usd": 484.4, "eur": null, "included_traffic": 7000 }
+        ]
+      },
+      {
+        "name": "G7 Dedicated 64x32",
+        "line": "Dedicated CPU, G7",
+        "vcpus": 32,
+        "cpu": null,
+        "dedicated": true,
+        "memory_gb": 64,
+        "disk_gb": 1280,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 691, "eur": null, "included_traffic": 8000 },
+          { "region": "jakarta", "usd": 829.2, "eur": null, "included_traffic": 8000 },
+          { "region": "sao-paulo", "usd": 967.4, "eur": null, "included_traffic": 8000 }
+        ]
+      },
+      {
+        "name": "G7 Dedicated 96x48",
+        "line": "Dedicated CPU, G7",
+        "vcpus": 48,
+        "cpu": null,
+        "dedicated": true,
+        "memory_gb": 96,
+        "disk_gb": 1920,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 1037, "eur": null, "included_traffic": 9000 },
+          { "region": "jakarta", "usd": 1244.4, "eur": null, "included_traffic": 9000 },
+          { "region": "sao-paulo", "usd": 1451.8, "eur": null, "included_traffic": 9000 }
+        ]
+      },
+      {
+        "name": "G7 Dedicated 128x50",
+        "line": "Dedicated CPU, G7",
+        "vcpus": 50,
+        "cpu": null,
+        "dedicated": true,
+        "memory_gb": 128,
+        "disk_gb": 2500,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 1382, "eur": null, "included_traffic": 10000 },
+          { "region": "jakarta", "usd": 1658.4, "eur": null, "included_traffic": 10000 },
+          { "region": "sao-paulo", "usd": 1934.8, "eur": null, "included_traffic": 10000 }
+        ]
+      },
+      {
+        "name": "G7 Dedicated 256x56",
+        "line": "Dedicated CPU, G7",
+        "vcpus": 56,
+        "cpu": null,
+        "dedicated": true,
+        "memory_gb": 256,
+        "disk_gb": 5000,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 2765, "eur": null, "included_traffic": 11000 },
+          { "region": "jakarta", "usd": 3318, "eur": null, "included_traffic": 11000 },
+          { "region": "sao-paulo", "usd": 3871, "eur": null, "included_traffic": 11000 }
+        ]
+      }
+    ],
+    "hourly": null,
+    "note": "The G7 servers are not sold in every location. This list leaves out GPU and video servers and the G8 servers with processors of their own. G8 is billed by the hour without a monthly cap and includes no traffic. In a month of 730 hours it costs more than the cheapest server here with the same memory.",
+    "sources": [
+      "https://api.linode.com/v4/linode/types",
+      "https://api.linode.com/v4/network-transfer/prices",
+      "https://techdocs.akamai.com/cloud-computing/docs/understanding-how-billing-works",
+      "https://techdocs.akamai.com/cloud-computing/docs/network-transfer-usage-and-costs",
+      "https://techdocs.akamai.com/cloud-computing/docs/compute-instance-plan-types"
+    ],
+    "last_verified": "2026-12-29"
+  },
+  {
+    "id": "lightsail-servers",
+    "vendor": "Amazon Lightsail",
+    "service_id": null,
+    "name": "Amazon Lightsail servers",
+    "regions": [
+      {
+        "id": "most",
+        "name": "USA, Canada and Europe",
+        "cities": "Virginia, Ohio, Oregon, Canada (Central), Frankfurt, Ireland, London, Paris and Stockholm",
+        "areas": ["usa", "europe", "other"],
+        "extra_traffic_usd": 90
+      },
+      {
+        "id": "singapore",
+        "name": "Singapore",
+        "cities": "Singapore",
+        "areas": ["asia"],
+        "extra_traffic_usd": 120
+      }
+    ],
+    "plan_region": null,
+    "traffic_unit": "TB",
+    "free_traffic": 0,
+    "inbound_counts": true,
+    "ipv4_usd": 0,
+    "complete": false,
+    "backups": [],
+    "rules": {
+      "stopped": "Full price until you delete it",
+      "billed": "By the hour, up to the monthly price",
+      "backup": "Daily snapshots, billed by the GB they take"
+    },
+    "servers": [
+      {
+        "name": "0.5 GB",
+        "line": "General Purpose",
+        "vcpus": 2,
+        "cpu": null,
+        "dedicated": false,
+        "memory_gb": 0.5,
+        "disk_gb": 20,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 5, "eur": null, "included_traffic": 1 },
+          { "region": "singapore", "usd": 5, "eur": null, "included_traffic": 1 }
+        ]
+      },
+      {
+        "name": "1 GB",
+        "line": "General Purpose",
+        "vcpus": 2,
+        "cpu": null,
+        "dedicated": false,
+        "memory_gb": 1,
+        "disk_gb": 40,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 7, "eur": null, "included_traffic": 2 },
+          { "region": "singapore", "usd": 7, "eur": null, "included_traffic": 2 }
+        ]
+      },
+      {
+        "name": "2 GB",
+        "line": "General Purpose",
+        "vcpus": 2,
+        "cpu": null,
+        "dedicated": false,
+        "memory_gb": 2,
+        "disk_gb": 60,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 12, "eur": null, "included_traffic": 3 },
+          { "region": "singapore", "usd": 12, "eur": null, "included_traffic": 3 }
+        ]
+      },
+      {
+        "name": "4 GB",
+        "line": "General Purpose",
+        "vcpus": 2,
+        "cpu": null,
+        "dedicated": false,
+        "memory_gb": 4,
+        "disk_gb": 80,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 24, "eur": null, "included_traffic": 4 },
+          { "region": "singapore", "usd": 24, "eur": null, "included_traffic": 4 }
+        ]
+      },
+      {
+        "name": "8 GB",
+        "line": "General Purpose",
+        "vcpus": 2,
+        "cpu": null,
+        "dedicated": false,
+        "memory_gb": 8,
+        "disk_gb": 160,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 44, "eur": null, "included_traffic": 5 },
+          { "region": "singapore", "usd": 44, "eur": null, "included_traffic": 5 }
+        ]
+      },
+      {
+        "name": "16 GB",
+        "line": "General Purpose",
+        "vcpus": 4,
+        "cpu": null,
+        "dedicated": false,
+        "memory_gb": 16,
+        "disk_gb": 320,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 84, "eur": null, "included_traffic": 6 },
+          { "region": "singapore", "usd": 84, "eur": null, "included_traffic": 6 }
+        ]
+      },
+      {
+        "name": "32 GB",
+        "line": "General Purpose",
+        "vcpus": 8,
+        "cpu": null,
+        "dedicated": false,
+        "memory_gb": 32,
+        "disk_gb": 640,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 164, "eur": null, "included_traffic": 7 },
+          { "region": "singapore", "usd": 164, "eur": null, "included_traffic": 7 }
+        ]
+      },
+      {
+        "name": "64 GB",
+        "line": "General Purpose",
+        "vcpus": 16,
+        "cpu": null,
+        "dedicated": false,
+        "memory_gb": 64,
+        "disk_gb": 1280,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 384, "eur": null, "included_traffic": 8 },
+          { "region": "singapore", "usd": 384, "eur": null, "included_traffic": 8 }
+        ]
+      },
+      {
+        "name": "128 GB",
+        "line": "General Purpose",
+        "vcpus": 32,
+        "cpu": null,
+        "dedicated": false,
+        "memory_gb": 128,
+        "disk_gb": 1280,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 884, "eur": null, "included_traffic": 9 },
+          { "region": "singapore", "usd": 884, "eur": null, "included_traffic": 9 }
+        ]
+      },
+      {
+        "name": "192 GB",
+        "line": "General Purpose",
+        "vcpus": 48,
+        "cpu": null,
+        "dedicated": false,
+        "memory_gb": 192,
+        "disk_gb": 1280,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 1324, "eur": null, "included_traffic": 10 },
+          { "region": "singapore", "usd": 1324, "eur": null, "included_traffic": 10 }
+        ]
+      },
+      {
+        "name": "256 GB",
+        "line": "General Purpose",
+        "vcpus": 64,
+        "cpu": null,
+        "dedicated": false,
+        "memory_gb": 256,
+        "disk_gb": 1280,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 1764, "eur": null, "included_traffic": 10 },
+          { "region": "singapore", "usd": 1764, "eur": null, "included_traffic": 10 }
+        ]
+      },
+      {
+        "name": "16 GB, memory-optimized",
+        "line": "Memory-optimized",
+        "vcpus": 2,
+        "cpu": null,
+        "dedicated": false,
+        "memory_gb": 16,
+        "disk_gb": 160,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 74, "eur": null, "included_traffic": 5 },
+          { "region": "singapore", "usd": 74, "eur": null, "included_traffic": 5 }
+        ]
+      },
+      {
+        "name": "32 GB, memory-optimized",
+        "line": "Memory-optimized",
+        "vcpus": 4,
+        "cpu": null,
+        "dedicated": false,
+        "memory_gb": 32,
+        "disk_gb": 320,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 144, "eur": null, "included_traffic": 6 },
+          { "region": "singapore", "usd": 144, "eur": null, "included_traffic": 6 }
+        ]
+      },
+      {
+        "name": "64 GB, memory-optimized",
+        "line": "Memory-optimized",
+        "vcpus": 8,
+        "cpu": null,
+        "dedicated": false,
+        "memory_gb": 64,
+        "disk_gb": 640,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 294, "eur": null, "included_traffic": 7 },
+          { "region": "singapore", "usd": 294, "eur": null, "included_traffic": 7 }
+        ]
+      },
+      {
+        "name": "128 GB, memory-optimized",
+        "line": "Memory-optimized",
+        "vcpus": 16,
+        "cpu": null,
+        "dedicated": false,
+        "memory_gb": 128,
+        "disk_gb": 1280,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 584, "eur": null, "included_traffic": 8 },
+          { "region": "singapore", "usd": 584, "eur": null, "included_traffic": 8 }
+        ]
+      },
+      {
+        "name": "256 GB, memory-optimized",
+        "line": "Memory-optimized",
+        "vcpus": 32,
+        "cpu": null,
+        "dedicated": false,
+        "memory_gb": 256,
+        "disk_gb": 1280,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 1174, "eur": null, "included_traffic": 9 },
+          { "region": "singapore", "usd": 1174, "eur": null, "included_traffic": 9 }
+        ]
+      },
+      {
+        "name": "384 GB, memory-optimized",
+        "line": "Memory-optimized",
+        "vcpus": 48,
+        "cpu": null,
+        "dedicated": false,
+        "memory_gb": 384,
+        "disk_gb": 1280,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 1764, "eur": null, "included_traffic": 10 },
+          { "region": "singapore", "usd": 1764, "eur": null, "included_traffic": 10 }
+        ]
+      },
+      {
+        "name": "512 GB, memory-optimized",
+        "line": "Memory-optimized",
+        "vcpus": 64,
+        "cpu": null,
+        "dedicated": false,
+        "memory_gb": 512,
+        "disk_gb": 1280,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 2344, "eur": null, "included_traffic": 10 },
+          { "region": "singapore", "usd": 2344, "eur": null, "included_traffic": 10 }
+        ]
+      },
+      {
+        "name": "4 GB, compute-optimized",
+        "line": "Compute-optimized",
+        "vcpus": 2,
+        "cpu": null,
+        "dedicated": true,
+        "memory_gb": 4,
+        "disk_gb": 160,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 42, "eur": null, "included_traffic": 5 },
+          { "region": "singapore", "usd": 42, "eur": null, "included_traffic": 5 }
+        ]
+      },
+      {
+        "name": "8 GB, compute-optimized",
+        "line": "Compute-optimized",
+        "vcpus": 4,
+        "cpu": null,
+        "dedicated": true,
+        "memory_gb": 8,
+        "disk_gb": 320,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 84, "eur": null, "included_traffic": 6 },
+          { "region": "singapore", "usd": 84, "eur": null, "included_traffic": 6 }
+        ]
+      },
+      {
+        "name": "16 GB, compute-optimized",
+        "line": "Compute-optimized",
+        "vcpus": 8,
+        "cpu": null,
+        "dedicated": true,
+        "memory_gb": 16,
+        "disk_gb": 640,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 168, "eur": null, "included_traffic": 7 },
+          { "region": "singapore", "usd": 168, "eur": null, "included_traffic": 7 }
+        ]
+      },
+      {
+        "name": "32 GB, compute-optimized",
+        "line": "Compute-optimized",
+        "vcpus": 16,
+        "cpu": null,
+        "dedicated": true,
+        "memory_gb": 32,
+        "disk_gb": 1280,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 336, "eur": null, "included_traffic": 8 },
+          { "region": "singapore", "usd": 336, "eur": null, "included_traffic": 8 }
+        ]
+      },
+      {
+        "name": "72 GB, compute-optimized",
+        "line": "Compute-optimized",
+        "vcpus": 36,
+        "cpu": null,
+        "dedicated": true,
+        "memory_gb": 72,
+        "disk_gb": 1280,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 844, "eur": null, "included_traffic": 9 },
+          { "region": "singapore", "usd": 844, "eur": null, "included_traffic": 9 }
+        ]
+      },
+      {
+        "name": "96 GB, compute-optimized",
+        "line": "Compute-optimized",
+        "vcpus": 48,
+        "cpu": null,
+        "dedicated": true,
+        "memory_gb": 96,
+        "disk_gb": 1280,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 1126, "eur": null, "included_traffic": 10 },
+          { "region": "singapore", "usd": 1126, "eur": null, "included_traffic": 10 }
+        ]
+      },
+      {
+        "name": "144 GB, compute-optimized",
+        "line": "Compute-optimized",
+        "vcpus": 72,
+        "cpu": null,
+        "dedicated": true,
+        "memory_gb": 144,
+        "disk_gb": 1280,
+        "available": true,
+        "prices": [
+          { "region": "most", "usd": 1688, "eur": null, "included_traffic": 10 },
+          { "region": "singapore", "usd": 1688, "eur": null, "included_traffic": 10 }
+        ]
+      }
+    ],
+    "hourly": null,
+    "note": "These are the Linux servers. The same sizes cost the same in the other cities of Lightsail, but traffic does not: Mumbai, Sydney, Jakarta, Malaysia, Hong Kong and São Paulo include half as much. This list leaves out Windows and the servers without an IPv4 address, which start at $3.50 with 512 MB.",
+    "sources": [
+      "https://aws.amazon.com/lightsail/pricing/",
+      "https://aws.amazon.com/lightsail/faq/",
+      "https://aws.amazon.com/about-aws/whats-new/2026/04/lightsail-compute-optimized-instances/"
+    ],
+    "last_verified": "2026-12-29"
+  },
+  {
+    "id": "ovhcloud-servers",
+    "vendor": "OVHcloud",
+    "service_id": null,
+    "name": "OVHcloud VPS",
+    "regions": [
+      {
+        "id": "usa",
+        "name": "USA",
+        "cities": "Virginia and Oregon",
+        "areas": ["usa"],
+        "extra_traffic_usd": null
+      },
+      {
+        "id": "europe",
+        "name": "Europe",
+        "cities": "Germany, France, Italy, Poland and the UK",
+        "areas": ["europe"],
+        "extra_traffic_usd": null
+      },
+      {
+        "id": "canada",
+        "name": "Canada",
+        "cities": "Beauharnois",
+        "areas": ["other"],
+        "extra_traffic_usd": null
+      },
+      {
+        "id": "asia",
+        "name": "Asia-Pacific",
+        "cities": "Singapore, Sydney and Mumbai",
+        "areas": ["asia"],
+        "extra_traffic_usd": null
+      }
+    ],
+    "plan_region": null,
+    "traffic_unit": "TB",
+    "free_traffic": 0,
+    "inbound_counts": false,
+    "ipv4_usd": 0,
+    "complete": true,
+    "backups": [],
+    "rules": {
+      "stopped": "Full price for every month you ordered",
+      "billed": "By the month",
+      "backup": "One a week is in the price"
+    },
+    "servers": [
+      {
+        "name": "VPS-1",
+        "line": "VPS 2027",
+        "vcpus": 2,
+        "cpu": null,
+        "dedicated": false,
+        "memory_gb": 4,
+        "disk_gb": 40,
+        "available": false,
+        "prices": [
+          { "region": "usa", "usd": 5.35, "eur": null, "included_traffic": null, "sold_out": true },
+          { "region": "europe", "usd": 5.35, "eur": 4.49, "included_traffic": null, "sold_out": true },
+          { "region": "canada", "usd": 5.35, "eur": 4.49, "included_traffic": null, "sold_out": true },
+          { "region": "asia", "usd": 5.35, "eur": 4.49, "included_traffic": 1, "sold_out": true }
+        ]
+      },
+      {
+        "name": "VPS-2",
+        "line": "VPS 2027",
+        "vcpus": 4,
+        "cpu": null,
+        "dedicated": false,
+        "memory_gb": 8,
+        "disk_gb": 75,
+        "available": false,
+        "prices": [
+          { "region": "usa", "usd": 10, "eur": null, "included_traffic": null, "sold_out": true },
+          { "region": "europe", "usd": 10, "eur": 8.49, "included_traffic": null, "sold_out": true },
+          { "region": "canada", "usd": 10, "eur": 8.49, "included_traffic": null, "sold_out": true },
+          { "region": "asia", "usd": 10, "eur": 8.49, "included_traffic": 1, "sold_out": true }
+        ]
+      },
+      {
+        "name": "VPS-3",
+        "line": "VPS 2027",
+        "vcpus": 6,
+        "cpu": null,
+        "dedicated": false,
+        "memory_gb": 12,
+        "disk_gb": 100,
+        "available": false,
+        "prices": [
+          { "region": "usa", "usd": 14.5, "eur": null, "included_traffic": null, "sold_out": true },
+          { "region": "europe", "usd": 14.5, "eur": 12.24, "included_traffic": null, "sold_out": true },
+          { "region": "canada", "usd": 14.5, "eur": 12.24, "included_traffic": null, "sold_out": true },
+          { "region": "asia", "usd": 14.5, "eur": 12.24, "included_traffic": 3, "sold_out": true }
+        ]
+      },
+      {
+        "name": "VPS-4",
+        "line": "VPS 2027",
+        "vcpus": 8,
+        "cpu": null,
+        "dedicated": false,
+        "memory_gb": 24,
+        "disk_gb": 200,
+        "available": false,
+        "prices": [
+          { "region": "usa", "usd": 27.5, "eur": null, "included_traffic": null, "sold_out": true },
+          { "region": "europe", "usd": 27.5, "eur": 23.49, "included_traffic": null, "sold_out": true },
+          { "region": "canada", "usd": 27.5, "eur": 23.49, "included_traffic": null, "sold_out": true },
+          { "region": "asia", "usd": 27.5, "eur": 23.49, "included_traffic": 3, "sold_out": true }
+        ]
+      }
+    ],
+    "hourly": null,
+    "note": "Prices without a commitment. If you pay 6 months in advance they are 5% lower, and with 12 months 15%. Customers in the USA pay in dollars. The two smallest sizes are also sold in Local Zones, small sites in more cities, where VPS-1 costs $6.54. OVHcloud tells customers in the USA that a VPS in another country cannot be changed or upgraded after delivery.",
+    "sources": [
+      "https://us.ovhcloud.com/vps/",
+      "https://api.us.ovhcloud.com/1.0/order/catalog/public/vps?ovhSubsidiary=US",
+      "https://api.ovh.com/1.0/order/catalog/public/vps?ovhSubsidiary=IE",
+      "https://api.us.ovhcloud.com/1.0/vps/order/rule/datacenter?ovhSubsidiary=US&planCode=vps-2027-model2"
+    ],
+    "last_verified": "2026-12-29"
+  }
+]

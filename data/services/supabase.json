@@ -7,7 +7,7 @@
   "last_verified": "2026-12-24",
   "cheaper_alternative_id": "planetscale",
   "database_engine": "Postgres",
-  "field_note": "Free projects pause after 7 days of inactivity and lack daily backups. Production apps hit the $25 Pro floor fast; SOC2 forces Team at $599/mo. Supabase has announced a price of $0.50 per GB for logs above 20 GB a month on Pro and Team, but does not bill them yet.",
+  "field_note": "Free projects pause after 7 days with few queries and lack daily backups. Production apps hit the $25 Pro floor fast; SOC2 forces Team at $599/mo. Supabase has announced a price of $0.50 per GB for logs above 20 GB a month on Pro and Team, but does not bill them yet.",
   "tiers": [
     {
       "id": "free",
@@ -29,7 +29,7 @@
       "mau_overage_usd": 0,
       "db_overage_per_gb_usd": 0,
       "db_memory_gb": 0.5,
-      "caveat": "2 active projects, 500 MB DB, 5 GB egress, pauses after 7 days idle, no daily backups."
+      "caveat": "2 active projects, 500 MB DB, 5 GB egress, pauses after 7 days with few queries, no daily backups."
     },
     {
       "id": "pro",
@@ -125,22 +125,22 @@
       "id": "supabase-db-limit",
       "severity": "warning",
       "trigger": "paid_tier_jump",
-      "headline": "500 MB / 5 GB egress triggers $25 Pro",
-      "detail": "Crossing 500 MB storage, 5 GB egress, or needing non-pausing backups jumps from $0 to $25/mo."
+      "headline": "Free stops at 500 MB of data or 5 GB of traffic",
+      "detail": "Past either you pay $25/mo for Pro. You also need it for daily backups, and for a project that does not pause after 7 days with few queries."
     },
     {
       "id": "supabase-soc2",
       "severity": "critical",
       "trigger": "soc2_required",
-      "headline": "SOC2 compliance cliff: $25 to $599/mo",
-      "detail": "Supabase Team ($599/mo) is required for SOC2 reports—a 24x jump from Pro."
+      "headline": "The SOC2 report needs the Team plan ($599/mo)",
+      "detail": "That is 24 times the price of Pro ($25/mo)."
     },
     {
       "id": "supabase-egress",
       "severity": "warning",
       "trigger": "egress_overage",
-      "headline": "Egress overage at $0.09/GB",
-      "detail": "Pro and Team include 250 GB of uncached egress, then $0.09/GB. Cached egress has its own 250 GB, then $0.03/GB. Pro has a spend cap that is on by default."
+      "headline": "Traffic past the included 250 GB is $0.09/GB",
+      "detail": "Pro and Team include 250 GB of uncached traffic out. Cached traffic has its own 250 GB, then costs $0.03/GB. Pro has a spend cap that is on by default."
     }
   ]
 }

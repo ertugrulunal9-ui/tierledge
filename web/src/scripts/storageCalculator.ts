@@ -1,10 +1,9 @@
-import rawBundle from '../data/bundle.json';
+import storage from 'virtual:data/storage';
 import { esc, usd } from '../lib/display';
 import { describeStorage, rankStorage, storageDetail, STORAGE_START } from '../lib/storage';
-import type { Dataset } from '../lib/types';
 import { announce, bindNumberInputs } from './numberInputs';
 
-const ds = rawBundle as Dataset;
+const ds = { storage };
 const state = { ...STORAGE_START };
 
 function render(): void {

@@ -47,22 +47,22 @@ const faqs = [
   },
   {
     q: 'Is there free SAML SSO?',
-    a: `${names(free)} is free with no limit on connections, but you run it yourself. Auth0 Free includes ${included('auth0', 'Free')} enterprise connection, plus customers who use Okta. Firebase does not charge for the first ${freeUsers[0]} SSO users a month, but needs its pay-as-you-go plan for more than 2 a day. Clerk and Supabase need a paid plan, ${short(planOf('clerk', 'Pro').base_usd)} a month each: it includes ${included('clerk', 'Pro')} connection on Clerk and ${freeUsers[0]} SSO users on Supabase.`,
+    a: `${names(free)} is free with no limit on connections, but you run it yourself. Auth0 Free includes ${included('auth0', 'Free')} enterprise connection, plus customers who use Okta. Firebase and Amazon Cognito do not charge for the first ${freeUsers[0]} SSO users a month; Firebase needs its pay-as-you-go plan for more than 2 a day. Clerk and Supabase need a paid plan, ${short(planOf('clerk', 'Pro').base_usd)} a month each: it includes ${included('clerk', 'Pro')} connection on Clerk and ${freeUsers[0]} SSO users on Supabase.`,
   },
   {
     q: 'Does SCIM or directory sync cost extra?',
-    a: 'WorkOS prices directory sync separately, on the same steps as SSO, so you pay twice for a customer that uses both. Clerk does the same from January 1, 2027, with 1 connection included. Auth0 includes inbound SCIM in Free and in its business (B2B) plans, but not in the paid consumer plans. Better Auth has a free SCIM plugin. The totals on this page are for SSO only.',
+    a: 'WorkOS prices directory sync separately, on the same steps as SSO, so you pay twice for a customer that uses both. Clerk does the same, with 1 connection included. Auth0 includes inbound SCIM in Free and in its business (B2B) plans, but not in the paid consumer plans. Better Auth has a free SCIM plugin. The totals on this page are for SSO only.',
   },
 ];
 const title = pageTitle(`SSO Pricing Compared: SAML Cost (${monthYear(latest)})`);
 const desc = `What SAML SSO costs per business customer on ${listNames(services.map((s) => shortName(s.name).replace(' Authentication', '').replace(' AuthKit', '')))}. Enter your own numbers.`;
 const jsonLd = [
-  buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'SSO pricing', path: '/sso-pricing/' }]),
+  buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Calculators', path: '/calculators/' }, { name: 'SSO pricing', path: '/sso-pricing/' }]),
   buildFaqSchema(faqs),
 ];
 ---
-<BaseLayout title={title} description={desc} active="none" canonicalPath="/sso-pricing/" jsonLd={jsonLd}>
-  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / SSO pricing</nav>
+<BaseLayout title={title} description={desc} active="calculators" canonicalPath="/sso-pricing/" jsonLd={jsonLd}>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/calculators/">Calculators</a> / SSO pricing</nav>
   <h1>SSO pricing: what SAML costs per customer</h1>
   <p class="subtitle">Business customers often ask to sign in through their own identity provider. Prices were last checked {checkedSpan(services.map((s) => s.last_verified))}.</p>
 

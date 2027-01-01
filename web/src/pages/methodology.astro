@@ -1,22 +1,21 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import rawBundle from '../data/bundle.json';
-import { cacheWriteNote, databaseSizeNote, hostComputeNote, modelSlug } from '../lib/display';
+import { cacheWriteNote, databaseSizeNote, hostComputeNote, verifiedRange } from '../lib/display';
 import { MIN_ENGINE_SWAP_SAVING_USD, MIN_SWAP_SAVING_USD } from '../lib/pricing';
+import { calculatorSets, mainRecords, trackedRecords } from '../lib/records';
 import { buildBreadcrumbSchema, buildDatasetSchema } from '../lib/seo';
+import { DATA_LICENSE } from '../lib/siteConfig';
 import type { Dataset } from '../lib/types';
 
 const bundle = rawBundle as Dataset;
 
-const rows = [
-  ...bundle.services.map((s) => ({ kind: 'service', id: s.id, name: s.name, verified: s.last_verified, url: s.official_url, detailUrl: `/services/${s.id}/` })),
-  ...bundle.payments.map((s) => ({ kind: 'payments', id: s.id, name: s.name, verified: s.last_verified, url: s.official_url, detailUrl: '/payment-fees/' })),
-  ...bundle.storage.map((s) => ({ kind: 'storage', id: s.id, name: s.name, verified: s.last_verified, url: s.official_url, detailUrl: '/storage-pricing/' })),
-  ...[...bundle.models, ...bundle.older_models].map((m) => ({ kind: 'model', id: m.id, name: m.name, verified: m.last_verified, url: m.official_url, detailUrl: `/llm/${modelSlug(m)}/` })),
-  ...bundle.credits.map((c) => ({ kind: 'credit', id: c.id, name: `${c.name} (${c.status})`, verified: c.last_verified, url: c.official_url, detailUrl: `/credits/${c.id}/` })),
-];
+const rows = mainRecords(bundle);
+const sets = calculatorSets(bundle).map((s) => ({ ...s, dates: s.records.map((r) => r.verified).sort() }));
+const total = trackedRecords(bundle).length;
 const cachedShare = Math.max(...bundle.storage.flatMap((s) => s.plans.map((p) => p.cached_pct)));
-const latest = bundle.changelog[0]?.date ?? '2026-12-20';
+const latest = verifiedRange(bundle).newest;
+const creditStatus = new Map(bundle.credits.map((c) => [c.id, c.status]));
 const jsonLd = [
   buildDatasetSchema(rows.length, latest),
   buildBreadcrumbSchema([
@@ -26,8 +25,8 @@ const jsonLd = [
 ];
 ---
 <BaseLayout
-  title="TierLedge — Methodology, Verification Log & Disclaimer"
-  description={`Open pricing formulas, automated Rust policy-change watcher details, freshness table for all ${rows.length} tracked items, and legal disclaimer.`}
+  title="TierLedge — Methodology, Price Checks & Disclaimer"
+  description={`Open pricing formulas, automated Rust policy-change watcher details, freshness table for all ${total} tracked records, and legal disclaimer.`}
   active="methodology"
   canonicalPath="/methodology/"
   jsonLd={jsonLd}
@@ -35,7 +34,7 @@ const jsonLd = [
   <nav class="breadcrumbs" aria-label="Breadcrumb">
     <a href="/">Home</a> / Methodology
   </nav>
-  <h1>Methodology &amp; Verification Log</h1>
+  <h1>Methodology &amp; Price Checks</h1>
   <p class="subtitle">
     TierLedge exists because cloud pricing calculators hide sharp tier jumps and paid startup perk directories hide rejection rates.
     Every rule below is stored in a small JSON file validated by a strict Rust schema.
@@ -48,21 +47,42 @@ const jsonLd = [
     </p>
     <ul style="margin:0;padding-left:20px;font-size:13px;">
       <li><strong>Peak daily email spike:</strong> <code class="mono">ceil((emails_per_month / 30) * 2.5)</code> so daily send caps like Resend Free (100/day) reflect real launch spikes.</li>
-      <li><strong>LLM API monthly spend:</strong> <code class="mono">30 * ai_requests_per_day</code> split across uncached input, cached input, and output tokens; long-context cliffs apply automatically (e.g. Claude Haiku 5.5 above 100K input tokens). {cacheWriteNote(bundle.models)}</li>
+      <li><strong>LLM API monthly spend:</strong> <code class="mono">30 * ai_requests_per_day</code> split across uncached input, cached input, and output tokens; the higher rate for long prompts applies automatically (e.g. Claude Haiku 5.5 above 100K input tokens). {cacheWriteNote(bundle.models)}</li>
       <li><strong>Scaling curve:</strong> scales DB storage, egress, monthly emails, and daily AI requests proportionally relative to your baseline MAU at 500, 2.5K, 10K, 50K, and 100K MAU.</li>
-      <li><strong>24-month expiry cliff:</strong> deducts the selected startup credit from monthly spend until either the credit balance reaches $0 or the 12-month expiry window ends, then switches to billed cash.</li>
+      <li><strong>Startup credits, month by month:</strong> takes the selected credit off each monthly bill until it is used up or expires, and shows what you pay from then on.</li>
       <li><strong>Plan selection:</strong> prices the cheapest tier that meets your commercial, SOC2, seat, and usage requirements. If no tier does, the simulator says so and shows the top tier for reference only.</li>
       <li><strong>Modeled user limits:</strong> some vendors bill compute, requests or reads, not users. For those we translate the plan's allowance into an approximate number of monthly active users, and the monthly prices of plans that bill usage or credits are estimates. Treat both as planning figures. The requests-per-user setting changes only hosts that bill requests; servers are sized by users.</li>
-      <li><strong>Database size:</strong> {databaseSizeNote(bundle.services)} Neon bills compute by the hour, so its estimate uses the hours in Neon's own example apps. In the simulator you can ask for a server with 1 to 32 GB of memory; it then runs all month at that size.</li>
+      <li><strong>Database size:</strong> {databaseSizeNote(bundle.services)} Neon bills compute by the hour, so its estimate uses the hours in Neon's own example apps. In the simulator you can ask for a server with 1 to 32 GB of memory; it then runs all month at that size, as on the <a href="/postgres-pricing/">Postgres page</a>. All prices are for one server without a standby, except MongoDB Atlas, whose dedicated clusters always run on several.</li>
       <li><strong>Hosting compute:</strong> {hostComputeNote(bundle.services)} Where a plan fee pays for the first dollars of usage, traffic and compute draw on that same credit.</li>
+      <li><strong>Hosting by size:</strong> the <a href="/hosting-pricing/">hosting page</a> takes the memory you name instead of a number of users. It finds the cheapest size with that much memory, on a server with 0.5 GB more for the system, and adds the plan, the traffic above what is included, and the people. Railway bills use, so there we count all of the memory and a tenth of a processor for each container. Cloudflare, Netlify and Vercel are priced by your requests, with the compute per request of the simulator.</li>
+      <li><strong>Servers:</strong> the <a href="/vps-pricing/">VPS page</a> takes the cheapest size of each vendor that has the memory, processors and disk you ask for in that part of the world, with the traffic above what is included. The price is for a full month with an IPv4 address and without a commitment. A cheaper size that the vendor did not sell when we checked is shown apart, and never counts as the cheapest.</li>
       <li><strong>Object storage:</strong> the <a href="/storage-pricing/">storage page</a> prices the standard class in one US region (Hetzner: Europe) and counts all downloads as internet traffic. Hourly storage prices are counted for 730 hours a month. Where the vendor's own CDN serves the files (CloudFront, Vercel, Supabase), {cachedShare}% of downloads are cache hits. The simulator's totals leave object storage out.</li>
+      <li><strong>User sign-in:</strong> the <a href="/auth-pricing/">auth page</a> prices the same monthly users on every service. Clerk bills only users who come back a day after signing up, so it is priced without the ones you say came only once. A plan without MFA or a SOC2 report is left out when you need one. Amazon Cognito is priced on Lite, its cheaper plan, with the rates in the examples of AWS.</li>
+      <li><strong>Email:</strong> the <a href="/email-pricing/">email page</a> prices the same emails on every service, with extra emails on a small plan where that costs less than the next plan. Amazon SES is priced à la carte, its cheaper plan, without attachments. We take the busiest day as 2.5 times the average, which decides whether a free plan with a limit per day is enough.</li>
       <li><strong>SSO:</strong> the <a href="/sso-pricing/">SSO page</a> counts one connection per business customer and prices each step of a vendor's list separately. Every person who signs in through SSO counts once a month. The simulator's totals leave SSO out.</li>
+      <li><strong>Several projects:</strong> the <a href="/side-projects/">side project page</a> prices projects of the same size for one person. An app counts as 0.5 GB of memory. On a server we keep 0.5 GB for the system, so 8 GB holds 15 apps, and we combine servers of different sizes. Where a free or flat plan can run next to a paid one (Render, Heroku, Supabase), it takes as many projects as it holds and only the others are paid for. Where a vendor bills by the hour, an awake project costs its smallest size: 0.25 compute units on Neon, 0.5 GB of memory on Railway and Fly.io.</li>
+      <li><strong>Coming changes:</strong> the <a href="/price-changes/">list of announced changes</a> has only dates and prices that we read on the page of the vendor. A percentage compares the two prices next to it, not your bill. An offer is listed on its last day, everything else on the day the vendor names.</li>
+      <li><strong>Closing models:</strong> the <a href="/llm/shutdown-dates/">shutdown page</a> prices the old model and its replacement on the same tokens, plus the thinking tokens you enter for the new one. Where the vendor says the new model counts more tokens for the same text, its bill includes that.</li>
+      <li><strong>GitHub Copilot credits:</strong> the <a href="/github-copilot-credits/">Copilot page</a> counts each model call at GitHub's token rates, one credit for each cent. When part of the input comes from the cache, the rest counts as a cache write where GitHub lists that rate. Code reviews count at the average GitHub publishes, without the GitHub Actions minutes.</li>
+      <li><strong>GitHub Actions:</strong> the <a href="/github-actions-pricing/">Actions page</a> rounds every job up to a whole minute, prices it at its runner's rate and takes off the amount the plan includes. Stored artifacts are a month of uploads times the days they are kept, divided by 30. That is the steady level, reached after those days.</li>
+      <li><strong>Speech to text:</strong> the <a href="/speech-to-text-pricing/">speech page</a> turns every price into dollars per hour of audio. A price that needs something in return, such as letting the vendor train on your audio, is named but not used. Google bills the Gemini models in tokens, so for those we use the number of tokens per minute that Google publishes. Cloudflare's free Neurons are counted for 30 days of even use. Free amounts that end after a year or belong to another plan are named but not taken off.</li>
+      <li><strong>Text to speech:</strong> the <a href="/text-to-speech-pricing/">voice page</a> turns every price into dollars per million characters. OpenAI and Google bill some models by tokens of audio. For those we take the tokens per minute that they publish, four characters for a token of text, and 800 characters spoken in a minute, which you can change. The monthly free characters of Google Cloud and the daily free Neurons of Cloudflare are taken off. Others are named only.</li>
+      <li><strong>Image generation:</strong> the <a href="/image-generation-pricing/">image page</a> prices one finished image. For OpenAI and Google that is the number of image tokens they publish for a size times their token price. For Cloudflare we add up the parts and steps it bills, take off as many whole pictures as the free Neurons make on each of 30 days, and add the $5 plan beyond them. For xAI, Black Forest Labs, Ideogram and Recraft it is their price per picture. Where OpenAI's table has no line for a size, we use the rule of its own calculator. Prompts, thinking and images sent along are explained but not in the numbers.</li>
+      <li><strong>Open models:</strong> the <a href="/open-model-pricing/">open model page</a> multiplies your tokens for 30 days by each host's list price at normal speed. The share you call repeated costs the host's lower price for it, or the full price where the host lists none. Free amounts, batch discounts, plan fees and what some hosts charge for keeping repeated input are left out.</li>
+      <li><strong>Embeddings:</strong> the <a href="/embedding-pricing/">embedding page</a> multiplies your tokens by the price for a million. The first load counts as one day, so it has one day of Cloudflare's free Neurons and Voyage's one-time free tokens in it. A search counts 20 tokens.</li>
+      <li><strong>Vector databases:</strong> the <a href="/vector-database-pricing/">vector page</a> turns your collection into the units each vendor bills and takes the cheapest plan that holds it, on Supabase the cheapest paid one. A number takes 4 bytes, a search returns 10 results, and all vectors are in one index. Vendors that bill what a search looks through count the whole index each time, on S3 Vectors without the text. For Supabase we take the smallest server that held as many vectors in its own benchmark, with the next longer vectors where yours were not tested.</li>
+      <li><strong>AI sandboxes:</strong> the <a href="/sandbox-pricing/">sandbox page</a> multiplies the hours that are open by what each vendor meters, and takes the cheapest plan that allows the size, the length and the number at a time. While the CPU is at work we count all vCPU as busy, and nothing of it for the rest, except where a vendor bills the whole size or a minimum. Each sandbox keeps 5 GB on its disk. A month has 730 hours. Snapshots, traffic and one-time credits are left out.</li>
+      <li><strong>Web search APIs:</strong> the <a href="/search-api-pricing/">search page</a> takes the cheapest plan for a number of searches with up to 10 results each. A monthly free amount or credit is taken off, one that a new account gets a single time is not. A pack of credits is spread over the months it lasts. When it or a plan is used up sooner, we count the next one. Tokens for reading the results are shown apart.</li>
+      <li><strong>Background jobs:</strong> the <a href="/background-job-pricing/">background job page</a> turns the same jobs into what each vendor counts, such as messages, executions or events, and takes the cheapest plan for them. A daily limit counts for 30 days with the work spread evenly. A step is one unit where the vendor says so, and a subtask on Trigger.dev. Retries are not counted. The running time is in the number only where the vendor runs the code.</li>
+      <li><strong>AI coding tools:</strong> the <a href="/ai-coding-pricing/">coding tool page</a> shows the biggest plan of each tool that a person can have for a budget. One person buys a personal plan, two or more buy a team plan. Where a plan has one price for the whole team, we divide it by the people. A year paid at once is divided by twelve. A plan that is only a seat, with all usage billed on top, appears when the tool has no other plan for the choice. We do not turn limits into tokens where the vendor does not.</li>
+      <li><strong>AI agents:</strong> the <a href="/ai-agent-cost/">agent page</a> prices every call of a task on its own. A call sends the first prompt and everything that was written and returned since. With the cache on, we count every hit that the vendor's published rules allow: how long a prompt has to be, that Gemini 4 bills the last 2,050 tokens of every prompt as normal input, and that DeepSeek also keeps the replies. The rest is billed at the vendor's rate for writing to the cache, or at the input rate where it has none. Real hit rates can be lower. The rates for long prompts apply from the first call that is over the limit.</li>
+      <li><strong>Logs:</strong> the <a href="/log-pricing/">log page</a> multiplies requests by the size of their logs, with 1 GB as a million KB. Where keeping them is billed too, the stored amount is the volume times the days kept, divided by 30, as Cloudflare explains it. We assume a steady flow over the month.</li>
       <li><strong>Payment fees:</strong> the <a href="/payment-fees/">payment page</a> takes each percentage from what the customer pays, tax included, and counts one payout a month to a US bank account. Disputes, refunds, currency conversion and optional add-ons are left out.</li>
       <li><strong>Services sold inside another plan:</strong> Supabase Auth needs a paid Supabase plan above 50K users or for SOC2. We add that plan to its price unless Supabase is also the database, which then already pays for it.</li>
       <li><strong>Off-peak rates:</strong> DeepSeek models are priced at peak rates all day. Off-peak requests cost half, so real bills can be lower.</li>
       <li><strong>Batch prices:</strong> the <a href="/llm/">LLM calculator</a> can switch to batch rates. Models whose vendor publishes none keep their standard rate and are marked.</li>
       <li><strong>Egress:</strong> one monthly egress figure is applied to both the hosting and the database layer, against each provider's own cap or overage rate. This is an upper bound if most traffic is served from a CDN. Render Postgres next to Render hosting is the exception: queries stay on Render's private network, so only the hosting layer counts the traffic.</li>
-      <li><strong>Cheaper-alternative swaps:</strong> suggests the service in the same category that saves the most. A database on the same engine comes before a cheaper one on another engine, because changing engines means rewriting queries. A swap has to save at least ${MIN_SWAP_SAVING_USD} a month, or ${MIN_ENGINE_SWAP_SAVING_USD} if it changes the database engine. It is only offered if it meets the same requirements (when you ask for a database server size, only services that sell one), and no saving is claimed against a service with no plan that fits. Each swap is priced on the stack the earlier swaps leave, so plans that two services share are counted once. When services share a plan or a workspace fee, we also try replacing them together and show one combined saving. For an LLM we suggest only the cheaper model named in its record.</li>
+      <li><strong>Cheaper services:</strong> suggests the service in the same category that saves the most. A database on the same engine comes before a cheaper one on another engine, because changing engines means rewriting queries. A swap has to save at least ${MIN_SWAP_SAVING_USD} a month, or ${MIN_ENGINE_SWAP_SAVING_USD} if it changes the database engine. It is only offered if it meets the same requirements (when you ask for a database server size, only services that sell one), and no saving is claimed against a service with no plan that fits. Each swap is priced on the stack the earlier swaps leave, so plans that two services share are counted once. When services share a plan or a workspace fee, we also try replacing them together and show one combined saving. For an LLM we suggest only the cheaper model named in its record.</li>
     </ul>
   </div>
 
@@ -70,7 +90,7 @@ const jsonLd = [
     <h2>2. Automated Policy &amp; Price Watcher (Zero Unauthorized Scraping)</h2>
     <p class="field-note" style="margin:0;">
       A scheduled GitHub Action runs our Rust CLI (<code class="mono">tierledge-watcher</code>) to check official vendor RSS changelogs
-      and to compare the price lines of official pages with those of the run before. It never auto-copies vendor text onto the site—changes open an issue for review, and no record is updated until the vendor's own terms have been checked.
+      and to compare the price lines of official pages with those of the run before. It never auto-copies vendor text onto the site—changes open a public issue. An AI agent then reads the vendor's own page, and a record changes only if that page confirms it. <a href="/about/">Who checks what</a> is on the About page.
     </p>
   </div>
 
@@ -80,20 +100,27 @@ const jsonLd = [
       Developers, researchers, and AI answer engines can consume TierLedge directly through static open endpoints:
     </p>
     <ul style="margin:0;padding-left:20px;font-size:13px;">
-      <li><a href="/llms.txt"><code class="mono">/llms.txt</code></a> — concise Markdown summary of core 2026 pricing cliffs and site routes.</li>
-      <li><a href="/llms-full.txt"><code class="mono">/llms-full.txt</code></a> — complete Markdown datasheet of all {rows.length} tracked records.</li>
+      <li><a href="/llms.txt"><code class="mono">/llms.txt</code></a> — short Markdown summary of the main price jumps and the pages of this site.</li>
+      <li><a href="/llms-full.txt"><code class="mono">/llms-full.txt</code></a> — complete Markdown datasheet of all {total} tracked records.</li>
       <li><a href="/data/tierledge-dataset.json"><code class="mono">/data/tierledge-dataset.json</code></a> — structured JSON dataset snapshot with schema version.</li>
       <li><a href="/data/llm-prices.csv"><code class="mono">/data/llm-prices.csv</code></a> — token prices of {bundle.models.length} current and {bundle.older_models.length} older LLM models, one row per model.</li>
       <li><a href="/data/service-plans.csv"><code class="mono">/data/service-plans.csv</code></a> — plans of all {bundle.services.length} cloud services, one row per plan. <code class="mono">price_is_estimate</code> marks prices that include usage we estimated.</li>
-      <li><a href="/changelog.xml"><code class="mono">/changelog.xml</code></a> — RSS 2.0 feed of human-verified changes.</li>
+      <li><a href="/changelog.xml"><code class="mono">/changelog.xml</code></a> — RSS 2.0 feed of corrections and vendor price changes.</li>
     </ul>
+    <p class="field-note" id="license" style="margin:10px 0 0;">
+      <strong>Using our data:</strong> the price data is licensed under <a href={DATA_LICENSE.url} rel="license noopener noreferrer" target="_blank">{DATA_LICENSE.name}</a>. You may copy, change and republish it, also commercially, if you credit TierLedge with a link to tierledge.com and say what you changed. Vendor names and logos belong to their owners.
+    </p>
   </div>
 
   <div class="panel">
-    <h2>4. Human Verification Changelog</h2>
+    <h2>4. Corrections and Launch Notes</h2>
+    <p class="field-note" style="margin:0 0 10px;">
+      Mistakes we found after publishing are on the <a href="/corrections/">corrections page</a>, with the old and the new value.
+      The notes below describe the first data set of December 20, 2026. Most of its records were corrected later.
+    </p>
     <div class="table-scroll">
       <table class="ledger">
-        <thead><tr><th>Date</th><th>Scope</th><th>Maintainer Note</th></tr></thead>
+        <thead><tr><th>Date</th><th>Scope</th><th>Note</th></tr></thead>
         <tbody>
           {bundle.changelog.map((ch) => (
             <tr>
@@ -107,17 +134,32 @@ const jsonLd = [
     </div>
   </div>
 
-  <div class="panel">
-    <h2>5. Data Freshness Table ({rows.length} Tracked Records)</h2>
+  <div class="panel" id="freshness">
+    <h2>5. Data Freshness Table ({total} Tracked Records)</h2>
+    <p class="field-note" style="margin:0 0 10px;">
+      {total - rows.length} records belong to one calculator each and are counted by page. The {rows.length} services, models and credit programs follow one by one.
+    </p>
+    <table class="ledger stack" style="margin-bottom:18px;">
+      <thead><tr><th>Calculator records</th><th>Records</th><th>Last Verified</th></tr></thead>
+      <tbody>
+        {sets.map((s) => (
+          <tr>
+            <td><a href={s.path}>{s.name}</a></td>
+            <td class="mono" data-label="Records">{s.records.length}</td>
+            <td class="mono" data-label="Last Verified">{s.dates[0] === s.dates[s.dates.length - 1] ? s.dates[0] : `${s.dates[0]} to ${s.dates[s.dates.length - 1]}`}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
     <div class="table-scroll">
       <table class="ledger stack">
         <thead><tr><th>Name</th><th>Type</th><th>ID</th><th>Last Verified</th><th>Source</th></tr></thead>
         <tbody>
           {rows.map((r) => (
             <tr>
-              <td>{r.name}</td>
+              <td>{r.name}{r.kind === 'credit' && ` (${creditStatus.get(r.id)})`}</td>
               <td class="mono" data-label="Type">{r.kind}</td>
-              <td class="mono" data-label="ID"><a href={r.detailUrl}>{r.id}</a></td>
+              <td class="mono" data-label="ID"><a href={r.path}>{r.id}</a></td>
               <td class="mono" data-label="Last Verified">{r.verified}</td>
               <td data-label="Source"><a href={r.url} target="_blank" rel="noopener noreferrer">Official page</a></td>
             </tr>
@@ -130,8 +172,8 @@ const jsonLd = [
   <div class="panel">
     <h2>6. Independence &amp; Legal Disclaimer</h2>
     <p class="field-note" style="margin:0;">
-      <strong>Zero pay-to-rank:</strong> Future affiliate links or sponsorships will always be labeled explicitly and will never alter pricing math or cliff triggers.
-      <strong>Privacy:</strong> TierLedge uses zero tracking cookies and zero user accounts; URL sharing encodes inputs purely in the query string.
+      <strong>Zero pay-to-rank:</strong> Future affiliate links or sponsorships will always be labeled explicitly and will never change the pricing math or the warnings.
+      <strong>Privacy:</strong> TierLedge uses zero tracking cookies and zero user accounts, and its pages load no scripts, fonts or images from other sites. Netlify, which hosts the site for free, adds its own badge to each page. A shared link encodes inputs purely in the query string.
       <strong>Disclaimer:</strong> All figures are informational estimates based on publicly listed vendor documentation checked on the dates above and are not financial, tax, or legal advice.
       Always confirm final pricing and credit eligibility directly with the provider.
     </p>

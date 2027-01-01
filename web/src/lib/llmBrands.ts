@@ -1,4 +1,4 @@
-import { esc, listNames, modelSlug, rate, usd } from './display';
+import { esc, listNames, longFrom, modelSlug, rate, shutdownDay, usd } from './display';
 import { batchPrices, describeUsage, longPromptNote, offPeakPrices, onSuccessor, priceGap, rankModels, tiedModels, type LlmState, type RankedModel } from './llm';
 import type { LlmModel } from './types';
 
@@ -8,8 +8,14 @@ export interface LlmBrand {
   /** What people call the API: "Claude", not "Anthropic". */
   name: string;
   path: string;
-  /** Charges on the vendor's pages that a price per token leaves out. Read on 25 December 2026. */
+  /** Charges on the vendor's pages that a price per token leaves out. Read on 25 December 2026, those of xAI on 29 December. */
   extra: string;
+  /** What the vendor says about the time a batch takes, where it promises none. */
+  batchNote?: string;
+  /** What its cache needs to work well. */
+  cacheNote?: string;
+  /** Models we do not price on their own: what they cost, and the names people search for. */
+  others?: { note: string; names: string };
 }
 
 /** Vendors with a page of their own: those with several tracked models. */
@@ -17,6 +23,13 @@ export const LLM_BRANDS: LlmBrand[] = [
   { provider: 'OpenAI', slug: 'openai', name: 'OpenAI', extra: 'OpenAI adds 10% when requests have to be processed in one region, on models released since March 5, 2026.' },
   { provider: 'Anthropic', slug: 'claude', name: 'Claude', extra: 'Anthropic adds 10% if you ask for processing in the US only, on Claude 4.6 and later models.' },
   { provider: 'Google', slug: 'gemini', name: 'Gemini', extra: 'Google bills storage by the hour for caches you create yourself. Its automatic caching has no storage fee.' },
+  { provider: 'xAI', slug: 'grok', name: 'Grok', extra: 'xAI adds 10% when a request uses its US regional endpoint, which serves only Grok 4.7 and 4.6, and doubles every rate with priority processing. A request that breaks its usage rules is still billed, and one that its Responses API blocks before answering costs $0.05. The xAI docs now carry the company name SpaceXSI.',
+    batchNote: 'xAI says that most batches are done within 24 hours, and guarantees no time.',
+    cacheNote: 'Send a prompt_cache_key with each request, or on Chat Completions the x-grok-conv-id header: xAI says that without it you often pay the full input price.',
+    others: {
+      note: 'xAI also sells three Grok 4.20 models at the rates of Grok 4.3. The old grok-3, grok-4-0709, grok-4-fast and grok-4-1-fast names still work, but Grok 4.3 answers them and you pay its rates. xAI sent grok-code-fast-1 to grok-build-0.1, which closed on November 19, 2026.',
+      names: 'grok-4.20 grok-3 grok-4-0709 grok-4-fast grok-4-1-fast grok-code-fast-1 grok-build',
+    } },
   { provider: 'DeepSeek', slug: 'deepseek', name: 'DeepSeek', extra: '' },
 ].map((b) => ({ ...b, path: `/llm/${b.slug}/` }));
 
@@ -56,7 +69,7 @@ export function rateRows(models: LlmModel[], lastDayBefore: (date: string) => st
     const conditions = [limit && `up to ${limit} input tokens`, next && `through ${lastDayBefore(next.effective_date)}`, offPeak !== m && 'peak hours'];
     return [
       row(m, conditions.filter(Boolean).join(', ')),
-      ...(limit ? [row(m, `above ${limit} input tokens`, true)] : []),
+      ...(limit ? [row(m, `${longFrom(m.long_context_threshold_tokens!)} input tokens`, true)] : []),
       ...(next ? [row({ ...m, ...next }, `from ${next.effective_date}`)] : []),
       ...(offPeak !== m ? [row(offPeak, 'off-peak')] : []),
     ];
@@ -90,11 +103,11 @@ export function brandBill(models: LlmModel[], olderModels: LlmModel[], brand: Ll
     const newer = ranked.find((x) => x.model.id === r.model.successor_id)!;
     const [{ cost, est }] = rankModels([newer.model], onSuccessor(r.model, s));
     const extra = r.model.successor_extra_tokens_pct;
-    return row(r, '', `${usd(cost)}<div class="field-note">${esc(newer.model.name)}${extra ? `, ${extra}% more tokens` : ''}${est.cliffs.length > 0 ? ', long-context rate' : ''}</div><div class="field-note">${priceGap(r.cost, cost) || 'same price'}</div>`);
+    return row(r, r.model.shutdown ? `Shutdown date: ${shutdownDay(r.model.shutdown)}. ` : '', `${usd(cost)}<div class="field-note">${esc(newer.model.name)}${extra ? `, ${extra}% more tokens` : ''}${est.cliffs.length > 0 ? ', long-context rate' : ''}</div><div class="field-note">${priceGap(r.cost, cost) || 'same price'}</div>`);
   });
   const low = tiedModels(own, 'cheapest');
   return {
-    usage: [`${describeUsage(s)}${batch ? ', at batch prices where the vendor has them' : ''}.`, longPromptNote(s)].filter(Boolean).join(' '),
+    usage: [`${describeUsage(s)}${batch ? ', at batch prices where the vendor has them' : ''}.`, longPromptNote([...own.map((r) => r.model), ...olderModels.filter((m) => m.provider === brand.provider)], s)].filter(Boolean).join(' '),
     own: own.map((r) => row(r, '')).join(''),
     others: others.map((r) => row(r, `${r.model.provider}. `)).join(''),
     older: older.join(''),

@@ -1,10 +1,10 @@
-import rawBundle from '../data/bundle.json';
+import presets from 'virtual:data/presets';
+import services from 'virtual:data/services';
 import { esc, shortName } from '../lib/display';
 import { calcFields, calcStackUrl, calcStart, calculate } from '../lib/serviceCalculator';
-import type { Dataset } from '../lib/types';
 import { announce, bindNumberInputs, carryNumbers } from './numberInputs';
 
-const ds = rawBundle as Dataset;
+const ds = { presets, services };
 const svc = ds.services.find((s) => s.id === document.getElementById('calculator')!.dataset.service)!;
 const state = calcStart(ds, svc);
 const fields = calcFields(svc);

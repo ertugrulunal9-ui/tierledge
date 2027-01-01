@@ -1,5 +1,5 @@
 import { REQUESTS_PER_USER, round2 } from './pricing';
-import type { Dataset, LlmModel, Service, Tier } from './types';
+import type { Dataset, LlmModel, Service, Shutdown, Tier } from './types';
 
 /** UTC date of this build; static pages price scheduled changes as of this day. */
 export const BUILD_DATE = new Date().toISOString().slice(0, 10);
@@ -26,13 +26,24 @@ export function monthYear(date: string): string {
   return new Date(`${date}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
 }
 
+/** "2027-01-14" -> "January 14, 2027". */
+export function longDate(date: string): string {
+  return new Date(`${date}T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+}
+
+/** The day a model closes, or the first day it may close. */
+export const shutdownDay = (s: Pick<Shutdown, 'date' | 'earliest'>): string => `${s.earliest ? 'not before ' : ''}${longDate(s.date)}`;
+
 export function latestOf(...dates: string[]): string {
   return dates.reduce((a, b) => (b > a ? b : a));
 }
 
-/** Every record was checked on or after `oldest`; the most recent check was on `newest`. */
-export function verifiedRange(ds: Pick<Dataset, 'services' | 'storage' | 'payments' | 'models' | 'older_models' | 'credits'>): { oldest: string; newest: string } {
-  const dates = [...ds.services, ...ds.storage, ...ds.payments, ...ds.models, ...ds.older_models, ...ds.credits].map((r) => r.last_verified).sort();
+/** The last check of every record falls between these two days. */
+export function verifiedRange(ds: Dataset): { oldest: string; newest: string } {
+  const dates = [
+    ds.services, ds.storage, ds.payments, ds.models, ds.older_models, ds.credits, ds.closing_models, ds.coming_changes.filter((c) => c.date === null || (c.until ?? c.date) >= BUILD_DATE), ds.spend_limits, ds.project_rules, ds.log_costs,
+    ds.transcription, ds.text_to_speech, ds.image_generation, ds.embeddings, ds.vector_stores, ds.sandboxes, ds.search_apis, ds.app_hosts, ds.server_lists, ds.model_hosts, ds.coding_plans, ds.job_services, ds.cron_services, [ds.copilot, ds.github_actions],
+  ].flatMap((rows: { last_verified: string }[]) => rows.map((r) => r.last_verified)).sort();
   return { oldest: dates[0], newest: dates[dates.length - 1] };
 }
 
@@ -59,9 +70,13 @@ export function planPrice(n: number): string {
 }
 
 /** "A", "A and B", "A, B, and C". */
-export function listNames(names: string[]): string {
-  return new Intl.ListFormat('en-US', { type: 'conjunction' }).format(names);
+export function listNames(names: string[], type: 'conjunction' | 'disjunction' = 'conjunction'): string {
+  return new Intl.ListFormat('en-US', { type }).format(names);
 }
+
+/** Where the price for long prompts starts. Most vendors charge it above a round number, xAI from one on (200,000 is stored as above 199,999). */
+export const longFrom = (above: number): string => (above % 1000 === 999 ? `from ${(above + 1).toLocaleString('en-US')}` : `above ${above.toLocaleString('en-US')}`);
+export const capitalized = (s: string): string => s[0].toUpperCase() + s.slice(1);
 
 /** Token rates below a cent keep their significant digits: $0.006, not $0.01. */
 export function rate(n: number): string {
@@ -81,20 +96,23 @@ export const isEstimatedPlan = (t: Pick<Tier, 'name'>): boolean => /Usage Est\.|
 
 /**
  * The plan you land on when you outgrow the first one: the first dearer plan that takes at least as many users, or an
- * add-on that starts free and then bills per user. A service sold inside another vendor's plans has no
+ * add-on that starts free and then bills per user, or a plan that also starts free and bills less per user. A service sold inside another vendor's plans has no
  * paid plan of its own, so its next step is that vendor's.
  */
-export function nextPlan(ds: Pick<Dataset, 'services'>, svc: Service): { name: string; price: string; optional: boolean; tier: Tier } | undefined {
+export function nextPlan(ds: Pick<Dataset, 'services'>, svc: Service): { name: string; price: string; intro: string; tier: Tier } | undefined {
   const host = ds.services.find((s) => s.id === svc.bundled_with_id);
   const [first, ...rest] = (host ?? svc).tiers;
-  const dearer = rest.filter((t) => t.base_usd > first.base_usd);
+  // After a plan for testing comes the first one for production.
+  const dearer = rest.filter((t) => t.base_usd > first.base_usd && !(first.testing_only && t.testing_only));
   const addOn = rest.find((t) => t.base_usd === first.base_usd && t.mau_overage_usd > 0 && first.mau_overage_usd === 0);
-  const tier = addOn ?? dearer.find((t) => first.max_mau > 0 && (t.max_mau === 0 || t.max_mau >= first.max_mau)) ?? dearer[0];
+  const thriftier = rest.find((t) => t.base_usd === first.base_usd && t.mau_overage_usd > 0 && t.mau_overage_usd < first.mau_overage_usd);
+  const perUser = addOn ?? thriftier;
+  const tier = perUser ?? dearer.find((t) => first.max_mau > 0 && (t.max_mau === 0 || t.max_mau >= first.max_mau)) ?? dearer[0];
   if (!tier) return undefined;
-  const price = addOn
+  const price = perUser
     ? `free up to ${tier.mau_overage_after.toLocaleString('en-US')} users, then $${tier.mau_overage_usd} each`
     : `${planPrice(tier.base_usd)}/mo`;
-  return { name: host ? `${shortName(host.name)} ${tier.name}` : tier.name, price, optional: Boolean(addOn), tier };
+  return { name: host ? `${shortName(host.name)} ${tier.name}` : tier.name, price, intro: addOn ? 'An optional extra is the' : thriftier ? 'The cheaper plan is' : '', tier };
 }
 
 /** Explains the extra plan in the price of a service that is not sold on its own. */
@@ -105,27 +123,29 @@ export function bundleNote(ds: Pick<Dataset, 'services'>, svc: Service): string 
   return `${shortName(svc.name)} is only sold as part of ${seller}, so its price here includes the ${seller} plan it needs. If ${seller} is already your database, you pay for that plan once.`;
 }
 
-/** For a database that lives in the same workspace as a host: what a team pays when it uses only one of the two. */
+/** For a service that lives in the same workspace as a host: what a team pays when it uses only one of the two. */
 export function workspaceNote(ds: Pick<Dataset, 'services'>, svc: Service): string {
   const host = ds.services.find((s) => s.id === svc.shares_workspace_with_id);
   const fee = Math.max(0, ...svc.tiers.map((t) => t.workspace_fee_usd));
   if (!host || fee === 0) return '';
+  if (svc.category === 'email') return `${shortName(svc.name)} prices include the ${usd(fee)}/mo Workers Paid plan. If your app already runs on Workers Paid, you pay for that plan once.`;
   return `${shortName(svc.name)} prices for a team or with SOC2 include the ${usd(fee)}/mo ${shortName(host.name)} workspace fee. If ${shortName(host.name)} also hosts your app, you pay that fee once, and traffic between the app and the database is free.`;
 }
 
 /** Memory of the smallest always-on server, the size database prices are based on. */
-const DATABASE_MEMORY: Record<string, string> = { supabase: '1 GB', neon: '1 GB', planetscale: '1 GB', 'render-postgres': '1 GB', 'mongodb-atlas': '2 GB', 'heroku-postgres': '4 GB' };
+const DATABASE_MEMORY: Record<string, string> = { supabase: '1 GB', neon: '1 GB', planetscale: '1 GB', 'render-postgres': '1 GB', 'digitalocean-postgres': '1 GB', 'amazon-rds': '1 GB', 'google-cloud-sql': '3.75 GB', 'mongodb-atlas': '2 GB', 'heroku-postgres': '4 GB' };
 
 /** Says which server size database prices assume, for the databases shown on the page. */
 export function databaseSizeNote(svcs: Service[]): string {
   const sized = svcs.filter((s) => DATABASE_MEMORY[s.id]);
   if (sized.length === 0) return '';
-  const sizes = listNames(sized.map((s) => `${DATABASE_MEMORY[s.id]} of memory on ${shortName(s.name)}`));
+  const sizes = listNames([...new Set(sized.map((s) => DATABASE_MEMORY[s.id]))].map((gb) => `${gb} of memory on ${listNames(sized.filter((s) => DATABASE_MEMORY[s.id] === gb).map((s) => shortName(s.name)))}`));
   const byRows = svcs.some((s) => s.id === 'turso') ? ' Turso bills rows read and written instead of server size.' : '';
   const sleeping = svcs.some((s) => s.id === 'neon') ? ' Neon below 10,000 users is priced as a database that sleeps when idle, with about 9 hours of use a day, as in its own example app.' : '';
   const small = [
     svcs.some((s) => s.id === 'planetscale') && ' PlanetScale up to 10,000 users is priced on its 512 MB server.',
     svcs.some((s) => s.id === 'render-postgres') && ' Render Postgres up to 5,000 users is priced on its 256 MB server.',
+    svcs.some((s) => s.id === 'google-cloud-sql') && ' Google sells its servers with a shared CPU for tests and development only, so a commercial app is priced on one with its own CPU.',
     svcs.some((s) => s.id === 'heroku-postgres') && ' Heroku Postgres up to 10,000 users is priced on an Essential plan, which shares its memory with other databases.',
   ].filter(Boolean).join('');
   return `Paid prices assume the smallest database server running around the clock: ${sizes}.${sleeping}${small} A busy app needs a bigger one, which costs more: the calculators price servers up to 32 GB.${byRows}`;
@@ -149,13 +169,21 @@ export function hostComputeNote(svcs: Service[]): string {
     byRequest && `Our examples for ${byRequest} count ${REQUESTS_PER_USER} requests per user a month; the calculators take your own number.`,
     has('vercel') && 'Vercel counts every file a page loads as a request, images and scripts included. A million requests there use 4 CPU-hours and 360 GB-hours, the proportions of its Hobby allowance, and cost $4.93 at its lowest US rates.',
     has('netlify') && 'On Netlify a million requests use 700 credits: 200 for the requests and 500 for 50 GB-hours of functions, the proportions its price calculator starts with. Extra credits are counted in whole packs.',
-    has('cloudflare') && 'On Cloudflare a request uses 7 ms of CPU time, as in its own examples; up to $0.80/mo of it is left out.',
+    has('cloudflare') && 'On Cloudflare a request uses 7 ms of CPU time, as in its own examples.',
   ].filter(Boolean).join(' ');
+}
+
+/** For a service whose cheaper plan, which we price, is not the one a new customer starts on. */
+function cheaperPlanNote(svc: Service): string {
+  if (svc.id !== 'aws-cognito') return '';
+  const [first, lite] = svc.tiers;
+  const at = 100_000;
+  return `${shortName(svc.name)} is priced on Lite, which has no passkeys and no sign-in codes by email or text message. On ${first.name}, where new user pools start, each user past ${first.mau_overage_after.toLocaleString('en-US')} costs $${first.mau_overage_usd} instead of $${lite.mau_overage_usd}: ${planPrice((at - first.mau_overage_after) * first.mau_overage_usd)}/mo for ${at.toLocaleString('en-US')} users.`;
 }
 
 /** What a reader has to know about the prices of these services, one sentence group per subject. */
 export function pricingNotes(ds: Pick<Dataset, 'services'>, svcs: Service[]): string[] {
-  return [...svcs.map((s) => bundleNote(ds, s)), ...svcs.map((s) => workspaceNote(ds, s)), databaseSizeNote(svcs), hostComputeNote(svcs)].filter(Boolean);
+  return [...svcs.map((s) => bundleNote(ds, s)), ...svcs.map((s) => workspaceNote(ds, s)), ...svcs.map(cheaperPlanNote), databaseSizeNote(svcs), hostComputeNote(svcs)].filter(Boolean);
 }
 
 /** DeepSeek charges half outside peak hours; we price every hour at the peak rate. */

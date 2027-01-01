@@ -1,0 +1,257 @@
+---
+import NeedsScript from '../components/NeedsScript.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import rawBundle from '../data/bundle.json';
+import { checkedSpan, datedTitle, latestOf, planPrice, rate, usd } from '../lib/display';
+import { estimateSandbox, SANDBOX_DISK_GB } from '../lib/pricing';
+import { billedFor, freeHours, longestRun, MAX_MINUTES, MAX_RUNS, MEMORY_GB, openAtOnce, rankSandboxes, SANDBOX_EXAMPLES, sandboxCells, sandboxHeadline, sandboxUse, VCPUS, type SandboxState } from '../lib/sandboxes';
+import { buildBreadcrumbSchema, buildFaqSchema } from '../lib/seo';
+import type { Dataset, Sandbox } from '../lib/types';
+
+const ds = rawBundle as unknown as Dataset;
+const box = (id: string) => ds.sandboxes.find((b) => b.id === id)!;
+const start = SANDBOX_EXAMPLES[0].state;
+const rows = rankSandboxes(ds, start);
+const vendors = new Set(rows.map((r) => r.box.provider)).size;
+const checked = ds.sandboxes.map((b) => b.last_verified);
+
+const [e2b, daytona, modal, vercel, cloudflare, sprites, railway, upstash, microvms, harness, lambda, agentcore] = ['e2b', 'daytona', 'modal', 'vercel-sandbox', 'cloudflare-sandbox', 'fly-sprites', 'railway-sandboxes', 'upstash-box', 'do-microvms', 'do-harness-runtime', 'aws-lambda-microvms', 'aws-agentcore'].map(box);
+const [openai, claude] = ['openai-containers', 'claude-code-execution'].map(box);
+const bill = (b: Sandbox, change: Partial<SandboxState> = {}) => estimateSandbox(b, sandboxUse({ ...start, ...change }));
+const month = (b: Sandbox, change: Partial<SandboxState> = {}) => usd(bill(b, change)!.monthly_usd);
+const hour = (b: Sandbox, change: Partial<SandboxState> = {}) => rate(bill(b, change)!.hour_usd);
+const plan = (b: Sandbox, name: string) => b.plans.find((p) => p.name === name)!;
+const fixed = plan(upstash, 'Fixed').sizes[0].usd_per_hour!;
+
+const paces = [0, 20, 100];
+const paceName = (cpu: number) => (cpu === 0 ? 'Waiting' : cpu === 100 ? 'At work' : `At work ${cpu}%`);
+const byHour = rows.map((r) => r.box).sort((a, b) => bill(a)!.hour_usd - bill(b)!.hour_usd || a.name.localeCompare(b.name));
+
+const small = { vcpu: 1, memory: 2, cpu: start.cpu, used: start.used };
+const hoursFree = (b: Sandbox, size: Partial<SandboxState> = {}) => {
+  const n = freeHours(b, { ...start, ...size });
+  return n > 0 ? n.toLocaleString('en-US') : '–';
+};
+const once = (b: Sandbox, size: Partial<SandboxState> = {}) => Math.floor(b.once_usd / bill(b, size)!.hour_usd).toLocaleString('en-US');
+const [hobby, freeUpstash] = [plan(vercel, 'Hobby').included, plan(upstash, 'Free').included];
+const freeRows = [
+  { name: 'Modal Starter', small: hoursFree(modal, small), big: hoursFree(modal), stop: `${planPrice(plan(modal, 'Starter').credit_usd)} of usage every month. After that you pay` },
+  { name: 'Fly.io Free', small: hoursFree(sprites, small), big: hoursFree(sprites), stop: `${planPrice(plan(sprites, 'Free').credit_usd)} of usage every month with a card on file, for ${plan(sprites, 'Free').max_open} Sprites in all` },
+  { name: 'Railway Free', small: hoursFree(railway, small), big: hoursFree(railway), stop: `${planPrice(plan(railway, 'Free').credit_usd)} of usage every month for everything on Railway, and at most ${plan(railway, 'Free').max_vcpu} vCPU and ${plan(railway, 'Free').max_memory_gb} GB` },
+  { name: 'Vercel Hobby', small: hoursFree(vercel, small), big: hoursFree(vercel), stop: `${hobby.cpu_hours} CPU hours and ${hobby.memory_gb_hours} GB-hours of memory a month, for non-commercial projects` },
+  { name: 'Upstash Free', small: hoursFree(upstash, small), big: hoursFree(upstash), stop: `${freeUpstash.cpu_hours} CPU hours a month. The box always has 2 vCPU and 4 GB` },
+  { name: 'Daytona', small: once(daytona, small), big: once(daytona), stop: `${planPrice(daytona.once_usd)} of credit, one time` },
+  { name: 'E2B Hobby', small: once(e2b, small), big: once(e2b), stop: `${planPrice(e2b.once_usd)} of credit, one time` },
+];
+
+const container = (memory_gb: number, minutes: number) => usd(estimateSandbox(openai, { ...sandboxUse(start), sessions: 1000, minutes, vcpu: 1, memory_gb })!.monthly_usd);
+const session = (memory_gb: number) => usd(openai.plans[0].sizes.find((size) => size.memory_gb === memory_gb)!.usd_per_hour! / 3);
+const claudeHours = claude.plans[0].included.hours;
+
+// The text below names these relations, so the data has to agree with them.
+const order = [modal, upstash, harness, sprites, agentcore, railway, microvms, cloudflare, vercel, lambda, daytona, e2b];
+if (rows.map((r) => r.box).join() !== order.join() || rows.some((r, i) => !r.est || (i > 0 && r.est.monthly_usd < rows[i - 1].est!.monthly_usd))) throw new Error('The sandbox page lists the vendors from cheap to dear');
+if (bill(modal)!.monthly_usd !== 0 || bill(upstash)!.plan !== 'Fixed' || bill(vercel)!.plan !== 'Pro' || bill(e2b)!.monthly_usd !== bill(daytona)!.monthly_usd) throw new Error('The sandbox page names the plans of its first example');
+const at = (b: Sandbox, cpu: number) => bill(b, { cpu })!.hour_usd;
+const flat = [e2b, daytona, microvms];
+if (order.some((b) => (at(b, 0) === at(b, 100)) !== flat.includes(b)) || order.some((b) => b !== upstash && at(b, 100) < at(microvms, 100)) || Math.round((10 * at(vercel, 100)) / at(e2b, 100)) / 10 < 2) throw new Error('The sandbox page says how the price follows the work');
+const many = { runs: 10_000, open: 20 };
+const dearer = (b: Sandbox) => bill(b, many)!.monthly_usd;
+if (dearer(harness) < 4 * dearer(upstash) || dearer(sprites) < dearer(harness) || order.some((b) => ![upstash, harness, sprites].includes(b) && dearer(b) < dearer(sprites))) throw new Error('The sandbox page says who is cheap for ten thousand runs');
+if (e2b.cpu.usd_per_hour !== daytona.cpu.usd_per_hour || e2b.memory.usd_per_hour !== daytona.memory.usd_per_hour) throw new Error('The sandbox page says that E2B and Daytona have the same rates');
+
+const faqs = [
+  {
+    q: 'How much does E2B cost?',
+    a: `E2B bills ${rate(e2b.cpu.usd_per_hour)} an hour for each vCPU and ${rate(e2b.memory.usd_per_hour)} for each GB of memory, by the second, for as long as the sandbox runs. With 2 vCPU and 4 GB that is ${hour(e2b)} an hour. Hobby has no fee, starts with ${planPrice(e2b.once_usd)} of credit and allows ${plan(e2b, 'Hobby').max_open} sandboxes at a time for up to an hour each. Pro is ${planPrice(plan(e2b, 'Pro').base_usd)} a month for ${plan(e2b, 'Pro').max_open} at a time and 24-hour runs, and the usage comes on top. While a sandbox is paused, its CPU and memory are not billed.`,
+  },
+  {
+    q: 'Is Daytona cheaper than E2B?',
+    a: `The rates for CPU and memory are the same. The difference is around them: Daytona has no monthly fee below its highest tier, gives ${planPrice(daytona.once_usd)} of credit instead of ${planPrice(e2b.once_usd)}, and limits the vCPU and memory that run at the same time, not the number of sandboxes. E2B wants its ${planPrice(plan(e2b, 'Pro').base_usd)} plan as soon as you need more than ${plan(e2b, 'Hobby').max_open} at a time or more than an hour without a pause. One Daytona sandbox ends at ${plan(daytona, 'Tier 1').max_vcpu} vCPU and ${plan(daytona, 'Tier 1').max_memory_gb} GB, one on E2B at ${plan(e2b, 'Pro').max_vcpu} vCPU and ${plan(e2b, 'Pro').max_memory_gb} GB, or 32 on request.`,
+  },
+  {
+    q: 'What is the cheapest sandbox for AI agents?',
+    a: `In our example of 1,000 runs of 10 minutes, Modal costs nothing because of its monthly credit, and Upstash Box ${month(upstash)}. With ten times the runs, Upstash (${month(upstash, many)}) leads by far before DigitalOcean Harness Runtime (${month(harness, many)}) and Fly.io Sprites (${month(sprites, many)}). Upstash runs in one region only and its boxes end at 8 vCPU and 16 GB. Your own numbers can change the order, so try them above.`,
+  },
+  {
+    q: 'How much does Vercel Sandbox cost?',
+    a: `${rate(vercel.cpu.usd_per_hour)} for each hour in which a vCPU works, and ${rate(vercel.memory.usd_per_hour)} an hour for each GB of memory, which runs all the time and comes in 2 GB for each vCPU. Hobby includes ${hobby.cpu_hours} CPU hours and ${hobby.memory_gb_hours} GB-hours a month and then stops. On Pro the usage draws on the ${planPrice(plan(vercel, 'Pro').credit_usd)} of monthly credit first. Those are the prices in Washington, D.C., and other regions cost up to 73% more.`,
+  },
+  {
+    q: 'How much does Modal charge for sandboxes?',
+    a: `${rate(modal.cpu.usd_per_hour)} an hour for each core, which is two vCPU, and ${rate(modal.memory.usd_per_hour)} for each GB of memory, both by what the program really uses. That is three times the price of Modal's normal functions, because a sandbox is not interrupted. Starter has no fee and includes ${planPrice(plan(modal, 'Starter').credit_usd)} of usage every month. The numbers in Modal's own comparison with "fixed billing" are lower, because they are converted from what its customers use on average.`,
+  },
+  {
+    q: 'Do I pay while the agent waits for the model?',
+    a: `At most vendors for the memory. E2B, Daytona and DigitalOcean MicroVMs bill the whole CPU as well, AWS Lambda MicroVMs the part in the base size, and Modal an eighth of a core. The bill stops when the sandbox is paused or closed. Fly.io does that by itself within seconds when nothing happens, and most others after 5 to 30 minutes, so close a sandbox in your code when the work is done.`,
+  },
+];
+
+const title = datedTitle('AI Sandbox Pricing', latestOf(...checked));
+const desc = `1,000 agent runs cost between nothing and ${month(e2b)} a month. E2B, Daytona, Modal, Vercel, Cloudflare, Fly.io, AWS and more, on your own numbers.`;
+const jsonLd = [
+  buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Calculators', path: '/calculators/' }, { name: 'AI sandbox pricing', path: '/sandbox-pricing/' }]),
+  buildFaqSchema(faqs),
+];
+const sourceName = (url: string, b: Sandbox) => (url === b.sources[0] ? b.name : /limits/.test(url) ? `${b.name} limits` : /lifetime|lifecycle|lambda-microvms|code-interpreter/.test(url) ? `${b.name} run times` : /resources|billing/.test(url) ? `${b.name} billing rules` : `${b.name} plans`);
+---
+<BaseLayout title={title} description={desc} active="calculators" canonicalPath="/sandbox-pricing/" jsonLd={jsonLd}>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/calculators/">Calculators</a> / AI sandbox pricing</nav>
+  <h1>What does a sandbox for AI agents cost?</h1>
+  <p class="subtitle">An agent that writes code needs a separate machine to run it in. {vendors} vendors rent them out in {rows.length} products, and each product counts something else. Last checked {checkedSpan(checked)}.</p>
+
+  <div class="answer-box">
+    <strong>Direct answer:</strong> A thousand runs of 10 minutes with 2 vCPU and 4 GB cost nothing on Modal (its monthly credit covers them), {month(upstash)} on Upstash Box, {month(harness)} on DigitalOcean Harness Runtime, {month(sprites)} on Fly.io Sprites, {month(vercel)} on Vercel with the Pro plan, and {month(e2b)} on E2B or Daytona. This is with a CPU that works a fifth of the time, because an agent mostly waits for the model. E2B, Daytona and DigitalOcean MicroVMs bill the whole machine while it waits. Most others stop counting the CPU.
+  </div>
+
+  <div class="panel stack-gap" id="calculator">
+    <h2>Your runs for a month, cheapest first</h2>
+    <NeedsScript />
+    <div class="action-row" role="group" aria-label="Examples">
+      {SANDBOX_EXAMPLES.map((e, i) => <button type="button" class:list={['preset-btn', { active: i === 0 }]} aria-pressed={i === 0 ? 'true' : 'false'} data-example={e.id}>{e.label}</button>)}
+    </div>
+    <div class="calc-controls">
+      <div class="control-group">
+        <label for="sb-runs">Runs a month</label>
+        <input id="sb-runs" type="number" min="0" max={MAX_RUNS} step="1" value={start.runs} />
+      </div>
+      <div class="control-group">
+        <label for="sb-minutes">Minutes each is open</label>
+        <input id="sb-minutes" type="number" min="1" max={MAX_MINUTES} step="1" value={start.minutes} />
+      </div>
+      <div class="control-group">
+        <label for="sb-vcpu">vCPU</label>
+        <select id="sb-vcpu">
+          {VCPUS.map((n) => <option value={n} selected={n === start.vcpu}>{n}</option>)}
+        </select>
+      </div>
+      <div class="control-group">
+        <label for="sb-memory">Memory</label>
+        <select id="sb-memory">
+          {MEMORY_GB.map((n) => <option value={n} selected={n === start.memory}>{n} GB</option>)}
+        </select>
+      </div>
+      <div class="control-group">
+        <label for="sb-cpu">CPU at work (% of the time)</label>
+        <input id="sb-cpu" type="number" min="0" max="100" step="1" value={start.cpu} />
+      </div>
+      <div class="control-group">
+        <label for="sb-used">Memory in use (%)</label>
+        <input id="sb-used" type="number" min="0" max="100" step="1" value={start.used} />
+      </div>
+      <div class="control-group">
+        <label for="sb-open">Most open at a time</label>
+        <input id="sb-open" type="number" min="1" max="100000" step="1" value={start.open} />
+      </div>
+    </div>
+    <p class="visually-hidden" role="status" id="sb-status"></p>
+    <div class="calc-result"><strong id="sb-headline">{sandboxHeadline(rows, start)}</strong><div class="field-note">Price only. How fast a sandbox starts and how fast its CPU is differ a lot: run your own job before you move.</div></div>
+    <div class="table-scroll">
+      <table class="ledger versus">
+        <thead><tr><th>Vendor and plan</th><th class="num">One hour</th><th class="num">Your month</th></tr></thead>
+        <tbody id="sb-rows">
+          {rows.map((r) => {
+            const c = sandboxCells(r, start);
+            return (
+              <tr>
+                <td><strong>{r.box.name}</strong>{c.plan && ` · ${c.plan}`}<div class="field-note">{c.detail}</div></td>
+                <td class="num">{c.hour}</td>
+                <td class:list={['num', { words: !r.est }]}>{r.est ? <strong>{c.month}</strong> : c.month}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+    <p class="field-note" style="margin:10px 0;">List prices without tax, in each vendor's default region. "One hour" is the price of the usage alone, "Your month" has the plan and what it includes. While the CPU is at work we count all vCPU as busy. Each sandbox keeps {SANDBOX_DISK_GB} GB on its disk while it runs. Not counted: snapshots and files you keep between runs, traffic, a one-time welcome credit, and the tokens of the model.</p>
+    <button type="button" class="btn" id="sb-copy">Copy link to this estimate</button>
+  </div>
+
+  <div class="panel" id="waiting">
+    <h2>What an hour costs while the agent waits</h2>
+    <p class="field-note panel-note">2 vCPU and 4 GB, half of the memory in use. Without plan fees and credits.</p>
+    <div class="table-scroll">
+      <table class="ledger stack three">
+        <thead><tr><th>Vendor</th>{paces.map((cpu) => <th class="num">{paceName(cpu)}</th>)}<th>What is billed</th></tr></thead>
+        <tbody>
+          {byHour.map((b) => (
+            <tr>
+              <td><strong>{b.name}</strong></td>
+              {paces.map((cpu) => <td class="num" data-label={paceName(cpu)}>{hour(b, { cpu })}</td>)}
+              <td class="full" data-label="What is billed">{billedFor(b)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p style="margin:10px 0;"><strong>Mostly waiting:</strong> take a vendor that stops the CPU meter. With the CPU at work 20% of the time, an hour on E2B or Daytona costs {hour(e2b)}, on Fly.io {hour(sprites)}. <strong>Busy all the time,</strong> as in test runs, the order turns: DigitalOcean MicroVMs still cost {hour(microvms, { cpu: 100 })}, Fly.io {hour(sprites, { cpu: 100 })}, and Vercel {hour(vercel, { cpu: 100 })}, twice as much as E2B.</p>
+    <p style="margin:0;">Upstash is the exception in both cases. Its Fixed boxes cost {rate(fixed)} an hour with 2 vCPU and 4 GB, however hard they work. They never pause, so your code has to delete them. The first column is what an open sandbox costs. A paused one costs only its disk, or nothing.</p>
+  </div>
+
+  <div class="panel" id="limits">
+    <h2>How long, how many, and what happens to a forgotten one</h2>
+    <div class="table-scroll">
+      <table class="ledger stack">
+        <thead><tr><th>Vendor</th><th>Longest run</th><th>At the same time</th><th>A forgotten one closes</th></tr></thead>
+        <tbody>
+          {order.map((b) => (
+            <tr>
+              <td><strong>{b.name}</strong></td>
+              <td data-label="Longest run">{longestRun(b)}</td>
+              <td data-label="At the same time">{openAtOnce(b)}</td>
+              <td class="full" data-label="A forgotten one closes">{b.closes ?? '–'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p style="margin:10px 0 0;">A dash means that the vendor's pages we read give no number. The longest run is the time without a pause: on E2B and Vercel it starts again after one. Daytona and Railway let you switch the closing off, and then a forgotten sandbox runs up a bill until you find it.</p>
+  </div>
+
+  <div class="panel" id="free">
+    <h2>How many hours are free?</h2>
+    <div class="table-scroll">
+      <table class="ledger stack three">
+        <thead><tr><th>Free plan</th><th class="num">1 vCPU, 2 GB</th><th class="num">2 vCPU, 4 GB</th><th>What you get</th></tr></thead>
+        <tbody>
+          {freeRows.map((f) => (
+            <tr>
+              <td><strong>{f.name}</strong></td>
+              <td class="num" data-label="1 vCPU, 2 GB">{f.small}</td>
+              <td class="num" data-label="2 vCPU, 4 GB">{f.big}</td>
+              <td class="full" data-label="What you get">{f.stop}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p style="margin:10px 0 0;">Hours of one sandbox with the CPU at work 20% of the time and half of the memory in use. Railway, Vercel and Upstash stop when the amount is gone. Modal goes on and bills what is above it, so set a budget there. Fly.io moves you to pay as you go, which then bills the whole month. Who can stop at a budget is on our page about <a href="/spending-limits/">spending limits</a>.</p>
+  </div>
+
+  <div class="panel" id="built-in">
+    <h2>Often you need no sandbox at all</h2>
+    <p class="panel-note">If the model only has to calculate something or draw a chart from a file, its own API can run the code.</p>
+    <ul>
+      <li><strong>Claude:</strong> free in a request that also has web search or web fetch, in the versions since 20260209. Otherwise the first {claudeHours.toLocaleString('en-US')} hours a month are free and each further one costs {rate(claude.plans[0].sizes[0].usd_per_hour!)}. A run counts as at least 5 minutes. The machine has 1 CPU and 5 GB.</li>
+      <li><strong>Gemini:</strong> no extra charge, only tokens. A run ends after 30 seconds.</li>
+      <li><strong>OpenAI:</strong> {session(1)} for a 20-minute session with 1 GB, {session(4)} with 4 GB. By the minute, a thousand runs of 10 minutes cost {container(1, 10)} with 1 GB and {container(4, 10)} with 4 GB.</li>
+    </ul>
+    <p style="margin:0;">The tokens come on top at all three, and the code runs only when that vendor's model asks for it. For your own programs, long jobs or a dev server you need one of the sandboxes above.</p>
+  </div>
+
+  <div class="panel">
+    <h2>Questions about sandbox prices</h2>
+    <div class="faq-list">
+      {faqs.map((f) => (<div class="faq-item"><h3>{f.q}</h3><p>{f.a}</p></div>))}
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Sources and the next step</h2>
+    <p style="margin:0;">Prices: {ds.sandboxes.flatMap((b) => b.sources.map((url) => ({ url, name: sourceName(url, b) }))).map((x, i) => <>{i > 0 && ', '}<a href={x.url} target="_blank" rel="noopener noreferrer">{x.name}</a></>)}, <a href="https://ai.google.dev/gemini-api/docs/code-execution" target="_blank" rel="noopener noreferrer">Gemini code execution</a>. Not in the table yet: Northflank, Blaxel, Beam and Runloop. No vendor pays for a place on this page. Next: <a href="/ai-agent-cost/">what the model behind the agent costs</a>, <a href="/search-api-pricing/">what its web searches cost</a>, <a href="/background-job-pricing/">what its background jobs cost</a>, <a href="/github-actions-pricing/">what test runs cost on GitHub Actions</a>, and <a href="/">the price of the whole stack</a>.</p>
+  </div>
+
+  <script>
+    import '../scripts/sandboxCalculator';
+  </script>
+</BaseLayout>

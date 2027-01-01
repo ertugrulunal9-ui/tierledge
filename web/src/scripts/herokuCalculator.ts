@@ -1,10 +1,9 @@
-import rawBundle from '../data/bundle.json';
+import services from 'virtual:data/services';
 import { BY_SERVER, esc, usd } from '../lib/display';
 import { describeApp, HEROKU_START, moveRows, priceMove } from '../lib/heroku';
-import type { Dataset } from '../lib/types';
 import { announce, bindNumberInputs } from './numberInputs';
 
-const ds = rawBundle as Dataset;
+const ds = { services };
 const state = { ...HEROKU_START };
 const el = (id: string) => document.getElementById(id)!;
 

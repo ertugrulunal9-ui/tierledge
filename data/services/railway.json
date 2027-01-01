@@ -88,8 +88,8 @@
       "id": "railway-egress",
       "severity": "warning",
       "trigger": "egress_overage",
-      "headline": "Service egress is metered at $0.05/GB",
-      "detail": "Traffic from your services uses up the included credit first. Static websites on the Railway CDN have free bandwidth."
+      "headline": "Traffic out of your services is $0.05/GB",
+      "detail": "It uses up the included credit first. Static websites on the Railway CDN have free bandwidth."
     }
   ]
 }

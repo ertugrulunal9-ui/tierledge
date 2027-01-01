@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import rawBundle from '../../data/bundle.json';
 import { pageTitle } from '../../lib/display';
+import { uncheckedSinceLaunch } from '../../lib/records';
 import { buildBreadcrumbSchema, buildFaqSchema, buildTechArticleSchema } from '../../lib/seo';
 import { reportIssueUrl } from '../../lib/siteConfig';
 import type { CreditProgram, Dataset } from '../../lib/types';
@@ -14,6 +15,8 @@ export async function getStaticPaths() {
 interface Props { credit: CreditProgram; }
 const { credit } = Astro.props;
 const ds = rawBundle as Dataset;
+
+const unchecked = uncheckedSinceLaunch(ds)?.id === credit.id;
 
 const companyLabel = credit.company_requirement === 'not_stated'
   ? 'Not stated by the vendor'
@@ -46,7 +49,7 @@ const answerSummary = credit.status === 'unconfirmed'
   ? `${credit.name} is only for verified students. The credits it lists add up to $${credit.realistic_solo_value_usd.toLocaleString('en-US')} as of ${credit.last_verified}, on top of free developer tools.`
   : credit.realistic_solo_value_usd === credit.headline_value_usd
   ? `${credit.name} (${credit.provider}) is currently marked ${credit.status.toUpperCase()} as of ${credit.last_verified}. It offers ${headline}, and we expect a solo founder who is accepted to get the full amount.${expiryText === null ? '' : ` Credits can expire after ${expiryText}.`}`
-  : `${credit.name} (${credit.provider}) is currently marked ${credit.status.toUpperCase()} as of ${credit.last_verified}. Marketing materials advertise up to $${credit.headline_value_usd.toLocaleString('en-US')}, while TierLedge estimates realistic self-serve value at $${credit.realistic_solo_value_usd.toLocaleString('en-US')} for solo bootstrapped founders and $${credit.realistic_funded_value_usd.toLocaleString('en-US')} for partner/VC-backed startups.${expiryText === null ? '' : ` Credits can expire after ${expiryText}.`}`;
+  : `${credit.name} (${credit.provider}) is currently marked ${credit.status.toUpperCase()} as of ${credit.last_verified}. It advertises up to $${credit.headline_value_usd.toLocaleString('en-US')}. We expect $${credit.realistic_solo_value_usd.toLocaleString('en-US')} for a solo founder without investors and $${credit.realistic_funded_value_usd.toLocaleString('en-US')} for a startup with an investor or partner.${expiryText === null ? '' : ` Credits can expire after ${expiryText}.`}`;
 
 const faqs = [
   {
@@ -76,7 +79,7 @@ const faqs = [
 const pagePath = `/credits/${credit.id}/`;
 const fullTitle = `${credit.name}: Who Qualifies & Real Value`;
 const title = pageTitle(fullTitle.length <= 60 ? fullTitle : `${credit.name}: Who Qualifies`);
-const desc = `Check ${credit.name} status (${credit.status}), real solo value ($${credit.realistic_solo_value_usd.toLocaleString('en-US')}), exclusions, and rejection reasons verified ${credit.last_verified}.`;
+const desc = `Check ${credit.name} status (${credit.status}), real solo value ($${credit.realistic_solo_value_usd.toLocaleString('en-US')}), exclusions, and rejection reasons ${unchecked ? 'as of launch; not rechecked since' : 'verified'} ${credit.last_verified}.`;
 const jsonLd = [
   buildTechArticleSchema({ title, description: desc, path: pagePath, dateModified: credit.last_verified, citationUrl: credit.official_url }),
   buildBreadcrumbSchema([
@@ -94,27 +97,28 @@ const issueUrl = reportIssueUrl(`Outdated credit rule: ${credit.id}`, `Source: $
     <a href="/">Home</a> / <a href="/credits/">Credits</a> / {credit.name}
   </nav>
   <h1>{credit.name} <span class={`badge ${badgeCls}`} style="vertical-align:middle;">{credit.status}</span></h1>
-  <p class="subtitle">{credit.provider} · Category: <span class="mono">{credit.category}</span> · Verified <span class="mono">{credit.last_verified}</span></p>
+  <p class="subtitle">{credit.provider} · Category: <span class="mono">{credit.category}</span> · {unchecked ? 'Not rechecked since' : 'Verified'} <span class="mono">{credit.last_verified}</span></p>
 
   <div class="answer-box">
     <strong>Direct answer:</strong> {answerSummary}
+    {unchecked && <Fragment> <strong>We have not rechecked this record since launch</strong>, because {credit.provider}'s page blocks our agents. Confirm the amounts and rules there first.</Fragment>}
   </div>
 
   <div class="kpi-strip">
     <div class="kpi">
-      <div class="kpi-label">Headline Advertised</div>
+      <div class="kpi-label">Advertised</div>
       <div class="kpi-value">{headline}</div>
-      <div class="kpi-sub">{credit.student_or_oss_only ? 'Sum of the listed credits' : 'Marketing maximum'}</div>
+      <div class="kpi-sub">{credit.student_or_oss_only ? 'Sum of the listed credits' : 'The most it can be'}</div>
     </div>
     <div class="kpi">
-      <div class="kpi-label">Realistic Solo Value</div>
+      <div class="kpi-label">For a solo founder</div>
       <div class="kpi-value ok">${credit.realistic_solo_value_usd.toLocaleString('en-US')}</div>
-      <div class="kpi-sub">Bootstrapped estimate</div>
+      <div class="kpi-sub">Our estimate, without investors</div>
     </div>
     <div class="kpi">
-      <div class="kpi-label">Realistic Funded Value</div>
+      <div class="kpi-label">For a funded startup</div>
       <div class="kpi-value">${credit.realistic_funded_value_usd.toLocaleString('en-US')}</div>
-      <div class="kpi-sub">Partner/VC estimate</div>
+      <div class="kpi-sub">Our estimate, with an investor or partner</div>
     </div>
   </div>
 
@@ -126,7 +130,7 @@ const issueUrl = reportIssueUrl(`Outdated credit rule: ${credit.id}`, `Source: $
 
   <div class="panel">
     <h2>Eligibility Requirements</h2>
-    <p class="field-note" style="margin:0 0 10px;"><strong>Field note:</strong> {credit.field_note}</p>
+    <p class="field-note" style="margin:0 0 10px;"><strong>Note:</strong> {credit.field_note}</p>
     <div class="table-scroll">
       <table class="ledger">
         <tbody>

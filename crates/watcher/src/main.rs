@@ -1,10 +1,12 @@
+use std::collections::BTreeSet;
 use std::env;
 use std::fs;
+use std::io::Read;
 use std::path::PathBuf;
 use std::process;
 
 use serde::Deserialize;
-use tierledge_watcher::freshness::{check_freshness, utc_today};
+use tierledge_watcher::freshness::{check_freshness, parse_date_days, utc_today};
 use tierledge_watcher::normalize::{compare, extract_price_signals, html_to_lines, Comparison, Snapshot};
 use tierledge_watcher::rss::scan_feed;
 
@@ -19,6 +21,23 @@ struct TargetEntry {
 struct ModelEntry {
     provider: String,
     official_url: String,
+}
+
+#[derive(Debug, Deserialize)]
+struct CopilotEntry {
+    sources: std::collections::BTreeMap<String, String>,
+}
+
+#[derive(Debug, Deserialize)]
+struct LogEntry {
+    id: String,
+    sources: Vec<String>,
+}
+
+#[derive(Debug, Deserialize)]
+struct SpeechEntry {
+    id: String,
+    source_url: String,
 }
 
 fn arg_val(args: &[String], flag: &str) -> Option<String> {
@@ -45,6 +64,34 @@ fn load_targets(data_dir: &PathBuf) -> Result<Vec<TargetEntry>, String> {
             }
         }
     }
+    let raw = fs::read_to_string(data_dir.join("copilot.json")).map_err(|e| e.to_string())?;
+    let copilot: CopilotEntry = serde_json::from_str(&raw).map_err(|e| e.to_string())?;
+    // Announcements on the community board draw comments, which change the page every day.
+    for (name, url) in copilot.sources.into_iter().filter(|(name, _)| name != "review_default") {
+        out.push(TargetEntry { id: format!("copilot-{}", name), official_url: url, rss_url: None });
+    }
+    let raw = fs::read_to_string(data_dir.join("github_actions.json")).map_err(|e| e.to_string())?;
+    let actions: CopilotEntry = serde_json::from_str(&raw).map_err(|e| e.to_string())?;
+    for (name, url) in actions.sources {
+        out.push(TargetEntry { id: format!("actions-{}", name), official_url: url, rss_url: None });
+    }
+    for (file, kind) in [("log_costs.json", "logs"), ("vector_stores.json", "vectors"), ("sandboxes.json", "sandbox"), ("search_apis.json", "search"), ("app_hosts.json", "app"), ("server_lists.json", "servers"), ("model_hosts.json", "models"), ("coding_plans.json", "coding"), ("job_services.json", "jobs"), ("cron_services.json", "cron")] {
+        let raw = fs::read_to_string(data_dir.join(file)).map_err(|e| e.to_string())?;
+        for rule in serde_json::from_str::<Vec<LogEntry>>(&raw).map_err(|e| format!("{file}: {e}"))? {
+            // The first source carries the price. A host's pricing page may be watched already.
+            if let Some(url) = rule.sources.into_iter().next().filter(|url| !out.iter().any(|t| t.official_url == *url)) {
+                out.push(TargetEntry { id: format!("{kind}-{}", rule.id), official_url: url, rss_url: None });
+            }
+        }
+    }
+    for file in ["transcription.json", "text_to_speech.json", "image_generation.json", "embeddings.json"] {
+        let raw = fs::read_to_string(data_dir.join(file)).map_err(|e| e.to_string())?;
+        for model in serde_json::from_str::<Vec<SpeechEntry>>(&raw).map_err(|e| format!("{file}: {e}"))? {
+            if !out.iter().any(|t| t.official_url == model.source_url) {
+                out.push(TargetEntry { id: format!("media-{}", model.id), official_url: model.source_url, rss_url: None });
+            }
+        }
+    }
     out.sort_by(|a, b| a.id.cmp(&b.id));
     Ok(out)
 }
@@ -54,7 +101,10 @@ fn fetch_text(url: &str) -> Result<String, String> {
         .set("User-Agent", "TierLedgePolicyWatcher/0.1 (+https://tierledge.com)")
         .call()
         .map_err(|e| format!("GET {} failed: {}", url, e))?;
-    resp.into_string().map_err(|e| e.to_string())
+    // `into_string` gives up at 10 MB, and Cloudflare's feed is larger than that.
+    let mut text = Vec::new();
+    resp.into_reader().take(64 * 1024 * 1024).read_to_end(&mut text).map_err(|e| e.to_string())?;
+    Ok(String::from_utf8_lossy(&text).into_owned())
 }
 
 fn run() -> Result<(), String> {
@@ -121,12 +171,21 @@ fn run() -> Result<(), String> {
                 for t in targets { println!("  {} -> {}", t.id, t.rss_url.unwrap_or_default()); }
                 return Ok(());
             }
+            let today = parse_date_days(&arg_val(&args, "--today").unwrap_or_else(utc_today))?;
+            // Two services of one vendor can share a feed.
+            let mut read = BTreeSet::new();
             for t in targets {
                 let url = t.rss_url.unwrap_or_default();
-                if let Ok(xml) = fetch_text(&url) {
-                    for a in scan_feed(&xml) {
-                        println!("RSS [{}] {} ({:?}) {}", t.id, a.title, a.matched_keywords, a.link);
+                if !read.insert(url.clone()) {
+                    continue;
+                }
+                match fetch_text(&url) {
+                    Ok(xml) => {
+                        for a in scan_feed(&xml, today) {
+                            println!("RSS [{}] {} ({:?}) {}", t.id, a.title, a.matched_keywords, a.link);
+                        }
                     }
+                    Err(e) => eprintln!("WARN [{}] {}", t.id, e),
                 }
             }
         }

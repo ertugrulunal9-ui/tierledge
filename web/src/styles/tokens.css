@@ -24,8 +24,8 @@
   --warn-bg: #fffbeb;
   --warn-border: #fde68a;
 
-  --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: "IBM Plex Sans", "Sans Fallback", "Sans Fallback Android", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", "Mono Fallback", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --radius: 4px;
   --max-w: 1180px;

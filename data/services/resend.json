@@ -4,9 +4,9 @@
   "category": "email",
   "official_url": "https://resend.com/pricing",
   "rss_url": "https://resend.com/changelog/rss.xml",
-  "last_verified": "2026-12-24",
+  "last_verified": "2026-12-27",
   "cheaper_alternative_id": "aws-ses",
-  "field_note": "The hidden trap is the 100 emails/day hard cap on Free. One Product Hunt spike or signup wave hits the daily cap well below 3,000/mo and forces $20 Pro.",
+  "field_note": "The free plan stops at 100 emails a day. A launch or a wave of sign-ups can reach that long before the 3,000 a month, and then you need Pro at $20/mo.",
   "tiers": [
     {
       "id": "free",
@@ -45,6 +45,7 @@
       "max_emails_per_day": 0,
       "included_emails_per_month": 50000,
       "overage_email_per_1k_usd": 0.9,
+      "overage_email_step": 1000,
       "mau_overage_after": 0,
       "mau_overage_usd": 0,
       "db_overage_per_gb_usd": 0,
@@ -66,6 +67,7 @@
       "max_emails_per_day": 0,
       "included_emails_per_month": 100000,
       "overage_email_per_1k_usd": 0.9,
+      "overage_email_step": 1000,
       "mau_overage_after": 0,
       "mau_overage_usd": 0,
       "db_overage_per_gb_usd": 0,
@@ -87,6 +89,7 @@
       "max_emails_per_day": 0,
       "included_emails_per_month": 100000,
       "overage_email_per_1k_usd": 0.9,
+      "overage_email_step": 1000,
       "mau_overage_after": 0,
       "mau_overage_usd": 0,
       "db_overage_per_gb_usd": 0,
@@ -108,6 +111,7 @@
       "max_emails_per_day": 0,
       "included_emails_per_month": 200000,
       "overage_email_per_1k_usd": 0.8,
+      "overage_email_step": 1000,
       "mau_overage_after": 0,
       "mau_overage_usd": 0,
       "db_overage_per_gb_usd": 0,
@@ -129,6 +133,7 @@
       "max_emails_per_day": 0,
       "included_emails_per_month": 500000,
       "overage_email_per_1k_usd": 0.7,
+      "overage_email_step": 1000,
       "mau_overage_after": 0,
       "mau_overage_usd": 0,
       "db_overage_per_gb_usd": 0,
@@ -150,6 +155,7 @@
       "max_emails_per_day": 0,
       "included_emails_per_month": 1000000,
       "overage_email_per_1k_usd": 0.65,
+      "overage_email_step": 1000,
       "mau_overage_after": 0,
       "mau_overage_usd": 0,
       "db_overage_per_gb_usd": 0,
@@ -171,6 +177,7 @@
       "max_emails_per_day": 0,
       "included_emails_per_month": 1500000,
       "overage_email_per_1k_usd": 0.52,
+      "overage_email_step": 1000,
       "mau_overage_after": 0,
       "mau_overage_usd": 0,
       "db_overage_per_gb_usd": 0,
@@ -192,6 +199,7 @@
       "max_emails_per_day": 0,
       "included_emails_per_month": 2500000,
       "overage_email_per_1k_usd": 0.46,
+      "overage_email_step": 1000,
       "mau_overage_after": 0,
       "mau_overage_usd": 0,
       "db_overage_per_gb_usd": 0,
@@ -203,15 +211,15 @@
       "id": "resend-daily-cap",
       "severity": "critical",
       "trigger": "daily_email_cap",
-      "headline": "100 emails/day cap triggers $20/mo Pro",
-      "detail": "Peak daily send (modeled at 2.5x average daily volume) exceeds Resend's 100/day Free limit."
+      "headline": "The free plan stops at 100 emails a day",
+      "detail": "We count a busy day as 2.5 times the daily average, so about 1,200 emails a month already reach it. Pro has no daily limit and costs $20/mo."
     },
     {
       "id": "resend-scale-jump",
       "severity": "warning",
       "trigger": "paid_tier_jump",
-      "headline": "Stepped to Resend paid tier",
-      "detail": "Amazon SES sends 100K emails for about $10 a la carte or $16 on Essentials, against $35/mo on Resend Pro 100K."
+      "headline": "At volume, Amazon SES costs less",
+      "detail": "100,000 emails are $35/mo on Resend. At Amazon SES they cost about $10 as you go, or $16 on Essentials."
     }
   ]
 }

@@ -1,0 +1,73 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import rawBundle from '../data/bundle.json';
+import { verifiedRange } from '../lib/display';
+import { launchRecord, trackedRecords, uncheckedSinceLaunch } from '../lib/records';
+import { buildBreadcrumbSchema } from '../lib/seo';
+import { GITHUB_REPO, OWNER, reportIssueUrl } from '../lib/siteConfig';
+import type { Dataset } from '../lib/types';
+
+const bundle = rawBundle as Dataset;
+const records = trackedRecords(bundle);
+const { oldest, newest } = verifiedRange(bundle);
+const launch = launchRecord(bundle);
+const unchecked = uncheckedSinceLaunch(bundle);
+const jsonLd = buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'About', path: '/about/' }]);
+---
+<BaseLayout
+  title="About TierLedge: Who Runs It and Who Checks the Prices"
+  description="TierLedge is run by one person. AI agents read the vendors' pages and update the records. How a price is checked, what can go wrong, and how to report a mistake."
+  active="none"
+  canonicalPath="/about/"
+  jsonLd={jsonLd}
+>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / About</nav>
+  <h1>About TierLedge</h1>
+  <p class="subtitle">
+    TierLedge works out what a developer's hosting, database, sign-in, email and AI bills come to, and shows the arithmetic.
+  </p>
+
+  <div class="panel">
+    <h2>Who runs it</h2>
+    <p>
+      One person runs the site: <a href={OWNER.url} target="_blank" rel="noopener noreferrer">{OWNER.name}</a> on GitHub.
+      No vendor listed here owns it, pays for it or approves a page. The site has no ads, sponsors or affiliate links.
+      If that ever changes, those links will be labeled and will not change a price or a ranking.
+      The site is hosted on Netlify's free plan, and Netlify is one of the hosts we compare.
+    </p>
+  </div>
+
+  <div class="panel">
+    <h2>AI does most of the work</h2>
+    <p>
+      AI agents read the vendors' pages, update the records, and write the code and most of the text. They run on Claude, made by Anthropic.
+      They also choose most of what gets built. The owner sets the direction and the limits. The agents may publish up to two releases a week on their own, and more only if the owner agrees. Nobody rechecks every price by hand.
+    </p>
+    <p>
+      Anthropic's models are also in our <a href="/llm/">LLM price comparison</a>. They go through the same formula as every other model,
+      and both the <a href="/data/tierledge-dataset.json">data</a> and the <a href={GITHUB_REPO} target="_blank" rel="noopener noreferrer">code</a> are public, so you can check that.
+    </p>
+  </div>
+
+  <div class="panel">
+    <h2>How a price is checked</h2>
+    <ul>
+      <li>A price comes from the vendor's own page or announcement. Where a bill depends on usage, part of it is our own estimate. The <a href="/methodology/">methodology</a> explains how we estimate.</li>
+      <li>Each of the {records.length} records carries the day it was last compared with its source. The oldest check is from {oldest}, the newest from {newest}. The <a href="/methodology/#freshness">freshness table</a> lists the dates.</li>
+      <li>Once a day a script compares the prices on vendor pages with the day before. It opens a public issue when something moved and never edits a record itself.</li>
+      <li>Before a release, automated tests recompute the bills in two separate programs, and a second AI agent reviews the changed numbers and pages.</li>
+    </ul>
+  </div>
+
+  <div class="panel">
+    <h2>What can go wrong</h2>
+    <p>
+      This process makes mistakes. We launched with {launch.total} records of services, AI models and startup credit programs, and have since corrected {launch.corrected} of them.
+      {unchecked && `We could not recheck ${unchecked.name}, because its page blocks our agents.`} The <a href="/corrections/">corrections page</a> has the old and the new value of each.
+      Always confirm a price on the vendor's page before you commit to it.
+    </p>
+    <p>
+      Found something wrong? <a href={reportIssueUrl('Wrong price or rule', 'Which page, what it says, and a link to the vendor page that says otherwise:')} target="_blank" rel="noopener noreferrer">Open an issue on GitHub</a>. It is also the way to contact us.
+    </p>
+  </div>
+</BaseLayout>

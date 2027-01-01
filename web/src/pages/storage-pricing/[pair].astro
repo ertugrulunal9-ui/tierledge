@@ -145,15 +145,15 @@ const title = pageTitle(`${heading} Pricing (${monthYear(pair.last_verified)})`)
 const desc = `${heading}: monthly cost for ${STORAGE_USES.length} typical uses and 16 sizes, with storage, traffic and request prices from the vendors' own pages.`;
 const jsonLd = [
   buildTechArticleSchema({ title, description: desc, path, dateModified: pair.last_verified, citationUrl: left.options[0].official_url }),
-  buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Object storage pricing', path: '/storage-pricing/' }, { name: heading, path }]),
+  buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Calculators', path: '/calculators/' }, { name: 'Object storage pricing', path: '/storage-pricing/' }, { name: heading, path }]),
   buildFaqSchema(faqs),
 ];
 const calc = (u: StorageUse) => `/storage-pricing/?stored=${u.stored_gb}&traffic=${u.egress_gb}&uploads=${u.writes}&downloads=${u.reads}`;
 const ids = new Set([left, right].map((s) => s.options[0].id));
 const related = all.filter((p) => p.slug !== pair.slug && [p.left, p.right].some((s) => ids.has(s.options[0].id)));
 ---
-<BaseLayout title={title} description={desc} active="none" canonicalPath={path} ogType="article" jsonLd={jsonLd}>
-  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/storage-pricing/">Object storage pricing</a> / {heading}</nav>
+<BaseLayout title={title} description={desc} active="calculators" canonicalPath={path} ogType="article" jsonLd={jsonLd}>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/calculators/">Calculators</a> / <a href="/storage-pricing/">Object storage pricing</a> / {heading}</nav>
   <h1>{heading} pricing</h1>
   <p class="subtitle">Prices last checked on {pair.last_verified}. Standard storage in a US region, with downloads going to the internet.</p>
 

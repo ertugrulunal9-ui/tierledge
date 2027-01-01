@@ -1,0 +1,153 @@
+---
+import HostedCalculator from '../../components/HostedCalculator.astro';
+import HostRules from '../../components/HostRules.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import rawBundle from '../../data/bundle.json';
+import { checkedSpan, datedTitle, latestOf, listNames, usd } from '../../lib/display';
+import { describeUsage, WORKLOADS } from '../../lib/llm';
+import { allHosts, FAMILIES, familyModels, familyPath, hostedSpread, inOut, rankHosted } from '../../lib/openModels';
+import { buildBreadcrumbSchema, buildFaqSchema } from '../../lib/seo';
+import type { Dataset } from '../../lib/types';
+
+const ds = rawBundle as unknown as Dataset;
+const path = '/open-model-pricing/';
+const [chat, , agent] = WORKLOADS;
+const checked = ds.model_hosts.map((h) => h.last_verified);
+const model = (id: string) => ds.open_models.find((m) => m.id === id)!;
+const host = (id: string) => ds.model_hosts.find((h) => h.id === id)!;
+const price = (hostId: string, id: string) => host(hostId).prices.find((p) => p.model === id)!;
+
+const ranked = ds.open_models.map((m) => {
+  const rows = rankHosted(ds, m.id, chat);
+  return { m, rows, ...hostedSpread(rows) };
+}).sort((a, b) => a.low.usd - b.low.usd);
+const shared = ranked.filter((r) => r.hosts > 1);
+const of = (id: string) => ranked.find((r) => r.m.id === id)!;
+const oss = of('gpt-oss-120b');
+const kimi = of('kimi-k3.1-pro');
+const same = shared.filter((r) => r.same);
+const cheapestAt = (id: string) => shared.filter((r) => r.rows.some((x) => x.host.id === id && x.usd === r.low.usd));
+const deepinfra = cheapestAt('deepinfra');
+const names = (rows: { name: string }[]) => listNames(rows.map((r) => r.name));
+
+// Repeated input decides the bill of an agent.
+const { low: qwenLow, high: qwenHigh } = hostedSpread(rankHosted(ds, 'qwen3.8-27b', agent));
+const bits = (id: string) => [...new Set(host(id).prices.flatMap((p) => p.weights ?? []))].sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
+
+// The text below names these relations, so the data has to agree with them.
+if (oss.low.host.id !== 'deepinfra' || names(oss.dearest) !== 'Cerebras and Cloudflare Workers AI') throw new Error('The open model page names the cheapest and dearest hosts of gpt-oss-120b');
+if (qwenLow.price.cached_input_per_1m_usd === null || qwenHigh.host.id !== 'cerebras' || qwenHigh.price.cached_input_per_1m_usd !== null) throw new Error('The open model page explains what repeated input costs an agent');
+if (ds.model_hosts.some((h) => (h.weights !== null || h.prices.some((p) => p.weights)) !== ['together', 'deepinfra', 'cloudflare', 'cerebras'].includes(h.id))) throw new Error('The open model page says which hosts state their weights');
+
+const trio = ['together', 'fireworks', 'deepinfra'].map(host);
+const trioModels = ds.open_models.filter((m) => trio.every((h) => h.prices.some((p) => p.model === m.id)));
+const trioSame = trioModels.filter((m) => new Set(trio.map((h) => inOut(price(h.id, m.id)))).size === 1);
+const trioWins = trioModels.filter((m) => !trioSame.includes(m) && trio.slice(0, 2).every((h) => price('deepinfra', m.id).input_per_1m_usd < price(h.id, m.id).input_per_1m_usd));
+// The makers whose price list has models of others too.
+const alsoSell = ds.model_hosts.filter((h) => h.makes && h.prices.some((p) => model(p.model).maker !== h.makes));
+if (names(alsoSell) !== 'Alibaba Cloud and MiniMax' || ds.model_hosts.filter((h) => h.prices.some((p) => p.when)).map((h) => h.id).join() !== 'deepseek,alibaba,minimax') throw new Error('The open model page says who sells models of other makers and who has peak hours');
+if (kimi.high.usd / kimi.low.usd > 1.1) throw new Error('The open model page says that Kimi K3.1 Pro hardly differs');
+if (trioWins.length + trioSame.length !== trioModels.length) throw new Error('The open model page says that DeepInfra is the cheapest of three');
+
+const faqs = [
+  {
+    q: 'What is the cheapest API for open models?',
+    a: `DeepInfra has the lowest price, or shares it, for ${deepinfra.length} of the ${shared.length} models that we found on two or more hosts (a support chatbot with ${describeUsage(chat)}). ${same.length} of the ${shared.length} cost the same everywhere: ${names(same.map((r) => r.m))}. The cheapest model in our list is ${ranked[0].m.name} with ${usd(ranked[0].low.usd)} a month for that chatbot.`,
+  },
+  {
+    q: 'How do Together AI, Fireworks AI and DeepInfra compare?',
+    a: `${trioModels.length} of our models are on all three. ${trioWins.map((m) => `${m.name}: ${trio.map((h) => `${inOut(price(h.id, m.id))} on ${h.name}`).join('; ')}`).join('. ')}. ${names(trioSame)} costs the same on all three. Prices are for a million tokens.`,
+  },
+  {
+    q: 'Is Groq or Cerebras cheaper?',
+    a: `They are close. gpt-oss-120b costs ${inOut(price('groq', 'gpt-oss-120b'))} for a million tokens on Groq and ${inOut(price('cerebras', 'gpt-oss-120b'))} on Cerebras. Groq halves the price of repeated input, Cerebras does not. Both sell speed: Groq lists about 500 tokens a second for this model, Cerebras about 3,000. DeepInfra sells it for ${inOut(price('deepinfra', 'gpt-oss-120b'))}.`,
+  },
+  {
+    q: 'Which hosts have a free plan?',
+    a: `${ds.model_hosts.filter((h) => h.free).map((h) => `${h.name}: ${h.free}`).join(' ')} The price pages of the other hosts name no free amount for the models here.`,
+  },
+  {
+    q: 'Is a model the same on every host?',
+    a: `Not always. Hosts can store the numbers inside a model with fewer bits, which needs less memory and can change its answers. DeepInfra states ${listNames(bits('deepinfra'))} weights depending on the model, Together AI ${listNames(bits('together'))}. ${host('cerebras').weights} Most other hosts do not say. The longest prompt can also be shorter than at the maker. Test your own prompts before you move for the price.`,
+  },
+];
+
+const title = datedTitle('Open Model API Pricing by Host', latestOf(...checked));
+const desc = `What Kimi, GLM, Qwen, Llama and gpt-oss cost on ${ds.model_hosts.length} hosts such as Together, Fireworks, DeepInfra and Groq. The same model can cost ${Math.floor(oss.high.usd / oss.low.usd)} times as much.`;
+const jsonLd = [
+  buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Calculators', path: '/calculators/' }, { name: 'Open model pricing', path }]),
+  buildFaqSchema(faqs),
+];
+---
+<BaseLayout title={title} description={desc} active="calculators" canonicalPath={path} jsonLd={jsonLd}>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/calculators/">Calculators</a> / Open model pricing</nav>
+  <h1>What does an open model cost on each host?</h1>
+  <p class="subtitle">Many companies run the same open models and set their own prices. Here are {ds.open_models.length} models on {ds.model_hosts.length} hosts, with your own numbers. Last checked {checkedSpan(checked)}.</p>
+
+  <div class="answer-box">
+    <strong>Direct answer:</strong> It depends on the model. gpt-oss-120b costs {usd(oss.low.usd)} a month on DeepInfra and {usd(oss.high.usd)} on Cerebras or Cloudflare Workers AI, for a support chatbot with {describeUsage(chat)}. Kimi K3.1 Pro hardly differs: {usd(kimi.low.usd)} to {usd(kimi.high.usd)} on {kimi.hosts} hosts.
+  </div>
+
+  <HostedCalculator ds={ds} path={path} models={ds.open_models} start={oss.m} />
+
+  <div class="panel" id="models">
+    <h2>All models, cheapest first</h2>
+    <p style="margin:0 0 10px;">The same support chatbot on each model: {describeUsage(chat)}. A cheap model can be a small one, so compare models that do your job well.</p>
+    <div class="table-scroll">
+      <table class="ledger stack three">
+        <thead><tr><th>Model</th><th class="num">Hosts</th><th class="num">Cheapest month</th><th class="num">Dearest month</th></tr></thead>
+        <tbody>
+          {ranked.map(({ m, rows, low, high, hosts, same, cheapest }) => (
+            <tr>
+              <td><a href={familyPath(m.family)}><strong>{m.name}</strong></a> · {m.maker}<div class="field-note">{hosts === 1 ? `Only on ${low.name}` : same ? `The same price on ${allHosts(hosts)}` : `Cheapest on ${names(cheapest)}`}{rows.some((r) => r.atMost) && `. ${names(rows.filter((r) => r.atMost))} is not clear about the price of repeated input and can cost less than we count`}</div></td>
+              <td class="num" data-label="Hosts">{hosts}</td>
+              <td class="num" data-label="Cheapest month"><strong>{usd(low.usd)}</strong></td>
+              <td class="num" data-label="Dearest month">{usd(high.usd)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="field-note" style="margin:10px 0 0;">For GPT, Claude, Gemini and Grok, which only their makers and a few clouds sell, see <a href="/llm/">LLM API prices</a>.</p>
+  </div>
+
+  <div class="panel">
+    <h2>One family at a time</h2>
+    <div class="link-grid">
+      {FAMILIES.map((f) => (
+        <a class="link-card" href={familyPath(f.slug)}>
+          <strong>{f.name} prices by host</strong>
+          <div class="field-note">{listNames(familyModels(ds, f.slug).map((m) => m.name))}</div>
+        </a>
+      ))}
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Why the same model has different prices</h2>
+    <ul style="margin:0; padding-left:20px;">
+      <li><strong>Repeated input.</strong> Agents send the same start again with every call. On our coding agent example ({describeUsage(agent)}) Qwen3.8 27B costs {usd(qwenLow.usd)} a month on {qwenLow.name} and {usd(qwenHigh.usd)} on Cerebras, which bills repeated input like new input.</li>
+      <li><strong>Speed.</strong> Cerebras lists about 3,000 tokens a second for gpt-oss-120b and Groq about 500. If nobody waits for the answer, a slower and cheaper host does the same work.</li>
+      <li><strong>Waiting.</strong> Novita AI, Groq and Moonshot AI take 40% or 50% off batch jobs on some or all of these models. DeepSeek models cost half outside peak hours at DeepSeek, Alibaba Cloud and MiniMax.</li>
+      <li><strong>Fewer bits.</strong> DeepInfra runs many of these models with 4-bit or 8-bit weights, and Together AI most of them with 4-bit. That needs less memory, and answers can change a little.</li>
+      <li><strong>Region.</strong> Servers in the USA alone cost 25% or 50% more on Together AI, Fireworks AI and, for one model, MiniMax. Alibaba Cloud also has higher prices for Singapore and the USA.</li>
+    </ul>
+  </div>
+
+  <div class="panel" id="hosts">
+    <h2>The rules of each host</h2>
+    <HostRules hosts={ds.model_hosts} />
+  </div>
+
+  <div class="panel">
+    <h2>Questions about open model prices</h2>
+    <div class="faq-list">
+      {faqs.map((f) => (<div class="faq-item"><h3>{f.q}</h3><p>{f.a}</p></div>))}
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>What is missing</h2>
+    <p style="margin:0;">Hosts whose prices we could not read on their own pages, such as SambaNova and Nebius, and clouds such as Amazon Bedrock. Also what it costs to rent a graphics card and run a model yourself. Next: <a href="/llm/">prices of GPT, Claude and Gemini</a>, <a href="/ai-agent-cost/">what a whole agent task costs</a> and <a href="/embedding-pricing/">embedding prices</a>.</p>
+  </div>
+</BaseLayout>

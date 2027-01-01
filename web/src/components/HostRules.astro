@@ -1,0 +1,19 @@
+---
+import { hostRules } from '../lib/openModels';
+import type { ModelHost } from '../lib/types';
+
+interface Props { hosts: ModelHost[]; }
+const { hosts } = Astro.props;
+---
+<div class="faq-list">
+  {hosts.map((h) => {
+    const rules = hostRules(h);
+    return (
+      <div class="faq-item" id={`host-${h.id}`}>
+        <h3>{h.name}</h3>
+        {rules.map(([name, text]) => <p><strong>{name}:</strong> {text}</p>)}
+        <p>{rules.length === 0 && 'Its price page states no other rules. '}<a href={h.sources[0]} target="_blank" rel="noopener noreferrer">Price page</a>, checked {h.last_verified}.</p>
+      </div>
+    );
+  })}
+</div>

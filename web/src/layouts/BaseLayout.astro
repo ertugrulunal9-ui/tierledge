@@ -1,5 +1,10 @@
 ---
+import SearchForm from '../components/SearchForm.astro';
+import { CALCULATOR_GROUPS } from '../lib/calculators';
 import { LLM_BRANDS } from '../lib/llmBrands';
+import monoFont from '@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2?url';
+import sansFont from '@fontsource-variable/ibm-plex-sans/files/ibm-plex-sans-latin-wght-normal.woff2?url';
+import '../styles/fonts.css';
 import '../styles/tokens.css';
 import '../styles/base.css';
 import '../styles/components.css';
@@ -12,7 +17,7 @@ import type { Dataset } from '../lib/types';
 interface Props {
   title: string;
   description: string;
-  active: 'simulator' | 'llm' | 'free-tiers' | 'services' | 'credits' | 'compare' | 'methodology' | 'none';
+  active: 'simulator' | 'calculators' | 'llm' | 'free-tiers' | 'services' | 'credits' | 'compare' | 'methodology' | 'search' | 'none';
   canonicalPath?: string;
   ogType?: 'website' | 'article';
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
@@ -31,9 +36,10 @@ const {
 
 const canonical = canonicalUrl(canonicalPath);
 const image = shareImage(canonicalPath);
-const { oldest } = verifiedRange(bundle as Dataset);
+const { oldest, newest } = verifiedRange(bundle as Dataset);
 const nav = [
   ['simulator', '/', 'Simulator'],
+  ['calculators', '/calculators/', 'Calculators'],
   ['llm', '/llm/', 'LLM prices'],
   ['free-tiers', '/free-tiers/', 'Free tiers'],
   ['services', '/services/', 'Services'],
@@ -41,6 +47,23 @@ const nav = [
   ['credits', '/credits/', 'Credits'],
   ['methodology', '/methodology/', 'Methodology'],
 ] as const;
+const footer: { name: string; items: { path: string; name: string }[] }[] = [
+  ...CALCULATOR_GROUPS,
+  { name: 'API prices by vendor', items: LLM_BRANDS.map((b) => ({ path: b.path, name: `${b.name} API pricing` })) },
+  {
+    name: 'About the data',
+    items: [
+      { path: '/about/', name: 'About' },
+      { path: '/corrections/', name: 'Corrections' },
+      { path: '/methodology/', name: 'Methodology' },
+      { path: '/services/', name: 'All services' },
+      { path: '/search/', name: 'Search' },
+      { path: '/data/tierledge-dataset.json', name: 'JSON dataset' },
+      { path: '/llms.txt', name: 'llms.txt' },
+      { path: '/changelog.xml', name: 'RSS' },
+    ],
+  },
+];
 const schemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 ---
 <!doctype html>
@@ -53,7 +76,7 @@ const schemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     <meta name="description" content={description} />
     <meta name="robots" content={noindex ? 'noindex,follow' : 'index,follow,max-snippet:-1,max-image-preview:large'} />
     <link rel="canonical" href={canonical} />
-    <link rel="alternate" type="application/rss+xml" title={`${SITE_NAME} Verification Changelog`} href="/changelog.xml" />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE_NAME} corrections and price changes`} href="/changelog.xml" />
 
     <meta property="og:site_name" content={SITE_NAME} />
     <meta property="og:type" content={ogType} />
@@ -75,19 +98,14 @@ const schemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
       <script type="application/ld+json" set:html={JSON.stringify(ld).replace(/</g, '\\u003c')} />
     ))}
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
+    {[sansFont, monoFont].map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
   </head>
   <body>
     <header class="site-header">
       <div class="container header-inner">
         <div class="brand-wrap">
           <a href="/" class="wordmark">{SITE_NAME}</a>
-          <span class="status-stamp">Every price checked since {oldest}</span>
+          {active !== 'search' && <SearchForm id="site-search" />}
         </div>
         <nav class="site-nav" aria-label="Main navigation">
           {nav.map(([key, href, label]) => (
@@ -102,23 +120,18 @@ const schemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     </main>
 
     <footer class="site-footer">
-      <div class="container footer-grid">
-        <div>
-          <strong>{SITE_NAME}</strong> — Open-math cloud, LLM &amp; startup credit ledger.
-          No cookies, no sign-up walls, no hidden affiliate weighting.
-        </div>
+      <div class="container">
+        <p class="footer-about">
+          <strong>{SITE_NAME}</strong> shows what developer services really cost, with the formula behind every number.
+          No cookies, no sign-up walls, no paid rankings. Prices last checked {oldest} to {newest}.
+        </p>
         <nav class="footer-links" aria-label="Footer">
-          {LLM_BRANDS.map((b) => <a href={b.path}>{b.name} API pricing</a>)}
-          <a href="/bandwidth/">Bandwidth pricing</a>
-          <a href="/storage-pricing/">Storage pricing</a>
-          <a href="/sso-pricing/">SSO pricing</a>
-          <a href="/spending-limits/">Spending limits</a>
-          <a href="/heroku-migration/">Heroku migration</a>
-          <a href="/payment-fees/">Payment fees</a>
-          <a href="/methodology/">Methodology</a>
-          <a href="/data/tierledge-dataset.json">JSON dataset</a>
-          <a href="/llms.txt">llms.txt</a>
-          <a href="/changelog.xml">RSS</a>
+          {footer.map((g) => (
+            <div>
+              <h2>{g.name}</h2>
+              <ul>{g.items.map((l) => <li><a href={l.path}>{l.name}</a></li>)}</ul>
+            </div>
+          ))}
         </nav>
       </div>
     </footer>

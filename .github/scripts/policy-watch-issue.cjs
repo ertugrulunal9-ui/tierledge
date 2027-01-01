@@ -47,7 +47,7 @@ module.exports = async ({ github, context, core }, reportPath = 'watch-report.tx
 
   const body = [
     '```', fresh.join('\n').slice(0, 60000), '```', '',
-    'Human verification required before updating `data/*.json`. '
+    'Check the page of the vendor before updating `data/*.json`. '
       + `[Full report](${serverUrl}/${repo.owner}/${repo.repo}/actions/runs/${runId})`,
   ].join('\n');
   const open = issues.find((i) => i.state === 'open');

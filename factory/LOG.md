@@ -2,6 +2,219 @@
 
 En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı rakamları sohbetteki raporda kalır.
 
+## 1 Ocak 2027: büyük sürüm
+
+- Yayınlanan: aşağıdaki Aralık işlerinin tamamı, 81 yeni sayfa (181'den 262'ye).
+- O sabah satıcı sayfalarında okunup uygulananlar: Gemini 3.8 Flash ve 3.6 Flash iki katına çıktı, Gemini 3.8'in iki ses modeli de. FLUX 3.1 Image indirimi bitti. Clerk dizin eşitlemesi ücretli oldu.
+  Vultr'da iki sunucunun São Paulo'daki satışı değişti.
+- Öğrenilen: planlanmış fiyatı olan model kalmayınca `llms-full.txt.ts` tür denetiminden geçmedi, çünkü türler paketin o günkü içeriğinden çıkıyordu. Paketi kullanan kod `Dataset` türüyle okumalı.
+  1 Ocak provası tür denetimini çalıştırmıyordu, bu yüzden hata yayın sabahı çıktı.
+
+## Vardiya arası: 27, 28, 29, 30 ve 31 Aralık 2026 (1 Ocak sürümüne girdi)
+
+**Üretilen:**
+- `/postgres-pricing/` artık Amazon RDS ve Google Cloud SQL'i de fiyatlıyor (sekiz Postgres hizmeti). Üç yeni karşılaştırma ve iki alternatif sayfası var. En küçük RDS sunucusu $11.68,
+  ama 20 GB en az depolama ve AWS dışındaki uygulamanın genel adresiyle $17.63. 8 GB bellekte RDS $100.12, Cloud SQL $106.68, PlanetScale $50.
+  RDS'in db.t4g sunucuları işlemcinin yalnız bir bölümünü sürekli verir; Google paylaşımlı işlemcili iki sunucusunu canlı kullanım için önermiyor, bu yüzden `testing_only`.
+  Fiyatlar AWS'nin herkese açık fiyat dosyasından ve Google'ın fiyat sayfasından. RDS'te eski Postgres sürümünün ek ücreti iki işlemcide ayda $146; 12 sürümü için 1 Mart 2027'de iki katına çıkıyor.
+- Aynı eklemenin incelemesinden: hesap doğruydu, sunucu seçimi değildi. 16 ve 32 GB'de iki satıcının daha ucuz ve tam işlemcili türü var (RDS `db.r6g` ve `db.x2g`, Cloud SQL N4: 16 GB $204 değil $144).
+  İki satıcı aynı ölçütle fiyatlanmalı: her boyda satılan en ucuz tür. Bir satıcının yenisi ötekinin ucuzuyla karşılaştırılınca kazanan değişiyordu. N4'ün diskinde hazır gelen hız ayrıca ücretli ($22.40 ile $148 arası).
+  Google yeni veritabanında pahalı Enterprise Plus sürümünü hazır seçiyor; sayfalar artık uyarıyor. Bir sunucu ailesinin fiyatı yazılırken her bellek boyunda satıcının bütün türleri taranmalı.
+  Supabase'in ücretsiz projesi yalnız kullanılmayınca değil, az sorgu alınca da duruyor: yayındaki kural düzeltildi.
+- Yazı tipi artık kendi sitemizden geliyor, Google Fonts'tan değil: sayfalar başka hiçbir siteden dosya yüklemiyor ve `check-site.mjs` bunu denetliyor. Sayfa açılırken yazıların kayması da bitti
+  (yavaş bağlantı denemesinde 0,54'e varan kayma sıfıra indi; ölçüleri ayarlanmış yedek yazı tipi `fonts.css` içinde). Küçük dokunma hedefleri ve soluk yazılar da düzeltildi (axe-core ile 69 sayfada).
+- Netlify ücretsiz planda her sayfanın sağ altına kendi rozetini koyuyor; `web/dist` içinde görünmez, yalnızca canlıda görünür. Telefonda fatura çubuğunu örtüyordu: çubuk artık üst kenarda, alt bilgide de rozete yer var.
+  Alt kenara sabitlenen yeni bir şey koyma.
+- Tarayıcıya giden veri: hesaplayıcılar `sso`, `free_trial` ve `rss_url` alanlarını artık almıyor, SSO sayfasının kendi parçası var (`virtual:data/sso_services`).
+- Google'ın harcama sınırı yalnız Gemini API, Agent Platform, Cloud Run ve Cloud Run functions için var; belge artık bunu açıkça yazıyor.
+- `/background-job-pricing/` ikinci incelemesinden: Render'da bir hizmet dakikada 16 (Hobby) ya da 32 (Pro) işlemcilik yeni iş başlatıyor. Bu, API sınırından çok daha dar ve yalnız fiyat sayfasında yazıyor.
+  Cloudflare'in $5'ı işlemci süresini içeriyor.
+- `/background-job-pricing/`: arka plan işleri, kuyruklar ve cron kaça. 14 hizmet, 11 cron hizmeti ve hesaplayıcı (iş sayısı, kaydedilen adım, işin süresi). Arama "inngest", "qstash" ve "cron" için hiçbir şey bulmuyordu.
+  Her satıcı başka şey sayıyor: 3 adımlı bir iş Cloudflare'de 3 adım, AWS'de 5 geçiş, Vercel'de 12 olay. 100.000 iş Hatchet'te $0, Upstash'te $3, Inngest'te $99: Inngest'in $0 ile $99 arasında planı yok.
+  Veri `job_services.json` ve `cron_services.json`, hesap iki motorda (`estimate_jobs`); testler satıcıların kendi örnek hesaplarıyla karşılaştırıyor. AWS'nin fiyat sayfaları sayıları sonradan yüklüyor,
+  bu yüzden fiyatlar Amazon'un herkese açık fiyat dosyasından okundu. Aynı dosyalar RDS için de kullanılabilir.
+- Aynı sayfanın incelemesinden: fiyatlar ve hesap doğruydu, koşullar eksikti. "Beklemek ücretsiz" yalnız hizmetin kendi bekleme işlevi için geçerli, bir API'yi beklemek ücretli. Cloudflare işlemci süresini de sayıyor.
+  Render'ın küçük bir en az ücreti (`min_seconds`) ve dakikada 50 işlik Hobby sınırı, Railway cron'un 5 dolarlık plan şartı ve Temporal zamanlamasının iki ek işlemi eklendi. Fiyat sayfasının yanında sınırlar sayfası da okunmalı.
+- `/ai-coding-pricing/`: yapay zekâ kodlama araçları kaça. 11 araç, 63 plan ve bütçeye göre hesaplayıcı (kişi sayısı, kişi başı en çok kaç dolar, yıllık ödeme, SSO).
+  Arama "cursor" ve "windsurf" için hiçbir şey bulmuyordu. Cursor'ın adı Grok Build oldu, $20'lık planı yeni müşteriye kapalı ve yeni planlar Claude ile GPT'yi içermiyor; Windsurf artık Devin Desktop.
+  Büyük plan yalnız Grok Build, Copilot ve JetBrains'te kullanım başına ucuzluyor. Claude Max ve ChatGPT Pro, ücretleri kadar API kredisi veriyor. Veri `coding_plans.json`, hesap iki motorda (`estimate_coding`).
+  Arama sonuçları ve haber siteleri hâlâ eski Cursor ve Windsurf fiyatlarını yazıyor: yalnız satıcının sayfası geçerli. Copilot planları `copilot.json` ile aynı olmak zorunda, yükleyici denetliyor.
+- Aynı sayfanın incelemesinden: hesap doğruydu, cümleler değildi. "En az ödeyeceğin" diye yazılan tutar her aracın en büyük planından seçiliyordu; en ucuz plan artık ayrıca aranıyor.
+  Augment'in modellere eklediği %40 ücret (`model_fee_pct`), takım başına $500 API kredisi sınırı ve herkese açık fiyatı olan beş kurumsal plan eksikti. Yalnız koltuk satan plan (`usage_extra`) ancak başka plan yoksa öneriliyor.
+  JetBrains AI Assistant'ın 8 Ocak 2027'de biten desteği `coming_changes.json` içine girdi. Satıcının yardım sayfası kadar "geçiş" sayfası da okunmalı.
+- İkinci incelemesinden: Gemini Enterprise satış ekibine sormadan da alınabiliyor (Google'ın fiyat sayfası bunu söylemiyor, lisans belgesi söylüyor), Copilot'un $0'lık kurumsal koltuğu eksikti.
+  Başlık artık yalnız içinde kullanım olan planları sayıyor; `llms-full.txt` koltuk sınırlarını da yazıyor.
+- `/open-model-pricing/`: aynı açık model hangi şirkette kaça. 20 model, 13 satıcı, 94 fiyat, hesaplayıcı ve yedi ailenin kendi sayfası (gpt-oss, Kimi, GLM, DeepSeek, Qwen, Llama, MiniMax).
+  Arama bu adların hiçbirini bulmuyordu. gpt-oss-120b DeepInfra'da ayda $2.78, Cerebras'ta $22.50; yeni modellerde ise fark neredeyse yok (Kimi K3.1 Pro $132.53 ile $139.50 arası).
+  Farkı en çok tekrar eden girdinin fiyatı açıyor: kodlama ajanı örneğinde Qwen3.8 27B $66 ile $561 arasında. Veri `open_models.json` ve `model_hosts.json`, hesap iki motorda (`estimate_hosted`).
+- Açık modellerin incelemesinden: listedeki fiyatlar doğruydu, ama eksik satırlar vardı. Alibaba ve MiniMax başka şirketlerin modellerini de satıyor.
+  Bir model yapımcısının fiyat sayfasında başkalarının modelleri de aranmalı. MiniMax M3'ün 512.000 token üstündeki iki kat fiyatı (`long`), cevabın uzunluk sınırı (`max_output_tokens`) ve "tekrar eden girdi
+  daha ucuz olabilir" durumu (`cached_at_most`, toplam "at most" görünür) artık veride. "Ücretsiz GLM yok" yanlıştı: Z.ai'nin iki eski Flash modeli ücretsiz.
+  Grok'un önbellek anahtarı Chat Completions'ta `x-grok-conv-id` başlığıyla gönderiliyor.
+- Aynı sayfaların ikinci incelemesinden: Fireworks toplu işleri durdurmuş, fiyat sayfası bunu söylemiyor, rehberi söylüyor. Alibaba'nın iki sayfası Kimi K3.1 Pro'nun önbellek fiyatında çelişiyor
+  ($0.184 ve girdinin %20'si); yüksek olanı sayıp çelişkiyi yazıyoruz. Bir kural kaynağının başındaki uyarı kutusu da okunmalı.
+- Aynı modelin satıcıları ağırlıkları farklı sıkıştırıyor (4, 8, 16 bit) ve çoğu bunu yazmıyor. Sayfa yazanı gösteriyor, yazmayanı da söylüyor.
+- xAI'ın Grok modelleri: `/llm/grok/`, Grok 4.7, 4.6, 4.5 ve 4.3 sayfaları, üç karşılaştırma, harcama sınırı ve ses modelleri (yazıya dökme saatte $0.10, canlı $0.20; metinden sese milyon karakter $15).
+  Arama "grok" için hiç dil modeli bulmuyordu. İki varsayım bozuldu ve sayfaların kendi denetimi ya da okuma gösterdi: toplu işlem indirimi herkeste %50 değil (xAI %20), uzun istem fiyatı
+  da xAI'da 200.000 token'ın üstünde değil, tam 200.000'de başlıyor. Eşik 199.999 olarak kayıtlı, sayfada "from 200,000" yazıyor (`longFrom`).
+- Grok'un incelemesinden: fiyatlar doğruydu, altı metin düzeldi. Önbellek kendiliğinden çalışıyor ama xAI anahtar göndermeyenin çoğu zaman tam fiyat ödediğini yazıyor. "En fazla 24 saat" toplu işlem süresini
+  yalnız OpenAI ve Anthropic sınır olarak veriyor; artık her yerde "can take a day". Eski Grok adları aranınca bulunuyor. `check-parity.mjs` artık güncel modellerin uzun istem eşiğini iki yanından deniyor.
+- Copilot sayfası artık Grok'u xAI'ın kendi fiyatıyla karşılaştırıyor: Grok 4.5'te önbellekten okunan girdi Copilot'ta $0.50, xAI'da $0.30.
+- Her sayfanın üstünde arama kutusu ve `/search/` sayfası: hizmet, model, sunucu boyu, kredi programı ve kapanış tarihleri tek yerde, fiyatlarıyla. Yazım hatasını düzeltiyor ("versel"), "gpt4o" ile
+  "gpt-4o" aynı. Liste derlemede veriden çıkıyor (`searchIndex.ts`, `/search.json`); `check-site.mjs` her sonucun var olan bir yere gittiğini, fiyatının o sayfada yazdığını ve 17 örnek sorunun doğru sayfayı
+  bulduğunu denetliyor. Bu denetim, GitHub Actions'ın büyük makinelerinden dokuzunun fiyatının kendi sayfasında yazmadığını gösterdi; eklendi. "Son kontrol" tarihleri üst menüden alt bilgiye indi.
+- Aramanın incelemesinden: fiyatlar doğruydu, ama kısaltırken koşullar düşmüştü. Wasabi "$0.0078/GB" görünüyordu, oysa en az $7.99; Auth0 için en ucuz ücretli plan yerine $2,100'lık plan yazıyordu.
+  "vercel pro" hizmet yerine bir kampanyayı buluyordu. Artık alt sınır, "not for business", kapanış tarihi ve ücretsiz kullanıcı sayısı sonuçta yazıyor, plan adları aranıyor, bu sorular denetimde.
+- Ana sayfa ve fiyat uyarıları sade İngilizceye çevrildi: "CLIFF / NOTICE / CLEAR" yerine uyarı sayısı ve uyarılara bağlantı, "Per-seat deploying tax" yerine "Each person who deploys costs $20/mo".
+  Önce sert sınırlar listeleniyor. Kredi grafiği eskiden kredi 2. ayda bitse bile çizgiyi 12. aya koyuyordu; artık bittiği ayı söylüyor. Aynı metinler hizmet, karşılaştırma ve alternatif sayfalarında da değişti; rakamlar aynı.
+- Bu metinlerin incelemesinden: rakamlar doğruydu, sadeleştirirken bazı koşullar kaybolmuştu (Cloudflare'in sınırı yalnız Worker istekleri için, MongoDB'nin fiyatı bir küme için). Uyarısı olmayan hizmete
+  "fiyatı sıçratan bir kural bilmiyoruz" yazmak Firebase'de yanlıştı; artık "uyarı listelemiyoruz" ve satıcının notu. Kredi grafiği son ayda biten krediyi de doğru gösteriyor (189 durum denendi).
+  Vercel Hobby'nin sınırı "para kazanan uygulama" değil, "kişisel ya da ticari olmayan kullanım": kutunun ve uyarının metni buna göre değişti. `/credits/` ve plan tablolarının başlıkları da sadeleşti.
+- Recraft V2'nin kapanışı (31 Aralık) eklendi: `scan-dates.mjs` göstermişti.
+- 1 Ocak veri değişikliği bir kopyada, saat o güne alınarak prova edildi. Bir Rust testi canlı Gemini fiyatına bağlıydı; artık kendi verisini kullanıyor.
+- `/vps-pricing/`: aynı sunucu altı satıcıda, belleğe, işlemciye, diske, trafiğe ve konuma göre (`estimate_server`). Vultr (105 boy), Linode (31), Amazon Lightsail (25) ve OVHcloud (4)
+  için ayrı fiyat sayfaları. Satıcının tükendi dediği boyun fiyatı görünüyor ama hiçbir zaman "en ucuz" sayılmıyor.
+- OVHcloud'un fiyatı rakiplerinin dörtte biri, ama kendi stok servisi neredeyse her boyu tükenmiş gösteriyor; Kanada'daki son boy bir saat içinde bitip geri geldi. Ucuz bir fiyat,
+  satın alınamıyorsa yanıltır: fiyat eklerken stok da okunmalı.
+- İki incelemeden: fiyatların hepsi doğruydu, ama Vultr'ın VX1 serisi (16 GB'tan sonra daha ucuz) ve Lightsail'in kendi işlemcili boyları eksikti, sayfa ikincisi için "satmıyor" diyordu.
+  OVHcloud'un tükenen fiyatları görünürken Hetzner'inkiler gizliydi; artık her satıcı için parantez içinde. Stok değişince yayını durduran denetim yerine cümle koşula bağlandı.
+  Canlıdaki "DigitalOcean 1 GB'ın üstünde daha pahalı" cümlesi yalnız Helsinki için doğruydu: düzeltme kaydı eklendi.
+- Üçüncü inceleme: fiyatların hepsi yine doğru. VX1'in saatlik tavanı olmadığı fiyat satırında, Hetzner düzeltmesinde Nürnberg, OVHcloud cevabında stok cümlesinin yeri düzeldi. İki test ve sayfa açıklaması
+  satıcının o günkü stoğuna bağlıydı; Hetzner'in ucuz boyları geri gelse yayın dururdu. Artık stoğu değiştirilmiş bir kopyada da geçiyorlar.
+- `scripts/check-servers.mjs` artık altı satıcının 246 boyunu ve OVHcloud'un stoğunu yaklaşık 7 saniyede karşılaştırıyor. `check-parity.mjs` motoru bir kez derliyor: 55 saniyeden 22 saniyeye indi.
+- `/services/hetzner/`: Hetzner Cloud'un 26 sunucusunun hepsi, dört bölgede dolar ve avro fiyatı, içindeki trafik ve satışta olup olmadığıyla (`data/server_lists.json`). Sayfa eskiden yalnız
+  Helsinki'deki yedi CPX boyunu gösteriyordu. Kapalı sunucunun, yedeğin ve eski fiyatlı sunucunun nasıl faturalandığı da Hetzner'in kendi belgesinden. `scripts/check-servers.mjs` listeleri birkaç saniyede satıcıyla karşılaştırıyor.
+- `/services/digitalocean/`: 55 Droplet boyu, kapalı Droplet'in faturası ve saatlik v5 Droplet'lerin fiyatı. DigitalOcean'ın sayfası normal işlemcili listeyle açılıyor; 8 GB için daha ucuz olan
+  AMD boyu orada görünmüyor.
+- `/compare/hetzner-vs-digitalocean/`: belleğe ve konuma göre en ucuz sunucu tablosu. Hetzner'in üstünlüğü konuma bağlı: Helsinki'de çoğu boyda ucuz, ABD'de küçük boylarda pahalı.
+- Bu iki listenin incelemesinden: fiyatlar doğruydu, onlardan çıkarılan cümle değildi ("Avrupa'da 2 GB'tan sonra ucuz" yalnız Helsinki için doğruydu). Cümleler artık listeden üretiliyor;
+  satıcı fiyatı değiştirince yayın durmuyor, cümle değişiyor. Droplet'lerin her konumda satılmadığı ve hangi boyların listede olmadığı da yazıyor.
+- Better Auth'un Vercel'e katıldığı ve Tigris'i Dropbox'ın aldığı kayıtların notunda; ikisi de satıcının kendi duyurusundan.
+- Fiyat denetimi (on iki kayıt): hiçbir satıcı fiyat değiştirmemiş. İki metin düzeldi: MongoDB'nin SOC 2 raporu Atlas'ın tamamını kapsıyor, ayrılmış sunucu şart değil;
+  Dodo Payments uluslararası SWIFT transferinden kendisi de ücret kesiyor.
+- `/hosting-pricing/`: aynı uygulama on barındırma hizmetinde. Konteyner ve sunucular belleğe göre, Vercel, Netlify ve Cloudflare istek sayısına göre; trafik, ekip ve SOC2 ile.
+  Diğer sayfalar uygulamayı kullanıcı sayısından boyutlandırıyor, burada satıcının gerçek boyları var (`data/app_hosts.json`, `estimate_app`). DigitalOcean App Platform ilk kez fiyatlandı.
+- Barındırma sayfasının incelemesinden: Fly.io'nun tek işlemcili daha ucuz boyu eksikti; sunucuda sistemin payı (0,5 GB) sayılmıyordu, bu yüzden sunucular olduğundan ucuz görünüyordu.
+  Cloudflare'in işlemci süresi artık kendi payıyla hesaplanıyor (`cpu_ms_per_request`): satıcının 8 dolarlık örneği testte. Fly.io'nun 512 MB'lık makinesi artık her sayfada aynı: $3.70.
+- Yaklaşan değişiklikler panelinin incelemesinden: MongoDB sayfasında panel, yeni fiyatların hesapta olmadığını söylüyordu, oysa vardı (`in_totals`). Biten kampanya artık yeni yayın
+  beklemeden kayboluyor. SendGrid sorusundaki "both" yanlış iki boyu anlatıyordu. Supabase'in kayıt ücreti Supabase Auth sayfasında da görünüyor.
+- Yaklaşan değişiklikler artık ilgili hizmetin ve karşılaştırmanın sayfasında da duruyor (`service_ids`, `AnnouncedChanges.astro`); ana sayfa sıradaki üç günü gösteriyor.
+- `/email-pricing/`: aynı sayıda e-posta altı hizmette, gönderim hacmine ve hesaptaki kişi sayısına göre. Ücretsiz planlar, kayıt süresi, özel IP ve bir e-postanın nasıl sayıldığı da var
+  (`web/src/lib/emailPrices.ts`). Twilio SendGrid ve Mailgun veriye eklendi, dört yeni karşılaştırma sayfası açıldı.
+- E-posta sayfasının incelemesinden: Resend aşımı 1.000'lik bloklarla faturalıyor (`overage_email_step`); hizmet sayfalarındaki e-posta tablosu önce tek kişi için, ekip farkı altında.
+- Amazon SES: ek dosya ücreti Essentials planında da var; eskiden yalnız à la carte için yazıyordu.
+- `/postgres-pricing/` bağımsız incelemesinden: DigitalOcean'ın 16 ve 32 GB için daha ucuz olan Storage Optimized türü ve Premium Intel sunucuları eksikti. 4 GB sınırının henüz az hesapta
+  olduğu, PlanetScale'in daha az işlemci verdiği ve Neon'un geri alma geçmişini ayrı faturaladığı artık yazıyor.
+- `/postgres-pricing/`: aynı veritabanı altı Postgres hizmetinde (isteğe bağlı MongoDB Atlas ve Turso) bellek, veri, trafik ve ekip büyüklüğüne göre. Ayrıca yedek sunucuyla fiyat,
+  Neon'un uyuduğu saatlere göre fiyatı ve gigabayt başına ek ücret. Kendi verisi yok (`web/src/lib/databasePrices.ts`).
+- DigitalOcean Managed Postgres veride. Depolama plana dahil bir tabandan başlıyor, 10 GB'lık adımlarla satılıyor ve sunucu boyuna göre bir üst sınırı var: planlara `db_cap_gb` alanı eklendi.
+  DigitalOcean yeni Standard veritabanlarını hesap hesap 4 GB belleğe indiriyor; büyükleri Advanced fiyatıyla yazıldı.
+- `/auth-pricing/` bağımsız incelemesinden: Better Auth'un SOC2 raporu olmadığı hâlde ücretsiz görünüyordu, Cognito'nun varsayılan planı büyüme tablosunda yoktu.
+- `/auth-pricing/`: aynı kullanıcı sayısı yedi giriş hizmetinde, ucuzdan pahalıya. MFA, SOC2 raporu, panel kullanıcısı ve bir gün gelip dönmeyenler seçilebiliyor.
+  Kimin kullanıcı sayıldığını satıcı satıcı anlatıyor (Clerk ertesi gün dönmeyeni saymıyor). `web/src/lib/authPrices.ts`, kendi verisi yok; planlara `mfa_included` alanı eklendi.
+- Amazon Cognito veride: AWS'in 950.000 kullanıcılık iki örneği testte. Yeni havuzlar Essentials ile başlıyor ve Lite'ın neredeyse üç katına geliyor. Üç karşılaştırma ve bir alternatif sayfası.
+- Takvim sayfasının ikinci incelemesi: Gemini 3.7 Flash ve Google Cloud eklendi, MongoDB'nin bir ay süren artışı `until` alanıyla sonuna kadar "under way" görünüyor,
+  biten kampanyalar "Offer ended" yazıyor, zam sorusu biten kampanyaları da sayıyor, UTC'nin batısında yılbaşı gecesi artık tutarlı.
+- `/price-changes/`: duyurulmuş 29 fiyat değişikliği, biten kampanya ve kapanan ürün, artı kapanan modeller, tarihe göre. Eski ve yeni fiyat, kimi
+  ilgilendirdiği ve ne yapılacağı yanında. Satıcıya göre süzülüyor ve takvime eklenebiliyor (`/calendar/all.ics` ve her satıcı için ayrı dosya).
+  Sayfa her gün kendini yeniler: tarihi geçen kayıt, yeni yayın beklemeden "Just changed" altına iner.
+  Verisi `data/coming_changes.json`; bir modelin `scheduled_price` tarihi bu listede yoksa denetim durduruyor.
+- `scripts/scan-dates.mjs`: verideki bütün satıcı sayfalarını bir dakikada okuyup ileri tarihli cümleleri yazıyor. İlk çalışmada OpenAI'ın 1 Mart'ta
+  iki katına çıkan Ultrafast fiyatını buldu.
+- Bağımsız incelemeden: OpenAI'ın 11 modelinde istem sınırı eksikti. Sınır yalnız model sayfasının `.md` sürümünde yazıyor; HTML sayfasında yok.
+  Gemini 4 her çağrının son 2.050 tokenini normal girdi fiyatından sayıyor, motor artık bunu biliyor (12 Ocak'tan sonra fark ediyor).
+- `/corrections/`: yayında yanlış duran fiyat, limit ve şartlar, 50 düzeltme; eski değeri, yeni değeri ve düzeldiği günle. Kredi programlarının 19'u, hizmetlerin 15'i,
+  LLM modellerinin 5'i. Liste git geçmişindeki kayıt farklarından çıkarıldı, `data/updates.json` içinde duruyor. RSS artık bunu yayınlıyor.
+- `/about/`: siteyi kimin yürüttüğü, fiyatları yapay zekâ ajanlarının denetlediği, ajanların Claude kullandığı ve Anthropic modellerinin de listede olduğu.
+- "Human-verified" ifadesi siteden, RSS'ten ve `llms.txt` içinden kalktı.
+- E-posta uyarı formu kaldırıldı: arkasında gönderim yapan bir sistem yoktu. Yerini RSS aldı.
+- Veri dosyası ve `llms-full.txt` son güncelleme olarak 20 Aralık yazıyordu; artık en yeni kontrol gününü yazıyor.
+- İki dal birleşti ve birleşmiş hâli ayrıca incelendi. 49 düzeltme kaydının hepsi yayın geçmişiyle eşleşti. Eksik olan Cloudflare'in işlemci süresi
+  ve Fly.io'nun başlangıç fiyatı eklendi.
+- Düzeltmeler listesi artık yeni hesaplayıcıların kayıtlarını da kabul ediyor (`transcription:...` gibi, README'de yazıyor). Tazelik tablosu 117 yerine 345 kaydın hepsini sayıyor.
+- `/about/` ve ana sayfa "her yayını bir kişi onaylıyor" diyordu; ajanların haftada iki yayına kadar kendilerinin yayınlayabildiği yazıldı.
+- Anthropic programı bir yerde "waitlist", bir yerde "başvuru kapalı" görünüyordu; kaydın kendi metnine göre "paused" oldu.
+
+- `/ai-agent-cost/`: bir ajan görevinin maliyeti. Her çağrı bütün konuşmayı yeniden gönderdiği için hesap çağrı çağrı yapılıyor; önbellek açık ve kapalı, 18 modelde.
+  Hesap iki motorda da var (`estimate_agent`), kendi verisi yok, `data/models.json` fiyatlarını kullanıyor.
+- 49 LLM kaydına kabul ettiği en uzun istem eklendi (`context_window_tokens`, `max_input_tokens`, `context_source_url`), hepsi satıcının model sayfasından. Fiyatlar yeniden denetlenmediği için `last_verified` değişmedi.
+  Model sayfaları pencereyi gösteriyor, hesaplayıcılar sığmayan istemi model adıyla söylüyor; eskiden "kabul edip etmediğine bakın" yazıyordu.
+- Önbellek kuralları da veride (`cache_rules`): en kısa istem, Gemini 4'ün kısa turlarda yeniden faturaladığı 2.050 token ve DeepSeek'in yanıtları da saklaması.
+  Bağımsız inceleme olmadan destek örneğinde Gemini 4 yarı fiyatına görünüyordu. Önbellekli bir hesap yazılırken satıcının önbellek sayfası baştan sona okunur.
+- `/search-api-pricing/`: web araması satan 17 satıcının fiyatı. Kodun çağırdığı 17 ürün ve modelin içindeki 7 araç aynı arama sayısıyla sıralanıyor;
+  ücretsiz haklar, bir aramanın ne döndürdüğü ve sonuçları okuyan modelin token maliyeti ayrı tablolarda. Google'ın Custom Search JSON API'si
+  1 Ocak'ta kapandığı için oradan taşınanlara ayrı bir bölüm var.
+
+**Öğrenilen:**
+- Denetim bulduğu yanlışı kayıtta düzeltip yalnızca iç kayda yazıyordu; ziyaretçi eski değeri gördüğünü öğrenemiyordu. Düzeltme artık aynı commit'te
+  `data/updates.json` içine de giriyor.
+- Düzeltme listesinin ilk hâli de eksikti: bağımsız denetim Turso depolaması, Clerk'in 100 bin üstü oranı ve kredi şartları gibi atlananları buldu.
+  Böyle bir liste hafızadan ya da özetten değil, kayıtların bütün alanları karşılaştırılarak çıkarılır.
+- Bağımsız inceleme iki yanlış cümle buldu: kapanan dava sürüyor gibi yazılmıştı ve Microsoft'un yeni arama API'si (Web IQ) atlanmıştı. Bir ürünün kapandığını yazarken satıcının yerine ne sunduğuna da bakılır.
+- Arama API'lerinde liste fiyatı yanıltıyor: paket süresi, aylık ücretsiz kredi ve arama başına kredi sayısı sırayı değiştiriyor. Asıl gider çoğu zaman arama değil, sonucu okuyan model.
+- İki dalı çakışmasız birleştirmek yetmiyor: bir dalın saydığı şey (kayıt sayısı, izin verilen kayıt türleri) öteki dalın eklediğiyle eskimişti.
+
+## Vardiya arası: 25 Aralık 2026 (1 Ocak sürümüne girecek)
+
+- Fiyat verisi CC BY 4.0 ile lisanslandı (sahibinin kararı): kaynak ve bağlantı göstererek herkes kullanabilir. Google'ın veri kümesi işaretlemesinde istediği `license` alanı,
+  JSON dosyası, `llms.txt`, metodoloji sayfası ve `data/LICENSE.md` aynı koşulu söylüyor. Yayın denetimi lisanssız veri kümesi işaretlemesini artık geçirmiyor.
+- `/side-projects/`: "bir yan proje daha açsam ayda ne eklenir?" 7 veritabanı ve 9 barındırma için, satıcının kendi kuralından: kim hesap başına, kim proje başına ücret alıyor.
+  Kurallar `data/project_rules.json` içinde, hesap iki motorda (`estimate_projects`). Servis sayfalarında da kısa hâli var. Hepsini tek veritabanında toplamanın fiyatı da görünüyor.
+- `/github-copilot-credits/`: Copilot'un bir sentlik kredileri 28 modelde ne kadar iş görür, hangi plan hangi kullanımda ucuz, bir kod incelemesi ne tutar. Hepsi GitHub'ın kendi tablolarından
+  (`data/copilot.json`), hesap iki motorda (`estimate_copilot`). Çapraz doğrulama: fiyatını izlediğimiz modellerin biri dışında hepsi Copilot'ta satıcının API fiyatıyla aynı çıktı.
+- `/log-pricing/`: kayıt (log) ve hata izleme faturası. 8 barındırma ve veritabanı satıcısının kayıt için ücret alıp almadığı, Sentry ve PostHog'un kayıt ve hata başına ne kestiği,
+  nasıl az ödeneceği. Rakamlar `data/log_costs.json` içinde, hesap iki motorda (`estimate_logs`); Cloudflare'in ve Supabase'in kendi fatura örnekleri teste yazıldı.
+- Gözden geçirme on hata buldu, hepsi satıcı metninde doğrulanıp düzeltildi. En önemlisi: proje hesabı bütün projeleri tek plana koyuyordu. Oysa Render, Heroku ve Supabase'de ücretsiz ve ücretli
+  plan yan yana durabiliyor; Hetzner ve DigitalOcean'da da farklı boyda sunucular birlikte alınabiliyor. "Bir proje daha" artık 91 dolar değil 7 dolar gösteriyor.
+  Ders: "uyan en ucuz plan" sorusunda önce planların karıştırılıp karıştırılamadığına bak ve artış sütununu kaba kuvvet hesabıyla karşılaştır.
+- İkinci gözden geçirme kayıt fiyatlarının hepsini doğru buldu, bir yan proje fiyatını ve altı cümleyi düzelttirdi: Render'da para kazanan bir uygulama varken öbürleri ücretsiz kalabiliyor;
+  Supabase Pro'da harcama sınırı açık gelir ve o durumda aşım faturalanmaz. Ders: "2027'den önce değil" gibi, yayın gününde eskiyecek ifade yazma; "henüz değil" ve kontrol tarihi yeter.
+- `/llm/shutdown-dates/`: GPT-4o, GPT-4o mini, GPT-4.1 ve GPT-4.1 mini 14 Ocak 2027'de kapanıyor. Sayfa kapanan 9 modelin tarihini, önerilen modeli ve faturanın ne olacağını hesaplıyor; konuşma ve görüntü modelleri ayrı tabloda.
+  Asıl bulgu: önerilen GPT-6 Luna token başına ucuz ama yanıttan önce düşünüyor ve bunu çıktı olarak faturalıyor. Örnek sohbet robotunda istek başına 232 düşünme tokenından sonra GPT-4o mini'den pahalı.
+  Sekiz model kendi sayfasını aldı (31 eski model). Tarihler `older_models.json` içindeki `shutdown` alanında, fiyatı izlenmeyenler `closing_models.json` dosyasında.
+- `/github-actions-pricing/`: GitHub ücretsiz kullanımı artık dakika değil dolar olarak veriyor. Sayfa iş sayısı, süre ve makineden faturalanan dakikayı hesaplıyor, her işi tam dakikaya yuvarlıyor ve neyin faturayı düşüreceğini gösteriyor.
+  Fiyatlar `data/github_actions.json` içinde (35 makine, 4 plan), GitHub'ın kendi tablosundan betikle alındı.
+- `/speech-to-text-pricing/`: whisper-1 26 Şubat 2027'de kapanıyor, satıcılar dakika, saat, token ve Neuron olarak ayrı ayrı fiyat veriyor. Sayfa 12 satıcının 41 modelini saat başına tek tabloya koyuyor
+  (`data/transcription.json`, hesap `estimate_transcription`) ve istenen özelliğe göre eliyor. Asıl bulgu: OpenAI'nin önerdiği gpt-transcribe whisper-1'den %25 ucuz, ama kelime zamanı, hazır altyazı ve çeviri vermiyor.
+  Satıcı sayfalarında iki tuzak vardı: Speechmatics önce sesin eğitimde kullanılmasına izin verenlerin fiyatını gösteriyor, AssemblyAI canlı seste bağlantının açık kaldığı süreyi faturalıyor.
+- Dördüncü gözden geçirme de yanlış fiyat bulmadı, altı düzeltme yaptırdı: whisper-1 ve Groq çeviride kelime zamanı vermiyor, Speechmatics'in çevirebilen iki ucuz modeli eksikti.
+  Ders: iki özelliği ayrı ayrı doğrulamak yetmiyor, ikisinin birlikte verilip verilmediğini de oku.
+- `/text-to-speech-pricing/`: OpenAI 6 Ocak'ta tts-1, tts-1-hd ve gpt-4o-mini-tts'i kapatıyor, önerdiği gpt-realtime-2.1-mini ise aynı uç noktada çalışmıyor ve aynı metin için yaklaşık iki kat tutuyor.
+  Sayfa 12 satıcının 26 modelini milyon karakter başına tek tabloya koyuyor (`data/text_to_speech.json`, hesap `estimate_speech`) ve tts-1 ile aynı isteği kabul eden iki satıcıyı gösteriyor.
+  Sese göre faturalayan modellerin fiyatı konuşma hızına bağlı; hız hesapta değiştirilebiliyor. Amazon'un kendi örnekleri teste yazıldı.
+- Beşinci gözden geçirme 26 fiyatın hepsini doğru buldu, öğütleri düzelttirdi: Groq'un modeli önizleme ve üretim için değil, AssemblyAI dil gönderilmezse metni İngilizce okuyor, AssemblyAI'ın çevirisinde kelime zamanı yok.
+  Hesaplayıcılar artık bir model kapandıktan sonra açılan eski sayfada da onu göstermiyor. Ders: "şuraya geç" demeden önce o modelin satıcıda önizleme sayılıp sayılmadığına bak.
+- `/image-generation-pricing/`: 7 satıcının görsel modelleri (46 fiyat, `data/image_generation.json`, hesap `estimate_images`), görsel başına ve aylık, 1K, 2K ve 4K için. gpt-image-2 10 Şubat'ta kapanıyor; yerine geçen GPT-Image-2.6'da "low" ayarı 4,2 kat pahalı, "high" yüzde 75 ucuz. Bunu başka sayfada görmedik.
+  OpenAI'ın tablosunda olmayan boylar kendi hesaplayıcısının kuralıyla hesaplanıyor (kılavuz sayfasındaki betik). Tablodaki 13 fiyatın hepsi bu kuralla birebir çıkıyor.
+- Yedinci gözden geçirme fiyatları doğru buldu, on düzeltme yaptırdı: FLUX 3.1 için 4096 × 4096'nın fiyatı 3840 × 2160 diye gösteriliyordu, bir modelin özelliği bütün Google modelleri için yazılmıştı.
+  Ders: satıcının "4K" adını değil, kaç piksele o fiyatı verdiğini oku.
+- `/embedding-pricing/` ve `/vector-database-pricing/`: metni vektöre çevirmenin (17 model, `data/embeddings.json`, hesap `estimate_embeddings`) ve vektörleri saklayıp aramanın (6 satıcı, `data/vector_stores.json`, hesap `estimate_vectors`) aylık fiyatı.
+  Satıcıların her biri başka bir şeyi sayıyor (GB, sayı, okuma birimi, istek, sunucu); sayfa hepsini aynı koleksiyon için tek fiyata çeviriyor. Aynı milyon vektör ayda 2 dolar da tutuyor 425 dolar da.
+  Amazon'un ve Cloudflare'in kendi örnekleri teste yazıldı. Amazon'un ikinci örneğinde son kalem 11 sent farklı yuvarlanmış.
+- Sekizinci gözden geçirme birim fiyatların hepsini doğru buldu, on iki düzeltme yaptırdı: Pinecone Builder'a bir milyon vektör ancak iki ayda yükleniyor, Upstash'in 1 GB sınırı yalnızca metin için,
+  Amazon'da süzülmeyen metin aramada faturalanmıyor, sınırı belli olmayan bir model uzun metinler için öneriliyordu. Ders: bir planın aylık fiyatını yazmadan önce o veriyi oraya yüklemenin ne kadar sürdüğüne bak;
+  bir sınırı kaydederken neyi saydığını satıcının tanımından oku.
+- `/sandbox-pricing/`: yapay zekâ ajanlarının kod çalıştırdığı geçici makinelerin aylık fiyatı, 10 satıcının 12 ürününde (`data/sandboxes.json`, hesap `estimate_sandbox`). Ajan çoğu zaman modeli bekliyor; sayfa kimin
+  beklerken de bütün makineyi faturaladığını, kimin yalnız çalışan işlemciyi saydığını, unutulan makinenin ne zaman kapandığını ve ücretsiz planların kaç saat ettiğini gösteriyor. Aynı iş 0 ile 27,60 dolar arasında.
+  Satıcıların kendi örnekleri teste yazıldı. Ders: "etkin CPU saati" bir satıcıda çekirdek başına, başkasında makine başına olabilir; tanımı satıcının örnek hesabından çıkar.
+- Dokuzuncu gözden geçirme birim fiyatların hepsini doğru buldu, sınırlarda eksik yakaladı: DigitalOcean'ın 4 vCPU'luk boyu yalnız sınırlar sayfasındaydı ve sayfa "yok" diyordu, Cloudflare'in kapanma kuralı
+  eski sürümün belgesinden alınmıştı. Ders: "yok" demeden önce satıcının bütün sayfalarına bak; belgenin başında "eski sürüm" notu var mı oku.
+- `/calculators/`: 20 hesaplayıcının hepsi, her birinin kısa cevabıyla tek sayfada. Menüde yeri var. Eskiden bu sayfalara menüden gidilemiyordu, ana sayfada da telefonda 6.500 piksel aşağıdaydılar.
+  Menü, ana sayfa, alt bilgi ve site haritası artık aynı listeyi okuyor (`web/src/lib/calculators.ts`): yeni hesaplayıcı oraya ve `shareCards.ts` dosyasına eklenince her yerde çıkıyor.
+- Altıncı gözden geçirme de yanlış fiyat bulmadı, beş metni düzelttirdi: önizleme modelleri her yerde "preview" diye geçiyor (`preview` alanı), doğrulanamayan özelliğe "yok" denmiyor, özet kartları neyi dışarıda bıraktığını söylüyor.
+  Ders: bir listeyi kısaltan her özet, kaç satıcıdan kaçını gösterdiğini yazmalı.
+- Hesaplayıcılar yalnız kendi verisini indiriyor (`virtual:data/<parça>`, `astro.config.mjs`). Önceden her sayfa bütün veri kümesini alıyordu ve her yeni sayfa öbürlerini de ağırlaştırıyordu:
+  çoğu sayfada betik 65 kB'den 14-19 kB'ye indi. Yayın denetimi sayfa başına 55 kB'yi geçirmiyor. Ders: yeni sayfa eklerken eski sayfaların ağırlığına da bak.
+- İki yeni girişim kredisi programı: Deepgram for Startups ($100.000 yazıyor, kendi başına başvuran $1.000 ile başlıyor) ve AssemblyAI ($1.500 × 12 ay, tutar yalnız faturalama belgesinde).
+- Üçüncü gözden geçirme yanlış fiyat bulmadı, Actions sayfasında altı düzeltme yaptırdı. En önemlisi: "8 çekirdekte 2,7 dakikada bitmeli" öğüdü sayfanın kendi anlattığı tam dakikaya yuvarlamayı unutuyordu, doğrusu 2 dakika.
+  Ders: bir kuralı anlatan sayfada her öğüdü o kuralla yeniden hesapla.
+- Cloudflare Email Service eklendi (27 servis) ve iki karşılaştırma sayfası: 1.000 e-posta 0,35 dolar, 5 dolarlık Workers Paid planının içinde. Uygulama zaten o plandaysa hesap planı bir kez sayıyor.
+  Gönderim beta ve Cloudflare'in SOC 2 kapsam listesinde adı yok; ikisi de kayıtta yazıyor.
+- Duyuru izleyicisi yalnızca son 45 günün fiyat, plan ve kapanma haberlerini bildiriyor. Eskiden "limit" gibi tek kelimelere bakıp yıllar öncesinin yazılarını döküyordu; gerçek haberler arada kayboluyordu.
+  Cloudflare'in 10 MB'ı aşan duyuru dosyası da sessizce atlanıyormuş, artık okunuyor. Ders: izleyicinin okuyamadığı kaynak hata olarak görünmeli.
+- Seçim kutuları adreste artık sıra numarası yerine ad taşıyabiliyor (`data-name`); liste değişince eski bağlantı başka bir seçeneğe kaymıyor.
+- Turso'yu Supabase satın alıyor (2 Ekim 2026, Turso'nun blogu). Kayda ve karşılaştırma sayfasına yazıldı. Ders: satıcı değişikliklerini yalnızca fiyat sayfasından izlemek yetmiyor.
+
 ## Vardiya: 25 Aralık 2026 (aynı gün yayınlandı)
 
 Haftalık iki yayın hakkı 24 Aralık'ta dolmuştu; sahibi bu sürüme bir defalık onay verdi. Sınır sonrası için aynen geçerli.

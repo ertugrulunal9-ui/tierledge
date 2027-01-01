@@ -1,0 +1,233 @@
+---
+import NeedsScript from '../components/NeedsScript.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import rawBundle from '../data/bundle.json';
+import { BUILD_DATE, checkedSpan, datedTitle, latestOf, longDate, planPrice, rate, usd } from '../lib/display';
+import { applyScheduledPrices, estimateSearch } from '../lib/pricing';
+import { freeSearches, googleNote, MAX_SEARCHES, onceSearches, perThousand, rankSearches, SEARCH_EXAMPLES, searchCells, searchHeadline, WHO } from '../lib/searchApis';
+import { buildBreadcrumbSchema, buildFaqSchema } from '../lib/seo';
+import type { Dataset, SearchApi } from '../lib/types';
+
+const ds = applyScheduledPrices(rawBundle as unknown as Dataset, BUILD_DATE);
+const find = (id: string) => ds.search_apis.find((a) => a.id === id)!;
+const start = SEARCH_EXAMPLES[0].state;
+const rows = rankSearches(ds, start);
+
+const apis = rows.map((r) => r.api);
+const thousand = (a: SearchApi) => perThousand(a)!;
+const tools = rankSearches(ds, { ...start, who: 2 }).map((r) => r.api).sort((a, b) => thousand(a) - thousand(b));
+const vendors = new Set([...apis, ...tools].map((a) => a.provider)).size;
+const checked = ds.search_apis.map((a) => a.last_verified);
+
+const [brave, tavily, tavilyDeep, exa, exaAuto, perplexity, perplexityFast, linkup, parallel, parallelDeep, firecrawl, you, deepseek, ceramic, serper, serpapi, webiq, old, sites] =
+  ['brave-search', 'tavily-basic', 'tavily-advanced', 'exa-lite', 'exa-auto', 'perplexity-search', 'perplexity-fast', 'linkup', 'parallel-fast', 'parallel-advanced', 'firecrawl', 'you-search', 'deepseek-search', 'cloudflare-ceramic', 'serper', 'serpapi', 'web-iq', 'google-custom-search', 'google-agent-search'].map(find);
+const [gpt, claude, gemini, bing] = ['openai-web-search', 'claude-web-search', 'gemini-grounding', 'bing-grounding'].map(find);
+const bill = (a: SearchApi, searches = start.searches) => estimateSearch(a, { searches })!.monthly_usd;
+const month = (a: SearchApi, searches?: number) => usd(bill(a, searches));
+const count = (n: number) => n.toLocaleString('en-US');
+const free = (a: SearchApi) => count(freeSearches(a));
+const dash = (n: number) => (n > 0 ? count(n) : '–');
+
+const closes = longDate(old.closes!);
+const closed = BUILD_DATE >= old.closes!;
+const daily = SEARCH_EXAMPLES[1].state.searches;
+
+const readers = ['openai/gpt-6-luna', 'deepseek/deepseek-v4.1-flash', 'google/gemini-3.8-flash', 'anthropic/claude-sonnet-5.6', 'anthropic/claude-opus-5.6', 'openai/gpt-6.3-astra'].map((id) => ds.models.find((m) => m.id === id)!);
+const sizes = [2_000, 5_000, 20_000];
+/** What the results of a thousand searches cost as input tokens. */
+const reading = (inputPer1m: number, tokens: number) => usd((inputPer1m * tokens * 1000) / 1e6);
+const sonnet = readers[3];
+
+// The text below names these relations, so the data has to agree with them.
+const agree = (ok: boolean, what: string) => {
+  if (!ok) throw new Error(`The search API page says that ${what}`);
+};
+agree(apis.slice(0, 5).every((a) => [ceramic, parallel, deepseek, serper, perplexityFast].includes(a)), 'five products cost $10 or less for its first example');
+agree(bill(perplexityFast) <= 10 && bill(firecrawl) > 20, 'five products cost $10 or less for its first example');
+agree([brave, perplexity, linkup, you, parallelDeep].every((a) => thousand(a) === 5), 'five vendors charge the same price');
+agree([1_500, 5_000, 10_000, 38_000, 100_000, 1_000_000].every((n) => bill(exa, n) < bill(tavily, n)), 'Exa Lite is cheaper than Tavily Basic');
+agree(bill(exaAuto) < bill(tavily) && bill(exaAuto, 100_000) > bill(tavily, 100_000), 'Tavily is cheaper than Exa Auto from a point on');
+agree([10_000, 100_000, 1_000_000].every((n) => bill(serper, n) < bill(serpapi, n)), 'Serper is cheaper than SerpApi');
+agree(thousand(gpt) === thousand(claude), 'OpenAI and Anthropic charge the same');
+agree(bill(parallel, daily) === 0 && tools[0].id === 'deepseek-tool', 'some are free');
+
+const faqs = [
+  {
+    q: 'What is the cheapest web search API?',
+    a: `For 10,000 searches a month Cloudflare's Web Search API with Ceramic.ai costs ${month(ceramic)}, Parallel Fast ${month(parallel)}, DeepSeek ${month(deepseek)}, and Serper and Perplexity Fast Search ${month(serper)} each. Cloudflare's is an open beta. Below ${free(brave)} searches a month you pay nothing at Brave, Tavily, Exa and Parallel. Price says nothing about how good the results are, so run your own questions on two or three of them.`,
+  },
+  {
+    q: 'What replaces the Google Custom Search JSON API?',
+    a: `For up to 50 websites of your choice, Google points to Agent Search (it was called Vertex AI Search). For the whole web Google has no public price, only a contact form. Serper and SerpApi return what Google's result page shows, and Brave, Exa, Parallel and others search an index of their own. Google's old API ${closed ? 'closed' : 'closes'} on ${closes}.`,
+  },
+  {
+    q: 'Is there still a Bing search API?',
+    a: `Not under that name. Microsoft closed the Bing Search APIs on August 11, 2025. Its search API is now called Web IQ and costs ${planPrice(thousand(webiq))} for 1,000 web searches, so 10,000 are ${month(webiq)}. You need a paid Azure subscription, and Microsoft does not let you store the results.`,
+  },
+  {
+    q: 'Which web search APIs have a free plan?',
+    a: `Tavily gives ${free(tavily)} searches a month and Firecrawl ${free(firecrawl)}, both without a card. SerpApi has a free plan with ${free(serpapi)}. Exa resets a free balance of $10 each month, which is ${free(exa)} Lite searches, and may ask for a card to check the account. Brave and Parallel give $5 of credit a month with a card on file, which is ${free(brave)} searches at Brave and ${free(parallel)} at Parallel Fast. You.com lets agents search 100 times a day through its MCP server without an account, and Parallel has a free one for personal use. Gemini includes ${free(gemini)} searches a month on Google for its newer models, once billing is switched on.`,
+  },
+  {
+    q: 'How much does web search cost in the OpenAI and Claude APIs?',
+    a: `${planPrice(thousand(gpt))} for 1,000 searches at both, and the text they find is billed as input tokens on top. Claude counts the results again in each later turn of the conversation. A search API that your code calls as a tool can cost less: 10,000 searches are ${month(claude)} with the built-in tool and ${month(brave)} at Brave.`,
+  },
+  {
+    q: 'Is Tavily cheaper than Exa?',
+    a: `Not than Exa Lite: 10,000 searches cost ${month(exa)} there and ${month(tavily)} with Tavily Basic, and 100,000 cost ${month(exa, 100_000)} and ${month(tavily, 100_000)}. Exa Auto is between them at 10,000 (${month(exaAuto)}) and dearer at 100,000 (${month(exaAuto, 100_000)}). Tavily Advanced counts two credits for each search, which makes 10,000 of them ${month(tavilyDeep)}.`,
+  },
+  {
+    q: 'How much does the Brave Search API cost?',
+    a: `${planPrice(thousand(brave))} for 1,000 requests, with $5 of free credit every month, so the first ${free(brave)} cost nothing. You need a card, and you buy credit in advance. 10,000 requests a month are ${month(brave)}, 100,000 are ${month(brave, 100_000)}. Brave does not let you store the results unless you agree on it with them.`,
+  },
+];
+
+const title = datedTitle('Web Search API Pricing', latestOf(...checked));
+const desc = `10,000 searches a month cost between ${month(ceramic)} and ${month(serpapi)}. Brave, Tavily, Exa, Serper and more on your own number, and what replaces Google's API.`;
+const jsonLd = [
+  buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Calculators', path: '/calculators/' }, { name: 'Web search API pricing', path: '/search-api-pricing/' }]),
+  buildFaqSchema(faqs),
+];
+const sourceName = (url: string, a: SearchApi) => (url === a.sources[0] ? a.name : /vertex/.test(url) ? 'Vertex AI prices' : /bing-tools/.test(url) ? 'Bing in Microsoft Foundry' : /web-iq/.test(url) ? `Web IQ ${/faq/.test(url) ? 'questions' : 'reference'}` : `${a.provider} ${/billing/.test(url) ? 'billing' : /pricing/.test(url) ? 'prices' : /help/.test(url) ? 'help' : 'search guide'}`);
+const named = new Map<string, string>();
+for (const a of ds.search_apis) for (const url of a.sources) if (!named.has(url)) named.set(url, sourceName(url, a));
+---
+<BaseLayout title={title} description={desc} active="calculators" canonicalPath="/search-api-pricing/" jsonLd={jsonLd}>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/calculators/">Calculators</a> / Web search API pricing</nav>
+  <h1>What does a web search API cost?</h1>
+  <p class="subtitle">An app or an AI agent that needs fresh facts has to search the web, and each search is billed. {vendors} vendors, {apis.length} products your code can call and {tools.length} that work inside a model. Last checked {checkedSpan(checked)}.</p>
+
+  <div class="answer-box">
+    <strong>Direct answer:</strong> 10,000 searches a month cost {month(ceramic)} on Cloudflare with Ceramic.ai, {month(parallel)} on Parallel Fast, {month(deepseek)} on DeepSeek, and {month(serper)} on Serper or Perplexity Fast Search. Brave, Linkup, Perplexity, You.com and Parallel Advanced all charge {planPrice(thousand(brave))} for 1,000. Tavily Basic comes to {month(tavily)} and SerpApi to {month(serpapi)}. The search inside the OpenAI and Claude APIs is {month(claude)}, and the tokens come on top. <a href="#google-custom-search">Google's own search API {closed ? 'closed' : 'closes'} on {closes}.</a>
+  </div>
+
+  <div class="panel stack-gap" id="calculator">
+    <h2>Your searches for a month, cheapest first</h2>
+    <NeedsScript />
+    <div class="action-row" role="group" aria-label="Examples">
+      {SEARCH_EXAMPLES.map((e, i) => <button type="button" class:list={['preset-btn', { active: i === 0 }]} aria-pressed={i === 0 ? 'true' : 'false'} data-example={e.id}>{e.label}</button>)}
+    </div>
+    <div class="calc-controls">
+      <div class="control-group">
+        <label for="sa-searches">Searches a month</label>
+        <input id="sa-searches" type="number" min="0" max={MAX_SEARCHES} step="1" value={start.searches} />
+      </div>
+      <div class="control-group">
+        <label for="sa-who">Who runs the search</label>
+        <select id="sa-who">
+          {WHO.map((w) => <option value={w.value} selected={w.value === start.who}>{w.label}</option>)}
+        </select>
+      </div>
+    </div>
+    <div class="action-row">
+      <label class="toggle"><input id="sa-google" type="checkbox" checked={start.google === 1} /> Only results from Google</label>
+    </div>
+    <p class="visually-hidden" role="status" id="sa-status"></p>
+    <div class="calc-result"><strong id="sa-headline">{searchHeadline(rows, start)}</strong><div class="field-note" id="sa-google-note">{googleNote(ds, start, BUILD_DATE)}</div></div>
+    <div class="table-scroll">
+      <table class="ledger versus">
+        <thead><tr><th>Product and plan</th><th class="num">Each 1,000</th><th class="num">Your month</th></tr></thead>
+        <tbody id="sa-rows">
+          {rows.map((r) => {
+            const c = searchCells(r, start);
+            return (
+              <tr>
+                <td><strong>{r.api.name}</strong>{c.plan && ` · ${c.plan}`}<div class="field-note">{c.detail}</div></td>
+                <td class="num">{c.each}</td>
+                <td class:list={['num', { words: !r.est }]}>{r.est ? <strong>{c.month}</strong> : c.month}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+    <p class="field-note" style="margin:10px 0;">List prices without tax, for a search with up to 10 results. "Each 1,000" is your month divided by your searches, so it has the plan and the free part in it. When a pack or a plan is used up before its time, we count the next one. Not counted: a one-time welcome credit, and the tokens of the model that reads the results.</p>
+    <button type="button" class="btn" id="sa-copy">Copy link to this estimate</button>
+  </div>
+
+  <div class="panel" id="google-custom-search">
+    <h2>If your code {closed ? 'used' : 'uses'} Google's Custom Search JSON API</h2>
+    <p class="panel-note">Google {closed ? 'closed' : 'closes'} it on {closes} and takes no new customers. It {closed ? 'gave' : 'gives'} 100 free searches a day and {closed ? 'charged' : 'charges'} {planPrice(thousand(old))} for each 1,000 after that. What to take now depends on what you search:</p>
+    <ul>
+      <li><strong>Only a few websites, such as your own:</strong> Google points to Agent Search, which covers up to 50 domains. The first {free(sites)} searches a month are free. After that, website search costs {rate(thousand(sites))} for 1,000, and an index above 10 GiB, about 20,000 pages, costs extra.</li>
+      <li><strong>The whole web, as Google ranks it:</strong> Google has a contact form and no public price. Serper and SerpApi read Google's result page and hand it over as data. 100 searches a day, which {closed ? 'were' : 'are'} free at Google, cost {month(serper, daily)} a month on Serper and {month(serpapi, daily)} on SerpApi. Google sued SerpApi over this in December 2025, lost two rulings and withdrew the suit in December 2026, <a href="https://serpapi.com/blog/google-v-serpapi-google-drops-its-lawsuit/" target="_blank" rel="noopener noreferrer">as SerpApi reports</a>. It can still file again.</li>
+      <li><strong>The whole web, in any good order:</strong> 100 searches a day cost nothing on Parallel Fast, {month(exa, daily)} on Exa Lite, {month(brave, daily)} on Brave and {month(tavily, daily)} on Tavily. Their results differ from Google's, so compare them on your own questions first.</li>
+    </ul>
+    <p style="margin:0;"><strong>Coming from Bing?</strong> Microsoft closed the Bing Search APIs on <a href="https://learn.microsoft.com/en-us/lifecycle/announcements/bing-search-api-retirement" target="_blank" rel="noopener noreferrer">August 11, 2025</a>. Its new search API is Web IQ, for {planPrice(thousand(webiq))} per 1,000 and with a paid Azure subscription. Grounding with Bing Search ({planPrice(thousand(bing))} per 1,000) still works for agents on Microsoft Foundry and in Azure AI Search, but for new projects Microsoft points to Web IQ.</p>
+  </div>
+
+  <div class="panel" id="free">
+    <h2>What is free, and what one search returns</h2>
+    <div class="table-scroll">
+      <table class="ledger stack three">
+        <thead><tr><th>Product</th><th class="num">Free each month</th><th class="num">Free one time, up to</th><th>One search returns</th></tr></thead>
+        <tbody>
+          {apis.map((a) => (
+            <tr>
+              <td><strong>{a.name}</strong></td>
+              <td class="num" data-label="Free each month">{dash(freeSearches(a))}</td>
+              <td class="num" data-label="Free one time, up to">{dash(onceSearches(a))}</td>
+              <td class="full" data-label="One search returns">{a.returns}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p style="margin:10px 0 0;">Credits are turned into searches at each product's price. If a model has to answer from the results, look at the last column. Passages are often enough. With links and snippets alone, you still have to load the pages yourself. And whole pages can cost more: on Firecrawl a search with the full text of 10 pages is six times as expensive.</p>
+  </div>
+
+  <div class="panel" id="tokens">
+    <h2>Reading the results can cost more than the search</h2>
+    <p class="field-note panel-note">What the results of 1,000 searches cost as input, by the tokens that each search returns.</p>
+    <div class="table-scroll">
+      <table class="ledger stack three">
+        <thead><tr><th>Model that reads them</th>{sizes.map((n) => <th class="num">{count(n)} tokens</th>)}</tr></thead>
+        <tbody>
+          {readers.map((m) => (
+            <tr>
+              <td><strong>{m.name}</strong></td>
+              {sizes.map((n) => <td class="num" data-label={`${count(n)} tokens`}>{reading(m.input_per_1m_usd, n)}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p style="margin:10px 0 0;">Four characters are about one token, so ten passages of 800 characters are 2,000 tokens, and ten pages of 8,000 characters are 20,000. With 5,000 tokens a search, {sonnet.name} reads for {reading(sonnet.input_per_1m_usd, 5_000)} what Brave finds for {planPrice(thousand(brave))}. Ask for fewer results or shorter passages before you look for a cheaper search. <a href="/llm/">Compare the models on your own tokens</a>.</p>
+  </div>
+
+  <div class="panel" id="inside-the-model">
+    <h2>When the model searches by itself</h2>
+    <div class="table-scroll">
+      <table class="ledger stack three">
+        <thead><tr><th>Tool</th><th class="num">1,000 searches</th><th class="num">Free each month</th><th>What else is billed</th></tr></thead>
+        <tbody>
+          {tools.map((a) => (
+            <tr>
+              <td><strong>{a.name}</strong></td>
+              <td class="num" data-label="1,000 searches">{thousand(a) === 0 ? 'free' : rate(thousand(a))}</td>
+              <td class="num" data-label="Free each month">{dash(freeSearches(a))}</td>
+              <td class="full" data-label="What else is billed">{a.returns}. {a.note}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p style="margin:10px 0 0;">The built-in tool is the least work, and the model decides how often it searches, so set a limit for each answer. You can also give the same model a search API of your choice as a function. Then you pay that API's price, choose how much text comes back, and can move to another model later.</p>
+  </div>
+
+  <div class="panel">
+    <h2>Questions about search API prices</h2>
+    <div class="faq-list">
+      {faqs.map((f) => (<div class="faq-item"><h3>{f.q}</h3><p>{f.a}</p></div>))}
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Sources and the next step</h2>
+    <p style="margin:0;">Prices: {[...named].map(([url, name], i) => <>{i > 0 && ', '}<a href={url} target="_blank" rel="noopener noreferrer">{name}</a></>)}. No vendor pays for a place on this page. Next: <a href="/embedding-pricing/">what it costs to search your own documents</a>, <a href="/sandbox-pricing/">what a machine for the agent's code costs</a>, <a href="/ai-agent-cost/">what a whole agent task costs</a>, and <a href="/">the price of the whole stack</a>.</p>
+  </div>
+
+  <script>
+    import '../scripts/searchCalculator';
+  </script>
+</BaseLayout>

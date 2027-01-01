@@ -7,7 +7,7 @@
   "last_verified": "2026-12-24",
   "cheaper_alternative_id": "cloudflare",
   "bills_requests": true,
-  "field_note": "Hobby is free only for non-commercial personal work. The moment you charge users or add a second deploying dev, you jump to $20/seat/mo Pro.",
+  "field_note": "Hobby is free, but only for personal or non-commercial use. For a business, or when a second person deploys, you need Pro at $20/mo for each person who deploys.",
   "tiers": [
     {
       "id": "hobby",
@@ -146,15 +146,15 @@
       "id": "vercel-commercial",
       "severity": "critical",
       "trigger": "commercial_disallowed",
-      "headline": "Hobby forbids commercial use",
-      "detail": "Monetized apps must run on Pro ($20/seat/mo) even at 100 users."
+      "headline": "The free Hobby plan forbids commercial use",
+      "detail": "Vercel's terms allow Hobby only for personal or non-commercial use. An app for a business needs Pro, $20/mo for each person who deploys, even with 100 users."
     },
     {
       "id": "vercel-extra-seat",
       "severity": "warning",
       "trigger": "extra_seats",
-      "headline": "Per-seat deploying tax",
-      "detail": "Each additional deploying team member adds $20/mo on Pro."
+      "headline": "Each person who deploys costs $20/mo",
+      "detail": "On Pro every team member who deploys needs a paid seat."
     },
     {
       "id": "vercel-egress",

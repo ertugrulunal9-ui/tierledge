@@ -3,7 +3,7 @@ import LlmControls from '../../components/LlmControls.astro';
 import SpendLimitPanel from '../../components/SpendLimitPanel.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import rawBundle from '../../data/bundle.json';
-import { BUILD_DATE, checkedSpan, datedTitle, latestOf, listNames, modelSlug, peakRateNote, rate, scheduledWriteNote, shortName, usd } from '../../lib/display';
+import { BUILD_DATE, capitalized, checkedSpan, datedTitle, latestOf, listNames, longFrom, modelSlug, peakRateNote, rate, scheduledWriteNote, shortName, usd } from '../../lib/display';
 import { cacheWriteCeiling, describeUsage, inWords, LLM_START, rankModels, tiedModels, WORKLOADS, type RankedModel } from '../../lib/llm';
 import { brandBill, LLM_BRANDS, rateRows, type LlmBrand } from '../../lib/llmBrands';
 import { llmPairs } from '../../lib/llmCompare';
@@ -52,7 +52,7 @@ const longSentence = thresholds.map((t) => {
   const at = stepped.filter((m) => m.long_context_threshold_tokens === t);
   const top = at.reduce((a, b) => (b.long_context_input_per_1m_usd! > a.long_context_input_per_1m_usd! ? b : a));
   const rates = `${rate(top.long_context_input_per_1m_usd!)} in and ${rate(top.long_context_output_per_1m_usd!)} out`;
-  return `Above ${t.toLocaleString('en-US')} input tokens ${at.length === models.length ? `every one of them costs more, up to ${rates}` : `${listNames(at.map((m) => shortName(m.name)))} costs ${at.length === 1 ? '' : 'up to '}${rates}`}. `;
+  return `${capitalized(longFrom(t))} input tokens ${at.length === models.length ? `every one of them costs more, up to ${rates}` : `${listNames(at.map((m) => shortName(m.name)))} costs ${at.length === 1 ? '' : 'up to '}${rates}`}. `;
 }).join('');
 const priceRange = dated((ms) => {
   const { low, high } = ends(ms, start);
@@ -82,7 +82,7 @@ const discounts = [...new Set(batched.map((m) => m.batch_discount_pct))];
 if (discounts.length > 1) throw new Error(`${brand.name} batch discounts differ by model: rewrite the batch answer`);
 const batchAnswer = batched.length === 0
   ? `No. ${brand.provider} publishes no batch price.${peak && ` ${peak}`}`
-  : `Yes. Requests sent through the ${brand.provider} batch API cost ${discounts[0]}% less${batched.length === all.length ? ' on every model listed here' : ` on ${listNames(batched.map((m) => shortName(m.name)))}`}. Results can take up to 24 hours.`;
+  : `Yes. Requests sent through the ${brand.provider} batch API cost ${discounts[0]}% less${batched.length === all.length ? ' on every model listed here' : ` on ${listNames(batched.map((m) => shortName(m.name)))}`}. Results can take a day.${brand.batchNote ? ` ${brand.batchNote}` : ''}`;
 
 const agent = WORKLOADS.find((w) => w.id === 'agent')!;
 const steady = rankModels(models.filter((m) => !m.scheduled_price), start);
@@ -99,6 +99,7 @@ const announcedWrites = announced.includes(example) ? cacheWriteCeiling({ ...exa
 const writeSentence = [
   writes > 0 ? ` Writing new input to the cache can add up to ${usd(writes)}/mo.` : writers.length > 0 && ` Writing new input to the cache costs extra on ${listNames(writers.map((m) => shortName(m.name)))}.`,
   announced.length > 0 && ` From ${writeDate}, writing new input to the cache costs extra on ${listNames(announced.map((m) => shortName(m.name)))}${announcedWrites > 0 ? `: up to ${usd(announcedWrites)}/mo more in this example` : ''}.`,
+  brand.cacheNote && ` ${brand.cacheNote}`,
 ].filter(Boolean).join('');
 const cachingAnswer = `Cached input costs ${share} of the normal input rate${shares[0] === shares[shares.length - 1] ? '' : ', depending on the model'}. Our coding agent example sends ${agent.requestsPerDay} requests a day with ${agent.inputTokens.toLocaleString('en-US')} input tokens each. On ${shortName(example.name)} it costs ${usd(monthly(agent.cachePct))}/mo with ${agent.cachePct}% of the input cached, and ${usd(monthly(0))}/mo without caching${atPeak && `, both${atPeak}`}.${writeSentence}`;
 
@@ -106,7 +107,7 @@ const longAnswer = stepped.length === 0
   ? `We have not recorded a separate rate for long prompts on any ${brand.name} model listed here.`
   : `Yes. ${thresholds.map((t) => {
     const at = stepped.filter((m) => m.long_context_threshold_tokens === t);
-    return `Above ${t.toLocaleString('en-US')} input tokens, ${at.length === models.length ? 'every current model' : listNames(at.map((m) => shortName(m.name)))} bills the whole request at a higher rate`;
+    return `${capitalized(longFrom(t))} input tokens, ${at.length === models.length ? 'every current model' : listNames(at.map((m) => shortName(m.name)))} bills the whole request at a higher rate`;
   }).join('. ')}.${stepped.length < models.length ? ` We have not recorded one for the other current ${brand.name} models.` : ''}${stepped.length > 0 ? ' The rates on this page show it for every model that has one.' : ''}`;
 
 const peakHours = models.find((m) => m.peak_hours)?.peak_hours;
@@ -200,6 +201,7 @@ const jsonLd = [
     {older.length > 0 && (
       <>
         <h3>Still on an older {brand.name} model?</h3>
+        {older.some((m) => m.shutdown) && <p class="field-note panel-note">{brand.provider} has given shutdown dates for some of them. <a href="/llm/shutdown-dates/">All dates, and the bill with thinking tokens</a>.</p>}
         <div class="table-scroll">
           <table class="ledger versus">
             <thead><tr><th>Model</th><th class="num">Monthly</th><th class="num">On the newer model</th></tr></thead>
@@ -238,6 +240,7 @@ const jsonLd = [
         </div>
       </>
     ))}
+    {brand.others && <p class="field-note" style="margin:10px 0 0;">{brand.others.note}</p>}
     <div class="action-row" style="margin:10px 0 0;">
       <a class="btn" href={official} target="_blank" rel="noopener noreferrer">Official pricing page</a>
       <a class="btn" href={reportIssueUrl(`Outdated price: ${brand.name} API`, `Source: ${official}\nLast verified: ${latest}`)} target="_blank" rel="noopener noreferrer">Report an outdated price</a>
@@ -287,6 +290,13 @@ const jsonLd = [
       {faqs.map((f) => (<div class="faq-item"><h3>{f.q}</h3><p>{f.a}</p></div>))}
     </div>
   </div>
+
+  {brand.slug === 'deepseek' && (
+    <div class="panel">
+      <h2>The same models on other hosts</h2>
+      <p style="margin:0;">DeepSeek's models are open, so other companies sell them too, some for less and without peak hours: <a href="/open-model-pricing/deepseek/">DeepSeek prices on {ds.model_hosts.filter((h) => h.makes !== 'DeepSeek' && h.prices.some((p) => p.model.startsWith('deepseek-'))).length} other hosts</a>.</p>
+    </div>
+  )}
 
   <div class="panel">
     <h2>Other API price calculators</h2>

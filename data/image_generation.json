@@ -1,0 +1,932 @@
+[
+  {
+    "id": "openai-2.6-low",
+    "provider": "OpenAI",
+    "name": "GPT-Image-2.6",
+    "quality": "low",
+    "api_names": [
+      "gpt-image-2.6-flare",
+      "gpt-image-2.6-sunburst"
+    ],
+    "usd_1k": 0.02472,
+    "usd_2k": 0.05004,
+    "usd_4k": 0.04677,
+    "batch_discount_pct": null,
+    "free_usd_per_day": 0,
+    "plan_usd": 0,
+    "closes": null,
+    "note": "824 tokens at 1024 × 1024.",
+    "free": null,
+    "source_url": "https://developers.openai.com/api/docs/guides/image-generation",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "openai-2.6-medium",
+    "provider": "OpenAI",
+    "name": "GPT-Image-2.6",
+    "quality": "medium",
+    "api_names": [
+      "gpt-image-2.6-flare",
+      "gpt-image-2.6-sunburst"
+    ],
+    "usd_1k": 0.04347,
+    "usd_2k": 0.08832,
+    "usd_4k": 0.08565,
+    "batch_discount_pct": null,
+    "free_usd_per_day": 0,
+    "plan_usd": 0,
+    "closes": null,
+    "note": "1,449 tokens at 1024 × 1024.",
+    "free": null,
+    "source_url": "https://developers.openai.com/api/docs/guides/image-generation",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "openai-2.6-high",
+    "provider": "OpenAI",
+    "name": "GPT-Image-2.6",
+    "quality": "high",
+    "api_names": [
+      "gpt-image-2.6-flare",
+      "gpt-image-2.6-sunburst"
+    ],
+    "usd_1k": 0.05268,
+    "usd_2k": 0.10704,
+    "usd_4k": 0.10008,
+    "batch_discount_pct": null,
+    "free_usd_per_day": 0,
+    "plan_usd": 0,
+    "closes": null,
+    "note": "1,756 tokens at 1024 × 1024.",
+    "free": null,
+    "source_url": "https://developers.openai.com/api/docs/guides/image-generation",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "openai-2.6-xhigh",
+    "provider": "OpenAI",
+    "name": "GPT-Image-2.6",
+    "quality": "xhigh",
+    "api_names": [
+      "gpt-image-2.6-flare",
+      "gpt-image-2.6-sunburst"
+    ],
+    "usd_1k": 0.09366,
+    "usd_2k": 0.19029,
+    "usd_4k": 0.1779,
+    "batch_discount_pct": null,
+    "free_usd_per_day": 0,
+    "plan_usd": 0,
+    "closes": null,
+    "note": "3,122 tokens at 1024 × 1024.",
+    "free": null,
+    "source_url": "https://developers.openai.com/api/docs/guides/image-generation",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "openai-2.6-max",
+    "provider": "OpenAI",
+    "name": "GPT-Image-2.6",
+    "quality": "max",
+    "api_names": [
+      "gpt-image-2.6-flare",
+      "gpt-image-2.6-sunburst"
+    ],
+    "usd_1k": 0.21072,
+    "usd_2k": 0.42816,
+    "usd_4k": 0.40026,
+    "batch_discount_pct": null,
+    "free_usd_per_day": 0,
+    "plan_usd": 0,
+    "closes": null,
+    "note": "7,024 tokens at 1024 × 1024.",
+    "free": null,
+    "source_url": "https://developers.openai.com/api/docs/guides/image-generation",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "openai-2.5-low",
+    "provider": "OpenAI",
+    "name": "GPT-Image-2.5",
+    "quality": "low",
+    "api_names": [
+      "gpt-image-2.5-flare",
+      "gpt-image-2.5-sunburst"
+    ],
+    "usd_1k": 0.00588,
+    "usd_2k": 0.01191,
+    "usd_4k": 0.01113,
+    "batch_discount_pct": 50,
+    "free_usd_per_day": 0,
+    "plan_usd": 0,
+    "closes": null,
+    "note": "196 tokens at 1024 × 1024.",
+    "free": null,
+    "source_url": "https://developers.openai.com/api/docs/guides/image-generation",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "openai-2.5-medium",
+    "provider": "OpenAI",
+    "name": "GPT-Image-2.5",
+    "quality": "medium",
+    "api_names": [
+      "gpt-image-2.5-flare",
+      "gpt-image-2.5-sunburst"
+    ],
+    "usd_1k": 0.01317,
+    "usd_2k": 0.02676,
+    "usd_4k": 0.02595,
+    "batch_discount_pct": 50,
+    "free_usd_per_day": 0,
+    "plan_usd": 0,
+    "closes": null,
+    "note": "439 tokens at 1024 × 1024.",
+    "free": null,
+    "source_url": "https://developers.openai.com/api/docs/guides/image-generation",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "openai-2.5-high",
+    "provider": "OpenAI",
+    "name": "GPT-Image-2.5",
+    "quality": "high",
+    "api_names": [
+      "gpt-image-2.5-flare",
+      "gpt-image-2.5-sunburst"
+    ],
+    "usd_1k": 0.05268,
+    "usd_2k": 0.10704,
+    "usd_4k": 0.10008,
+    "batch_discount_pct": 50,
+    "free_usd_per_day": 0,
+    "plan_usd": 0,
+    "closes": null,
+    "note": "1,756 tokens at 1024 × 1024.",
+    "free": null,
+    "source_url": "https://developers.openai.com/api/docs/guides/image-generation",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "openai-2.5-xhigh",
+    "provider": "OpenAI",
+    "name": "GPT-Image-2.5",
+    "quality": "xhigh",
+    "api_names": [
+      "gpt-image-2.5-flare",
+      "gpt-image-2.5-sunburst"
+    ],
+    "usd_1k": 0.09366,
+    "usd_2k": 0.19029,
+    "usd_4k": 0.1779,
+    "batch_discount_pct": 50,
+    "free_usd_per_day": 0,
+    "plan_usd": 0,
+    "closes": null,
+    "note": "3,122 tokens at 1024 × 1024.",
+    "free": null,
+    "source_url": "https://developers.openai.com/api/docs/guides/image-generation",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "openai-2.5-max",
+    "provider": "OpenAI",
+    "name": "GPT-Image-2.5",
+    "quality": "max",
+    "api_names": [
+      "gpt-image-2.5-flare",
+      "gpt-image-2.5-sunburst"
+    ],
+    "usd_1k": 0.21072,
+    "usd_2k": 0.42816,
+    "usd_4k": 0.40026,
+    "batch_discount_pct": 50,
+    "free_usd_per_day": 0,
+    "plan_usd": 0,
+    "closes": null,
+    "note": "7,024 tokens at 1024 × 1024.",
+    "free": null,
+    "source_url": "https://developers.openai.com/api/docs/guides/image-generation",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "openai-2-low",
+    "provider": "OpenAI",
+    "name": "GPT-Image-2",
+    "quality": "low",
+    "api_names": [
+      "gpt-image-2"
+    ],
+    "usd_1k": 0.00588,
+    "usd_2k": 0.01191,
+    "usd_4k": 0.01113,
+    "batch_discount_pct": 50,
+    "free_usd_per_day": 0,
+    "plan_usd": 0,
+    "closes": "2027-02-10",
+    "note": "196 tokens at 1024 × 1024.",
+    "free": null,
+    "source_url": "https://developers.openai.com/api/docs/guides/image-generation",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "openai-2-medium",
+    "provider": "OpenAI",
+    "name": "GPT-Image-2",
+    "quality": "medium",
+    "api_names": [
+      "gpt-image-2"
+    ],
+    "usd_1k": 0.05268,
+    "usd_2k": 0.10704,
+    "usd_4k": 0.10008,
+    "batch_discount_pct": 50,
+    "free_usd_per_day": 0,
+    "plan_usd": 0,
+    "closes": "2027-02-10",
+    "note": "1,756 tokens at 1024 × 1024.",
+    "free": null,
+    "source_url": "https://developers.openai.com/api/docs/guides/image-generation",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "openai-2-high",
+    "provider": "OpenAI",
+    "name": "GPT-Image-2",
+    "quality": "high",
+    "api_names": [
+      "gpt-image-2"
+    ],
+    "usd_1k": 0.21072,
+    "usd_2k": 0.42816,
+    "usd_4k": 0.40026,
+    "batch_discount_pct": 50,
+    "free_usd_per_day": 0,
+    "plan_usd": 0,
+    "closes": "2027-02-10",
+    "note": "7,024 tokens at 1024 × 1024.",
+    "free": null,
+    "source_url": "https://developers.openai.com/api/docs/guides/image-generation",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "google-nano-banana-3",
+    "provider": "Google",
+    "name": "Nano Banana 3",
+    "quality": null,
+    "api_names": [
+      "gemini-nano-banana-3"
+    ],
+    "usd_1k": 0.0336,
+    "usd_2k": 0.0504,
+    "usd_4k": 0.1134,
+    "batch_discount_pct": 50,
+    "free_usd_per_day": 0,
+    "plan_usd": 0,
+    "closes": null,
+    "note": "Thinking is billed on top. Also makes 8K pictures at $0.3402 each.",
+    "free": null,
+    "source_url": "https://ai.google.dev/gemini-api/docs/pricing",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "google-nano-banana-2.1",
+    "provider": "Google",
+    "name": "Nano Banana 2.1",
+    "quality": null,
+    "api_names": [
+      "gemini-nano-banana-2.1"
+    ],
+    "usd_1k": 0.0336,
+    "usd_2k": 0.0504,
+    "usd_4k": 0.1134,
+    "batch_discount_pct": 50,
+    "free_usd_per_day": 0,
+    "plan_usd": 0,
+    "closes": null,
+    "note": "Thinking is billed on top.",
+    "free": null,
+    "source_url": "https://ai.google.dev/gemini-api/docs/pricing",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "google-3.1-flash-image",
+    "provider": "Google",
+    "name": "Gemini 3.1 Flash Image (Nano Banana 2)",
+    "quality": null,
+    "api_names": [
+      "gemini-3.1-flash-image"
+    ],
+    "usd_1k": 0.0672,
+    "usd_2k": 0.1008,
+    "usd_4k": 0.1512,
+    "batch_discount_pct": null,
+    "free_usd_per_day": 0,
+    "plan_usd": 0,
+    "closes": null,
+    "note": "Thinking is billed on top. Also makes pictures of 512 pixels at $0.045 each.",
+    "free": null,
+    "source_url": "https://ai.google.dev/gemini-api/docs/pricing",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "google-3.1-flash-lite-image",
+    "provider": "Google",
+    "name": "Gemini 3.1 Flash Lite Image (Nano Banana 2 Lite)",
+    "quality": null,
+    "api_names": [
+      "gemini-3.1-flash-lite-image"
+    ],
+    "usd_1k": 0.0336,
+    "usd_2k": null,
+    "usd_4k": null,
+    "batch_discount_pct": 50,
+    "free_usd_per_day": 0,
+    "plan_usd": 0,
+    "closes": null,
+    "note": "Up to 1024 × 1024. Thinking is billed on top.",
+    "free": null,
+    "source_url": "https://ai.google.dev/gemini-api/docs/pricing",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "google-3-pro-image",
+    "provider": "Google",
+    "name": "Gemini 3 Pro Image (Nano Banana Pro)",
+    "quality": null,
+    "api_names": [
+      "gemini-3-pro-image"
+    ],
+    "usd_1k": 0.1344,
+    "usd_2k": 0.1344,
+    "usd_4k": 0.24,
+    "batch_discount_pct": null,
+    "free_usd_per_day": 0,
+    "plan_usd": 0,
+    "closes": null,
+    "note": "2K costs the same as 1K. Thinking is billed on top.",
+    "free": null,
+    "source_url": "https://ai.google.dev/gemini-api/docs/pricing",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "google-2.5-flash-image",
+    "provider": "Google",
+    "name": "Gemini 2.5 Flash Image (Nano Banana)",
+    "quality": null,
+    "api_names": [
+      "gemini-2.5-flash-image"
+    ],
+    "usd_1k": 0.0387,
+    "usd_2k": null,
+    "usd_4k": null,
+    "batch_discount_pct": 50,
+    "free_usd_per_day": 0,
+    "plan_usd": 0,
+    "closes": "2027-03-15",
+    "note": "Up to 1024 × 1024.",
+    "free": null,
+    "source_url": "https://ai.google.dev/gemini-api/docs/pricing",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "cloudflare-flux-1-schnell",
+    "provider": "Cloudflare Workers AI",
+    "name": "FLUX.1 schnell",
+    "quality": null,
+    "api_names": [
+      "@cf/black-forest-labs/flux-1-schnell"
+    ],
+    "usd_1k": 0.0006336,
+    "usd_2k": null,
+    "usd_4k": null,
+    "batch_discount_pct": null,
+    "free_usd_per_day": 0.11,
+    "plan_usd": 5,
+    "closes": null,
+    "note": "With its 4 standard steps. You cannot choose the size, so we price 1024 × 1024.",
+    "free": "10,000 Neurons a day, 173 pictures of 1024 × 1024 on this model.",
+    "source_url": "https://developers.cloudflare.com/workers-ai/platform/pricing/",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "cloudflare-flux-2-klein-4b",
+    "provider": "Cloudflare Workers AI",
+    "name": "FLUX.2 klein 4B",
+    "quality": null,
+    "api_names": [
+      "@cf/black-forest-labs/flux-2-klein-4b"
+    ],
+    "usd_1k": 0.0011462,
+    "usd_2k": null,
+    "usd_4k": null,
+    "batch_discount_pct": null,
+    "free_usd_per_day": 0.11,
+    "plan_usd": 5,
+    "closes": null,
+    "note": "Up to 1920 pixels a side.",
+    "free": "10,000 Neurons a day, 95 pictures of 1024 × 1024 on this model.",
+    "source_url": "https://developers.cloudflare.com/workers-ai/platform/pricing/",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "cloudflare-flux-2-klein-9b",
+    "provider": "Cloudflare Workers AI",
+    "name": "FLUX.2 klein 9B",
+    "quality": null,
+    "api_names": [
+      "@cf/black-forest-labs/flux-2-klein-9b"
+    ],
+    "usd_1k": 0.01500004,
+    "usd_2k": null,
+    "usd_4k": null,
+    "batch_discount_pct": null,
+    "free_usd_per_day": 0.11,
+    "plan_usd": 5,
+    "closes": null,
+    "note": "Up to 1920 pixels a side.",
+    "free": "10,000 Neurons a day, 7 pictures of 1024 × 1024 on this model.",
+    "source_url": "https://developers.cloudflare.com/workers-ai/platform/pricing/",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "cloudflare-flux-2-dev",
+    "provider": "Cloudflare Workers AI",
+    "name": "FLUX.2 dev",
+    "quality": null,
+    "api_names": [
+      "@cf/black-forest-labs/flux-2-dev"
+    ],
+    "usd_1k": 0.04125,
+    "usd_2k": null,
+    "usd_4k": null,
+    "batch_discount_pct": null,
+    "free_usd_per_day": 0.11,
+    "plan_usd": 5,
+    "closes": null,
+    "note": "With 25 steps, as in Cloudflare's example. Every step is billed. Up to 1920 pixels a side.",
+    "free": "10,000 Neurons a day, 2 pictures of 1024 × 1024 on this model.",
+    "source_url": "https://developers.cloudflare.com/workers-ai/platform/pricing/",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "cloudflare-phoenix",
+    "provider": "Cloudflare Workers AI",
+    "name": "Leonardo Phoenix 1.0",
+    "quality": null,
+    "api_names": [
+      "@cf/leonardo/phoenix-1.0"
+    ],
+    "usd_1k": 0.02607,
+    "usd_2k": 0.09603,
+    "usd_4k": null,
+    "batch_discount_pct": null,
+    "free_usd_per_day": 0.11,
+    "plan_usd": 5,
+    "closes": null,
+    "note": "With its 25 standard steps.",
+    "free": "10,000 Neurons a day, 4 pictures of 1024 × 1024 on this model.",
+    "source_url": "https://developers.cloudflare.com/workers-ai/platform/pricing/",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "xai-imagine-2-low",
+    "provider": "xAI",
+    "name": "Grok Imagine Image 2.0",
+    "quality": "low",
+    "api_names": [
+      "grok-imagine-image-2.0"
+    ],
+    "usd_1k": 0.04,
+    "usd_2k": 0.06,
+    "usd_4k": null,
+    "batch_discount_pct": null,
+    "free_usd_per_day": 0,
+    "plan_usd": 0,
+    "closes": null,
+    "note": "Every picture you send along adds $0.01.",
+    "free": null,
+    "source_url": "https://docs.grok.com/developers/pricing",
+    "last_verified": "2026-12-29"
+  },
+  {
+    "id": "xai-imagine-2-medium",
+    "provider": "xAI",
+    "name": "Grok Imagine Image 2.0",
+    "quality": "medium",
+    "api_names": [
+      "grok-imagine-image-2.0"
+    ],
+    "usd_1k": 0.06,
+    "usd_2k": 0.08,
+    "usd_4k": null,
+    "batch_discount_pct": null,
+    "free_usd_per_day": 0,
+    "plan_usd": 0,
+    "closes": null,
+    "note": "Every picture you send along adds $0.01.",
+    "free": null,
+    "source_url": "https://docs.grok.com/developers/pricing",
+    "last_verified": "2026-12-29"
+  },
+  {
+    "id": "xai-imagine",
+    "provider": "xAI",
+    "name": "Grok Imagine Image",
+    "quality": null,
+    "api_names": [
+      "grok-imagine-image"
+    ],
+    "usd_1k": 0.02,
+    "usd_2k": 0.02,
+    "usd_4k": null,
+    "batch_discount_pct": null,
+    "free_usd_per_day": 0,
+    "plan_usd": 0,
+    "closes": null,
+    "note": "2K costs the same as 1K. Every picture you send along adds $0.002.",
+    "free": null,
+    "source_url": "https://docs.grok.com/developers/pricing",
+    "last_verified": "2026-12-29"
+  },
+  {
+    "id": "bfl-flux-3.1-fast",
+    "provider": "Black Forest Labs",
+    "name": "FLUX 3.1 Image",
+    "quality": "fast",
+    "api_names": [
+      "flux-3.1-image"
+    ],
+    "usd_1k": 0.015,
+    "usd_2k": 0.04,
+    "usd_4k": 0.066,
+    "batch_discount_pct": null,
+    "free_usd_per_day": 0,
+    "plan_usd": 0,
+    "closes": null,
+    "note": "Editing costs the same. A picture of 4096 × 4096 costs $0.11.",
+    "free": null,
+    "source_url": "https://bfl.ai/pricing",
+    "last_verified": "2027-01-01"
+  },
+  {
+    "id": "bfl-flux-3.1-quality",
+    "provider": "Black Forest Labs",
+    "name": "FLUX 3.1 Image",
+    "quality": "quality",
+    "api_names": [
+      "flux-3.1-image"
+    ],
+    "usd_1k": 0.03,
+    "usd_2k": 0.06,
+    "usd_4k": 0.13,
+    "batch_discount_pct": null,
+    "free_usd_per_day": 0,
+    "plan_usd": 0,
+    "closes": null,
+    "note": "The default mode. Editing costs the same. A picture of 4096 × 4096 costs $0.28.",
+    "free": null,
+    "source_url": "https://bfl.ai/pricing",
+    "last_verified": "2027-01-01"
+  },
+  {
+    "id": "bfl-flux-3",
+    "provider": "Black Forest Labs",
+    "name": "FLUX 3 Image",
+    "quality": null,
+    "api_names": [
+      "flux-3-image"
+    ],
+    "usd_1k": 0.048,
+    "usd_2k": 0.1,
+    "usd_4k": 0.607,
+    "batch_discount_pct": null,
+    "free_usd_per_day": 0,
+    "plan_usd": 0,
+    "closes": null,
+    "note": "4K here is up to 4096 × 4096.",
+    "free": null,
+    "source_url": "https://bfl.ai/pricing",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "bfl-flux-3-klein",
+    "provider": "Black Forest Labs",
+    "name": "FLUX 3 Image Klein",
+    "quality": null,
+    "api_names": [
+      "flux-3-image-klein"
+    ],
+    "usd_1k": 0.009,
+    "usd_2k": 0.014,
+    "usd_4k": 0.036,
+    "batch_discount_pct": null,
+    "free_usd_per_day": 0,
+    "plan_usd": 0,
+    "closes": null,
+    "note": "Editing costs the same. 4K here is up to 4096 × 4096.",
+    "free": null,
+    "source_url": "https://bfl.ai/pricing",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "bfl-flux-2-klein-4b",
+    "provider": "Black Forest Labs",
+    "name": "FLUX.2 klein 4B",
+    "quality": null,
+    "api_names": [
+      "flux-2-klein-4b"
+    ],
+    "usd_1k": 0.014,
+    "usd_2k": 0.017,
+    "usd_4k": null,
+    "batch_discount_pct": null,
+    "free_usd_per_day": 0,
+    "plan_usd": 0,
+    "closes": null,
+    "note": "The price of its maker. Cloudflare serves the same open model for less.",
+    "free": null,
+    "source_url": "https://bfl.ai/pricing",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "ideogram-4.6-very-low",
+    "provider": "Ideogram",
+    "name": "Ideogram 4.6",
+    "quality": "very low",
+    "api_names": [
+      "ideogram-4-6"
+    ],
+    "usd_1k": 0.008,
+    "usd_2k": 0.008,
+    "usd_4k": null,
+    "batch_discount_pct": null,
+    "free_usd_per_day": 0,
+    "plan_usd": 0,
+    "closes": null,
+    "note": "2K costs the same as 1K.",
+    "free": null,
+    "source_url": "https://ideogram.ai/pricing/api/",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "ideogram-4.6-low",
+    "provider": "Ideogram",
+    "name": "Ideogram 4.6",
+    "quality": "low",
+    "api_names": [
+      "ideogram-4-6"
+    ],
+    "usd_1k": 0.03,
+    "usd_2k": 0.03,
+    "usd_4k": 0.06,
+    "batch_discount_pct": null,
+    "free_usd_per_day": 0,
+    "plan_usd": 0,
+    "closes": null,
+    "note": "2K costs the same as 1K.",
+    "free": null,
+    "source_url": "https://ideogram.ai/pricing/api/",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "ideogram-4.6-medium",
+    "provider": "Ideogram",
+    "name": "Ideogram 4.6",
+    "quality": "medium",
+    "api_names": [
+      "ideogram-4-6"
+    ],
+    "usd_1k": 0.06,
+    "usd_2k": 0.06,
+    "usd_4k": 0.12,
+    "batch_discount_pct": null,
+    "free_usd_per_day": 0,
+    "plan_usd": 0,
+    "closes": null,
+    "note": "2K costs the same as 1K. With pictures you send along, 4K costs $0.20.",
+    "free": null,
+    "source_url": "https://ideogram.ai/pricing/api/",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "ideogram-4.6-high",
+    "provider": "Ideogram",
+    "name": "Ideogram 4.6",
+    "quality": "high",
+    "api_names": [
+      "ideogram-4-6"
+    ],
+    "usd_1k": 0.1,
+    "usd_2k": 0.1,
+    "usd_4k": 0.2,
+    "batch_discount_pct": null,
+    "free_usd_per_day": 0,
+    "plan_usd": 0,
+    "closes": null,
+    "note": "2K costs the same as 1K. With pictures you send along: $0.22, in 4K $0.60.",
+    "free": null,
+    "source_url": "https://ideogram.ai/pricing/api/",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "ideogram-p-image-very-low",
+    "provider": "Ideogram",
+    "name": "P-Image Ideogram",
+    "quality": "very low",
+    "api_names": [
+      "p-image-ideogram"
+    ],
+    "usd_1k": 0.003,
+    "usd_2k": 0.006,
+    "usd_4k": null,
+    "batch_discount_pct": null,
+    "free_usd_per_day": 0,
+    "plan_usd": 0,
+    "closes": null,
+    "note": "A fast model for large volumes.",
+    "free": null,
+    "source_url": "https://ideogram.ai/pricing/api/",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "ideogram-p-image-low",
+    "provider": "Ideogram",
+    "name": "P-Image Ideogram",
+    "quality": "low",
+    "api_names": [
+      "p-image-ideogram"
+    ],
+    "usd_1k": 0.0075,
+    "usd_2k": 0.015,
+    "usd_4k": null,
+    "batch_discount_pct": null,
+    "free_usd_per_day": 0,
+    "plan_usd": 0,
+    "closes": null,
+    "note": "A fast model for large volumes.",
+    "free": null,
+    "source_url": "https://ideogram.ai/pricing/api/",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "ideogram-p-image-medium",
+    "provider": "Ideogram",
+    "name": "P-Image Ideogram",
+    "quality": "medium",
+    "api_names": [
+      "p-image-ideogram"
+    ],
+    "usd_1k": 0.01,
+    "usd_2k": 0.02,
+    "usd_4k": null,
+    "batch_discount_pct": null,
+    "free_usd_per_day": 0,
+    "plan_usd": 0,
+    "closes": null,
+    "note": "A fast model for large volumes.",
+    "free": null,
+    "source_url": "https://ideogram.ai/pricing/api/",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "ideogram-p-image-high",
+    "provider": "Ideogram",
+    "name": "P-Image Ideogram",
+    "quality": "high",
+    "api_names": [
+      "p-image-ideogram"
+    ],
+    "usd_1k": 0.015,
+    "usd_2k": 0.03,
+    "usd_4k": null,
+    "batch_discount_pct": null,
+    "free_usd_per_day": 0,
+    "plan_usd": 0,
+    "closes": null,
+    "note": "A fast model for large volumes.",
+    "free": null,
+    "source_url": "https://ideogram.ai/pricing/api/",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "ideogram-p-image-very-high",
+    "provider": "Ideogram",
+    "name": "P-Image Ideogram",
+    "quality": "very high",
+    "api_names": [
+      "p-image-ideogram"
+    ],
+    "usd_1k": 0.033,
+    "usd_2k": 0.066,
+    "usd_4k": null,
+    "batch_discount_pct": null,
+    "free_usd_per_day": 0,
+    "plan_usd": 0,
+    "closes": null,
+    "note": "A fast model for large volumes.",
+    "free": null,
+    "source_url": "https://ideogram.ai/pricing/api/",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "recraft-4.1-flash-v2",
+    "provider": "Recraft",
+    "name": "Recraft V4.1 Flash V2",
+    "quality": null,
+    "api_names": [
+      "recraftv4_1_flash_v2"
+    ],
+    "usd_1k": 0.007,
+    "usd_2k": null,
+    "usd_4k": null,
+    "batch_discount_pct": null,
+    "free_usd_per_day": 0,
+    "plan_usd": 0,
+    "closes": null,
+    "note": "1K only, and without your own styles.",
+    "free": null,
+    "source_url": "https://www.recraft.ai/docs/api-reference/pricing",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "recraft-4.1",
+    "provider": "Recraft",
+    "name": "Recraft V4.1",
+    "quality": null,
+    "api_names": [
+      "recraftv4_1"
+    ],
+    "usd_1k": 0.035,
+    "usd_2k": null,
+    "usd_4k": null,
+    "batch_discount_pct": null,
+    "free_usd_per_day": 0,
+    "plan_usd": 0,
+    "closes": null,
+    "note": "1K only. As a vector file (SVG) $0.08.",
+    "free": null,
+    "source_url": "https://www.recraft.ai/docs/api-reference/pricing",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "recraft-4-styles",
+    "provider": "Recraft",
+    "name": "Recraft V4 Styles",
+    "quality": null,
+    "api_names": [
+      "recraftv4_styles"
+    ],
+    "usd_1k": 0.035,
+    "usd_2k": null,
+    "usd_4k": null,
+    "batch_discount_pct": null,
+    "free_usd_per_day": 0,
+    "plan_usd": 0,
+    "closes": null,
+    "note": "1K only. Follows a style that you make first from your own pictures. Making one costs $0.005.",
+    "free": null,
+    "source_url": "https://www.recraft.ai/docs/api-reference/pricing",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "recraft-4-styles-pro",
+    "provider": "Recraft",
+    "name": "Recraft V4 Styles Pro",
+    "quality": null,
+    "api_names": [
+      "recraftv4_styles_pro"
+    ],
+    "usd_1k": null,
+    "usd_2k": 0.1,
+    "usd_4k": null,
+    "batch_discount_pct": null,
+    "free_usd_per_day": 0,
+    "plan_usd": 0,
+    "closes": null,
+    "note": "2K only. Follows a style that you make first from your own pictures. Making one costs $0.005.",
+    "free": null,
+    "source_url": "https://www.recraft.ai/docs/api-reference/pricing",
+    "last_verified": "2026-12-26"
+  },
+  {
+    "id": "recraft-4.1-pro",
+    "provider": "Recraft",
+    "name": "Recraft V4.1 Pro",
+    "quality": null,
+    "api_names": [
+      "recraftv4_1_pro"
+    ],
+    "usd_1k": null,
+    "usd_2k": 0.21,
+    "usd_4k": null,
+    "batch_discount_pct": null,
+    "free_usd_per_day": 0,
+    "plan_usd": 0,
+    "closes": null,
+    "note": "2K only. As a vector file (SVG) $0.30.",
+    "free": null,
+    "source_url": "https://www.recraft.ai/docs/api-reference/pricing",
+    "last_verified": "2026-12-26"
+  }
+]

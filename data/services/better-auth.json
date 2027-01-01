@@ -4,9 +4,9 @@
   "category": "auth",
   "official_url": "https://better-auth.com/",
   "rss_url": null,
-  "last_verified": "2026-12-24",
+  "last_verified": "2026-12-28",
   "cheaper_alternative_id": null,
-  "field_note": "MIT open-source library that runs in your app and your own database, so there is no per-user fee. You trade that for setup time and security updates. An optional hosted dashboard costs $20/mo.",
+  "field_note": "MIT open-source library that runs in your app and your own database, so there is no per-user fee. You trade that for setup time and security updates. The team joined Vercel in July 2026 and says the library stays open source. An optional hosted dashboard is free for one person and costs $20/mo for a team.",
   "tiers": [
     {
       "id": "oss",
@@ -16,6 +16,7 @@
       "included_seats": 100000,
       "commercial_allowed": true,
       "soc2_included": true,
+      "mfa_included": true,
       "max_mau": 100000000,
       "max_db_gb": 0,
       "included_egress_gb": 0,

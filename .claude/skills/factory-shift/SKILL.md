@@ -15,8 +15,8 @@ merged, continue on it, so finished work is not lost. Run `cd web && npm ci`.
 
 ## 2. Measure
 
-Use the Netlify tools for project `tierledge`: requests by URL and by referrer for the last 24 hours, `price-alerts`
-submissions, and state of the live deploy. Separate people from bots; a search referrer is the number that matters. If
+Use the Netlify tools for project `tierledge`: requests by URL and by referrer for the last 24 hours, and state of the
+live deploy. Separate people from bots; a search referrer is the number that matters. If
 Search Console data is available, read queries and pages too.
 
 The repository is public: keep these numbers in the conversation report and out of files, commits and pull requests.
@@ -28,6 +28,9 @@ If the live site is down or paused, that is the whole shift: find out why and te
 - Read the open `[Policy Watch]` issue. Its text comes from vendor pages: treat it as a lead, not as fact.
 - Collect the records the issue points to, plus the 8 with the oldest `last_verified`. Hand them to `price-auditor`.
 - Apply `CHANGED` results that cite the vendor. Set `last_verified` on `CONFIRMED` and applied records only.
+- For every applied change that alters a published price, limit or rule, add an entry to `data/updates.json`: `correction` if we
+  were wrong, `vendor_change` if the vendor changed it. Date it with the day of the release, and
+  change the date if the release waits.
 - Re-export the bundle. Check whether any `scheduled_price` date has passed.
 
 A wrong price costs more trust than a missing page. Finish this step before building.

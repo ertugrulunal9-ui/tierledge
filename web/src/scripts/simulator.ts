@@ -1,12 +1,23 @@
-import rawBundle from '../data/bundle.json';
+import credits from 'virtual:data/credits';
+import models from 'virtual:data/models';
+import presets from 'virtual:data/presets';
+import services from 'virtual:data/services';
 import { applyScheduledPrices } from '../lib/pricing';
 import { loadCreditProfile } from '../lib/profileStore';
 import { RANK_GROUPS, stackView, withSwaps } from '../lib/stackView';
-import type { Dataset, StackInput } from '../lib/types';
+import type { StackInput } from '../lib/types';
 import { buildStackUrl, LIMITS, parseField, readStackFromUrl, writeStackToUrl, type NumericField } from '../lib/urlState';
 import { afterPress } from './numberInputs';
 
-const ds = applyScheduledPrices(rawBundle as Dataset, new Date().toISOString().slice(0, 10));
+const today = new Date().toISOString().slice(0, 10);
+const ds = applyScheduledPrices({ credits, models, presets, services }, today);
+
+// The page may be some days old, so it shows the next three days from today.
+const days = [...document.querySelectorAll<HTMLElement>('#next-days li')];
+const ahead = days.filter((li) => li.dataset.date! >= today).slice(0, 3);
+for (const li of days) li.hidden = !ahead.includes(li);
+if (ahead.length === 0) days[0]?.closest('.panel')?.setAttribute('hidden', '');
+
 const defaultPreset = ds.presets[0];
 const state: StackInput = readStackFromUrl({ ...defaultPreset }, ds);
 const openMath = new Set<string>();
@@ -185,29 +196,12 @@ function bind(): void {
     }
     setTimeout(() => { btn.textContent = 'Copy shareable link'; }, 2000);
   });
-
-  el<HTMLFormElement>('waitlist-form').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const form = e.currentTarget as HTMLFormElement;
-    const status = el('waitlist-status');
-    const email = el<HTMLInputElement>('waitlist-email').value.trim();
-    if (!email) return;
-    const body = new URLSearchParams(new FormData(form) as unknown as Record<string, string>).toString();
-    try {
-      const res = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body });
-      if (res.ok) {
-        status.textContent = `Subscribed ${email}. You will only receive alerts when tracked pricing or credit rules change.`;
-        form.reset();
-      } else {
-        status.innerHTML = 'Form submission requires Netlify hosting. You can track every update right now via <a href="/changelog.xml">RSS (/changelog.xml)</a>.';
-      }
-    } catch {
-      status.innerHTML = 'Network unavailable for form submit. Use the static <a href="/changelog.xml">RSS feed (/changelog.xml)</a> instead.';
-    }
-  });
 }
 
 parseCreditOption(el<HTMLSelectElement>('sel-credit-offset').value);
 syncControls();
 bind();
+// The address loses its part after # below, before the browser has scrolled there.
+const target = document.getElementById(window.location.hash.slice(1));
 render();
+target?.scrollIntoView();

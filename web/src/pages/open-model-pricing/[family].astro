@@ -1,0 +1,260 @@
+---
+import HostedCalculator from '../../components/HostedCalculator.astro';
+import HostRules from '../../components/HostRules.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import rawBundle from '../../data/bundle.json';
+import { checkedSpan, datedTitle, latestOf, listNames, rate, usd } from '../../lib/display';
+import { describeUsage, WORKLOADS } from '../../lib/llm';
+import { estimateHosted } from '../../lib/pricing';
+import { allHosts, cachedRate, FAMILIES, familyModels, familyPath, hostedDetail, hostedSpread, inOut, offers, rankHosted, type Family } from '../../lib/openModels';
+import { buildBreadcrumbSchema, buildFaqSchema } from '../../lib/seo';
+import type { Dataset } from '../../lib/types';
+
+export function getStaticPaths() {
+  return FAMILIES.map((family) => ({ params: { family: family.slug }, props: { family } }));
+}
+
+interface Props { family: Family; }
+const { family } = Astro.props;
+const ds = rawBundle as unknown as Dataset;
+const path = familyPath(family.slug);
+const models = familyModels(ds, family.slug);
+const lead = models.find((m) => m.id === family.lead)!;
+const hosts = ds.model_hosts.filter((h) => h.prices.some((p) => models.some((m) => m.id === p.model)));
+const maker = hosts.find((h) => h.makes === lead.maker);
+const checked = hosts.map((h) => h.last_verified);
+const [chat, , agent] = WORKLOADS;
+
+const name = (id: string) => ds.open_models.find((m) => m.id === id)!.name;
+const price = (hostId: string, id: string) => ds.model_hosts.find((h) => h.id === hostId)!.prices.find((p) => p.model === id)!;
+const names = (rows: { name: string }[]) => listNames(rows.map((r) => r.name));
+const ends = (id: string, u = chat) => {
+  const rows = rankHosted(ds, id, u);
+  const s = hostedSpread(rows);
+  return { ...s, rows, cheapest: names(s.cheapest), dearest: names(s.dearest) };
+};
+const top = ends(lead.id);
+const work = ends(lead.id, agent);
+/** Stops the build when the data no longer says what a sentence below says. */
+const holds = (ok: boolean, what: string): void => {
+  if (!ok) throw new Error(`The ${family.name} page says that ${what}`);
+};
+
+const unsure = models.flatMap((m) => ends(m.id).rows.filter((r) => r.atMost).map((r) => ({ id: m.id, text: ` ${r.host.name} is not clear about the price of repeated input on ${m.name}, so its bill can be lower than we count.` })));
+
+const answer = (top.same
+  ? `${lead.name} costs ${inOut(top.low.price)} for a million tokens on ${allHosts(top.hosts)} we track: ${top.cheapest}. A support chatbot with ${describeUsage(chat)} costs ${usd(top.low.usd)} a month.`
+  : `${lead.name} costs least on ${top.cheapest}: ${inOut(top.low.price)} for a million tokens. A support chatbot with ${describeUsage(chat)} costs ${usd(top.low.usd)} a month there and ${usd(top.high.usd)} on ${top.dearest}.`) + unsure.filter((u) => u.id === lead.id).map((u) => u.text).join('');
+
+/** What is special about a family: things to know before the choice, and one more question. */
+const special: Record<Family['slug'], () => { notes: [string, string][]; faq: { q: string; a: string } }> = {
+  'gpt-oss': () => {
+    holds(!maker, 'OpenAI does not sell gpt-oss');
+    return {
+      notes: [
+        ['OpenAI does not sell these models itself.', 'It made them, but they have no price on its API price list. You need one of the hosts here.'],
+        ['Speed costs extra.', `Cerebras lists about 3,000 tokens a second for ${name('gpt-oss-120b')} and Groq about 500. They ask ${inOut(price('cerebras', 'gpt-oss-120b'))} and ${inOut(price('groq', 'gpt-oss-120b'))}.`],
+      ],
+      faq: { q: 'How much more does gpt-oss-120b cost than gpt-oss-20b?', a: `On DeepInfra ${inOut(price('deepinfra', 'gpt-oss-120b'))} against ${inOut(price('deepinfra', 'gpt-oss-20b'))} for a million tokens. On Groq ${inOut(price('groq', 'gpt-oss-120b'))} against ${inOut(price('groq', 'gpt-oss-20b'))}.` },
+    };
+  },
+  kimi: () => {
+    const both = hosts.filter((h) => ['kimi-k3', 'kimi-k3.1-pro'].every((id) => h.prices.some((p) => p.model === id)));
+    holds(both.every((h) => (['input_per_1m_usd', 'output_per_1m_usd'] as const).every((k) => Math.abs(price(h.id, 'kimi-k3')[k] / price(h.id, 'kimi-k3.1-pro')[k] - 1.5) < 0.05)), 'Kimi K3 costs about 50% more than K3.1 Pro');
+    const alibaba = price('alibaba', lead.id);
+    const listed = 0.184;
+    const lower = estimateHosted({ ...alibaba, cached_input_per_1m_usd: listed }, { requests_per_day: chat.requestsPerDay, input_tokens: chat.inputTokens, output_tokens: chat.outputTokens, cache_pct: chat.cachePct });
+    holds(alibaba.cached_at_most && alibaba.note!.includes(rate(listed)) && lower < top.low.usd && top.low.host.id === 'deepinfra', 'Alibaba Cloud can be cheaper than DeepInfra');
+    const own = price('moonshot', lead.id);
+    const less = offers(ds, lead.id).filter((o) => o.price.input_per_1m_usd < own.input_per_1m_usd);
+    const equal = offers(ds, lead.id).filter((o) => o.host !== maker && inOut(o.price) === inOut(own));
+    holds(equal.length > less.length && less.length + equal.length + 1 === top.hosts && top.low.usd > 0.9 * top.high.usd, 'most hosts ask the same for K3.1 Pro as Moonshot');
+    holds(names(offers(ds, 'kimi-k3.2-flash').map((o) => o.host)) === 'Moonshot AI' && offers(ds, 'kimi-k2.6').every((o) => o.host.id !== 'moonshot'), 'only Moonshot sells K3.2 Flash, and no longer K2.6');
+    return {
+      notes: [
+        ['The higher number is cheaper.', `New input and answers cost about 50% more on Kimi K3 than on Kimi K3.1 Pro, on all ${both.length} hosts that sell both.`],
+        ['Alibaba Cloud may be the cheapest for K3.1 Pro.', `It asks ${inOut(alibaba)}. Its price list says ${rate(listed)} for repeated input, but its cache page gives that price only for a cache you set up yourself, and ${rate(alibaba.cached_input_per_1m_usd!)} for the automatic one. We count the higher price. With the lower one our chatbot costs ${usd(lower)} a month.`],
+        ['Moonshot AI no longer lists a price for K2.', `It planned to retire all K2 models by the end of December 2026. ${names(offers(ds, 'kimi-k2.6').map((o) => o.host))} still listed Kimi K2.6 when we checked, and Alibaba Cloud in China only.`],
+        ['The cheap one has a single seller here.', `We found Kimi K3.2 Flash only on Moonshot AI, for ${inOut(price('moonshot', 'kimi-k3.2-flash'))}. We also found no statement that it is open.`],
+      ],
+      faq: { q: 'Is it cheaper to use Kimi from Moonshot AI directly?', a: `Hardly. Moonshot AI asks ${inOut(own)} for ${lead.name}, and most other hosts ask the same. ${less.map((o) => `${o.host.name} asks ${inOut(o.price)}`).join(' and ')}. Moonshot AI also takes 40% off batch requests on Kimi K3.1 Pro and K3.` },
+    };
+  },
+  glm: () => {
+    const flash = ends('glm-5.3-flash');
+    const both = hosts.filter((h) => ['glm-5.4', 'glm-5.3'].every((id) => h.prices.some((p) => p.model === id)));
+    const cached = offers(ds, 'glm-5.3').map((o) => o.price.cached_input_per_1m_usd!);
+    holds(names(both.filter((h) => price(h.id, 'glm-5.3').cached_input_per_1m_usd! < price(h.id, 'glm-5.4').cached_input_per_1m_usd!)) === 'DeepInfra and Baseten', 'Baseten asks less for repeated input on GLM-5.3');
+    holds(names(both.filter((h) => inOut(price(h.id, 'glm-5.4')) !== inOut(price(h.id, 'glm-5.3')))) === 'DeepInfra' && price('deepinfra', 'glm-5.3').input_per_1m_usd < price('deepinfra', 'glm-5.4').input_per_1m_usd && flash.same, 'only DeepInfra asks less for GLM-5.3 than for GLM-5.4, and the Flash model costs the same everywhere');
+    holds(cached.filter((usd) => usd < price('baseten', 'glm-5.3').cached_input_per_1m_usd!).length === 1 && Math.min(...cached) === price('deepinfra', 'glm-5.3').cached_input_per_1m_usd, 'only DeepInfra asks less than Baseten for repeated input');
+    return {
+      notes: [
+        ['GLM-5.4 costs no more than GLM-5.3 on most hosts.', `At Z.ai both are ${inOut(price('zai', 'glm-5.3'))}. Of the ${both.length} hosts with both, only DeepInfra asks less for new input and answers on the older one: ${inOut(price('deepinfra', 'glm-5.3'))}. Baseten asks less for its repeated input.`],
+        ['GLM-5.3-Flash has one price.', `All ${flash.hosts} hosts ask ${inOut(flash.low.price)}, so choose by speed, region or the bill you already have.`],
+        ['Repeated input has very different prices.', `On GLM-5.3 it costs ${rate(price('baseten', 'glm-5.3').cached_input_per_1m_usd!)} at Baseten and ${rate(price('zai', 'glm-5.3').cached_input_per_1m_usd!)} at Z.ai, though new input costs the same there. Only DeepInfra asks less than Baseten, ${rate(price('deepinfra', 'glm-5.3').cached_input_per_1m_usd!)}.`],
+      ],
+      faq: { q: 'How much does GLM-5.4 cost?', a: `Z.ai asks ${inOut(price('zai', 'glm-5.4'))} for a million tokens, and ${rate(price('zai', 'glm-5.4').cached_input_per_1m_usd!)} for repeated input. ${ends('glm-5.4').cheapest} is the cheapest of ${ends('glm-5.4').hosts} hosts with ${inOut(ends('glm-5.4').low.price)}.` },
+    };
+  },
+  deepseek: () => {
+    const quiet = (id: string) => maker!.prices.find((p) => p.model === id && p.when === 'Other hours')!;
+    const infra = price('deepinfra', lead.id);
+    holds(infra.input_per_1m_usd < quiet(lead.id).input_per_1m_usd && infra.output_per_1m_usd < quiet(lead.id).output_per_1m_usd && infra.cached_input_per_1m_usd! < quiet(lead.id).cached_input_per_1m_usd!, 'DeepInfra is cheaper than DeepSeek at any hour');
+    const pro = 'deepseek-v4-pro-0813';
+    const alibaba = ds.model_hosts.find((h) => h.id === 'alibaba')!.prices.find((p) => p.model === pro && p.when === 'Other hours')!;
+    holds(ends(pro).low.name === 'Alibaba Cloud (other hours)' && ends(pro, agent).low.name === 'DeepSeek (other hours)' && ends(pro).rows[1].name === 'DeepSeek (other hours)', 'V4 Pro is cheapest outside peak hours, at Alibaba Cloud or DeepSeek');
+    holds(hosts.filter((h) => h.prices.some((p) => p.when)).map((h) => h.id).join() === 'deepseek,alibaba,minimax', 'three sellers have peak hours');
+    return {
+      notes: [
+        ['The hour matters at three sellers.', `DeepSeek, Alibaba Cloud and MiniMax ask double from 01:00 to 04:00 and 06:00 to 10:00 UTC, Monday to Friday, except on Chinese public holidays. The other hosts have one price all day.`],
+        ['Flash: DeepInfra is cheaper at any hour.', `${inOut(infra)} for ${lead.name}, against ${inOut(quiet(lead.id))} at DeepSeek outside peak hours.`],
+        ['Pro: cheapest outside peak hours.', `For ${name(pro)} Alibaba Cloud then asks ${inOut(alibaba)}, and DeepSeek ${inOut(quiet(pro))} with a lower price for repeated input (${rate(quiet(pro).cached_input_per_1m_usd!)} against ${rate(alibaba.cached_input_per_1m_usd!)}). At peak hours DeepInfra usually costs less with ${inOut(price('deepinfra', pro))}.`],
+      ],
+      faq: { q: 'Can I use DeepSeek without sending data to DeepSeek?', a: `Yes. The models are open, and ${names(hosts.filter((h) => h !== maker))} sell them on their own API. Where their servers stand differs: read the host's terms, or pay more for servers in the USA alone on Together AI and Fireworks AI.` },
+    };
+  },
+  qwen: () => {
+    const [slow, fast] = [price('deepinfra', lead.id), price('cerebras', lead.id)];
+    const outputs = offers(ds, lead.id).map((o) => o.price.output_per_1m_usd);
+    const even = (fast.input_per_1m_usd - slow.input_per_1m_usd) / (slow.output_per_1m_usd - fast.output_per_1m_usd);
+    holds(fast.output_per_1m_usd === Math.min(...outputs) && even > 2 && even < 2.5 && top.low.host.id === 'deepinfra', 'Cerebras has the lowest output price of Qwen3.8 27B');
+    holds(price('alibaba', 'qwen4-35b-a3b').cached_at_most && price('alibaba', lead.id).note!.includes('$0.424 in and $1.696 out') && ends('qwen4-35b-a3b').cheapest === 'DeepInfra', 'Alibaba Cloud does not state its price for repeated input on Qwen4');
+    return {
+      notes: [
+        ['Long answers change the order.', `Cerebras has the highest input price for ${lead.name} but the lowest output price, ${rate(fast.output_per_1m_usd)}. It beats DeepInfra only when the answer is more than twice as long as the prompt.`],
+        ['Alibaba Cloud has a price for each region.', `We list its "Global" price. ${lead.name} has none, so we list Singapore there. In China (Beijing) that model costs less: $0.424 in, $1.696 out. Alibaba does not state what repeated input costs on ${name('qwen4-35b-a3b')}, so our bill for that is a maximum.`],
+        ['The Max models are not here.', 'This list has the open Qwen models only.'],
+      ],
+      faq: { q: 'How much does Qwen4 35B A3B cost?', a: `Alibaba Cloud asks ${inOut(price('alibaba', 'qwen4-35b-a3b'))} for a million tokens. ${ends('qwen4-35b-a3b').cheapest} asks ${inOut(ends('qwen4-35b-a3b').low.price)}, which is 20% off its list price without an end date.` },
+    };
+  },
+  llama: () => {
+    const spark = ends('muse-spark-open');
+    holds(!maker && spark.same && /by contract only/.test(ds.model_hosts.find((h) => h.id === 'groq')!.note!), 'Muse Spark Open has one price, and Groq sells Llama by contract');
+    return {
+      notes: [
+        ['Fewer hosts sell Llama by the token now.', `We found ${name('llama-3.3-70b')} with a public price on ${names(offers(ds, 'llama-3.3-70b').map((o) => o.host))} only. Groq sells it and ${name('llama-3.1-8b')} by contract.`],
+        ['Muse Spark Open is Meta\'s bigger open model.', `It costs ${inOut(spark.low.price)} on ${spark.cheapest}.`],
+      ],
+      faq: { q: 'How much does Llama 4 cost?', a: `Llama 4 Scout costs ${inOut(price('deepinfra', 'llama-4-scout'))} for a million tokens on DeepInfra and ${inOut(price('cloudflare', 'llama-4-scout'))} on Cloudflare Workers AI.` },
+    };
+  },
+  minimax: () => {
+    holds(top.same && ends('minimax-m3.1-flash').same, 'MiniMax M4 and M3.1 Flash cost the same everywhere');
+    return {
+      notes: [
+        ['The maker and the other hosts ask the same.', `${name('minimax-m4')} and ${name('minimax-m3.1-flash')} have one price everywhere. Only ${name('minimax-m3')} is a little cheaper on DeepInfra.`],
+        ['Servers in the USA cost more at MiniMax.', 'On MiniMax M4 it adds 50%.'],
+        ['Long prompts double the price of M3 at MiniMax.', `Above ${price('minimax', 'minimax-m3').long!.above_tokens.toLocaleString('en-US')} input tokens the whole request costs ${inOut(price('minimax', 'minimax-m3').long!)}.`],
+      ],
+      faq: { q: 'How much does MiniMax M3.1 Flash cost?', a: `${inOut(price('minimax', 'minimax-m3.1-flash'))} for a million tokens on ${ends('minimax-m3.1-flash').cheapest}. New input and answers cost about a fifth of what MiniMax M4 takes.` },
+    };
+  },
+};
+const { notes, faq } = special[family.slug]();
+// Only where the price for repeated input is what makes the difference.
+const full = work.rows.filter((r) => r.usd === work.high.usd);
+if (work.low.price.cached_input_per_1m_usd !== null && full.every((r) => r.price.cached_input_per_1m_usd === null)) {
+  notes.push(['Agents pay for repeated input.', `Our coding agent example (${describeUsage(agent)}) costs ${usd(work.low.usd)} a month on ${work.cheapest} and ${usd(work.high.usd)} on ${work.dearest}, with ${lead.name}. ${work.dearest} ${full.length > 1 ? 'list' : 'lists'} no lower price for input that repeats.`]);
+}
+
+// A free amount counts where it covers a model of this page. The rule can also name the family to say what it does not cover.
+const covers = (h: (typeof hosts)[number]) => h.free_models.some((id) => models.some((m) => m.id === id));
+const free = hosts.filter((h) => covers(h) || h.free?.includes(family.name));
+const freeAnswer = free.length === 0 ? `The price pages of ${names(hosts)} name no free amount for these models.` : [
+  free.some(covers) ? 'A small amount.' : 'Not for the models on this page, unless you have a paid account.',
+  ...free.map((h) => `${h.name}: ${h.free}`),
+  free.length < hosts.length && `The price page${hosts.length - free.length === 1 ? '' : 's'} of the other host${hosts.length - free.length === 1 ? ' names' : 's name'} no free amount for these models.`,
+].filter(Boolean).join(' ');
+const weights = hosts.map((h) => ({ h, bits: [...new Set(h.prices.filter((p) => models.some((m) => m.id === p.model)).flatMap((p) => p.weights ?? []))].sort((a, b) => parseInt(a, 10) - parseInt(b, 10)) })).filter((x) => x.bits.length > 0);
+const stored = hosts.filter((h) => h.weights);
+const faqs = [
+  {
+    q: `How much does the ${lead.name} API cost?`,
+    a: `${maker ? `${maker.name}, which makes the model, asks ${maker.prices.filter((p) => p.model === lead.id).map((p) => `${inOut(p)}${p.when ? ` ${p.when === 'Peak hours' ? 'at peak hours' : 'at other hours'}` : ''}`).join(' and ')} for a million tokens. ` : ''}${top.same ? `The price is the same on ${top.cheapest}.` : `For a support chatbot the cheapest of ${top.hosts} hosts is ${top.low.name} with ${inOut(top.low.price)}${maker ? '' : ' for a million tokens'}.`}`,
+  },
+  {
+    q: `Which host is the cheapest for ${family.name}?`,
+    a: `For a support chatbot with ${describeUsage(chat)}: ${models.map((m) => {
+      const e = ends(m.id);
+      return `${m.name}: ${e.hosts === 1 ? `only on ${e.low.name}` : e.same ? 'the same everywhere' : e.cheapest}, ${usd(e.low.usd)} a month`;
+    }).join('. ')}.${unsure.map((u) => u.text).join('')}`,
+  },
+  faq,
+  {
+    q: `Is there a free ${family.name} API?`,
+    a: freeAnswer,
+  },
+  {
+    q: `Is ${family.name} the same on every host?`,
+    a: `${weights.length > 0 ? `Not always. ${weights.map(({ h, bits }) => `${h.name} states ${listNames(bits)} weights`).join('. ')}. ${stored.map((h) => `${h.weights} `).join('')}${weights.length + stored.length < hosts.length ? 'The others do not say. ' : ''}` : 'The hosts do not say how they store the model. '}Fewer bits need less memory and can change the answers. Speed and the longest prompt differ too, so test your own prompts.`,
+  },
+];
+
+// DeepSeek's own API has a page of its own, so this one counts the others.
+const title = datedTitle(family.title.replace('{n}', String(hosts.length - Number(family.slug === 'deepseek'))), latestOf(...checked));
+const desc = `${listNames(models.slice(0, 3).map((m) => m.name))} on ${hosts.length} hosts: price of a million tokens and of your own month. ${lead.name} from ${rate(Math.min(...top.rows.map((r) => r.price.input_per_1m_usd)))} in.`;
+const jsonLd = [
+  buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Open model pricing', path: '/open-model-pricing/' }, { name: family.name, path }]),
+  buildFaqSchema(faqs),
+];
+---
+<BaseLayout title={title} description={desc} active="calculators" canonicalPath={path} jsonLd={jsonLd}>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/open-model-pricing/">Open model pricing</a> / {family.name}</nav>
+  <h1>What does {family.name} cost on each host?</h1>
+  <p class="subtitle">{models.length} {family.name === 'Llama' ? 'Meta' : family.name} models on {hosts.length} hosts, with your own numbers. Last checked {checkedSpan(checked)}.</p>
+
+  <div class="answer-box"><strong>Direct answer:</strong> {answer}</div>
+
+  <HostedCalculator ds={ds} path={path} models={models} start={lead} />
+
+  <div class="panel">
+    <h2>What to know</h2>
+    <ul style="margin:0; padding-left:20px;">
+      {notes.map(([head, text]) => <li><strong>{head}</strong> {text}</li>)}
+    </ul>
+    {family.slug === 'deepseek' && <p style="margin:10px 0 0;">For the bill on DeepSeek's own API next to GPT, Claude and Gemini, see <a href="/llm/deepseek/">DeepSeek API pricing</a>.</p>}
+  </div>
+
+  <div class="panel" id="prices">
+    <h2>Every price for a million tokens</h2>
+    {models.map((m) => {
+      const e = ends(m.id);
+      return (<>
+        <h3 style="margin:16px 0 6px;">{m.name}</h3>
+        <div class="table-scroll">
+          <table class="ledger stack three">
+            <thead><tr><th>Host</th><th class="num">Input</th><th class="num">Cached input</th><th class="num">Output</th></tr></thead>
+            <tbody>
+              {e.rows.map((r) => (
+                <tr>
+                  <td><strong>{r.name}</strong>{hostedDetail(r.price) && <div class="field-note">{hostedDetail(r.price)}</div>}</td>
+                  <td class="num" data-label="Input">{rate(r.price.input_per_1m_usd)}</td>
+                  <td class="num" data-label="Cached input">{cachedRate(r.price)}</td>
+                  <td class="num" data-label="Output">{rate(r.price.output_per_1m_usd)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </>);
+    })}
+  </div>
+
+  <div class="panel">
+    <h2>The rules of each host</h2>
+    <HostRules hosts={hosts} />
+  </div>
+
+  <div class="panel">
+    <h2>Questions about {family.name} prices</h2>
+    <div class="faq-list">
+      {faqs.map((f) => (<div class="faq-item"><h3>{f.q}</h3><p>{f.a}</p></div>))}
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Other open models</h2>
+    <p style="margin:0;">{FAMILIES.filter((f) => f.slug !== family.slug).map((f, i, rest) => <>{i > 0 && (i === rest.length - 1 ? ' and ' : ', ')}<a href={familyPath(f.slug)}>{f.name}</a></>)}, or <a href="/open-model-pricing/">all {ds.open_models.length} models side by side</a>. GPT, Claude, Gemini and Grok are on <a href="/llm/">LLM API prices</a>.</p>
+  </div>
+</BaseLayout>

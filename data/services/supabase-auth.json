@@ -17,6 +17,7 @@
       "included_seats": 100,
       "commercial_allowed": true,
       "soc2_included": false,
+      "mfa_included": true,
       "max_mau": 50000,
       "max_db_gb": 0,
       "included_egress_gb": 0,
@@ -28,7 +29,7 @@
       "mau_overage_after": 0,
       "mau_overage_usd": 0,
       "db_overage_per_gb_usd": 0,
-      "caveat": "Free up to 50K MAU; project pauses after 7 days idle unless on DB Pro."
+      "caveat": "Free up to 50K MAU; project pauses after 7 days with few queries unless on DB Pro."
     },
     {
       "id": "pro-addon",
@@ -38,6 +39,7 @@
       "included_seats": 100,
       "commercial_allowed": true,
       "soc2_included": true,
+      "mfa_included": true,
       "max_mau": 10000000,
       "max_db_gb": 0,
       "included_egress_gb": 0,
@@ -57,8 +59,8 @@
       "id": "sb-auth-overage",
       "severity": "info",
       "trigger": "mau_overage",
-      "headline": "Exceeded 100K MAU ($0.00325/MAU)",
-      "detail": "Paid Supabase plans include 100,000 monthly active users for Auth. Each extra one is billed."
+      "headline": "Past 100,000 users, each extra one costs $0.00325",
+      "detail": "Paid Supabase plans include 100,000 monthly active users for Auth. The free plan stops at 50,000: from there you need Pro ($25/mo)."
     }
   ],
   "sso": {

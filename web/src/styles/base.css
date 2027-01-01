@@ -35,8 +35,8 @@ a:hover {
   padding: 0 20px;
 }
 
-/* Keeps the target of a link clear of the header fixed to the top edge. */
-html { scroll-padding-top: 72px; }
+/* Keeps link targets and focused controls clear of the header at the top edge and of Netlify's badge at the bottom one. */
+html { scroll-padding: 72px 0 64px; }
 
 .site-header {
   background: var(--bg-surface);
@@ -73,11 +73,31 @@ html { scroll-padding-top: 72px; }
   text-decoration: none;
 }
 
-.status-stamp {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--ink-muted);
+.site-search { display: flex; }
+.site-search input {
+  width: 190px;
+  padding: 5px 8px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--ink);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-right: 0;
+  border-radius: var(--radius) 0 0 var(--radius);
 }
+/* The button would cover the right side of the outline. */
+.site-search input:focus-visible { position: relative; z-index: 1; }
+.site-search button {
+  display: flex;
+  align-items: center;
+  padding: 0 10px;
+  color: var(--ink-secondary);
+  background: var(--bg-muted);
+  border: 1px solid var(--border-strong);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  cursor: pointer;
+}
+.site-search button:hover { color: var(--ink); }
 
 .site-nav {
   display: flex;
@@ -136,13 +156,6 @@ h2 {
   color: var(--ink-muted);
 }
 
-.footer-grid {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
-}
-
 table.ledger {
   width: 100%;
   border-collapse: collapse;
@@ -198,6 +211,8 @@ summary:focus-visible {
 }
 
 @media (max-width: 1080px) {
+  /* The menu takes a second line. */
+  html { scroll-padding-top: 112px; }
   .site-nav {
     width: 100%;
     overflow-x: auto;
@@ -207,9 +222,18 @@ summary:focus-visible {
   .nav-link { white-space: nowrap; }
 }
 
+/* Room for Netlify's badge, which lies over the last 60 px of the window. */
+@media (max-width: 920px) {
+  .site-footer { padding-bottom: 76px; }
+}
+
 @media (max-width: 780px) {
   .container { padding: 0 14px; }
   html { scroll-padding-top: 0; }
   .site-header { position: static; }
   .header-inner { gap: 6px; padding-top: 10px; padding-bottom: 6px; }
+  .brand-wrap { width: 100%; flex-wrap: nowrap; align-items: center; }
+  .brand-wrap .site-search { flex: 1; }
+  .site-search input { flex: 1; min-width: 0; width: 100%; font-size: 16px; padding: 7px 10px; }
+  .site-search button { padding: 0 13px; }
 }

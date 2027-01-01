@@ -1,1 +1,4 @@
-<noscript><p class="field-note">These numbers are an example. Changing them needs JavaScript.</p></noscript>
+---
+const { text = 'These numbers are an example. Changing them needs JavaScript.' } = Astro.props;
+---
+<noscript><p class="field-note">{text}</p></noscript>

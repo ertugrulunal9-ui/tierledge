@@ -1,4 +1,6 @@
 ---
+import AnnouncedChanges from '../../components/AnnouncedChanges.astro';
+import HetznerNextToDroplets from '../../components/HetznerNextToDroplets.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import rawBundle from '../../data/bundle.json';
 import { buildScenarioInputs, COMPARISONS, type ComparisonDef } from '../../lib/comparisons';
@@ -48,7 +50,7 @@ const sharerHost = sharer && ds.services.find((s) => s.id === sharer.shares_work
 const sharerRival = sharer && (sharer.id === left.id ? { svc: right, est: team.r } : { svc: left, est: team.l });
 const notes = [
   ...pricingNotes(ds, [left, right]),
-  ...(sharer && sharerHost && sharerRival && sharedTeam ? [`If ${shortName(sharerHost.name)} also hosts the app, ${shortName(sharer.name)} costs ${priceLabel(sharedTeam)} in the Growing Team scenario${sharerRival.est.fits && sharedTeam.monthly_usd < sharerRival.est.monthly_usd ? `, less than ${shortName(sharerRival.svc.name)} at ${priceLabel(sharerRival.est)}` : ''}.`] : []),
+  ...(sharer && sharerHost && sharerRival && sharedTeam && sharedTeam.monthly_usd < (sharer.id === left.id ? team.l : team.r).monthly_usd ? [`If ${shortName(sharerHost.name)} also hosts the app, ${shortName(sharer.name)} costs ${priceLabel(sharedTeam)} in the Growing Team scenario${sharerRival.est.fits && sharedTeam.monthly_usd < sharerRival.est.monthly_usd ? `, less than ${shortName(sharerRival.svc.name)} at ${priceLabel(sharerRival.est)}` : ''}.`] : []),
 ];
 const ranges = winnerRanges(ds, left, right);
 const mauRange = (from: number, to: number) => (from === to ? from.toLocaleString('en-US') : `${from.toLocaleString('en-US')} to ${to.toLocaleString('en-US')}`);
@@ -63,6 +65,9 @@ const sizeNotes = [
   sized.some((s) => s.id === 'supabase') && 'Supabase servers with up to 4 GB of memory share their processor.',
   sized.some((s) => s.id === 'planetscale') && 'PlanetScale is priced as a single server without a standby. High availability costs about three times as much.',
   sized.some((s) => s.id === 'render-postgres') && 'Render Postgres is priced as a single server without a standby. A standby costs as much again.',
+  sized.some((s) => s.id === 'digitalocean-postgres') && 'DigitalOcean is priced as a single server without a standby. From 8 GB it is priced on Advanced, because it is closing the bigger Standard servers to new databases account by account. A standby costs as much again.',
+  sized.some((s) => s.id === 'amazon-rds') && 'Amazon RDS is priced on a single server with 20 GB of storage and a public address. Up to 8 GB it is a db.t4g, which gets only a part of its two CPUs all the time. With 16 GB it is a db.r6g and with 32 GB a db.x2g, each with two whole CPUs. A standby doubles the server and the storage.',
+  sized.some((s) => s.id === 'google-cloud-sql') && 'Google Cloud SQL is priced as a single Enterprise server with its own CPU: one CPU up to 4 GB of memory, two with 8 and 16 GB, four with 32 GB. The smallest has 3.75 GB. We count the lowest disk speed for 16 and 32 GB; the speed that Google presets adds $22.40 a month. Google also presets the dearer Enterprise Plus edition, so choose Enterprise yourself. A standby costs as much again.',
   sized.some((s) => s.id === 'mongodb-atlas') && 'Dedicated Atlas clusters run on several servers with automatic failover.',
   ...[left, right].filter((s) => !soldByMemory(s)).map((s) => `${shortName(s.name)} bills rows and storage, not server memory, so its price stays the same.`),
 ].filter(Boolean);
@@ -88,8 +93,8 @@ const faqs = [
     a: `${costSentence(leftName, solo.l)} and ${costSentence(rightName, solo.r)} under our Commercial Solo Launch scenario (5K MAU, 1 seat, 30 GB egress, 1.5 GB DB, 2K emails/mo).`,
   },
   {
-    q: `What happens at 100K MAU with SOC2 compliance required?`,
-    a: `${costSentence(leftName, scale.l)} while ${costSentence(rightName, scale.r)}. Check triggered cliffs below for non-linear jumps.`,
+    q: `What do they cost with 100,000 users and a SOC2 report?`,
+    a: `${costSentence(leftName, scale.l)} while ${costSentence(rightName, scale.r)}. The price warnings on this page say why a bill jumps.`,
   },
   ...(at8 ? [{
     q: `How much does an 8 GB database cost on ${listNames(sized.map((s) => shortName(s.name)))}?`,
@@ -181,10 +186,16 @@ const jsonLd = [
   </div>
 
   {cmp.category === 'hosting' && (
-    <p class="field-note" style="margin:10px 0 16px;">For traffic alone, see <a href="/bandwidth/">what 100 GB to 5 TB a month costs on each host</a>.</p>
+    <p class="field-note" style="margin:10px 0 16px;">For your own app, see <a href="/hosting-pricing/">all hosts by memory, requests and team</a>. For traffic alone, see <a href="/bandwidth/">what 100 GB to 5 TB a month costs on each host</a>.</p>
+  )}
+  {cmp.category === 'database' && (
+    <p class="field-note" style="margin:10px 0 16px;">For your own server size and data, see <a href="/postgres-pricing/">all databases on one page</a>.</p>
+  )}
+  {cmp.category === 'email' && (
+    <p class="field-note" style="margin:10px 0 16px;">For your own number of emails and people, see <a href="/email-pricing/">all email services on one page</a>.</p>
   )}
   {cmp.category === 'auth' && (
-    <p class="field-note" style="margin:10px 0 16px;">These totals leave out SSO for business customers. See <a href="/sso-pricing/">what SAML costs per customer</a>.</p>
+    <p class="field-note" style="margin:10px 0 16px;">These totals leave out SSO for business customers. See <a href="/sso-pricing/">what SAML costs per customer</a>, and <a href="/auth-pricing/">all auth services with MFA or a SOC2 report</a>.</p>
   )}
 
   {bySize.length > 0 && (
@@ -209,7 +220,7 @@ const jsonLd = [
     </div>
   )}
 
-  {servers && (
+  {cmp.slug === 'hetzner-vs-digitalocean' ? <HetznerNextToDroplets ds={ds} /> : servers && (
     <div class="panel">
       <h2>Price by server size</h2>
       <p class="field-note panel-note">The cheapest server you can order with this much memory on each host. A month of running around the clock, before tax.</p>
@@ -232,12 +243,14 @@ const jsonLd = [
     </div>
   )}
 
+  <AnnouncedChanges ds={ds} ids={[left.id, right.id]} />
+
   <div class="compare-grid">
     <div class="panel" style="margin:0;">
-      <h2>{leftName} Cliffs ({left.cliffs.length})</h2>
+      <h2>{leftName}: price warnings ({left.cliffs.length})</h2>
       <p class="field-note" style="margin:0 0 8px;">{left.field_note}</p>
       {left.cliffs.length === 0 ? (
-        <div class="field-note">No sharp cliffs flagged.</div>
+        <div class="field-note">We list no warning for this service.</div>
       ) : (
         <div class="cliff-list">
           {left.cliffs.map((c) => (
@@ -247,10 +260,10 @@ const jsonLd = [
       )}
     </div>
     <div class="panel" style="margin:0;">
-      <h2>{rightName} Cliffs ({right.cliffs.length})</h2>
+      <h2>{rightName}: price warnings ({right.cliffs.length})</h2>
       <p class="field-note" style="margin:0 0 8px;">{right.field_note}</p>
       {right.cliffs.length === 0 ? (
-        <div class="field-note">No sharp cliffs flagged.</div>
+        <div class="field-note">We list no warning for this service.</div>
       ) : (
         <div class="cliff-list">
           {right.cliffs.map((c) => (

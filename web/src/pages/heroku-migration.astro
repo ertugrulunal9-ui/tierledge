@@ -57,12 +57,12 @@ const faqs = [
 const title = pageTitle(`Heroku Migration Cost Calculator (${monthYear(latest)})`);
 const desc = `Enter your dynos and Heroku Postgres plan to see what the same memory and data cost on ${listNames(hosts.map((h) => shortName(h.name).replace(' Droplets', '').replace(' Cloud', '')))}.`;
 const jsonLd = [
-  buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Heroku migration', path: '/heroku-migration/' }]),
+  buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Calculators', path: '/calculators/' }, { name: 'Heroku migration', path: '/heroku-migration/' }]),
   buildFaqSchema(faqs),
 ];
 ---
-<BaseLayout title={title} description={desc} active="none" canonicalPath="/heroku-migration/" jsonLd={jsonLd}>
-  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / Heroku migration</nav>
+<BaseLayout title={title} description={desc} active="calculators" canonicalPath="/heroku-migration/" jsonLd={jsonLd}>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/calculators/">Calculators</a> / Heroku migration</nav>
   <h1>What would your Heroku app cost elsewhere?</h1>
   <p class="subtitle">Enter what you run on Heroku. We price the same memory and the same data on other vendors. Prices were last checked {checkedSpan(checked)}.</p>
 

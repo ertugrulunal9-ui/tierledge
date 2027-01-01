@@ -4,7 +4,7 @@
   "category": "auth",
   "official_url": "https://clerk.com/pricing",
   "rss_url": "https://clerk.com/changelog/rss.xml",
-  "last_verified": "2026-12-24",
+  "last_verified": "2026-12-28",
   "cheaper_alternative_id": "better-auth",
   "field_note": "Free up to 50,000 monthly retained users, then $0.02 each. At 100K users Pro costs $1,025/mo. The SOC2 report, or a fourth dashboard seat, needs Business at $300/mo.",
   "tiers": [
@@ -37,6 +37,7 @@
       "included_seats": 3,
       "commercial_allowed": true,
       "soc2_included": false,
+      "mfa_included": true,
       "max_mau": 10000000,
       "max_db_gb": 0,
       "included_egress_gb": 0,
@@ -58,6 +59,7 @@
       "included_seats": 3,
       "commercial_allowed": true,
       "soc2_included": false,
+      "mfa_included": true,
       "max_mau": 10000000,
       "max_db_gb": 0,
       "included_egress_gb": 0,
@@ -79,6 +81,7 @@
       "included_seats": 10,
       "commercial_allowed": true,
       "soc2_included": true,
+      "mfa_included": true,
       "max_mau": 10000000,
       "max_db_gb": 0,
       "included_egress_gb": 0,
@@ -100,6 +103,7 @@
       "included_seats": 10,
       "commercial_allowed": true,
       "soc2_included": true,
+      "mfa_included": true,
       "max_mau": 10000000,
       "max_db_gb": 0,
       "included_egress_gb": 0,
@@ -119,27 +123,27 @@
       "id": "clerk-50k-cliff",
       "severity": "critical",
       "trigger": "mau_overage",
-      "headline": "Clerk 50K MRU cliff: $0.02 per extra user",
-      "detail": "At 100K retained users, auth alone costs $1,025/mo ($25 + 50,000 x $0.02). Self-hosted Better Auth is $0."
+      "headline": "Past 50,000 users, each extra one costs $0.02",
+      "detail": "Clerk counts monthly retained users (MRU). With 100,000 of them, auth alone costs $1,025/mo: $25 plus 50,000 x $0.02. Better Auth runs on your own server and has no license fee."
     },
     {
       "id": "clerk-soc2",
       "severity": "critical",
       "trigger": "soc2_required",
-      "headline": "SOC2 needs Clerk Business ($300/mo)",
-      "detail": "The SOC2 report is not part of Hobby or Pro. Business costs $300/mo, or $250/mo billed yearly."
+      "headline": "The SOC2 report needs Clerk Business ($300/mo)",
+      "detail": "It is not part of Hobby or Pro. Business costs $300/mo, or $250/mo billed yearly."
     },
     {
       "id": "clerk-seats",
       "severity": "critical",
       "trigger": "extra_seats",
       "headline": "A fourth dashboard seat needs Clerk Business ($300/mo)",
-      "detail": "Hobby and Pro stop at 3 dashboard seats. If only three people need the Clerk dashboard, enter 3 seats to see the Pro price."
+      "detail": "Hobby and Pro stop at 3 dashboard seats. Count only the people who need the Clerk dashboard: for three, Pro is enough."
     }
   ],
   "sso": {
     "source_url": "https://clerk.com/pricing",
-    "note": "Pro is $25/mo with 1 SSO connection. Directory sync (SCIM) is counted separately at the same prices, with 1 included, and is billed from January 1, 2027. If you use Clerk Organizations, more than 20 members in one needs a flat $100/mo add-on, which is not counted here.",
+    "note": "Pro is $25/mo with 1 SSO connection. Directory sync (SCIM) is counted separately at the same prices, with 1 included. If you use Clerk Organizations, more than 20 members in one needs a flat $100/mo add-on, which is not counted here.",
     "plans": [
       {
         "name": "Pro",

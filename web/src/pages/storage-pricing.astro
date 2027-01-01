@@ -76,14 +76,14 @@ const faqs = [
   },
   {
     q: 'Is there free object storage?',
-    a: `Cloudflare R2 and Backblaze B2 have the largest free amounts here: ${r2.included_stored_gb} GB each. Tigris includes ${paid(get('tigris')).included_stored_gb} GB and Google Cloud Storage ${gcs.included_stored_gb} GB, but only in three US regions. Supabase Free holds ${supabaseFree.included_stored_gb} GB and pauses a project after 7 days without activity. Vercel Blob includes 1 GB on Hobby, for non-commercial use only. Amazon S3 alone has none, but CloudFront's free plan comes with ${cdnFree.included_stored_gb} GB of S3.`,
+    a: `Cloudflare R2 and Backblaze B2 have the largest free amounts here: ${r2.included_stored_gb} GB each. Tigris includes ${paid(get('tigris')).included_stored_gb} GB and Google Cloud Storage ${gcs.included_stored_gb} GB, but only in three US regions. Supabase Free holds ${supabaseFree.included_stored_gb} GB and pauses a project after 7 days with little activity. Vercel Blob includes 1 GB on Hobby, for non-commercial use only. Amazon S3 alone has none, but CloudFront's free plan comes with ${cdnFree.included_stored_gb} GB of S3.`,
   },
 ];
 const title = pageTitle(`S3 vs R2 and ${services.length - 3} More: Object Storage Pricing (${monthYear(latest)})`);
 const named = ['amazon-s3', 'cloudflare-r2', 'google-cloud-storage'].map((id) => get(id).name);
 const desc = `What it costs to store and serve files on ${named.join(', ')} and ${services.length - named.length - 1} more services. Enter your storage, traffic and requests.`;
 const jsonLd = [
-  buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Object storage pricing', path: '/storage-pricing/' }]),
+  buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Calculators', path: '/calculators/' }, { name: 'Object storage pricing', path: '/storage-pricing/' }]),
   buildFaqSchema(faqs),
 ];
 const inputs = [
@@ -93,8 +93,8 @@ const inputs = [
   { id: 'storage-downloads', label: 'Downloads a month', min: 0, max: STORAGE_LIMITS.reads, value: STORAGE_START.reads },
 ];
 ---
-<BaseLayout title={title} description={desc} active="none" canonicalPath="/storage-pricing/" jsonLd={jsonLd}>
-  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / Object storage pricing</nav>
+<BaseLayout title={title} description={desc} active="calculators" canonicalPath="/storage-pricing/" jsonLd={jsonLd}>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/calculators/">Calculators</a> / Object storage pricing</nav>
   <h1>Object storage pricing: S3, R2 and {services.length - 3} more</h1>
   <p class="subtitle">What it costs to keep files and serve them. Prices were last checked {checkedSpan(services.map((s) => s.last_verified))}.</p>
 

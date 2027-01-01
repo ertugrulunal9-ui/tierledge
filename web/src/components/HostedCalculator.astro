@@ -1,0 +1,60 @@
+---
+import NeedsScript from './NeedsScript.astro';
+import { WORKLOADS } from '../lib/llm';
+import { HOSTED_BOXES, hostedHeadline, hostedRowsHtml, hostedStart, rankHosted } from '../lib/openModels';
+import type { Dataset, OpenModel } from '../lib/types';
+
+interface Props {
+  ds: Dataset;
+  /** The page with this calculator, for the link to copy. */
+  path: string;
+  models: OpenModel[];
+  start: OpenModel;
+}
+const { ds, path, models, start } = Astro.props;
+const state = hostedStart(ds, start);
+const rows = rankHosted(ds, start.id, state);
+const makers = [...new Set(models.map((m) => m.maker))];
+---
+<div class="panel stack-gap" id="calculator" data-path={path} data-model={start.id}>
+  <h2>Your tokens, cheapest host first</h2>
+  <div class="action-row" role="group" aria-label="Example workloads">
+    {WORKLOADS.map((w, i) => (
+      <button type="button" class:list={['preset-btn', { active: i === 0 }]} aria-pressed={i === 0 ? 'true' : 'false'} data-workload={w.id}>{w.label}</button>
+    ))}
+  </div>
+  <NeedsScript />
+  <div class="calc-controls">
+    <div class="control-group">
+      <label for="om-model">Model</label>
+      <select id="om-model">
+        {makers.length === 1
+          ? models.map((m) => <option value={ds.open_models.indexOf(m)} data-name={m.id} selected={m.id === start.id}>{m.name}</option>)
+          : makers.map((maker) => (
+            <optgroup label={maker}>
+              {models.filter((m) => m.maker === maker).map((m) => <option value={ds.open_models.indexOf(m)} data-name={m.id} selected={m.id === start.id}>{m.name}</option>)}
+            </optgroup>
+          ))}
+      </select>
+    </div>
+    {HOSTED_BOXES.map((f) => (
+      <div class="control-group">
+        <label for={f.id}>{f.label}</label>
+        <input id={f.id} type="number" min={f.min} max={f.max} step="1" value={state[f.key]} />
+      </div>
+    ))}
+  </div>
+  <p class="visually-hidden" role="status" id="om-status"></p>
+  <div class="calc-result"><strong id="om-headline">{hostedHeadline(start, rows)}</strong><div class="field-note">Price only. The same model can answer faster or a little differently on another host, so test your own prompts.</div></div>
+  <div class="table-scroll">
+    <table class="ledger stack">
+      <thead><tr><th>Host</th><th class="num">Input</th><th class="num">Cached input</th><th class="num">Output</th><th class="num">Your month</th></tr></thead>
+      <tbody id="om-rows" set:html={hostedRowsHtml(rows, state.inputTokens)} />
+    </table>
+  </div>
+  <p class="field-note" style="margin:10px 0;">Prices for a million tokens, before tax and at the normal speed. A month has 30 days. "Cached input" is the start of a prompt that the host has just seen. Where none is listed we count the full input price. Alibaba Cloud gives the lower price only when at least 1,024 tokens repeat, which we do not check. The totals leave out free amounts, batch discounts and what some hosts charge for keeping it. Add thinking tokens to the output: hosts bill them as output.</p>
+  <button type="button" class="btn" id="om-copy">Copy link to this estimate</button>
+  <script>
+    import '../scripts/hostedCalculator';
+  </script>
+</div>

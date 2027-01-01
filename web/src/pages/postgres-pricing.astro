@@ -1,0 +1,293 @@
+---
+import NeedsScript from '../components/NeedsScript.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import rawBundle from '../data/bundle.json';
+import { DATABASE_EXAMPLES, databaseCells, databaseHeadline, MAX_DATABASE, rankDatabases, type DatabaseState } from '../lib/databasePrices';
+import { checkedSpan, datedTitle, latestOf, planPrice, rate, shortName, usd } from '../lib/display';
+import { buildBreadcrumbSchema, buildFaqSchema } from '../lib/seo';
+import type { Dataset, Service, Tier } from '../lib/types';
+import { DB_MEMORY_GB } from '../lib/urlState';
+
+const ds = rawBundle as unknown as Dataset;
+const databases = ds.services.filter((s) => s.category === 'database');
+const get = (id: string) => databases.find((s) => s.id === id)!;
+const [planetscale, supabase, neon, digitalocean, render, heroku, rds, cloudsql, atlas] = ['planetscale', 'supabase', 'neon', 'digitalocean-postgres', 'render-postgres', 'heroku-postgres', 'amazon-rds', 'google-cloud-sql', 'mongodb-atlas'].map(get);
+const tier = (s: Service, id: string): Tier => s.tiers.find((t) => t.id === id)!;
+const start = DATABASE_EXAMPLES[0].state;
+const rows = rankDatabases(ds, start);
+const checked = databases.map((s) => s.last_verified);
+
+/** Monthly dollars at this size, or undefined when no plan fits. */
+const month = (s: Service, change: Partial<DatabaseState> = {}): number | undefined => {
+  const { est } = rankDatabases(ds, { ...start, postgres: 0, ...change }).find((r) => r.svc.id === s.id)!;
+  return est.fits ? est.monthly_usd : undefined;
+};
+const price = (s: Service, change: Partial<DatabaseState> = {}) => planPrice(month(s, change)!);
+const postgres = rankDatabases(ds, { ...start, memory: 8 }).map((r) => r.svc);
+const cheap = (s: Service, change: Partial<DatabaseState>) => month(s, change) === Math.min(...postgres.map((x) => month(x, change) ?? Infinity));
+const cell = (s: Service, change: Partial<DatabaseState>) => (month(s, change) === undefined ? 'No plan' : usd(month(s, change)!));
+const busy = { memory: 8 };
+/** What one more GB costs on the plan that holds 1 TB. */
+const extraGb = (s: Service) => {
+  const { est } = rankDatabases(ds, { ...start, ...busy, data: 1_000 }).find((r) => r.svc.id === s.id)!;
+  return s.tiers.find((t) => t.name === est.selected_tier)!.db_overage_per_gb_usd;
+};
+const memories = DB_MEMORY_GB.filter((g) => g > 0);
+const sizes = [10, 50, 200, 500, 1_000];
+const words = (gb: number) => (gb === 1_000 ? '1 TB' : `${gb} GB`);
+
+/** DigitalOcean's 8 GB server on Standard, Premium AMD with 80 GB of storage. Not every account can still create one. */
+const STANDARD_8GB = 99.2;
+
+// With a second server that takes over: 8 GB of memory, 40 GB of data.
+const steady = { memory: 8, data: 40 };
+/** The same size on a plan that includes the standby, without traffic. */
+const pair = (t: Tier, memory: number, data: number) => t.base_usd + (t.db_sizes.find((x) => x.memory_gb === memory)?.extra_usd ?? 0) + Math.max(0, data - t.max_db_gb) * t.db_overage_per_gb_usd;
+const googleTraffic = start.traffic * tier(cloudsql, 'ha').overage_egress_per_gb_usd;
+const renderFee = tier(render, 'pro').workspace_fee_usd;
+const standby = [
+  { s: planetscale, one: month(planetscale, steady)!, two: pair(tier(planetscale, 'ha'), steady.memory, steady.data), note: 'A primary and two replicas in three zones. The smallest set costs $15.' },
+  { s: rds, one: month(rds, steady)!, two: pair(tier(rds, 'multi'), steady.memory, steady.data), note: 'Multi-AZ. The standby in a second zone doubles the server and its storage. We count one public address.' },
+  { s: cloudsql, one: month(cloudsql, steady)!, two: pair(tier(cloudsql, 'n4-ha'), steady.memory, steady.data) + googleTraffic, note: 'High availability doubles the CPUs, the memory and the storage. Google puts the standby in a second zone.' },
+  { s: render, one: month(render, steady)!, two: renderFee + 2 * (month(render, steady)! - renderFee), note: 'A standby costs as much as the database again, storage included. It needs a server with a whole CPU, so 2 GB of memory or more.' },
+  { s: digitalocean, one: month(digitalocean, steady)!, two: 2 * month(digitalocean, steady)!, note: `Prices on Advanced. An account that is not limited yet can still get Standard with a standby: ${planPrice(2 * tier(digitalocean, 'standard-2gb').base_usd)} for two servers with 2 GB, ${planPrice(2 * STANDARD_8GB)} with 8 GB.` },
+  { s: heroku, one: month(heroku, steady)!, two: 350, note: 'Premium-2 instead of Standard-2. With 4 GB it is $200 instead of $50.' },
+  { s: atlas, one: undefined, two: month(atlas, steady)!, note: 'MongoDB, not Postgres. Every dedicated cluster runs on several servers.' },
+];
+
+// The first paragraph gives the range for the servers it names. Heroku's is $200 instead of $50.
+const ratios = [50 / month(planetscale)!, (renderFee + 2 * (month(render)! - renderFee)) / month(render)!, 2, 200 / month(heroku)!, pair(tier(rds, 'multi'), start.memory, start.data) / month(rds)!, (tier(cloudsql, 'ha').base_usd + googleTraffic) / month(cloudsql)!];
+if (Math.min(...ratios).toFixed(1) !== '1.6' || Math.max(...ratios) !== 4) throw new Error('The Postgres page says how much a standby adds');
+
+// Neon bills the hours a database is awake.
+const awake = tier(neon, 'launch-always-on');
+const cuHour = Math.round(((awake.base_usd - awake.db_overage_per_gb_usd) / 190) * 1000) / 1000;
+const neonAwake = (hours: number, memory: number) => (hours * memory / 4) * cuHour + start.data * awake.db_overage_per_gb_usd;
+const naps = [
+  { label: 'Awake all month', hours: 730 },
+  { label: '8 hours a day', hours: 240 },
+  { label: '2 hours a day', hours: 60 },
+];
+/** Hours a day below which an 8 GB database costs less on Neon than on this service. */
+const evenHours = (s: Service) => Math.floor((month(s, busy)! - start.data * awake.db_overage_per_gb_usd) / (2 * cuHour) / 30.4);
+
+// The text below names these relations, so the data has to agree with them.
+if (cuHour !== 0.106 || !awake.caveat.includes('190 CU-hours at $0.106')) throw new Error('The Postgres page computes the hourly price of Neon');
+if (!tier(heroku, 'premium-0').caveat.includes('Premium-2 with 8 GB of memory $350') || tier(heroku, 'premium-0').base_usd !== 200 || month(heroku, steady) !== tier(heroku, 'standard-2').base_usd) throw new Error('The Postgres page names the Premium prices of Heroku');
+if (rows[0].svc !== planetscale || rows[1].svc !== rds || rows[2].svc !== supabase || postgres[0] !== planetscale) throw new Error('The Postgres page says which service is cheapest');
+if (memories.some((g) => !cheap(planetscale, { memory: g }))) throw new Error('The Postgres page says that PlanetScale is cheapest at every size');
+if (tier(digitalocean, 'advanced-8gb').db_cap_gb !== 800 || tier(render, 'hobby').included_egress_gb !== 5 || tier(planetscale, 'ps-5-ha').base_usd !== 15) throw new Error('The Postgres page names a storage limit, free traffic and the smallest standby');
+
+if (tier(rds, 'single').base_usd !== 17.63 || tier(rds, 'single').max_db_gb !== 20 || tier(cloudsql, 'dedicated').db_memory_gb !== 3.75 || tier(rds, 'single-memory').db_memory_gb !== 16) throw new Error('The Postgres page names the smallest server of Amazon RDS, its storage and that of Cloud SQL, and the first db.r6g server');
+if (month(cloudsql, steady) !== pair(tier(cloudsql, 'n4'), steady.memory, steady.data) + googleTraffic) throw new Error('The Postgres page compares one N4 server of Cloud SQL with two');
+
+const perGb = (s: Service, id: string) => `$${tier(s, id).overage_egress_per_gb_usd}/GB after ${tier(s, id).included_egress_gb} GB`;
+
+const faqs = [
+  {
+    q: 'What is the cheapest managed Postgres?',
+    a: `For a small database that can sleep, Neon and Supabase are free: Neon up to 1 GB of data and Supabase up to 500 MB. For one that is always on, PlanetScale is the cheapest here at every server size: ${planPrice(tier(planetscale, 'ps-5').base_usd)} a month with 512 MB of memory, ${price(planetscale, { memory: 1 })} with 1 GB and ${price(planetscale, busy)} with 8 GB. That is one server without a standby, and with less processor than most others: one CPU at 8 GB, where they give two.`,
+  },
+  {
+    q: 'How much does Amazon RDS for PostgreSQL cost?',
+    a: `The smallest server, db.t4g.micro with 1 GB of memory, costs $11.68 a month in Northern Virginia, and the least storage you can reserve, 20 GB, costs $2.30. An app outside AWS also needs a public address for $3.65, which makes ${price(rds, { memory: 1 })}. With 8 GB of memory and 10 GB of data it is ${price(rds, busy)}, and ${planPrice(pair(tier(rds, 'multi'), 8, 10))} with a standby in a second zone. The cheapest server with 8 GB and two whole CPUs, db.m6g.large, makes it ${planPrice(tier(rds, 'single-m6g').base_usd)}.`,
+  },
+  {
+    q: 'Is Amazon Aurora cheaper than RDS?',
+    a: 'Not for a small database that is always on. Aurora Serverless costs $0.12 an hour for each capacity unit, which is about 2 GB of memory. A month at one unit is $87.60, and the RDS server with 2 GB is $23.36. Aurora can go down to zero when nobody uses the database, so at that size it is cheaper below about 6 hours a day. Aurora also bills $0.10 a month for each GB of data and $0.20 for a million reads and writes to its storage. We do not price it in the tables yet.',
+  },
+  {
+    q: 'Is Neon or Supabase cheaper?',
+    a: `It depends on how long the database is awake. With 8 GB of memory and 10 GB of data, Supabase costs ${price(supabase, busy)} a month. Neon costs ${planPrice(neonAwake(730, 8))} when it never sleeps and ${planPrice(neonAwake(240, 8))} when it is awake 8 hours a day. A small database on Neon starts around ${planPrice(tier(neon, 'launch').base_usd)}, below the $25 for Supabase Pro. Both include user sign-in and a data API. Supabase's price also includes file storage, which Neon bills by the GB.`,
+  },
+  {
+    q: 'Which Postgres hosting is free?',
+    a: `Neon includes 1 GB of data and 100 CU-hours a month for each project, enough for about 400 hours awake at the smallest size. Supabase includes 500 MB and pauses a project that gets few queries for 7 days. Both allow commercial projects. The free database on Render stops 30 days after you create it, and is deleted 14 days later unless you pay. PlanetScale, DigitalOcean and Heroku have no free database. Amazon and Google only have trials: a new AWS account gets credits that can keep the smallest RDS server running for up to 6 months, and Google gives you one Cloud SQL database for 30 days.`,
+  },
+  {
+    q: 'How much does Heroku Postgres cost?',
+    a: `Essential plans cost $5, $9 and $20 a month for 1, 10 and 32 GB of data, on a server shared with other databases. Your own server starts at ${price(heroku)} with 4 GB of memory and 64 GB of storage. With 8 GB of memory it is ${price(heroku, busy)}, and with a standby $350.`,
+  },
+  {
+    q: 'What does Postgres with a SOC2 report cost?',
+    a: `PlanetScale, Amazon RDS, Google Cloud SQL, DigitalOcean and Heroku cover every plan, and Render its $25 Pro workspace. Neon needs the Scale plan, where compute costs about twice as much: ${price(neon, { ...busy, soc2: 1 })} instead of ${price(neon, busy)} with 8 GB. Supabase needs the Team plan: ${price(supabase, { ...busy, soc2: 1 })} instead of ${price(supabase, busy)}.`,
+  },
+];
+
+const title = datedTitle('Managed Postgres Pricing Compared', latestOf(...checked));
+const desc = `Postgres with 8 GB of memory costs ${price(planetscale, busy)} a month on PlanetScale, ${price(rds, busy)} on Amazon RDS and ${price(supabase, busy)} on Supabase. Compare ${postgres.length} services at your size.`;
+const jsonLd = [
+  buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Calculators', path: '/calculators/' }, { name: 'Postgres pricing', path: '/postgres-pricing/' }]),
+  buildFaqSchema(faqs),
+];
+---
+<BaseLayout title={title} description={desc} active="calculators" canonicalPath="/postgres-pricing/" jsonLd={jsonLd}>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/calculators/">Calculators</a> / Postgres pricing</nav>
+  <h1>What does a Postgres database cost?</h1>
+  <p class="subtitle">The same database on {postgres.length} Postgres services, cheapest first, with MongoDB Atlas and Turso one click away. Last checked {checkedSpan(checked)}.</p>
+
+  <div class="answer-box">
+    <strong>Direct answer:</strong> An always-on database with 2 GB of memory and 10 GB of data costs {price(planetscale)} a month on PlanetScale, {price(rds)} on Amazon RDS, {price(supabase)} on Supabase, {price(digitalocean)} on DigitalOcean, {price(neon)} on Neon, {price(heroku)} on Heroku (with 4 GB), {price(cloudsql)} on Google Cloud SQL (with 3.75 GB) and {price(render)} on Render for a team. Neon is the one that can sleep: awake 8 hours a day, the same database costs {planPrice(neonAwake(240, 2))}. These are single servers. With a <a href="#standby">standby that takes over</a>, where it is for sale, you pay about 1.6 to 4 times as much.
+  </div>
+
+  <div class="panel stack-gap" id="calculator">
+    <h2>Your database for a month, cheapest first</h2>
+    <NeedsScript />
+    <div class="action-row" role="group" aria-label="Examples">
+      {DATABASE_EXAMPLES.map((e, i) => <button type="button" class:list={['preset-btn', { active: i === 0 }]} aria-pressed={i === 0 ? 'true' : 'false'} data-example={e.id}>{e.label}</button>)}
+    </div>
+    <div class="calc-controls">
+      <div class="control-group">
+        <label for="db-data">Data (GB)</label>
+        <input id="db-data" type="number" min="0.1" max={MAX_DATABASE.data} step="0.1" value={start.data} />
+      </div>
+      <div class="control-group">
+        <label for="db-memory">Server memory</label>
+        <select id="db-memory">{DB_MEMORY_GB.map((g) => <option value={g} selected={g === start.memory}>{g === 0 ? 'Smallest that fits' : `${g} GB, always on`}</option>)}</select>
+      </div>
+      <div class="control-group">
+        <label for="db-traffic">Traffic to your app (GB a month)</label>
+        <input id="db-traffic" type="number" min="0" max={MAX_DATABASE.traffic} step="1" value={start.traffic} />
+      </div>
+      <div class="control-group">
+        <label for="db-users">Monthly users of your app</label>
+        <input id="db-users" type="number" min="1" max={MAX_DATABASE.users} step="1" value={start.users} aria-describedby="db-users-help" />
+      </div>
+      <div class="control-group">
+        <label for="db-seats">People with an account</label>
+        <input id="db-seats" type="number" min="1" max={MAX_DATABASE.seats} step="1" value={start.seats} />
+      </div>
+    </div>
+    <div class="check-row">
+      <label><input id="db-soc2" type="checkbox" /> Need a SOC2 report</label>
+      <label><input id="db-postgres" type="checkbox" checked /> Postgres only</label>
+    </div>
+    <p class="field-note" id="db-users-help" style="margin:10px 0;">Users matter for the smallest plans: they are for light use, and we stop pricing them at a number of users that is our own estimate. Traffic is what the database sends to an app outside the vendor's network.</p>
+    <p class="visually-hidden" role="status" id="db-status"></p>
+    <div class="calc-result"><strong id="db-headline">{databaseHeadline(rows, start)}</strong></div>
+    <div class="table-scroll">
+      <table class="ledger versus">
+        <thead><tr><th>Service and plan</th><th class="num">Your month</th></tr></thead>
+        <tbody id="db-rows">
+          {rows.map((r) => {
+            const c = databaseCells(r, start);
+            return (
+              <tr>
+                <td><a href={`/services/${r.svc.id}/`}><strong>{shortName(r.svc.name)}</strong></a>{c.plan && ` · ${c.plan}`}<div class="field-note">{c.detail}</div>{c.formula && <div class="field-note mono">{c.formula}</div>}</td>
+                <td class:list={['num', { words: !r.est.fits }]}>{r.est.fits ? <strong>{c.month}</strong> : c.month}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+    <p class="field-note" style="margin:10px 0;">US prices for a commercial app, billed monthly, without tax and without a standby. Neon is priced as awake all month when you choose a memory size. Amazon RDS includes the public address that an app outside AWS needs, $3.65. Aurora, Azure and the databases of Railway and Fly.io are not in our data yet.</p>
+    <button type="button" class="btn" id="db-copy">Copy link to this estimate</button>
+  </div>
+
+  <div class="panel" id="by-memory">
+    <h2>By memory: what a bigger server costs</h2>
+    <p class="field-note panel-note">Dollars a month for one always-on server with 10 GB of data and 20 GB of traffic, for a team of 3. Green marks the lowest price.</p>
+    <div class="table-scroll">
+      <table class="ledger stack">
+        <thead><tr><th>Service</th>{memories.map((g) => <th class="num">{g} GB</th>)}</tr></thead>
+        <tbody>
+          {postgres.map((s) => (
+            <tr>
+              <td><strong>{shortName(s.name)}</strong></td>
+              {memories.map((g) => <td class:list={['num', { cheapest: cheap(s, { memory: g }) }]} data-label={`${g} GB`}>{cell(s, { memory: g })}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p style="margin:10px 0 0;">Memory is not the whole server. On Supabase, sizes up to 4 GB share their processor with other customers, and so do the Standard sizes of DigitalOcean. PlanetScale's single servers come with 1/8 of a CPU at 1 GB, 1/4 at 2 GB, 1/2 at 4 GB and one at 8 GB, about half of what most others give, which is part of why they are cheap. Your own server on Heroku starts at 4 GB, so 1 and 2 GB cost the same there; it also sells 15 GB for $400 and 30 GB for $750. Render includes $25 for a team workspace, which one person does not pay.</p>
+    <p style="margin:10px 0 0;">Up to 8 GB, Amazon's prices are for its small db.t4g servers. They have two CPUs, but get only a part of them all the time: 10% at 1 GB, 20% at 2 and 4 GB, 30% at 8 GB. If the average of a day is above that, each CPU-hour more costs $0.075. For a database that is busy all day, two whole CPUs with 8 GB (db.m6g) cost {usd(tier(rds, 'single-m6g').base_usd)}. From 16 GB we price the cheapest types with two whole CPUs, db.r6g with 16 GB and db.x2g with 32 GB. The newer db.r8g costs $180.42 and $354.89.</p>
+    <p style="margin:10px 0 0;">On Google Cloud SQL the smallest server with its own CPU has 3.75 GB, so 1 and 2 GB cost the same there. Our prices are for its Enterprise edition. Google presets <a href="https://docs.cloud.google.com/sql/docs/postgres/editions-intro" target="_blank" rel="noopener noreferrer">Enterprise Plus</a>, which starts at about $185 a month before storage, so choose the edition yourself. For 16 and 32 GB we count its newer N4 servers at the lowest disk speed. The speed that Google presets adds $22.40 a month.</p>
+    <p style="margin:10px 0 0;">DigitalOcean is <a href="https://docs.digitalocean.com/release-notes/upcoming/dbaas-plan-changes/" target="_blank" rel="noopener noreferrer">limiting new Standard databases</a> to 4 GB, account by account, so from 8 GB you see its Advanced prices. If your account is not limited yet, 8 GB costs {usd(STANDARD_8GB)} on Standard instead of {price(digitalocean, busy)}, and a database you already have keeps its plan.</p>
+  </div>
+
+  <div class="panel" id="by-data">
+    <h2>By data: what storage adds</h2>
+    <p class="field-note panel-note">The same server with 8 GB of memory and more and more data.</p>
+    <div class="table-scroll">
+      <table class="ledger stack">
+        <thead><tr><th>Service</th>{sizes.map((n) => <th class="num">{words(n)}</th>)}<th class="num">Each extra GB</th></tr></thead>
+        <tbody>
+          {postgres.map((s) => (
+            <tr>
+              <td><strong>{shortName(s.name)}</strong></td>
+              {sizes.map((n) => <td class:list={['num', { cheapest: cheap(s, { ...busy, data: n }) }]} data-label={words(n)}>{cell(s, { ...busy, data: n })}</td>)}
+              <td class="num" data-label="Each extra GB">{rate(extraGb(s))}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p style="margin:10px 0 0;">PlanetScale's price is for one server: its three-server clusters pay for storage three times, $0.375 a GB. Supabase recommends 8 GB of memory for up to 200 GB of data. Heroku's Standard servers have a fixed disk, 256 GB on this size. For 500 GB we price the next one, with 15 GB of memory, and for 1 TB its Advanced plan. DigitalOcean's 8 GB server takes up to 800 GB, so 1 TB needs the next size. Amazon RDS sells no less than 20 GB, so 10 and 20 GB cost the same. Google Cloud SQL takes $0.17 a GB on its older servers and $0.115 on N4. We price the cheaper one, which is N4 from about 14 GB of data, at its lowest disk speed. The speed that Google presets adds $22.40 a month up to 256 GB, $88 up to 512 GB and $148 at 1 TB, so lower it yourself.</p>
+  </div>
+
+  <div class="panel" id="sleep">
+    <h2>If your database can sleep</h2>
+    <p style="margin:0 0 10px;">Neon stops billing compute after 5 minutes without a query. So a test database, an internal tool or an app for office hours costs far less than its size suggests. A job that runs every few minutes keeps it awake.</p>
+    <div class="table-scroll">
+      <table class="ledger versus">
+        <thead><tr><th>Neon Launch with 10 GB of data</th><th class="num">2 GB of memory</th><th class="num">8 GB of memory</th></tr></thead>
+        <tbody>
+          {naps.map((n) => <tr><td>{n.label}</td><td class="num">{usd(neonAwake(n.hours, 2))}</td><td class="num">{usd(neonAwake(n.hours, 8))}</td></tr>)}
+        </tbody>
+      </table>
+    </div>
+    <p style="margin:10px 0 0;">With 8 GB of memory, Neon is cheaper than Supabase below about {evenHours(supabase)} hours a day, and cheaper than PlanetScale below about {evenHours(planetscale)}. On the free plan of Supabase a project with few queries for 7 days pauses, and you start it again by hand. On its paid plans it always runs.</p>
+  </div>
+
+  <div class="panel" id="standby">
+    <h2>With a standby that takes over</h2>
+    <p class="field-note panel-note">8 GB of memory and 40 GB of data. A standby is a copy on a second server that replaces the first one when it fails.</p>
+    <div class="table-scroll">
+      <table class="ledger stack">
+        <thead><tr><th>Service</th><th class="num">One server</th><th class="num">With a standby</th><th>How it works</th></tr></thead>
+        <tbody>
+          {standby.map((x) => (
+            <tr>
+              <td><strong>{shortName(x.s.name)}</strong></td>
+              <td class="num" data-label="One server">{x.one === undefined ? 'Not sold' : usd(x.one)}</td>
+              <td class="num" data-label="With a standby"><strong>{usd(x.two)}</strong></td>
+              <td class="full" data-label="How it works">{x.note}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p style="margin:10px 0 0;">Neon has no standby. It keeps the data in several zones and starts a new server when one fails, which it says takes seconds to a few minutes, or up to 10 minutes when a whole zone is down. Supabase is testing automatic failover with invited customers and says that it is not meant for production yet.</p>
+  </div>
+
+  <div class="panel" id="not-included">
+    <h2>What else changes the bill</h2>
+    <ul style="margin:0; padding-left:20px;">
+      <li><strong>Traffic out.</strong> DigitalOcean and Heroku do not charge for it. PlanetScale takes {perGb(planetscale, 'single')}, Neon {perGb(neon, 'launch-always-on')}, Supabase {perGb(supabase, 'pro')}, and Render {perGb(render, 'pro')} (5 GB for one person) for apps outside Render. Amazon RDS takes {perGb(rds, 'single')} for your whole AWS account, and Google Cloud SQL ${tier(cloudsql, 'dedicated').overage_egress_per_gb_usd}/GB from the first GB. Both are free for an app in the same place, on Amazon the same zone and on Google the same region.</li>
+      <li><strong>An old version.</strong> When a Postgres version loses its normal support, Amazon charges $0.10 and Google $0.07 an hour for each CPU. With two CPUs that is $146 and $102 a month on top. See <a href="/price-changes/">which versions come next</a>.</li>
+      <li><strong>A commitment.</strong> Our prices have none. If you reserve Amazon's server with 8 GB for a year, it costs $0.093 an hour instead of $0.129. Google takes 25% off its CPUs and memory for one year.</li>
+      <li><strong>A second project.</strong> With its own database it needs a second server almost everywhere. On Neon it costs only its own hours and storage. The <a href="/side-projects/">page for several projects</a> adds them up.</li>
+      <li><strong>Going back in time.</strong> DigitalOcean lets you return to any moment of the last 7 days at no extra cost. Supabase Pro includes a backup a day for 7 days, and any moment of them costs $100 a month more. Neon bills the change history at $0.20 per GB a month. Amazon RDS keeps up to 35 days and includes as much backup space as you have storage. Google bills backups at $0.08 per GB a month. Our totals leave these charges out.</li>
+      <li><strong>Read replicas.</strong> A copy that only answers queries costs about as much as a server of its size.</li>
+      <li><strong>Growth you did not plan.</strong> Only some vendors can stop at a budget. See <a href="/spending-limits/">who does</a>.</li>
+    </ul>
+  </div>
+
+  <div class="panel">
+    <h2>Questions about Postgres prices</h2>
+    <div class="faq-list">
+      {faqs.map((f) => (<div class="faq-item"><h3>{f.q}</h3><p>{f.a}</p></div>))}
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Sources and the next step</h2>
+    <p style="margin:0;">Prices: {databases.map((s, i) => <>{i > 0 && ', '}<a href={s.official_url} target="_blank" rel="noopener noreferrer">{shortName(s.name)}</a></>)}. Rules: <a href="https://neon.com/docs/introduction/scale-to-zero" target="_blank" rel="noopener noreferrer">Neon's sleep</a> and <a href="https://neon.com/docs/introduction/high-availability" target="_blank" rel="noopener noreferrer">recovery</a>, <a href="https://render.com/docs/postgresql-high-availability" target="_blank" rel="noopener noreferrer">Render's standby</a>, <a href="https://docs.digitalocean.com/release-notes/upcoming/dbaas-plan-changes/" target="_blank" rel="noopener noreferrer">DigitalOcean's plan change</a>, <a href="https://supabase.com/docs/guides/database/multigres" target="_blank" rel="noopener noreferrer">Supabase's failover test</a>, <a href="https://aws.amazon.com/ec2/instance-types/t4/" target="_blank" rel="noopener noreferrer">Amazon's CPU shares</a> and <a href="https://aws.amazon.com/rds/faqs/" target="_blank" rel="noopener noreferrer">backups</a>, <a href="https://aws.amazon.com/rds/aurora/pricing/" target="_blank" rel="noopener noreferrer">Aurora's units</a>, <a href="https://docs.cloud.google.com/sql/docs/postgres/instance-settings" target="_blank" rel="noopener noreferrer">Google's server sizes</a>. Next: compare two services, such as <a href="/compare/supabase-vs-neon/">Supabase and Neon</a>, <a href="/compare/supabase-vs-amazon-rds/">Supabase and Amazon RDS</a> or <a href="/compare/neon-vs-planetscale/">Neon and PlanetScale</a>, or <a href="/">price the whole stack</a>.</p>
+  </div>
+
+  <script>
+    import '../scripts/databaseCalculator';
+  </script>
+</BaseLayout>

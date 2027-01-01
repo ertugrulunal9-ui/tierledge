@@ -154,7 +154,7 @@
       "id": "planetscale-egress",
       "severity": "warning",
       "trigger": "egress_overage",
-      "headline": "Egress is $0.06/GB past the included amount",
+      "headline": "Traffic past the included amount is $0.06/GB",
       "detail": "The $5 size includes 10 GB of public traffic a month and larger sizes include 100 GB."
     }
   ]

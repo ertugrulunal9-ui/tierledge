@@ -1,0 +1,243 @@
+---
+import NeedsScript from '../components/NeedsScript.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import rawBundle from '../data/bundle.json';
+import { count, JOB_EXAMPLES, jobCells, jobHeadline, MAX_JOBS, MAX_SECONDS, MAX_STEPS, nextMillion, jobPlanLine, perSecond, rankJobs, runsOn } from '../lib/backgroundJobs';
+import { BUILD_DATE, checkedSpan, datedTitle, latestOf, planPrice, usd } from '../lib/display';
+import { applyScheduledPrices, estimateJobs } from '../lib/pricing';
+import { buildBreadcrumbSchema, buildFaqSchema } from '../lib/seo';
+import type { Dataset, JobService } from '../lib/types';
+
+const ds = applyScheduledPrices(rawBundle as unknown as Dataset, BUILD_DATE);
+const find = (id: string): JobService => ds.job_services.find((j) => j.id === id)!;
+const start = JOB_EXAMPLES[0].state;
+const rows = rankJobs(ds, start);
+const checked = [...ds.job_services, ...ds.cron_services].map((r) => r.last_verified);
+const vendors = new Set([...ds.job_services, ...ds.cron_services].map((r) => r.provider)).size;
+
+const [qstash, cfQueues, vcQueues, sqs, tasks, upstash, cloudflare, vercel, aws, inngest, trigger, temporal, hatchet, render] =
+  ['qstash', 'cloudflare-queues', 'vercel-queues', 'amazon-sqs', 'google-cloud-tasks', 'upstash-workflow', 'cloudflare-workflows', 'vercel-workflows', 'aws-step-functions', 'inngest', 'trigger-dev', 'temporal-cloud', 'hatchet', 'render-workflows'].map(find);
+const bill = (j: JobService, jobs = start.jobs, steps = start.steps, seconds = start.seconds) => estimateJobs(j, { jobs, steps, seconds })!.monthly_usd;
+const month = (j: JobService, jobs?: number, steps?: number, seconds?: number) => usd(bill(j, jobs, steps, seconds));
+const plan = (j: JobService, name: string) => j.plans.find((p) => p.name === name)!;
+const million = 1_000_000;
+
+/** A million more jobs, once everything free is used up. */
+const nextOne = ds.job_services.filter((j) => j.units_run === null).map((j) => ({ j, next: nextMillion(j, 1, 5) }));
+const nextThree = ds.job_services.filter((j) => j.units_run !== null).map((j) => ({ j, next: nextMillion(j, 3, 5) }));
+for (const list of [nextOne, nextThree]) list.sort((a, b) => a.next.usd - b.next.usd);
+const next = (j: JobService) => usd([...nextOne, ...nextThree].find((x) => x.j === j)!.next.usd);
+
+const [inngestFree, inngestPro, inngestBusiness] = ['Free', 'Pro', 'Business'].map((name) => plan(inngest, name));
+const [triggerFree, triggerHobby, triggerPro] = ['Free', 'Hobby', 'Pro'].map((name) => plan(trigger, name));
+const [developer, business] = ['Developer', 'Business'].map((name) => plan(temporal, name));
+const hour = 3600;
+
+// The text below names these relations, so the data has to agree with them.
+const agree = (ok: boolean, what: string) => {
+  if (!ok) throw new Error(`The background job page says that ${what}`);
+};
+agree(rows[0].service === hatchet && bill(hatchet) === 0 && rows[rows.length - 1].service === inngest, 'Hatchet is free and Inngest the dearest in its first example');
+agree(bill(inngest, 50_000, 1) === 0 && bill(inngest, 50_001, 1) === inngestPro.base_usd, 'the bill at Inngest jumps');
+agree([tasks, sqs].every((j) => bill(j, million, 1) < 1) && bill(cfQueues, million, 1) < bill(qstash, million, 1), 'a million simple jobs cost less than a dollar at Google and AWS');
+agree(triggerHobby.prices[0].usd_per_million === triggerPro.prices[0].usd_per_million, 'Hobby and Pro at Trigger.dev have the same prices');
+agree(nextThree[nextThree.length - 1].j === trigger && nextThree.at(-2)!.j === vercel, 'Trigger.dev and Vercel charge the most for another million');
+const perStep = (j: JobService) => j.units_step! * plan(j, j.plans.find((p) => p.prices.length > 0 && !p.stops)!.name).prices[0].usd_per_million;
+agree([upstash, cloudflare, aws, inngest, trigger, temporal, hatchet].every((j) => perStep(j) < perStep(vercel)), 'another step costs the most on Vercel');
+agree(bill(aws, 1_400, 2) < 1 && bill(temporal, 120_000, 1) < 5 && bill(upstash, 31_000, 2) < 1, 'the bill grows slowly on Upstash, AWS and Temporal');
+/** The seconds of work at which Trigger.dev costs as much as Inngest for the first example. */
+const even = ((bill(inngest) - (start.jobs * 4 * triggerHobby.prices[0].usd_per_million) / million) * hour) / (trigger.hour_usd! * start.jobs);
+agree(Math.abs(bill(trigger, start.jobs, start.steps, even) - bill(inngest)) < 0.02, 'Trigger.dev and Inngest meet at some length of a job');
+agree(inngest.at_once !== null && trigger.at_once !== null, 'plans limit what runs at the same time');
+
+const faqs = [
+  {
+    q: 'How much does Inngest cost?',
+    a: `The free plan has ${count(inngestFree.units)} executions a month, and work stops when they are used up. Pro starts at ${planPrice(inngestPro.base_usd)} a month with ${inngestPro.units / million} million and charges ${planPrice(inngestPro.prices[0].usd_per_million)} for each million more. Business is ${planPrice(inngestBusiness.base_usd)} with ${inngestBusiness.units / million} million. The run and each step count as one execution, so a job with 3 steps uses 4. There is nothing between $0 and ${planPrice(inngestPro.base_usd)}.`,
+  },
+  {
+    q: 'Is Trigger.dev cheaper than Inngest?',
+    a: `For short jobs, yes. 100,000 jobs a month with 3 steps and 5 seconds of work cost ${month(trigger)} on Trigger.dev and ${month(inngest)} on Inngest. Trigger.dev also runs your code for that price, while Inngest calls it on your own server. With a minute of work in each job, the same 100,000 cost ${month(trigger, 100_000, 3, 60)} on Trigger.dev, because it bills every second, and still ${month(inngest)} on Inngest plus your server. The two meet at about ${Math.round(even)} seconds of work.`,
+  },
+  {
+    q: 'What is the cheapest message queue?',
+    a: `For a million jobs in one piece: Google Cloud Tasks at ${month(tasks, million, 1)}, Amazon SQS at ${month(sqs, million, 1)}, Cloudflare Queues at ${month(cfQueues, million, 1)} with its $5 plan, Upstash QStash at ${month(qstash, million, 1)}, and Vercel Queues at ${month(vcQueues, million, 1)} with its Pro plan. Hatchet Cloud charges nothing for the first million runs a month, with a card on file. SQS waits until your server asks for the next job, or hands it to AWS Lambda. Cloudflare and Vercel hand it to your function, and Google and Upstash call your address.`,
+  },
+  {
+    q: 'How much does Temporal Cloud cost?',
+    a: `The Developer plan has no monthly fee: ${planPrice(developer.prices[0].usd_per_million)} per million actions, plus ${developer.fee_pct}% of that for support, less two credits of $5 each month. Starting a workflow is one action and each activity is another, so 100,000 workflows with 3 activities are ${month(temporal)}. Business costs ${planPrice(business.base_usd)} a month or more and includes ${business.units / million} million actions. Storage for the history of open and closed workflows is billed on top.`,
+  },
+  {
+    q: 'How much does Upstash QStash cost?',
+    a: `Nothing up to 1,000 messages a day, then $1 for 100,000 messages. Every retry is a message too. 100,000 jobs a month cost ${month(qstash, 100_000, 1)} and a million cost ${month(qstash, million, 1)}. Upstash Workflow has the same price for each step, so a job with 3 steps costs three times as much.`,
+  },
+  {
+    q: 'Where can I run a cron job for free?',
+    a: 'GitHub Actions runs scheduled jobs for free in public repositories, though they can start late. Cloudflare gives 5 cron triggers, Supabase has cron in every project, Amazon EventBridge Scheduler starts 14 million runs a month for nothing, and Google Cloud Scheduler has 3 free jobs. On Vercel Hobby, the old Cron Jobs run once a day at most, and the new Schedules, still a beta, every 15 minutes. Render charges at least $1 a month for each cron job.',
+  },
+];
+
+const title = datedTitle('Background Job & Queue Pricing', latestOf(...checked));
+const desc = `100,000 jobs with 3 steps cost from $0 to ${month(inngest)} a month. Inngest, Trigger.dev, Temporal, QStash, SQS and more on your own numbers, and what cron jobs cost.`;
+const jsonLd = [
+  buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Calculators', path: '/calculators/' }, { name: 'Background job pricing', path: '/background-job-pricing/' }]),
+  buildFaqSchema(faqs),
+];
+/** What a source is, by its address. The first match counts. */
+const SOURCES: [RegExp, string][] = [
+  [/^https:\/\/pricing\.us-east-1/, 'AWS price list'], [/workers\/platform\/pricing/, 'Workers prices'], [/regional-pricing/, 'prices by region'], [/pro-plan/, 'Pro plan'],
+  [/docs\/workflow\/pricing/, 'how steps count'], [/cloud\/actions/, 'what is an action'], [/^https:\/\/temporal\.io/, 'plans'], [/workflows-limits/, 'prices and limits'], [/pricing/, 'prices'], [/limits/, 'limits'],
+];
+const link = (url: string) => SOURCES.find(([re]) => re.test(url))?.[1] ?? 'guide';
+---
+<BaseLayout title={title} description={desc} active="calculators" canonicalPath="/background-job-pricing/" jsonLd={jsonLd}>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/calculators/">Calculators</a> / Background job pricing</nav>
+  <h1>What do background jobs, queues and cron jobs cost?</h1>
+  <p class="subtitle">Sending an email after a signup, resizing an image, running an AI agent: work that should not make a visitor wait. {vendors} vendors, {ds.job_services.length} queues and workflow engines and {ds.cron_services.length} cron services. Last checked {checkedSpan(checked)}.</p>
+
+  <div class="answer-box">
+    <strong>Direct answer:</strong> 100,000 jobs a month with 3 saved steps cost nothing on Hatchet Cloud if you leave a card, {month(upstash)} on Upstash Workflow, {month(cloudflare)} on Cloudflare, {month(aws)} on AWS Step Functions, {month(temporal)} on Temporal Cloud, {month(vercel)} on Vercel and {month(inngest)} on Inngest. Running your code comes on top, except on Cloudflare, where the $5 includes 30 million milliseconds of processor time. With the machine in the price, 5 seconds of work in each job make {month(render)} on Render and {month(trigger)} on Trigger.dev. A job in one piece needs only a queue: a million of them cost {month(sqs, million, 1)} on Amazon SQS and {month(qstash, million, 1)} on Upstash QStash. <a href="#cron">Cron jobs are free in most places.</a>
+  </div>
+
+  <div class="panel stack-gap" id="calculator">
+    <h2>Your jobs for a month, cheapest first</h2>
+    <NeedsScript />
+    <div class="action-row" role="group" aria-label="Examples">
+      {JOB_EXAMPLES.map((e, i) => <button type="button" class:list={['preset-btn', { active: i === 0 }]} aria-pressed={i === 0 ? 'true' : 'false'} data-example={e.id}>{e.label}</button>)}
+    </div>
+    <div class="calc-controls">
+      <div class="control-group">
+        <label for="bj-jobs">Jobs a month</label>
+        <input id="bj-jobs" type="number" min="0" max={MAX_JOBS} step="1" value={start.jobs} />
+      </div>
+      <div class="control-group">
+        <label for="bj-steps">Saved steps in a job</label>
+        <input id="bj-steps" type="number" min="1" max={MAX_STEPS} step="1" value={start.steps} />
+      </div>
+      <div class="control-group">
+        <label for="bj-seconds">Seconds a job works</label>
+        <input id="bj-seconds" type="number" min="0" max={MAX_SECONDS} step="any" value={start.seconds} />
+      </div>
+    </div>
+    <p class="visually-hidden" role="status" id="bj-status"></p>
+    <div class="calc-result"><strong id="bj-headline">{jobHeadline(rows, start)}</strong></div>
+    <div class="table-scroll">
+      <table class="ledger versus">
+        <thead><tr><th>Service and plan</th><th class="num">It counts</th><th class="num">Your month</th></tr></thead>
+        <tbody id="bj-rows">
+          {rows.map((r) => {
+            const c = jobCells(r, start);
+            return (
+              <tr>
+                <td><strong>{r.service.name}</strong>{c.plan && ` · ${c.plan}`}<div class="field-note">{c.detail}</div></td>
+                <td class="num">{c.counted}</td>
+                <td class:list={['num', { words: !r.est }]}>{r.est ? <strong>{c.month}</strong> : c.month}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+    <p class="field-note" style="margin:10px 0;">A saved step is a part of the job whose result is kept, so an error later on does not repeat it. With 1 step you see the queues too, in place of the workflow engines of the same vendors. Trigger.dev and Render run your code and bill its seconds, also those in which it waits for an API or a model: we count half a CPU and 0.5 GB. The $5 plan of Cloudflare includes 30 million milliseconds of processor time. Everywhere else, your own server or function comes on top. We do not check how many jobs can run at the same time: <a href="#plans">see the plans</a>. Hatchet asks for a card before it gives more than 2,000 free runs a day. Not counted: retries, big messages and tax. A daily limit counts for 30 days.</p>
+    <button type="button" class="btn" id="bj-copy">Copy link to this estimate</button>
+  </div>
+
+  <div class="panel" id="next-million">
+    <h2>Why the bills differ so much</h2>
+    <p class="panel-note">Every vendor counts something else. Here is what the same job turns into, and what a million more of them cost when everything free is used up.</p>
+    <div class="table-scroll">
+      <table class="ledger versus">
+        <thead><tr><th>A job with 3 saved steps</th><th class="num">Counts as</th><th class="num">A million more jobs</th></tr></thead>
+        <tbody>
+          {nextThree.map(({ j, next: n }) => (
+            <tr>
+              <td><strong>{j.name}</strong><div class="field-note">{n.unit === '–' ? 'No price for the job itself.' : `${n.unit} per million ${j.unit}s.`}{j.hour_usd ? ' With 5 seconds of work.' : ''}</div></td>
+              <td class="num">{n.each}</td>
+              <td class="num"><strong>{usd(n.usd)}</strong></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <div class="table-scroll stack-gap">
+      <table class="ledger versus">
+        <thead><tr><th>A job in one piece, on a queue</th><th class="num">Counts as</th><th class="num">A million more jobs</th></tr></thead>
+        <tbody>
+          {nextOne.map(({ j, next: n }) => (
+            <tr>
+              <td><strong>{j.name}</strong><div class="field-note">{n.unit} per million {j.unit}s.</div></td>
+              <td class="num">{n.each}</td>
+              <td class="num"><strong>{usd(n.usd)}</strong></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p style="margin:10px 0 0;">Three things decide what you pay. <strong>Steps:</strong> on Vercel every step is three events, or {usd(perStep(vercel))} for a million steps, so splitting a job finely costs the most there. On an engine, put things that can safely run twice into one step. <strong>Time:</strong> Trigger.dev and Render bill the seconds, Cloudflare those in which the processor works, and the others only count. <strong>The jump to the first paid plan:</strong> Inngest goes from $0 to {planPrice(inngestPro.base_usd)} at execution {count(inngestFree.units + 1)}, while the bill grows from zero, cent by cent, on Upstash, AWS and Temporal.</p>
+  </div>
+
+  <div class="panel" id="plans">
+    <h2>All plans, and how each vendor counts</h2>
+    <div class="table-scroll">
+      <table class="ledger stack">
+        <thead><tr><th>Service</th><th>Plans, a month</th><th>What it counts</th></tr></thead>
+        <tbody>
+          {ds.job_services.map((j) => (
+            <tr id={j.id}>
+              <td><strong>{j.name}</strong><div class="field-note">Runs on: {runsOn(j.runs_on)}. {j.sources.map((url, i) => <>{i > 0 && ', '}<a href={url} target="_blank" rel="noopener noreferrer">{link(url)}</a></>)}</div></td>
+              <td class="full" data-label="Plans, a month">{j.plans.map((p) => <div>{jobPlanLine(j, p)}.</div>)}</td>
+              <td class="full" data-label="What it counts">{j.counts}. A failed attempt {j.retry[0].toLowerCase() + j.retry.slice(1)}.{j.at_once && ` At the same time: ${j.at_once}.`}<div class="field-note">{j.note}</div></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p style="margin:10px 0 0;">Look at how much can run at the same time before you look at the price. On the free plans of Inngest and Trigger.dev, 5 steps and 20 runs work at once, and the rest waits. If each job takes a minute, 5 at once are 300 jobs an hour.</p>
+  </div>
+
+  <div class="panel" id="cron">
+    <h2>What a cron job costs</h2>
+    <p class="panel-note">Starting something every hour or every night is free or nearly free. What differs is how often it can run, how exact the time is, and who runs the code.</p>
+    <div class="table-scroll">
+      <table class="ledger stack">
+        <thead><tr><th>Service</th><th>Free</th><th>After that</th><th>How often</th></tr></thead>
+        <tbody>
+          {ds.cron_services.map((c) => (
+            <tr id={c.id}>
+              <td><strong>{c.name}</strong><div class="field-note">Runs on: {runsOn(c.runs_on)}. <a href={c.sources[0]} target="_blank" rel="noopener noreferrer">Source</a></div></td>
+              <td data-label="Free">{c.free}</td>
+              <td data-label="After that">{c.paid}</td>
+              <td class="full" data-label="How often">{c.often}.{c.note && ` ${c.note}`}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p style="margin:10px 0 0;">Inngest, Hatchet, Temporal and Upstash Workflow can start a job on a schedule too, and each run is billed like any other job. Temporal adds two actions for each start. A job that runs every minute is 43,200 runs in 30 days. If your minutes on GitHub are counted, <a href="/github-actions-pricing/">see what a short job uses there</a>: every run is rounded up to a full minute.</p>
+  </div>
+
+  <div class="panel" id="own-server">
+    <h2>When you do not need any of them</h2>
+    <ul style="margin-bottom:0;">
+      <li><strong>You already have Postgres.</strong> A table can be a queue. Supabase has <a href="https://supabase.com/docs/guides/queues" target="_blank" rel="noopener noreferrer">queues</a> and cron inside the database of every project, without a price of their own. <a href="/postgres-pricing/">What Postgres costs</a>.</li>
+      <li><strong>You have a server that is always on.</strong> A worker process on it costs nothing more. A million jobs of 5 seconds are {count(Math.round((million * 5) / hour))} hours of work, which {perSecond(trigger)} a second turns into {usd((million * 5 * trigger.hour_usd!) / hour)} on Trigger.dev. <a href="/vps-pricing/">What a small server costs</a>.</li>
+      <li><strong>You want the engine without the bill.</strong> Hatchet, Inngest, Temporal and Trigger.dev can be run on your own machine. Then the database, the updates and the night calls are yours.</li>
+    </ul>
+  </div>
+
+  <div class="panel">
+    <h2>Questions about background job prices</h2>
+    <div class="faq-list">
+      {faqs.map((f) => (<div class="faq-item"><h3>{f.q}</h3><p>{f.a}</p></div>))}
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Sources and the next step</h2>
+    <p style="margin:0;">Every price comes from the vendor's own pages, which are linked at each service above. AWS prices are for US East. No vendor pays for a place on this page. Next: <a href="/hosting-pricing/">what the server behind the jobs costs</a>, <a href="/email-pricing/">what the emails cost that a job sends</a>, <a href="/ai-agent-cost/">what the model calls of an agent cost</a>, and <a href="/">the price of the whole stack</a>.</p>
+  </div>
+
+  <script>
+    import '../scripts/jobCalculator';
+  </script>
+</BaseLayout>
