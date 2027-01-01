@@ -12351,7 +12351,7 @@
       "prices": [],
       "change": "The Enterprise and Enterprise Flash tiers retire, and caches that still run are switched off on April 1. The Basic, Standard and Premium tiers follow on September 30, 2028.",
       "who": "Everyone with a cache on one of the two tiers.",
-      "action": "Move to Azure Managed Redis. Your programs need its new host name and key.",
+      "action": "Move to Azure Managed Redis. Your programs need its new host name and key. It is clustered by default, so check that their Redis library supports a cluster.",
       "path": "/redis-pricing/#azure-cache",
       "service_ids": [],
       "in_totals": false,
@@ -34315,13 +34315,14 @@
         "by_size": false,
         "free_transfer_gb": 200.0,
         "usd_per_transfer_gb": 0.03,
-        "min_usd": 0.0
+        "min_usd": 0.0,
+        "left_out": null
       },
       "room": "All of it, up to 100 GB",
       "standby": "Every database has a second copy that takes over, on all plans. Copies in several zones need the Prod Pack for $200 a month",
       "disk": "Always on, on every plan",
       "full": "Writes fail, unless you turn on eviction",
-      "note": "$0.20 for 100,000 commands. Storage costs $0.25 per GB on each of the two copies, so we count $0.50. You can set a monthly budget that the bill does not pass. Fly.io sells the same plans",
+      "note": "$0.20 for 100,000 commands. Storage costs $0.25 per GB on each of the two copies, so we count $0.50. You can set a monthly budget that the bill does not pass. Fly.io sells Upstash too, there with at most 10 GB",
       "sources": [
         "https://upstash.com/pricing/redis",
         "https://upstash.com/docs/redis/features/replication",
@@ -34467,7 +34468,7 @@
           "memory_gb": 0.25,
           "data_gb": 0.25,
           "usd": 5.0,
-          "pair_usd": 9.0,
+          "pair_usd": 7.0,
           "pair_data_gb": 0.125,
           "per_gb": false,
           "transfer_gb": 100.0,
@@ -34478,7 +34479,7 @@
           "memory_gb": 1.0,
           "data_gb": 1.0,
           "usd": 18.0,
-          "pair_usd": 22.0,
+          "pair_usd": 20.0,
           "pair_data_gb": 0.5,
           "per_gb": false,
           "transfer_gb": 200.0,
@@ -34489,7 +34490,7 @@
           "memory_gb": 2.5,
           "data_gb": 2.5,
           "usd": 36.0,
-          "pair_usd": 52.0,
+          "pair_usd": 40.0,
           "pair_data_gb": 1.25,
           "per_gb": false,
           "transfer_gb": 400.0,
@@ -34500,7 +34501,7 @@
           "memory_gb": 5.0,
           "data_gb": 5.0,
           "usd": 70.0,
-          "pair_usd": 100.0,
+          "pair_usd": 77.0,
           "pair_data_gb": 2.5,
           "per_gb": false,
           "transfer_gb": 800.0,
@@ -34511,7 +34512,7 @@
           "memory_gb": 12.0,
           "data_gb": 12.0,
           "usd": 175.0,
-          "pair_usd": 234.0,
+          "pair_usd": 180.0,
           "pair_data_gb": 6.0,
           "per_gb": false,
           "transfer_gb": 2000.0,
@@ -34520,7 +34521,7 @@
       ],
       "usage": null,
       "room": "All of it. With a standby half, because the copy counts too",
-      "standby": "On the paid plans. We count a copy in another zone. In the same zone it costs less",
+      "standby": "On the paid plans, in the same zone. In another zone it costs more: $52 instead of $40 a month on the 2.5 GB plan",
       "disk": "Every second or as snapshots, for 10% to 20% more. Not on the free plan",
       "full": "The least used keys that have an expiry date are removed. Without such keys, writes fail",
       "note": "The plans also limit your traffic and your operations per second, 2,000 a second at 1 GB. Larger databases run on Pro, from $200 a month",
@@ -34647,10 +34648,10 @@
         {
           "name": "cache.t4g.micro",
           "memory_gb": 0.5,
-          "data_gb": 0.375,
+          "data_gb": 0.25,
           "usd": 0.0128,
           "pair_usd": 0.0256,
-          "pair_data_gb": 0.375,
+          "pair_data_gb": 0.25,
           "per_gb": false,
           "transfer_gb": null,
           "commands_m": null
@@ -34658,10 +34659,10 @@
         {
           "name": "cache.t4g.small",
           "memory_gb": 1.37,
-          "data_gb": 1.0275,
+          "data_gb": 0.959,
           "usd": 0.0256,
           "pair_usd": 0.0512,
-          "pair_data_gb": 1.0275,
+          "pair_data_gb": 0.959,
           "per_gb": false,
           "transfer_gb": null,
           "commands_m": null
@@ -34800,11 +34801,11 @@
         }
       ],
       "usage": null,
-      "room": "75%. AWS sets 25% aside by default",
+      "room": "75%, 70% on small nodes and 50% on micro ones, as AWS advises for production. Its default is 75% on all",
       "standby": "A replica on a second node, in another zone if you choose that. It doubles the price",
-      "disk": "Snapshots, at $0.085 per GB and month. Writes that are safe on disk cost 18% more",
+      "disk": "Snapshots, at $0.085 per GB and month. Valkey 9 can also keep a log of every write: at no extra cost when it is written a moment later, and for 18% more when each write waits for it",
       "full": "The least used keys that have an expiry date are removed. Without such keys, writes fail",
-      "note": "The same node with Redis OSS costs 25% more. AWS suggests to set aside 30% on small nodes and 50% on micro ones in production. Traffic between zones costs extra",
+      "note": "The same node with Redis OSS costs 25% more. Traffic between zones costs extra",
       "sources": [
         "https://aws.amazon.com/elasticache/pricing/",
         "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonElastiCache/current/us-east-1/index.csv",
@@ -34832,7 +34833,8 @@
         "by_size": true,
         "free_transfer_gb": 0.0,
         "usd_per_transfer_gb": 0.0,
-        "min_usd": 0.0
+        "min_usd": 0.0,
+        "left_out": null
       },
       "room": "You pay for what is stored, and for at least 100 MB",
       "standby": "Included, across three zones",
@@ -34950,7 +34952,7 @@
       "standby": "A replica on a second node. It doubles the price",
       "disk": "Snapshots at no extra cost, or a log of every write for about $0.40 per GB and month",
       "full": "The least used keys that have an expiry date are removed. Without such keys, writes fail",
-      "note": "We leave out shared-core-nano, which costs $0.0318 an hour and comes without an uptime promise. Above 88 GB you need several shards",
+      "note": "We leave out shared-core-nano, which costs $0.0318 an hour and comes without an uptime promise. We price one node. Several smaller ones can cost less, and above 88 GB you need them, but then your program has to support a Redis cluster",
       "sources": [
         "https://cloud.google.com/memorystore/valkey/pricing",
         "https://docs.cloud.google.com/memorystore/docs/valkey/instance-node-specification",
@@ -35029,7 +35031,7 @@
       "standby": "Standard Tier, with a copy in another zone",
       "disk": "Snapshots at no extra cost",
       "full": "The least used keys that have an expiry date are removed. Without such keys, writes fail",
-      "note": "The price per GiB falls with the size, so 5 GiB cost less than 4",
+      "note": "The price per GiB falls with the size. Without a standby 5 GiB cost less than 4",
       "sources": [
         "https://cloud.google.com/memorystore/redis/pricing",
         "https://docs.cloud.google.com/memorystore/docs/redis/memory-management-best-practices",
@@ -35205,7 +35207,7 @@
       "usage": null,
       "room": "About 80%. Azure sets the rest aside",
       "standby": "A second node, in another zone where the region has zones. It doubles the price",
-      "disk": "Included in the price",
+      "disk": "Included in the price, but only together with a second node",
       "full": "The least used keys that have an expiry date are removed. Without such keys, writes fail",
       "note": "Without the second node there is no uptime promise, and Microsoft advises it for tests only. Instances cannot be made smaller in every case",
       "sources": [
@@ -35302,18 +35304,52 @@
           "per_gb": false,
           "transfer_gb": null,
           "commands_m": null
+        },
+        {
+          "name": "16 GiB Memory Optimized",
+          "memory_gb": 16.0,
+          "data_gb": 11.5,
+          "usd": 160.0,
+          "pair_usd": 320.0,
+          "pair_data_gb": 11.5,
+          "per_gb": false,
+          "transfer_gb": null,
+          "commands_m": null
+        },
+        {
+          "name": "32 GiB Memory Optimized",
+          "memory_gb": 32.0,
+          "data_gb": 21.7,
+          "usd": 325.0,
+          "pair_usd": 650.0,
+          "pair_data_gb": 21.7,
+          "per_gb": false,
+          "transfer_gb": null,
+          "commands_m": null
+        },
+        {
+          "name": "64 GiB Memory Optimized",
+          "memory_gb": 64.0,
+          "data_gb": 43.7,
+          "usd": 650.0,
+          "pair_usd": 1300.0,
+          "pair_data_gb": 43.7,
+          "per_gb": false,
+          "transfer_gb": null,
+          "commands_m": null
         }
       ],
       "usage": null,
       "room": "Between 50% and 72%, by size. 1 GiB holds 0.5 GiB",
       "standby": "From the 2 GiB plan. Each standby costs as much as the first server",
-      "disk": "Its guides name none: Valkey keeps the data in memory only",
+      "disk": "A snapshot every 10 minutes, unless you turn it off",
       "full": "Writes fail, unless you choose another rule",
-      "note": null,
+      "note": "Memory Optimized plans cost less from 16 GiB on. They go up to 256 GiB for $2,600 a month. We stop at 64, because the docs do not say how much data the larger ones hold",
       "sources": [
         "https://www.digitalocean.com/pricing/managed-databases",
         "https://docs.digitalocean.com/products/databases/valkey/details/memory-usage/",
-        "https://docs.digitalocean.com/products/databases/valkey/how-to/choose-eviction-policies/"
+        "https://docs.digitalocean.com/products/databases/valkey/how-to/choose-eviction-policies/",
+        "https://docs.digitalocean.com/products/databases/valkey/details/limits/"
       ],
       "last_verified": "2027-01-01"
     },
@@ -35431,7 +35467,7 @@
       "standby": "None named",
       "disk": "On by default on paid plans: every second and as snapshots. Not on the free plan",
       "full": "You choose the rule when you create it",
-      "note": "The plan of your workspace comes on top",
+      "note": "The workspace on the Hobby plan is free. Larger workspace plans come on top",
       "sources": [
         "https://render.com/pricing",
         "https://render.com/docs/key-value",
@@ -35600,13 +35636,14 @@
         "by_size": false,
         "free_transfer_gb": 0.0,
         "usd_per_transfer_gb": 0.0,
-        "min_usd": 5.0
+        "min_usd": 5.0,
+        "left_out": "processor time"
       },
       "room": "You pay for the memory that Redis uses",
       "standby": "Three copies and two proxies, all billed by use. We count three times the memory",
       "disk": "On a volume for $0.15 per GB and month",
       "full": "There is no plan size. You set a limit in Redis yourself",
-      "note": "$10 per GB of memory and month, without the processor time at $20 per vCPU. The Hobby plan costs $5 and includes $5 of use, for all your services together. You run Redis yourself from a template",
+      "note": "$10 per GB of memory and month. The processor time at $20 per vCPU comes on top, and we cannot know how much yours needs. The Hobby plan costs $5 and includes $5 of use, for all your services together. Railway runs the server. Backups and settings are yours",
       "sources": [
         "https://docs.railway.com/pricing/plans",
         "https://docs.railway.com/databases/redis",

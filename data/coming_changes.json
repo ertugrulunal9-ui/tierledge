@@ -687,7 +687,7 @@
     "prices": [],
     "change": "The Enterprise and Enterprise Flash tiers retire, and caches that still run are switched off on April 1. The Basic, Standard and Premium tiers follow on September 30, 2028.",
     "who": "Everyone with a cache on one of the two tiers.",
-    "action": "Move to Azure Managed Redis. Your programs need its new host name and key.",
+    "action": "Move to Azure Managed Redis. Your programs need its new host name and key. It is clustered by default, so check that their Redis library supports a cluster.",
     "path": "/redis-pricing/#azure-cache",
     "sources": [
       "https://learn.microsoft.com/en-us/azure/azure-cache-for-redis/retirement-faq"

@@ -50,7 +50,7 @@ agree(free(fixed).commands_m === 0.5 && free(fixed).data_gb === 0.25, 'the free 
 
 const STEPS = [
   { what: '4 GiB at Google Memorystore for Redis', price: smallGib * 4, next: '5 GiB', nextPrice: month('memorystore-redis', 5), why: 'The price per GiB falls from 5 GiB on. So 5 GiB cost less than 3 or 4, and the calculator picks them.' },
-  { what: '1 GB at Redis Cloud', price: month('redis-cloud', 1), next: 'with a standby in another zone', nextPrice: month('redis-cloud', 1, true), why: 'The copy counts toward the size of the plan, so you need the plan with 2.5 GB.' },
+  { what: '1 GB at Redis Cloud', price: month('redis-cloud', 1), next: 'with a standby', nextPrice: month('redis-cloud', 1, true), why: 'The copy counts toward the size of the plan, so you need the plan with 2.5 GB.' },
   { what: '0.5 GB at DigitalOcean', price: month('digitalocean-valkey', 0.5), next: '0.6 GB', nextPrice: month('digitalocean-valkey', 0.6), why: 'The plan with 1 GiB has room for 0.5 GiB of data.' },
   { what: '1 GB at Upstash, billed by use, with 5 million commands', price: month('upstash-usage', 1, false, 5), next: '50 million commands', nextPrice: month('upstash-usage', 1, false, 50), why: `From about ${Math.round(evenAt)} million commands a month on, the fixed plan for ${planPrice(oneGb.usd)} costs less.` },
   { what: '1 GB at Heroku', price: month('heroku-key-value', 1), next: '1.1 GB', nextPrice: month('heroku-key-value', 1.1), why: 'After the plan with 1 GB comes the one with 7 GB.' },
@@ -67,11 +67,11 @@ const faqs = [
   },
   {
     q: 'How much data fits into a plan?',
-    a: `Often less than its name says. DigitalOcean leaves 0.5 GiB of a 1 GiB plan for data, and ${digitalocean.plans[2].data_gb} of ${digitalocean.plans[2].memory_gb} GiB. ElastiCache sets 25% of a node aside by default, and Azure and Google's Memorystore for Valkey about 20%. At Redis Cloud a standby takes half of the plan. Keys also need room for their names and for bookkeeping, so measure a copy of your data first.`,
+    a: `Often less than its name says. DigitalOcean leaves 0.5 GiB of a 1 GiB plan for data, and ${digitalocean.plans[2].data_gb} of ${digitalocean.plans[2].memory_gb} GiB. AWS advises to keep 25% of an ElastiCache node free, and 30% to 50% of the smallest ones. Azure and Google's Memorystore for Valkey set about 20% aside. At Redis Cloud a standby takes half of the plan. Keys also need room for their names and for bookkeeping, so measure a copy of your data first.`,
   },
   {
     q: 'Which Redis suits a job queue such as BullMQ or Sidekiq?',
-    a: `One without a price per command. Workers ask for new jobs all the time, even when there are none. A worker that asks once a second sends ${EVERY_SECOND.toFixed(1)} million commands a month, which cost ${usd(Math.round(EVERY_SECOND * million * 100) / 100)} on Upstash's pay as you go. Fly.io, which sells Upstash, advises a fixed plan for Sidekiq and BullMQ. Also set the eviction rule to "noeviction", so that no job is thrown away when the memory is full.`,
+    a: `One without a price per command, or with a tiny one such as the ${usd(serverless.usage!.usd_per_million)} for a million on ElastiCache Serverless. Workers ask for new jobs all the time, even when there are none. A worker that asks once a second sends ${EVERY_SECOND.toFixed(1)} million commands a month, which cost ${usd(Math.round(EVERY_SECOND * million * 100) / 100)} on Upstash's pay as you go. Fly.io, which sells Upstash, advises a fixed plan for Sidekiq and BullMQ. Also set the eviction rule to "noeviction", so that no job is thrown away when the memory is full.`,
   },
   {
     q: 'When does ElastiCache charge extra for Redis 6?',
@@ -100,7 +100,7 @@ for (const h of hosts) agree(new Set(h.sources.map(link)).size === h.sources.len
   <p class="subtitle">{new Set(hosts.map((h) => h.name)).size} vendors, priced for your own data and commands, with and without a standby. Last checked {checkedSpan(checked)}.</p>
 
   <div class="answer-box">
-    <strong>Direct answer:</strong> for 1 GB of data and 50 million commands a month, Upstash and Render take {at('upstash-fixed', 1)}, Redis Cloud {at('redis-cloud', 1)} and a node of Amazon ElastiCache {at('elasticache-nodes', 1)}. Redis Cloud's Flex plan costs {at('redis-cloud-flex', 1)}, but keeps most of the data on SSD. A second copy that takes over when the first one fails is included at Upstash, and it about doubles the price at AWS, Google, Azure and DigitalOcean. A price per command suits small caches only: on Upstash's pay as you go the same month costs {at('upstash-usage', 1)}.
+    <strong>Direct answer:</strong> for 1 GB of data and 50 million commands a month, Upstash and Render take {at('upstash-fixed', 1)}, Redis Cloud {at('redis-cloud', 1)} and a node of Amazon ElastiCache {at('elasticache-nodes', 1)}. Redis Cloud's Flex plan costs {at('redis-cloud-flex', 1)}, but keeps most of the data on SSD, and this use just reaches its limit for traffic. A second copy that takes over when the first one fails is included at Upstash, and it about doubles the price at AWS, Google, Azure and DigitalOcean. With a price per command the number of commands decides, not the size: on Upstash's pay as you go the same month costs {at('upstash-usage', 1)}, and {planPrice(month('upstash-usage', 1, false, 2))} with 2 million commands.
   </div>
 
   <div class="panel stack-gap" id="calculator" data-built={BUILD_DATE}>
@@ -165,7 +165,7 @@ for (const h of hosts) agree(new Set(h.sources.map(link)).size === h.sources.len
     <ul style="margin:12px 0 0;">
       <li><strong>For a cache,</strong> lost data is no problem, because your app can build it again. Skip the standby and the copy on disk, and choose a rule that removes old keys.</li>
       <li><strong>For sessions and carts,</strong> you want a copy on disk at least. Without one, a restart signs everybody out.</li>
-      <li><strong>For job queues,</strong> you want the copy on disk, a rule that never removes keys, and no price per command.</li>
+      <li><strong>For job queues,</strong> you want the copy on disk, a rule that never removes keys, and no price per command that adds up.</li>
     </ul>
   </div>
 
@@ -208,12 +208,12 @@ for (const h of hosts) agree(new Set(h.sources.map(link)).size === h.sources.len
         </tbody>
       </table>
     </div>
-    <p style="margin:12px 0 0;">The prices are for {old.place} and the first two years. An upgrade to Valkey or to Redis OSS 7 ends the charge, and Valkey is also 20% cheaper. Support ends for good on {longDate(version('5').end)} for versions 4 and 5, and on {longDate(version('6').end)} for 6. AWS then tries to upgrade the cache itself, and reserves the right to delete it when that fails. Old databases have the same kind of charge: see <a href="/database-extended-support/">what PostgreSQL and MySQL versions cost extra</a>.</p>
+    <p style="margin:12px 0 0;">The prices are for {old.place} and the first two years. An upgrade to Valkey or to Redis OSS 7 ends the charge, and Valkey is also 20% cheaper. Support ends for good on {longDate(version('5').end)} for versions 4 and 5, and on {longDate(version('6').end)} for 6. AWS then tries to upgrade the cache itself. When that fails it may delete the cache, and says that it preserves the data first. Old databases have the same kind of charge: see <a href="/database-extended-support/">what PostgreSQL and MySQL versions cost extra</a>.</p>
   </div>
 
   <div class="panel" id="azure-cache">
     <h2>Azure Cache for Redis is closing</h2>
-    <p style="margin:0;">Microsoft retires the Enterprise and Enterprise Flash tiers on March 31, 2027, and Basic, Standard and Premium on September 30, 2028. A cache that still runs is switched off the next day. The way out is Azure Managed Redis, the one in the table above. Your programs need its new host name and key. Plan a larger size: Azure Managed Redis keeps about 20% of its memory for itself, so 10 GB of data need 12.5 GB. Microsoft describes the dates and the steps in its <a href="https://learn.microsoft.com/en-us/azure/azure-cache-for-redis/retirement-faq" target="_blank" rel="noopener noreferrer">questions about the retirement</a>.</p>
+    <p style="margin:0;">Microsoft retires the Enterprise and Enterprise Flash tiers on March 31, 2027, and Basic, Standard and Premium on September 30, 2028. A cache that still runs is switched off the next day. The way out is Azure Managed Redis, the one in the table above. Your programs need its new host name and key. It is also clustered by default, so their Redis library has to support a cluster, or you choose the version without one, which goes up to 25 GB. Plan a larger size: Azure Managed Redis keeps about 20% of its memory for itself, so 10 GB of data need 12.5 GB. Microsoft describes the dates and the steps in its <a href="https://learn.microsoft.com/en-us/azure/azure-cache-for-redis/retirement-faq" target="_blank" rel="noopener noreferrer">questions about the retirement</a>.</p>
   </div>
 
   <div class="panel">

@@ -46,9 +46,9 @@ export function redisPlanText({ host, est }: RedisRow, s: RedisState): string {
     const offered = host.usage ? host.usage.pair_usd_per_gb !== null : host.plans.some((p) => p.pair_usd !== null);
     if (s.standby === 1 && !offered) return 'No standby';
     const most = host.usage ? host.usage.max_gb! : Math.max(...host.plans.map((p) => (s.standby === 1 ? (p.pair_data_gb ?? 0) : p.data_gb)));
-    return s.data > most ? `One database holds at most ${gb(most)}` : 'No plan has room for this much traffic';
+    return s.data > most ? `The largest size here holds ${gb(most)}` : 'No plan has room for this much traffic';
   }
-  if (est.plan === null) return 'Billed by use';
+  if (est.plan === null) return host.usage!.left_out ? `Billed by use, and the ${host.usage!.left_out} comes on top` : 'Billed by use';
   if (host.plans.find((p) => p.name === est.plan)!.per_gb) return `${est.size_gb} GiB, ${s.standby === 1 ? 'Standard' : 'Basic'} Tier`;
   return est.holds_gb === est.size_gb ? est.plan : `${est.plan}, holds ${gb(est.holds_gb!)} of data`;
 }

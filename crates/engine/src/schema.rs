@@ -2410,6 +2410,8 @@ pub struct RedisUsage {
     pub usd_per_transfer_gb: f64,
     /// The least that is billed a month.
     pub min_usd: f64,
+    /// A part of the bill that the estimate does not count.
+    pub left_out: Option<String>,
 }
 
 /// A managed Redis or Valkey (data/redis_hosts.json). It has plans or a price for use.

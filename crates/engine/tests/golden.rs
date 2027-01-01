@@ -2561,9 +2561,11 @@ fn redis_matches_the_vendors_own_examples() {
     // A command of 2 KB counts twice, one of 100 bytes still once.
     assert_eq!((cost("elasticache-serverless", 0.0, 262.8, 2.0, false), cost("elasticache-serverless", 0.0, 262.8, 0.1, false)), (by_use(7.2), by_use(6.59)));
     // AWS's example: one cache.t4g.micro with Valkey costs $9.34 a month. A replica doubles it.
-    assert_eq!((cost("elasticache-nodes", 0.3, 1.0, 1.0, false), cost("elasticache-nodes", 0.3, 1.0, 1.0, true)), (plan(9.34, "cache.t4g.micro"), plan(18.69, "cache.t4g.micro")));
-    // 25% of a node is set aside, so 0.5 GiB do not hold 0.4.
-    assert_eq!(cost("elasticache-nodes", 0.4, 1.0, 1.0, false), plan(18.69, "cache.t4g.small"));
+    assert_eq!((cost("elasticache-nodes", 0.25, 1.0, 1.0, false), cost("elasticache-nodes", 0.25, 1.0, 1.0, true)), (plan(9.34, "cache.t4g.micro"), plan(18.69, "cache.t4g.micro")));
+    // AWS advises to keep half of a micro node free and 30% of a small one, so 0.5 GiB do not hold 0.3, and 1.37 GiB do not hold 1.
+    assert_eq!((cost("elasticache-nodes", 0.3, 1.0, 1.0, false), cost("elasticache-nodes", 1.0, 1.0, 1.0, false)), (plan(18.69, "cache.t4g.small"), plan(37.96, "cache.t4g.medium")));
+    // DigitalOcean's Memory Optimized plans hold the same for less.
+    assert_eq!((cost("digitalocean-valkey", 10.0, 1.0, 1.0, true), cost("digitalocean-valkey", 5.0, 1.0, 1.0, false)), (plan(320.0, "16 GiB Memory Optimized"), plan(120.0, "8 GiB")));
     // A part of a GiB is paid as a whole one. Google's price falls from 5 GiB on, so 5 are the cheapest way to get 3: these would cost $107.31.
     assert_eq!((cost("memorystore-redis", 1.1, 1.0, 1.0, false), cost("memorystore-redis", 3.0, 1.0, 1.0, false), cost("memorystore-redis", 5.1, 1.0, 1.0, false)), (plan(71.54, "M1"), plan(98.55, "M2"), plan(118.26, "M2")));
     // Upstash: $0.20 for 100,000 commands, and traffic is free up to 200 GB.
@@ -2571,7 +2573,7 @@ fn redis_matches_the_vendors_own_examples() {
     // The free plan stops at 500,000 commands, and a plan has to hold the traffic too.
     assert_eq!((cost("upstash-fixed", 0.2, 0.5, 1.0, false), cost("upstash-fixed", 0.2, 0.6, 1.0, false), cost("upstash-fixed", 0.2, 60.0, 1.0, false)), (plan(0.0, "Free"), plan(10.0, "Fixed 250 MB"), plan(20.0, "Fixed 1 GB")));
     // A standby takes half of a Redis Cloud plan, and the free plan has none.
-    assert_eq!((cost("redis-cloud", 0.5, 1.0, 1.0, true), cost("redis-cloud", 0.51, 1.0, 1.0, true), cost("redis-cloud", 0.01, 1.0, 1.0, true)), (plan(22.0, "1 GB"), plan(52.0, "2.5 GB"), plan(9.0, "250 MB")));
+    assert_eq!((cost("redis-cloud", 0.5, 1.0, 1.0, true), cost("redis-cloud", 0.51, 1.0, 1.0, true), cost("redis-cloud", 0.01, 1.0, 1.0, true)), (plan(20.0, "1 GB"), plan(40.0, "2.5 GB"), plan(7.0, "250 MB")));
     // Railway's Hobby plan costs $5 at least.
     assert_eq!((cost("railway-redis", 0.1, 1.0, 1.0, false), cost("railway-redis", 1.0, 1.0, 1.0, true)), (by_use(5.0), by_use(30.45)));
     // No standby at Render, and no plan for so much data.

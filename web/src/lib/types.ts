@@ -1358,6 +1358,8 @@ export interface RedisUsage {
   usd_per_transfer_gb: number;
   /** The least that is billed a month. */
   min_usd: number;
+  /** A part of the bill that the estimate does not count. */
+  left_out: string | null;
 }
 
 /** A managed Redis or Valkey (data/redis_hosts.json). It has plans or a price for use. */
