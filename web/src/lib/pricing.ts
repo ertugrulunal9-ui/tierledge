@@ -34,6 +34,10 @@ import type {
   LogEstimate,
   LogRule,
   LogUse,
+  OldVersion,
+  OldVersionEstimate,
+  OldVersionRegion,
+  OldVersionUse,
   PaymentEstimate,
   PaymentService,
   PaymentUse,
@@ -1057,6 +1061,23 @@ export function estimateSupport(p: SupportPlan, u: SupportUse): SupportEstimate 
   }
   const share = round2(usd);
   return { monthly_usd: round2(Math.max(share, p.min_usd) * accounts), minimum: p.rates.length > 0 && share < p.min_usd };
+}
+
+const dayNumber = (date: string): number => Date.parse(date) / 86_400_000;
+
+/** What an old major version costs on top of the normal bill. */
+export function estimateOldVersion(r: OldVersionRegion, v: OldVersion, u: OldVersionUse): OldVersionEstimate {
+  const size = u.vcpus * u.servers;
+  const third = v.third === null ? null : r.third_usd;
+  const from = Math.max(dayNumber(u.from), dayNumber(v.from));
+  const until = Math.min(dayNumber(u.until), dayNumber(v.end));
+  const rise = Math.min(Math.max(v.third === null ? until : dayNumber(v.third), from), Math.max(until, from));
+  const dear = Math.max(until - rise, 0);
+  return {
+    first_usd: round2(r.first_usd * size * 730),
+    third_usd: third === null ? null : round2(third * size * 730),
+    total_usd: round2(((rise - from) * r.first_usd + dear * (third ?? 0)) * 24 * size),
+  };
 }
 
 /**

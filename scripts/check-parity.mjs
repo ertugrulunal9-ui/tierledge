@@ -15,7 +15,7 @@ fs.mkdirSync(tmpDir, { recursive: true });
 fs.writeFileSync(path.join(tmpDir, 'pricing.ts'), tsPricing);
 fs.writeFileSync(path.join(tmpDir, 'credits.ts'), tsCredits);
 
-const { applyScheduledPrices, estimateActions, estimateCoding, estimateAgent, estimateApp, estimateCopilot, estimateEmbeddings, estimateHosted, estimateImages, estimateJobs, estimateLogs, estimateSpeech, estimateSso, estimatePayments, estimateProjects, estimateSandbox, estimateSearch, estimateServer, estimateStorage, estimateSupport, estimateTranscription, estimateVectors, simulateStack } = await import(path.join(tmpDir, 'pricing.ts'));
+const { applyScheduledPrices, estimateActions, estimateCoding, estimateAgent, estimateApp, estimateCopilot, estimateEmbeddings, estimateHosted, estimateImages, estimateJobs, estimateLogs, estimateOldVersion, estimateSpeech, estimateSso, estimatePayments, estimateProjects, estimateSandbox, estimateSearch, estimateServer, estimateStorage, estimateSupport, estimateTranscription, estimateVectors, simulateStack } = await import(path.join(tmpDir, 'pricing.ts'));
 const { evaluateCredits } = await import(path.join(tmpDir, 'credits.ts'));
 
 // Built once and called directly: `cargo run` checks the whole workspace again on each of the hundreds of calls.
@@ -623,6 +623,25 @@ for (const memory_gb of [0.25, 0.5, 1, 2, 4, 8, 16, 30, 64]) {
     }
   });
   if (failed === failedBefore) console.log(`PARITY OK: support plans for ${uses.length} bills`);
+}
+
+{
+  const failedBefore = failed;
+  const uses = [];
+  for (const [from, until] of [['2027-01-01', '2027-07-01'], ['2023-01-01', '2035-01-01'], ['2027-02-28', '2027-03-01'], ['2028-02-28', '2028-03-01'], ['2026-07-31', '2029-07-31'], ['2027-05-01', '2027-04-01'], ['2027-01-01', '2027-01-01']]) {
+    for (const [vcpus, servers] of [[1, 1], [2, 1], [2, 2], [3, 7], [96, 3], [0.5, 1]]) uses.push({ vcpus, servers, from, until });
+  }
+  const rust = runRust(['old-versions', '--data', 'data', '--use', JSON.stringify(uses)]);
+  uses.forEach((use, i) => {
+    for (const o of bundle.old_versions) {
+      const [a, b] = [JSON.stringify(rust[i][o.id]), JSON.stringify(o.regions.map((r) => o.versions.map((v) => estimateOldVersion(r, v, use))))];
+      if (a !== b) {
+        console.error(`MISMATCH old versions ${o.id} ${JSON.stringify(use)}: rust=${a} ts=${b}`);
+        failed++;
+      }
+    }
+  });
+  if (failed === failedBefore) console.log(`PARITY OK: old database versions for ${uses.length} cases`);
 }
 
 for (const searches of [0, 1, 250, 999, 1000, 1428, 1429, 2501, 5000, 7777, 10_000, 45_678, 50_000, 100_000, 300_001, 777_777, 1_000_000, 9_999_999]) {

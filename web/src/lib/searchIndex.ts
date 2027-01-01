@@ -3,6 +3,7 @@ import { ALTERNATIVE_PAGE_IDS } from './alternatives';
 import { CALCULATORS } from './calculators';
 import { closes, eventTitle, isDated, KIND, plannedChanges, stageOn } from './comingChanges';
 import { COMPARISONS } from './comparisons';
+import { serviceAnchor } from './oldVersions';
 import { BUILD_DATE, longDate, longFrom, modelSlug, nextPlan, planPrice, rate, shortName, shutdownDay, usd } from './display';
 import { LLM_BRANDS } from './llmBrands';
 import { llmPairs } from './llmCompare';
@@ -45,6 +46,7 @@ const ALSO: Record<string, string> = {
   '/vps-pricing/': 'virtual machine droplet cloud server memory ram 1 2 4 8 16 32 64 gb',
   '/bandwidth/': 'egress traffic transfer cdn',
   '/postgres-pricing/': 'postgresql database sql soc2',
+  '/database-extended-support/': 'extended support end of life eol outdated upgrade postgres mysql',
   '/storage-pricing/': 's3 bucket files blob egress',
   '/background-job-pricing/': 'queue queues worker workers message cron crontab schedule scheduled scheduler workflow durable execution task async',
   '/log-pricing/': 'logs observability errors monitoring',
@@ -177,6 +179,10 @@ export function searchEntries(ds: Dataset): SearchEntry[] {
   for (const v of ds.support_plans) {
     const low = v.plans.filter((p) => !p.ended && p.min_usd > 0).reduce((a, b) => (b.min_usd < a.min_usd ? b : a));
     add('Support plans', `/cloud-support-pricing/#${v.id}`, `${v.name} support plans`, `${low.name} from ${planPrice(low.min_usd)} a month${low.rates.length > 0 ? `, or ${low.rates[0].pct}% of the bill` : ''}`, `cost pricing technical help ticket ${v.plans.map((p) => p.name).join(' ')}`, 3);
+  }
+  for (const o of ds.old_versions) {
+    const { first_usd } = o.regions[0];
+    add('Old database versions', `/database-extended-support/#${serviceAnchor(o.service)}`, `Old ${o.engine} versions on ${o.service}`, `$${first_usd.toFixed(2)} extra per vCPU and hour`, `extended support end of life eol outdated upgrade rds ${o.engine === 'PostgreSQL' ? 'postgres' : ''} ${o.versions.map((v) => `${v.version} ${o.engine.toLowerCase()}${v.version}`).join(' ')}`, 2);
   }
   // Other names that people type for these tools.
   const alsoCalled: Record<string, string> = { 'Grok Build': 'supergrok', Cursor: 'anysphere', 'JetBrains AI': 'junie air assistant', Amp: 'ampcode sourcegraph' };

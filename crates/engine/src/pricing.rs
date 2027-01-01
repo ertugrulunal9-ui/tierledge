@@ -1,7 +1,7 @@
 use crate::schema::{
     ActionsEstimate, ActionsPlan, ActionsRules, ActionsUse, AgentEstimate, AgentUse, AlternativeSummary, AppEstimate, AppHost, AppSize, AppUse, CodingBuyer, CodingEstimate, CodingTool,
     CodingUse, CopilotEstimate, CopilotModel, CopilotPlan, CopilotRules, CopilotUse, Dataset, EmbeddingEstimate, EmbeddingModel, EmbeddingUse, ExpiryPoint, HostedPrice, HostedUse,
-    ImageModel, ImageUse, JobEstimate, JobService, JobUse, LayerEstimate, LlmModel, LogEstimate, LogRule, LogUse, PaymentEstimate, PaymentService, PaymentUse, PriceStep, ProjectBilling,
+    ImageModel, ImageUse, JobEstimate, JobService, JobUse, LayerEstimate, LlmModel, LogEstimate, LogRule, LogUse, OldVersion, OldVersionEstimate, OldVersionRegion, OldVersionUse, PaymentEstimate, PaymentService, PaymentUse, PriceStep, ProjectBilling,
     ProjectEstimate, ProjectPlan, ProjectRule, ProjectUse, REQUESTS_PER_USER, Sandbox, SandboxEstimate, SandboxSize, SandboxUse, ScalingPoint, SearchApi, SearchEstimate, SearchUse,
     ServerEstimate, ServerList, ServerNeed, Service, SimulationOutput, SpeechModel, SpeechUse, SsoEstimate, SsoPlan, StackInput, StorageEstimate, StoragePlan, StorageService, StorageStep,
     StorageUse, SupportEstimate, SupportPlan, SupportUse, SwapPair, Tier, Timestamps, TranscriptionModel, TranscriptionUse, TriggeredCliff, VectorEstimate, VectorServer, VectorStore, VectorUnit, VectorUse,
@@ -1488,6 +1488,31 @@ pub fn estimate_support(p: &SupportPlan, u: SupportUse) -> SupportEstimate {
     }
     let share = round2(usd);
     SupportEstimate { monthly_usd: round2(share.max(p.min_usd) * accounts), minimum: !p.rates.is_empty() && share < p.min_usd }
+}
+
+/// The days since 1 January 1970 of a date such as "2027-03-01".
+fn day_number(date: &str) -> f64 {
+    let part = |range: std::ops::Range<usize>| date.get(range).and_then(|s| s.parse::<i64>().ok()).unwrap_or(0);
+    let (year, month, day) = (part(0..4), part(5..7), part(8..10));
+    // Years that start in March have the leap day at their end.
+    let (y, m) = if month > 2 { (year, month - 3) } else { (year - 1, month + 9) };
+    let era = y.div_euclid(400);
+    let of_era = y.rem_euclid(400);
+    (era * 146_097 + of_era * 365 + of_era / 4 - of_era / 100 + (153 * m + 2) / 5 + day - 1 - 719_468) as f64
+}
+
+/// What an old major version costs on top of the normal bill.
+pub fn estimate_old_version(r: &OldVersionRegion, v: &OldVersion, u: &OldVersionUse) -> OldVersionEstimate {
+    let size = u.vcpus * u.servers;
+    let third = v.third.as_ref().and(r.third_usd);
+    let (from, until) = (day_number(&u.from).max(day_number(&v.from)), day_number(&u.until).min(day_number(&v.end)));
+    let rise = v.third.as_deref().map_or(until, day_number).clamp(from, until.max(from));
+    let dear = (until - rise).max(0.0);
+    OldVersionEstimate {
+        first_usd: round2(r.first_usd * size * 730.0),
+        third_usd: third.map(|usd| round2(usd * size * 730.0)),
+        total_usd: round2(((rise - from) * r.first_usd + dear * third.unwrap_or(0.0)) * 24.0 * size),
+    }
 }
 
 /// The best plan of a coding tool for a budget: the dearest one that each person can have for it, because it includes the most.

@@ -2494,6 +2494,55 @@ fn support_plans_match_the_vendors_own_examples() {
 }
 
 #[test]
+fn old_versions_match_the_vendors_own_examples() {
+    use tierledge_engine::pricing::estimate_old_version;
+    use tierledge_engine::schema::OldVersionUse;
+    let data = ds();
+    let cost = |id: &str, version: &str, region: usize, vcpus: f64, servers: f64, from: &str, until: &str| {
+        let o = data.old_versions.iter().find(|o| o.id == id).unwrap_or_else(|| panic!("no {id}"));
+        let v = o.versions.iter().find(|v| v.version == version).unwrap_or_else(|| panic!("no {version} at {id}"));
+        let e = estimate_old_version(&o.regions[region], v, &OldVersionUse { vcpus, servers, from: from.into(), until: until.into() });
+        (e.first_usd, e.third_usd, e.total_usd)
+    };
+
+    // AWS's example: a db.r5.large with MySQL 5.7 pays $0.200 an hour in the first year, so $4.80 a day.
+    assert_eq!(cost("rds-mysql", "5.7", 0, 2.0, 1.0, "2024-04-30", "2024-05-01"), (146.0, Some(292.0), 4.8));
+    // AWS's example: PostgreSQL 12 pays $0.100 until February 28, 2027 and $0.200 from March 1, 2027.
+    assert_eq!(cost("rds-postgres", "12", 0, 1.0, 1.0, "2027-02-28", "2027-03-02"), (73.0, Some(146.0), 7.2));
+    // AWS's example: PostgreSQL 11 is charged from April 1, 2024, so an upgrade on April 30 leaves the days of April.
+    assert_eq!(cost("rds-postgres", "11", 0, 1.0, 1.0, "2024-03-01", "2024-05-01").2, 72.0);
+    // Google shows $0.084 an hour in Frankfurt as $61.32 a month.
+    assert_eq!(cost("cloud-sql-postgres", "14", 1, 1.0, 1.0, "2027-01-01", "2027-02-01"), (61.32, Some(122.64), 0.0));
+    // A standby server doubles everything: 122 days from March 1 to July 1.
+    assert_eq!((cost("rds-postgres", "14", 0, 2.0, 1.0, "2027-01-01", "2027-07-01").2, cost("rds-postgres", "14", 0, 2.0, 2.0, "2027-01-01", "2027-07-01").2), (585.6, 1171.2));
+    // Aurora keeps its first price for MySQL 5.7, and Azure ends PostgreSQL 12 before a third year.
+    assert_eq!((cost("aurora-mysql", "5.7", 0, 2.0, 1.0, "2027-01-01", "2027-01-02").1, cost("azure-postgres", "12", 0, 2.0, 1.0, "2027-01-01", "2027-01-02").1), (None, None));
+    // Nothing is charged after the end, or when the upgrade comes first.
+    assert_eq!((cost("azure-postgres", "11", 0, 1.0, 1.0, "2027-03-31", "2028-01-01").2, cost("rds-postgres", "13", 0, 1.0, 1.0, "2027-05-01", "2027-04-01").2), (0.0, 0.0));
+}
+
+#[test]
+fn old_version_records_are_checked() {
+    use tierledge_engine::loader::validate_dataset;
+    use tierledge_engine::schema::Dataset;
+    let broken = |change: &dyn Fn(&mut Dataset)| {
+        let mut data = ds();
+        change(&mut data);
+        validate_dataset(&data).is_err()
+    };
+    assert!(!broken(&|_| {}));
+    assert!(broken(&|d| d.old_versions[1].id = d.old_versions[0].id.clone()));
+    assert!(broken(&|d| d.old_versions[0].regions.swap(0, 1)));
+    assert!(broken(&|d| d.old_versions[0].regions[0].third_usd = Some(0.05)));
+    assert!(broken(&|d| d.old_versions[0].regions[1].third_usd = None));
+    assert!(broken(&|d| d.old_versions[0].versions[0].end = "2024-04-01".into()));
+    assert!(broken(&|d| d.old_versions[0].versions[0].third = Some("2024-03-01".into())));
+    assert!(broken(&|d| d.old_versions[0].versions[1].version = d.old_versions[0].versions[0].version.clone()));
+    assert!(broken(&|d| d.old_versions[0].service_id = Some("gone".into())));
+    assert!(broken(&|d| d.old_version_hosts[0].sources.clear()));
+}
+
+#[test]
 fn support_records_are_checked() {
     use tierledge_engine::loader::validate_dataset;
     use tierledge_engine::schema::Dataset;

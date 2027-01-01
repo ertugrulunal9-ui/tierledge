@@ -85,6 +85,10 @@ declare module 'virtual:data/support_plans' {
   const part: import('./lib/types').Dataset['support_plans'];
   export default part;
 }
+declare module 'virtual:data/old_versions' {
+  const part: import('./lib/types').Dataset['old_versions'];
+  export default part;
+}
 declare module 'virtual:data/coding_plans' {
   const part: import('./lib/types').Dataset['coding_plans'];
   export default part;

@@ -967,6 +967,8 @@ pub struct Dataset {
     pub cron_services: Vec<CronService>,
     pub support_plans: Vec<SupportVendor>,
     pub support_included: Vec<SupportIncluded>,
+    pub old_versions: Vec<OldVersionOffer>,
+    pub old_version_hosts: Vec<OldVersionHost>,
     pub credits: Vec<CreditProgram>,
     pub presets: Vec<Preset>,
     pub changelog: Vec<ChangelogEntry>,
@@ -2272,6 +2274,100 @@ pub struct SupportEstimate {
     pub monthly_usd: f64,
     /// The lowest price of the plan is more than its share of the bill.
     pub minimum: bool,
+}
+
+/// A major version of a database, and when a host starts to charge extra for it.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct OldVersion {
+    pub version: String,
+    /// The first day that costs extra.
+    pub from: String,
+    /// The first day at the price of the third year. `None` when the version ends before it, or its price never rises.
+    pub third: Option<String>,
+    /// The vendor's date for the end of extended support. Nothing is charged from that day on.
+    pub end: String,
+}
+
+/// The extra charge in one region, for each vCPU and hour.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct OldVersionRegion {
+    pub id: String,
+    pub name: String,
+    pub first_usd: f64,
+    pub third_usd: Option<f64>,
+    /// The same for each capacity unit of a serverless database.
+    pub acu_first_usd: Option<f64>,
+    pub acu_third_usd: Option<f64>,
+}
+
+/// A small server that pays one price for the whole machine.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct OldVersionShared {
+    pub name: String,
+    pub first_usd: f64,
+    pub third_usd: f64,
+}
+
+/// What a managed database charges for versions that their makers no longer support (data/old_versions.json).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct OldVersionOffer {
+    pub id: String,
+    pub service: String,
+    pub engine: String,
+    pub service_id: Option<String>,
+    /// One in the US and one in Europe.
+    pub regions: Vec<OldVersionRegion>,
+    /// In the US region.
+    pub shared: Vec<OldVersionShared>,
+    /// The vendor names a price for the third year but no day, so we count two years from the start.
+    pub third_counted: bool,
+    pub versions: Vec<OldVersion>,
+    pub standby: String,
+    pub opt_out: String,
+    /// What happens when extended support ends.
+    pub after: String,
+    pub note: Option<String>,
+    pub sources: Vec<String>,
+    pub last_verified: String,
+}
+
+/// A host that names no charge for old versions, and what it does with them (data/old_version_hosts.json).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct OldVersionHost {
+    pub id: String,
+    pub name: String,
+    pub service_id: Option<String>,
+    pub policy: String,
+    pub dates: String,
+    pub sources: Vec<String>,
+    pub last_verified: String,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct OldVersionUse {
+    /// vCPUs of each server.
+    pub vcpus: f64,
+    /// Standby servers and read replicas count too.
+    pub servers: f64,
+    pub from: String,
+    /// The day of the upgrade.
+    pub until: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct OldVersionEstimate {
+    /// A month in the first two years.
+    pub first_usd: f64,
+    /// A month in the third year.
+    pub third_usd: Option<f64>,
+    /// All days between the two dates.
+    pub total_usd: f64,
 }
 
 /// An AI coding tool with the plans it is sold in (data/coding_plans.json).

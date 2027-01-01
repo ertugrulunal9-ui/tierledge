@@ -1,0 +1,46 @@
+[
+  {
+    "id": "heroku-postgres",
+    "name": "Heroku Postgres",
+    "service_id": "heroku-postgres",
+    "policy": "Supports a version for three years. Five months after it is deprecated, Heroku schedules forced upgrades. A month later it starts to restrict access and to delete databases that still run it",
+    "dates": "Version 14 ended on November 28, 2025. Version 15 ends on February 28, 2027",
+    "sources": [
+      "https://devcenter.heroku.com/articles/heroku-postgres-version-support"
+    ],
+    "last_verified": "2027-01-01"
+  },
+  {
+    "id": "digitalocean-postgres",
+    "name": "DigitalOcean Managed Databases",
+    "service_id": "digitalocean-postgres",
+    "policy": "Names an end date for each version. After it, DigitalOcean no longer supports the version and begins scheduled upgrades",
+    "dates": "PostgreSQL 14 ended on November 12, 2026, and MySQL 8.0 on October 30, 2026. PostgreSQL 15 ends on November 11, 2027",
+    "sources": [
+      "https://docs.digitalocean.com/products/databases/version-support-policy/"
+    ],
+    "last_verified": "2027-01-01"
+  },
+  {
+    "id": "neon",
+    "name": "Neon",
+    "service_id": "neon",
+    "policy": "Projects on an ended version keep running, without new fixes. A new major version needs a new project, and you move the data",
+    "dates": "Postgres 14 ended on November 12, 2026, and nothing changes for its projects today",
+    "sources": [
+      "https://neon.com/docs/postgresql/postgres-version-support"
+    ],
+    "last_verified": "2027-01-01"
+  },
+  {
+    "id": "render-postgres",
+    "name": "Render Postgres",
+    "service_id": "render-postgres",
+    "policy": "Databases on PostgreSQL 11 and 12 keep running under legacy support. An upgrade in place always goes to the default version, now 18",
+    "dates": "Versions 13 to 19 are supported. Render names no end date",
+    "sources": [
+      "https://render.com/docs/postgresql-upgrading"
+    ],
+    "last_verified": "2027-01-01"
+  }
+]

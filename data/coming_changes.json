@@ -139,7 +139,7 @@
     "change": "Extended support starts, and Google bills it on top of the normal price. In Iowa 2 vCPU cost about $102 more a month, twice that with high availability. Small shared-core instances pay an extra $0.018 or $0.035 an hour for the whole instance instead. In the third year the rates double.",
     "who": "Every Cloud SQL instance that still runs MySQL 8.0.",
     "action": "Upgrade the instance to MySQL 8.4.",
-    "path": "",
+    "path": "/database-extended-support/",
     "sources": [
       "https://docs.cloud.google.com/sql/docs/mysql/db-versions",
       "https://cloud.google.com/sql/pricing"
@@ -393,12 +393,58 @@
     "change": "Extended support starts, and Google bills it on top of the normal price. In Iowa 2 vCPU cost about $102 more a month, twice that with high availability. Small shared-core instances pay an extra $0.018 or $0.035 an hour for the whole instance instead. In the third year the rates double.",
     "who": "Every Cloud SQL instance that still runs PostgreSQL 14.",
     "action": "Upgrade the instance. PostgreSQL 15 has time until February 1, 2028.",
-    "path": "/services/google-cloud-sql/",
+    "path": "/database-extended-support/",
     "sources": [
       "https://docs.cloud.google.com/sql/docs/postgres/db-versions",
       "https://cloud.google.com/sql/pricing"
     ],
     "last_verified": "2026-12-27"
+  },
+  {
+    "id": "azure-postgres-14",
+    "vendor": "Microsoft",
+    "title": "Azure Database for PostgreSQL 14",
+    "date": "2027-02-01",
+    "kind": "surcharge",
+    "prices": [
+      {
+        "unit": "per vCPU and hour",
+        "before_usd": 0,
+        "after_usd": 0.07
+      }
+    ],
+    "change": "Extended support starts, and Azure bills it on top of the normal price. In East US 2 vCPU cost about $102 more a month. In the third year the rate doubles.",
+    "who": "Every server that still runs PostgreSQL 14. A stopped server does not pay.",
+    "action": "Upgrade the server. Standard support of PostgreSQL 15 ends on November 11, 2027, and of 17 on November 8, 2029.",
+    "path": "/database-extended-support/",
+    "sources": [
+      "https://learn.microsoft.com/en-us/azure/postgresql/configure-maintain/extended-support",
+      "https://azure.microsoft.com/en-us/pricing/details/postgresql/flexible-server/"
+    ],
+    "last_verified": "2027-01-01"
+  },
+  {
+    "id": "azure-mysql-8-0",
+    "vendor": "Microsoft",
+    "title": "Azure Database for MySQL 8.0",
+    "date": "2027-02-01",
+    "kind": "surcharge",
+    "prices": [
+      {
+        "unit": "per vCPU and hour",
+        "before_usd": 0,
+        "after_usd": 0.07
+      }
+    ],
+    "change": "Extended support starts, and Azure bills it on top of the normal price. In East US 2 vCPU cost about $102 more a month. In the third year the rate doubles.",
+    "who": "Every server that still runs MySQL 8.0. A stopped server does not pay.",
+    "action": "Upgrade the server to MySQL 8.4.",
+    "path": "/database-extended-support/",
+    "sources": [
+      "https://learn.microsoft.com/en-us/azure/mysql/concepts-version-policy",
+      "https://azure.microsoft.com/en-us/pricing/details/mysql/"
+    ],
+    "last_verified": "2027-01-01"
   },
   {
     "id": "netlify-visual-editor-closes",
@@ -503,7 +549,7 @@
     "change": "Extended support starts, and AWS bills it on top of the normal price. In US East a server with 2 vCPU pays $146 more a month, twice that with a standby server. In the third year the rate doubles.",
     "who": "Every RDS server that still runs PostgreSQL 14, unless you turned extended support off.",
     "action": "Upgrade the server. PostgreSQL 15 has time until March 1, 2028.",
-    "path": "/services/amazon-rds/",
+    "path": "/database-extended-support/",
     "sources": [
       "https://docs.aws.amazon.com/AmazonRDS/latest/PostgreSQLReleaseNotes/postgresql-release-calendar.html",
       "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/extended-support-charges.html",
@@ -527,11 +573,30 @@
     "change": "The third year of extended support starts, and its price doubles. In US East a server with 2 vCPU then pays $292 a month on top of its normal price, instead of $146.",
     "who": "Every RDS server that still runs PostgreSQL 12.",
     "action": "Upgrade to a version in standard support. The extra charge then stops.",
-    "path": "/services/amazon-rds/",
+    "path": "/database-extended-support/",
     "sources": [
       "https://aws.amazon.com/rds/postgresql/pricing/"
     ],
     "last_verified": "2026-12-31"
+  },
+  {
+    "id": "heroku-postgres-15",
+    "vendor": "Heroku",
+    "title": "Heroku Postgres 15",
+    "date": "2027-02-28",
+    "kind": "closes",
+    "prices": [],
+    "change": "The version reaches its end of life. After that day Heroku starts to restrict access to databases that still run it, and to delete them. Forced upgrades are scheduled a month earlier.",
+    "who": "Everyone with a Heroku database on Postgres 15.",
+    "action": "Upgrade the database to a newer version.",
+    "path": "/database-extended-support/",
+    "service_ids": [
+      "heroku-postgres"
+    ],
+    "sources": [
+      "https://devcenter.heroku.com/articles/heroku-postgres-version-support"
+    ],
+    "last_verified": "2027-01-01"
   },
   {
     "id": "cloudflare-r2-existing",

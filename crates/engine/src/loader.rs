@@ -2,7 +2,7 @@ use std::collections::HashSet;
 use std::fs;
 use std::path::Path;
 
-use crate::schema::{ActionsRules, AppHost, AppHostKind, ChangelogEntry, ClosingModel, CodingBuyer, CodingTool, ComingChange, CopilotRules, CreditProgram, CronService, Dataset, EmbeddingModel, ImageModel, JobService, LlmModel, LogRule, ModelHost, OpenModel, PaymentService, Preset, PriceStep, ProjectBilling, ProjectRule, RecordUpdate, Sandbox, SandboxSize, SearchApi, ServerList, Service, SpeechModel, SpendControl, SpendLimit, StorageService, SupportIncluded, SupportVendor, TranscriptionModel, VectorStore};
+use crate::schema::{ActionsRules, AppHost, AppHostKind, ChangelogEntry, ClosingModel, CodingBuyer, CodingTool, ComingChange, CopilotRules, CreditProgram, CronService, Dataset, EmbeddingModel, ImageModel, JobService, LlmModel, LogRule, ModelHost, OldVersionHost, OldVersionOffer, OpenModel, PaymentService, Preset, PriceStep, ProjectBilling, ProjectRule, RecordUpdate, Sandbox, SandboxSize, SearchApi, ServerList, Service, SpeechModel, SpendControl, SpendLimit, StorageService, SupportIncluded, SupportVendor, TranscriptionModel, VectorStore};
 
 pub fn load_dataset(data_dir: &Path) -> Result<Dataset, String> {
     let mut services: Vec<Service> = load_dir(&data_dir.join("services"))?;
@@ -40,9 +40,11 @@ pub fn load_dataset(data_dir: &Path) -> Result<Dataset, String> {
     let cron_services: Vec<CronService> = load_file(&data_dir.join("cron_services.json"))?;
     let support_plans: Vec<SupportVendor> = load_file(&data_dir.join("support_plans.json"))?;
     let support_included: Vec<SupportIncluded> = load_file(&data_dir.join("support_included.json"))?;
+    let old_versions: Vec<OldVersionOffer> = load_file(&data_dir.join("old_versions.json"))?;
+    let old_version_hosts: Vec<OldVersionHost> = load_file(&data_dir.join("old_version_hosts.json"))?;
     let mut updates: Vec<RecordUpdate> = load_file(&data_dir.join("updates.json"))?;
     updates.sort_by(|a, b| b.date.cmp(&a.date));
-    let ds = Dataset { services, storage, payments, models, older_models, closing_models, coming_changes, spend_limits, project_rules, copilot, github_actions, log_costs, transcription, text_to_speech, image_generation, embeddings, vector_stores, sandboxes, search_apis, app_hosts, server_lists, open_models, model_hosts, coding_plans, job_services, cron_services, support_plans, support_included, credits, presets, changelog, updates };
+    let ds = Dataset { services, storage, payments, models, older_models, closing_models, coming_changes, spend_limits, project_rules, copilot, github_actions, log_costs, transcription, text_to_speech, image_generation, embeddings, vector_stores, sandboxes, search_apis, app_hosts, server_lists, open_models, model_hosts, coding_plans, job_services, cron_services, support_plans, support_included, old_versions, old_version_hosts, credits, presets, changelog, updates };
     validate_dataset(&ds)?;
     Ok(ds)
 }
@@ -407,6 +409,46 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
         }
         if h.sources.is_empty() || h.sources.iter().any(|url| !url.starts_with("https://")) {
             return Err(format!("included support of {} has no https:// source", h.id));
+        }
+    }
+
+    let mut offer_ids = HashSet::new();
+    for o in &ds.old_versions {
+        validate_date(&o.last_verified, &o.id)?;
+        if !offer_ids.insert(o.id.as_str()) || [&o.service, &o.engine, &o.standby, &o.opt_out, &o.after].iter().any(|text| text.is_empty()) || o.versions.is_empty() {
+            return Err(format!("old versions of {} are a duplicate or have an empty field", o.id));
+        }
+        if o.regions.iter().map(|r| r.id.as_str()).ne(["us", "eu"]) || o.regions.iter().any(|r| r.name.is_empty() || r.first_usd <= 0.0 || r.third_usd.is_some_and(|t| t <= r.first_usd)) {
+            return Err(format!("old versions of {} need a price in the US and in Europe, and a higher one in the third year", o.id));
+        }
+        if o.service_id.as_deref().is_some_and(|id| !svc_ids.contains(id)) {
+            return Err(format!("old versions of {} name a service that does not exist", o.id));
+        }
+        if o.sources.is_empty() || o.sources.iter().any(|url| !url.starts_with("https://")) {
+            return Err(format!("old versions of {} have no https:// source", o.id));
+        }
+        let mut names = HashSet::new();
+        for v in &o.versions {
+            for day in [Some(&v.from), v.third.as_ref(), Some(&v.end)].into_iter().flatten() {
+                validate_date(day, &o.id)?;
+            }
+            let ordered = v.from < v.end && v.third.as_ref().is_none_or(|t| *t > v.from && *t < v.end);
+            if !names.insert(v.version.as_str()) || !ordered || (v.third.is_some() && o.regions.iter().any(|r| r.third_usd.is_none())) {
+                return Err(format!("version {} of {} is a duplicate, has days out of order or no price for its third year", v.version, o.id));
+            }
+        }
+    }
+    let mut old_host_ids = HashSet::new();
+    for h in &ds.old_version_hosts {
+        validate_date(&h.last_verified, &h.id)?;
+        if !old_host_ids.insert(h.id.as_str()) || [&h.name, &h.policy, &h.dates].iter().any(|text| text.is_empty()) {
+            return Err(format!("old versions at {} are a duplicate or have an empty field", h.id));
+        }
+        if h.service_id.as_deref().is_some_and(|id| !svc_ids.contains(id)) {
+            return Err(format!("old versions at {} name a service that does not exist", h.id));
+        }
+        if h.sources.is_empty() || h.sources.iter().any(|url| !url.starts_with("https://")) {
+            return Err(format!("old versions at {} have no https:// source", h.id));
         }
     }
 
@@ -882,6 +924,8 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
         .chain(ds.cron_services.iter().map(|x| &x.id).map(within("cron_services")))
         .chain(ds.support_plans.iter().map(|x| &x.id).map(within("support_plans")))
         .chain(ds.support_included.iter().map(|x| &x.id).map(within("support_included")))
+        .chain(ds.old_versions.iter().map(|x| &x.id).map(within("old_versions")))
+        .chain(ds.old_version_hosts.iter().map(|x| &x.id).map(within("old_version_hosts")))
         .chain(ds.log_costs.iter().map(|x| &x.id).map(within("log_costs")))
         .chain(ds.spend_limits.iter().map(|x| &x.id).map(within("spend_limits")))
         .chain(ds.project_rules.iter().map(|x| &x.service_id).map(within("project_rules")))

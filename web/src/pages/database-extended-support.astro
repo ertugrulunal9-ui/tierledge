@@ -1,0 +1,293 @@
+---
+import NeedsScript from '../components/NeedsScript.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import rawBundle from '../data/bundle.json';
+import { BUILD_DATE, checkedSpan, datedTitle, latestOf, longDate, planPrice, usd } from '../lib/display';
+import { addMonths, MAX_MONTHS, MAX_SERVERS, MAX_VCPUS, oldVersionDates, oldVersionExamples, oldVersionHeadline, oldVersionRows, REGIONS, serviceAnchor, versionChoices } from '../lib/oldVersions';
+import { estimateOldVersion } from '../lib/pricing';
+import { buildBreadcrumbSchema, buildFaqSchema } from '../lib/seo';
+import type { Dataset, OldVersion, OldVersionOffer } from '../lib/types';
+
+const ds = rawBundle as unknown as Dataset;
+const offers = ds.old_versions;
+const examples = oldVersionExamples(ds);
+const start = examples[0].state;
+const rows = oldVersionRows(ds, start, BUILD_DATE);
+const choices = versionChoices(ds);
+const checked = [...offers, ...ds.old_version_hosts].map((r) => r.last_verified);
+
+const offer = (id: string): OldVersionOffer => offers.find((o) => o.id === id)!;
+const version = (id: string, v: string): OldVersion => offer(id).versions.find((x) => x.version === v)!;
+const day = (id: string, v: string): string => longDate(version(id, v).from);
+/** A month at one host, for a server in the US. */
+const month = (o: OldVersionOffer, vcpus: number, servers = 1, year: 'first_usd' | 'third_usd' = 'first_usd'): string => planPrice(estimateOldVersion(o.regions[0], o.versions.find((v) => v.third)!, { vcpus, servers, from: BUILD_DATE, until: BUILD_DATE })[year]!);
+const [rds, aurora, google, azure] = ['rds-postgres', 'aurora-postgres', 'cloud-sql-postgres', 'azure-postgres'].map(offer);
+const perHour = (usdPerHour: number) => `$${usdPerHour.toFixed(2)}`;
+const acu = (usdPerHour: number) => planPrice(Math.round(usdPerHour * 730 * 100) / 100);
+
+// The text below names these relations, so the data has to agree with them.
+const agree = (ok: boolean, what: string) => {
+  if (!ok) throw new Error(`The page on old versions says that ${what}`);
+};
+const us = (o: OldVersionOffer) => o.regions[0];
+const same = (a: string, b: string, key: 'from' | 'third') => offer(a).versions.every((v) => offer(b).versions.find((x) => x.version === v.version)?.[key] === v[key]);
+agree(same('rds-postgres', 'aurora-postgres', 'from') && same('rds-postgres', 'aurora-postgres', 'third'), 'RDS and Aurora charge for a PostgreSQL version from the same day');
+agree(offers.every((o) => us(o).first_usd === (o.service.startsWith('Amazon') ? 0.1 : 0.07)), 'AWS takes $0.10 in the US, and Google and Azure $0.07');
+agree(offers.every((o) => o.regions.every((r) => r.third_usd === null || Math.abs(r.third_usd - 2 * r.first_usd) < 1e-9)), 'the third year costs twice as much');
+agree(version('cloud-sql-postgres', '14').from === '2027-02-01' && version('azure-postgres', '14').from === '2027-02-01' && version('rds-postgres', '14').from === '2027-03-01', 'PostgreSQL 14 costs extra from February at Google and Azure, and from March at AWS');
+agree(version('rds-mysql', '8.0').from === '2026-08-01' && version('cloud-sql-mysql', '8.0').from === '2027-01-01' && version('azure-mysql', '8.0').from === '2027-02-01' && version('aurora-mysql', '8.0').from === '2028-05-01', 'the days of MySQL 8.0');
+agree(['11', '12', '13'].every((v) => ['rds-postgres', 'cloud-sql-postgres', 'azure-postgres'].every((id) => version(id, v).from <= '2026-12-31')), 'PostgreSQL 11 to 13 cost extra everywhere since 2026');
+agree(version('cloud-sql-postgres', '12').third === '2027-02-01' && version('cloud-sql-mysql', '5.7').third === '2027-02-01' && version('rds-postgres', '12').third === '2027-03-01' && version('rds-mysql', '5.7').third === '2026-03-01', 'the days of the third year');
+
+const services = [...new Set(offers.map((o) => o.service))];
+/** What the offers of one service say. Where PostgreSQL and MySQL differ, each has its own sentence. */
+function words(service: string, key: 'standby' | 'opt_out' | 'after' | 'note'): string {
+  const said = offers.filter((o) => o.service === service && o[key]);
+  return new Set(said.map((o) => o[key])).size <= 1 ? (said[0]?.[key] ?? '') : said.map((o) => `${o.engine}: ${o[key]}`).join(' ');
+}
+const names = (engine: string) => choices.filter((c) => c.engine === engine).map((c) => c.version);
+
+/** Our own prices of small database servers, next to what an old version adds to them. */
+const tier = (service: string, id: string) => ds.services.find((s) => s.id === service)!.tiers.find((t) => t.id === id)!;
+const sized = (service: string, id: string, memory: number) => {
+  const t = tier(service, id);
+  return t.base_usd + (t.db_sizes.find((x) => x.memory_gb === memory)?.extra_usd ?? 0);
+};
+const cents = (n: number) => Math.round(n * 100) / 100;
+const hourly = (usdPerHour: number) => cents(usdPerHour * 730);
+const SERVERS = [
+  { name: 'Amazon RDS, 1 GB', note: 'db.t4g.micro, 2 vCPU', price: sized('amazon-rds', 'single', 1), extra: hourly(us(rds).first_usd * 2) },
+  { name: 'Amazon RDS, 8 GB', note: 'db.t4g.large, 2 vCPU', price: sized('amazon-rds', 'single', 8), extra: hourly(us(rds).first_usd * 2) },
+  { name: 'Cloud SQL, 0.6 GB', note: `${google.shared[0].name}, shared CPU`, price: sized('google-cloud-sql', 'shared-f1', 0.6), extra: hourly(google.shared[0].first_usd) },
+  { name: 'Cloud SQL, 1.7 GB', note: `${google.shared[1].name}, shared CPU`, price: sized('google-cloud-sql', 'shared-g1', 1.7), extra: hourly(google.shared[1].first_usd) },
+  { name: 'Cloud SQL, 3.75 GB', note: '1 vCPU', price: sized('google-cloud-sql', 'dedicated', 3.75), extra: hourly(us(google).first_usd) },
+  { name: 'Cloud SQL, 8 GB', note: '2 vCPU', price: sized('google-cloud-sql', 'dedicated', 8), extra: hourly(us(google).first_usd * 2) },
+];
+const smallest = SERVERS[0];
+agree(smallest.extra > 8 * smallest.price && SERVERS.slice(4).every((s) => Math.abs(s.extra / s.price - 1) < 0.01), 'the charge is eight times the smallest RDS server, and doubles the bill of a Cloud SQL server');
+
+const faqs = [
+  {
+    q: 'How much does Amazon RDS Extended Support cost?',
+    a: `${perHour(us(rds).first_usd)} per vCPU and hour in the US in the first two years, and ${perHour(us(rds).third_usd!)} in the third. A server with 2 vCPU pays ${month(rds, 2)} a month, and ${month(rds, 2, 1, 'third_usd')} in the third year, on top of its normal price. With a standby server it is twice that. In Frankfurt the price is $${rds.regions[1].first_usd}. Even the smallest current servers, such as db.t4g.micro, have 2 vCPU, so they pay as much.`,
+  },
+  {
+    q: 'When does AWS start to charge for PostgreSQL 14?',
+    a: `On ${day('rds-postgres', '14')}, on Amazon RDS and on Aurora. The price doubles on ${longDate(version('rds-postgres', '14').third!)}. Google Cloud SQL and Azure start a month earlier, on ${day('cloud-sql-postgres', '14')}. An upgrade to PostgreSQL 15 at AWS keeps you free of it until ${day('rds-postgres', '15')}, and an upgrade to 17 until ${day('rds-postgres', '17')}.`,
+  },
+  {
+    q: 'Does MySQL 8.0 cost extra already?',
+    a: `On Amazon RDS since ${day('rds-mysql', '8.0')}, and on Google Cloud SQL from ${day('cloud-sql-mysql', '8.0')}. Azure starts on ${day('azure-mysql', '8.0')}. Aurora MySQL version 3, which is MySQL 8.0, has time until ${day('aurora-mysql', '8.0')}. MySQL 8.4 is the next version, and Amazon RDS charges nothing extra for it until ${day('rds-mysql', '8.4')}.`,
+  },
+  {
+    q: 'How much is extended support on Google Cloud SQL?',
+    a: `${perHour(us(google).first_usd)} per vCPU and hour in Iowa, and ${perHour(us(google).third_usd!)} in the third year. That makes ${month(google, 2)} a month for 2 vCPU, and twice that with high availability. The small db-f1-micro and db-g1-small pay $${google.shared[0].first_usd} and $${google.shared[1].first_usd} an hour for the whole server. Discounts for a commitment do not apply to it.`,
+  },
+  {
+    q: 'Can I turn extended support off?',
+    a: 'At AWS, yes: set the engine lifecycle support of the database to "disabled" with the command line or the API. That does not freeze the old version for free. AWS then upgrades the database to a newer major version, with downtime, and if it has passed its end date already the upgrade can start at once. Google Cloud and Azure have no such switch. There only an upgrade ends the charge.',
+  },
+  {
+    q: 'Do I pay for a database that is stopped?',
+    a: 'Not at Azure, which charges only for servers that run. Google counts each second that a server runs. The AWS pages we read name two ways to end the charge: an upgrade, or deleting the database.',
+  },
+  {
+    q: 'Which hosts do not charge for old versions?',
+    a: 'Heroku, DigitalOcean, Neon and Render name no such charge. That does not mean you can stay. Heroku schedules forced upgrades and then starts to delete databases on ended versions, and DigitalOcean begins scheduled upgrades. Neon and Render let old versions run, without new fixes from the PostgreSQL project.',
+  },
+];
+
+const title = datedTitle('Extended Support Cost: RDS, Cloud SQL, Azure', latestOf(...checked));
+const desc = `An old Postgres or MySQL version costs ${month(google, 2)} to ${month(rds, 2)} a month extra on 2 vCPU. See the start dates of each version at AWS, Google and Azure.`;
+const jsonLd = [
+  buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Calculators', path: '/calculators/' }, { name: 'Extended support for old databases', path: '/database-extended-support/' }]),
+  buildFaqSchema(faqs),
+];
+/** What a source is, by its address. The first match counts. */
+const SOURCES: [RegExp, string][] = [[/pric/, 'prices'], [/release-calendar|db-versions|VersionMgmt|version-policy/, 'dates'], [/charges/, 'what is charged'], [/overview/, 'what happens'], [/extended-support/, 'rules']];
+const link = (url: string) => SOURCES.find(([re]) => re.test(url))![1];
+
+const PG_COLUMNS = [{ name: 'Amazon RDS, Aurora', ids: ['rds-postgres'] }, { name: 'Google Cloud SQL', ids: ['cloud-sql-postgres'] }, { name: 'Azure Database', ids: ['azure-postgres'] }];
+const MY_COLUMNS = [{ name: 'Amazon RDS', ids: ['rds-mysql'] }, { name: 'Amazon Aurora', ids: ['aurora-mysql'] }, { name: 'Google Cloud SQL', ids: ['cloud-sql-mysql'] }, { name: 'Azure Database', ids: ['azure-mysql'] }];
+const TABLES = [
+  { engine: 'PostgreSQL', columns: PG_COLUMNS, versions: names('PostgreSQL').filter((v) => Number(v) >= 11) },
+  { engine: 'MySQL', columns: MY_COLUMNS, versions: names('MySQL').filter((v) => Number(v) >= 5.7 && Number(v) < 9) },
+];
+/** A cell of the calendar: the first day, then the rise and the end. */
+const cell = (id: string, v: string) => {
+  const x = offer(id).versions.find((y) => y.version === v);
+  if (!x) return { first: 'No day yet', rest: '' };
+  const rise = x.third === null ? '' : `${x.third <= BUILD_DATE ? 'Doubled' : 'Doubles'} ${offer(id).third_counted ? 'about ' : ''}${longDate(x.third)}. `;
+  return { first: `${x.from <= BUILD_DATE ? 'Since' : 'From'} ${longDate(x.from)}`, rest: `${rise}Ends ${longDate(x.end)}.` };
+};
+---
+<BaseLayout title={title} description={desc} active="calculators" canonicalPath="/database-extended-support/" jsonLd={jsonLd}>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/calculators/">Calculators</a> / Extended support for old databases</nav>
+  <h1>What does an outdated Postgres or MySQL version cost?</h1>
+  <p class="subtitle">AWS, Google Cloud and Azure keep databases running after PostgreSQL or MySQL has dropped the version. They call it extended support and bill it by the vCPU, in most cases without asking. Last checked {checkedSpan(checked)}.</p>
+
+  <div class="answer-box">
+    <strong>Direct answer:</strong> in the US, AWS adds {perHour(us(rds).first_usd)} per vCPU and hour, and Google Cloud and Azure add {perHour(us(google).first_usd)}. A database with 2 vCPU pays {month(rds, 2)} a month more at AWS and {month(google, 2)} at the other two, and about twice that from the third year. PostgreSQL 14 costs it from {day('cloud-sql-postgres', '14')} at Google Cloud and Azure, and from {day('rds-postgres', '14')} at AWS. PostgreSQL 11 to 13 cost it at all three already. An upgrade to a supported version ends the charge.
+  </div>
+
+  <div class="panel stack-gap" id="calculator" data-built={BUILD_DATE}>
+    <h2>What your version costs until you upgrade</h2>
+    <NeedsScript />
+    <div class="action-row" role="group" aria-label="Examples">
+      {examples.map((e, i) => <button type="button" class:list={['preset-btn', { active: i === 0 }]} aria-pressed={i === 0 ? 'true' : 'false'} data-example={e.id}>{e.label}</button>)}
+    </div>
+    <div class="calc-controls">
+      <div class="control-group">
+        <label for="ov-version">Version</label>
+        <select id="ov-version">
+          {choices.map((c, i) => <option value={i} data-name={c.name} selected={i === start.version}>{c.engine} {c.version}</option>)}
+        </select>
+      </div>
+      <div class="control-group">
+        <label for="ov-vcpus">vCPU of a server</label>
+        <input id="ov-vcpus" type="number" min="1" max={MAX_VCPUS} step="1" value={start.vcpus} />
+      </div>
+      <div class="control-group">
+        <label for="ov-servers">Servers, with standby</label>
+        <input id="ov-servers" type="number" min="1" max={MAX_SERVERS} step="1" value={start.servers} />
+      </div>
+      <div class="control-group">
+        <label for="ov-months">Months to the upgrade</label>
+        <input id="ov-months" type="number" min="0" max={MAX_MONTHS} step="1" value={start.months} />
+      </div>
+      <div class="control-group">
+        <label for="ov-region">Region</label>
+        <select id="ov-region">
+          {REGIONS.map((r, i) => <option value={i} data-name={r.id} selected={i === start.region}>{r.label}</option>)}
+        </select>
+      </div>
+    </div>
+    <p class="visually-hidden" role="status" id="ov-status"></p>
+    <div class="calc-result"><strong id="ov-headline">{oldVersionHeadline(rows, ds, start)}</strong></div>
+    <div class="table-scroll">
+      <table class="ledger versus">
+        <thead><tr><th>Database</th><th class="num">Extra a month</th><th class="num">In total until <span id="ov-until">{longDate(addMonths(BUILD_DATE, start.months))}</span></th></tr></thead>
+        <tbody id="ov-rows">
+          {rows.map((r) => (
+            <tr>
+              <td><strong>{r.offer.service}</strong><div class="field-note">{oldVersionDates(r)}</div></td>
+              <td class="num"><strong>{planPrice(r.month)}</strong></td>
+              <td class="num">{planPrice(r.est.total_usd)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="field-note" style="margin:10px 0;">This comes on top of the normal price of the server. The total counts from today and leaves out the days before the charge starts. Count standby servers and read replicas as servers, because they pay too. A month has 730 hours. "Ends" is the day on which extended support is over. "About" marks days that we counted: Google and Azure name a price for the third year, and we add two years to the start of extended support. Small Google servers with a shared CPU pay <a href="#small-servers">less than this</a>. Without tax.</p>
+    <button type="button" class="btn" id="ov-copy">Copy link to this estimate</button>
+  </div>
+
+  <div class="panel" id="dates">
+    <h2>When each version starts to cost extra</h2>
+    {TABLES.map((t) => (
+      <>
+        <h3 style="margin:14px 0 6px;">{t.engine}</h3>
+        <div class="table-scroll">
+          <table class="ledger stack">
+            <thead><tr><th>Version</th>{t.columns.map((c) => <th>{c.name}</th>)}</tr></thead>
+            <tbody>
+              {t.versions.map((v) => (
+                <tr>
+                  <td style="white-space:nowrap;"><strong>{t.engine} {v}</strong></td>
+                  {t.columns.map((c) => {
+                    const { first, rest } = cell(c.ids[0], v);
+                    return <td data-label={c.name}>{first}{rest && <div class="field-note">{rest}</div>}</td>;
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </>
+    ))}
+    <p style="margin:10px 0 0;">Google also still runs PostgreSQL 9.6 and 10 and MySQL 5.6, on the dates of PostgreSQL 12 and MySQL 5.7. For those versions the third year begins about {longDate(version('cloud-sql-postgres', '12').third!)}, and with it the double price. Google's page gives no day for that. We count from {longDate('2025-02-01')}, when their extended support began. Azure keeps PostgreSQL 15 in standard support until November 11, 2027, and has not said when it starts to cost extra.</p>
+  </div>
+
+  <div class="panel" id="small-servers">
+    <h2>The charge can be more than the server itself</h2>
+    <p class="panel-note">AWS counts vCPUs, and its smallest servers have two. Google's small servers pay a price of their own.</p>
+    <div class="table-scroll">
+      <table class="ledger versus">
+        <thead><tr><th>Server</th><th class="num">Normal month</th><th class="num">Old version</th><th class="num">Together</th></tr></thead>
+        <tbody>
+          {SERVERS.map((s) => (
+            <tr>
+              <td><strong>{s.name}</strong><div class="field-note">{s.note}</div></td>
+              <td class="num">{usd(s.price)}</td>
+              <td class="num">+{usd(s.extra)}</td>
+              <td class="num"><strong>{usd(cents(s.price) + s.extra)}</strong></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p style="margin:10px 0 0;">The normal prices are for one server in the US with our smallest disk, from the pages of <a href="/services/amazon-rds/">Amazon RDS</a> and <a href="/services/google-cloud-sql/">Google Cloud SQL</a>. The extra is the price of the first two years. Aurora Serverless pays by capacity unit instead: ${us(aurora).acu_first_usd} an hour for each one in Northern Virginia, or {acu(us(aurora).acu_first_usd!)} a month for a unit that is always in use, and twice that in the third year of PostgreSQL versions.</p>
+  </div>
+
+  <div class="panel" id="rules">
+    <h2>How to stop the charge at each cloud</h2>
+    <p class="panel-note">Google and Azure start extended support on their own, and so does AWS unless the setting is off. An upgrade to a newer major version ends it everywhere.</p>
+    <div class="table-scroll">
+      <table class="ledger stack">
+        <thead><tr><th>Database</th><th>Other ways out</th><th>Standby and replicas</th><th>When it ends</th></tr></thead>
+        <tbody>
+          {services.map((s) => (
+            <tr id={serviceAnchor(s)}>
+              <td><strong>{s}</strong>{offers.filter((o) => o.service === s).map((o) => <div class="field-note">{o.engine}: {o.sources.map((url, i) => <>{i > 0 && ', '}<a href={url} target="_blank" rel="noopener noreferrer">{link(url)}</a></>)}</div>)}</td>
+              <td class="full" data-label="Other ways out">{words(s, 'opt_out')}</td>
+              <td class="full" data-label="Standby and replicas">{words(s, 'standby')}</td>
+              <td class="full" data-label="When it ends">{words(s, 'after')}{words(s, 'note') && <div class="field-note">{words(s, 'note')}</div>}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <ul style="margin:12px 0 0;">
+      <li><strong>Find out what you run.</strong> <code>SELECT version();</code> shows it in PostgreSQL and in MySQL. In the RDS console, the list of databases has a column for extended support.</li>
+      <li><strong>Skip a version.</strong> PostgreSQL 15 is the next one to cost extra: at Google from {day('cloud-sql-postgres', '15')} and at AWS from {day('rds-postgres', '15')}. Version 17 has until {day('cloud-sql-postgres', '17')} at Google and {day('rds-postgres', '17')} at AWS.</li>
+      <li><strong>Check what your code creates.</strong> At AWS the command line, the API and CloudFormation turn extended support on by default. A new database on an old version then costs extra from its first day. In the console it is off until you choose it. With it off, AWS upgrades the database around the end of standard support.</li>
+      <li><strong>Test on a copy first.</strong> A major upgrade means downtime, and extensions can stand in its way. If an upgrade that AWS starts for you fails, AWS goes back to the old version and the charge runs on.</li>
+      <li><strong>At Azure, stop what you do not use.</strong> A stopped server pays no extended support. It starts again when the server does.</li>
+    </ul>
+  </div>
+
+  <div class="panel" id="other-hosts">
+    <h2>Hosts that name no charge, and what they do instead</h2>
+    <p class="panel-note">No fee does not mean no deadline.</p>
+    <div class="table-scroll">
+      <table class="ledger stack">
+        <thead><tr><th>Host</th><th>What happens to old versions</th><th>Dates</th></tr></thead>
+        <tbody>
+          {ds.old_version_hosts.map((h) => (
+            <tr id={h.id}>
+              <td><strong>{h.service_id ? <a href={`/services/${h.service_id}/`}>{h.name}</a> : h.name}</strong></td>
+              <td class="full" data-label="What happens to old versions">{h.policy}. <a href={h.sources[0]} target="_blank" rel="noopener noreferrer">Source</a></td>
+              <td class="full" data-label="Dates">{h.dates}.</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Questions about extended support</h2>
+    <div class="faq-list">
+      {faqs.map((f) => (<div class="faq-item"><h3>{f.q}</h3><p>{f.a}</p></div>))}
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Sources and the next step</h2>
+    <p style="margin:0;">Every price and date comes from the vendor's own pages, which are linked at each database above. No vendor pays for a place on this page. Next: <a href="/postgres-pricing/">what the same Postgres costs on Amazon RDS, Google Cloud SQL, Neon and others</a>, <a href="/price-changes/">what else changes in price soon</a>, with a calendar to subscribe to, and <a href="/cloud-support-pricing/">what help from AWS, Google Cloud and Azure costs</a>.</p>
+  </div>
+
+  <script>
+    import '../scripts/oldVersionCalculator';
+  </script>
+</BaseLayout>

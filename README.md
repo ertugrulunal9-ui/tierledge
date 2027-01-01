@@ -29,6 +29,7 @@ Built with a hybrid **Rust (`engine` + `watcher`) + Astro (strict TypeScript + V
 - `data/image_generation.json` — What image models charge for one picture at each quality and size, behind `/image-generation-pricing/`.
 - `data/open_models.json`, `data/model_hosts.json` — Models that several companies run (Kimi, GLM, gpt-oss and others), and what each of these hosts charges for them, behind `/open-model-pricing/` and its page for each family.
 - `data/job_services.json` and `data/cron_services.json` — Queues, workflow engines and cron services, behind `/background-job-pricing/`.
+- `data/old_versions.json` and `data/old_version_hosts.json` — What managed databases charge for PostgreSQL and MySQL versions past their end of life, from which day, and what hosts without such a charge do, behind `/database-extended-support/`.
 - `data/support_plans.json` and `data/support_included.json` — What support plans of clouds cost for a bill, and which plans of smaller hosts include support, behind `/cloud-support-pricing/`.
 - `data/coding_plans.json` — Plans of AI coding tools such as Claude Code, Codex and Grok Build (formerly Cursor), behind `/ai-coding-pricing/`.
 - `data/embeddings.json`, `data/vector_stores.json` — What embedding models charge for text, and what vector databases bill for keeping and searching the vectors, behind `/embedding-pricing/` and `/vector-database-pricing/`.

@@ -27,6 +27,9 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
    - 17 Mayıs 2027: Copilot'ta MAI Code 2 ve MAI Code 2 Flash iki katına çıkıyor (`data/copilot.json`).
    - 2027 başı (günü belli değil): Supabase kayıtları faturalamaya başlıyor. `data/log_costs.json` içindeki `not_yet` alanını kaldır, `/log-pricing/` cevabını ve Supabase kaydının notunu şimdiki zamana çevir.
      Neon da beta bitince kayıtlara fiyat koyacak.
+   - Eski veritabanı sürümleri (`/database-extended-support/`, `data/old_versions.json`): 1 Şubat 2027'de Google ve Azure PostgreSQL 14 için, Azure ayrıca MySQL 8.0 için ücret almaya başlıyor; 1 Mart'ta AWS.
+     Google'ın üçüncü yıl günü bizim hesabımız (destek başlangıcı artı iki yıl): 1 Şubat'ta PostgreSQL 9.6–12 ve MySQL 5.6–5.7 için iki kat fiyatın başlayıp başlamadığını Google'ın fiyat sayfasında ara, gün yazılırsa `third_counted` alanını kapat.
+     31 Mart'ta PostgreSQL 11'in desteği AWS ve Azure'da bitiyor: tablodan çıkar. Azure, PostgreSQL 15 için gün verince ekle. 28 Şubat'ta Heroku Postgres 15 kapanıyor.
    - 1 Şubat 2027'ye kadar: MongoDB Atlas artışı bitiyor; kayıtta yeni fiyatlar var, artış cümlesini kaldır.
 2. **Hetzner CX serisi.** 24 Aralık'ta satışta değildi, bu yüzden CPX fiyatlanıyor. Her vardiyada `node scripts/check-servers.mjs` çalıştır: fark yoksa
    `web/src/lib/serverLists.ts` içindeki faturalama kurallarını kaynaklarında oku ve `data/server_lists.json` tarihini yenile, CX geri gelirse `available` alanını aç ve CX23 ile CX33'ü `data/services/hetzner.json` içine geri ekle.
@@ -56,6 +59,7 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
 
 ## Sonra
 
+- Eski sürüm ücreti alan başka hizmetler: Amazon EKS, ElastiCache, DocumentDB ve OpenSearch, Google Kubernetes Engine. Talep görünürse eski sürümler sayfasına ya da yanına.
 - Vercel Fast Origin Transfer (GB başına 0,06 dolar) ve Netlify deploy kredisi hesapta yok.
 - Netlify'da artan paket kredisinin sonraki aya devredip devretmediği bilinmiyor (docs.netlify.com bu ortamdan açılmıyor); hesap devretmediğini varsayıyor.
 - 7 Ocak 2027'de Netlify Server genel kullanıma açılıyor (GB-saat başına 3 kredi). O gün sayfasında doğrula, gerekiyorsa kaydı güncelle.

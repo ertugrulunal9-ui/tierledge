@@ -1,4 +1,5 @@
 import { JOB_EXAMPLES, jobMonth, rankJobs } from './backgroundJobs';
+import { oldVersionExamples, oldVersionRows } from './oldVersions';
 import { planName, rankSupport, SUPPORT_EXAMPLES, supportMonth } from './supportPlans';
 import { CODING_EXAMPLES, rankCoding, toolName } from './codingPlans';
 import bundle from '../data/bundle.json';
@@ -402,6 +403,15 @@ cards.set('/cloud-support-pricing/', {
   note: 'For a bill of $5,000 a month, with an answer within an hour at any time.',
   checked: month(...ds.support_plans.map((v) => v.last_verified)),
   rows: supportRows.filter((r, i) => supportRows.findIndex((x) => x.vendor === r.vendor) === i).slice(0, 4).map((r) => ({ label: planName(r.vendor, r.plan), values: [`${supportMonth(r)}/mo`] })),
+});
+
+const oldVersionExample = oldVersionExamples(ds)[0].state;
+cards.set('/database-extended-support/', {
+  section: 'Old database versions',
+  title: 'What does an outdated Postgres or MySQL cost?',
+  note: 'The extra charge for PostgreSQL 14 on 2 vCPU in the US, and the day it starts.',
+  checked: month(...ds.old_versions.map((o) => o.last_verified)),
+  rows: oldVersionRows(ds, oldVersionExample, BUILD_DATE).map((r) => ({ label: r.offer.service, values: [`${planPrice(r.est.first_usd)}/mo`, longDate(r.version.from)] })),
 });
 
 const codingRows = rankCoding(ds, CODING_EXAMPLES[0].state);

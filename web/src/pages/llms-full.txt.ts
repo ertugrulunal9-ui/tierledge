@@ -169,6 +169,18 @@ export async function GET(): Promise<Response> {
   for (const c of all.cron_services) lines.push(`- **${c.name}**: free: ${c.free}. After that: ${c.paid}. How often: ${c.often}. Runs on: ${c.runs_on}.${c.note ? ` ${c.note}` : ''} Checked ${c.last_verified} at ${c.sources[0]}`);
   lines.push('');
 
+  lines.push(`## Extended Support for Old Database Versions (${all.old_versions.length} databases)`, '', 'The extra charge for each vCPU and hour in US dollars, on top of the normal price and without tax.', '');
+  for (const o of (bundle as unknown as Dataset).old_versions) {
+    lines.push(`### ${o.service}, ${o.engine}`, '');
+    for (const r of o.regions) lines.push(`- ${r.name}: $${r.first_usd} in the first two years${r.third_usd === null ? '' : `, $${r.third_usd} in the third`}${r.acu_first_usd === null ? '' : `. Serverless: $${r.acu_first_usd}${r.acu_third_usd === null ? '' : `, then $${r.acu_third_usd}`} for each capacity unit and hour`}`);
+    for (const s of o.shared) lines.push(`- ${s.name}: $${s.first_usd} an hour for the whole server, $${s.third_usd} in the third year`);
+    for (const v of o.versions) lines.push(`- ${o.engine} ${v.version}: costs extra from ${v.from}${v.third === null ? '' : `, at the price of the third year from ${o.third_counted ? 'about ' : ''}${v.third}`}, ends ${v.end}`);
+    lines.push(`- ${o.opt_out} ${o.standby} At the end: ${o.after}${o.note ? ` ${o.note}` : ''} Checked ${o.last_verified} at ${o.sources.join(' , ')}`, '');
+  }
+  lines.push(`## Hosts that Name No Charge for Old Versions (${all.old_version_hosts.length} hosts)`, '');
+  for (const h of all.old_version_hosts) lines.push(`- **${h.name}**: ${h.policy}. ${h.dates}. Checked ${h.last_verified} at ${h.sources[0]}`);
+  lines.push('');
+
   lines.push(`## Support Plans (${all.support_plans.length} vendors)`, '', 'Prices a month in US dollars without tax. The times are goals for a first answer.', '');
   for (const v of (bundle as unknown as Dataset).support_plans) {
     lines.push(`### ${v.name}`, '');

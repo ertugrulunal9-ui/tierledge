@@ -1280,6 +1280,80 @@ export interface SupportEstimate {
   minimum: boolean;
 }
 
+/** A major version of a database, and when a host starts to charge extra for it. */
+export interface OldVersion {
+  version: string;
+  /** The first day that costs extra. */
+  from: string;
+  /** The first day at the price of the third year. Null when the version ends before it, or its price never rises. */
+  third: string | null;
+  /** The vendor's date for the end of extended support. Nothing is charged from that day on. */
+  end: string;
+}
+
+/** The extra charge in one region, for each vCPU and hour. */
+export interface OldVersionRegion {
+  id: 'us' | 'eu';
+  name: string;
+  first_usd: number;
+  third_usd: number | null;
+  /** The same for each capacity unit of a serverless database. */
+  acu_first_usd: number | null;
+  acu_third_usd: number | null;
+}
+
+/** What a managed database charges for versions that their makers no longer support (data/old_versions.json). */
+export interface OldVersionOffer {
+  id: string;
+  service: string;
+  engine: string;
+  service_id: string | null;
+  /** One in the US and one in Europe. */
+  regions: OldVersionRegion[];
+  /** Small servers in the US region that pay one price for the whole machine. */
+  shared: { name: string; first_usd: number; third_usd: number }[];
+  /** The vendor names a price for the third year but no day, so we count two years from the start. */
+  third_counted: boolean;
+  versions: OldVersion[];
+  standby: string;
+  opt_out: string;
+  /** What happens when extended support ends. */
+  after: string;
+  note: string | null;
+  sources: string[];
+  last_verified: string;
+}
+
+/** A host that names no charge for old versions, and what it does with them (data/old_version_hosts.json). */
+export interface OldVersionHost {
+  id: string;
+  name: string;
+  service_id: string | null;
+  policy: string;
+  dates: string;
+  sources: string[];
+  last_verified: string;
+}
+
+export interface OldVersionUse {
+  /** vCPUs of each server. */
+  vcpus: number;
+  /** Standby servers and read replicas count too. */
+  servers: number;
+  from: string;
+  /** The day of the upgrade. */
+  until: string;
+}
+
+export interface OldVersionEstimate {
+  /** A month in the first two years. */
+  first_usd: number;
+  /** A month in the third year. */
+  third_usd: number | null;
+  /** All days between the two dates. */
+  total_usd: number;
+}
+
 /** An AI coding tool with the plans it is sold in (data/coding_plans.json). */
 export interface CodingTool {
   id: string;
@@ -1549,6 +1623,8 @@ export interface Dataset {
   cron_services: CronService[];
   support_plans: SupportVendor[];
   support_included: SupportIncluded[];
+  old_versions: OldVersionOffer[];
+  old_version_hosts: OldVersionHost[];
   credits: CreditProgram[];
   presets: Preset[];
   changelog: ChangelogEntry[];

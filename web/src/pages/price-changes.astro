@@ -74,6 +74,7 @@ function pageLabel(c: Row): string {
   if (c.path === '/llm/shutdown-dates/') return 'All shutdown dates';
   if (c.path.startsWith('/services/')) return `${c.vendor}'s plans and prices`;
   if (c.path.startsWith('/llm/') && c.kind !== 'model') return 'Model prices';
+  if (c.path === '/database-extended-support/') return 'What old versions cost';
   return closes(c) ? 'What to use instead' : 'What it costs';
 }
 ---

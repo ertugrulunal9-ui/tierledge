@@ -11703,7 +11703,7 @@
       "change": "Extended support starts, and Google bills it on top of the normal price. In Iowa 2 vCPU cost about $102 more a month, twice that with high availability. Small shared-core instances pay an extra $0.018 or $0.035 an hour for the whole instance instead. In the third year the rates double.",
       "who": "Every Cloud SQL instance that still runs MySQL 8.0.",
       "action": "Upgrade the instance to MySQL 8.4.",
-      "path": "",
+      "path": "/database-extended-support/",
       "service_ids": [],
       "in_totals": false,
       "sources": [
@@ -12004,7 +12004,7 @@
       "change": "Extended support starts, and Google bills it on top of the normal price. In Iowa 2 vCPU cost about $102 more a month, twice that with high availability. Small shared-core instances pay an extra $0.018 or $0.035 an hour for the whole instance instead. In the third year the rates double.",
       "who": "Every Cloud SQL instance that still runs PostgreSQL 14.",
       "action": "Upgrade the instance. PostgreSQL 15 has time until February 1, 2028.",
-      "path": "/services/google-cloud-sql/",
+      "path": "/database-extended-support/",
       "service_ids": [],
       "in_totals": false,
       "sources": [
@@ -12012,6 +12012,60 @@
         "https://cloud.google.com/sql/pricing"
       ],
       "last_verified": "2026-12-27"
+    },
+    {
+      "id": "azure-postgres-14",
+      "vendor": "Microsoft",
+      "title": "Azure Database for PostgreSQL 14",
+      "date": "2027-02-01",
+      "when": "",
+      "until": null,
+      "kind": "surcharge",
+      "prices": [
+        {
+          "unit": "per vCPU and hour",
+          "before_usd": 0.0,
+          "after_usd": 0.07
+        }
+      ],
+      "change": "Extended support starts, and Azure bills it on top of the normal price. In East US 2 vCPU cost about $102 more a month. In the third year the rate doubles.",
+      "who": "Every server that still runs PostgreSQL 14. A stopped server does not pay.",
+      "action": "Upgrade the server. Standard support of PostgreSQL 15 ends on November 11, 2027, and of 17 on November 8, 2029.",
+      "path": "/database-extended-support/",
+      "service_ids": [],
+      "in_totals": false,
+      "sources": [
+        "https://learn.microsoft.com/en-us/azure/postgresql/configure-maintain/extended-support",
+        "https://azure.microsoft.com/en-us/pricing/details/postgresql/flexible-server/"
+      ],
+      "last_verified": "2027-01-01"
+    },
+    {
+      "id": "azure-mysql-8-0",
+      "vendor": "Microsoft",
+      "title": "Azure Database for MySQL 8.0",
+      "date": "2027-02-01",
+      "when": "",
+      "until": null,
+      "kind": "surcharge",
+      "prices": [
+        {
+          "unit": "per vCPU and hour",
+          "before_usd": 0.0,
+          "after_usd": 0.07
+        }
+      ],
+      "change": "Extended support starts, and Azure bills it on top of the normal price. In East US 2 vCPU cost about $102 more a month. In the third year the rate doubles.",
+      "who": "Every server that still runs MySQL 8.0. A stopped server does not pay.",
+      "action": "Upgrade the server to MySQL 8.4.",
+      "path": "/database-extended-support/",
+      "service_ids": [],
+      "in_totals": false,
+      "sources": [
+        "https://learn.microsoft.com/en-us/azure/mysql/concepts-version-policy",
+        "https://azure.microsoft.com/en-us/pricing/details/mysql/"
+      ],
+      "last_verified": "2027-01-01"
     },
     {
       "id": "netlify-visual-editor-closes",
@@ -12131,7 +12185,7 @@
       "change": "Extended support starts, and AWS bills it on top of the normal price. In US East a server with 2 vCPU pays $146 more a month, twice that with a standby server. In the third year the rate doubles.",
       "who": "Every RDS server that still runs PostgreSQL 14, unless you turned extended support off.",
       "action": "Upgrade the server. PostgreSQL 15 has time until March 1, 2028.",
-      "path": "/services/amazon-rds/",
+      "path": "/database-extended-support/",
       "service_ids": [],
       "in_totals": false,
       "sources": [
@@ -12159,13 +12213,35 @@
       "change": "The third year of extended support starts, and its price doubles. In US East a server with 2 vCPU then pays $292 a month on top of its normal price, instead of $146.",
       "who": "Every RDS server that still runs PostgreSQL 12.",
       "action": "Upgrade to a version in standard support. The extra charge then stops.",
-      "path": "/services/amazon-rds/",
+      "path": "/database-extended-support/",
       "service_ids": [],
       "in_totals": false,
       "sources": [
         "https://aws.amazon.com/rds/postgresql/pricing/"
       ],
       "last_verified": "2026-12-31"
+    },
+    {
+      "id": "heroku-postgres-15",
+      "vendor": "Heroku",
+      "title": "Heroku Postgres 15",
+      "date": "2027-02-28",
+      "when": "",
+      "until": null,
+      "kind": "closes",
+      "prices": [],
+      "change": "The version reaches its end of life. After that day Heroku starts to restrict access to databases that still run it, and to delete them. Forced upgrades are scheduled a month earlier.",
+      "who": "Everyone with a Heroku database on Postgres 15.",
+      "action": "Upgrade the database to a newer version.",
+      "path": "/database-extended-support/",
+      "service_ids": [
+        "heroku-postgres"
+      ],
+      "in_totals": false,
+      "sources": [
+        "https://devcenter.heroku.com/articles/heroku-postgres-version-support"
+      ],
+      "last_verified": "2027-01-01"
     },
     {
       "id": "cloudflare-r2-existing",
@@ -33547,6 +33623,621 @@
       "faster": null,
       "sources": [
         "https://techdocs.akamai.com/cloud-computing/docs/help-and-support"
+      ],
+      "last_verified": "2027-01-01"
+    }
+  ],
+  "old_versions": [
+    {
+      "id": "rds-postgres",
+      "service": "Amazon RDS",
+      "engine": "PostgreSQL",
+      "service_id": "amazon-rds",
+      "regions": [
+        {
+          "id": "us",
+          "name": "Northern Virginia",
+          "first_usd": 0.1,
+          "third_usd": 0.2,
+          "acu_first_usd": null,
+          "acu_third_usd": null
+        },
+        {
+          "id": "eu",
+          "name": "Frankfurt",
+          "first_usd": 0.122,
+          "third_usd": 0.244,
+          "acu_first_usd": null,
+          "acu_third_usd": null
+        }
+      ],
+      "shared": [],
+      "third_counted": false,
+      "versions": [
+        {
+          "version": "11",
+          "from": "2024-04-01",
+          "third": "2026-04-01",
+          "end": "2027-03-31"
+        },
+        {
+          "version": "12",
+          "from": "2025-03-01",
+          "third": "2027-03-01",
+          "end": "2028-02-29"
+        },
+        {
+          "version": "13",
+          "from": "2026-03-01",
+          "third": "2028-03-01",
+          "end": "2029-02-28"
+        },
+        {
+          "version": "14",
+          "from": "2027-03-01",
+          "third": "2029-03-01",
+          "end": "2030-02-28"
+        },
+        {
+          "version": "15",
+          "from": "2028-03-01",
+          "third": "2030-03-01",
+          "end": "2031-02-28"
+        },
+        {
+          "version": "16",
+          "from": "2029-03-01",
+          "third": "2031-03-01",
+          "end": "2032-02-29"
+        },
+        {
+          "version": "17",
+          "from": "2030-03-01",
+          "third": "2032-03-01",
+          "end": "2033-02-28"
+        },
+        {
+          "version": "18",
+          "from": "2031-03-01",
+          "third": "2033-03-01",
+          "end": "2034-02-28"
+        }
+      ],
+      "standby": "The standby server of a Multi-AZ setup pays too.",
+      "opt_out": "You can turn extended support off with the AWS command line or its API. AWS then upgrades the database to a newer major version, which can start at once and means downtime.",
+      "after": "AWS tries to upgrade the database on its own.",
+      "note": null,
+      "sources": [
+        "https://aws.amazon.com/rds/postgresql/pricing/",
+        "https://docs.aws.amazon.com/AmazonRDS/latest/PostgreSQLReleaseNotes/postgresql-release-calendar.html",
+        "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/extended-support-charges.html",
+        "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/extended-support-overview.html"
+      ],
+      "last_verified": "2027-01-01"
+    },
+    {
+      "id": "aurora-postgres",
+      "service": "Amazon Aurora",
+      "engine": "PostgreSQL",
+      "service_id": null,
+      "regions": [
+        {
+          "id": "us",
+          "name": "Northern Virginia",
+          "first_usd": 0.1,
+          "third_usd": 0.2,
+          "acu_first_usd": 0.085,
+          "acu_third_usd": 0.17
+        },
+        {
+          "id": "eu",
+          "name": "Frankfurt",
+          "first_usd": 0.122,
+          "third_usd": 0.244,
+          "acu_first_usd": 0.104,
+          "acu_third_usd": 0.207
+        }
+      ],
+      "shared": [],
+      "third_counted": false,
+      "versions": [
+        {
+          "version": "11",
+          "from": "2024-04-01",
+          "third": "2026-04-01",
+          "end": "2027-03-31"
+        },
+        {
+          "version": "12",
+          "from": "2025-03-01",
+          "third": "2027-03-01",
+          "end": "2028-02-29"
+        },
+        {
+          "version": "13",
+          "from": "2026-03-01",
+          "third": "2028-03-01",
+          "end": "2029-02-28"
+        },
+        {
+          "version": "14",
+          "from": "2027-03-01",
+          "third": "2029-03-01",
+          "end": "2030-02-28"
+        },
+        {
+          "version": "15",
+          "from": "2028-03-01",
+          "third": "2030-03-01",
+          "end": "2031-02-28"
+        },
+        {
+          "version": "16",
+          "from": "2029-03-01",
+          "third": "2031-03-01",
+          "end": "2032-02-28"
+        },
+        {
+          "version": "17",
+          "from": "2030-03-01",
+          "third": "2032-03-01",
+          "end": "2033-02-28"
+        },
+        {
+          "version": "18",
+          "from": "2031-03-01",
+          "third": "2033-03-01",
+          "end": "2034-02-28"
+        }
+      ],
+      "standby": "Every server of the cluster pays for its own vCPUs.",
+      "opt_out": "You can turn extended support off with the AWS command line or its API. AWS then upgrades the database to a newer major version, which can start at once and means downtime.",
+      "after": "AWS tries to upgrade the database on its own.",
+      "note": null,
+      "sources": [
+        "https://aws.amazon.com/rds/aurora/pricing/",
+        "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraPostgreSQLReleaseNotes/aurorapostgresql-release-calendar.html",
+        "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/extended-support-charges.html"
+      ],
+      "last_verified": "2027-01-01"
+    },
+    {
+      "id": "cloud-sql-postgres",
+      "service": "Google Cloud SQL",
+      "engine": "PostgreSQL",
+      "service_id": "google-cloud-sql",
+      "regions": [
+        {
+          "id": "us",
+          "name": "Iowa",
+          "first_usd": 0.07,
+          "third_usd": 0.14,
+          "acu_first_usd": null,
+          "acu_third_usd": null
+        },
+        {
+          "id": "eu",
+          "name": "Frankfurt",
+          "first_usd": 0.084,
+          "third_usd": 0.168,
+          "acu_first_usd": null,
+          "acu_third_usd": null
+        }
+      ],
+      "shared": [
+        {
+          "name": "db-f1-micro",
+          "first_usd": 0.018,
+          "third_usd": 0.035
+        },
+        {
+          "name": "db-g1-small",
+          "first_usd": 0.035,
+          "third_usd": 0.07
+        }
+      ],
+      "third_counted": true,
+      "versions": [
+        {
+          "version": "9.6",
+          "from": "2025-05-01",
+          "third": "2027-02-01",
+          "end": "2028-02-01"
+        },
+        {
+          "version": "10",
+          "from": "2025-05-01",
+          "third": "2027-02-01",
+          "end": "2028-02-01"
+        },
+        {
+          "version": "11",
+          "from": "2025-05-01",
+          "third": "2027-02-01",
+          "end": "2028-02-01"
+        },
+        {
+          "version": "12",
+          "from": "2025-05-01",
+          "third": "2027-02-01",
+          "end": "2028-02-01"
+        },
+        {
+          "version": "13",
+          "from": "2026-02-01",
+          "third": "2028-02-01",
+          "end": "2029-02-01"
+        },
+        {
+          "version": "14",
+          "from": "2027-02-01",
+          "third": "2029-02-01",
+          "end": "2030-02-01"
+        },
+        {
+          "version": "15",
+          "from": "2028-02-01",
+          "third": "2030-02-01",
+          "end": "2031-02-01"
+        },
+        {
+          "version": "16",
+          "from": "2029-02-01",
+          "third": "2031-02-01",
+          "end": "2032-02-01"
+        },
+        {
+          "version": "17",
+          "from": "2030-02-01",
+          "third": "2032-02-01",
+          "end": "2033-02-01"
+        }
+      ],
+      "standby": "A server with high availability pays twice, and every read replica pays like a server.",
+      "opt_out": "No way to opt out. The charge runs for every second that the server runs.",
+      "after": "Google upgrades the server to its default version on its own.",
+      "note": "Extended support of PostgreSQL 9.6 to 12 and of MySQL 5.6 and 5.7 began on February 1, 2025, and Google waived the charge until the end of April.",
+      "sources": [
+        "https://cloud.google.com/sql/pricing",
+        "https://docs.cloud.google.com/sql/docs/postgres/db-versions",
+        "https://docs.cloud.google.com/sql/docs/postgres/extended-support"
+      ],
+      "last_verified": "2027-01-01"
+    },
+    {
+      "id": "azure-postgres",
+      "service": "Azure Database",
+      "engine": "PostgreSQL",
+      "service_id": null,
+      "regions": [
+        {
+          "id": "us",
+          "name": "East US",
+          "first_usd": 0.07,
+          "third_usd": 0.14,
+          "acu_first_usd": null,
+          "acu_third_usd": null
+        },
+        {
+          "id": "eu",
+          "name": "Germany West Central",
+          "first_usd": 0.091,
+          "third_usd": 0.182,
+          "acu_first_usd": null,
+          "acu_third_usd": null
+        }
+      ],
+      "shared": [],
+      "third_counted": true,
+      "versions": [
+        {
+          "version": "11",
+          "from": "2026-09-01",
+          "third": null,
+          "end": "2027-03-31"
+        },
+        {
+          "version": "12",
+          "from": "2026-09-01",
+          "third": null,
+          "end": "2027-11-13"
+        },
+        {
+          "version": "13",
+          "from": "2026-09-01",
+          "third": "2028-08-01",
+          "end": "2028-11-12"
+        },
+        {
+          "version": "14",
+          "from": "2027-02-01",
+          "third": "2029-02-01",
+          "end": "2029-11-11"
+        }
+      ],
+      "standby": "Azure's page does not mention them, but the price counts every vCPU.",
+      "opt_out": "No way to opt out, but a stopped server does not pay.",
+      "after": "Azure no longer fixes the database engine. It may stop a server that has become a risk.",
+      "note": "Extended support of PostgreSQL 11 to 13 began on August 1, 2026, with the first month free. Standard support of PostgreSQL 15 ends on November 11, 2027.",
+      "sources": [
+        "https://azure.microsoft.com/en-us/pricing/details/postgresql/flexible-server/",
+        "https://learn.microsoft.com/en-us/azure/postgresql/configure-maintain/extended-support",
+        "https://learn.microsoft.com/en-us/azure/postgresql/configure-maintain/concepts-version-policy"
+      ],
+      "last_verified": "2027-01-01"
+    },
+    {
+      "id": "rds-mysql",
+      "service": "Amazon RDS",
+      "engine": "MySQL",
+      "service_id": null,
+      "regions": [
+        {
+          "id": "us",
+          "name": "Northern Virginia",
+          "first_usd": 0.1,
+          "third_usd": 0.2,
+          "acu_first_usd": null,
+          "acu_third_usd": null
+        },
+        {
+          "id": "eu",
+          "name": "Frankfurt",
+          "first_usd": 0.122,
+          "third_usd": 0.244,
+          "acu_first_usd": null,
+          "acu_third_usd": null
+        }
+      ],
+      "shared": [],
+      "third_counted": false,
+      "versions": [
+        {
+          "version": "5.7",
+          "from": "2024-03-01",
+          "third": "2026-03-01",
+          "end": "2029-06-30"
+        },
+        {
+          "version": "8.0",
+          "from": "2026-08-01",
+          "third": "2028-08-01",
+          "end": "2029-07-31"
+        },
+        {
+          "version": "8.4",
+          "from": "2029-08-01",
+          "third": "2031-08-01",
+          "end": "2032-07-31"
+        },
+        {
+          "version": "9.7",
+          "from": "2031-08-01",
+          "third": "2033-08-01",
+          "end": "2034-07-31"
+        }
+      ],
+      "standby": "The standby server of a Multi-AZ setup pays too.",
+      "opt_out": "You can turn extended support off with the AWS command line or its API. AWS then upgrades the database to a newer major version, which can start at once and means downtime.",
+      "after": "AWS tries to upgrade the database on its own.",
+      "note": null,
+      "sources": [
+        "https://aws.amazon.com/rds/mysql/pricing/",
+        "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/MySQL.Concepts.VersionMgmt.html",
+        "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/extended-support-charges.html",
+        "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/extended-support-overview.html"
+      ],
+      "last_verified": "2027-01-01"
+    },
+    {
+      "id": "aurora-mysql",
+      "service": "Amazon Aurora",
+      "engine": "MySQL",
+      "service_id": null,
+      "regions": [
+        {
+          "id": "us",
+          "name": "Northern Virginia",
+          "first_usd": 0.1,
+          "third_usd": null,
+          "acu_first_usd": 0.085,
+          "acu_third_usd": null
+        },
+        {
+          "id": "eu",
+          "name": "Frankfurt",
+          "first_usd": 0.122,
+          "third_usd": null,
+          "acu_first_usd": 0.104,
+          "acu_third_usd": null
+        }
+      ],
+      "shared": [],
+      "third_counted": false,
+      "versions": [
+        {
+          "version": "5.7",
+          "from": "2024-12-01",
+          "third": null,
+          "end": "2029-06-30"
+        },
+        {
+          "version": "8.0",
+          "from": "2028-05-01",
+          "third": null,
+          "end": "2029-07-31"
+        }
+      ],
+      "standby": "Every server of the cluster pays for its own vCPUs.",
+      "opt_out": "You can turn extended support off with the AWS command line or its API. AWS then upgrades the database to a newer major version, which can start at once and means downtime.",
+      "after": "AWS tries to upgrade the database on its own.",
+      "note": "Version 2 of Aurora MySQL is MySQL 5.7, and version 3 is MySQL 8.0. AWS bills version 2 at the first rate until the end.",
+      "sources": [
+        "https://aws.amazon.com/rds/aurora/pricing/",
+        "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraMySQLReleaseNotes/AuroraMySQL.release-calendars.html",
+        "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/extended-support-charges.html"
+      ],
+      "last_verified": "2027-01-01"
+    },
+    {
+      "id": "cloud-sql-mysql",
+      "service": "Google Cloud SQL",
+      "engine": "MySQL",
+      "service_id": null,
+      "regions": [
+        {
+          "id": "us",
+          "name": "Iowa",
+          "first_usd": 0.07,
+          "third_usd": 0.14,
+          "acu_first_usd": null,
+          "acu_third_usd": null
+        },
+        {
+          "id": "eu",
+          "name": "Frankfurt",
+          "first_usd": 0.084,
+          "third_usd": 0.168,
+          "acu_first_usd": null,
+          "acu_third_usd": null
+        }
+      ],
+      "shared": [
+        {
+          "name": "db-f1-micro",
+          "first_usd": 0.018,
+          "third_usd": 0.035
+        },
+        {
+          "name": "db-g1-small",
+          "first_usd": 0.035,
+          "third_usd": 0.07
+        }
+      ],
+      "third_counted": true,
+      "versions": [
+        {
+          "version": "5.6",
+          "from": "2025-05-01",
+          "third": "2027-02-01",
+          "end": "2028-02-01"
+        },
+        {
+          "version": "5.7",
+          "from": "2025-05-01",
+          "third": "2027-02-01",
+          "end": "2028-02-01"
+        },
+        {
+          "version": "8.0",
+          "from": "2027-01-01",
+          "third": "2029-01-01",
+          "end": "2029-07-01"
+        }
+      ],
+      "standby": "A server with high availability pays twice, and every read replica pays like a server.",
+      "opt_out": "No way to opt out. The charge runs for every second that the server runs.",
+      "after": "Google upgrades the server to its default version on its own.",
+      "note": "Extended support of PostgreSQL 9.6 to 12 and of MySQL 5.6 and 5.7 began on February 1, 2025, and Google waived the charge until the end of April.",
+      "sources": [
+        "https://cloud.google.com/sql/pricing",
+        "https://docs.cloud.google.com/sql/docs/mysql/db-versions",
+        "https://docs.cloud.google.com/sql/docs/mysql/extended-support"
+      ],
+      "last_verified": "2027-01-01"
+    },
+    {
+      "id": "azure-mysql",
+      "service": "Azure Database",
+      "engine": "MySQL",
+      "service_id": null,
+      "regions": [
+        {
+          "id": "us",
+          "name": "East US",
+          "first_usd": 0.07,
+          "third_usd": 0.14,
+          "acu_first_usd": null,
+          "acu_third_usd": null
+        },
+        {
+          "id": "eu",
+          "name": "Germany West Central",
+          "first_usd": 0.09,
+          "third_usd": 0.18,
+          "acu_first_usd": null,
+          "acu_third_usd": null
+        }
+      ],
+      "shared": [],
+      "third_counted": true,
+      "versions": [
+        {
+          "version": "5.7",
+          "from": "2026-10-01",
+          "third": "2028-10-01",
+          "end": "2029-03-31"
+        },
+        {
+          "version": "8.0",
+          "from": "2027-02-01",
+          "third": "2029-02-01",
+          "end": "2029-05-31"
+        }
+      ],
+      "standby": "Standby servers and read replicas pay too.",
+      "opt_out": "No way to opt out, but a stopped server does not pay.",
+      "after": "Azure no longer fixes the database engine. It may stop a server that has become a risk.",
+      "note": null,
+      "sources": [
+        "https://azure.microsoft.com/en-us/pricing/details/mysql/",
+        "https://learn.microsoft.com/en-us/azure/mysql/concepts-version-policy"
+      ],
+      "last_verified": "2027-01-01"
+    }
+  ],
+  "old_version_hosts": [
+    {
+      "id": "heroku-postgres",
+      "name": "Heroku Postgres",
+      "service_id": "heroku-postgres",
+      "policy": "Supports a version for three years. Five months after it is deprecated, Heroku schedules forced upgrades. A month later it starts to restrict access and to delete databases that still run it",
+      "dates": "Version 14 ended on November 28, 2025. Version 15 ends on February 28, 2027",
+      "sources": [
+        "https://devcenter.heroku.com/articles/heroku-postgres-version-support"
+      ],
+      "last_verified": "2027-01-01"
+    },
+    {
+      "id": "digitalocean-postgres",
+      "name": "DigitalOcean Managed Databases",
+      "service_id": "digitalocean-postgres",
+      "policy": "Names an end date for each version. After it, DigitalOcean no longer supports the version and begins scheduled upgrades",
+      "dates": "PostgreSQL 14 ended on November 12, 2026, and MySQL 8.0 on October 30, 2026. PostgreSQL 15 ends on November 11, 2027",
+      "sources": [
+        "https://docs.digitalocean.com/products/databases/version-support-policy/"
+      ],
+      "last_verified": "2027-01-01"
+    },
+    {
+      "id": "neon",
+      "name": "Neon",
+      "service_id": "neon",
+      "policy": "Projects on an ended version keep running, without new fixes. A new major version needs a new project, and you move the data",
+      "dates": "Postgres 14 ended on November 12, 2026, and nothing changes for its projects today",
+      "sources": [
+        "https://neon.com/docs/postgresql/postgres-version-support"
+      ],
+      "last_verified": "2027-01-01"
+    },
+    {
+      "id": "render-postgres",
+      "name": "Render Postgres",
+      "service_id": "render-postgres",
+      "policy": "Databases on PostgreSQL 11 and 12 keep running under legacy support. An upgrade in place always goes to the default version, now 18",
+      "dates": "Versions 13 to 19 are supported. Render names no end date",
+      "sources": [
+        "https://render.com/docs/postgresql-upgrading"
       ],
       "last_verified": "2027-01-01"
     }

@@ -43,6 +43,8 @@ export async function GET(): Promise<Response> {
       cron_services: bundle.cron_services.length,
       support_vendors: bundle.support_plans.length,
       support_included: bundle.support_included.length,
+      old_version_offers: bundle.old_versions.length,
+      old_version_hosts: bundle.old_version_hosts.length,
       credits: bundle.credits.length,
       presets: bundle.presets.length,
       changelog: bundle.changelog.length,
