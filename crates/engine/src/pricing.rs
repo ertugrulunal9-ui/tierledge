@@ -1196,6 +1196,7 @@ pub fn estimate_app(h: &AppHost, u: AppUse) -> Option<AppEstimate> {
         };
         let extra = (u.egress_gb - p.included_gb - n * size.map_or(0.0, |s| s.included_gb)).max(0.0);
         let traffic = match p.egress_usd_per_gb {
+            Some(_) if !p.egress_steps.is_empty() => stepped_usd(extra, &p.egress_steps),
             Some(usd) => extra * usd,
             None if extra > 0.0 => continue,
             None => 0.0,

@@ -520,6 +520,25 @@
     "last_verified": "2026-12-27"
   },
   {
+    "id": "heroku-key-value-7",
+    "vendor": "Heroku",
+    "title": "Heroku Key-Value Store 7.2",
+    "date": "2027-02-19",
+    "kind": "closes",
+    "prices": [],
+    "change": "The version reaches its end of life. After that day Heroku starts to restrict access to instances that still run it, and to delete them. Forced upgrades are scheduled a month earlier.",
+    "who": "Everyone with a Heroku Key-Value Store on version 7.2, the former Heroku Redis.",
+    "action": "Upgrade to version 9.1, the default, or to 8.1, whose end is planned for the last quarter of 2027.",
+    "path": "/redis-pricing/#heroku-key-value",
+    "service_ids": [
+      "heroku"
+    ],
+    "sources": [
+      "https://devcenter.heroku.com/articles/heroku-redis"
+    ],
+    "last_verified": "2027-01-01"
+  },
+  {
     "id": "openai-ultrafast-price",
     "vendor": "OpenAI",
     "title": "Ultrafast mode on GPT-6.2 Astra and GPT-6.2 Sol",

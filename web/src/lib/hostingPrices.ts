@@ -74,7 +74,9 @@ function appRow(h: AppHost, s: HostingState): HostRow {
   const est = estimateApp(h, toUse(s));
   const row = { id: h.id, name: h.name, href: h.service_id ? `/services/${h.service_id}/` : '', kind: h.kind };
   if (!est) {
-    const why = s.soc2 === 1 && !h.plans.some((p) => p.soc2) ? 'None of its plans comes with a SOC2 report.' : 'It names no price for so much traffic.';
+    const most = h.sizes.at(-1)?.memory_gb ?? Infinity;
+    const why = s.soc2 === 1 && !h.plans.some((p) => p.soc2) ? 'None of its plans comes with a SOC2 report.'
+      : most < s.memory + h.system_gb ? `Its largest size has ${memoryText(most)}.` : 'It names no price for so much traffic.';
     return { ...row, usd: undefined, plan: '', formula: '', detail: why };
   }
   const more = h.system_gb > 0 ? `The system needs about ${memoryText(h.system_gb)} of it.` : est.memory_gb > s.memory ? `The smallest size with enough memory has ${memoryText(est.memory_gb)}.` : '';

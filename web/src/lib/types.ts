@@ -862,6 +862,8 @@ export interface AppPlan {
   included_gb: number;
   /** Null when the vendor names no price for more. */
   egress_usd_per_gb: number | null;
+  /** Set when more traffic costs less for each GB. It then counts in place of `egress_usd_per_gb`, the price most pay. */
+  egress_steps?: StorageStep[];
   /** The most memory of one container. */
   max_memory_gb: number | null;
   max_containers: number | null;

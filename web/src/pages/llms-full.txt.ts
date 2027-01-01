@@ -148,8 +148,9 @@ export async function GET(): Promise<Response> {
   const sandboxes = rankSandboxes(bundle as unknown as Dataset, SANDBOX_EXAMPLES[0].state);
   lines.push(`## App Hosts by Memory (${all.app_hosts.length} products)`, '', 'For an app that needs this much memory and is always on, for one person, before traffic. A server has 0.5 GB more for its system. Railway bills use: here the app fills its memory and keeps a tenth of a processor busy.', '');
   for (const h of all.app_hosts) {
-    const bill = (memory: number) => rankHosts(all, { ...HOSTING_EXAMPLES[0].state, memory, traffic: 0 }).find((r) => r.id === h.id)!.usd!;
-    lines.push(`- **${h.name}**: ${MEMORY_SIZES.map((gb) => `${memoryText(gb)} $${bill(gb).toFixed(2)}`).join(', ')}.${h.note && ` ${h.note}`} Checked ${h.last_verified} at ${h.sources[0]}`);
+    const bill = (memory: number) => rankHosts(all, { ...HOSTING_EXAMPLES[0].state, memory, traffic: 0 }).find((r) => r.id === h.id)!.usd;
+    const say = (gb: number) => { const n = bill(gb); return `${memoryText(gb)} ${n === undefined ? 'not sold' : `$${n.toFixed(2)}`}`; };
+    lines.push(`- **${h.name}**: ${MEMORY_SIZES.map(say).join(', ')}.${h.note && ` ${h.note}`} Checked ${h.last_verified} at ${h.sources[0]}`);
   }
   lines.push('');
   lines.push(`## AI Sandboxes (${all.sandboxes.length} products)`, '', 'A month with 1,000 runs of 10 minutes, 2 vCPU and 4 GB. The CPU works 20% of the time, half of the memory is in use, and at most 5 are open at a time.', '');

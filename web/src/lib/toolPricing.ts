@@ -275,7 +275,7 @@ export function estimateApp(h: Pick<AppHost, 'plans' | 'sizes' | 'metered' | 'sy
     const each = size ? size.usd : u.memory_gb * h.metered!.memory_usd_per_gb + u.cpu * h.metered!.cpu_usd;
     const extra = Math.max(0, u.egress_gb - p.included_gb - u.containers * (size?.included_gb ?? 0));
     if (extra > 0 && p.egress_usd_per_gb === null) continue;
-    const traffic = extra * (p.egress_usd_per_gb ?? 0);
+    const traffic = p.egress_steps ? steppedUsd(extra, p.egress_steps) : extra * (p.egress_usd_per_gb ?? 0);
     const usage = u.containers * each + traffic;
     if (p.hard_stop && usage > p.credit_usd + 1e-9) continue;
     const credit = Math.min(usage, p.credit_usd);

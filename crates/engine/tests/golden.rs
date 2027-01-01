@@ -2177,7 +2177,7 @@ fn app_bills_match_the_vendors_price_lists() {
 
 #[test]
 fn app_hosts_are_checked() {
-    use tierledge_engine::schema::AppHost;
+    use tierledge_engine::schema::{AppHost, StorageStep};
     let fails = |change: fn(&mut AppHost), text: &str| {
         let mut data = ds();
         change(&mut data.app_hosts[0]);
@@ -2191,6 +2191,28 @@ fn app_hosts_are_checked() {
     fails(|h| h.plans[0].hard_stop = true, "negative or missing value");
     fails(|h| h.service_id = Some("nobody".into()), "not tracked");
     fails(|h| h.sources[0] = "http://render.com".into(), "https:// source");
+    fails(|h| h.plans[0].egress_steps = vec![StorageStep { up_to_gb: 10, usd_per_gb: h.plans[0].egress_usd_per_gb.unwrap() }], "traffic steps");
+}
+
+/// Worked out by hand from the price lists: a month has 2,628,000 seconds.
+#[test]
+fn cloud_run_and_lightsail_count_traffic_their_own_way() {
+    use tierledge_engine::pricing::estimate_app;
+    use tierledge_engine::schema::AppUse;
+    let data = ds();
+    let price = |id: &str, memory_gb: f64, containers: u32, egress_gb: f64| {
+        let host = data.app_hosts.iter().find(|h| h.id == id).unwrap();
+        estimate_app(host, AppUse { memory_gb, containers, cpu: 0.1, egress_gb, people: 1, soc2: false }).map(|e| e.monthly_usd)
+    };
+    // 1 vCPU at $0.000018 and 1 GB at $0.000002 a second, less 240,000 free vCPU-seconds and 450,000 GB-seconds.
+    assert_eq!(price("google-cloud-run", 1.0, 1, 0.0), Some(47.34));
+    assert_eq!(price("google-cloud-run", 1.0, 1, 1.0), Some(47.34));
+    // 1,023 GB at $0.12, 9,216 GB at $0.11 and 1,000 GB at $0.08.
+    assert_eq!(price("google-cloud-run", 1.0, 1, 11_240.0), Some(1263.86));
+    assert_eq!(price("google-cloud-run", 8.0, 2, 0.0), Some(268.1));
+    // 500 GB for the whole service, however many copies run.
+    assert_eq!(price("lightsail-containers", 1.0, 3, 600.0), Some(39.0));
+    assert_eq!(price("lightsail-containers", 16.0, 1, 0.0), None);
 }
 
 #[test]

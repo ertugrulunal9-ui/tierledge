@@ -706,6 +706,14 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
         if h.plans.iter().any(|p| p.name.is_empty() || p.fee_usd < 0.0 || p.credit_usd < 0.0 || p.included_gb < 0.0 || p.egress_usd_per_gb.is_some_and(|usd| usd <= 0.0) || (p.hard_stop && p.credit_usd == 0.0)) {
             return Err(format!("app host {} has a plan with a negative or missing value", h.id));
         }
+        for p in h.plans.iter().filter(|p| !p.egress_steps.is_empty()) {
+            let steps = &p.egress_steps;
+            let rising = steps.windows(2).all(|w| w[0].up_to_gb > 0 && (w[1].up_to_gb == 0 || w[0].up_to_gb < w[1].up_to_gb));
+            let first = steps.iter().map(|s| s.usd_per_gb).find(|usd| *usd > 0.0);
+            if !rising || steps.last().is_some_and(|s| s.up_to_gb != 0) || first != p.egress_usd_per_gb {
+                return Err(format!("app host {} has traffic steps out of order, with an end, or with another first price", h.id));
+            }
+        }
     }
     let mut sandbox_ids = HashSet::new();
     for b in &ds.sandboxes {

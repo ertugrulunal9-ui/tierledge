@@ -1442,6 +1442,9 @@ pub struct AppPlan {
     pub included_gb: f64,
     /// Null when the vendor names no price for more.
     pub egress_usd_per_gb: Option<f64>,
+    /// Set when more traffic costs less for each GB. It then counts in place of `egress_usd_per_gb`, the price most pay.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub egress_steps: Vec<StorageStep>,
     /// The most memory of one container.
     pub max_memory_gb: Option<f64>,
     pub max_containers: Option<u32>,
