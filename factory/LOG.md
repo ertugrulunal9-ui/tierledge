@@ -10,6 +10,9 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
 - Öğrenilen: "satıcı söylemiyor" ayrı bir değer olmalı. Destek saatleri önce evet/hayır tutuluyordu ve Fly.io'nun sessizliği "gece cevap yok" gibi görünüyordu.
 - Astro 5'ten 7'ye geçildi. 264 sayfanın metni ve bütün paylaşım resimleri öncekiyle aynı. `npm audit` uyarısı 9'dan 5'e indi; kalanlar yalnız derlemede çalışan `svgo`'dan geliyor.
 - Öğrenilen: sharp 0.35'te 16'dan fazla renk istenince resim %60 büyüyor. Bir kütüphane yükseltmesinden sonra yalnız görünüme değil, `dist` boyutuna da bakılmalı: trafik krediyle ödeniyor.
+- AWS'nin belge sitesi ilk kez buradan okunabildi ve üç şeyi değiştirdi. Lambda MicroVM'in en küçük tabanı 1 değil 0,25 işlemci: 1 işlemcili ortamı iki katından pahalı gösteriyorduk.
+  AgentCore oturumu 4 değil 8 GB'a kadar çıkıyor. RDS'te PostgreSQL 14, 1 Mart 2027'de ek ücretli oluyor (2 işlemcide ayda $146); takvime eklendi.
+- Öğrenilen: fiyat sayfası bir sınırı yazmıyorsa varsayımla hesaplanan satır, belge okununca ilk düzeltilecek yerdir. Böyle satırlar BACKLOG'da durmalı.
 - Kredi programları: AWS'nin ücretli plandaki hesap koşulu ve Google'ın çalışan ilk sürüm ve iş modeli koşulu kayıtlarda yoktu, eklendi. Scaleway ve OVHcloud sayfaları okunamadı, tarihleri değişmedi.
 - 320 piksel genişlikte fatura çubuğu artık kesilmiyor.
 

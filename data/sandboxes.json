@@ -1014,13 +1014,13 @@
     "cpu": {
       "usd_per_hour": 0.0997,
       "kept_share": 0.25,
-      "kept_min": 1,
+      "kept_min": 0.25,
       "vcpus": 1
     },
     "memory": {
       "usd_per_hour": 0.0132,
       "kept_share": 0.25,
-      "kept_min": 2
+      "kept_min": 0.5
     },
     "disk": {
       "usd_per_gb": 0,
@@ -1085,19 +1085,20 @@
     ],
     "open_scope": null,
     "closes": "only if you set an idle rule",
-    "note": "You pay for a quarter of the size all the time, and for the rest only while it is used. We count at least AWS's default base of 1 vCPU and 2 GB, and a smaller one may cost less. Each start reads the image, here 2 GB as in AWS's example. Arm price in US East.",
+    "note": "You pay for a quarter of the size all the time, and for the rest only while it is used. You set that quarter when you create the image: AWS starts with 1 vCPU and 2 GB, and the smallest is 0.25 vCPU and 0.5 GB. Each start reads the image, here 2 GB as in AWS's example. Arm price in US East.",
     "sources": [
       "https://aws.amazon.com/lambda/pricing/",
-      "https://aws.amazon.com/lambda/lambda-microvms/"
+      "https://aws.amazon.com/lambda/lambda-microvms/",
+      "https://docs.aws.amazon.com/lambda/latest/dg/microvms-images.html"
     ],
-    "last_verified": "2026-12-26"
+    "last_verified": "2027-01-01"
   },
   {
     "id": "aws-agentcore",
     "provider": "AWS",
     "name": "AWS AgentCore Code Interpreter",
     "only_with": null,
-    "size_unconfirmed": true,
+    "size_unconfirmed": false,
     "cpu": {
       "usd_per_hour": 0.0895,
       "kept_share": 0,
@@ -1123,9 +1124,9 @@
         "credit_usd": 0,
         "hard_stop": false,
         "max_vcpu": 2,
-        "max_memory_gb": 4,
-        "max_minutes": null,
-        "max_open": null,
+        "max_memory_gb": 8,
+        "max_minutes": 480,
+        "max_open": 1000,
         "pool_vcpu": null,
         "pool_memory_gb": null,
         "min_minutes": 0,
@@ -1140,12 +1141,14 @@
       }
     ],
     "open_scope": null,
-    "closes": null,
-    "note": "The CPU counts only while it works, the memory at its highest point so far. The price page gives no size limit, so we go up to the 2 vCPU and 4 GB of AWS's own example.",
+    "closes": "after 15 minutes, unless you ask for more",
+    "note": "The CPU counts only while it works, the memory at its highest point so far. Every session can use up to 2 vCPU and 8 GB.",
     "sources": [
-      "https://aws.amazon.com/bedrock/agentcore/pricing/"
+      "https://aws.amazon.com/bedrock/agentcore/pricing/",
+      "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/bedrock-agentcore-limits.html",
+      "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/code-interpreter-tool.html"
     ],
-    "last_verified": "2026-12-26"
+    "last_verified": "2027-01-01"
   },
   {
     "id": "openai-containers",

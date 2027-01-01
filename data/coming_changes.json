@@ -488,6 +488,30 @@
     "last_verified": "2026-12-27"
   },
   {
+    "id": "rds-postgres-14",
+    "vendor": "AWS",
+    "title": "Amazon RDS for PostgreSQL 14",
+    "date": "2027-03-01",
+    "kind": "surcharge",
+    "prices": [
+      {
+        "unit": "per vCPU and hour",
+        "before_usd": 0,
+        "after_usd": 0.1
+      }
+    ],
+    "change": "Extended support starts, and AWS bills it on top of the normal price. In US East a server with 2 vCPU pays $146 more a month, twice that with a standby server. In the third year the rate doubles.",
+    "who": "Every RDS server that still runs PostgreSQL 14, unless you turned extended support off.",
+    "action": "Upgrade the server. PostgreSQL 15 has time until March 1, 2028.",
+    "path": "/services/amazon-rds/",
+    "sources": [
+      "https://docs.aws.amazon.com/AmazonRDS/latest/PostgreSQLReleaseNotes/postgresql-release-calendar.html",
+      "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/extended-support-charges.html",
+      "https://aws.amazon.com/rds/postgresql/pricing/"
+    ],
+    "last_verified": "2027-01-01"
+  },
+  {
     "id": "rds-postgres-12",
     "vendor": "AWS",
     "title": "Amazon RDS for PostgreSQL 12",

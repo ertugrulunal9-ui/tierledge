@@ -54,7 +54,7 @@ const counted = [
   { s: auth0, who: 'Everyone who signs in during the month, except your own employees.' },
   { s: supabase, who: 'Everyone who signs in or renews a session during the billing month, in all projects of the organization together.' },
   { s: firebase, who: 'Nobody in the base product. After the Identity Platform upgrade, every account that signs in during the month.' },
-  { s: cognito, who: 'Everyone your app does something for: sign-up, sign-in, sign-out, a renewed session, a changed password or profile, and also a user your server only looks up. The free 10,000 are for the whole AWS account or organization.' },
+  { s: cognito, who: 'Everyone your app does something for: sign-up, sign-in, sign-out, a renewed session, a changed password or profile, and also a user your server looks up one by one. Users you import from a file or read as a list do not count. The free 10,000 are for the whole AWS account or organization.' },
   { s: workos, who: 'Everyone who signs up, signs in or changes their profile in the calendar month.' },
   { s: betterAuth, who: 'Nobody. The library runs in your own app and database.' },
 ];

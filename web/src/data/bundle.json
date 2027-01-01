@@ -251,7 +251,7 @@
           "severity": "warning",
           "trigger": "always_on_floor",
           "headline": "An outdated Postgres version costs $146/mo extra",
-          "detail": "When a major version loses standard support, AWS charges $0.10 an hour for each CPU, and $0.20 in the third year. Every small server has two CPUs. PostgreSQL 12 has cost this since March 1, 2025, and the price list has the charge for version 13 too."
+          "detail": "When a major version loses standard support, AWS charges $0.10 an hour for each CPU, and $0.20 in the third year. Every small server has two CPUs. Versions 12 and 13 cost this already, and version 14 does from March 1, 2027. AWS keeps such a server running and bills it without asking. A standby server pays the charge too."
         },
         {
           "id": "amazon-rds-egress",
@@ -12114,6 +12114,34 @@
       "last_verified": "2026-12-27"
     },
     {
+      "id": "rds-postgres-14",
+      "vendor": "AWS",
+      "title": "Amazon RDS for PostgreSQL 14",
+      "date": "2027-03-01",
+      "when": "",
+      "until": null,
+      "kind": "surcharge",
+      "prices": [
+        {
+          "unit": "per vCPU and hour",
+          "before_usd": 0.0,
+          "after_usd": 0.1
+        }
+      ],
+      "change": "Extended support starts, and AWS bills it on top of the normal price. In US East a server with 2 vCPU pays $146 more a month, twice that with a standby server. In the third year the rate doubles.",
+      "who": "Every RDS server that still runs PostgreSQL 14, unless you turned extended support off.",
+      "action": "Upgrade the server. PostgreSQL 15 has time until March 1, 2028.",
+      "path": "/services/amazon-rds/",
+      "service_ids": [],
+      "in_totals": false,
+      "sources": [
+        "https://docs.aws.amazon.com/AmazonRDS/latest/PostgreSQLReleaseNotes/postgresql-release-calendar.html",
+        "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/extended-support-charges.html",
+        "https://aws.amazon.com/rds/postgresql/pricing/"
+      ],
+      "last_verified": "2027-01-01"
+    },
+    {
       "id": "rds-postgres-12",
       "vendor": "AWS",
       "title": "Amazon RDS for PostgreSQL 12",
@@ -20553,13 +20581,13 @@
       "cpu": {
         "usd_per_hour": 0.0997,
         "kept_share": 0.25,
-        "kept_min": 1.0,
+        "kept_min": 0.25,
         "vcpus": 1.0
       },
       "memory": {
         "usd_per_hour": 0.0132,
         "kept_share": 0.25,
-        "kept_min": 2.0
+        "kept_min": 0.5
       },
       "disk": {
         "usd_per_gb": 0.0,
@@ -20623,19 +20651,20 @@
         }
       ],
       "closes": "only if you set an idle rule",
-      "note": "You pay for a quarter of the size all the time, and for the rest only while it is used. We count at least AWS's default base of 1 vCPU and 2 GB, and a smaller one may cost less. Each start reads the image, here 2 GB as in AWS's example. Arm price in US East.",
+      "note": "You pay for a quarter of the size all the time, and for the rest only while it is used. You set that quarter when you create the image: AWS starts with 1 vCPU and 2 GB, and the smallest is 0.25 vCPU and 0.5 GB. Each start reads the image, here 2 GB as in AWS's example. Arm price in US East.",
       "sources": [
         "https://aws.amazon.com/lambda/pricing/",
-        "https://aws.amazon.com/lambda/lambda-microvms/"
+        "https://aws.amazon.com/lambda/lambda-microvms/",
+        "https://docs.aws.amazon.com/lambda/latest/dg/microvms-images.html"
       ],
-      "last_verified": "2026-12-26"
+      "last_verified": "2027-01-01"
     },
     {
       "id": "aws-agentcore",
       "provider": "AWS",
       "name": "AWS AgentCore Code Interpreter",
       "only_with": null,
-      "size_unconfirmed": true,
+      "size_unconfirmed": false,
       "open_scope": null,
       "cpu": {
         "usd_per_hour": 0.0895,
@@ -20662,9 +20691,9 @@
           "credit_usd": 0.0,
           "hard_stop": false,
           "max_vcpu": 2.0,
-          "max_memory_gb": 4.0,
-          "max_minutes": null,
-          "max_open": null,
+          "max_memory_gb": 8.0,
+          "max_minutes": 480.0,
+          "max_open": 1000.0,
           "pool_vcpu": null,
           "pool_memory_gb": null,
           "min_minutes": 0.0,
@@ -20678,12 +20707,14 @@
           }
         }
       ],
-      "closes": null,
-      "note": "The CPU counts only while it works, the memory at its highest point so far. The price page gives no size limit, so we go up to the 2 vCPU and 4 GB of AWS's own example.",
+      "closes": "after 15 minutes, unless you ask for more",
+      "note": "The CPU counts only while it works, the memory at its highest point so far. Every session can use up to 2 vCPU and 8 GB.",
       "sources": [
-        "https://aws.amazon.com/bedrock/agentcore/pricing/"
+        "https://aws.amazon.com/bedrock/agentcore/pricing/",
+        "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/bedrock-agentcore-limits.html",
+        "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/code-interpreter-tool.html"
       ],
-      "last_verified": "2026-12-26"
+      "last_verified": "2027-01-01"
     },
     {
       "id": "openai-containers",
@@ -34263,6 +34294,20 @@
     }
   ],
   "updates": [
+    {
+      "date": "2027-01-01",
+      "record_id": "sandboxes:aws-lambda-microvms",
+      "kind": "correction",
+      "before": "We billed every AWS Lambda MicroVM for at least 1 vCPU and 2 GB while it runs.",
+      "after": "The smallest base is 0.25 vCPU and 0.5 GB, so a sandbox of up to 2 vCPU and 4 GB costs less than we said."
+    },
+    {
+      "date": "2027-01-01",
+      "record_id": "sandboxes:aws-agentcore",
+      "kind": "correction",
+      "before": "We priced a Code Interpreter session up to 2 vCPU and 4 GB, and gave no limits for its run time or for sessions at the same time.",
+      "after": "A session can use 2 vCPU and 8 GB and run for 8 hours, and 1,000 can be open at a time."
+    },
     {
       "date": "2027-01-01",
       "record_id": "google/gemini-3.8-flash",

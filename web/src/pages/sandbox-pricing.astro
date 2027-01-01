@@ -93,7 +93,7 @@ const jsonLd = [
   buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Calculators', path: '/calculators/' }, { name: 'AI sandbox pricing', path: '/sandbox-pricing/' }]),
   buildFaqSchema(faqs),
 ];
-const sourceName = (url: string, b: Sandbox) => (url === b.sources[0] ? b.name : /limits/.test(url) ? `${b.name} limits` : /lifetime|lifecycle|lambda-microvms|code-interpreter/.test(url) ? `${b.name} run times` : /resources|billing/.test(url) ? `${b.name} billing rules` : `${b.name} plans`);
+const sourceName = (url: string, b: Sandbox) => (url === b.sources[0] ? b.name : /limits/.test(url) ? `${b.name} limits` : /lifetime|lifecycle|lambda-microvms|code-interpreter/.test(url) ? `${b.name} run times` : /microvms-images/.test(url) ? `${b.name} sizes` : /resources|billing/.test(url) ? `${b.name} billing rules` : `${b.name} plans`);
 ---
 <BaseLayout title={title} description={desc} active="calculators" canonicalPath="/sandbox-pricing/" jsonLd={jsonLd}>
   <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/calculators/">Calculators</a> / AI sandbox pricing</nav>

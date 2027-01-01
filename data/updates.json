@@ -1,6 +1,20 @@
 [
   {
     "date": "2027-01-01",
+    "record_id": "sandboxes:aws-lambda-microvms",
+    "kind": "correction",
+    "before": "We billed every AWS Lambda MicroVM for at least 1 vCPU and 2 GB while it runs.",
+    "after": "The smallest base is 0.25 vCPU and 0.5 GB, so a sandbox of up to 2 vCPU and 4 GB costs less than we said."
+  },
+  {
+    "date": "2027-01-01",
+    "record_id": "sandboxes:aws-agentcore",
+    "kind": "correction",
+    "before": "We priced a Code Interpreter session up to 2 vCPU and 4 GB, and gave no limits for its run time or for sessions at the same time.",
+    "after": "A session can use 2 vCPU and 8 GB and run for 8 hours, and 1,000 can be open at a time."
+  },
+  {
+    "date": "2027-01-01",
     "record_id": "google/gemini-3.8-flash",
     "kind": "vendor_change",
     "before": "$0.75 per 1M input tokens, $3.75 per 1M output tokens and $0.075 per 1M cached tokens.",

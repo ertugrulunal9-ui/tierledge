@@ -4,8 +4,8 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
 
 ## Sıradaki
 
-0. **Sonraki sürümden önce.** `release-reviewer` `cdf2905` sonrasını incelesin. `data/updates.json` içindeki `aws-activate-founders`, `aws-activate-portfolio` (ücretli plan) ve
-   `google-cloud-start` düzeltmelerinin tarihini yayın gününe çevir. Astro 7 Node 22.23.4 ya da yenisini istiyor: Netlify önizlemesi kurulmadan birleştirme.
+0. **Sonraki sürümden önce.** `release-reviewer` `cdf2905` sonrasını incelesin. `data/updates.json` içindeki `aws-activate-founders`, `aws-activate-portfolio` (ücretli plan),
+   `google-cloud-start`, `sandboxes:aws-lambda-microvms` ve `sandboxes:aws-agentcore` düzeltmelerinin tarihini yayın gününe çevir. Astro 7 Node 22.23.4 ya da yenisini istiyor: Netlify önizlemesi kurulmadan birleştirme.
 1. **Tarihi belli fiyat değişiklikleri.** Her birini satıcının sayfasında doğrula, sonra kaydı güncelle ve
    `data/updates.json` içine `vendor_change` olarak yaz:
    - 6 Ocak 2027: tts-1, tts-1-hd ve gpt-4o-mini-tts kapanıyor. `/text-to-speech-pricing/` hesaplayıcısı onları o gün bırakıyor. Metinler tarihten sonra da doğru okunuyor; sonraki yayında cevap kutusunu, soruları, açıklamayı ve paylaşım kartını geçmiş zamana çevir.
@@ -17,7 +17,7 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
    - 31 Mart 2027: Lemon Squeezy kapanıyor. O günden sonra `/payment-fees/` metinlerini geçmiş zamana çevir. 1 Aralık 2027'de Stripe'ın geçiş indirimi bitiyor.
    - 20 Ocak 2027: Vercel, Flat Rate CDN'deki ekiplerde de ISR yazmalarını Observability Plus olayı olarak faturalıyor. `/log-pricing/` içindeki "free until January 19, 2027" ayracını kaldır.
    - 14 Ocak, 22 Ocak ve 1 Nisan 2027: `/llm/shutdown-dates/` tarihlerini kaynak sayfalarda yeniden oku (`older_models.json` `shutdown`, `closing_models.json`). Metinler tarihten sonra da doğru kalacak biçimde yazıldı. Kapanan modelin fiyatı satıcının sayfasından silinirse kaydı olduğu gibi bırak, `last_verified` değişmez.
-   - 1 Ocak'tan sonra: Azure MAI-Transcribe-2'nin saati 31 Aralık'a kadar kampanyayla $0.10. Yeni fiyatı oku ve modeli `data/transcription.json`'a ekle, kampanya bitmeden ekleme.
+   - Azure MAI-Transcribe-2'nin saati 31 Aralık'a kadar kampanyayla $0.10. Sayfa 1 Ocak sabahı hâlâ kampanyayı gösteriyordu. Yeni fiyatı oku ve modeli `data/transcription.json`'a ekle, kampanya bitmeden ekleme.
    - 13 Şubat 2027: Deepgram'ın canlı ses kampanyası bitiyor (Nova-3 $0.0048, öncesi $0.0077). Fiyatı ve notu yeniden oku.
    - 10 Şubat 2027: gpt-image-2 kapanıyor. `/image-generation-pricing/` hesaplayıcısı onu o gün bırakıyor. Sonraki yayında cevap kutusunu, taşınma tablosunu, soruları ve açıklamayı geçmiş zamana çevir. 15 Mart'ta Gemini 2.5 Flash Image için de.
    - Görsel üretme: GPT-Image-2.6'nın model sayfası Batch'i desteklenmiyor diyor, fiyat listesinde Batch fiyatı var. Model sayfası değişince `batch_discount_pct` değerini 50 yap ve sayfadaki cümleyi kaldır.
@@ -35,7 +35,6 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
    - DigitalOcean Postgres: plan değişikliği bütün hesaplara ulaşınca (`https://docs.digitalocean.com/release-notes/upcoming/dbaas-plan-changes/`) `digitalocean-postgres` notundaki
      "account by account" cümlesini kaldır. Yayılma geri çekilirse 8 GB ve üstü Standard fiyatlarını ekle.
    - Veritabanı sayfasında eksik olanlar: Amazon Aurora (tablolarda yok, yalnız bir soruda anlatılıyor), Azure, Railway ve Fly.io Postgres. AWS fiyatları `pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/` dosyasından okunuyor.
-     RDS'te PostgreSQL 13 ve 14'ün ek ücret tarihleri AWS'nin belgelerinde (docs.aws.amazon.com artık açık, oku), kayıtta yalnız 12 var.
    - Barındırma sayfasında eksik olabilecekler: Google Cloud Run, AWS (App Runner, Lightsail, Fargate), Azure, Coolify. `data/app_hosts.json` içindeki boylar satıcının listesinden elle seçildi;
      satıcı yeni bir boy eklerse kayıt kendiliğinden öğrenmez. Netlify Server ve Cloudflare Containers da belleğe göre satılıyor, tabloda yoklar. Hetzner CX geri gelirse orada da CPX yerine CX yazılır.
    - E-posta sayfasında eksik olabilecekler: Brevo, MailerSend, Mailtrap, Loops. SendGrid aşım fiyatları Twilio'nun PDF'inden geliyor (fiyat sayfasındaki "Download PDF"); her kontrolde oraya da bak.
@@ -65,7 +64,7 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
 - Depolama sayfasında soğuk saklama sınıfları, ABD dışı bölgeler ve Azure Blob Storage yok. Hetzner'in dolar fiyatı sayfasının kullandığı
   `website-price-api.hetzner.com/api/v1/products/CLOUD_84` (85: ek depolama, 86: ek trafik) adresinde; sayfanın düz metni yalnızca avro gösteriyor.
 - Harcama sınırları: Cloudflare sınırı başka ürünlere de getireceğini yazıyor (R2 gelirse kayıt değişir). AWS'nin eski hesaplara sınır verip vermediği,
-  duraklatılan projede S3 dosyalarının faturalanıp faturalanmadığı ve OpenAI otomatik yüklemesinin varsayılanı belgelerinde bulunamadı (`help.openai.com` bu ortamdan açılmıyor; `docs.aws.amazon.com` artık açık).
+  duraklatılan projede S3 dosyalarının faturalanıp faturalanmadığı ve OpenAI otomatik yüklemesinin varsayılanı belgelerinde bulunamadı (`help.openai.com` bu ortamdan açılmıyor; AWS'nin belgeleri 1 Ocak'ta okundu, harcama sınırını anlatmıyor).
 - SSO müşteri sayısı ana hesaplayıcıda da seçilebilsin; şimdilik yalnızca `/sso-pricing/` sayfasında. O sayfaya AWS Cognito gibi yeni kimlik servisleri eklenebilir.
 - DeepSeek için yoğun olmayan saat payı: şu an bütün gün yoğun saat fiyatı kullanılıyor.
 - Kodlama aboneliği mi API mi: Copilot artık kredisini token fiyatıyla yayınlıyor ve sayfası var (`/github-copilot-credits/`). Claude Code ve Codex kotalarını token olarak yazmıyor, onlar için başa baş noktası verilemez. Bütün araçların planları `/ai-coding-pricing/` sayfasında.
@@ -74,9 +73,9 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
 - Vektör sayfalarında olmayanlar: Cohere (fiyat sayfası çağrı başına fiyat göstermiyor), Jina (sitesi otomatik okumayı reddediyor), Qdrant Cloud (fiyat yalnızca hesaplayıcısında),
   Amazon'un gömme modelleri (fiyatlar sayfaya ayrıca yükleniyor). Eklenebilecekler: Neon ve başka Postgres sunucuları (kendi ölçümleri gerekir), MongoDB Atlas Vector Search.
 - 14 Mayıs 2028: gemini-embedding-001 kapanıyor. `/embedding-pricing/` hesaplayıcısı onu o gün bırakıyor.
-- `/sandbox-pricing/` sayfasında olmayanlar: Northflank, Blaxel, Beam ve Runloop (fiyat sayfaları okunmadı). AWS AgentCore'un en büyük boyu yalnızca `docs.aws.amazon.com`'da
-  (bu ortamdan açılmıyor); hesap AWS'nin kendi örneğindeki 2 vCPU ve 4 GB'ta bitiyor. DigitalOcean Harness Runtime önizlemeden çıkınca notunu güncelle.
-  Daytona Tier 1'in belleği aynı sayfada hem 10 hem 20 GB yazıyor (10 kullanıyoruz); AWS Lambda MicroVMs'in en küçük taban boyu da yalnız o kapalı belgede.
+- `/sandbox-pricing/` sayfasında olmayanlar: Northflank, Blaxel, Beam ve Runloop (fiyat sayfaları okunmadı).
+  DigitalOcean Harness Runtime önizlemeden çıkınca notunu güncelle.
+  Daytona Tier 1'in belleği aynı sayfada hem 10 hem 20 GB yazıyor (10 kullanıyoruz).
 - `/ai-agent-cost/`: Claude Code'un geliştirici başına günlük ortalaması (13 dolar) ve önbelleğin ömrü sayfanın metninde duruyor, veri dosyasında değil: üç ayda bir `code.claude.com/docs/en/costs`
   ve satıcıların önbellek sayfalarından (`cache_rules.source_url`) yeniden oku. 12 Ocak'tan sonra "From January 12, 2027" cümlesini şimdiki zamana çevir.
   Eklenebilir: Batch fiyatı, başarısız denemelerin payı, yoğun olmayan saat.
