@@ -20,7 +20,8 @@
   "exclusions": [
     "Up to $200,000 over two years, or up to $350,000 for AI startups.",
     "Year 2 is not cash up front: credits cover 20% of your usage, up to $100,000.",
-    "Requires verifiable Pre-Seed to Series A funding, and a company founded within the last five years."
+    "Requires verifiable Pre-Seed to Series A funding, and a company founded within the last five years.",
+    "Not for agencies, consultancies, dev shops, nonprofits or crypto mining companies."
   ],
   "common_rejection_reasons": [
     "Self-funded company without venture funding.",
@@ -28,6 +29,6 @@
     "More than $5,000 in Google Cloud credits already received."
   ],
   "official_url": "https://cloud.google.com/startup",
-  "last_verified": "2026-12-24",
+  "last_verified": "2027-01-01",
   "field_note": "Year 1 covers usage up to $100K, or $250K for AI-first startups. Year 2 covers only 20% of your bill, so you reach the full amount only if you spend $500K that year."
 }

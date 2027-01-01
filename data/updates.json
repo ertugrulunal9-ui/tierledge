@@ -8,6 +8,27 @@
   },
   {
     "date": "2027-01-01",
+    "record_id": "aws-activate-founders",
+    "kind": "correction",
+    "before": "The rules did not say which AWS account plan you need.",
+    "after": "AWS requires an account on its paid plan."
+  },
+  {
+    "date": "2027-01-01",
+    "record_id": "aws-activate-portfolio",
+    "kind": "correction",
+    "before": "The rules did not say which AWS account plan you need, or what earlier Activate credits mean.",
+    "after": "AWS requires an account on its paid plan. If you already received Activate credits, you need a larger package and get only the difference."
+  },
+  {
+    "date": "2027-01-01",
+    "record_id": "google-cloud-start",
+    "kind": "correction",
+    "before": "The rules named only the age of the company, its funding plans and earlier credits.",
+    "after": "Google also asks for a working first version of the product and a clear business model, and it does not accept agencies, nonprofits or crypto mining companies."
+  },
+  {
+    "date": "2027-01-01",
     "record_id": "supabase",
     "kind": "correction",
     "before": "A free project was said to pause after 7 days without use.",

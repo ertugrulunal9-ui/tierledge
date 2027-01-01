@@ -18,6 +18,8 @@
   ],
   "exclusions": [
     "Requires an Organization ID (Org ID) from an Activate Provider: an accelerator, angel investor or venture capital firm.",
+    "AWS requires an account on its paid plan, not on the free plan.",
+    "If you already received Activate credits, you need a larger package and get only the difference.",
     "Marketplace licenses, except third-party AI models used through Amazon Bedrock, and domain registrations are not covered.",
     "AWS says credits usually expire within 1 to 2 years, depending on the package."
   ],
@@ -26,6 +28,6 @@
     "Company older than 10 years, already at Series B, or with its latest round more than 12 months ago."
   ],
   "official_url": "https://aws.amazon.com/startups/credits/",
-  "last_verified": "2026-12-24",
+  "last_verified": "2027-01-01",
   "field_note": "The headline is $200K, but the provider decides the package. AWS gives $25K for pre-seed and $100K for seed startups as examples. Self-funded founders go to the Founders package."
 }

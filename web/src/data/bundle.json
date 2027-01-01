@@ -32914,6 +32914,7 @@
       ],
       "exclusions": [
         "Only for startups that are new to Activate credits, founded in the last 10 years and not yet at Series B.",
+        "AWS requires an account on its paid plan, not on the free plan.",
         "AWS Marketplace purchases are not covered, except third-party AI models used through Amazon Bedrock.",
         "AWS says credits usually expire within 1 to 2 years, depending on the package."
       ],
@@ -32923,7 +32924,7 @@
         "An AWS account that already received Activate credits."
       ],
       "official_url": "https://aws.amazon.com/startups/credits/",
-      "last_verified": "2026-12-24",
+      "last_verified": "2027-01-01",
       "field_note": "Self-funded founders start with $1,000. AWS lets selected participants qualify for up to $5,000. Apply when you are ready to use it."
     },
     {
@@ -32946,6 +32947,8 @@
       ],
       "exclusions": [
         "Requires an Organization ID (Org ID) from an Activate Provider: an accelerator, angel investor or venture capital firm.",
+        "AWS requires an account on its paid plan, not on the free plan.",
+        "If you already received Activate credits, you need a larger package and get only the difference.",
         "Marketplace licenses, except third-party AI models used through Amazon Bedrock, and domain registrations are not covered.",
         "AWS says credits usually expire within 1 to 2 years, depending on the package."
       ],
@@ -32954,7 +32957,7 @@
         "Company older than 10 years, already at Series B, or with its latest round more than 12 months ago."
       ],
       "official_url": "https://aws.amazon.com/startups/credits/",
-      "last_verified": "2026-12-24",
+      "last_verified": "2027-01-01",
       "field_note": "The headline is $200K, but the provider decides the package. AWS gives $25K for pre-seed and $100K for seed startups as examples. Self-funded founders go to the Founders package."
     },
     {
@@ -33078,7 +33081,7 @@
         "No valid business email."
       ],
       "official_url": "https://elevenlabs.io/startup-grants",
-      "last_verified": "2026-12-24",
+      "last_verified": "2027-01-01",
       "field_note": "Open to founders without investors. The plan turns into the Free plan after 12 months, or once 10,000 credits are left."
     },
     {
@@ -33131,7 +33134,8 @@
       "exclusions": [
         "Up to $200,000 over two years, or up to $350,000 for AI startups.",
         "Year 2 is not cash up front: credits cover 20% of your usage, up to $100,000.",
-        "Requires verifiable Pre-Seed to Series A funding, and a company founded within the last five years."
+        "Requires verifiable Pre-Seed to Series A funding, and a company founded within the last five years.",
+        "Not for agencies, consultancies, dev shops, nonprofits or crypto mining companies."
       ],
       "common_rejection_reasons": [
         "Self-funded company without venture funding.",
@@ -33139,7 +33143,7 @@
         "More than $5,000 in Google Cloud credits already received."
       ],
       "official_url": "https://cloud.google.com/startup",
-      "last_verified": "2026-12-24",
+      "last_verified": "2027-01-01",
       "field_note": "Year 1 covers usage up to $100K, or $250K for AI-first startups. Year 2 covers only 20% of your bill, so you reach the full amount only if you spend $500K that year."
     },
     {
@@ -33162,8 +33166,9 @@
         "google/gemini-4-neon"
       ],
       "exclusions": [
-        "Only for technology startups founded within the last 24 months that plan to seek venture funding soon.",
+        "Only for technology startups founded within the last 24 months, with a working first version of the product, a clear business model and plans to seek venture funding soon.",
         "Not for companies that already received Google Cloud credits beyond the free trial.",
+        "Not for agencies, consultancies, dev shops, nonprofits or crypto mining companies.",
         "Credits are valid for one year."
       ],
       "common_rejection_reasons": [
@@ -33171,7 +33176,7 @@
         "An empty or placeholder website."
       ],
       "official_url": "https://cloud.google.com/startup",
-      "last_verified": "2026-12-24",
+      "last_verified": "2027-01-01",
       "field_note": "The entry tier for founders who have not raised money yet but plan to. If you already raised a round, Google points you to the Scale tier instead."
     },
     {
@@ -33201,7 +33206,7 @@
         "A business that does not build a software product."
       ],
       "official_url": "https://www.microsoft.com/en-us/startups",
-      "last_verified": "2026-12-24",
+      "last_verified": "2027-01-01",
       "field_note": "A realistic program without investors: up to $5,000 after business verification. Larger amounts follow sustained Azure usage."
     },
     {
@@ -33234,7 +33239,7 @@
         "Already accepted for the maximum credit offer."
       ],
       "official_url": "https://www.mongodb.com/solutions/startups",
-      "last_verified": "2026-12-24",
+      "last_verified": "2027-01-01",
       "field_note": "Apply shortly before launch: the code must be activated within 30 days, and the free M0 plan covers 512 MB until then. Earlier participants may get a top-up, case by case."
     },
     {
@@ -33616,6 +33621,27 @@
       "kind": "vendor_change",
       "before": "$0.75 per 1M input tokens, $3.75 per 1M output tokens and $0.075 per 1M cached tokens.",
       "after": "All three doubled when the introductory price ended: $1.50, $7.50 and $0.15. Gemini 3.6 Flash changed by the same amounts."
+    },
+    {
+      "date": "2027-01-01",
+      "record_id": "aws-activate-founders",
+      "kind": "correction",
+      "before": "The rules did not say which AWS account plan you need.",
+      "after": "AWS requires an account on its paid plan."
+    },
+    {
+      "date": "2027-01-01",
+      "record_id": "aws-activate-portfolio",
+      "kind": "correction",
+      "before": "The rules did not say which AWS account plan you need, or what earlier Activate credits mean.",
+      "after": "AWS requires an account on its paid plan. If you already received Activate credits, you need a larger package and get only the difference."
+    },
+    {
+      "date": "2027-01-01",
+      "record_id": "google-cloud-start",
+      "kind": "correction",
+      "before": "The rules named only the age of the company, its funding plans and earlier credits.",
+      "after": "Google also asks for a working first version of the product and a clear business model, and it does not accept agencies, nonprofits or crypto mining companies."
     },
     {
       "date": "2027-01-01",

@@ -18,6 +18,7 @@
   ],
   "exclusions": [
     "Only for startups that are new to Activate credits, founded in the last 10 years and not yet at Series B.",
+    "AWS requires an account on its paid plan, not on the free plan.",
     "AWS Marketplace purchases are not covered, except third-party AI models used through Amazon Bedrock.",
     "AWS says credits usually expire within 1 to 2 years, depending on the package."
   ],
@@ -27,6 +28,6 @@
     "An AWS account that already received Activate credits."
   ],
   "official_url": "https://aws.amazon.com/startups/credits/",
-  "last_verified": "2026-12-24",
+  "last_verified": "2027-01-01",
   "field_note": "Self-funded founders start with $1,000. AWS lets selected participants qualify for up to $5,000. Apply when you are ready to use it."
 }

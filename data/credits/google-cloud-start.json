@@ -18,8 +18,9 @@
     "google/gemini-4-neon"
   ],
   "exclusions": [
-    "Only for technology startups founded within the last 24 months that plan to seek venture funding soon.",
+    "Only for technology startups founded within the last 24 months, with a working first version of the product, a clear business model and plans to seek venture funding soon.",
     "Not for companies that already received Google Cloud credits beyond the free trial.",
+    "Not for agencies, consultancies, dev shops, nonprofits or crypto mining companies.",
     "Credits are valid for one year."
   ],
   "common_rejection_reasons": [
@@ -27,6 +28,6 @@
     "An empty or placeholder website."
   ],
   "official_url": "https://cloud.google.com/startup",
-  "last_verified": "2026-12-24",
+  "last_verified": "2027-01-01",
   "field_note": "The entry tier for founders who have not raised money yet but plan to. If you already raised a round, Google points you to the Scale tier instead."
 }
