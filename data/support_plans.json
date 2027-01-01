@@ -136,7 +136,7 @@
         "ended": null
       }
     ],
-    "note": "The times are for an answer by a person. AWS's AI assistant may answer first. Business Support+ is billed for each account, the two plans above it for all accounts together. You pay for at least 30 days. Enterprise Support costs less above $250,000 a month when all your accounts are in India, mainland China or certain countries of Latin America.",
+    "note": "The times are for an answer by a person. AWS's AI assistant may answer first. Business Support+ is billed for each account, the two plans above it for all accounts together. You pay for at least 30 days. Both rules are different in the new AWS experience, where you sign in with a Builder ID: one fee covers all your projects, you can cancel at any time, and $174 of credits for support come with it. Enterprise Support costs less above $250,000 a month when all your accounts are in India, mainland China or certain countries of Latin America.",
     "sources": [
       "https://aws.amazon.com/premiumsupport/pricing/",
       "https://aws.amazon.com/premiumsupport/plans/",
@@ -153,7 +153,7 @@
     "name": "Google Cloud",
     "bill": "cloud",
     "free": "Basic answers questions about the bill, not technical ones.",
-    "counts": "The Google Cloud charges of your whole organization at list prices, before discounts and credits.",
+    "counts": "The Google Cloud charges of your whole organization at list prices, before discounts and credits. Where you committed to an amount of resources, the fee for that commitment counts, and BigQuery reservations count at their lower price. Marketplace products of other companies, training and consulting do not count.",
     "plans": [
       {
         "name": "Standard Support",
@@ -231,7 +231,7 @@
         "ended": null
       }
     ],
-    "note": "Standard Support runs for at least 30 days. If you cancel, you have it and pay for it until those 30 days end.",
+    "note": "Standard and Enhanced run for at least 30 days, and you pay until those 30 days end. Enhanced through the sales team is a contract for 12 to 36 months. Google's pages describe the hours of Standard in two ways: local business hours from Monday to Friday, and the whole time from Sunday 5 pm to Friday 5 pm in California.",
     "sources": [
       "https://cloud.google.com/support",
       "https://docs.cloud.google.com/support/docs/standard",
@@ -245,7 +245,7 @@
     "name": "Azure",
     "bill": "cloud",
     "free": "Basic answers questions about the bill and the subscription, not technical ones.",
-    "counts": "Nothing. The price stays the same whatever you spend.",
+    "counts": "Nothing on the first three plans. Unified takes its share from your last 12 months on Azure, after discounts and before credits. Your other Microsoft products are charged on top.",
     "plans": [
       {
         "name": "Developer",
@@ -282,11 +282,53 @@
         "answer": "Within 1 hour when the damage to your business is critical, 2 hours when it is moderate, and 4 working hours for the rest",
         "extra": null,
         "ended": null
+      },
+      {
+        "name": "Unified",
+        "min_usd": 4166.67,
+        "rates": [
+          {
+            "up_to_usd": 150000,
+            "pct": 10
+          },
+          {
+            "up_to_usd": 500000,
+            "pct": 7
+          },
+          {
+            "up_to_usd": 1000000,
+            "pct": 5
+          },
+          {
+            "up_to_usd": 2500000,
+            "pct": 3
+          },
+          {
+            "up_to_usd": 5000000,
+            "pct": 2.25
+          },
+          {
+            "up_to_usd": 10000000,
+            "pct": 2
+          },
+          {
+            "up_to_usd": null,
+            "pct": 1.75
+          }
+        ],
+        "per_account": false,
+        "at_least": false,
+        "urgent_minutes": 15,
+        "hours": "always",
+        "answer": "Within 15 minutes when a critical Azure system is down, and 1 hour for other critical problems",
+        "extra": "A contract for a year, for at least $50,000",
+        "ended": null
       }
     ],
-    "note": "Microsoft also sells a Unified plan that answers within 15 minutes, without a public price. Azure Prepayment cannot pay for support, and there is no refund for the rest of a month.",
+    "note": "Azure Prepayment cannot pay for the first three plans, and they have no refund for the rest of a month.",
     "sources": [
-      "https://azure.microsoft.com/en-us/support/plans"
+      "https://azure.microsoft.com/en-us/support/plans",
+      "https://www.microsoft.com/en-us/microsoft-unified/plan-details"
     ],
     "last_verified": "2027-01-01"
   },
@@ -356,7 +398,7 @@
     "id": "fly",
     "name": "Fly.io",
     "bill": "cloud",
-    "free": "A public forum, and email for questions about the bill.",
+    "free": "A public forum, and email for questions about the bill. The $250 Team plan includes Standard.",
     "counts": "Nothing. The price stays the same whatever you spend.",
     "plans": [
       {
@@ -379,7 +421,7 @@
         "at_least": false,
         "urgent_minutes": 60,
         "hours": "unstated",
-        "answer": "Within 1 hour when it is urgent, and 24 hours for the rest. Fly.io does not say whether this holds at night",
+        "answer": "Within 1 hour when it is urgent, and 24 hours for the rest. Fly.io promises an answer at any hour only on Enterprise",
         "extra": "A Slack channel",
         "ended": null
       },

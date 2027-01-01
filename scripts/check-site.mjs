@@ -79,6 +79,12 @@ for (const field of ['title', 'description']) {
   }
 }
 
+// A link to an id that stands twice on a page opens the first one only.
+for (const p of pages) {
+  const ids = [...p.html.replace(/<script[\s\S]*?<\/script>/g, '').matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+  for (const id of new Set(ids.filter((x, i) => ids.indexOf(x) !== i))) fail(p.url, `#${id} is there more than once`);
+}
+
 // Search engines and AI crawlers read the page without running its scripts, so nothing but a status line may wait for them.
 // The notes and warnings of a calculator are empty when there is nothing to say.
 for (const p of pages) {

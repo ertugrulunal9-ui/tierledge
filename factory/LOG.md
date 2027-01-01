@@ -7,6 +7,8 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
 - `/cloud-support-pricing/`: AWS, Google Cloud, Azure, DigitalOcean, Fly.io, OVHcloud US ve MongoDB Atlas'ın destek planları, hesaplayıcıyla. AWS, Developer ve Business Support'u bugün kapattı.
   Yerine gelen Business Support+ faturanın %9'u, hesap başına en az $29. Eski Business müşterisi her faturada daha az, eski Developer müşterisi üç katına kadar fazla ödüyor.
   10 küçük barındırıcıda desteğin hangi planla geldiği de tabloda. Hesap iki motorda da var ve AWS'nin kendi örneğini ($20.000 faturada $1.600) veriyor.
+- Sayfanın incelemesinden: Azure Unified'ın açık fiyatı varmış (yılda en az $50.000), fiyat sayfasından bir bağlantı uzakta. "Açık fiyatı yok" yazmadan önce o sayfadaki bütün fiyat bağlantıları açılmalı.
+  AWS'nin yeni giriş düzeninde kurallar ayrı: bütün projelere tek ücret, istenince iptal. `check-site.mjs` artık aynı sayfada iki kez geçen `id`'yi de yakalıyor.
 - Öğrenilen: "satıcı söylemiyor" ayrı bir değer olmalı. Destek saatleri önce evet/hayır tutuluyordu ve Fly.io'nun sessizliği "gece cevap yok" gibi görünüyordu.
 - Astro 5'ten 7'ye geçildi. 264 sayfanın metni ve bütün paylaşım resimleri öncekiyle aynı. `npm audit` uyarısı 9'dan 5'e indi; kalanlar yalnız derlemede çalışan `svgo`'dan geliyor.
 - Öğrenilen: sharp 0.35'te 16'dan fazla renk istenince resim %60 büyüyor. Bir kütüphane yükseltmesinden sonra yalnız görünüme değil, `dist` boyutuna da bakılmalı: trafik krediyle ödeniyor.

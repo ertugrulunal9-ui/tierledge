@@ -5,7 +5,7 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
 ## Sıradaki
 
 0. **Sonraki sürümden önce.** `release-reviewer` `cdf2905` sonrasını incelesin. `data/updates.json` içindeki `aws-activate-founders`, `aws-activate-portfolio` (ücretli plan),
-   `google-cloud-start`, `sandboxes:aws-lambda-microvms` ve `sandboxes:aws-agentcore` düzeltmelerinin tarihini yayın gününe çevir. Astro 7 Node 22.23.4 ya da yenisini istiyor: Netlify önizlemesi kurulmadan birleştirme.
+   `google-cloud-start`, `google-cloud-scale`, `sandboxes:aws-lambda-microvms` ve `sandboxes:aws-agentcore` düzeltmelerinin tarihini yayın gününe çevir. Astro 7 Node 22.23.4 ya da yenisini istiyor: Netlify önizlemesi kurulmadan birleştirme.
 1. **Tarihi belli fiyat değişiklikleri.** Her birini satıcının sayfasında doğrula, sonra kaydı güncelle ve
    `data/updates.json` içine `vendor_change` olarak yaz:
    - 6 Ocak 2027: tts-1, tts-1-hd ve gpt-4o-mini-tts kapanıyor. `/text-to-speech-pricing/` hesaplayıcısı onları o gün bırakıyor. Metinler tarihten sonra da doğru okunuyor; sonraki yayında cevap kutusunu, soruları, açıklamayı ve paylaşım kartını geçmiş zamana çevir.
@@ -96,7 +96,7 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
 - `/payment-fees/`: Creem kayıtlı kart taşımayı geliştiriyor, Dodo'nun fiyat sayfası ile soru sayfası PayPal konusunda çelişiyor. Kayıtlar kontrol edilirken ikisine de bak.
   ABD dışındaki satıcının ödeme alma kesintisi (Paddle 15 dolar, Lemon Squeezy %1, Polar en çok %1,25) metinde var, hesapta seçilemiyor.
 - Redis (Upstash, Redis Cloud, sabit boy sunucular): talep kanıtı zayıf, çoğu tartışma 2023'ten eski.
-- `/cloud-support-pricing/` sayfasında bilinmeyenler: Azure Unified'ın fiyatı, MongoDB'nin Enterprise ve 1 saatlik seçeneğinin en az tutarı, Heroku Success Plan fiyatları, Fly.io Premium'un gece de geçerli olup olmadığı,
+- `/cloud-support-pricing/` sayfasında bilinmeyenler: MongoDB'nin Enterprise ve 1 saatlik seçeneğinin en az tutarı, Heroku Success Plan fiyatları, Fly.io Premium'un gece de geçerli olup olmadığı,
   seçim yapmayan eski AWS Business Support hesaplarına ne olduğu. Vultr, Oracle Cloud ve Alibaba okunmadı. AWS'nin eski oranları yalnız Arapça fiyat sayfasındaydı; o sayfa güncellenince kaynak bağlantısını kaldır.
 - `/price-changes/`: listede olmayan, satıcı sayfası buradan açılmayan duyurular: JetBrains abonelikleri (1 Şubat 2027) ve Val Town'ın kapanışı (10 Ocak 2027). RSS'e de eklenebilir,
   ama ilk gün 27 kaydı birden göndermeden. Yeni bir kayıt eklerken hizmeti bizde varsa `service_ids` yaz.

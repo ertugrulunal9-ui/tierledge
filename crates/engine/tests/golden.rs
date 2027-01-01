@@ -2487,6 +2487,8 @@ fn support_plans_match_the_vendors_own_examples() {
     assert_eq!((fee("aws", "Business Support+", 1_000.0, 10.0), fee("aws", "Business Support+", 50_000.0, 10.0)), ((290.0, true), (4_500.0, false)));
     assert_eq!(fee("aws", "Enterprise Support", 60_000.0, 10.0), (6_000.0, false));
     assert_eq!((fee("google-cloud", "Standard Support", 5_000.0, 10.0), fee("google-cloud", "Enhanced Support", 300_000.0, 1.0)), ((150.0, false), (15_900.0, false)));
+    // Microsoft's example: $6M of Azure in a year is 10% of $1.8M and 7% of $4.2M, $474,000. The least is $50,000 a year.
+    assert_eq!((fee("azure", "Unified", 500_000.0, 1.0), fee("azure", "Unified", 5_000.0, 1.0)), ((39_500.0, false), (4_166.67, true)));
     // A flat price has no minimum.
     assert_eq!((fee("azure", "Standard", 1e6, 5.0), fee("digitalocean", "Starter", 0.0, 1.0)), ((100.0, false), (0.0, false)));
 }

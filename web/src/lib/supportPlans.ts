@@ -55,8 +55,10 @@ export const supportSpeed = (p: SupportPlan): string => duration(p.urgent_minute
 export const supportMonth = ({ plan, est }: SupportRow): string => `${plan.at_least ? 'from ' : ''}${planPrice(est.monthly_usd)}`;
 
 /** How the month comes about: "9% of $10,000 + 7% of $10,000." */
-export function supportDetail({ plan, est }: SupportRow, s: SupportState): string {
-  if (plan.rates.length === 0) return plan.min_usd === 0 ? 'Included for every customer.' : 'The same price for every bill.';
+export const supportDetail = (r: SupportRow, s: SupportState): string => `${howItAddsUp(r, s)}${r.plan.extra ? ` ${r.plan.extra}.` : ''}`;
+
+function howItAddsUp({ plan, est }: SupportRow, s: SupportState): string {
+  if (plan.rates.length === 0) return plan.min_usd === 0 ? 'Included for every customer.' : plan.at_least ? 'The price starts here.' : 'The same price for every bill.';
   const accounts = plan.per_account ? s.accounts : 1;
   const each = accounts > 1 ? ` for each of ${accounts.toLocaleString('en-US')} accounts` : '';
   if (est.minimum) return `The minimum of ${planPrice(plan.min_usd)}${each}.`;
@@ -91,7 +93,7 @@ export function planRule(p: SupportPlan): string {
   const price = p.min_usd === 0 ? 'Included' : `${p.at_least ? 'From ' : ''}${planPrice(p.min_usd)} a month${p.per_account ? ' for each account' : ''}`;
   if (p.rates.length === 0) return price;
   if (p.rates.length === 1) return `${price}, or ${p.rates[0].pct}% of the bill if that is more`;
-  const short = (n: number) => `${planPrice(n >= 1e6 ? n / 1e6 : n / 1e3)}${n >= 1e6 ? 'M' : 'K'}`;
+  const short = (n: number) => (n >= 1e6 ? `$${n / 1e6}M` : `$${n / 1e3}K`);
   const steps = p.rates.map((r, i) => `${r.pct}% ${r.up_to_usd === null ? 'above that' : `${i === 0 ? 'of the first' : 'up to'} ${short(r.up_to_usd)}`}`);
   return `${price}, or this share of the bill if it is more: ${listNames(steps)}`;
 }
