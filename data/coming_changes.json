@@ -156,12 +156,12 @@
     "change": "Both support plans end. Business Support+ takes their place: 9% of your first $10,000 of AWS charges a month, less above that, and at least $29 for each account.",
     "who": "AWS accounts on one of the two plans.",
     "action": "Choose Business Support+ yourself. AWS does not move you by itself, and Developer Support customers fall back to the free Basic Support.",
-    "path": "",
+    "path": "/cloud-support-pricing/",
     "sources": [
       "https://aws.amazon.com/premiumsupport/faqs/",
       "https://aws.amazon.com/premiumsupport/pricing/"
     ],
-    "last_verified": "2026-12-27"
+    "last_verified": "2027-01-01"
   },
   {
     "id": "cloudflare-r2-new",

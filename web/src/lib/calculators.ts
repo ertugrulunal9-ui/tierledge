@@ -37,6 +37,7 @@ export const CALCULATOR_GROUPS: { name: string; items: Calculator[] }[] = [
       { path: '/storage-pricing/', name: 'Object storage pricing', note: `S3, R2 and ${bundle.storage.length - 3} more on your own files and traffic.` },
       { path: '/background-job-pricing/', name: 'Background jobs and cron', note: 'Inngest, Trigger.dev, Temporal, QStash and SQS on your own jobs.' },
       { path: '/log-pricing/', name: 'Log pricing', note: 'Which hosts charge for logs, and what errors cost on Sentry.' },
+      { path: '/cloud-support-pricing/', name: 'Cloud support plans', note: 'AWS Business Support+, Google Cloud and Azure for your own bill.' },
       { path: '/github-actions-pricing/', name: 'GitHub Actions minutes', note: 'How many you really get, and what your jobs cost.' },
       { path: '/heroku-migration/', name: 'Heroku migration', note: 'The same dynos and database on other hosts.' },
     ],

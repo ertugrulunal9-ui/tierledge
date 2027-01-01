@@ -4275,7 +4275,7 @@
       "database_engine": "MongoDB",
       "sso": null,
       "free_trial": null,
-      "field_note": "Flex is capped at $30/mo but stops at 5 GB. Above that you need a dedicated cluster, from $56.94/mo plus data transfer. MongoDB's SOC 2 report covers Atlas and leaves out only previews. MongoDB raises some Atlas prices between Jan 1 and Feb 1, 2027; these are the new ones.",
+      "field_note": "Flex is capped at $30/mo but stops at 5 GB. Above that you need a dedicated cluster, from $56.94/mo plus data transfer. MongoDB's SOC 2 report covers Atlas and leaves out only previews. MongoDB raises some Atlas prices between Jan 1 and Feb 1, 2027; these are the new ones. Dedicated clusters now include Developer support.",
       "tiers": [
         {
           "id": "m0",
@@ -11724,14 +11724,14 @@
       "change": "Both support plans end. Business Support+ takes their place: 9% of your first $10,000 of AWS charges a month, less above that, and at least $29 for each account.",
       "who": "AWS accounts on one of the two plans.",
       "action": "Choose Business Support+ yourself. AWS does not move you by itself, and Developer Support customers fall back to the free Basic Support.",
-      "path": "",
+      "path": "/cloud-support-pricing/",
       "service_ids": [],
       "in_totals": false,
       "sources": [
         "https://aws.amazon.com/premiumsupport/faqs/",
         "https://aws.amazon.com/premiumsupport/pricing/"
       ],
-      "last_verified": "2026-12-27"
+      "last_verified": "2027-01-01"
     },
     {
       "id": "cloudflare-r2-new",
@@ -32829,6 +32829,654 @@
       "last_verified": "2026-12-30"
     }
   ],
+  "support_plans": [
+    {
+      "id": "aws",
+      "name": "AWS",
+      "bill": "cloud",
+      "free": "Basic answers questions about the account and the bill, not technical ones.",
+      "counts": "Your AWS charges before discounts and credits. The AWS Marketplace, training and a few other services do not count, but Amazon Bedrock does. Savings Plans and reserved servers that you pay in advance count in the month in which you buy them.",
+      "plans": [
+        {
+          "name": "Developer Support",
+          "min_usd": 29.0,
+          "rates": [
+            {
+              "up_to_usd": null,
+              "pct": 3.0
+            }
+          ],
+          "per_account": true,
+          "at_least": false,
+          "urgent_minutes": 720.0,
+          "hours": "working",
+          "answer": "Within 12 working hours when something does not work well, and 24 for a question, by email",
+          "extra": null,
+          "ended": "2027-01-01"
+        },
+        {
+          "name": "Business Support",
+          "min_usd": 100.0,
+          "rates": [
+            {
+              "up_to_usd": 10000.0,
+              "pct": 10.0
+            },
+            {
+              "up_to_usd": 80000.0,
+              "pct": 7.0
+            },
+            {
+              "up_to_usd": 250000.0,
+              "pct": 5.0
+            },
+            {
+              "up_to_usd": null,
+              "pct": 3.0
+            }
+          ],
+          "per_account": true,
+          "at_least": false,
+          "urgent_minutes": 60.0,
+          "hours": "always",
+          "answer": "Within 1 hour when production is down, and 24 hours for a question",
+          "extra": null,
+          "ended": "2027-01-01"
+        },
+        {
+          "name": "Business Support+",
+          "min_usd": 29.0,
+          "rates": [
+            {
+              "up_to_usd": 10000.0,
+              "pct": 9.0
+            },
+            {
+              "up_to_usd": 80000.0,
+              "pct": 7.0
+            },
+            {
+              "up_to_usd": 250000.0,
+              "pct": 5.0
+            },
+            {
+              "up_to_usd": null,
+              "pct": 3.0
+            }
+          ],
+          "per_account": true,
+          "at_least": false,
+          "urgent_minutes": 30.0,
+          "hours": "always",
+          "answer": "Within 30 minutes when a system is down that your business depends on, 1 hour for any other production system, and 24 hours for a question",
+          "extra": null,
+          "ended": null
+        },
+        {
+          "name": "Enterprise Support",
+          "min_usd": 5000.0,
+          "rates": [
+            {
+              "up_to_usd": 150000.0,
+              "pct": 10.0
+            },
+            {
+              "up_to_usd": 500000.0,
+              "pct": 7.0
+            },
+            {
+              "up_to_usd": 1000000.0,
+              "pct": 5.0
+            },
+            {
+              "up_to_usd": null,
+              "pct": 3.0
+            }
+          ],
+          "per_account": false,
+          "at_least": false,
+          "urgent_minutes": 15.0,
+          "hours": "always",
+          "answer": "Within 15 minutes when a system is down that your business depends on, and as on Business Support+ for the rest",
+          "extra": "A technical account manager of your own",
+          "ended": null
+        },
+        {
+          "name": "Unified Operations",
+          "min_usd": 50000.0,
+          "rates": [
+            {
+              "up_to_usd": 1000000.0,
+              "pct": 10.0
+            },
+            {
+              "up_to_usd": 5000000.0,
+              "pct": 6.0
+            },
+            {
+              "up_to_usd": null,
+              "pct": 5.0
+            }
+          ],
+          "per_account": false,
+          "at_least": false,
+          "urgent_minutes": 5.0,
+          "hours": "always",
+          "answer": "Within 5 minutes when a system is down that your business depends on, and as on Business Support+ for the rest",
+          "extra": "At least 90 days",
+          "ended": null
+        }
+      ],
+      "note": "The times are for an answer by a person. AWS's AI assistant may answer first. Business Support+ is billed for each account, the two plans above it for all accounts together. You pay for at least 30 days. Enterprise Support costs less above $250,000 a month when all your accounts are in India, mainland China or certain countries of Latin America.",
+      "sources": [
+        "https://aws.amazon.com/premiumsupport/pricing/",
+        "https://aws.amazon.com/premiumsupport/plans/",
+        "https://aws.amazon.com/premiumsupport/faqs/",
+        "https://docs.aws.amazon.com/awssupport/latest/user/support-plans-eos.html",
+        "https://aws.amazon.com/ar/premiumsupport/pricing/",
+        "https://aws.amazon.com/premiumsupport/plans/developers/",
+        "https://aws.amazon.com/premiumsupport/plans/business/"
+      ],
+      "last_verified": "2027-01-01"
+    },
+    {
+      "id": "google-cloud",
+      "name": "Google Cloud",
+      "bill": "cloud",
+      "free": "Basic answers questions about the bill, not technical ones.",
+      "counts": "The Google Cloud charges of your whole organization at list prices, before discounts and credits.",
+      "plans": [
+        {
+          "name": "Standard Support",
+          "min_usd": 29.0,
+          "rates": [
+            {
+              "up_to_usd": null,
+              "pct": 3.0
+            }
+          ],
+          "per_account": false,
+          "at_least": false,
+          "urgent_minutes": 240.0,
+          "hours": "working",
+          "answer": "Within 4 working hours for a serious problem and 8 for the rest, Monday to Friday, in English. Google names no time for an outage",
+          "extra": null,
+          "ended": null
+        },
+        {
+          "name": "Enhanced Support",
+          "min_usd": 100.0,
+          "rates": [
+            {
+              "up_to_usd": 10000.0,
+              "pct": 10.0
+            },
+            {
+              "up_to_usd": 80000.0,
+              "pct": 7.0
+            },
+            {
+              "up_to_usd": 250000.0,
+              "pct": 5.0
+            },
+            {
+              "up_to_usd": null,
+              "pct": 3.0
+            }
+          ],
+          "per_account": false,
+          "at_least": false,
+          "urgent_minutes": 60.0,
+          "hours": "always",
+          "answer": "Within 1 hour in an outage, 4 hours for a serious problem, and 8 working hours for the rest",
+          "extra": null,
+          "ended": null
+        },
+        {
+          "name": "Premium Support",
+          "min_usd": 15000.0,
+          "rates": [
+            {
+              "up_to_usd": 150000.0,
+              "pct": 10.0
+            },
+            {
+              "up_to_usd": 500000.0,
+              "pct": 7.0
+            },
+            {
+              "up_to_usd": 1000000.0,
+              "pct": 5.0
+            },
+            {
+              "up_to_usd": null,
+              "pct": 3.0
+            }
+          ],
+          "per_account": false,
+          "at_least": false,
+          "urgent_minutes": 15.0,
+          "hours": "always",
+          "answer": "Within 15 minutes in an outage, 2 hours for a serious problem, and 4 to 8 working hours for the rest",
+          "extra": "A technical account manager of your own",
+          "ended": null
+        }
+      ],
+      "note": "Standard Support runs for at least 30 days. If you cancel, you have it and pay for it until those 30 days end.",
+      "sources": [
+        "https://cloud.google.com/support",
+        "https://docs.cloud.google.com/support/docs/standard",
+        "https://docs.cloud.google.com/support/docs/enhanced",
+        "https://docs.cloud.google.com/support/docs/language-working-hours"
+      ],
+      "last_verified": "2027-01-01"
+    },
+    {
+      "id": "azure",
+      "name": "Azure",
+      "bill": "cloud",
+      "free": "Basic answers questions about the bill and the subscription, not technical ones.",
+      "counts": "Nothing. The price stays the same whatever you spend.",
+      "plans": [
+        {
+          "name": "Developer",
+          "min_usd": 29.0,
+          "rates": [],
+          "per_account": false,
+          "at_least": false,
+          "urgent_minutes": 480.0,
+          "hours": "working",
+          "answer": "Within 8 working hours, in the public Microsoft Q&A. For trials and tests, not for production",
+          "extra": null,
+          "ended": null
+        },
+        {
+          "name": "Standard",
+          "min_usd": 100.0,
+          "rates": [],
+          "per_account": false,
+          "at_least": false,
+          "urgent_minutes": 60.0,
+          "hours": "always",
+          "answer": "Within 1 hour when the damage to your business is critical, 4 hours when it is moderate, and 8 working hours for the rest",
+          "extra": null,
+          "ended": null
+        },
+        {
+          "name": "Professional Direct",
+          "min_usd": 1000.0,
+          "rates": [],
+          "per_account": false,
+          "at_least": false,
+          "urgent_minutes": 60.0,
+          "hours": "always",
+          "answer": "Within 1 hour when the damage to your business is critical, 2 hours when it is moderate, and 4 working hours for the rest",
+          "extra": null,
+          "ended": null
+        }
+      ],
+      "note": "Microsoft also sells a Unified plan that answers within 15 minutes, without a public price. Azure Prepayment cannot pay for support, and there is no refund for the rest of a month.",
+      "sources": [
+        "https://azure.microsoft.com/en-us/support/plans"
+      ],
+      "last_verified": "2027-01-01"
+    },
+    {
+      "id": "digitalocean",
+      "name": "DigitalOcean",
+      "bill": "cloud",
+      "free": "Starter answers technical questions too, by ticket.",
+      "counts": "Nothing. The price stays the same whatever you spend.",
+      "plans": [
+        {
+          "name": "Starter",
+          "min_usd": 0.0,
+          "rates": [],
+          "per_account": false,
+          "at_least": false,
+          "urgent_minutes": 1440.0,
+          "hours": "always",
+          "answer": "Within 24 hours",
+          "extra": null,
+          "ended": null
+        },
+        {
+          "name": "Developer",
+          "min_usd": 24.0,
+          "rates": [],
+          "per_account": false,
+          "at_least": false,
+          "urgent_minutes": 480.0,
+          "hours": "always",
+          "answer": "Within 8 hours",
+          "extra": null,
+          "ended": null
+        },
+        {
+          "name": "Standard",
+          "min_usd": 99.0,
+          "rates": [],
+          "per_account": false,
+          "at_least": false,
+          "urgent_minutes": 120.0,
+          "hours": "always",
+          "answer": "Within 2 hours",
+          "extra": "Live chat at any hour",
+          "ended": null
+        },
+        {
+          "name": "Premium",
+          "min_usd": 999.0,
+          "rates": [],
+          "per_account": false,
+          "at_least": false,
+          "urgent_minutes": 30.0,
+          "hours": "always",
+          "answer": "Within 30 minutes",
+          "extra": "A Slack channel in working hours. You order it through the sales team",
+          "ended": null
+        }
+      ],
+      "note": "The time depends on the plan alone: an outage is not answered sooner than a question. A change to a smaller plan takes 30 days.",
+      "sources": [
+        "https://docs.digitalocean.com/platform/support-plans/"
+      ],
+      "last_verified": "2027-01-01"
+    },
+    {
+      "id": "fly",
+      "name": "Fly.io",
+      "bill": "cloud",
+      "free": "A public forum, and email for questions about the bill.",
+      "counts": "Nothing. The price stays the same whatever you spend.",
+      "plans": [
+        {
+          "name": "Standard",
+          "min_usd": 29.0,
+          "rates": [],
+          "per_account": false,
+          "at_least": false,
+          "urgent_minutes": 2160.0,
+          "hours": "unstated",
+          "answer": "Within 36 hours",
+          "extra": null,
+          "ended": null
+        },
+        {
+          "name": "Premium",
+          "min_usd": 199.0,
+          "rates": [],
+          "per_account": false,
+          "at_least": false,
+          "urgent_minutes": 60.0,
+          "hours": "unstated",
+          "answer": "Within 1 hour when it is urgent, and 24 hours for the rest. Fly.io does not say whether this holds at night",
+          "extra": "A Slack channel",
+          "ended": null
+        },
+        {
+          "name": "Enterprise",
+          "min_usd": 2500.0,
+          "rates": [],
+          "per_account": false,
+          "at_least": true,
+          "urgent_minutes": 15.0,
+          "hours": "always",
+          "answer": "Within 15 minutes in an emergency, and 4 hours for the rest",
+          "extra": "A Slack channel",
+          "ended": null
+        }
+      ],
+      "note": "Managed Postgres on any plan but Developer comes with support for the database.",
+      "sources": [
+        "https://fly.io/support/",
+        "https://docs.fly.io/about/support"
+      ],
+      "last_verified": "2027-01-01"
+    },
+    {
+      "id": "ovhcloud-us",
+      "name": "OVHcloud US",
+      "bill": "cloud",
+      "free": "Standard answers technical questions too, by ticket.",
+      "counts": "Your monthly bill for OVHcloud infrastructure.",
+      "plans": [
+        {
+          "name": "Standard",
+          "min_usd": 0.0,
+          "rates": [],
+          "per_account": false,
+          "at_least": false,
+          "urgent_minutes": 180.0,
+          "hours": "always",
+          "answer": "Within 3 hours for a critical incident",
+          "extra": null,
+          "ended": null
+        },
+        {
+          "name": "Business",
+          "min_usd": 250.0,
+          "rates": [
+            {
+              "up_to_usd": null,
+              "pct": 10.0
+            }
+          ],
+          "per_account": false,
+          "at_least": false,
+          "urgent_minutes": 30.0,
+          "hours": "always",
+          "answer": "Within 30 minutes for a critical incident, 4 hours for a serious one, and 48 hours for a question",
+          "extra": "A telephone line at any hour",
+          "ended": null
+        },
+        {
+          "name": "Enterprise",
+          "min_usd": 5000.0,
+          "rates": [
+            {
+              "up_to_usd": null,
+              "pct": 30.0
+            }
+          ],
+          "per_account": false,
+          "at_least": false,
+          "urgent_minutes": 15.0,
+          "hours": "always",
+          "answer": "Within 15 minutes for a critical incident",
+          "extra": "A technical account manager of your own",
+          "ended": null
+        }
+      ],
+      "note": "These are the prices of the American company. OVHcloud writes that it does not guarantee the times. You order the two paid plans by contacting it.",
+      "sources": [
+        "https://us.ovhcloud.com/support-levels/plans/",
+        "https://us.ovhcloud.com/support-levels/business/",
+        "https://us.ovhcloud.com/support-levels/standard/"
+      ],
+      "last_verified": "2027-01-01"
+    },
+    {
+      "id": "mongodb-atlas",
+      "name": "MongoDB Atlas",
+      "bill": "database",
+      "free": "Basic has chat on weekdays, without a promised time.",
+      "counts": "Your monthly use of Atlas, for the whole organization.",
+      "plans": [
+        {
+          "name": "Developer",
+          "min_usd": 49.0,
+          "rates": [
+            {
+              "up_to_usd": null,
+              "pct": 20.0
+            }
+          ],
+          "per_account": false,
+          "at_least": false,
+          "urgent_minutes": 480.0,
+          "hours": "always",
+          "answer": "Within 8 hours for the most serious problems",
+          "extra": "Included with every M10 or larger cluster since January 2027",
+          "ended": null
+        },
+        {
+          "name": "Pro",
+          "min_usd": 799.0,
+          "rates": [
+            {
+              "up_to_usd": null,
+              "pct": 20.0
+            }
+          ],
+          "per_account": false,
+          "at_least": false,
+          "urgent_minutes": 120.0,
+          "hours": "always",
+          "answer": "Within 2 hours for the most serious problems. Within 1 hour costs 40% in place of 20%",
+          "extra": "Telephone",
+          "ended": null
+        }
+      ],
+      "note": "The Enterprise and Platinum plans answer within 30 and 15 minutes and have no public price.",
+      "sources": [
+        "https://www.mongodb.com/services/support/atlas-support-plans"
+      ],
+      "last_verified": "2027-01-01"
+    }
+  ],
+  "support_included": [
+    {
+      "id": "railway",
+      "name": "Railway",
+      "service_id": "railway",
+      "plan": "Pro, from $20 a month",
+      "answer": "Usually within 72 hours, in Railway's own forum. Threads can be private",
+      "without": "Free and Hobby: the community answers",
+      "faster": "Within 1 hour in an outage, at any time, once you spend $5,000 a month",
+      "sources": [
+        "https://docs.railway.com/platform/support"
+      ],
+      "last_verified": "2027-01-01"
+    },
+    {
+      "id": "render",
+      "name": "Render",
+      "service_id": "render",
+      "plan": "Every plan",
+      "answer": "Email and chat, without a promised time",
+      "without": null,
+      "faster": "Promised times are an extra on Pro and Scale, without a public price",
+      "sources": [
+        "https://render.com/pricing"
+      ],
+      "last_verified": "2027-01-01"
+    },
+    {
+      "id": "vercel",
+      "name": "Vercel",
+      "service_id": "vercel",
+      "plan": "Pro, from $20 a month",
+      "answer": "Tickets, without a promised time",
+      "without": "Hobby: the community answers. Tickets only about the bill and signing in",
+      "faster": "Within 2 hours in an outage, at any time, on Enterprise with Premium support",
+      "sources": [
+        "https://vercel.com/legal/support-terms"
+      ],
+      "last_verified": "2027-01-01"
+    },
+    {
+      "id": "netlify",
+      "name": "Netlify",
+      "service_id": "netlify",
+      "plan": "Every plan",
+      "answer": "Email, without a promised time. Paid plans come first",
+      "without": null,
+      "faster": "Support at any hour with promised times on Enterprise",
+      "sources": [
+        "https://www.netlify.com/pricing/"
+      ],
+      "last_verified": "2027-01-01"
+    },
+    {
+      "id": "cloudflare",
+      "name": "Cloudflare",
+      "service_id": "cloudflare",
+      "plan": "Every paid plan",
+      "answer": "Tickets, without a promised time. The Business plan also has chat on weekdays",
+      "without": "Free: the community answers. Tickets only about the account and the bill",
+      "faster": "An emergency telephone line on Enterprise",
+      "sources": [
+        "https://developers.cloudflare.com/support/contacting-cloudflare-support/"
+      ],
+      "last_verified": "2027-01-01"
+    },
+    {
+      "id": "supabase",
+      "name": "Supabase",
+      "service_id": "supabase",
+      "plan": "Pro, from $25 a month",
+      "answer": "Email, without a promised time",
+      "without": "Free: the community answers",
+      "faster": "Email with promised times on Team, and support at any hour on Enterprise",
+      "sources": [
+        "https://supabase.com/pricing"
+      ],
+      "last_verified": "2027-01-01"
+    },
+    {
+      "id": "neon",
+      "name": "Neon",
+      "service_id": "neon",
+      "plan": "Scale",
+      "answer": "Tickets about anything",
+      "without": "Free: the community answers. Launch: tickets about the bill only",
+      "faster": "Large customers can add support from Databricks",
+      "sources": [
+        "https://neon.com/docs/introduction/support"
+      ],
+      "last_verified": "2027-01-01"
+    },
+    {
+      "id": "heroku",
+      "name": "Heroku",
+      "service_id": "heroku",
+      "plan": "Every plan",
+      "answer": "Tickets, without a promised time",
+      "without": null,
+      "faster": "Within 1 hour in an outage with a Premier Success Plan, for Heroku Enterprise customers",
+      "sources": [
+        "https://www.heroku.com/support/"
+      ],
+      "last_verified": "2027-01-01"
+    },
+    {
+      "id": "hetzner",
+      "name": "Hetzner",
+      "service_id": "hetzner",
+      "plan": "Every customer",
+      "answer": "Email, and a telephone line on weekdays from 8 am to 6 pm German time",
+      "without": null,
+      "faster": "For dedicated servers the data centers answer the telephone at any hour",
+      "sources": [
+        "https://www.hetzner.com/support/"
+      ],
+      "last_verified": "2027-01-01"
+    },
+    {
+      "id": "linode",
+      "name": "Linode (Akamai)",
+      "service_id": null,
+      "plan": "Every customer",
+      "answer": "Tickets and a telephone line, 24 hours a day",
+      "without": null,
+      "faster": null,
+      "sources": [
+        "https://techdocs.akamai.com/cloud-computing/docs/help-and-support"
+      ],
+      "last_verified": "2027-01-01"
+    }
+  ],
   "credits": [
     {
       "id": "anthropic-startup-program",
@@ -33144,7 +33792,7 @@
       ],
       "official_url": "https://cloud.google.com/startup",
       "last_verified": "2027-01-01",
-      "field_note": "Year 1 covers usage up to $100K, or $250K for AI-first startups. Year 2 covers only 20% of your bill, so you reach the full amount only if you spend $500K that year."
+      "field_note": "Year 1 covers usage up to $100K, or $250K for AI-first startups. Year 2 covers only 20% of your bill, so you reach the full amount only if you spend $500K that year. The program also pays up to $12,000 of Enhanced Support for a year."
     },
     {
       "id": "google-cloud-start",

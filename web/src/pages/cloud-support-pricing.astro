@@ -1,0 +1,260 @@
+---
+import NeedsScript from '../components/NeedsScript.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import rawBundle from '../data/bundle.json';
+import { checkedSpan, datedTitle, latestOf, longDate, planPrice } from '../lib/display';
+import { estimateSupport } from '../lib/pricing';
+import { buildBreadcrumbSchema, buildFaqSchema } from '../lib/seo';
+import { MAX_ACCOUNTS, MAX_BILL, planName, planRule, rankSupport, SPEEDS, SUPPORT_EXAMPLES, supportDetail, supportHeadline, supportMonth, supportSpeed } from '../lib/supportPlans';
+import type { Dataset, SupportPlan, SupportVendor } from '../lib/types';
+
+const ds = rawBundle as unknown as Dataset;
+const start = SUPPORT_EXAMPLES[0].state;
+const rows = rankSupport(ds, start);
+const vendor = (id: string): SupportVendor => ds.support_plans.find((v) => v.id === id)!;
+const plan = (id: string, name: string): SupportPlan => vendor(id).plans.find((p) => p.name === name)!;
+const fee = (p: SupportPlan, bill_usd: number, accounts = 1): number => estimateSupport(p, { bill_usd, accounts }).monthly_usd;
+const cost = (p: SupportPlan, bill_usd: number, accounts = 1): string => planPrice(fee(p, bill_usd, accounts));
+const checked = [...ds.support_plans, ...ds.support_included].map((r) => r.last_verified);
+
+const [oldDeveloper, oldBusiness, plus, enterprise] = ['Developer Support', 'Business Support', 'Business Support+', 'Enterprise Support'].map((name) => plan('aws', name));
+const [gStandard, gEnhanced, gPremium] = ['Standard Support', 'Enhanced Support', 'Premium Support'].map((name) => plan('google-cloud', name));
+const [aDeveloper, aStandard, aDirect] = ['Developer', 'Standard', 'Professional Direct'].map((name) => plan('azure', name));
+const atlasPro = plan('mongodb-atlas', 'Pro');
+const atlasDeveloper = plan('mongodb-atlas', 'Developer');
+const clouds = ds.support_plans.filter((v) => v.bill === 'cloud');
+const sold = (v: SupportVendor) => v.plans.filter((p) => !p.ended);
+
+const AWS_BILLS = [100, 500, 2_000, 5_000, 20_000, 50_000];
+const BILLS = [1_000, 10_000, 100_000];
+const pct = plus.rates[0].pct;
+/** The bill at which a plan's first rate reaches its minimum. */
+const meets = (p: SupportPlan) => p.min_usd / (p.rates[0].pct / 100);
+const ENDED = oldBusiness.ended!;
+/** Reserved servers or a Savings Plan paid in advance, in a month with the example bill. */
+const ADVANCE = 10_000;
+const most = Math.max(...[10_000, 80_000, 250_000, 1_000_000].map((b) => fee(oldBusiness, b) - fee(plus, b)));
+
+// The text below names these relations, so the data has to agree with them.
+const agree = (ok: boolean, what: string) => {
+  if (!ok) throw new Error(`The support page says that ${what}`);
+};
+const many = [0, 29, 100, 322, 323, 967, 1_000, 5_000, 10_000, 79_000, 81_000, 250_000, 2_000_000];
+agree(many.every((b) => fee(plus, b) <= fee(oldBusiness, b)) && most === 100, 'Business Support+ never costs more than Business Support did, and at most $100 less above a small bill');
+agree(pct === 9 && oldBusiness.rates[0].pct === pct + 1 && plus.rates.slice(1).every((r, i) => r.pct === oldBusiness.rates[i + 1].pct), 'only the first step differs between the old and the new plan');
+agree(fee(plus, 10_000) === 3 * fee(oldDeveloper, 10_000) && many.every((b) => fee(plus, b) <= 3 * fee(oldDeveloper, b)), 'Developer customers pay up to three times as much');
+agree([aDeveloper, aStandard, aDirect].every((p) => p.rates.length === 0), 'Azure has flat prices');
+agree(rows[0].plan === aStandard && rows[1].plan === plus, 'Azure Standard and then AWS are the cheapest within an hour for $5,000');
+agree(aStandard.urgent_minutes === 60 && plus.urgent_minutes === 30 && gEnhanced.urgent_minutes === 60, 'the time of the answers');
+agree(JSON.stringify(gEnhanced.rates) === JSON.stringify(oldBusiness.rates) && gEnhanced.min_usd === oldBusiness.min_usd, 'Google Enhanced costs what AWS Business Support did');
+agree(JSON.stringify(gStandard.rates) === JSON.stringify(oldDeveloper.rates) && gStandard.min_usd === oldDeveloper.min_usd, 'Google Standard costs what AWS Developer Support did');
+agree(atlasPro.rates[0].pct === atlasDeveloper.rates[0].pct, 'both Atlas plans take the same share');
+
+const startup = 'https://cloud.google.com/startup/benefits';
+const faqs = [
+  {
+    q: 'How much does AWS Business Support+ cost?',
+    a: `At least ${planPrice(plus.min_usd)} a month for each account. If it is more, you pay ${pct}% of your first $10,000 of AWS charges, 7% of the part up to $80,000, 5% up to $250,000 and 3% above that. A bill of $1,000 makes ${cost(plus, 1_000)}, $5,000 makes ${cost(plus, 5_000)} and $20,000 makes ${cost(plus, 20_000)}. The minimum is all you pay up to a bill of about ${planPrice(Math.floor(meets(plus)))}.`,
+  },
+  {
+    q: 'What happened to AWS Developer Support and Business Support?',
+    a: `AWS ended both on ${longDate(ENDED)}. Accounts are not moved to Business Support+ on their own: you choose it in the AWS console. An account with Developer Support falls back to Basic, which answers questions about the bill but no technical ones. In AWS GovCloud (US) the old plans stay on sale.`,
+  },
+  {
+    q: 'Is AWS Business Support+ cheaper than Business Support was?',
+    a: `Yes, by up to ${planPrice(most)} a month. The share of the first $10,000 fell from ${oldBusiness.rates[0].pct}% to ${pct}%, and the minimum from ${planPrice(oldBusiness.min_usd)} to ${planPrice(plus.min_usd)}. For Developer Support customers it is the other way round: with a bill of $2,000 they paid ${cost(oldDeveloper, 2_000)}, and the new plan costs ${cost(plus, 2_000)}.`,
+  },
+  {
+    q: 'How much does Google Cloud support cost?',
+    a: `Standard costs ${gStandard.rates[0].pct}% of your bill and at least ${planPrice(gStandard.min_usd)} a month, and answers in working hours only. Enhanced costs ${gEnhanced.rates[0].pct}% of the first $10,000, less above that, and at least ${planPrice(gEnhanced.min_usd)}. It answers an outage within an hour at any time. Premium starts at ${planPrice(gPremium.min_usd)} a month. For a bill of $5,000 that is ${cost(gStandard, 5_000)}, ${cost(gEnhanced, 5_000)} and ${cost(gPremium, 5_000)}.`,
+  },
+  {
+    q: 'How much does Azure support cost?',
+    a: `A fixed price, whatever you spend: Developer ${planPrice(aDeveloper.min_usd)}, Standard ${planPrice(aStandard.min_usd)} and Professional Direct ${planPrice(aDirect.min_usd)} a month. Standard is the first one for production, with an answer within an hour at any time when the problem is critical. Microsoft's Unified plan has no public price.`,
+  },
+  {
+    q: 'Do startup credits make support cheaper?',
+    a: 'They do not lower the fee. AWS and Google Cloud take the percentage of your charges before credits and discounts, so you can have an AWS bill of $0 and still owe 9% of what you used. Whether a credit may pay the fee itself depends on the credit. Azure Prepayment cannot be used for support.',
+  },
+  {
+    q: 'Can I buy support for one month only?',
+    a: 'Yes, with AWS Business Support+, Google Cloud Standard and the Azure plans. AWS and Google Cloud charge for at least 30 days. AWS refunds the rest of a later month when you cancel, but never below the minimum price, and it may refuse customers who sign up and cancel often. Azure renews each month until you turn that off, and gives no refund.',
+  },
+];
+
+const title = datedTitle('Cloud Support Pricing: AWS, Google, Azure', latestOf(...checked));
+const desc = `AWS Business Support+ costs ${pct}% of your bill, at least ${planPrice(plus.min_usd)}. See what support costs at AWS, Google Cloud, Azure and DigitalOcean for your own bill.`;
+const jsonLd = [
+  buildBreadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Calculators', path: '/calculators/' }, { name: 'Cloud support pricing', path: '/cloud-support-pricing/' }]),
+  buildFaqSchema(faqs),
+];
+/** What a source is, by its address. The first match counts. */
+const SOURCES: [RegExp, string][] = [
+  [/\/ar\/premiumsupport/, 'old rates, on the Arabic price page'], [/plans\/developers/, 'old Developer plan'], [/plans\/business\/$/, 'old Business plan'], [/support-plans-eos/, 'end of the old plans'],
+  [/premiumsupport\/pricing/, 'prices'], [/faqs/, 'questions'], [/working-hours/, 'working hours'], [/docs\/standard/, 'Standard'], [/docs\/enhanced/, 'Enhanced'], [/support-levels\/business/, 'Business'], [/support-levels\/standard/, 'Standard'], [/docs\.fly/, 'guide'],
+];
+const link = (url: string) => SOURCES.find(([re]) => re.test(url))?.[1] ?? 'plans';
+---
+<BaseLayout title={title} description={desc} active="calculators" canonicalPath="/cloud-support-pricing/" jsonLd={jsonLd}>
+  <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/calculators/">Calculators</a> / Cloud support pricing</nav>
+  <h1>What does support from AWS, Google Cloud and Azure cost?</h1>
+  <p class="subtitle">When your database is down at night, a support plan decides whether an engineer answers. Some vendors charge a share of your whole bill for that, others a fixed price. Last checked {checkedSpan(checked)}.</p>
+
+  <div class="answer-box">
+    <strong>Direct answer:</strong> for an AWS bill of $5,000 a month, Business Support+ costs {cost(plus, 5_000)}: {pct}% of the first $10,000, and never less than {planPrice(plus.min_usd)} for each account. For a critical system that is down, the goal is an answer within 30 minutes. Google Cloud takes {cost(gEnhanced, 5_000)} for an answer within an hour at any time, or {cost(gStandard, 5_000)} for answers in working hours. Azure has fixed prices: {planPrice(aStandard.min_usd)} a month for an answer within an hour, whatever you spend. <a href="#aws">AWS Developer Support and Business Support ended on {longDate(ENDED)}.</a>
+  </div>
+
+  <div class="panel stack-gap" id="calculator">
+    <h2>Support for your bill, cheapest first</h2>
+    <NeedsScript />
+    <div class="action-row" role="group" aria-label="Examples">
+      {SUPPORT_EXAMPLES.map((e, i) => <button type="button" class:list={['preset-btn', { active: i === 0 }]} aria-pressed={i === 0 ? 'true' : 'false'} data-example={e.id}>{e.label}</button>)}
+    </div>
+    <div class="calc-controls">
+      <div class="control-group">
+        <label for="cs-bill">Cloud bill a month ($)</label>
+        <input id="cs-bill" type="number" min="0" max={MAX_BILL} step="any" value={start.bill} />
+      </div>
+      <div class="control-group">
+        <label for="cs-minutes">First answer within</label>
+        <select id="cs-minutes">
+          {SPEEDS.map((s) => <option value={s.minutes} selected={s.minutes === start.minutes}>{s.label}</option>)}
+        </select>
+      </div>
+      <div class="control-group">
+        <label for="cs-accounts">AWS accounts</label>
+        <input id="cs-accounts" type="number" min="1" max={MAX_ACCOUNTS} step="1" value={start.accounts} />
+      </div>
+    </div>
+    <p class="visually-hidden" role="status" id="cs-status"></p>
+    <div class="calc-result"><strong id="cs-headline">{supportHeadline(rows, start)}</strong></div>
+    <div class="table-scroll">
+      <table class="ledger versus">
+        <thead><tr><th>Plan</th><th class="num">First answer</th><th class="num">Your month</th></tr></thead>
+        <tbody id="cs-rows">
+          {rows.map((r) => (
+            <tr>
+              <td><strong>{planName(r.vendor, r.plan)}</strong><div class="field-note">{supportDetail(r, start)}</div></td>
+              <td class="num">{supportSpeed(r.plan)}</td>
+              <td class="num"><strong>{supportMonth(r)}</strong></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="field-note" style="margin:10px 0;">Enter your bill before discounts and credits, because that is what AWS and Google Cloud count. The fee comes on top of it. "First answer" is the vendor's goal for the most urgent kind of problem. It is not a guarantee, and not the time until the problem is solved. What counts as urgent differs: <a href="#plans">see each vendor's words</a>. With several AWS accounts we share the bill equally between them. Without tax.</p>
+    <button type="button" class="btn" id="cs-copy">Copy link to this estimate</button>
+  </div>
+
+  <div class="panel" id="aws">
+    <h2>AWS Developer and Business Support ended: what you pay now</h2>
+    <p class="panel-note">Since {longDate(ENDED)}, Business Support+ is the only paid AWS plan below {planPrice(enterprise.min_usd)} a month.</p>
+    <div class="table-scroll">
+      <table class="ledger versus">
+        <thead><tr><th>AWS bill a month</th><th class="num">Developer (ended)</th><th class="num">Business (ended)</th><th class="num">Business Support+</th></tr></thead>
+        <tbody>
+          {AWS_BILLS.map((b) => (
+            <tr>
+              <td><strong>{planPrice(b)}</strong></td>
+              <td class="num">{cost(oldDeveloper, b)}</td>
+              <td class="num">{cost(oldBusiness, b)}</td>
+              <td class="num"><strong>{cost(plus, b)}</strong></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <ul style="margin:12px 0 0;">
+      <li><strong>You had Business Support:</strong> the new plan costs less for every bill, by up to {planPrice(most)} a month. When a critical system is down, the goal is an answer within 30 minutes in place of an hour.</li>
+      <li><strong>You had Developer Support:</strong> the new plan costs up to three times as much, or you go without technical answers. In return it answers at night and on weekends too. Developer Support had a goal of 12 working hours at best.</li>
+      <li><strong>AWS does not move you.</strong> You choose the plan yourself on the <a href="https://docs.aws.amazon.com/awssupport/latest/user/changing-support-plans.html" target="_blank" rel="noopener noreferrer">Support Plans page of the AWS console</a>. A Developer Support account that does nothing has only the free Basic plan now.</li>
+      <li><strong>Every account pays its own minimum.</strong> A bill of $5,000 costs {cost(plus, 5_000)} in one account and {cost(plus, 5_000, 20)} when 20 accounts share it. You can turn the plan on for a single account, such as the one with production in it.</li>
+      <li><strong>A payment in advance counts at once.</strong> If you buy a Savings Plan for {planPrice(ADVANCE)} in a month with a bill of $5,000, that month's fee rises from {cost(plus, 5_000)} to {cost(plus, 5_000 + ADVANCE)}. If you already had it when you sign up for support, only one month's share of it counts.</li>
+    </ul>
+  </div>
+
+  <div class="panel" id="bills">
+    <h2>The same bill at each cloud</h2>
+    <p class="panel-note">A share of the bill is cheap while you are small and grows with you. A fixed price does not.</p>
+    <div class="table-scroll">
+      <table class="ledger versus">
+        <thead><tr><th>Plan</th>{BILLS.map((b) => <th class="num">Bill of {planPrice(b)}</th>)}</tr></thead>
+        <tbody>
+          {clouds.flatMap((v) => sold(v).filter((p) => p.min_usd > 0).map((p) => (
+            <tr>
+              <td><strong>{planName(v, p)}</strong><div class="field-note">First answer: {supportSpeed(p)}{p.hours === 'always' && ', at any time'}</div></td>
+              {BILLS.map((b) => <td class="num">{p.at_least && 'from '}{cost(p, b)}</td>)}
+            </tr>
+          )))}
+        </tbody>
+      </table>
+    </div>
+    <p style="margin:10px 0 0;">Google Cloud still sells what AWS has just ended: its Standard plan has the price of the old AWS Developer Support, and its Enhanced plan that of the old Business Support. Prices of AWS and Google Cloud elsewhere on TierLedge do not include support. If you need it, add {pct}% or {gEnhanced.rates[0].pct}% to them.</p>
+  </div>
+
+  <div class="panel" id="plans">
+    <h2>All plans, and what each vendor promises</h2>
+    <div class="table-scroll">
+      <table class="ledger stack">
+        <thead><tr><th>Vendor</th><th>Plans</th><th>What a share is taken from</th></tr></thead>
+        <tbody>
+          {clouds.map((v) => (
+            <tr id={v.id}>
+              <td><strong>{v.name}</strong><div class="field-note">Free: {v.free} {v.sources.map((url, i) => <>{i > 0 && ', '}<a href={url} target="_blank" rel="noopener noreferrer">{link(url)}</a></>)}</div></td>
+              <td class="full" data-label="Plans">{sold(v).map((p) => <div style="margin-bottom:8px;"><strong>{p.name}.</strong>{' '}{planRule(p)}. {p.answer}.{p.extra && ` ${p.extra}.`}</div>)}</td>
+              <td class="full" data-label="What a share is taken from">{v.counts}<div class="field-note">{v.note}</div></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p style="margin:10px 0 0;">AWS's English price page no longer shows the rates of the two old plans. We read them on its Arabic version, which still had them on January 1, 2027.</p>
+  </div>
+
+  <div class="panel" id="included">
+    <h2>Where an answer is part of the price</h2>
+    <p class="panel-note">These hosts name no price for support alone. What you get depends on the plan you already pay for.</p>
+    <div class="table-scroll">
+      <table class="ledger stack">
+        <thead><tr><th>Host</th><th>Who gets technical answers</th><th>How</th><th>Faster</th></tr></thead>
+        <tbody>
+          {ds.support_included.map((h) => (
+            <tr id={h.id}>
+              <td><strong>{h.service_id ? <a href={`/services/${h.service_id}/`}>{h.name}</a> : h.name}</strong></td>
+              <td class="full" data-label="Who gets technical answers">{h.plan}{h.without && <div class="field-note">{h.without}.</div>}</td>
+              <td class="full" data-label="How">{h.answer}. <a href={h.sources[0]} target="_blank" rel="noopener noreferrer">Source</a></td>
+              <td class="full" data-label="Faster">{h.faster ? `${h.faster}.` : 'No faster plan on its page.'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p style="margin:10px 0 0;" id="mongodb-atlas"><strong>MongoDB Atlas</strong> does sell support on its own, as a share of what you use. Since January 2027 its Developer plan is included with every cluster from M10 up, with an answer within 8 hours. Without such a cluster it costs {atlasDeveloper.rates[0].pct}% of your use, at least {planPrice(atlasDeveloper.min_usd)} a month. Pro answers within 2 hours and costs {atlasPro.rates[0].pct}% of your use, at least {planPrice(atlasPro.min_usd)} a month: {cost(atlasPro, 2_000)} for a use of $2,000 and {cost(atlasPro, 10_000)} for $10,000. <a href={vendor('mongodb-atlas').sources[0]} target="_blank" rel="noopener noreferrer">MongoDB's support plans</a>.</p>
+  </div>
+
+  <div class="panel" id="need-it">
+    <h2>Before you pay for a plan</h2>
+    <ul style="margin-bottom:0;">
+      <li><strong>For a side project you hardly need one.</strong> Questions about the bill are free at each of these clouds, and their status pages show outages that are not your fault.</li>
+      <li><strong>For one hard problem, buy one month.</strong> With a bill of $300, Business Support+ costs {cost(plus, 300)} for the 30 days you have to take. Turn it off afterwards.</li>
+      <li><strong>Funded startups can get it for free.</strong> Google's Scale program adds <a href={startup} target="_blank" rel="noopener noreferrer">up to $12,000 of Enhanced Support for a year</a> to <a href="/credits/google-cloud-scale/">its credits</a>.</li>
+      <li><strong>A smaller bill makes support cheaper too.</strong> At AWS and Google Cloud, every dollar you save on servers can save another 3 to 10 cents of support. <a href="/hosting-pricing/">Compare what hosts charge for the same app</a>.</li>
+    </ul>
+  </div>
+
+  <div class="panel">
+    <h2>Questions about cloud support prices</h2>
+    <div class="faq-list">
+      {faqs.map((f) => (<div class="faq-item"><h3>{f.q}</h3><p>{f.a}</p></div>))}
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Sources and the next step</h2>
+    <p style="margin:0;">Every price comes from the vendor's own pages, which are linked at each vendor above. No vendor pays for a place on this page. Next: <a href="/postgres-pricing/">what the database costs on Amazon RDS, Google Cloud SQL and others</a>, <a href="/credits/">startup credits that pay the cloud bill</a>, <a href="/spending-limits/">which vendors let you cap the bill</a>, and <a href="/price-changes/">what else changes in price soon</a>.</p>
+  </div>
+
+  <script>
+    import '../scripts/supportCalculator';
+  </script>
+</BaseLayout>

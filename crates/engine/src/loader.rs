@@ -2,7 +2,7 @@ use std::collections::HashSet;
 use std::fs;
 use std::path::Path;
 
-use crate::schema::{ActionsRules, AppHost, AppHostKind, ChangelogEntry, ClosingModel, CodingBuyer, CodingTool, ComingChange, CopilotRules, CreditProgram, CronService, Dataset, EmbeddingModel, ImageModel, JobService, LlmModel, LogRule, ModelHost, OpenModel, PaymentService, Preset, PriceStep, ProjectBilling, ProjectRule, RecordUpdate, Sandbox, SandboxSize, SearchApi, ServerList, Service, SpeechModel, SpendControl, SpendLimit, StorageService, TranscriptionModel, VectorStore};
+use crate::schema::{ActionsRules, AppHost, AppHostKind, ChangelogEntry, ClosingModel, CodingBuyer, CodingTool, ComingChange, CopilotRules, CreditProgram, CronService, Dataset, EmbeddingModel, ImageModel, JobService, LlmModel, LogRule, ModelHost, OpenModel, PaymentService, Preset, PriceStep, ProjectBilling, ProjectRule, RecordUpdate, Sandbox, SandboxSize, SearchApi, ServerList, Service, SpeechModel, SpendControl, SpendLimit, StorageService, SupportIncluded, SupportVendor, TranscriptionModel, VectorStore};
 
 pub fn load_dataset(data_dir: &Path) -> Result<Dataset, String> {
     let mut services: Vec<Service> = load_dir(&data_dir.join("services"))?;
@@ -38,9 +38,11 @@ pub fn load_dataset(data_dir: &Path) -> Result<Dataset, String> {
     let coding_plans: Vec<CodingTool> = load_file(&data_dir.join("coding_plans.json"))?;
     let job_services: Vec<JobService> = load_file(&data_dir.join("job_services.json"))?;
     let cron_services: Vec<CronService> = load_file(&data_dir.join("cron_services.json"))?;
+    let support_plans: Vec<SupportVendor> = load_file(&data_dir.join("support_plans.json"))?;
+    let support_included: Vec<SupportIncluded> = load_file(&data_dir.join("support_included.json"))?;
     let mut updates: Vec<RecordUpdate> = load_file(&data_dir.join("updates.json"))?;
     updates.sort_by(|a, b| b.date.cmp(&a.date));
-    let ds = Dataset { services, storage, payments, models, older_models, closing_models, coming_changes, spend_limits, project_rules, copilot, github_actions, log_costs, transcription, text_to_speech, image_generation, embeddings, vector_stores, sandboxes, search_apis, app_hosts, server_lists, open_models, model_hosts, coding_plans, job_services, cron_services, credits, presets, changelog, updates };
+    let ds = Dataset { services, storage, payments, models, older_models, closing_models, coming_changes, spend_limits, project_rules, copilot, github_actions, log_costs, transcription, text_to_speech, image_generation, embeddings, vector_stores, sandboxes, search_apis, app_hosts, server_lists, open_models, model_hosts, coding_plans, job_services, cron_services, support_plans, support_included, credits, presets, changelog, updates };
     validate_dataset(&ds)?;
     Ok(ds)
 }
@@ -368,6 +370,43 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
         }
         if c.sources.is_empty() || c.sources.iter().any(|url| !url.starts_with("https://")) {
             return Err(format!("cron service {} has no https:// source", c.id));
+        }
+    }
+    let mut support_ids = HashSet::new();
+    for v in &ds.support_plans {
+        validate_date(&v.last_verified, &v.id)?;
+        if !support_ids.insert(v.id.as_str()) || [&v.name, &v.free, &v.counts, &v.note].iter().any(|text| text.is_empty()) || v.plans.iter().all(|p| p.ended.is_some()) {
+            return Err(format!("support of {} is a duplicate, has an empty field or sells no plan", v.id));
+        }
+        if v.sources.is_empty() || v.sources.iter().any(|url| !url.starts_with("https://")) {
+            return Err(format!("support of {} has no https:// source", v.id));
+        }
+        let mut names = HashSet::new();
+        for p in &v.plans {
+            if !names.insert(p.name.as_str()) || p.name.is_empty() || p.answer.is_empty() || p.min_usd < 0.0 || p.urgent_minutes <= 0.0 {
+                return Err(format!("support plan {} of {} is a duplicate, has no price or says nothing about the answer", p.name, v.id));
+            }
+            if let Some(day) = &p.ended {
+                validate_date(day, &v.id)?;
+            }
+            // Each step starts where the one before it ends, and the last one covers every bill.
+            let rising = p.rates.windows(2).all(|w| w[0].up_to_usd.is_some_and(|a| w[1].up_to_usd.is_none_or(|b| b > a)));
+            if !rising || p.rates.last().is_some_and(|r| r.up_to_usd.is_some()) || p.rates.iter().any(|r| r.pct <= 0.0 || r.pct >= 100.0) {
+                return Err(format!("support plan {} of {} has steps out of order, or none for a large bill", p.name, v.id));
+            }
+        }
+    }
+    let mut included_ids = HashSet::new();
+    for h in &ds.support_included {
+        validate_date(&h.last_verified, &h.id)?;
+        if !included_ids.insert(h.id.as_str()) || [&h.name, &h.plan, &h.answer].iter().any(|text| text.is_empty()) {
+            return Err(format!("included support of {} is a duplicate or has an empty field", h.id));
+        }
+        if h.service_id.as_deref().is_some_and(|id| !svc_ids.contains(id)) {
+            return Err(format!("included support of {} names a service that does not exist", h.id));
+        }
+        if h.sources.is_empty() || h.sources.iter().any(|url| !url.starts_with("https://")) {
+            return Err(format!("included support of {} has no https:// source", h.id));
         }
     }
 
@@ -841,6 +880,8 @@ pub fn validate_dataset(ds: &Dataset) -> Result<(), String> {
         .chain(ds.coding_plans.iter().map(|x| &x.id).map(within("coding_plans")))
         .chain(ds.job_services.iter().map(|x| &x.id).map(within("job_services")))
         .chain(ds.cron_services.iter().map(|x| &x.id).map(within("cron_services")))
+        .chain(ds.support_plans.iter().map(|x| &x.id).map(within("support_plans")))
+        .chain(ds.support_included.iter().map(|x| &x.id).map(within("support_included")))
         .chain(ds.log_costs.iter().map(|x| &x.id).map(within("log_costs")))
         .chain(ds.spend_limits.iter().map(|x| &x.id).map(within("spend_limits")))
         .chain(ds.project_rules.iter().map(|x| &x.service_id).map(within("project_rules")))

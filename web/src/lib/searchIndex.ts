@@ -174,6 +174,10 @@ export function searchEntries(ds: Dataset): SearchEntry[] {
   for (const r of ds.github_actions.runners) add('GitHub Actions', '/github-actions-pricing/', `GitHub Actions ${r.name}`, `${rate(r.usd_per_minute)} a minute`, `runner ci ${r.label ?? ''}`, 1);
   for (const j of ds.job_services) add('Background jobs', `/background-job-pricing/#${j.id}`, j.name, jobPrice(j), `${j.provider} background jobs queue worker workflow durable execution`, 4);
   for (const c of ds.cron_services) add('Cron jobs', `/background-job-pricing/#${c.id}`, c.name, `Free: ${c.free[0].toLowerCase()}${c.free.slice(1)}`, `${c.provider} cron schedule scheduler scheduled`, 2);
+  for (const v of ds.support_plans) {
+    const low = v.plans.filter((p) => !p.ended && p.min_usd > 0).reduce((a, b) => (b.min_usd < a.min_usd ? b : a));
+    add('Support plans', `/cloud-support-pricing/#${v.id}`, `${v.name} support plans`, `${low.name} from ${planPrice(low.min_usd)} a month${low.rates.length > 0 ? `, or ${low.rates[0].pct}% of the bill` : ''}`, `cost pricing technical help ticket ${v.plans.map((p) => p.name).join(' ')}`, 3);
+  }
   // Other names that people type for these tools.
   const alsoCalled: Record<string, string> = { 'Grok Build': 'supergrok', Cursor: 'anysphere', 'JetBrains AI': 'junie air assistant', Amp: 'ampcode sourcegraph' };
   for (const t of ds.coding_plans.filter((x) => x.id !== 'github-copilot')) {

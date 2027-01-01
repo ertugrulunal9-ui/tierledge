@@ -4,7 +4,7 @@ use crate::schema::{
     ImageModel, ImageUse, JobEstimate, JobService, JobUse, LayerEstimate, LlmModel, LogEstimate, LogRule, LogUse, PaymentEstimate, PaymentService, PaymentUse, PriceStep, ProjectBilling,
     ProjectEstimate, ProjectPlan, ProjectRule, ProjectUse, REQUESTS_PER_USER, Sandbox, SandboxEstimate, SandboxSize, SandboxUse, ScalingPoint, SearchApi, SearchEstimate, SearchUse,
     ServerEstimate, ServerList, ServerNeed, Service, SimulationOutput, SpeechModel, SpeechUse, SsoEstimate, SsoPlan, StackInput, StorageEstimate, StoragePlan, StorageService, StorageStep,
-    StorageUse, SwapPair, Tier, Timestamps, TranscriptionModel, TranscriptionUse, TriggeredCliff, VectorEstimate, VectorServer, VectorStore, VectorUnit, VectorUse,
+    StorageUse, SupportEstimate, SupportPlan, SupportUse, SwapPair, Tier, Timestamps, TranscriptionModel, TranscriptionUse, TriggeredCliff, VectorEstimate, VectorServer, VectorStore, VectorUnit, VectorUse,
 };
 
 /// Lifts a half that has no exact binary form (27.175) back to a half, so it rounds up as on an invoice.
@@ -1473,6 +1473,21 @@ pub fn estimate_jobs(s: &JobService, u: JobUse) -> Option<JobEstimate> {
         }
     }
     best
+}
+
+/// What a support plan costs in a month with such a bill.
+pub fn estimate_support(p: &SupportPlan, u: SupportUse) -> SupportEstimate {
+    let accounts = if p.per_account { u.accounts.max(1.0) } else { 1.0 };
+    let bill = u.bill_usd / accounts;
+    let mut from = 0.0;
+    let mut usd = 0.0;
+    for step in &p.rates {
+        let to = step.up_to_usd.unwrap_or(f64::INFINITY).min(bill);
+        usd += (to - from).max(0.0) * step.pct / 100.0;
+        from = to.max(from);
+    }
+    let share = round2(usd);
+    SupportEstimate { monthly_usd: round2(share.max(p.min_usd) * accounts), minimum: !p.rates.is_empty() && share < p.min_usd }
 }
 
 /// The best plan of a coding tool for a budget: the dearest one that each person can have for it, because it includes the most.

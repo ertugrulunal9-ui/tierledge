@@ -2466,6 +2466,51 @@ fn job_bills_match_the_vendors_own_numbers() {
 }
 
 #[test]
+fn support_plans_match_the_vendors_own_examples() {
+    use tierledge_engine::pricing::estimate_support;
+    use tierledge_engine::schema::SupportUse;
+    let data = ds();
+    let find = |vendor: &str, plan: &str| data.support_plans.iter().find(|v| v.id == vendor).and_then(|v| v.plans.iter().find(|p| p.name == plan)).unwrap_or_else(|| panic!("no {plan} at {vendor}"));
+    let fee = |vendor: &str, plan: &str, bill_usd: f64, accounts: f64| {
+        let e = estimate_support(find(vendor, plan), SupportUse { bill_usd, accounts });
+        (e.monthly_usd, e.minimum)
+    };
+
+    // AWS's examples: $20K, $750K and $1.5M. The old plans: $2,000 and $12,000.
+    assert_eq!(fee("aws", "Business Support+", 20_000.0, 1.0), (1_600.0, false));
+    assert_eq!(fee("aws", "Enterprise Support", 750_000.0, 1.0), (52_000.0, false));
+    assert_eq!(fee("aws", "Unified Operations", 1.5e6, 1.0), (130_000.0, false));
+    assert_eq!((fee("aws", "Developer Support", 2_000.0, 1.0), fee("aws", "Business Support", 12_000.0, 1.0)), ((60.0, false), (1_140.0, false)));
+    // MongoDB's examples: $2,000 and $10,000.
+    assert_eq!((fee("mongodb-atlas", "Pro", 2_000.0, 1.0), fee("mongodb-atlas", "Pro", 10_000.0, 1.0)), ((799.0, true), (2_000.0, false)));
+    // AWS takes the fee for each account, so ten accounts pay ten minimums. Enterprise adds the accounts up.
+    assert_eq!((fee("aws", "Business Support+", 1_000.0, 10.0), fee("aws", "Business Support+", 50_000.0, 10.0)), ((290.0, true), (4_500.0, false)));
+    assert_eq!(fee("aws", "Enterprise Support", 60_000.0, 10.0), (6_000.0, false));
+    assert_eq!((fee("google-cloud", "Standard Support", 5_000.0, 10.0), fee("google-cloud", "Enhanced Support", 300_000.0, 1.0)), ((150.0, false), (15_900.0, false)));
+    // A flat price has no minimum.
+    assert_eq!((fee("azure", "Standard", 1e6, 5.0), fee("digitalocean", "Starter", 0.0, 1.0)), ((100.0, false), (0.0, false)));
+}
+
+#[test]
+fn support_records_are_checked() {
+    use tierledge_engine::loader::validate_dataset;
+    use tierledge_engine::schema::Dataset;
+    let broken = |change: &dyn Fn(&mut Dataset)| {
+        let mut data = ds();
+        change(&mut data);
+        validate_dataset(&data).is_err()
+    };
+    assert!(!broken(&|_| {}));
+    assert!(broken(&|d| d.support_plans[1].id = d.support_plans[0].id.clone()));
+    assert!(broken(&|d| d.support_plans[0].plans[2].rates.swap(0, 1)));
+    assert!(broken(&|d| { d.support_plans[0].plans[2].rates.pop(); }));
+    assert!(broken(&|d| for p in &mut d.support_plans[2].plans { p.ended = Some("2027-01-01".into()) }));
+    assert!(broken(&|d| d.support_plans[0].plans[1].name = d.support_plans[0].plans[0].name.clone()));
+    assert!(broken(&|d| d.support_included[0].service_id = Some("gone".into())));
+    assert!(broken(&|d| d.support_included[0].sources.clear()));
+}
+
+#[test]
 fn job_records_are_checked() {
     use tierledge_engine::loader::validate_dataset;
     use tierledge_engine::schema::Dataset;

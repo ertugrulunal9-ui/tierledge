@@ -50,6 +50,8 @@ export function calculatorSets(ds: Dataset): CalculatorSet[] {
     set('coding_plans', 'AI coding tools', '/ai-coding-pricing/', ds.coding_plans, (r) => ({ id: r.id, name: `${r.name} plans`, url: r.sources[0] })),
     set('job_services', 'Background jobs and queues', '/background-job-pricing/', ds.job_services, (r) => ({ id: r.id, name: r.name, url: r.sources[0] })),
     set('cron_services', 'Cron jobs', '/background-job-pricing/', ds.cron_services, (r) => ({ id: r.id, name: r.name, url: r.sources[0] })),
+    set('support_plans', 'Support plans', '/cloud-support-pricing/', ds.support_plans, (r) => ({ id: r.id, name: `${r.name} support plans`, url: r.sources[0] })),
+    set('support_included', 'Support of smaller hosts', '/cloud-support-pricing/', ds.support_included, (r) => ({ id: r.id, name: `${r.name} support`, url: r.sources[0] })),
     whole('copilot', 'GitHub Copilot price list', '/github-copilot-credits/', ds.copilot.last_verified, ds.copilot.sources.models),
     whole('github_actions', 'GitHub Actions price list', '/github-actions-pricing/', ds.github_actions.last_verified, ds.github_actions.sources.rates),
     set('log_costs', 'Log prices', '/log-pricing/', ds.log_costs, (r) => ({ id: r.id, name: `${r.name} logs`, url: r.sources[0] })),

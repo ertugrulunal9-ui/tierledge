@@ -42,7 +42,7 @@ export function latestOf(...dates: string[]): string {
 export function verifiedRange(ds: Dataset): { oldest: string; newest: string } {
   const dates = [
     ds.services, ds.storage, ds.payments, ds.models, ds.older_models, ds.credits, ds.closing_models, ds.coming_changes.filter((c) => c.date === null || (c.until ?? c.date) >= BUILD_DATE), ds.spend_limits, ds.project_rules, ds.log_costs,
-    ds.transcription, ds.text_to_speech, ds.image_generation, ds.embeddings, ds.vector_stores, ds.sandboxes, ds.search_apis, ds.app_hosts, ds.server_lists, ds.model_hosts, ds.coding_plans, ds.job_services, ds.cron_services, [ds.copilot, ds.github_actions],
+    ds.transcription, ds.text_to_speech, ds.image_generation, ds.embeddings, ds.vector_stores, ds.sandboxes, ds.search_apis, ds.app_hosts, ds.server_lists, ds.model_hosts, ds.coding_plans, ds.job_services, ds.cron_services, ds.support_plans, ds.support_included, [ds.copilot, ds.github_actions],
   ].flatMap((rows: { last_verified: string }[]) => rows.map((r) => r.last_verified)).sort();
   return { oldest: dates[0], newest: dates[dates.length - 1] };
 }

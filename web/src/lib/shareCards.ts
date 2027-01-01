@@ -1,4 +1,5 @@
 import { JOB_EXAMPLES, jobMonth, rankJobs } from './backgroundJobs';
+import { planName, rankSupport, SUPPORT_EXAMPLES, supportMonth } from './supportPlans';
 import { CODING_EXAMPLES, rankCoding, toolName } from './codingPlans';
 import bundle from '../data/bundle.json';
 import { count as actionCount, minutesFor } from './actions';
@@ -392,6 +393,15 @@ cards.set('/background-job-pricing/', {
   note: sentence('A month with 100,000 jobs of 3 steps.', ofMany(jobRows.map((r) => r.est!.monthly_usd), 'services')),
   checked: month(...ds.job_services.map((j) => j.last_verified)),
   rows: spread(jobRows).map((r) => ({ label: r.service.name, values: [`${jobMonth(r, JOB_EXAMPLES[0].state)}/mo`] })),
+});
+
+const supportRows = rankSupport(ds, SUPPORT_EXAMPLES[0].state);
+cards.set('/cloud-support-pricing/', {
+  section: 'Cloud support plans',
+  title: 'What does cloud support cost?',
+  note: 'For a bill of $5,000 a month, with an answer within an hour at any time.',
+  checked: month(...ds.support_plans.map((v) => v.last_verified)),
+  rows: supportRows.filter((r, i) => supportRows.findIndex((x) => x.vendor === r.vendor) === i).slice(0, 4).map((r) => ({ label: planName(r.vendor, r.plan), values: [`${supportMonth(r)}/mo`] })),
 });
 
 const codingRows = rankCoding(ds, CODING_EXAMPLES[0].state);

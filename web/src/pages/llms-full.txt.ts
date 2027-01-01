@@ -1,4 +1,5 @@
 import { jobPlanLine } from '../lib/backgroundJobs';
+import { planRule } from '../lib/supportPlans';
 import { planCost, planIncludes, yearCost } from '../lib/codingPlans';
 import { specs } from '../lib/serverLists';
 import { embeddingBadge, embeddingPrice } from '../lib/embeddings';
@@ -166,6 +167,16 @@ export async function GET(): Promise<Response> {
   }
   lines.push(`## Cron Jobs (${all.cron_services.length} services)`, '');
   for (const c of all.cron_services) lines.push(`- **${c.name}**: free: ${c.free}. After that: ${c.paid}. How often: ${c.often}. Runs on: ${c.runs_on}.${c.note ? ` ${c.note}` : ''} Checked ${c.last_verified} at ${c.sources[0]}`);
+  lines.push('');
+
+  lines.push(`## Support Plans (${all.support_plans.length} vendors)`, '', 'Prices a month in US dollars without tax. The times are goals for a first answer.', '');
+  for (const v of (bundle as unknown as Dataset).support_plans) {
+    lines.push(`### ${v.name}`, '');
+    for (const p of v.plans) lines.push(`- **${p.name}**${p.ended ? ` (ended on ${p.ended})` : ''}: ${planRule(p)}. ${p.answer}.${p.extra ? ` ${p.extra}.` : ''}`);
+    lines.push(`- Free: ${v.free} A share is taken from: ${v.counts} ${v.note} Checked ${v.last_verified} at ${v.sources[0]}`, '');
+  }
+  lines.push(`## Hosts that Include Support (${all.support_included.length} hosts)`, '');
+  for (const h of all.support_included) lines.push(`- **${h.name}**: ${h.plan}. ${h.answer}.${h.without ? ` ${h.without}.` : ''}${h.faster ? ` Faster: ${h.faster}.` : ''} Checked ${h.last_verified} at ${h.sources[0]}`);
   lines.push('');
 
   lines.push(`## AI Coding Tools (${all.coding_plans.length} tools)`, '', 'US prices a month without tax. The amounts of usage of two tools cannot be compared unless they are in dollars.', '');

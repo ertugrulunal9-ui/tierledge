@@ -1215,6 +1215,71 @@ export interface JobEstimate {
   formula: string;
 }
 
+export interface SupportPlan {
+  name: string;
+  /** The price of a month, and the least that a plan with rates costs. */
+  min_usd: number;
+  /** A share of the customer's bill, step by step. Empty when the price does not depend on the bill. */
+  rates: { up_to_usd: number | null; pct: number }[];
+  /** Every account has a fee of its own. */
+  per_account: boolean;
+  /** The vendor names only the lowest price. */
+  at_least: boolean;
+  /** The first answer to the most urgent question this plan takes. */
+  urgent_minutes: number;
+  /** When that answer comes: at night and on weekends too, in working hours only, or the vendor does not say. */
+  hours: 'always' | 'working' | 'unstated';
+  /** What the vendor says about the time of an answer. */
+  answer: string;
+  extra: string | null;
+  /** The day on which the vendor stopped the plan. */
+  ended: string | null;
+}
+
+/** A vendor that sells support on its own (data/support_plans.json). */
+export interface SupportVendor {
+  id: string;
+  name: string;
+  /** What the customer pays the vendor for, and takes the percentage of. */
+  bill: 'cloud' | 'database';
+  /** What customers without a support plan get. */
+  free: string;
+  /** What a percentage is taken from. */
+  counts: string;
+  plans: SupportPlan[];
+  note: string;
+  sources: string[];
+  last_verified: string;
+}
+
+/** A host whose plans include support (data/support_included.json). */
+export interface SupportIncluded {
+  id: string;
+  name: string;
+  service_id: string | null;
+  /** The cheapest plan on which the vendor answers technical questions. */
+  plan: string;
+  answer: string;
+  /** What the plans below it get. */
+  without: string | null;
+  faster: string | null;
+  sources: string[];
+  last_verified: string;
+}
+
+export interface SupportUse {
+  /** The month's bill before discounts and credits. */
+  bill_usd: number;
+  /** Accounts that share this bill equally. */
+  accounts: number;
+}
+
+export interface SupportEstimate {
+  monthly_usd: number;
+  /** The lowest price of the plan is more than its share of the bill. */
+  minimum: boolean;
+}
+
 /** An AI coding tool with the plans it is sold in (data/coding_plans.json). */
 export interface CodingTool {
   id: string;
@@ -1482,6 +1547,8 @@ export interface Dataset {
   coding_plans: CodingTool[];
   job_services: JobService[];
   cron_services: CronService[];
+  support_plans: SupportVendor[];
+  support_included: SupportIncluded[];
   credits: CreditProgram[];
   presets: Preset[];
   changelog: ChangelogEntry[];

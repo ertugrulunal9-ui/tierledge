@@ -1,0 +1,132 @@
+[
+  {
+    "id": "railway",
+    "name": "Railway",
+    "service_id": "railway",
+    "plan": "Pro, from $20 a month",
+    "answer": "Usually within 72 hours, in Railway's own forum. Threads can be private",
+    "without": "Free and Hobby: the community answers",
+    "faster": "Within 1 hour in an outage, at any time, once you spend $5,000 a month",
+    "sources": [
+      "https://docs.railway.com/platform/support"
+    ],
+    "last_verified": "2027-01-01"
+  },
+  {
+    "id": "render",
+    "name": "Render",
+    "service_id": "render",
+    "plan": "Every plan",
+    "answer": "Email and chat, without a promised time",
+    "without": null,
+    "faster": "Promised times are an extra on Pro and Scale, without a public price",
+    "sources": [
+      "https://render.com/pricing"
+    ],
+    "last_verified": "2027-01-01"
+  },
+  {
+    "id": "vercel",
+    "name": "Vercel",
+    "service_id": "vercel",
+    "plan": "Pro, from $20 a month",
+    "answer": "Tickets, without a promised time",
+    "without": "Hobby: the community answers. Tickets only about the bill and signing in",
+    "faster": "Within 2 hours in an outage, at any time, on Enterprise with Premium support",
+    "sources": [
+      "https://vercel.com/legal/support-terms"
+    ],
+    "last_verified": "2027-01-01"
+  },
+  {
+    "id": "netlify",
+    "name": "Netlify",
+    "service_id": "netlify",
+    "plan": "Every plan",
+    "answer": "Email, without a promised time. Paid plans come first",
+    "without": null,
+    "faster": "Support at any hour with promised times on Enterprise",
+    "sources": [
+      "https://www.netlify.com/pricing/"
+    ],
+    "last_verified": "2027-01-01"
+  },
+  {
+    "id": "cloudflare",
+    "name": "Cloudflare",
+    "service_id": "cloudflare",
+    "plan": "Every paid plan",
+    "answer": "Tickets, without a promised time. The Business plan also has chat on weekdays",
+    "without": "Free: the community answers. Tickets only about the account and the bill",
+    "faster": "An emergency telephone line on Enterprise",
+    "sources": [
+      "https://developers.cloudflare.com/support/contacting-cloudflare-support/"
+    ],
+    "last_verified": "2027-01-01"
+  },
+  {
+    "id": "supabase",
+    "name": "Supabase",
+    "service_id": "supabase",
+    "plan": "Pro, from $25 a month",
+    "answer": "Email, without a promised time",
+    "without": "Free: the community answers",
+    "faster": "Email with promised times on Team, and support at any hour on Enterprise",
+    "sources": [
+      "https://supabase.com/pricing"
+    ],
+    "last_verified": "2027-01-01"
+  },
+  {
+    "id": "neon",
+    "name": "Neon",
+    "service_id": "neon",
+    "plan": "Scale",
+    "answer": "Tickets about anything",
+    "without": "Free: the community answers. Launch: tickets about the bill only",
+    "faster": "Large customers can add support from Databricks",
+    "sources": [
+      "https://neon.com/docs/introduction/support"
+    ],
+    "last_verified": "2027-01-01"
+  },
+  {
+    "id": "heroku",
+    "name": "Heroku",
+    "service_id": "heroku",
+    "plan": "Every plan",
+    "answer": "Tickets, without a promised time",
+    "without": null,
+    "faster": "Within 1 hour in an outage with a Premier Success Plan, for Heroku Enterprise customers",
+    "sources": [
+      "https://www.heroku.com/support/"
+    ],
+    "last_verified": "2027-01-01"
+  },
+  {
+    "id": "hetzner",
+    "name": "Hetzner",
+    "service_id": "hetzner",
+    "plan": "Every customer",
+    "answer": "Email, and a telephone line on weekdays from 8 am to 6 pm German time",
+    "without": null,
+    "faster": "For dedicated servers the data centers answer the telephone at any hour",
+    "sources": [
+      "https://www.hetzner.com/support/"
+    ],
+    "last_verified": "2027-01-01"
+  },
+  {
+    "id": "linode",
+    "name": "Linode (Akamai)",
+    "service_id": null,
+    "plan": "Every customer",
+    "answer": "Tickets and a telephone line, 24 hours a day",
+    "without": null,
+    "faster": null,
+    "sources": [
+      "https://techdocs.akamai.com/cloud-computing/docs/help-and-support"
+    ],
+    "last_verified": "2027-01-01"
+  }
+]

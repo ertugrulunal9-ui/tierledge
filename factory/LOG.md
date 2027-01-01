@@ -4,6 +4,10 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
 
 ## 1 Ocak 2027, sürümden sonra (sonraki sürüme girecek)
 
+- `/cloud-support-pricing/`: AWS, Google Cloud, Azure, DigitalOcean, Fly.io, OVHcloud US ve MongoDB Atlas'ın destek planları, hesaplayıcıyla. AWS, Developer ve Business Support'u bugün kapattı.
+  Yerine gelen Business Support+ faturanın %9'u, hesap başına en az $29. Eski Business müşterisi her faturada daha az, eski Developer müşterisi üç katına kadar fazla ödüyor.
+  10 küçük barındırıcıda desteğin hangi planla geldiği de tabloda. Hesap iki motorda da var ve AWS'nin kendi örneğini ($20.000 faturada $1.600) veriyor.
+- Öğrenilen: "satıcı söylemiyor" ayrı bir değer olmalı. Destek saatleri önce evet/hayır tutuluyordu ve Fly.io'nun sessizliği "gece cevap yok" gibi görünüyordu.
 - Astro 5'ten 7'ye geçildi. 264 sayfanın metni ve bütün paylaşım resimleri öncekiyle aynı. `npm audit` uyarısı 9'dan 5'e indi; kalanlar yalnız derlemede çalışan `svgo`'dan geliyor.
 - Öğrenilen: sharp 0.35'te 16'dan fazla renk istenince resim %60 büyüyor. Bir kütüphane yükseltmesinden sonra yalnız görünüme değil, `dist` boyutuna da bakılmalı: trafik krediyle ödeniyor.
 - Kredi programları: AWS'nin ücretli plandaki hesap koşulu ve Google'ın çalışan ilk sürüm ve iş modeli koşulu kayıtlarda yoktu, eklendi. Scaleway ve OVHcloud sayfaları okunamadı, tarihleri değişmedi.

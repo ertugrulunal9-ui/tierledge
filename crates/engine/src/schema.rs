@@ -965,6 +965,8 @@ pub struct Dataset {
     pub coding_plans: Vec<CodingTool>,
     pub job_services: Vec<JobService>,
     pub cron_services: Vec<CronService>,
+    pub support_plans: Vec<SupportVendor>,
+    pub support_included: Vec<SupportIncluded>,
     pub credits: Vec<CreditProgram>,
     pub presets: Vec<Preset>,
     pub changelog: Vec<ChangelogEntry>,
@@ -2170,6 +2172,106 @@ pub struct JobEstimate {
     pub units: f64,
     pub monthly_usd: f64,
     pub formula: String,
+}
+
+/// A share of the customer's bill, up to this much of it. The last step has no end.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SupportStep {
+    pub up_to_usd: Option<f64>,
+    pub pct: f64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SupportPlan {
+    pub name: String,
+    /// The price of a month, and the least that a plan with rates costs.
+    pub min_usd: f64,
+    /// Empty when the price does not depend on the bill.
+    pub rates: Vec<SupportStep>,
+    /// Every account has a fee of its own.
+    pub per_account: bool,
+    /// The vendor names only the lowest price.
+    pub at_least: bool,
+    /// The first answer to the most urgent question this plan takes.
+    pub urgent_minutes: f64,
+    /// When that answer comes.
+    pub hours: SupportHours,
+    /// What the vendor says about the time of an answer.
+    pub answer: String,
+    pub extra: Option<String>,
+    /// The day on which the vendor stopped the plan.
+    pub ended: Option<String>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum SupportHours {
+    /// At night and on weekends too.
+    Always,
+    /// The time counts working hours only.
+    Working,
+    /// The vendor does not say.
+    Unstated,
+}
+
+/// What the customer pays the vendor for, and takes the percentage of.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum SupportBill {
+    Cloud,
+    Database,
+}
+
+/// A vendor that sells support on its own (data/support_plans.json).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SupportVendor {
+    pub id: String,
+    pub name: String,
+    pub bill: SupportBill,
+    /// What customers without a support plan get.
+    pub free: String,
+    /// What a percentage is taken from.
+    pub counts: String,
+    pub plans: Vec<SupportPlan>,
+    pub note: String,
+    pub sources: Vec<String>,
+    pub last_verified: String,
+}
+
+/// A host whose plans include support (data/support_included.json).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SupportIncluded {
+    pub id: String,
+    pub name: String,
+    pub service_id: Option<String>,
+    /// The cheapest plan on which the vendor answers technical questions.
+    pub plan: String,
+    pub answer: String,
+    /// What the plans below it get.
+    pub without: Option<String>,
+    pub faster: Option<String>,
+    pub sources: Vec<String>,
+    pub last_verified: String,
+}
+
+#[derive(Debug, Clone, Copy, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SupportUse {
+    /// The month's bill before discounts and credits.
+    pub bill_usd: f64,
+    /// Accounts that share this bill equally.
+    pub accounts: f64,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct SupportEstimate {
+    pub monthly_usd: f64,
+    /// The lowest price of the plan is more than its share of the bill.
+    pub minimum: bool,
 }
 
 /// An AI coding tool with the plans it is sold in (data/coding_plans.json).

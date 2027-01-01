@@ -35,7 +35,7 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
    - DigitalOcean Postgres: plan değişikliği bütün hesaplara ulaşınca (`https://docs.digitalocean.com/release-notes/upcoming/dbaas-plan-changes/`) `digitalocean-postgres` notundaki
      "account by account" cümlesini kaldır. Yayılma geri çekilirse 8 GB ve üstü Standard fiyatlarını ekle.
    - Veritabanı sayfasında eksik olanlar: Amazon Aurora (tablolarda yok, yalnız bir soruda anlatılıyor), Azure, Railway ve Fly.io Postgres. AWS fiyatları `pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/` dosyasından okunuyor.
-     RDS'te PostgreSQL 13 ve 14'ün ek ücret tarihleri AWS'nin belgelerinde (docs.aws.amazon.com buradan açılmıyor), kayıtta yalnız 12 var.
+     RDS'te PostgreSQL 13 ve 14'ün ek ücret tarihleri AWS'nin belgelerinde (docs.aws.amazon.com artık açık, oku), kayıtta yalnız 12 var.
    - Barındırma sayfasında eksik olabilecekler: Google Cloud Run, AWS (App Runner, Lightsail, Fargate), Azure, Coolify. `data/app_hosts.json` içindeki boylar satıcının listesinden elle seçildi;
      satıcı yeni bir boy eklerse kayıt kendiliğinden öğrenmez. Netlify Server ve Cloudflare Containers da belleğe göre satılıyor, tabloda yoklar. Hetzner CX geri gelirse orada da CPX yerine CX yazılır.
    - E-posta sayfasında eksik olabilecekler: Brevo, MailerSend, Mailtrap, Loops. SendGrid aşım fiyatları Twilio'nun PDF'inden geliyor (fiyat sayfasındaki "Download PDF"); her kontrolde oraya da bak.
@@ -65,7 +65,7 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
 - Depolama sayfasında soğuk saklama sınıfları, ABD dışı bölgeler ve Azure Blob Storage yok. Hetzner'in dolar fiyatı sayfasının kullandığı
   `website-price-api.hetzner.com/api/v1/products/CLOUD_84` (85: ek depolama, 86: ek trafik) adresinde; sayfanın düz metni yalnızca avro gösteriyor.
 - Harcama sınırları: Cloudflare sınırı başka ürünlere de getireceğini yazıyor (R2 gelirse kayıt değişir). AWS'nin eski hesaplara sınır verip vermediği,
-  duraklatılan projede S3 dosyalarının faturalanıp faturalanmadığı ve OpenAI otomatik yüklemesinin varsayılanı belgelerinde bulunamadı (`docs.aws.amazon.com` ve `help.openai.com` bu ortamdan açılmıyor).
+  duraklatılan projede S3 dosyalarının faturalanıp faturalanmadığı ve OpenAI otomatik yüklemesinin varsayılanı belgelerinde bulunamadı (`help.openai.com` bu ortamdan açılmıyor; `docs.aws.amazon.com` artık açık).
 - SSO müşteri sayısı ana hesaplayıcıda da seçilebilsin; şimdilik yalnızca `/sso-pricing/` sayfasında. O sayfaya AWS Cognito gibi yeni kimlik servisleri eklenebilir.
 - DeepSeek için yoğun olmayan saat payı: şu an bütün gün yoğun saat fiyatı kullanılıyor.
 - Kodlama aboneliği mi API mi: Copilot artık kredisini token fiyatıyla yayınlıyor ve sayfası var (`/github-copilot-credits/`). Claude Code ve Codex kotalarını token olarak yazmıyor, onlar için başa baş noktası verilemez. Bütün araçların planları `/ai-coding-pricing/` sayfasında.
@@ -83,7 +83,6 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
 - `/search-api-pricing/`: metinler Google'ın 1 Ocak 2027 kapanışını tarihe bakarak kendiliğinden geçmiş zamana çeviriyor. 1 Ocak'ta Google'ın sayfası hâlâ kapanışı 1 Ocak olarak yazıyordu.
   Olmayanlar: Mistral'ın web araması (fiyatı sayfasından okunamadı), Exa ve Linkup'ın derin aramaları, Bright Data, DataForSEO, SearchApi (okunmadı). Cloudflare'in arama API'si beta'dan çıkınca fiyatını yeniden oku.
   Sonuç başına ek ücret (Exa, Parallel, Firecrawl) hesaplayıcıda yok, tabloda yazıyor.
-- Ocakta MongoDB Atlas'ın ayrılmış sunucularına ücretsiz Developer desteği geliyor (mongodb.com/pricing.md). Başlayınca kaydın notuna ekle.
 - `/background-job-pricing/`: 30 Haziran 2027'den sonra Vercel Cron Jobs kendiliğinden Schedules'a geçiyor: `cron_services.json` içindeki eski kaydı kaldır, Schedules ve Vercel Queues beta'dan çıkınca notlarını düzelt.
   1 Şubat 2027'de Temporal'ın tek başına çalışan activity'lerinin dışa aktarımı ücretli oluyor. Olmayanlar: Google Pub/Sub, Fly.io'nun zamanlanmış makineleri, Netlify'ın zamanlanmış işlevleri (belgeleri buradan açılmıyor),
   Temporal'ın depolaması (metinde var, hesapta yok). Inngest milyon başına düşen fiyatın basamaklarını yayımlamıyor (`at_most`); Vercel bir kuyruk mesajının kaç işlem olduğunu yazmıyor (3 sayıyoruz).
@@ -98,6 +97,7 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
 - `/payment-fees/`: Creem kayıtlı kart taşımayı geliştiriyor, Dodo'nun fiyat sayfası ile soru sayfası PayPal konusunda çelişiyor. Kayıtlar kontrol edilirken ikisine de bak.
   ABD dışındaki satıcının ödeme alma kesintisi (Paddle 15 dolar, Lemon Squeezy %1, Polar en çok %1,25) metinde var, hesapta seçilemiyor.
 - Redis (Upstash, Redis Cloud, sabit boy sunucular): talep kanıtı zayıf, çoğu tartışma 2023'ten eski.
-- Astro 5'ten güncel sürüme geçiş. Bilinen açıklar sunucu ve geliştirme tarafında, sitemiz yalnızca hazır dosya yayınlıyor; yine de geride kalmayalım.
+- `/cloud-support-pricing/` sayfasında bilinmeyenler: Azure Unified'ın fiyatı, MongoDB'nin Enterprise ve 1 saatlik seçeneğinin en az tutarı, Heroku Success Plan fiyatları, Fly.io Premium'un gece de geçerli olup olmadığı,
+  seçim yapmayan eski AWS Business Support hesaplarına ne olduğu. Vultr, Oracle Cloud ve Alibaba okunmadı. AWS'nin eski oranları yalnız Arapça fiyat sayfasındaydı; o sayfa güncellenince kaynak bağlantısını kaldır.
 - `/price-changes/`: listede olmayan, satıcı sayfası buradan açılmayan duyurular: JetBrains abonelikleri (1 Şubat 2027) ve Val Town'ın kapanışı (10 Ocak 2027). RSS'e de eklenebilir,
   ama ilk gün 27 kaydı birden göndermeden. Yeni bir kayıt eklerken hizmeti bizde varsa `service_ids` yaz.

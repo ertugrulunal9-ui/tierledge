@@ -66,6 +66,9 @@ import type {
   StorageService,
   StorageStep,
   StorageUse,
+  SupportEstimate,
+  SupportPlan,
+  SupportUse,
   SwapPair,
   Tier,
   Timestamps,
@@ -1039,6 +1042,21 @@ export function estimateJobs(s: JobService, u: JobUse): JobEstimate | undefined 
     if (!best || monthly_usd < best.monthly_usd) best = { plan: p.name, units, monthly_usd, formula };
   }
   return best;
+}
+
+/** What a support plan costs in a month with such a bill. */
+export function estimateSupport(p: SupportPlan, u: SupportUse): SupportEstimate {
+  const accounts = p.per_account ? Math.max(u.accounts, 1) : 1;
+  const bill = u.bill_usd / accounts;
+  let from = 0;
+  let usd = 0;
+  for (const step of p.rates) {
+    const to = Math.min(step.up_to_usd ?? Infinity, bill);
+    usd += (Math.max(to - from, 0) * step.pct) / 100;
+    from = Math.max(to, from);
+  }
+  const share = round2(usd);
+  return { monthly_usd: round2(Math.max(share, p.min_usd) * accounts), minimum: p.rates.length > 0 && share < p.min_usd };
 }
 
 /**

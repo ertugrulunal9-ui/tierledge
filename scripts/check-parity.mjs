@@ -15,7 +15,7 @@ fs.mkdirSync(tmpDir, { recursive: true });
 fs.writeFileSync(path.join(tmpDir, 'pricing.ts'), tsPricing);
 fs.writeFileSync(path.join(tmpDir, 'credits.ts'), tsCredits);
 
-const { applyScheduledPrices, estimateActions, estimateCoding, estimateAgent, estimateApp, estimateCopilot, estimateEmbeddings, estimateHosted, estimateImages, estimateJobs, estimateLogs, estimateSpeech, estimateSso, estimatePayments, estimateProjects, estimateSandbox, estimateSearch, estimateServer, estimateStorage, estimateTranscription, estimateVectors, simulateStack } = await import(path.join(tmpDir, 'pricing.ts'));
+const { applyScheduledPrices, estimateActions, estimateCoding, estimateAgent, estimateApp, estimateCopilot, estimateEmbeddings, estimateHosted, estimateImages, estimateJobs, estimateLogs, estimateSpeech, estimateSso, estimatePayments, estimateProjects, estimateSandbox, estimateSearch, estimateServer, estimateStorage, estimateSupport, estimateTranscription, estimateVectors, simulateStack } = await import(path.join(tmpDir, 'pricing.ts'));
 const { evaluateCredits } = await import(path.join(tmpDir, 'credits.ts'));
 
 // Built once and called directly: `cargo run` checks the whole workspace again on each of the hundreds of calls.
@@ -604,6 +604,25 @@ for (const memory_gb of [0.25, 0.5, 1, 2, 4, 8, 16, 30, 64]) {
     }
   });
   if (failed === failedBefore) console.log(`PARITY OK: ${uses.length} months of background jobs`);
+}
+
+{
+  const failedBefore = failed;
+  const uses = [];
+  for (const bill_usd of [0, 1, 322.22, 322.23, 966.67, 1428.57, 7777.77, 10_000, 10_000.5, 50_000, 80_000, 123_456.78, 250_000, 499_999.99, 1_000_000, 7_654_321]) {
+    for (const accounts of [1, 2, 3, 7, 30, 400]) uses.push({ bill_usd, accounts });
+  }
+  const rust = runRust(['support', '--data', 'data', '--use', JSON.stringify(uses)]);
+  uses.forEach((use, i) => {
+    for (const v of bundle.support_plans) {
+      const [a, b] = [JSON.stringify(rust[i][v.id]), JSON.stringify(v.plans.map((p) => estimateSupport(p, use)))];
+      if (a !== b) {
+        console.error(`MISMATCH support ${v.id} ${JSON.stringify(use)}: rust=${a} ts=${b}`);
+        failed++;
+      }
+    }
+  });
+  if (failed === failedBefore) console.log(`PARITY OK: support plans for ${uses.length} bills`);
 }
 
 for (const searches of [0, 1, 250, 999, 1000, 1428, 1429, 2501, 5000, 7777, 10_000, 45_678, 50_000, 100_000, 300_001, 777_777, 1_000_000, 9_999_999]) {
