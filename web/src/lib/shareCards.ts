@@ -409,9 +409,9 @@ const oldVersionExample = oldVersionExamples(ds)[0].state;
 cards.set('/database-extended-support/', {
   section: 'Old database versions',
   title: 'What does an outdated Postgres or MySQL cost?',
-  note: 'The extra charge for PostgreSQL 14 on 2 vCPU in the US, and the day it starts.',
+  note: `The extra charge for PostgreSQL 14 on 2 vCPU in the US, and the day it starts in ${oldVersionRows(ds, oldVersionExample, BUILD_DATE)[0].version.from.slice(0, 4)}.`,
   checked: month(...ds.old_versions.map((o) => o.last_verified)),
-  rows: oldVersionRows(ds, oldVersionExample, BUILD_DATE).map((r) => ({ label: r.offer.service, values: [`${planPrice(r.est.first_usd)}/mo`, longDate(r.version.from)] })),
+  rows: oldVersionRows(ds, oldVersionExample, BUILD_DATE).map((r) => ({ label: r.offer.service, values: [`${planPrice(r.est.first_usd)}/mo from ${longDate(r.version.from).replace(/^(\w{3})\w* (\d+), \d+$/, '$1 $2')}`] })),
 });
 
 const codingRows = rankCoding(ds, CODING_EXAMPLES[0].state);

@@ -80,6 +80,8 @@ export function cardSvg(card: ShareCard): string {
   card.rows.forEach((row, i) => {
     const rowTop = top + i * rowHeight;
     const base = rowTop + rowHeight / 2 + 11;
+    // Without columns there is room for one value only, and a second one is drawn over it.
+    if (row.values.length !== (card.columns?.length ?? 1)) throw new Error(`Share image: "${row.label}" under "${card.title}" has ${row.values.length} values`);
     if (row.lead) out.push(`<rect x="${EDGE}" y="${rowTop}" width="${RIGHT - EDGE}" height="${rowHeight}" fill="${COLOR.soft}"/>`);
     out.push(`<rect x="${EDGE}" y="${rowTop}" width="${RIGHT - EDGE}" height="${i === 0 ? 3 : 1}" fill="${i === 0 ? COLOR.ink : COLOR.border}"/>`);
     const taken = card.columns ? card.columns.length * COLUMN : width(row.values[0], 'mono', 34) + 40;
