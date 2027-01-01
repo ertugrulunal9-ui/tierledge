@@ -1244,6 +1244,13 @@
         "cities": "Chicago and Seattle",
         "areas": ["usa"],
         "extra_traffic_usd": 0.01
+      },
+      {
+        "id": "chicago",
+        "name": "Chicago",
+        "cities": "Chicago",
+        "areas": ["usa"],
+        "extra_traffic_usd": 0.01
       }
     ],
     "plan_region": null,
@@ -2635,7 +2642,7 @@
         "disk_gb": 2880,
         "available": true,
         "prices": [
-          { "region": "chicago-seattle", "usd": 988.8, "eur": null, "included_traffic": 9216 }
+          { "region": "chicago", "usd": 988.8, "eur": null, "included_traffic": 9216 }
         ]
       },
       {
@@ -2674,7 +2681,7 @@
         "disk_gb": 2880,
         "available": true,
         "prices": [
-          { "region": "chicago-seattle", "usd": 1339.55, "eur": null, "included_traffic": 9216 }
+          { "region": "chicago", "usd": 1339.55, "eur": null, "included_traffic": 9216 }
         ]
       },
       {
@@ -2700,7 +2707,7 @@
         "disk_gb": 2880,
         "available": true,
         "prices": [
-          { "region": "chicago-seattle", "usd": 1689.95, "eur": null, "included_traffic": 9216 }
+          { "region": "chicago", "usd": 1689.95, "eur": null, "included_traffic": 9216 }
         ]
       }
     ],

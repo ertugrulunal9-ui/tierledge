@@ -11595,7 +11595,7 @@
         "https://ai.google.dev/gemini-api/docs/pricing",
         "https://cloud.google.com/vertex-ai/generative-ai/pricing"
       ],
-      "last_verified": "2026-12-27"
+      "last_verified": "2027-01-01"
     },
     {
       "id": "gemini-3-8-tts-price",
@@ -11632,7 +11632,7 @@
         "https://cloud.google.com/text-to-speech/pricing",
         "https://ai.google.dev/gemini-api/docs/pricing"
       ],
-      "last_verified": "2026-12-27"
+      "last_verified": "2027-01-01"
     },
     {
       "id": "gemini-robotics-price",
@@ -11663,7 +11663,7 @@
       "sources": [
         "https://ai.google.dev/gemini-api/docs/pricing"
       ],
-      "last_verified": "2026-12-27"
+      "last_verified": "2027-01-01"
     },
     {
       "id": "google-custom-search-closes",
@@ -11683,7 +11683,7 @@
       "sources": [
         "https://developers.google.com/custom-search/v1/overview"
       ],
-      "last_verified": "2026-12-27"
+      "last_verified": "2027-01-01"
     },
     {
       "id": "cloud-sql-mysql-8-0",
@@ -11760,7 +11760,7 @@
         "https://developers.cloudflare.com/r2/pricing/",
         "https://developers.cloudflare.com/changelog/post/2026-12-08-r2-pricing-update/"
       ],
-      "last_verified": "2026-12-27"
+      "last_verified": "2027-01-01"
     },
     {
       "id": "clerk-directory-sync",
@@ -11788,7 +11788,7 @@
       "sources": [
         "https://clerk.com/pricing"
       ],
-      "last_verified": "2026-12-27"
+      "last_verified": "2027-01-01"
     },
     {
       "id": "mongodb-atlas-prices",
@@ -12166,7 +12166,7 @@
         "https://developers.cloudflare.com/r2/pricing/",
         "https://developers.cloudflare.com/changelog/post/2026-12-08-r2-pricing-update/"
       ],
-      "last_verified": "2026-12-27"
+      "last_verified": "2027-01-01"
     },
     {
       "id": "openai-astra-law-promo",
@@ -16955,7 +16955,7 @@
       "note": "Billed in tokens: $18.00 per million of audio, 1,500 of them for a minute, and $1.00 per million of text. This is the price since January 1, 2027, twice the one before. Half of it in the Batch API. Up to 8,192 tokens of text and about 11 minutes of audio a request.",
       "free": "on the free tier, within its rate limits. Google uses what you send there to improve its products.",
       "source_url": "https://ai.google.dev/gemini-api/docs/pricing",
-      "last_verified": "2026-12-26"
+      "last_verified": "2027-01-01"
     },
     {
       "id": "gemini-flash-lite-tts",
@@ -16976,7 +16976,7 @@
       "note": "Billed in tokens: $12.00 per million of audio, 1,500 of them for a minute, and $1.00 per million of text. This is the price since January 1, 2027, twice the one before. Half of it in the Batch API. Up to 8,192 tokens of text and about 11 minutes of audio a request.",
       "free": "on the free tier, within its rate limits. Google uses what you send there to improve its products.",
       "source_url": "https://ai.google.dev/gemini-api/docs/pricing",
-      "last_verified": "2026-12-26"
+      "last_verified": "2027-01-01"
     },
     {
       "id": "google-chirp",
@@ -18034,7 +18034,7 @@
       "note": "Editing costs the same. A picture of 4096 × 4096 costs $0.11.",
       "free": null,
       "source_url": "https://bfl.ai/pricing",
-      "last_verified": "2026-12-26"
+      "last_verified": "2027-01-01"
     },
     {
       "id": "bfl-flux-3.1-quality",
@@ -18054,7 +18054,7 @@
       "note": "The default mode. Editing costs the same. A picture of 4096 × 4096 costs $0.28.",
       "free": null,
       "source_url": "https://bfl.ai/pricing",
-      "last_verified": "2026-12-26"
+      "last_verified": "2027-01-01"
     },
     {
       "id": "bfl-flux-3",
@@ -24493,6 +24493,15 @@
             "usa"
           ],
           "extra_traffic_usd": 0.01
+        },
+        {
+          "id": "chicago",
+          "name": "Chicago",
+          "cities": "Chicago",
+          "areas": [
+            "usa"
+          ],
+          "extra_traffic_usd": 0.01
         }
       ],
       "plan_region": null,
@@ -26768,7 +26777,7 @@
           "available": true,
           "prices": [
             {
-              "region": "chicago-seattle",
+              "region": "chicago",
               "usd": 988.8,
               "eur": null,
               "included_traffic": 9216.0
@@ -26822,7 +26831,7 @@
           "available": true,
           "prices": [
             {
-              "region": "chicago-seattle",
+              "region": "chicago",
               "usd": 1339.55,
               "eur": null,
               "included_traffic": 9216.0
@@ -26858,7 +26867,7 @@
           "available": true,
           "prices": [
             {
-              "region": "chicago-seattle",
+              "region": "chicago",
               "usd": 1689.95,
               "eur": null,
               "included_traffic": 9216.0

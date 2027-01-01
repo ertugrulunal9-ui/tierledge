@@ -47,7 +47,7 @@
       "https://ai.google.dev/gemini-api/docs/pricing",
       "https://cloud.google.com/vertex-ai/generative-ai/pricing"
     ],
-    "last_verified": "2026-12-27"
+    "last_verified": "2027-01-01"
   },
   {
     "id": "gemini-3-8-tts-price",
@@ -79,7 +79,7 @@
       "https://cloud.google.com/text-to-speech/pricing",
       "https://ai.google.dev/gemini-api/docs/pricing"
     ],
-    "last_verified": "2026-12-27"
+    "last_verified": "2027-01-01"
   },
   {
     "id": "gemini-robotics-price",
@@ -105,7 +105,7 @@
     "sources": [
       "https://ai.google.dev/gemini-api/docs/pricing"
     ],
-    "last_verified": "2026-12-27"
+    "last_verified": "2027-01-01"
   },
   {
     "id": "google-custom-search-closes",
@@ -121,7 +121,7 @@
     "sources": [
       "https://developers.google.com/custom-search/v1/overview"
     ],
-    "last_verified": "2026-12-27"
+    "last_verified": "2027-01-01"
   },
   {
     "id": "cloud-sql-mysql-8-0",
@@ -186,7 +186,7 @@
       "https://developers.cloudflare.com/r2/pricing/",
       "https://developers.cloudflare.com/changelog/post/2026-12-08-r2-pricing-update/"
     ],
-    "last_verified": "2026-12-27"
+    "last_verified": "2027-01-01"
   },
   {
     "id": "clerk-directory-sync",
@@ -210,7 +210,7 @@
     "sources": [
       "https://clerk.com/pricing"
     ],
-    "last_verified": "2026-12-27"
+    "last_verified": "2027-01-01"
   },
   {
     "id": "mongodb-atlas-prices",
@@ -532,7 +532,7 @@
       "https://developers.cloudflare.com/r2/pricing/",
       "https://developers.cloudflare.com/changelog/post/2026-12-08-r2-pricing-update/"
     ],
-    "last_verified": "2026-12-27"
+    "last_verified": "2027-01-01"
   },
   {
     "id": "openai-astra-law-promo",

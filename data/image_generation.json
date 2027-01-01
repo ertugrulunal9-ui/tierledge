@@ -567,7 +567,7 @@
     "note": "Editing costs the same. A picture of 4096 × 4096 costs $0.11.",
     "free": null,
     "source_url": "https://bfl.ai/pricing",
-    "last_verified": "2026-12-26"
+    "last_verified": "2027-01-01"
   },
   {
     "id": "bfl-flux-3.1-quality",
@@ -587,7 +587,7 @@
     "note": "The default mode. Editing costs the same. A picture of 4096 × 4096 costs $0.28.",
     "free": null,
     "source_url": "https://bfl.ai/pricing",
-    "last_verified": "2026-12-26"
+    "last_verified": "2027-01-01"
   },
   {
     "id": "bfl-flux-3",

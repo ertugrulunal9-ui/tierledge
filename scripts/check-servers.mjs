@@ -163,7 +163,7 @@ compareList(byId('vultr-servers'), vultr.map((p) => {
   for (const place of Object.keys(p.location_cost ?? {})) if (place !== 'sao') differences.push(`Vultr ${p.id}: ${place} has a price of its own now`);
   return {
     name: p.id, vcpus: p.vcpu_count, cpu: p.cpu_vendor, dedicated: ['voc', 'vx1'].includes(p.type), memory_gb: p.ram / 1024, disk_gb: p.disk * p.disk_count,
-    prices: p.type === 'vx1' ? { [p.locations.every((id) => ['ord', 'sea'].includes(id)) ? 'chicago-seattle' : 'vx1']: row(p.monthly_cost) } : p.locations.join() === 'ewr' ? { 'new-jersey': row(p.monthly_cost) } : { most: row(p.monthly_cost), ...(p.locations.includes('sao') && { 'sao-paulo': row(p.location_cost.sao.monthly_cost) }) },
+    prices: p.type === 'vx1' ? { [p.locations.join() === 'ord' ? 'chicago' : p.locations.every((id) => ['ord', 'sea'].includes(id)) ? 'chicago-seattle' : 'vx1']: row(p.monthly_cost) } : p.locations.join() === 'ewr' ? { 'new-jersey': row(p.monthly_cost) } : { most: row(p.monthly_cost), ...(p.locations.includes('sao') && { 'sao-paulo': row(p.location_cost.sao.monthly_cost) }) },
   };
 }));
 // Our page prices the region "vx1" as a place in the USA, Europe and Asia-Pacific, so each size needs a city in all three.

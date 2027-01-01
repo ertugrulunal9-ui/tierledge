@@ -27,7 +27,7 @@ export async function GET(): Promise<Response> {
       <title>${escXml(e.title)}</title>
       <link>${escXml(e.link)}</link>
       <guid isPermaLink="false">${escXml(e.guid)}</guid>
-      <pubDate>${new Date(`${e.date}T12:00:00Z`).toUTCString()}</pubDate>
+      <pubDate>${new Date(Math.min(Date.parse(`${e.date}T12:00:00Z`), Date.now())).toUTCString()}</pubDate>
       <description>${escXml(e.text)}</description>
     </item>`).join('\n');
 

@@ -518,7 +518,7 @@ cards.set('/price-changes/', {
     ['lemon-squeezy-closes', 'Lemon Squeezy closes'],
     ['heroku-22-end-of-life', 'The Heroku-22 stack ends'],
     ['firebase-test-lab-closes', 'Firebase Test Lab closes'],
-  ].flatMap(([id, label]) => ahead.filter((c) => c.id === id).map((c) => ({ label, values: [dayLabel(c)] }))).slice(0, 4),
+  ].flatMap(([id, label]) => ahead.filter((c) => c.id === id && c.date > BUILD_DATE).map((c) => ({ label, values: [dayLabel(c)] }))).slice(0, 4),
 });
 
 const records = trackedRecords(ds);
