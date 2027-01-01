@@ -4,7 +4,7 @@
     "name": "Heroku Postgres",
     "service_id": "heroku-postgres",
     "policy": "Supports a version for three years. Five months after it is deprecated, Heroku schedules forced upgrades. A month later it starts to restrict access and to delete databases that still run it",
-    "dates": "Version 14 ended on November 28, 2025. Version 15 ends on February 28, 2027",
+    "dates": "The last day is November 28, 2025 for version 14, and February 28, 2027 for version 15",
     "sources": [
       "https://devcenter.heroku.com/articles/heroku-postgres-version-support"
     ],
@@ -14,8 +14,8 @@
     "id": "digitalocean-postgres",
     "name": "DigitalOcean Managed Databases",
     "service_id": "digitalocean-postgres",
-    "policy": "Names an end date for each version. After it, DigitalOcean no longer supports the version and begins scheduled upgrades",
-    "dates": "PostgreSQL 14 ended on November 12, 2026, and MySQL 8.0 on October 30, 2026. PostgreSQL 15 ends on November 11, 2027",
+    "policy": "Names an end date once one is set. After it, DigitalOcean no longer supports the version and begins scheduled upgrades",
+    "dates": "The last day is November 12, 2026 for PostgreSQL 14, November 11, 2027 for PostgreSQL 15, and October 30, 2026 for MySQL 8.0",
     "sources": [
       "https://docs.digitalocean.com/products/databases/version-support-policy/"
     ],

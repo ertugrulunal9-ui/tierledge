@@ -2285,7 +2285,7 @@ pub struct OldVersion {
     pub from: String,
     /// The first day at the price of the third year. `None` when the version ends before it, or its price never rises.
     pub third: Option<String>,
-    /// The vendor's date for the end of extended support. Nothing is charged from that day on.
+    /// The vendor's date for the end of extended support, and the last day that costs extra.
     pub end: String,
 }
 

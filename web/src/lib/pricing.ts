@@ -1070,7 +1070,7 @@ export function estimateOldVersion(r: OldVersionRegion, v: OldVersion, u: OldVer
   const size = u.vcpus * u.servers;
   const third = v.third === null ? null : r.third_usd;
   const from = Math.max(dayNumber(u.from), dayNumber(v.from));
-  const until = Math.min(dayNumber(u.until), dayNumber(v.end));
+  const until = Math.min(dayNumber(u.until), dayNumber(v.end) + 1);
   const rise = Math.min(Math.max(v.third === null ? until : dayNumber(v.third), from), Math.max(until, from));
   const dear = Math.max(until - rise, 0);
   return {

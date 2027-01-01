@@ -4,7 +4,7 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
 
 ## Sıradaki
 
-0. **Sonraki sürümden önce.** `cdf2905` ile `eb99d7f` arası 1 Ocak'ta incelendi ve düzeltildi; `release-reviewer` yalnız sonrasına baksın. `data/updates.json` içindeki `aws-activate-founders`, `aws-activate-portfolio` (ücretli plan),
+0. **Sonraki sürümden önce.** `cdf2905` ile `20719a4` arası 1 Ocak'ta incelendi ve düzeltildi; `release-reviewer` yalnız sonrasına baksın (eski sürümler sayfasının düzeltmeleri dahil). `data/updates.json` içindeki `aws-activate-founders`, `aws-activate-portfolio` (ücretli plan),
    `google-cloud-start`, `google-cloud-scale`, `sandboxes:aws-lambda-microvms` ve `sandboxes:aws-agentcore` düzeltmelerinin tarihini yayın gününe çevir. Astro 7 Node 22.23.4 ya da yenisini istiyor: Netlify önizlemesi kurulmadan birleştirme.
 1. **Tarihi belli fiyat değişiklikleri.** Her birini satıcının sayfasında doğrula, sonra kaydı güncelle ve
    `data/updates.json` içine `vendor_change` olarak yaz:
@@ -29,7 +29,7 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
      Neon da beta bitince kayıtlara fiyat koyacak.
    - Eski veritabanı sürümleri (`/database-extended-support/`, `data/old_versions.json`): 1 Şubat 2027'de Google ve Azure PostgreSQL 14 için, Azure ayrıca MySQL 8.0 için ücret almaya başlıyor; 1 Mart'ta AWS.
      Google'ın üçüncü yıl günü bizim hesabımız (destek başlangıcı artı iki yıl): 1 Şubat'ta PostgreSQL 9.6–12 ve MySQL 5.6–5.7 için iki kat fiyatın başlayıp başlamadığını Google'ın fiyat sayfasında ara, gün yazılırsa `third_counted` alanını kapat.
-     31 Mart'ta PostgreSQL 11'in desteği AWS ve Azure'da bitiyor: tablodan çıkar. Azure, PostgreSQL 15 için gün verince ekle. 28 Şubat'ta Heroku Postgres 15 kapanıyor.
+     31 Mart'ta PostgreSQL 11'in desteği AWS ve Azure'da bitiyor: tablodan çıkar. AWS'nin fiyat listesi PostgreSQL 14 ve sonrasını henüz ayrı satırda saymıyor, fiyat genel tablodan: 1 Mart'ta listeye bak. Azure, PostgreSQL 15 için gün verince ekle. 28 Şubat'ta Heroku Postgres 15 kapanıyor.
    - 1 Şubat 2027'ye kadar: MongoDB Atlas artışı bitiyor; kayıtta yeni fiyatlar var, artış cümlesini kaldır.
 2. **Hetzner CX serisi.** 24 Aralık'ta satışta değildi, bu yüzden CPX fiyatlanıyor. Her vardiyada `node scripts/check-servers.mjs` çalıştır: fark yoksa
    `web/src/lib/serverLists.ts` içindeki faturalama kurallarını kaynaklarında oku ve `data/server_lists.json` tarihini yenile, CX geri gelirse `available` alanını aç ve CX23 ile CX33'ü `data/services/hetzner.json` içine geri ekle.

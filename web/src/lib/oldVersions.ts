@@ -57,9 +57,12 @@ export interface OldVersionRow {
   est: OldVersionEstimate;
   /** The price of a month today, or the first one when the charge has not begun. */
   month: number;
-  /** The day on which that price starts, and whether it has. */
+  /** The day on which that price starts, and whether it has. "about" is before a day that we counted. */
   since: string;
+  about: '' | 'about ';
   charged: boolean;
+  /** Extended support is over before the upgrade. */
+  early: boolean;
 }
 
 /** What one version costs extra at each host that still runs it on `today`. */
@@ -67,19 +70,20 @@ export function oldVersionRows(ds: Data, s: OldVersionState, today: string): Old
   const choice = versionChoices(ds)[s.version];
   return ds.old_versions
     .filter((o) => o.engine === choice.engine)
-    .flatMap((offer) => offer.versions.filter((v) => v.version === choice.version && v.end > today).map((version) => ({ offer, version })))
+    .flatMap((offer) => offer.versions.filter((v) => v.version === choice.version && v.end >= today).map((version) => ({ offer, version })))
     .map(({ offer, version }) => {
       const region = offer.regions.find((r) => r.id === REGIONS[s.region].id)!;
-      const est = estimateOldVersion(region, version, { vcpus: s.vcpus, servers: s.servers, from: today, until: addMonths(today, s.months) });
+      const until = addMonths(today, s.months);
+      const est = estimateOldVersion(region, version, { vcpus: s.vcpus, servers: s.servers, from: today, until });
       const dear = version.third !== null && version.third <= today && est.third_usd !== null;
-      return { offer, region, version, est, month: dear ? est.third_usd! : est.first_usd, since: dear ? version.third! : version.from, charged: version.from <= today };
+      return { offer, region, version, est, month: dear ? est.third_usd! : est.first_usd, since: dear ? version.third! : version.from, about: dear && offer.third_counted ? 'about ' : '', charged: version.from <= today, early: version.end < until };
     });
 }
 
 /** When the price rises and when extended support ends. */
-export function oldVersionDates({ version, offer, est, charged, since }: OldVersionRow): string {
+export function oldVersionDates({ version, offer, est, charged, since, about, early }: OldVersionRow): string {
   const next = version.third !== null && since !== version.third ? `, and ${planPrice(est.third_usd!)} from ${offer.third_counted ? 'about ' : ''}${longDate(version.third)}` : '';
-  return `${charged ? 'Since' : 'From'} ${longDate(since)}${next}. Ends ${longDate(version.end)}.`;
+  return `${charged ? 'Since' : 'From'} ${about}${longDate(since)}${next}. Ends ${longDate(version.end)}${early ? ', before your upgrade' : ''}.`;
 }
 
 const serversText = (s: OldVersionState): string => (s.servers === 1 ? '' : `${s.servers} servers with `);
@@ -91,7 +95,7 @@ export function oldVersionHeadline(rows: OldVersionRow[], ds: Data, s: OldVersio
   if (rows.length === 0) return `${what}: no host here runs this version any more.`;
   const groups: { price: string; when: string; names: string[] }[] = [];
   for (const r of rows) {
-    const [price, when] = [planPrice(r.month), `${r.charged ? 'since' : 'from'} ${longDate(r.since)}`];
+    const [price, when] = [planPrice(r.month), `${r.charged ? 'since' : 'from'} ${r.about}${longDate(r.since)}`];
     const same = groups.find((g) => g.price === price && g.when === when);
     if (same) same.names.push(r.offer.service);
     else groups.push({ price, when, names: [r.offer.service] });

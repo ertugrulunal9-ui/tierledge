@@ -1505,7 +1505,7 @@ fn day_number(date: &str) -> f64 {
 pub fn estimate_old_version(r: &OldVersionRegion, v: &OldVersion, u: &OldVersionUse) -> OldVersionEstimate {
     let size = u.vcpus * u.servers;
     let third = v.third.as_ref().and(r.third_usd);
-    let (from, until) = (day_number(&u.from).max(day_number(&v.from)), day_number(&u.until).min(day_number(&v.end)));
+    let (from, until) = (day_number(&u.from).max(day_number(&v.from)), day_number(&u.until).min(day_number(&v.end) + 1.0));
     let rise = v.third.as_deref().map_or(until, day_number).clamp(from, until.max(from));
     let dear = (until - rise).max(0.0);
     OldVersionEstimate {

@@ -36,7 +36,7 @@ agree(offers.every((o) => us(o).first_usd === (o.service.startsWith('Amazon') ? 
 agree(offers.every((o) => o.regions.every((r) => r.third_usd === null || Math.abs(r.third_usd - 2 * r.first_usd) < 1e-9)), 'the third year costs twice as much');
 agree(version('cloud-sql-postgres', '14').from === '2027-02-01' && version('azure-postgres', '14').from === '2027-02-01' && version('rds-postgres', '14').from === '2027-03-01', 'PostgreSQL 14 costs extra from February at Google and Azure, and from March at AWS');
 agree(version('rds-mysql', '8.0').from === '2026-08-01' && version('cloud-sql-mysql', '8.0').from === '2027-01-01' && version('azure-mysql', '8.0').from === '2027-02-01' && version('aurora-mysql', '8.0').from === '2028-05-01', 'the days of MySQL 8.0');
-agree(['11', '12', '13'].every((v) => ['rds-postgres', 'cloud-sql-postgres', 'azure-postgres'].every((id) => version(id, v).from <= '2026-12-31')), 'PostgreSQL 11 to 13 cost extra everywhere since 2026');
+agree(['12', '13'].every((v) => ['rds-postgres', 'cloud-sql-postgres', 'azure-postgres'].every((id) => version(id, v).from <= '2026-12-31')), 'PostgreSQL 12 and 13 cost extra everywhere since 2026');
 agree(version('cloud-sql-postgres', '12').third === '2027-02-01' && version('cloud-sql-mysql', '5.7').third === '2027-02-01' && version('rds-postgres', '12').third === '2027-03-01' && version('rds-mysql', '5.7').third === '2026-03-01', 'the days of the third year');
 
 const services = [...new Set(offers.map((o) => o.service))];
@@ -63,13 +63,14 @@ const SERVERS = [
   { name: 'Cloud SQL, 3.75 GB', note: '1 vCPU', price: sized('google-cloud-sql', 'dedicated', 3.75), extra: hourly(us(google).first_usd) },
   { name: 'Cloud SQL, 8 GB', note: '2 vCPU', price: sized('google-cloud-sql', 'dedicated', 8), extra: hourly(us(google).first_usd * 2) },
 ];
+agree(ds.services.find((s) => s.id === 'amazon-rds')!.field_note!.includes('$3.65/mo for the public address'), 'an RDS server includes a public address for $3.65');
 const smallest = SERVERS[0];
 agree(smallest.extra > 8 * smallest.price && SERVERS.slice(4).every((s) => Math.abs(s.extra / s.price - 1) < 0.01), 'the charge is eight times the smallest RDS server, and doubles the bill of a Cloud SQL server');
 
 const faqs = [
   {
     q: 'How much does Amazon RDS Extended Support cost?',
-    a: `${perHour(us(rds).first_usd)} per vCPU and hour in the US in the first two years, and ${perHour(us(rds).third_usd!)} in the third. A server with 2 vCPU pays ${month(rds, 2)} a month, and ${month(rds, 2, 1, 'third_usd')} in the third year, on top of its normal price. With a standby server it is twice that. In Frankfurt the price is $${rds.regions[1].first_usd}. Even the smallest current servers, such as db.t4g.micro, have 2 vCPU, so they pay as much.`,
+    a: `${perHour(us(rds).first_usd)} per vCPU and hour in Northern Virginia, Ohio and Oregon in the first two years, and ${perHour(us(rds).third_usd!)} in the third. A server with 2 vCPU pays ${month(rds, 2)} a month, and ${month(rds, 2, 1, 'third_usd')} in the third year, on top of its normal price. With a standby server it is twice that, and every read replica pays too. In Frankfurt the price is $${rds.regions[1].first_usd}. Even the smallest current servers, such as db.t4g.micro, have 2 vCPU, so they pay as much.`,
   },
   {
     q: 'When does AWS start to charge for PostgreSQL 14?',
@@ -77,7 +78,7 @@ const faqs = [
   },
   {
     q: 'Does MySQL 8.0 cost extra already?',
-    a: `On Amazon RDS since ${day('rds-mysql', '8.0')}, and on Google Cloud SQL from ${day('cloud-sql-mysql', '8.0')}. Azure starts on ${day('azure-mysql', '8.0')}. Aurora MySQL version 3, which is MySQL 8.0, has time until ${day('aurora-mysql', '8.0')}. MySQL 8.4 is the next version, and Amazon RDS charges nothing extra for it until ${day('rds-mysql', '8.4')}.`,
+    a: `On Amazon RDS since ${day('rds-mysql', '8.0')}, and on Google Cloud SQL from ${day('cloud-sql-mysql', '8.0')}. Azure charges from ${day('azure-mysql', '8.0')}. Aurora MySQL version 3, which is MySQL 8.0, has time until ${day('aurora-mysql', '8.0')}. MySQL 8.4 is the next version, and Amazon RDS charges nothing extra for it until ${day('rds-mysql', '8.4')}.`,
   },
   {
     q: 'How much is extended support on Google Cloud SQL?',
@@ -85,11 +86,11 @@ const faqs = [
   },
   {
     q: 'Can I turn extended support off?',
-    a: 'At AWS, yes: set the engine lifecycle support of the database to "disabled" with the command line or the API. That does not freeze the old version for free. AWS then upgrades the database to a newer major version, with downtime, and if it has passed its end date already the upgrade can start at once. Google Cloud and Azure have no such switch. There only an upgrade ends the charge.',
+    a: 'At AWS, yes: set the engine lifecycle support of the database to "disabled" with the command line or the API. That does not freeze the old version for free. AWS then upgrades the database to a newer major version, with downtime. This happens around the end of standard support. When that day has passed already, RDS can start at once, and Aurora waits for the next maintenance window. Google Cloud and Azure have no such switch.',
   },
   {
     q: 'Do I pay for a database that is stopped?',
-    a: 'Not at Azure, which charges only for servers that run. Google counts each second that a server runs. The AWS pages we read name two ways to end the charge: an upgrade, or deleting the database.',
+    a: 'Not at Azure, which charges only for servers that run, and not on Amazon RDS while the database is shut down. RDS starts a stopped database again after seven days, and the charge with it. Google counts each second that a server runs. The pages of Aurora do not say what happens to the charge while a cluster is stopped.',
   },
   {
     q: 'Which hosts do not charge for old versions?',
@@ -104,7 +105,7 @@ const jsonLd = [
   buildFaqSchema(faqs),
 ];
 /** What a source is, by its address. The first match counts. */
-const SOURCES: [RegExp, string][] = [[/pric/, 'prices'], [/release-calendar|db-versions|VersionMgmt|version-policy/, 'dates'], [/charges/, 'what is charged'], [/overview/, 'what happens'], [/extended-support/, 'rules']];
+const SOURCES: [RegExp, string][] = [[/pric/, 'prices'], [/release-calendar|db-versions|VersionMgmt|version-policy/, 'dates'], [/charges/, 'what is charged'], [/overview/, 'what happens'], [/responsibilities/, 'at the end'], [/StopInstance/, 'stopping'], [/extended-support/, 'rules']];
 const link = (url: string) => SOURCES.find(([re]) => re.test(url))![1];
 
 const PG_COLUMNS = [{ name: 'Amazon RDS, Aurora', ids: ['rds-postgres'] }, { name: 'Google Cloud SQL', ids: ['cloud-sql-postgres'] }, { name: 'Azure Database', ids: ['azure-postgres'] }];
@@ -117,8 +118,8 @@ const TABLES = [
 const cell = (id: string, v: string) => {
   const x = offer(id).versions.find((y) => y.version === v);
   if (!x) return { first: 'No day yet', rest: '' };
-  const rise = x.third === null ? '' : `${x.third <= BUILD_DATE ? 'Doubled' : 'Doubles'} ${offer(id).third_counted ? 'about ' : ''}${longDate(x.third)}. `;
-  return { first: `${x.from <= BUILD_DATE ? 'Since' : 'From'} ${longDate(x.from)}`, rest: `${rise}Ends ${longDate(x.end)}.` };
+  const rise = x.third === null ? '' : `Double from ${offer(id).third_counted ? 'about ' : ''}${longDate(x.third)}. `;
+  return { first: `From ${longDate(x.from)}`, rest: `${rise}Ends ${longDate(x.end)}.` };
 };
 ---
 <BaseLayout title={title} description={desc} active="calculators" canonicalPath="/database-extended-support/" jsonLd={jsonLd}>
@@ -127,7 +128,7 @@ const cell = (id: string, v: string) => {
   <p class="subtitle">AWS, Google Cloud and Azure keep databases running after PostgreSQL or MySQL has dropped the version. They call it extended support and bill it by the vCPU, in most cases without asking. Last checked {checkedSpan(checked)}.</p>
 
   <div class="answer-box">
-    <strong>Direct answer:</strong> in the US, AWS adds {perHour(us(rds).first_usd)} per vCPU and hour, and Google Cloud and Azure add {perHour(us(google).first_usd)}. A database with 2 vCPU pays {month(rds, 2)} a month more at AWS and {month(google, 2)} at the other two, and about twice that from the third year. PostgreSQL 14 costs it from {day('cloud-sql-postgres', '14')} at Google Cloud and Azure, and from {day('rds-postgres', '14')} at AWS. PostgreSQL 11 to 13 cost it at all three already. An upgrade to a supported version ends the charge.
+    <strong>Direct answer:</strong> in their cheapest US regions, AWS adds {perHour(us(rds).first_usd)} per vCPU and hour, and Google Cloud and Azure add {perHour(us(google).first_usd)}. A database with 2 vCPU pays {month(rds, 2)} a month more at AWS and {month(google, 2)} at the other two, and about twice that from the third year. PostgreSQL 14 costs it from {day('cloud-sql-postgres', '14')} at Google Cloud and Azure, and from {day('rds-postgres', '14')} at AWS. PostgreSQL 12 and 13 cost it at all three already. An upgrade to a supported version ends the charge. At AWS it also depends on a setting: with extended support off, AWS upgrades the database instead, with downtime.
   </div>
 
   <div class="panel stack-gap" id="calculator" data-built={BUILD_DATE}>
@@ -178,7 +179,7 @@ const cell = (id: string, v: string) => {
         </tbody>
       </table>
     </div>
-    <p class="field-note" style="margin:10px 0;">This comes on top of the normal price of the server. The total counts from today and leaves out the days before the charge starts. Count standby servers and read replicas as servers, because they pay too. A month has 730 hours. "Ends" is the day on which extended support is over. "About" marks days that we counted: Google and Azure name a price for the third year, and we add two years to the start of extended support. Small Google servers with a shared CPU pay <a href="#small-servers">less than this</a>. Without tax.</p>
+    <p class="field-note" style="margin:10px 0;">This comes on top of the normal price of the server. The total counts from today and leaves out the days before the charge starts. Count standby servers and read replicas as servers, because they pay too. A month has 730 hours. "Ends" is the last day of extended support. The US prices are for Northern Virginia, Iowa and East US, and some US regions cost up to 30% more, such as Northern California at AWS and West US at Azure. "About" marks days that we counted: Google and Azure name a price for the third year, and we add two years to the start of extended support. Small Google servers with a shared CPU pay <a href="#small-servers">less than this</a>. Without tax.</p>
     <button type="button" class="btn" id="ov-copy">Copy link to this estimate</button>
   </div>
 
@@ -226,7 +227,7 @@ const cell = (id: string, v: string) => {
         </tbody>
       </table>
     </div>
-    <p style="margin:10px 0 0;">The normal prices are for one server in the US with our smallest disk, from the pages of <a href="/services/amazon-rds/">Amazon RDS</a> and <a href="/services/google-cloud-sql/">Google Cloud SQL</a>. The extra is the price of the first two years. Aurora Serverless pays by capacity unit instead: ${us(aurora).acu_first_usd} an hour for each one in Northern Virginia, or {acu(us(aurora).acu_first_usd!)} a month for a unit that is always in use, and twice that in the third year of PostgreSQL versions.</p>
+    <p style="margin:10px 0 0;">The normal prices are for one server in the US with our smallest disk, and at RDS with a public address for $3.65. They come from the pages of <a href="/services/amazon-rds/">Amazon RDS</a> and <a href="/services/google-cloud-sql/">Google Cloud SQL</a>. The extra is the price of the first two years. Aurora Serverless pays by capacity unit instead: ${us(aurora).acu_first_usd} an hour for each one in Northern Virginia, or {acu(us(aurora).acu_first_usd!)} a month for a unit that is always in use, and twice that in the third year of PostgreSQL versions.</p>
   </div>
 
   <div class="panel" id="rules">
@@ -248,11 +249,11 @@ const cell = (id: string, v: string) => {
       </table>
     </div>
     <ul style="margin:12px 0 0;">
-      <li><strong>Find out what you run.</strong> <code>SELECT version();</code> shows it in PostgreSQL and in MySQL. In the RDS console, the list of databases has a column for extended support.</li>
+      <li><strong>Find out what you run.</strong> <code>SELECT version();</code> shows it in PostgreSQL and in MySQL. In the RDS console, the list of databases has a column that says whether extended support is on. It can be hidden under Preferences.</li>
       <li><strong>Skip a version.</strong> PostgreSQL 15 is the next one to cost extra: at Google from {day('cloud-sql-postgres', '15')} and at AWS from {day('rds-postgres', '15')}. Version 17 has until {day('cloud-sql-postgres', '17')} at Google and {day('rds-postgres', '17')} at AWS.</li>
       <li><strong>Check what your code creates.</strong> At AWS the command line, the API and CloudFormation turn extended support on by default. A new database on an old version then costs extra from its first day. In the console it is off until you choose it. With it off, AWS upgrades the database around the end of standard support.</li>
       <li><strong>Test on a copy first.</strong> A major upgrade means downtime, and extensions can stand in its way. If an upgrade that AWS starts for you fails, AWS goes back to the old version and the charge runs on.</li>
-      <li><strong>At Azure, stop what you do not use.</strong> A stopped server pays no extended support. It starts again when the server does.</li>
+      <li><strong>At Azure, stop what you do not use.</strong> A stopped server pays no extended support. The charge comes back when the server starts again.</li>
     </ul>
   </div>
 

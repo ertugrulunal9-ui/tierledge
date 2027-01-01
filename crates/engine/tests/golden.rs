@@ -2517,8 +2517,10 @@ fn old_versions_match_the_vendors_own_examples() {
     assert_eq!((cost("rds-postgres", "14", 0, 2.0, 1.0, "2027-01-01", "2027-07-01").2, cost("rds-postgres", "14", 0, 2.0, 2.0, "2027-01-01", "2027-07-01").2), (585.6, 1171.2));
     // Aurora keeps its first price for MySQL 5.7, and Azure ends PostgreSQL 12 before a third year.
     assert_eq!((cost("aurora-mysql", "5.7", 0, 2.0, 1.0, "2027-01-01", "2027-01-02").1, cost("azure-postgres", "12", 0, 2.0, 1.0, "2027-01-01", "2027-01-02").1), (None, None));
-    // Nothing is charged after the end, or when the upgrade comes first.
-    assert_eq!((cost("azure-postgres", "11", 0, 1.0, 1.0, "2027-03-31", "2028-01-01").2, cost("rds-postgres", "13", 0, 1.0, 1.0, "2027-05-01", "2027-04-01").2), (0.0, 0.0));
+    // The last day of support is charged: PostgreSQL 11 on RDS pays for 90 days of 2027 at the price of the third year.
+    assert_eq!((cost("rds-postgres", "11", 0, 2.0, 1.0, "2027-01-01", "2027-07-01").2, cost("azure-postgres", "11", 0, 1.0, 1.0, "2027-03-31", "2028-01-01").2), (864.0, 1.68));
+    // Nothing is charged after it, or when the upgrade comes first.
+    assert_eq!((cost("azure-postgres", "11", 0, 1.0, 1.0, "2027-04-01", "2028-01-01").2, cost("rds-postgres", "13", 0, 1.0, 1.0, "2027-05-01", "2027-04-01").2), (0.0, 0.0));
 }
 
 #[test]

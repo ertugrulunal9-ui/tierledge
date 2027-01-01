@@ -12183,7 +12183,7 @@
         }
       ],
       "change": "Extended support starts, and AWS bills it on top of the normal price. In US East a server with 2 vCPU pays $146 more a month, twice that with a standby server. In the third year the rate doubles.",
-      "who": "Every RDS server that still runs PostgreSQL 14, unless you turned extended support off.",
+      "who": "Every RDS server that still runs PostgreSQL 14 with extended support on.",
       "action": "Upgrade the server. PostgreSQL 15 has time until March 1, 2028.",
       "path": "/database-extended-support/",
       "service_ids": [],
@@ -33703,15 +33703,17 @@
           "end": "2034-02-28"
         }
       ],
-      "standby": "The standby server of a Multi-AZ setup pays too.",
-      "opt_out": "You can turn extended support off with the AWS command line or its API. AWS then upgrades the database to a newer major version, which can start at once and means downtime.",
-      "after": "AWS tries to upgrade the database on its own.",
+      "standby": "The standby server of a Multi-AZ setup and every read replica pay too.",
+      "opt_out": "You can turn extended support off with the AWS command line or its API. AWS then upgrades the database to a newer major version, with downtime: around the end of standard support, or at once when that day has passed. The charge also stops while the database is shut down, but RDS starts it again after seven days.",
+      "after": "AWS tries to upgrade the database on its own. If that fails, AWS may delete it, after saving its data.",
       "note": null,
       "sources": [
         "https://aws.amazon.com/rds/postgresql/pricing/",
         "https://docs.aws.amazon.com/AmazonRDS/latest/PostgreSQLReleaseNotes/postgresql-release-calendar.html",
         "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/extended-support-charges.html",
-        "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/extended-support-overview.html"
+        "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/extended-support-overview.html",
+        "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/extended-support-responsibilities.html",
+        "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_StopInstance.html"
       ],
       "last_verified": "2027-01-01"
     },
@@ -33790,14 +33792,15 @@
           "end": "2034-02-28"
         }
       ],
-      "standby": "Every server of the cluster pays for its own vCPUs.",
-      "opt_out": "You can turn extended support off with the AWS command line or its API. AWS then upgrades the database to a newer major version, which can start at once and means downtime.",
-      "after": "AWS tries to upgrade the database on its own.",
+      "standby": "The price is for each vCPU, so every server of the cluster adds its own.",
+      "opt_out": "You can turn extended support off with the AWS command line or its API. AWS then upgrades the database to a newer major version, with downtime: around the end of standard support, or in the next maintenance window when that day has passed.",
+      "after": "AWS tries to upgrade the database on its own. If that fails, AWS may delete it, after saving its data.",
       "note": null,
       "sources": [
         "https://aws.amazon.com/rds/aurora/pricing/",
         "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraPostgreSQLReleaseNotes/aurorapostgresql-release-calendar.html",
-        "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/extended-support-charges.html"
+        "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/extended-support-charges.html",
+        "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/extended-support-responsibilities.html"
       ],
       "last_verified": "2027-01-01"
     },
@@ -33957,7 +33960,7 @@
       ],
       "standby": "Azure's page does not mention them, but the price counts every vCPU.",
       "opt_out": "No way to opt out, but a stopped server does not pay.",
-      "after": "Azure no longer fixes the database engine. It may stop a server that has become a risk.",
+      "after": "The database engine gets no more fixes, and Azure may stop a server that has become a risk.",
       "note": "Extended support of PostgreSQL 11 to 13 began on August 1, 2026, with the first month free. Standard support of PostgreSQL 15 ends on November 11, 2027.",
       "sources": [
         "https://azure.microsoft.com/en-us/pricing/details/postgresql/flexible-server/",
@@ -34017,15 +34020,17 @@
           "end": "2034-07-31"
         }
       ],
-      "standby": "The standby server of a Multi-AZ setup pays too.",
-      "opt_out": "You can turn extended support off with the AWS command line or its API. AWS then upgrades the database to a newer major version, which can start at once and means downtime.",
-      "after": "AWS tries to upgrade the database on its own.",
+      "standby": "The standby server of a Multi-AZ setup and every read replica pay too.",
+      "opt_out": "You can turn extended support off with the AWS command line or its API. AWS then upgrades the database to a newer major version, with downtime: around the end of standard support, or at once when that day has passed. The charge also stops while the database is shut down, but RDS starts it again after seven days.",
+      "after": "AWS tries to upgrade the database on its own. If that fails, AWS may delete it, after saving its data.",
       "note": null,
       "sources": [
         "https://aws.amazon.com/rds/mysql/pricing/",
         "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/MySQL.Concepts.VersionMgmt.html",
         "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/extended-support-charges.html",
-        "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/extended-support-overview.html"
+        "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/extended-support-overview.html",
+        "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/extended-support-responsibilities.html",
+        "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_StopInstance.html"
       ],
       "last_verified": "2027-01-01"
     },
@@ -34068,14 +34073,15 @@
           "end": "2029-07-31"
         }
       ],
-      "standby": "Every server of the cluster pays for its own vCPUs.",
-      "opt_out": "You can turn extended support off with the AWS command line or its API. AWS then upgrades the database to a newer major version, which can start at once and means downtime.",
-      "after": "AWS tries to upgrade the database on its own.",
+      "standby": "The price is for each vCPU, so every server of the cluster adds its own.",
+      "opt_out": "You can turn extended support off with the AWS command line or its API. AWS then upgrades the database to a newer major version, with downtime: around the end of standard support, or in the next maintenance window when that day has passed.",
+      "after": "AWS tries to upgrade the database on its own. If that fails, AWS may delete it, after saving its data.",
       "note": "Version 2 of Aurora MySQL is MySQL 5.7, and version 3 is MySQL 8.0. AWS bills version 2 at the first rate until the end.",
       "sources": [
         "https://aws.amazon.com/rds/aurora/pricing/",
         "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraMySQLReleaseNotes/AuroraMySQL.release-calendars.html",
-        "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/extended-support-charges.html"
+        "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/extended-support-charges.html",
+        "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/extended-support-responsibilities.html"
       ],
       "last_verified": "2027-01-01"
     },
@@ -34187,7 +34193,7 @@
       ],
       "standby": "Standby servers and read replicas pay too.",
       "opt_out": "No way to opt out, but a stopped server does not pay.",
-      "after": "Azure no longer fixes the database engine. It may stop a server that has become a risk.",
+      "after": "The database engine gets no more fixes, and Azure may stop a server that has become a risk.",
       "note": null,
       "sources": [
         "https://azure.microsoft.com/en-us/pricing/details/mysql/",
@@ -34202,7 +34208,7 @@
       "name": "Heroku Postgres",
       "service_id": "heroku-postgres",
       "policy": "Supports a version for three years. Five months after it is deprecated, Heroku schedules forced upgrades. A month later it starts to restrict access and to delete databases that still run it",
-      "dates": "Version 14 ended on November 28, 2025. Version 15 ends on February 28, 2027",
+      "dates": "The last day is November 28, 2025 for version 14, and February 28, 2027 for version 15",
       "sources": [
         "https://devcenter.heroku.com/articles/heroku-postgres-version-support"
       ],
@@ -34212,8 +34218,8 @@
       "id": "digitalocean-postgres",
       "name": "DigitalOcean Managed Databases",
       "service_id": "digitalocean-postgres",
-      "policy": "Names an end date for each version. After it, DigitalOcean no longer supports the version and begins scheduled upgrades",
-      "dates": "PostgreSQL 14 ended on November 12, 2026, and MySQL 8.0 on October 30, 2026. PostgreSQL 15 ends on November 11, 2027",
+      "policy": "Names an end date once one is set. After it, DigitalOcean no longer supports the version and begins scheduled upgrades",
+      "dates": "The last day is November 12, 2026 for PostgreSQL 14, November 11, 2027 for PostgreSQL 15, and October 30, 2026 for MySQL 8.0",
       "sources": [
         "https://docs.digitalocean.com/products/databases/version-support-policy/"
       ],

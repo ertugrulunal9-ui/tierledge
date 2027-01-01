@@ -1287,7 +1287,7 @@ export interface OldVersion {
   from: string;
   /** The first day at the price of the third year. Null when the version ends before it, or its price never rises. */
   third: string | null;
-  /** The vendor's date for the end of extended support. Nothing is charged from that day on. */
+  /** The vendor's date for the end of extended support, and the last day that costs extra. */
   end: string;
 }
 

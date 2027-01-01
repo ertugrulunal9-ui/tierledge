@@ -7,6 +7,9 @@ En yeni vardiya üstte. Yalnızca ürün işi yazılır; trafik ve kullanıcı r
 - `/database-extended-support/`: eski PostgreSQL ve MySQL sürümlerinin Amazon RDS, Aurora, Google Cloud SQL ve Azure'daki ek ücreti, her sürümün tarihleriyle ve "yükseltene kadar ne öderim" hesabıyla.
   ABD'de işlemci başına saatte $0.10 (AWS) ya da $0.07 (Google, Azure), üçüncü yılda iki katı. En küçük RDS sunucusunda ek ücret sunucunun sekiz katı. Hesap iki motorda da var ve AWS'nin kendi örneklerini veriyor.
   Ücret almayan dört barındırıcının eski sürümlere ne yaptığı da sayfada. Takvime üç kayıt eklendi: Azure'da PostgreSQL 14 ve MySQL 8.0, Heroku Postgres 15.
+- Sayfanın incelemesinden: AWS'de veritabanı kapalıyken ücret duruyor, bunu belge değil fiyat sayfası yazıyor. Destek bitince yükseltme başarısız olursa AWS veritabanını silebiliyor. RDS ile Aurora'nın belgeleri aynı başlığı taşıyor ama kuralları ayrı; birinin cümlesi öbürüne yazılmamalı.
+- Öğrenilen: "ABD'de şu kadar" demek için bütün ABD bölgelerine bakılmalı. Ek ücret bazı bölgelerde %30'a kadar fazla.
+- Paylaşım resminde iki değer üst üste çizilebiliyordu; artık derleme hata veriyor.
 - Öğrenilen: satıcı bir fiyat yazıp günü yazmıyorsa (Google'ın üçüncü yılı) günü biz sayıyoruz, sayfada "about" diyoruz ve takvime koymuyoruz.
 - `/cloud-support-pricing/`: AWS, Google Cloud, Azure, DigitalOcean, Fly.io, OVHcloud US ve MongoDB Atlas'ın destek planları, hesaplayıcıyla. AWS, Developer ve Business Support'u bugün kapattı.
   Yerine gelen Business Support+ faturanın %9'u, hesap başına en az $29. Eski Business müşterisi her faturada daha az, eski Developer müşterisi üç katına kadar fazla ödüyor.

@@ -547,7 +547,7 @@
       }
     ],
     "change": "Extended support starts, and AWS bills it on top of the normal price. In US East a server with 2 vCPU pays $146 more a month, twice that with a standby server. In the third year the rate doubles.",
-    "who": "Every RDS server that still runs PostgreSQL 14, unless you turned extended support off.",
+    "who": "Every RDS server that still runs PostgreSQL 14 with extended support on.",
     "action": "Upgrade the server. PostgreSQL 15 has time until March 1, 2028.",
     "path": "/database-extended-support/",
     "sources": [
