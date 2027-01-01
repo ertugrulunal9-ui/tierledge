@@ -6,7 +6,8 @@ import rawBundle from '../../../data/bundle.json';
 import { BUILD_DATE, capitalized, isPeakPriced, latestOf, listNames, longFrom, modelSlug, monthYear, pageTitle, peakRateNote, rate, scheduledWriteNote, shortName, usd } from '../../../lib/display';
 import { batchPrices, cacheWriteCeiling, describeUsage, offPeakPrices, WORKLOADS } from '../../../lib/llm';
 import { cheaperSide, compareByLength, llmPairs, promptLengths, type LengthVerdict, type LlmPair, type Side } from '../../../lib/llmCompare';
-import { applyScheduledPrices, lastDayBefore, llmCost, round2 } from '../../../lib/pricing';
+import { round2 } from '../../../lib/amounts';
+import { applyScheduledPrices, lastDayBefore, llmCost } from '../../../lib/pricing';
 import { buildBreadcrumbSchema, buildFaqSchema, buildTechArticleSchema } from '../../../lib/seo';
 import type { Dataset, LlmModel } from '../../../lib/types';
 

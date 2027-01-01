@@ -5,7 +5,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import rawBundle from '../../data/bundle.json';
 import { checkedSpan, datedTitle, latestOf, listNames, rate, usd } from '../../lib/display';
 import { describeUsage, WORKLOADS } from '../../lib/llm';
-import { estimateHosted } from '../../lib/pricing';
+import { estimateHosted } from '../../lib/toolPricing';
 import { allHosts, cachedRate, FAMILIES, familyModels, familyPath, hostedDetail, hostedSpread, inOut, offers, rankHosted, type Family } from '../../lib/openModels';
 import { buildBreadcrumbSchema, buildFaqSchema } from '../../lib/seo';
 import type { Dataset } from '../../lib/types';

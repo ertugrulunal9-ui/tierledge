@@ -1,5 +1,5 @@
 import { latestOf } from './display';
-import { estimateStorage } from './pricing';
+import { estimateStorage } from './toolPricing';
 import type { Dataset, StorageEstimate, StorageService, StorageUse } from './types';
 
 /** Services a buyer would weigh against each other. Within a pair the names are in alphabetical order. */

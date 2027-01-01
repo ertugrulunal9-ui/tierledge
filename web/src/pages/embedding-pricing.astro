@@ -4,7 +4,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import rawBundle from '../data/bundle.json';
 import { checkedSpan, datedTitle, latestOf, listNames, longDate, planPrice, rate, usd } from '../lib/display';
 import { EMBEDDING_EXAMPLES, embeddingBadge, embeddingCells, embeddingHeadline, embeddingPrice, MAX_CHUNK_TOKENS, MAX_CHUNKS, rankEmbeddings, SEARCH_TOKENS } from '../lib/embeddings';
-import { estimateEmbeddings, freeEmbeddingTokens } from '../lib/pricing';
+import { estimateEmbeddings, freeEmbeddingTokens } from '../lib/toolPricing';
 import { buildBreadcrumbSchema, buildFaqSchema } from '../lib/seo';
 import type { Dataset, EmbeddingModel } from '../lib/types';
 import { rankVectors, VECTOR_EXAMPLES } from '../lib/vectors';

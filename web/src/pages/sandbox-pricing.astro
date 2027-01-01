@@ -3,7 +3,7 @@ import NeedsScript from '../components/NeedsScript.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import rawBundle from '../data/bundle.json';
 import { checkedSpan, datedTitle, latestOf, planPrice, rate, usd } from '../lib/display';
-import { estimateSandbox, SANDBOX_DISK_GB } from '../lib/pricing';
+import { estimateSandbox, SANDBOX_DISK_GB } from '../lib/toolPricing';
 import { billedFor, freeHours, longestRun, MAX_MINUTES, MAX_RUNS, MEMORY_GB, openAtOnce, rankSandboxes, SANDBOX_EXAMPLES, sandboxCells, sandboxHeadline, sandboxUse, VCPUS, type SandboxState } from '../lib/sandboxes';
 import { buildBreadcrumbSchema, buildFaqSchema } from '../lib/seo';
 import type { Dataset, Sandbox } from '../lib/types';

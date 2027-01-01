@@ -3,7 +3,7 @@ import NeedsScript from '../components/NeedsScript.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import rawBundle from '../data/bundle.json';
 import { checkedSpan, latestOf, listNames, monthYear, pageTitle, usd } from '../lib/display';
-import { estimateProjects } from '../lib/pricing';
+import { estimateProjects } from '../lib/projectPricing';
 import { AWAKE, cheapestOf, describeProjects, inOneDatabase, plainName, PROJECT_LIMITS, PROJECT_START, projectCells, rankProjects } from '../lib/projects';
 import type { ProjectKind, ProjectRow } from '../lib/projects';
 import { buildBreadcrumbSchema, buildFaqSchema } from '../lib/seo';

@@ -1,5 +1,5 @@
 import { usd } from './display';
-import { estimateLogs, logGb } from './pricing';
+import { estimateLogs, logGb } from './toolPricing';
 import type { Dataset, LogEstimate, LogRule, LogUse } from './types';
 
 export const LOG_START: LogUse = { requests: 10_000_000, kb_per_request: 4, events_per_request: 2, errors: 20_000 };

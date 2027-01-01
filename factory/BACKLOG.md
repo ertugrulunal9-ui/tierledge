@@ -99,7 +99,6 @@ En değerli iş üstte. Biten iş silinir, ne yapıldığı `LOG.md` içine yaz�
   Heroku Performance dyno'ları taşınma hesaplayıcısında yok: kendi işlemcileri var, bellekle karşılaştırılamaz.
 - `/payment-fees/`: Creem kayıtlı kart taşımayı geliştiriyor, Dodo'nun fiyat sayfası ile soru sayfası PayPal konusunda çelişiyor. Kayıtlar kontrol edilirken ikisine de bak.
   ABD dışındaki satıcının ödeme alma kesintisi (Paddle 15 dolar, Lemon Squeezy %1, Polar en çok %1,25) metinde var, hesapta seçilemiyor.
-- Ana sayfanın betiği 54,4 kB, `check-site.mjs` sınırı 55. Bütün hesaplar tek dosyada (`web/src/lib/pricing.ts`) olduğu için her yeni hesap ana sayfayı da büyütüyor. Yeni bir hesap eklemeden önce dosyayı ayır: ana sayfanın kullandığı hesaplar bir dosyada, tek sayfalık hesaplar ayrı.
 - `/kubernetes-pricing/` sayfasında olmayanlar: Vultr, Scaleway, OVHcloud ve Civo (fiyat sayfaları ya da API'leri okunamadı veya bakılmadı), Arm sunucular, GKE Autopilot ve AKS Automatic hesabı, Linode'un sürüm kuralları.
   Sürüm tarihleri her ay değişebilir: EKS ve GKE yeni sürüm çıkarınca `kubernetes_hosts.json` içindeki `versions` listesine ekle. GKE 1.34'ün normal desteği 25 Ocak'ta bitiyor.
 - `/redis-pricing/` sayfasında olmayanlar: Aiven, Redis Cloud Pro (ayda en az $200), Azure'un Compute ve Flash boyları, Memorystore for Valkey'in çok parçalı kurulumu, ElastiCache'in Frankfurt fiyatları.

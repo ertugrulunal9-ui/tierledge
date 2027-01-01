@@ -1,6 +1,6 @@
 import type { NumberField } from '../scripts/numberInputs';
 import { BUILD_DATE, listNames, longDate, usd } from './display';
-import { estimateTranscription, timesOf, TIMESTAMPS } from './pricing';
+import { estimateTranscription, timesOf, TIMESTAMPS } from './toolPricing';
 import type { AudioMode, Dataset, TranscriptionModel, TranscriptionUse } from './types';
 
 type Data = Pick<Dataset, 'transcription'>;

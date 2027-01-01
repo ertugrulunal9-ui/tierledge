@@ -3,7 +3,7 @@ import NeedsScript from '../components/NeedsScript.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import rawBundle from '../data/bundle.json';
 import { checkedSpan, datedTitle, latestOf, planPrice, usd } from '../lib/display';
-import { estimateVectors } from '../lib/pricing';
+import { estimateVectors } from '../lib/toolPricing';
 import { buildBreadcrumbSchema, buildFaqSchema } from '../lib/seo';
 import type { Dataset, VectorStore } from '../lib/types';
 import { freeVectors, loadingTime, MAX_TEXT_BYTES, MAX_VECTORS, rankVectors, VECTOR_EXAMPLES, VECTOR_LENGTHS, vectorCells, vectorHeadline, vectorSize, vectorUse, type VectorState } from '../lib/vectors';

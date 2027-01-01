@@ -1,6 +1,6 @@
 import type { NumberField } from '../scripts/numberInputs';
 import { listNames, usd } from './display';
-import { estimateVectors, vectorBytes } from './pricing';
+import { estimateVectors, vectorBytes } from './toolPricing';
 import type { Dataset, VectorEstimate, VectorStore, VectorUnit, VectorUse } from './types';
 
 type Data = Pick<Dataset, 'vector_stores'>;

@@ -1,6 +1,6 @@
 import type { NumberField } from '../scripts/numberInputs';
 import { listNames, usd } from './display';
-import { estimateServer } from './pricing';
+import { estimateServer } from './toolPricing';
 import { ram, specs, traffic } from './serverLists';
 import type { Dataset, ServerArea, ServerEstimate, ServerList, ServerNeed } from './types';
 

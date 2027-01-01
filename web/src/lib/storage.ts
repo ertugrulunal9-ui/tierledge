@@ -1,4 +1,4 @@
-import { estimateStorage } from './pricing';
+import { estimateStorage } from './toolPricing';
 import type { Dataset, StorageEstimate, StoragePlan, StorageService, StorageUse } from './types';
 
 /** Largest values the page prices: 1 PB, and a billion requests. */

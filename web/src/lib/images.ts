@@ -1,6 +1,6 @@
 import type { NumberField } from '../scripts/numberInputs';
 import { BUILD_DATE, longDate, rate, usd } from './display';
-import { estimateImages, freePictures, pictureUsd } from './pricing';
+import { estimateImages, freePictures, pictureUsd } from './toolPricing';
 import type { Dataset, ImageModel, ImageUse } from './types';
 
 type Data = Pick<Dataset, 'image_generation'>;

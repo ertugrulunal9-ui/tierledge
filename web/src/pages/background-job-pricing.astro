@@ -4,7 +4,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import rawBundle from '../data/bundle.json';
 import { count, JOB_EXAMPLES, jobCells, jobHeadline, MAX_JOBS, MAX_SECONDS, MAX_STEPS, nextMillion, jobPlanLine, perSecond, rankJobs, runsOn } from '../lib/backgroundJobs';
 import { BUILD_DATE, checkedSpan, datedTitle, latestOf, planPrice, usd } from '../lib/display';
-import { applyScheduledPrices, estimateJobs } from '../lib/pricing';
+import { applyScheduledPrices } from '../lib/pricing';
+import { estimateJobs } from '../lib/toolPricing';
 import { buildBreadcrumbSchema, buildFaqSchema } from '../lib/seo';
 import type { Dataset, JobService } from '../lib/types';
 

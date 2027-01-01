@@ -1,6 +1,6 @@
 import type { NumberField } from '../scripts/numberInputs';
 import { listNames, rate, usd } from './display';
-import { estimateSandbox, sandboxesOpen, sandboxMeters, sandboxSize } from './pricing';
+import { estimateSandbox, sandboxesOpen, sandboxMeters, sandboxSize } from './toolPricing';
 import type { Dataset, Sandbox, SandboxEstimate, SandboxPlan, SandboxUse } from './types';
 
 type Data = Pick<Dataset, 'sandboxes'>;

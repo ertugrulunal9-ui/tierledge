@@ -1,6 +1,6 @@
 import { usd } from './display';
 import type { NumberField } from '../scripts/numberInputs';
-import { estimateActions } from './pricing';
+import { estimateActions } from './toolPricing';
 import type { ActionsEstimate, ActionsPlan, ActionsRules, ActionsRunner, ActionsUse } from './types';
 
 export const count = (n: number): string => n.toLocaleString('en-US');

@@ -3,7 +3,7 @@ import NeedsScript from '../components/NeedsScript.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import rawBundle from '../data/bundle.json';
 import { checkedSpan, datedTitle, latestOf, longDate, planPrice } from '../lib/display';
-import { estimateSupport } from '../lib/pricing';
+import { estimateSupport } from '../lib/toolPricing';
 import { buildBreadcrumbSchema, buildFaqSchema } from '../lib/seo';
 import { MAX_ACCOUNTS, MAX_BILL, planName, planRule, rankSupport, SPEEDS, SUPPORT_EXAMPLES, supportDetail, supportHeadline, supportMonth, supportSpeed } from '../lib/supportPlans';
 import type { Dataset, SupportPlan, SupportVendor } from '../lib/types';

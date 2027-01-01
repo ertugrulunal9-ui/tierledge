@@ -15,7 +15,8 @@ The site is run as an autonomous factory. Goals, limits and roles: `factory/CHAR
 - When a published price, limit or rule turns out wrong, or a vendor changes one, add an entry to `data/updates.json` in the
   same commit. It feeds `/corrections/` and the RSS feed. `data/changelog.json` holds the launch notes: agents do not edit it.
 - Never call the data human-verified. AI agents check it, and `/about/` says so.
-- Pricing math lives twice, in `crates/engine/src/pricing.rs` and `web/src/lib/pricing.ts`. Change both,
+- Pricing math lives twice, in `crates/engine/src/pricing.rs` and in `web/src/lib/` (`pricing.ts` for stacks and LLMs, which the
+  home page loads, `projectPricing.ts`, and `toolPricing.ts` for the calculators of single pages). Change both,
   and keep `scripts/check-parity.mjs` passing. Pages and rankings call
   `estimateLayer` or `estimateLlm`, never `estimateService` alone: it leaves out the host plan of a bundled service.
 - After editing `data/`, re-export `web/src/data/bundle.json` (README, step 2).

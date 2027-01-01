@@ -1,6 +1,6 @@
 import type { NumberField } from '../scripts/numberInputs';
 import { listNames, planPrice, rate, usd } from './display';
-import { estimateJobs } from './pricing';
+import { estimateJobs } from './toolPricing';
 import type { Dataset, JobEstimate, JobPlan, JobService } from './types';
 
 type Data = Pick<Dataset, 'job_services'>;

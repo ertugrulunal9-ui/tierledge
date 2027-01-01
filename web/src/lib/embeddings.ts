@@ -1,6 +1,6 @@
 import type { NumberField } from '../scripts/numberInputs';
 import { BUILD_DATE, longDate, rate, usd } from './display';
-import { estimateEmbeddings, freeEmbeddingTokens } from './pricing';
+import { estimateEmbeddings, freeEmbeddingTokens } from './toolPricing';
 import type { Dataset, EmbeddingEstimate, EmbeddingModel, EmbeddingUse } from './types';
 
 type Data = Pick<Dataset, 'embeddings'>;

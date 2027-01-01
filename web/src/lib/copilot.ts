@@ -1,5 +1,5 @@
 import { usd } from './display';
-import { copilotBill, copilotTaskUsd, estimateCopilot } from './pricing';
+import { copilotBill, copilotTaskUsd, estimateCopilot } from './toolPricing';
 import type { CopilotModel, CopilotPlan, CopilotRules, CopilotUse, Dataset, LlmModel } from './types';
 
 /** Example tasks. The token counts are our assumptions, not GitHub's figures. */

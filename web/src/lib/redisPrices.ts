@@ -1,6 +1,6 @@
 import type { NumberField } from '../scripts/numberInputs';
 import { planPrice } from './display';
-import { estimateRedis } from './pricing';
+import { estimateRedis } from './toolPricing';
 import type { Dataset, RedisEstimate, RedisHost } from './types';
 
 type Data = Pick<Dataset, 'redis_hosts'>;

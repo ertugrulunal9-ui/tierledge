@@ -4,7 +4,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import rawBundle from '../data/bundle.json';
 import { BUILD_DATE, checkedSpan, datedTitle, latestOf, longDate, planPrice, usd } from '../lib/display';
 import { addMonths, MAX_MONTHS, MAX_SERVERS, MAX_VCPUS, oldVersionDates, oldVersionExamples, oldVersionHeadline, oldVersionRows, REGIONS, serviceAnchor, versionChoices } from '../lib/oldVersions';
-import { estimateOldVersion } from '../lib/pricing';
+import { estimateOldVersion } from '../lib/toolPricing';
 import { buildBreadcrumbSchema, buildFaqSchema } from '../lib/seo';
 import type { Dataset, OldVersion, OldVersionOffer } from '../lib/types';
 

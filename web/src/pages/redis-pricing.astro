@@ -3,7 +3,7 @@ import NeedsScript from '../components/NeedsScript.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import rawBundle from '../data/bundle.json';
 import { BUILD_DATE, checkedSpan, datedTitle, latestOf, listNames, longDate, planPrice, usd } from '../lib/display';
-import { estimateRedis } from '../lib/pricing';
+import { estimateRedis } from '../lib/toolPricing';
 import { MAX_REDIS, MIN_SIZE, REDIS_EXAMPLES, redisHeadline, redisPlanText, redisRows } from '../lib/redisPrices';
 import { buildBreadcrumbSchema, buildFaqSchema } from '../lib/seo';
 import type { Dataset, RedisHost } from '../lib/types';

@@ -7,15 +7,16 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const bundle = JSON.parse(fs.readFileSync(path.join(root, 'web/src/data/bundle.json'), 'utf8'));
 
 // Dynamically transpile TS pricing & credits helpers using Node 22 strip types via temp eval
-const tsPricing = fs.readFileSync(path.join(root, 'web/src/lib/pricing.ts'), 'utf8');
-const tsCredits = fs.readFileSync(path.join(root, 'web/src/lib/credits.ts'), 'utf8');
 
 const tmpDir = path.join(root, '.parity-tmp');
 fs.mkdirSync(tmpDir, { recursive: true });
-fs.writeFileSync(path.join(tmpDir, 'pricing.ts'), tsPricing);
-fs.writeFileSync(path.join(tmpDir, 'credits.ts'), tsCredits);
+for (const name of ['amounts', 'pricing', 'projectPricing', 'toolPricing', 'credits']) {
+  // Node needs the ending of a file it imports, Vite does not.
+  const code = fs.readFileSync(path.join(root, `web/src/lib/${name}.ts`), 'utf8').replace(/from '(\.\/\w+)'/g, "from '$1.ts'");
+  fs.writeFileSync(path.join(tmpDir, `${name}.ts`), code);
+}
 
-const { applyScheduledPrices, estimateActions, estimateCoding, estimateAgent, estimateApp, estimateCopilot, estimateEmbeddings, estimateHosted, estimateImages, estimateJobs, estimateKubernetes, estimateLogs, estimateOldVersion, estimateSpeech, estimateSso, estimatePayments, estimateProjects, estimateRedis, estimateSandbox, estimateSearch, estimateServer, estimateStorage, estimateSupport, estimateTranscription, estimateVectors, simulateStack } = await import(path.join(tmpDir, 'pricing.ts'));
+const { applyScheduledPrices, estimateActions, estimateCoding, estimateAgent, estimateApp, estimateCopilot, estimateEmbeddings, estimateHosted, estimateImages, estimateJobs, estimateKubernetes, estimateLogs, estimateOldVersion, estimateSpeech, estimateSso, estimatePayments, estimateProjects, estimateRedis, estimateSandbox, estimateSearch, estimateServer, estimateStorage, estimateSupport, estimateTranscription, estimateVectors, simulateStack } = Object.assign({}, ...(await Promise.all(['pricing', 'projectPricing', 'toolPricing'].map((name) => import(path.join(tmpDir, `${name}.ts`))))));
 const { evaluateCredits } = await import(path.join(tmpDir, 'credits.ts'));
 
 // Built once and called directly: `cargo run` checks the whole workspace again on each of the hundreds of calls.

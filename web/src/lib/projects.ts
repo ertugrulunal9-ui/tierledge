@@ -1,5 +1,6 @@
 import { usd } from './display';
-import { estimateLayer, estimateProjects, REQUESTS_PER_USER } from './pricing';
+import { estimateLayer, REQUESTS_PER_USER } from './pricing';
+import { estimateProjects } from './projectPricing';
 import type { Dataset, ProjectEstimate, ProjectRule, ProjectUse, Service, StackInput } from './types';
 
 export const PROJECT_START: ProjectUse = { projects: 10, mau: 500, db_gb: 0.3, egress_gb: 1, awake_hours: 2, commercial: 0 };

@@ -1,4 +1,4 @@
-import { estimateSso } from './pricing';
+import { estimateSso } from './toolPricing';
 import type { Dataset, Service, SsoEstimate } from './types';
 
 /** Largest values the page prices: every published plan covers up to 100,000 users in total. */

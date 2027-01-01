@@ -1,6 +1,6 @@
 import type { NumberField } from '../scripts/numberInputs';
 import { listNames, longDate, planPrice } from './display';
-import { estimateOldVersion } from './pricing';
+import { estimateOldVersion } from './toolPricing';
 import type { Dataset, OldVersion, OldVersionEstimate, OldVersionOffer, OldVersionRegion } from './types';
 
 type Data = Pick<Dataset, 'old_versions'>;

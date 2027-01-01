@@ -4,7 +4,8 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import rawBundle from '../data/bundle.json';
 import { apiModel, apiNote, billAt, COPILOT_FIELDS, COPILOT_TASKS, copilotStart, count, credits, describeMonth, fits, modelRows, personPlans, planRows, planSwitches, rateGap } from '../lib/copilot';
 import { BUILD_DATE, listNames, modelSlug, monthYear, pageTitle, planPrice, rate, usd } from '../lib/display';
-import { applyScheduledPrices, copilotTaskUsd } from '../lib/pricing';
+import { applyScheduledPrices } from '../lib/pricing';
+import { copilotTaskUsd } from '../lib/toolPricing';
 import { buildBreadcrumbSchema, buildFaqSchema } from '../lib/seo';
 import type { Dataset } from '../lib/types';
 

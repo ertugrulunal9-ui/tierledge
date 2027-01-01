@@ -3,7 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import CheaperCell from '../../components/CheaperCell.astro';
 import rawBundle from '../../data/bundle.json';
 import { listNames, monthYear, pageTitle, usd } from '../../lib/display';
-import { estimateStorage } from '../../lib/pricing';
+import { estimateStorage } from '../../lib/toolPricing';
 import { buildBreadcrumbSchema, buildFaqSchema, buildTechArticleSchema } from '../../lib/seo';
 import { amount, describeStorage, downloadPrice, firstAmounts, gbLabel, paidPlan, perGb, perMillion, STORAGE_USES, trafficPrice, uploadPrice, type NamedUse } from '../../lib/storage';
 import { cheaperStorage, megabyteFiles, rangesByTraffic, storagePairs, TRAFFIC_SCAN_GB, type Priced, type StoragePair, type StorageSide, type Winner } from '../../lib/storageCompare';

@@ -1,5 +1,5 @@
 import { listNames, usd } from './display';
-import { estimateServer } from './pricing';
+import { estimateServer } from './toolPricing';
 import type { Dataset, ListedServer, ServerArea, ServerList } from './types';
 
 /** Lists of vendors that have no page about their service. Each gets one under /vps-pricing/. */

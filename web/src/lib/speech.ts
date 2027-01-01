@@ -1,6 +1,6 @@
 import type { NumberField } from '../scripts/numberInputs';
 import { BUILD_DATE, listNames, longDate, usd } from './display';
-import { estimateSpeech } from './pricing';
+import { estimateSpeech } from './toolPricing';
 import type { Dataset, SpeechModel, SpeechUse } from './types';
 
 type Data = Pick<Dataset, 'text_to_speech'>;

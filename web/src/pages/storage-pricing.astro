@@ -3,7 +3,7 @@ import NeedsScript from '../components/NeedsScript.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import rawBundle from '../data/bundle.json';
 import { checkedSpan, latestOf, listNames, monthYear, pageTitle, usd } from '../lib/display';
-import { estimateStorage } from '../lib/pricing';
+import { estimateStorage } from '../lib/toolPricing';
 import { buildBreadcrumbSchema, buildFaqSchema } from '../lib/seo';
 import { storagePairs } from '../lib/storageCompare';
 import { amount, describeStorage, downloadPrice, firstAmounts, gbLabel, needsCdn, paidPlan as paid, perGb as rate, rankStorage, storageDetail, STORAGE_LIMITS, STORAGE_START, STORAGE_USES, trafficPrice, uploadPrice } from '../lib/storage';

@@ -1,7 +1,7 @@
 import type { NumberField } from '../scripts/numberInputs';
 import { LLM_BOXES, WORKLOADS, type LlmUsage } from './llm';
 import { esc, listNames, rate, usd } from './display';
-import { estimateHosted, hostedRates } from './pricing';
+import { estimateHosted, hostedRates } from './toolPricing';
 import type { Dataset, HostedPrice, ModelHost, OpenModel } from './types';
 
 type Data = Pick<Dataset, 'open_models' | 'model_hosts'>;

@@ -1,6 +1,6 @@
 import { usd } from './display';
 import { priceGap } from './llm';
-import { estimatePayments } from './pricing';
+import { estimatePayments } from './toolPricing';
 import type { Dataset, PaymentEstimate, PaymentService, PaymentUse } from './types';
 
 export const PAYMENT_START: PaymentUse = { sales: 100, price_usd: 29, international_pct: 40, subscription_pct: 100, moving: 1 };

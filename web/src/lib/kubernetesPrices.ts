@@ -1,6 +1,6 @@
 import type { NumberField } from '../scripts/numberInputs';
 import { longDate, monthYear, planPrice } from './display';
-import { estimateKubernetes } from './pricing';
+import { estimateKubernetes } from './toolPricing';
 import type { Dataset, KubernetesEstimate, KubernetesHost } from './types';
 
 type Data = Pick<Dataset, 'kubernetes_hosts'>;

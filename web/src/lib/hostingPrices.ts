@@ -1,7 +1,8 @@
 import type { NumberField } from '../scripts/numberInputs';
 import { buildScenarioInputs } from './comparisons';
 import { listNames, shortName, usd } from './display';
-import { estimateApp, estimateLayer } from './pricing';
+import { estimateLayer } from './pricing';
+import { estimateApp } from './toolPricing';
 import type { AppHost, AppUse, Dataset, StackInput } from './types';
 
 type Data = Pick<Dataset, 'services' | 'app_hosts'>;

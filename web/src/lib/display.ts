@@ -1,4 +1,5 @@
-import { REQUESTS_PER_USER, round2 } from './pricing';
+import { round2 } from './amounts';
+import { REQUESTS_PER_USER } from './pricing';
 import type { Dataset, LlmModel, Service, Shutdown, Tier } from './types';
 
 /** UTC date of this build; static pages price scheduled changes as of this day. */

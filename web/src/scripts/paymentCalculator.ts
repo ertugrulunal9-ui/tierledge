@@ -1,7 +1,7 @@
 import payments from 'virtual:data/payments';
 import { esc, usd } from '../lib/display';
 import { describeSales, formulaText, lemonSqueezy, PAYMENT_START, paymentCells, rankPayments, shareOf } from '../lib/payments';
-import { estimatePayments } from '../lib/pricing';
+import { estimatePayments } from '../lib/toolPricing';
 import { announce, bindNumberInputs } from './numberInputs';
 
 const ds = { payments };
