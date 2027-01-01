@@ -189,7 +189,7 @@
       "severity": "warning",
       "trigger": "always_on_floor",
       "headline": "An outdated Postgres version costs $146/mo extra",
-      "detail": "When a major version loses standard support, AWS charges $0.10 an hour for each CPU, and $0.20 in the third year. Every small server has two CPUs. Versions 12 and 13 cost this already, and version 14 does from March 1, 2027. AWS keeps such a server running and bills it without asking. A standby server pays the charge too."
+      "detail": "When a major version loses standard support, AWS charges $0.10 an hour for each CPU, and $0.20 in the third year. Every small server has two CPUs. Versions 11 to 13 cost this already, and version 14 does from March 1, 2027. You can turn extended support off, and then AWS upgrades the server to a newer version. A standby server pays the charge too."
     },
     {
       "id": "amazon-rds-egress",

@@ -1142,7 +1142,7 @@
     ],
     "open_scope": null,
     "closes": "after 15 minutes, unless you ask for more",
-    "note": "The CPU counts only while it works, the memory at its highest point so far. Every session can use up to 2 vCPU and 8 GB.",
+    "note": "The CPU counts only while it works, the memory at its highest point so far. Every session can use up to 2 vCPU and 8 GB. AWS raises the number of open sessions on request.",
     "sources": [
       "https://aws.amazon.com/bedrock/agentcore/pricing/",
       "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/bedrock-agentcore-limits.html",

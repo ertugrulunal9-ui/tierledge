@@ -19,7 +19,7 @@
   "exclusions": [
     "Requires an Organization ID (Org ID) from an Activate Provider: an accelerator, angel investor or venture capital firm.",
     "AWS requires an account on its paid plan, not on the free plan.",
-    "If you already received Activate credits, you need a larger package and get only the difference.",
+    "If you already received Activate credits, you need a larger package and get only the difference, says AWS's guide for applicants.",
     "Marketplace licenses, except third-party AI models used through Amazon Bedrock, and domain registrations are not covered.",
     "AWS says credits usually expire within 1 to 2 years, depending on the package."
   ],

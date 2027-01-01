@@ -251,7 +251,7 @@
           "severity": "warning",
           "trigger": "always_on_floor",
           "headline": "An outdated Postgres version costs $146/mo extra",
-          "detail": "When a major version loses standard support, AWS charges $0.10 an hour for each CPU, and $0.20 in the third year. Every small server has two CPUs. Versions 12 and 13 cost this already, and version 14 does from March 1, 2027. AWS keeps such a server running and bills it without asking. A standby server pays the charge too."
+          "detail": "When a major version loses standard support, AWS charges $0.10 an hour for each CPU, and $0.20 in the third year. Every small server has two CPUs. Versions 11 to 13 cost this already, and version 14 does from March 1, 2027. You can turn extended support off, and then AWS upgrades the server to a newer version. A standby server pays the charge too."
         },
         {
           "id": "amazon-rds-egress",
@@ -20708,7 +20708,7 @@
         }
       ],
       "closes": "after 15 minutes, unless you ask for more",
-      "note": "The CPU counts only while it works, the memory at its highest point so far. Every session can use up to 2 vCPU and 8 GB.",
+      "note": "The CPU counts only while it works, the memory at its highest point so far. Every session can use up to 2 vCPU and 8 GB. AWS raises the number of open sessions on request.",
       "sources": [
         "https://aws.amazon.com/bedrock/agentcore/pricing/",
         "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/bedrock-agentcore-limits.html",
@@ -32998,7 +32998,7 @@
           "ended": null
         }
       ],
-      "note": "The times are for an answer by a person. AWS's AI assistant may answer first. Business Support+ is billed for each account, the two plans above it for all accounts together. You pay for at least 30 days. Both rules are different in the new AWS experience, where you sign in with a Builder ID: one fee covers all your projects, you can cancel at any time, and $174 of credits for support come with it. Enterprise Support costs less above $250,000 a month when all your accounts are in India, mainland China or certain countries of Latin America.",
+      "note": "The times are for an answer by a person. AWS's AI assistant may answer first. Business Support+ is billed for each account, the two plans above it for all accounts together. You pay for at least 30 days. Both rules are different in the new AWS experience, where you sign in with a Builder ID: one fee covers all your projects, you can cancel at any time, and the plan comes with $174 in credits. Enterprise Support costs less above $250,000 a month when all your accounts are in India, mainland China or certain countries of Latin America.",
       "sources": [
         "https://aws.amazon.com/premiumsupport/pricing/",
         "https://aws.amazon.com/premiumsupport/plans/",
@@ -33107,7 +33107,7 @@
       "name": "Azure",
       "bill": "cloud",
       "free": "Basic answers questions about the bill and the subscription, not technical ones.",
-      "counts": "Nothing on the first three plans. Unified takes its share from your last 12 months on Azure, after discounts and before credits. Your other Microsoft products are charged on top.",
+      "counts": "Nothing on the first three plans. Unified takes its share from your last 12 months on Azure, after discounts, before credits and without Marketplace purchases. Your other Microsoft products are charged on top.",
       "plans": [
         {
           "name": "Developer",
@@ -33303,7 +33303,8 @@
       "note": "Managed Postgres on any plan but Developer comes with support for the database.",
       "sources": [
         "https://fly.io/support/",
-        "https://docs.fly.io/about/support"
+        "https://docs.fly.io/about/support",
+        "https://fly.io/pricing/"
       ],
       "last_verified": "2027-01-01"
     },
@@ -33669,7 +33670,7 @@
       "exclusions": [
         "Requires an Organization ID (Org ID) from an Activate Provider: an accelerator, angel investor or venture capital firm.",
         "AWS requires an account on its paid plan, not on the free plan.",
-        "If you already received Activate credits, you need a larger package and get only the difference.",
+        "If you already received Activate credits, you need a larger package and get only the difference, says AWS's guide for applicants.",
         "Marketplace licenses, except third-party AI models used through Amazon Bedrock, and domain registrations are not covered.",
         "AWS says credits usually expire within 1 to 2 years, depending on the package."
       ],

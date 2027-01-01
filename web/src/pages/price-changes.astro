@@ -133,7 +133,7 @@ function pageLabel(c: Row): string {
               {c.names.length > 0 && <p class="field-note">API names: <span class="mono">{c.names.join(', ')}</span></p>}
               <p class="field-note">
                 {c.path && <><a href={c.path}>{pageLabel(c)}</a> · </>}
-                {c.sources.map((url, i) => <>{i > 0 && ', '}<a href={url} target="_blank" rel="noopener noreferrer">{i === 0 ? `${c.vendor}'s page` : 'second page'}</a></>)}
+                {c.sources.map((url, i) => <>{i > 0 && ', '}<a href={url} target="_blank" rel="noopener noreferrer">{i === 0 ? `${c.vendor}'s page` : `${['second', 'third', 'fourth'][i - 1]} page`}</a></>)}
                 {' '}· checked {c.verified}
               </p>
             </div>

@@ -136,7 +136,7 @@
         "ended": null
       }
     ],
-    "note": "The times are for an answer by a person. AWS's AI assistant may answer first. Business Support+ is billed for each account, the two plans above it for all accounts together. You pay for at least 30 days. Both rules are different in the new AWS experience, where you sign in with a Builder ID: one fee covers all your projects, you can cancel at any time, and $174 of credits for support come with it. Enterprise Support costs less above $250,000 a month when all your accounts are in India, mainland China or certain countries of Latin America.",
+    "note": "The times are for an answer by a person. AWS's AI assistant may answer first. Business Support+ is billed for each account, the two plans above it for all accounts together. You pay for at least 30 days. Both rules are different in the new AWS experience, where you sign in with a Builder ID: one fee covers all your projects, you can cancel at any time, and the plan comes with $174 in credits. Enterprise Support costs less above $250,000 a month when all your accounts are in India, mainland China or certain countries of Latin America.",
     "sources": [
       "https://aws.amazon.com/premiumsupport/pricing/",
       "https://aws.amazon.com/premiumsupport/plans/",
@@ -245,7 +245,7 @@
     "name": "Azure",
     "bill": "cloud",
     "free": "Basic answers questions about the bill and the subscription, not technical ones.",
-    "counts": "Nothing on the first three plans. Unified takes its share from your last 12 months on Azure, after discounts and before credits. Your other Microsoft products are charged on top.",
+    "counts": "Nothing on the first three plans. Unified takes its share from your last 12 months on Azure, after discounts, before credits and without Marketplace purchases. Your other Microsoft products are charged on top.",
     "plans": [
       {
         "name": "Developer",
@@ -441,7 +441,8 @@
     "note": "Managed Postgres on any plan but Developer comes with support for the database.",
     "sources": [
       "https://fly.io/support/",
-      "https://docs.fly.io/about/support"
+      "https://docs.fly.io/about/support",
+      "https://fly.io/pricing/"
     ],
     "last_verified": "2027-01-01"
   },

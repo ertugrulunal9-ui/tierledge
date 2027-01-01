@@ -14,8 +14,8 @@ export const MAX_ACCOUNTS = 1_000;
 /** 0 takes every plan. With a time, the answer has to come at night and on weekends too. */
 export const SPEEDS: { minutes: number; label: string }[] = [
   { minutes: 60, label: '1 hour, 24/7' },
-  { minutes: 30, label: '30 minutes, 24/7' },
-  { minutes: 15, label: '15 minutes, 24/7' },
+  { minutes: 30, label: '30 min, 24/7' },
+  { minutes: 15, label: '15 min, 24/7' },
   { minutes: 0, label: 'No limit' },
 ];
 

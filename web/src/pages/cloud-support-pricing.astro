@@ -78,7 +78,7 @@ const faqs = [
   },
   {
     q: 'Do startup credits make support cheaper?',
-    a: 'They do not lower the percentage. AWS and Google Cloud take the percentage of your charges before credits and discounts, so you can have an AWS bill of $0 and still owe 9% of what you used. Whether a credit may pay the fee itself depends on its rules. Some are made for that: Google\'s Scale program gives up to $12,000 for Enhanced Support, AWS Activate has credits for its Business plan, and $174 come with Business Support+ in the new AWS experience.',
+    a: 'They do not lower the percentage. AWS and Google Cloud take the percentage of your charges before credits and discounts, so you can have an AWS bill of $0 and still owe 9% of what you used. Whether a credit may pay the fee itself depends on its rules. Some are made for that: Google\'s Scale program gives up to $12,000 for Enhanced Support, and in the new AWS experience Business Support+ comes with $174 in credits.',
   },
   {
     q: 'Can I buy support for one month only?',
@@ -95,7 +95,7 @@ const jsonLd = [
 /** What a source is, by its address. The first match counts. */
 const SOURCES: [RegExp, string][] = [
   [/\/ar\/premiumsupport/, 'old rates, on the Arabic price page'], [/plans\/developers/, 'old Developer plan'], [/plans\/business\/$/, 'old Business plan'], [/support-plans-eos/, 'end of the old plans'],
-  [/premiumsupport\/pricing/, 'prices'], [/microsoft-unified/, 'Unified prices'], [/faqs/, 'questions'], [/working-hours/, 'working hours'], [/docs\/standard/, 'Standard'], [/docs\/enhanced/, 'Enhanced'], [/support-levels\/business/, 'Business'], [/support-levels\/standard/, 'Standard'], [/docs\.fly/, 'guide'],
+  [/premiumsupport\/pricing/, 'prices'], [/microsoft-unified/, 'Unified prices'], [/fly\.io\/pricing/, 'prices'], [/faqs/, 'questions'], [/working-hours/, 'working hours'], [/docs\/standard/, 'Standard'], [/docs\/enhanced/, 'Enhanced'], [/support-levels\/business/, 'Business'], [/support-levels\/standard/, 'Standard'], [/docs\.fly/, 'guide'],
 ];
 const link = (url: string) => SOURCES.find(([re]) => re.test(url))?.[1] ?? 'plans';
 ---
@@ -146,7 +146,7 @@ const link = (url: string) => SOURCES.find(([re]) => re.test(url))?.[1] ?? 'plan
         </tbody>
       </table>
     </div>
-    <p class="field-note" style="margin:10px 0;">Enter your bill before discounts and credits, because that is what AWS and Google Cloud count. The fee comes on top of it. "First answer" is the vendor's goal for the most urgent kind of problem. It is not a guarantee, and not the time until the problem is solved. What counts as urgent differs: <a href="#plans">see each vendor's words</a>. With several AWS accounts we share the bill equally between them. Projects in the new AWS experience count as one account. Fly.io Premium ({planPrice(flyPremium.min_usd)} a month) is listed only under "No limit", because Fly.io promises an answer at any hour only on Enterprise. Without tax.</p>
+    <p class="field-note" style="margin:10px 0;">Enter your bill before discounts and credits, because that is what AWS and Google Cloud count. Only Azure Unified counts it after discounts. The fee comes on top of it. "First answer" is the vendor's goal for the most urgent kind of problem. It is not a guarantee, and not the time until the problem is solved. What counts as urgent differs: <a href="#plans">see each vendor's words</a>. With several AWS accounts we share the bill equally between them. Projects in the new AWS experience count as one account. Fly.io Premium ({planPrice(flyPremium.min_usd)} a month) is listed only under "No limit", because Fly.io promises an answer at any hour only on Enterprise. Without tax.</p>
     <button type="button" class="btn" id="cs-copy">Copy link to this estimate</button>
   </div>
 
@@ -240,7 +240,7 @@ const link = (url: string) => SOURCES.find(([re]) => re.test(url))?.[1] ?? 'plan
     <h2>Before you pay for a plan</h2>
     <ul style="margin-bottom:0;">
       <li><strong>For a side project you hardly need one.</strong> Questions about the bill are free at each of these clouds, and their status pages show outages that are not your fault.</li>
-      <li><strong>For one hard problem, buy one month.</strong> With a bill of $300, Business Support+ costs {cost(plus, 300)} for the 30 days you have to take. Turn it off afterwards. In the new AWS experience there is no minimum time, and $174 of credits come with the plan.</li>
+      <li><strong>For one hard problem, buy one month.</strong> With a bill of $300, Business Support+ costs {cost(plus, 300)} for the 30 days you have to take. Turn it off afterwards. In the new AWS experience there is no minimum time, and the plan comes with $174 in credits.</li>
       <li><strong>Funded startups can get it for free for a year.</strong> Google's Scale program adds <a href={startup} target="_blank" rel="noopener noreferrer">up to $12,000 of Enhanced Support</a> to <a href="/credits/google-cloud-scale/">its credits</a>.</li>
       <li><strong>A smaller bill makes support cheaper too.</strong> At AWS and Google Cloud, every dollar you save on servers can save another 3 to 10 cents of support. <a href="/hosting-pricing/">Compare what hosts charge for the same app</a>.</li>
     </ul>
